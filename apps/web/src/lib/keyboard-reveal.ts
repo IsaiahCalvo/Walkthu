@@ -199,6 +199,7 @@ export function revealAboveKeyboard(
 // keyboard by itself, and a comment's card moves with the plan it hangs on.
 const DIALOG = '[role="dialog"], [role="alertdialog"]';
 const MOVES_ITSELF = ".phone-sheet, [data-pin-card]";
+const DIALOG_LABEL_PX = 32;
 const DIALOG_GAP_PX = 8;
 const DIALOG_MAX_SHARE = 0.7;
 const dialogLifts = new Map<HTMLElement, number>();
@@ -240,7 +241,10 @@ function liftDialog(field: HTMLElement, win: RevealWindow): number {
   if (shown && !dialogLifts.has(dialog)) return 0;
   const clear = visibleBottomPx(win);
   const want = Math.max(box.bottom - shown + DIALOG_GAP_PX, field.getBoundingClientRect().bottom - shown + 16) - clear;
-  const lift = Math.round(Math.max(0, Math.min(want, box.top - shown - DIALOG_GAP_PX)));
+  // Too tall for the room left (a small phone): the title may leave by the top
+  // when that keeps the field and the button under it both in sight.
+  const fits = want <= field.getBoundingClientRect().top - shown - DIALOG_LABEL_PX;
+  const lift = Math.round(Math.max(0, fits ? want : Math.min(want, box.top - shown - DIALOG_GAP_PX)));
   if (lift === (dialogLifts.get(dialog) ?? 0)) return 0;
   if (lift) dialogLifts.set(dialog, lift);
   else dialogLifts.delete(dialog);
@@ -263,7 +267,8 @@ function reducedMotion(): boolean {
   return typeof window === "undefined" || Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
 }
 
-/** Scrolls a list on the keyboard's clock. A finger on it takes over. */
+/** Scrolls a list on the keyboard's clock. A finger that drags it takes over; a
+ * tap (on the field that is on its way) does not. */
 function glideList(el: Element, to: number, done?: () => void) {
   listGlides.get(el)?.stop();
   const from = el.scrollTop;
@@ -276,7 +281,7 @@ function glideList(el: Element, to: number, done?: () => void) {
   let frame = 0;
   const stop = () => {
     window.cancelAnimationFrame(frame);
-    el.removeEventListener("touchstart", finger);
+    el.removeEventListener("touchmove", finger);
     listGlides.delete(el);
   };
   const finger = () => {
@@ -293,7 +298,7 @@ function glideList(el: Element, to: number, done?: () => void) {
     stop();
     done?.();
   };
-  el.addEventListener("touchstart", finger, { passive: true });
+  el.addEventListener("touchmove", finger, { passive: true });
   listGlides.set(el, { to, stop });
   frame = window.requestAnimationFrame(step);
 }
