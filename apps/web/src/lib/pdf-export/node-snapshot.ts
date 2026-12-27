@@ -12,7 +12,7 @@ import {
   type PdfExportSnapshotByteBudget,
 } from "./snapshot-budget";
 import {
-  fetchBoundedPdfSnapshotRows,
+  fetchAllBoundedPdfSnapshotRows,
   type PdfExportSnapshotTransport,
 } from "./snapshot-stream";
 
@@ -118,7 +118,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-async function fetchOptionalRows({
+async function fetchRows({
   url,
   transport,
   signal,
@@ -131,21 +131,17 @@ async function fetchOptionalRows({
   byteBudget: PdfExportSnapshotByteBudget;
   failureMessage: string;
 }): Promise<unknown[]> {
-  try {
-    return await fetchBoundedPdfSnapshotRows({
-      url,
-      accessToken: transport.accessToken,
-      publishableKey: transport.publishableKey,
-      dbSchema: transport.dbSchema,
-      signal,
-      byteBudget,
-      fetchImpl: transport.fetchImpl,
-      failureMessage,
-    });
-  } catch (caught) {
-    if (signal.aborted) throw caught;
-    return [];
-  }
+  return fetchAllBoundedPdfSnapshotRows({
+    maxRows: PDF_EXPORT_LIMITS.maxAnnotations,
+    url,
+    accessToken: transport.accessToken,
+    publishableKey: transport.publishableKey,
+    dbSchema: transport.dbSchema,
+    signal,
+    byteBudget,
+    fetchImpl: transport.fetchImpl,
+    failureMessage,
+  });
 }
 
 export async function fetchConfirmedFloorNodeSnapshot({
@@ -172,42 +168,22 @@ export async function fetchConfirmedFloorNodeSnapshot({
   throwIfPdfExportAborted(signal);
 
   const activeBudget = byteBudget ?? createPdfExportSnapshotByteBudget();
-  const buildNodesUrl = (select: string) => {
-    const url = new URL("/rest/v1/nodes", transport.supabaseUrl);
-    url.searchParams.set("select", select);
-    url.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
-    url.searchParams.set("floor_id", `eq.${floorId}`);
-    url.searchParams.set("deleted_at", "is.null");
-    url.searchParams.set("order", "created_at.asc");
-    url.searchParams.set("limit", String(PDF_EXPORT_LIMITS.maxAnnotations + 1));
-    return url;
-  };
-
-  let data: unknown[];
-  try {
-    data = await fetchBoundedPdfSnapshotRows({
-      url: buildNodesUrl(
-        "id,walkthrough_id,floor_id,node_type_id,title,page_index,x_pct,y_pct,building,wing,floor_label,location",
-      ),
-      accessToken: transport.accessToken,
-      publishableKey: transport.publishableKey,
-      dbSchema: transport.dbSchema,
-      signal,
-      byteBudget: activeBudget,
-      fetchImpl: transport.fetchImpl,
-      failureMessage: "Could not load nodes for this PDF.",
-    });
-  } catch (caught) {
-    if (signal.aborted) throw caught;
-    // Older schemas without suite columns still export base node pins and titles.
-    data = await fetchOptionalRows({
-      url: buildNodesUrl("id,walkthrough_id,floor_id,node_type_id,title,page_index,x_pct,y_pct"),
-      transport,
-      signal,
-      byteBudget: activeBudget,
-      failureMessage: "Could not load nodes for this PDF.",
-    });
-  }
+  const nodesUrl = new URL("/rest/v1/nodes", transport.supabaseUrl);
+  nodesUrl.searchParams.set(
+    "select",
+    "id,walkthrough_id,floor_id,node_type_id,title,page_index,x_pct,y_pct,building,wing,floor_label,location",
+  );
+  nodesUrl.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
+  nodesUrl.searchParams.set("floor_id", `eq.${floorId}`);
+  nodesUrl.searchParams.set("deleted_at", "is.null");
+  nodesUrl.searchParams.set("order", "created_at.asc,id.asc");
+  const data = await fetchRows({
+    url: nodesUrl,
+    transport,
+    signal,
+    byteBudget: activeBudget,
+    failureMessage: "Could not load Nodes for this PDF.",
+  });
   throwIfPdfExportAborted(signal);
   if (data.length === 0) return [];
 
@@ -215,21 +191,23 @@ export async function fetchConfirmedFloorNodeSnapshot({
   nodeTypesUrl.searchParams.set("select", "id,name,color,fill_color");
   nodeTypesUrl.searchParams.set("deleted_at", "is.null");
   nodeTypesUrl.searchParams.set("or", `(walkthrough_id.eq.${walkthroughId},walkthrough_id.is.null)`);
+  nodeTypesUrl.searchParams.set("order", "id.asc");
 
   const pageLocationsUrl = new URL("/rest/v1/page_locations", transport.supabaseUrl);
   pageLocationsUrl.searchParams.set("select", "floor_id,page_index,building,wing,floor_label");
   pageLocationsUrl.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
   pageLocationsUrl.searchParams.set("floor_id", `eq.${floorId}`);
+  pageLocationsUrl.searchParams.set("order", "page_index.asc");
 
   const [nodeTypeRows, pageLocationRows] = await Promise.all([
-    fetchOptionalRows({
+    fetchRows({
       url: nodeTypesUrl,
       transport,
       signal,
       byteBudget: activeBudget,
-      failureMessage: "Could not load node categories for this PDF.",
+      failureMessage: "Could not load Categories for this PDF.",
     }),
-    fetchOptionalRows({
+    fetchRows({
       url: pageLocationsUrl,
       transport,
       signal,
@@ -328,14 +306,11 @@ async function fetchFloorNodeNotes(
     url.searchParams.set("node_id", `in.(${[...ids].join(",")})`);
     url.searchParams.set("deleted_at", "is.null");
     url.searchParams.set("order", "updated_at.desc,id.desc");
-    const rows = await fetchBoundedPdfSnapshotRows({
+    const rows = await fetchRows({
       url,
-      accessToken: transport.accessToken,
-      publishableKey: transport.publishableKey,
-      dbSchema: transport.dbSchema,
+      transport,
       signal,
       byteBudget,
-      fetchImpl: transport.fetchImpl,
       failureMessage: "Could not load Node notes for this PDF.",
     });
     for (const row of rows) {

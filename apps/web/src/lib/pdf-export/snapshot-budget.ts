@@ -1,10 +1,7 @@
 import type { ExportAnnotationsByPage } from "./export-annotation";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 import { PdfExportError } from "./errors";
-import {
-  PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION,
-  PDF_EXPORT_LIMITS,
-} from "./limits";
+import { PDF_EXPORT_LIMITS } from "./limits";
 
 export type PdfExportSnapshotByteBudget = {
   readonly remainingBytes: number;
@@ -55,12 +52,6 @@ export function assertCombinedPdfExportSnapshotBounds(
     throw new PdfExportError(
       `This PDF has more than ${PDF_EXPORT_LIMITS.maxAnnotations} annotation records and is too large to export safely.`,
     );
-  }
-  if (
-    savedCount * PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION >
-    PDF_EXPORT_LIMITS.maxGeneratedObjects
-  ) {
-    throw new PdfExportError("The export would create too many PDF objects.");
   }
   let bytes: number;
   try {

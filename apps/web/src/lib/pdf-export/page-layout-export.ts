@@ -17,8 +17,12 @@ export type ExportPageLayout = {
   floorId: string;
   assetId: string;
   order: readonly PageOrderReference[];
-  /** Only these pages (1-based, as Walkthru shows them); missing is every page. */
+  /** Only these of the plan's own pages (1-based, in shown order); missing is every page. */
   pages?: readonly number[];
+  /** When this plan is one part of a walk's file: each written page's number in that file. */
+  numbers?: readonly number[];
+  /** And the number of every page in that file, by "floorId:pageIndex", for links between plans. */
+  walkPages?: Readonly<Record<string, number>>;
   /** No marks at all, not even the ones the PDF came with. */
   plain?: boolean;
   /** The marks the PDF came with stay out: their layer is hidden. */

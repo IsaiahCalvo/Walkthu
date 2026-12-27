@@ -274,7 +274,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   useEffect(() => (sheet ? registerPlanSnap(sheetSnapLookup(sheet)) : undefined), [sheet]);
 
   usePageRasterBackfill({ enabled: canEditPages, walkthroughId: initialData.id, entries: sheetEntries });
-  usePublishExportPages(initialData.id, sheetEntries, activePageKey);
+  usePublishExportPages(initialData.id, sheetEntries, activePageKey, pageLayout.ready);
 
   const walkthroughId = initialData.id;
   const handleOpenMarkup = useCallback(

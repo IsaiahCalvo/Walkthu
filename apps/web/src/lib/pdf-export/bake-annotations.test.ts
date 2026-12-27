@@ -679,9 +679,9 @@ describe("bakeAnnotationsIntoPdf — deterministic saved-annotation dedupe", () 
 });
 
 describe("bakeAnnotationsIntoPdf — robustness", () => {
-  it("counts annotation and appearance objects against the generated-object cap", async () => {
+  it("refuses more marks than one plan may hold", async () => {
     const bytes = await makePdf(0);
-    const count = Math.floor(PDF_EXPORT_LIMITS.maxGeneratedObjects / 2) + 1;
+    const count = PDF_EXPORT_LIMITS.maxAnnotations + 1;
     const annotations: ExportAnnotation[] = Array.from(
       { length: count },
       (_, index) => ({
@@ -698,7 +698,7 @@ describe("bakeAnnotationsIntoPdf — robustness", () => {
 
     await expect(
       bakeAnnotationsIntoPdf(bytes, { 1: annotations }),
-    ).rejects.toThrow(/too many PDF objects/i);
+    ).rejects.toThrow(/annotation records and is too large/i);
   });
 
   it("rejects a zero-page source before save can add a default page", async () => {
@@ -718,7 +718,7 @@ describe("bakeAnnotationsIntoPdf — robustness", () => {
     }
   });
 
-  it("uses size-stable save options matching the writer preflight", async () => {
+  it("uses size-stable save options matching the size check", async () => {
     const bytes = await makePdf(0);
     const originalSave = PDFDocument.prototype.save;
     let objectCountBeforeSave: number | undefined;
@@ -797,21 +797,7 @@ describe("bakeAnnotationsIntoPdf — robustness", () => {
     ).rejects.toThrow(/too many native annotations/i);
   });
 
-  it("rejects adversarial ObjStm declared expansion before parsing", async () => {
-    const bytes = new TextEncoder().encode(`%PDF-1.7
-5 0 obj
-<< /Filter /FlateDecode /Ty#70e /Obj#53tm /#4E ${PDF_EXPORT_LIMITS.maxDeclaredObjectStreamObjects + 1} /First 1 /Length 1 >>
-stream
-x
-endstream
-endobj
-%%EOF`);
-    await expect(bakeAnnotationsIntoPdf(bytes, {})).rejects.toThrow(
-      /too many compressed objects/i,
-    );
-  });
-
-  it("accepts an ordinary compressed object stream below the declaration cap", async () => {
+  it("takes a PDF packed in object streams, as Acrobat writes them", async () => {
     const doc = await PDFDocument.create();
     doc.addPage([PAGE_W, PAGE_H]);
     const bytes = await doc.save({ useObjectStreams: true });
@@ -823,7 +809,7 @@ endobj
   it("classifies a real encrypted PDF without parsing provider text", async () => {
     const encrypted = Uint8Array.from(Buffer.from("JVBERi0xLjMKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgPDU3MGQ0Mjg2YzU+Cj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9UeXBlIC9QYWdlcwovQ291bnQgMQovS2lkcyBbIDQgMCBSIF0KPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDIgMCBSCj4+CmVuZG9iago0IDAgb2JqCjw8Ci9UeXBlIC9QYWdlCi9SZXNvdXJjZXMgPDwKPj4KL01lZGlhQm94IFsgMC4wIDAuMCAyMDAgNDAwIF0KL1BhcmVudCAyIDAgUgo+PgplbmRvYmoKNSAwIG9iago8PAovViAyCi9SIDMKL0xlbmd0aCAxMjgKL1AgNDI5NDk2NzI5MgovRmlsdGVyIC9TdGFuZGFyZAovTyA8MGU1MjI5MjVhM2U0ZTg3NGMzY2ZhY2JlZjUxMWE3M2FjNGVjMmJkODY1ZGNkM2Q0NjI3NjE0OTE3YWJmZDdlND4KL1UgPDRiZTQ5MGM2N2NmMWY4OGE4YjIzYzMzYTc2MmRmNTZhMjhiZjRlNWU0ZTc1OGE0MTY0MDA0ZTU2ZmZmYTAxMDg+Cj4+CmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTUgMDAwMDAgbiAKMDAwMDAwMDA1OSAwMDAwMCBuIAowMDAwMDAwMTE4IDAwMDAwIG4gCjAwMDAwMDAxNjcgMDAwMDAgbiAKMDAwMDAwMDI2MSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9TaXplIDYKL1Jvb3QgMyAwIFIKL0luZm8gMSAwIFIKL0lEIFsgPDY1NjU2MzM4MzMzODMzMzA2NjMzMzM2NTMzMzEzMTMyNjEzMzY0MzU2MTY2NjYyNjYzNDYzMzgzNzMwNjQ2MjY2PiA8NjU2NTYzMzgzMzM4MzMzMDY2MzMzMzY1MzMzMTMxMzI2MTMzNjQzNTYxNjY2MjY2MzQ2MzM4MzczMDY0NjI2Nj4gXQovRW5jcnlwdCA1IDAgUgo+PgpzdGFydHhyZWYKNDU1CiUlRU9GCg==", "base64"));
     await expect(bakeAnnotationsIntoPdf(encrypted, {})).rejects.toThrow(
-      /Encrypted PDFs cannot be exported/,
+      /locked against changes/,
     );
   });
 

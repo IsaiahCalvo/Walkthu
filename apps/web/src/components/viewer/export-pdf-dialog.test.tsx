@@ -21,7 +21,7 @@ afterEach(() => { cleanup(); vi.clearAllMocks(); });
 function open(props: Partial<Parameters<typeof ExportPdfDialog>[0]> = {}) {
   const onExport = vi.fn(async () => ({ blob: new Blob(), fileName: "Plan-annotated.pdf" }));
   const onClose = vi.fn();
-  render(<ExportPdfDialog walkthroughId="w" floorId="f" fileName="Plan" busy={false} error={null} onExport={onExport} onClose={onClose} {...props} />);
+  render(<ExportPdfDialog walkthroughId="w" fileName="Plan" busy={false} error={null} onExport={onExport} onClose={onClose} {...props} />);
   return { onExport, onClose, dialog: within(screen.getByRole("dialog", { name: "Export PDF" })) };
 }
 const press = (name: string | RegExp, role = "radio") => fireEvent.click(screen.getByRole(role, { name }));

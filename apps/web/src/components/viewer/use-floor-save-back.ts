@@ -104,7 +104,7 @@ export function useFloorSaveBack({
 }): FloorSaveBack {
   const flagOn = useCloudFilesOn();
   const on = flagOn && enabled;
-  const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title });
+  const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title, onePlan: true });
   const activeViewer = useViewerActiveState();
   const ownsViewer = activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
   const [links, setLinks] = useState<FloorDriveLink[] | null>(null);

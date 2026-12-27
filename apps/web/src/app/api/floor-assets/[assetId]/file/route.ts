@@ -23,9 +23,17 @@ type FloorAssetRow = {
 
 const SIGNED_PDF_URL_TTL_SECONDS = 5 * 60;
 
+/** A plan is a PDF or a picture; an export reads either one from here. */
+const CONTENT_TYPES: Record<string, string> = {
+  pdf: "application/pdf",
+  png: "image/png",
+  jpeg: "image/jpeg",
+  heic: "image/heic",
+};
+
 function pdfHeaders(
   row: Pick<FloorAssetRow, "original_filename">,
-  contentType = "application/pdf",
+  contentType: string,
 ) {
   const headers = new Headers();
   headers.set("Content-Type", contentType);
@@ -45,7 +53,6 @@ async function getPdfAsset(assetId: string) {
     .from("floor_assets")
     .select("id,format,storage_path,original_filename")
     .eq("id", assetId)
-    .eq("format", "pdf")
     .is("deleted_at", null)
     .maybeSingle();
 
@@ -64,10 +71,10 @@ async function getPdfAsset(assetId: string) {
     };
   }
 
-  if (!asset) {
+  if (!asset || !CONTENT_TYPES[asset.format]) {
     return {
       row: null,
-      response: new Response("PDF not found", { status: 404 }),
+      response: new Response("Plan not found", { status: 404 }),
     };
   }
 
@@ -249,7 +256,7 @@ async function pdfResponse({
   upstream,
   usedHeadRangeFallback,
 }: {
-  row: Pick<FloorAssetRow, "id" | "original_filename">;
+  row: Pick<FloorAssetRow, "id" | "format" | "original_filename">;
   request: Request;
   method: "GET" | "HEAD";
   upstream: Response;
@@ -259,7 +266,7 @@ async function pdfResponse({
   const embedPdf = new URL(request.url).searchParams.get("embedpdf") === "1";
   const headers = pdfHeaders(
     row,
-    embedPdf ? "application/octet-stream" : "application/pdf",
+    embedPdf ? "application/octet-stream" : CONTENT_TYPES[row.format]!,
   );
   copyStorageHeaders(headers, upstream.headers);
   let status = upstream.status;
@@ -307,14 +314,14 @@ async function openedPdfResponse(
   const opened = await timing.measure("open", async () =>
     openFloorFile(await createClient(), assetId),
   );
-  if (!opened || opened.format !== "pdf") return null;
+  if (!opened || !CONTENT_TYPES[opened.format]) return null;
   try {
     const { upstream, usedHeadRangeFallback } = await timing.measure("r2-fetch", () =>
       fetchSignedPdf({ signedUrl: opened.url, method, range: request.headers.get("range") }),
     );
     if (isUsableUpstreamStatus(upstream.status)) {
       return pdfResponse({
-        row: { id: assetId, original_filename: opened.originalFilename },
+        row: { id: assetId, format: opened.format, original_filename: opened.originalFilename },
         request,
         method,
         upstream,

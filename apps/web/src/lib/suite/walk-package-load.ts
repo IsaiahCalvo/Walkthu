@@ -1,5 +1,6 @@
 import "server-only";
 
+import { normalizeLayerState } from "@/lib/annotation-layers";
 import { isFormValueRow, type FormValueRow } from "@/lib/form-values";
 import { noteToPlainText } from "@/lib/node-list-export";
 import { parsePageOrder } from "@/lib/page-order";
@@ -40,7 +41,7 @@ export async function loadWalkPackageInput(
 ): Promise<Omit<WalkPackageZipInput, "exportedAt"> | null> {
   const walkQuery = supabase
       .from("walkthroughs")
-      .select("id,name,address,page_order")
+      .select("id,name,address,page_order,annotation_layers")
       .eq("id", walkthroughId)
       .is("deleted_at", null);
   const floorsQuery = supabase
@@ -93,7 +94,7 @@ export async function loadWalkPackageInput(
     walkQuery.maybeSingle(), floorsQuery, readNodes,
     loadSuiteFields({ supabase, walkthroughId, ownerId }), readMedia, readNotes, walkNoteQuery,
   ]);
-  const walk = walkResult.data as { id: string; name: string; address: string | null; page_order: unknown } | null;
+  const walk = walkResult.data as { id: string; name: string; address: string | null; page_order: unknown; annotation_layers: unknown } | null;
   if (walkResult.error || !walk) return null;
   if (floorsResult.error || nodesResult.error) {
     throw new Error("The walk's pages or nodes could not be read.");
@@ -142,6 +143,7 @@ export async function loadWalkPackageInput(
     })),
     categories,
     marks,
+    layers: normalizeLayerState(walk.annotation_layers),
     formValues,
     pageLocations: suite.pageLocations,
     // A walk whose media can't be read still sends its pages and devices,

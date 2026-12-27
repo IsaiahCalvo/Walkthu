@@ -68,10 +68,12 @@ export async function appendNodeNotes(
   signal?: AbortSignal,
   walkNote?: string,
   nodeKey: readonly NodeKeyEntry[] = [],
+  /** Each page's number in the walk's file, when this plan is one part of it. */
+  numbers: readonly number[] = [],
 ) {
   const walkText = walkNote?.trim() ?? "";
   if (notes.length === 0 && !walkText && nodeKey.length === 0) return;
-  const pageNumbers = new Map(doc.getPages().map((page, index) => [page, index + 1]));
+  const pageNumbers = new Map(doc.getPages().map((page, index) => [page, numbers[index] ?? index + 1]));
   const ordered = [...notes].sort((first, second) => pageNumbers.get(first.planPage)! - pageNumbers.get(second.planPage)!);
   const regular = doc.embedStandardFont(StandardFonts.Helvetica);
   const bold = doc.embedStandardFont(StandardFonts.HelveticaBold);

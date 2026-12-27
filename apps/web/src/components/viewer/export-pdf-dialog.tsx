@@ -43,18 +43,19 @@ function moveChoice(event: KeyboardEvent<HTMLElement>) {
  */
 export function ExportPdfDialog({
   walkthroughId,
-  floorId,
   fileName,
   busy,
+  progress = null,
   error,
   onExport,
   onClose,
 }: {
   walkthroughId: string;
-  floorId: string | null;
-  /** The plan's name, under the heading. */
+  /** The walk's name, under the heading. */
   fileName: string;
   busy: boolean;
+  /** How far a file of several plans has got: "3 of 21". */
+  progress?: string | null;
   error: string | null;
   onExport: (choice: PdfExportChoice) => Promise<BuiltPdf | null>;
   onClose: () => void;
@@ -70,7 +71,7 @@ export function ExportPdfDialog({
     return () => cancelAnimationFrame(frame);
   }, [pages]);
   // The pages as they stood when the dialog opened; nothing behind it changes.
-  const [{ entries, activePageKey }] = useState(() => readExportPages(walkthroughId, floorId));
+  const [{ entries, activePageKey }] = useState(() => readExportPages(walkthroughId));
   const [sourceMarked, setSourceMarked] = useState<ReadonlySet<string> | null>(null);
   const { marksOf } = useSheetMarks(walkthroughId, true);
 
@@ -214,7 +215,7 @@ export function ExportPdfDialog({
         </div>
         <div className="xpdf-foot">
           {busy
-            ? <span className="xpdf-busy" role="status"><Spinner /> Preparing export…</span>
+            ? <span className="xpdf-busy" role="status"><Spinner /> Preparing export{progress ? ` ${progress}` : ""}…</span>
             : <span className="xpdf-summary" aria-live="polite">{summary.charAt(0).toUpperCase() + summary.slice(1)}</span>}
           <button type="button" className={buttonClass("ghost")} onClick={close} disabled={busy}>Cancel</button>
           <button type="button" className={buttonClass("primary")} onClick={() => void run()} disabled={busy || blocked}>

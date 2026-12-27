@@ -6,7 +6,7 @@ import {
 import { PDF_EXPORT_LIMITS } from "./limits";
 
 describe("assertCombinedPdfExportSnapshotBounds", () => {
-  it("rejects 501 saved annotations before the worker object budget", () => {
+  it("takes a plan with thousands of Nodes and stops past the cap", () => {
     const annotation = {
       type: "highlight" as const,
       id: "saved",
@@ -20,13 +20,13 @@ describe("assertCombinedPdfExportSnapshotBounds", () => {
 
     expect(() =>
       assertCombinedPdfExportSnapshotBounds(
-        { 1: Array.from({ length: 501 }, (_, index) => ({ ...annotation, id: `saved-${index}` })) },
+        { 1: Array.from({ length: PDF_EXPORT_LIMITS.maxAnnotations + 1 }, (_, index) => ({ ...annotation, id: `saved-${index}` })) },
         [],
       ),
-    ).toThrow(/too many PDF objects/i);
+    ).toThrow(/annotation records and is too large/i);
     expect(() =>
       assertCombinedPdfExportSnapshotBounds(
-        { 1: Array.from({ length: 500 }, (_, index) => ({ ...annotation, id: `saved-${index}` })) },
+        { 1: Array.from({ length: PDF_EXPORT_LIMITS.maxAnnotations }, (_, index) => ({ ...annotation, id: `saved-${index}` })) },
         [],
       ),
     ).not.toThrow();

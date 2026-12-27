@@ -18,7 +18,7 @@ export function PdfPrintItem({ walkthroughId, floors, activeFloorId, title, onDo
   /** Runs as soon as it is drawn, as if pressed (Ctrl+P opens the menu so). */
   startNow?: boolean;
 }) {
-  const { status, error, canExport, exportActiveFloor, scopeKey } = usePdfExport({
+  const { status, error, canExport, exportWalk, scopeKey } = usePdfExport({
     walkthroughId, floors, activeFloorId, title, finishWhenClosed: true,
   });
   const runningKey = `print:${scopeKey}`;
@@ -34,7 +34,7 @@ export function PdfPrintItem({ walkthroughId, floors, activeFloorId, title, onDo
     // Closed and opened again, the menu finds this file still on its way.
     if (isExportRunning(runningKey)) return;
     const over = startRunningExport(runningKey);
-    void exportActiveFloor("print").then((built) => {
+    void exportWalk("print").then((built) => {
       if (built && mounted.current) onDone?.();
     }).finally(over);
   };

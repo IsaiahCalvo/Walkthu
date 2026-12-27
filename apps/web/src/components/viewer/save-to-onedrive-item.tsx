@@ -29,7 +29,7 @@ export function SaveToOneDriveItem({ walkthroughId, floors, activeFloorId, title
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState<{ name: string; webUrl: string | null; place: string } | null>(null);
   if (!on) return null;
-  const names = walkFileNames(floors, activeFloorId, title);
+  const names = walkFileNames(floors, title);
   const savedUrl = safeHttpsUrl(saved?.webUrl);
 
   return (

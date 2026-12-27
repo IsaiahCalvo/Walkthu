@@ -22,10 +22,10 @@ export function TabDownload({
   floors: ReadonlyArray<FloorRecord>;
   activeFloorId: string | null;
 }) {
-  const { canExport, exportActiveFloor, status, error } = usePdfExport({ walkthroughId, floors, activeFloorId, title });
-  const exportRef = useRef(exportActiveFloor);
+  const { canExport, exportWalk, status, error } = usePdfExport({ walkthroughId, floors, activeFloorId, title });
+  const exportRef = useRef(exportWalk);
   useEffect(() => {
-    exportRef.current = exportActiveFloor;
+    exportRef.current = exportWalk;
   });
   useEffect(() => {
     if (!canExport) return undefined;

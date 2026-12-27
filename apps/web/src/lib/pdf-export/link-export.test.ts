@@ -3,6 +3,7 @@ import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString, decod
 import type { MarkLink } from "@/lib/survey-tool-marks";
 import { assembleFloorExportAnnotations, type FloorExportAnnotationRecord } from "./assemble-floor-export";
 import { bakeAnnotationsIntoPdf } from "./bake-annotations";
+import { joinPlanPdfs } from "./join-plans";
 
 const floorId = "00000000-0000-4000-8000-000000000020";
 const otherFloor = "00000000-0000-4000-8000-000000000021";
@@ -68,9 +69,31 @@ describe("hyperlinks in exported PDFs", () => {
     expect(area.dict.lookup(PDFName.of("BS"), PDFDict).toString()).toContain("/S /D");
   });
 
-  it("keeps the box and opens nothing for a page of another plan", async () => {
+  it("keeps the box and opens nothing for a page of another plan when the plan goes out alone", async () => {
     const { dict, action } = await exported({ kind: "page", floorId: otherFloor, pageIndex: 0, style: "underline" });
     expect(text(dict, "Subtype")).toBe("/Link");
     expect(action).toBeUndefined();
+  });
+
+  it("opens the other plan's page in the file of a whole walk", async () => {
+    const plan = await PDFDocument.create();
+    plan.addPage([600, 800]);
+    const other = await PDFDocument.create();
+    other.addPage([500, 500]);
+    other.addPage([600, 800]).setRotation(degrees(90));
+    const part = (await bakeAnnotationsIntoPdf(
+      await plan.save(),
+      assembleFloorExportAnnotations([
+        link({ kind: "area", floorId: otherFloor, pageIndex: 1, rect: { x: 0, y: 0, width: 0.5, height: 0.25 }, style: "box" }),
+      ], floorId),
+      { pageLayout: { floorId, assetId: "a", order: [], numbers: [1], walkPages: { [`${floorId}:0`]: 1, [`${otherFloor}:0`]: 2, [`${otherFloor}:1`]: 3 } } },
+    )) as Uint8Array;
+    const doc = await PDFDocument.load(await joinPlanPdfs([
+      { bytes: part, name: "A", positions: [1] },
+      { bytes: await other.save(), name: "B", positions: [2, 3] },
+    ]));
+    const annots = doc.getPage(0).node.lookup(PDFName.of("Annots"), PDFArray);
+    const action = annots.lookup(0, PDFDict).lookup(PDFName.of("A"), PDFDict);
+    expect(text(action, "D")).toBe(`[ ${doc.getPage(2).ref} /FitR 0 0 150 400 ]`);
   });
 });

@@ -2,6 +2,7 @@ import JSZip from "jszip";
 import { PDFDict, PDFDocument, PDFHexString, PDFName, degrees } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { PageOrderReference } from "@/lib/page-order";
+import { ownerLockedPdf } from "@/test/owner-locked-pdf";
 import { writeWalkPackageZip, type WalkPackageZipInput } from "./walk-package-zip";
 
 // A 1x1 PNG.
@@ -65,7 +66,7 @@ describe("writeWalkPackageZip", () => {
     expect(pkg.pages.map((p: { title: string; widthPt: number; heightPt: number }) => [p.title, p.widthPt, p.heightPt])).toEqual([
       ["Level 1, page 1", 1224, 792],
       ["Level 1, page 2", 792, 612],
-      ["Site", 1, 1],
+      ["Site", 0.75, 0.75],
       ["Roof", 400, 300],
     ]);
     expect(pkg.items.map((i: { tag: string; pageId: string }) => [i.tag, i.pageId])).toEqual([["C-1", "P02"], ["C-2", "P03"]]);
@@ -75,7 +76,7 @@ describe("writeWalkPackageZip", () => {
     expect(second.getPageCount()).toBe(1);
     expect(second.getPage(0).getRotation().angle).toBe(90);
     expect(pkg.notes).toEqual([
-      'P03 ("Site") is a PNG picture, not a PDF. It is saved here as a one-page PDF the size of the picture (one pixel to one point).',
+      'P03 ("Site") is a PNG picture, not a PDF. It is saved here as a one-page PDF the size of the picture (three quarters of a point to a pixel, as Walkthru shows it).',
       'P04 ("Roof") is a HEIC picture, not a PDF. It is saved as it is: pages/P04.heic.',
     ]);
   });
@@ -99,9 +100,34 @@ describe("writeWalkPackageZip", () => {
       ["f1:1000001", 1224],
     ]);
     expect(pkg.items).toEqual([expect.objectContaining({ tag: "On copy", pageId: "P03", suiteId: "n1" })]);
-    expect(result.left).toEqual({ plainNodes: 0, noPage: 1 });
+    expect(result.left).toEqual({ plainNodes: 0, noPage: 1, plans: 0 });
     const turned = await PDFDocument.load(await zip.file("pages/P02.pdf")!.async("uint8array"));
     expect(turned.getPage(0).getRotation().angle).toBe(180);
+  });
+
+  it("leaves marks on a hidden layer out and says how many, but keeps a hidden redaction", async () => {
+    const point = (xPct: number, yPct: number) => ({ xPct, yPct });
+    const line = [point(0.1, 0.1), point(0.4, 0.4)];
+    const mark = (id: string, layerId: string | undefined, extra: object = {}) => ({
+      id, floor_id: "f1", page_index: 0, kind: "pen", created_at: "2026-12-24T00:00:00Z", deleted_at: null,
+      stroke: { points: line, geometry: { type: "centerline", segments: [line] }, color: "#112233", opacity: 1, widthPx: 4, layerId, ...extra },
+    }) as unknown as NonNullable<WalkPackageZipInput["marks"]>[number];
+    const box = [point(0.1, 0.1), point(0.3, 0.1), point(0.1, 0.2), point(0.3, 0.2)];
+    const redaction = { textMarkup: { kind: "redact", text: "", quads: [box] } };
+    const layers = { layers: [{ id: "default", name: "Layer 1", visible: true }, { id: "l2", name: "Private", visible: false }], pdfOpacity: 1 };
+    const shown = await writeWalkPackageZip(await input({ marks: [mark("m1", undefined), mark("m2", "l2")], layers }));
+    expect(shown.package.notes).toContain("1 mark is on a hidden layer, so it is left out.");
+    expect(JSON.stringify(shown.package)).toContain("m1");
+    expect(JSON.stringify(shown.package)).not.toContain("m2");
+    const cut = await writeWalkPackageZip(await input({ marks: [mark("r", "l2", redaction)], layers, listRedactions: true }));
+    expect(cut.toCut).toBe(1);
+  });
+
+  it("leaves a locked PDF out and counts it, never sending scrambled pages", async () => {
+    const base = await input();
+    const result = await writeWalkPackageZip({ ...base, download: async (path) => (path === "w/a.pdf" ? ownerLockedPdf() : base.download(path)) });
+    expect(result.left.plans).toBe(1);
+    expect(result.package.pages).toHaveLength(2);
   });
 
   it("carries what was typed into a PDF's form fields", async () => {
@@ -124,7 +150,7 @@ describe("writeWalkPackageZip", () => {
   it("still writes the package when a drawing can't be read", async () => {
     const { pkg } = await open((await writeWalkPackageZip(await input({ download: async () => null }))).bytes);
     expect(pkg.pages).toEqual([]);
-    expect(pkg.notes).toContain('The drawing for "Level 1" could not be read, so its pages are left out.');
+    expect(pkg.notes).toContain('The drawing for "Level 1" is locked or could not be read, so its pages are left out.');
   });
 
   it("names a renamed walk's pages after the walk when it has one plan (#376)", async () => {

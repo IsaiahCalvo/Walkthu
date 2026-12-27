@@ -7,7 +7,7 @@ import {
   type PdfExportSnapshotByteBudget,
 } from "./snapshot-budget";
 import {
-  fetchBoundedPdfSnapshotRows,
+  fetchAllBoundedPdfSnapshotRows,
   type PdfExportSnapshotTransport,
 } from "./snapshot-stream";
 
@@ -49,13 +49,10 @@ export async function fetchConfirmedFloorAnnotationSnapshot({
   url.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
   url.searchParams.set("floor_id", `eq.${floorId}`);
   url.searchParams.set("deleted_at", "is.null");
-  url.searchParams.set("order", "created_at.asc");
-  url.searchParams.set(
-    "limit",
-    String(PDF_EXPORT_LIMITS.maxAnnotations + 1),
-  );
-  const data = await fetchBoundedPdfSnapshotRows({
+  url.searchParams.set("order", "created_at.asc,id.asc");
+  const data = await fetchAllBoundedPdfSnapshotRows({
     url,
+    maxRows: PDF_EXPORT_LIMITS.maxAnnotations,
     accessToken: transport.accessToken,
     publishableKey: transport.publishableKey,
     dbSchema: transport.dbSchema,

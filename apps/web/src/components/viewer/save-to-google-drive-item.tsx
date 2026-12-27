@@ -154,7 +154,7 @@ export function SaveToGoogleDriveItem({ walkthroughId, floors, activeFloorId, ti
               <div className="min-w-0">
                 <p className={DIALOG_TITLE}>Save to Google Drive</p>
                 <p className={`${DIALOG_SUB} break-all`}>
-                  {walkFileNames(floors, activeFloorId, title)[format]} goes in My Drive › {GOOGLE_SAVE_FOLDER}.
+                  {walkFileNames(floors, title)[format]} goes in My Drive › {GOOGLE_SAVE_FOLDER}.
                 </p>
               </div>
               <DialogCloseButton onClick={close} touchTarget />

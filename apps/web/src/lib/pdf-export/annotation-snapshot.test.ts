@@ -67,9 +67,25 @@ describe("fetchConfirmedFloorAnnotationSnapshot", () => {
     );
     expect(requestedUrl.searchParams.get("floor_id")).toBe(`eq.${floorId}`);
     expect(requestedUrl.searchParams.get("deleted_at")).toBe("is.null");
-    expect(requestedUrl.searchParams.get("limit")).toBe(
-      String(PDF_EXPORT_LIMITS.maxAnnotations + 1),
-    );
+    expect(requestedUrl.searchParams.get("order")).toBe("created_at.asc,id.asc");
+  });
+
+  it("reads past the 1,000 rows Supabase puts in one answer", async () => {
+    const rows = Array.from({ length: 2_300 }, (_, index) =>
+      row({ id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}` }));
+    const fetchImpl = vi.fn(async (url: URL) => {
+      const from = Number(url.searchParams.get("offset"));
+      const limit = Math.min(1_000, Number(url.searchParams.get("limit")));
+      return new Response(JSON.stringify(rows.slice(from, from + limit)));
+    });
+    const result = await fetchConfirmedFloorAnnotationSnapshot({
+      transport: { ...transportWith([]), fetchImpl },
+      walkthroughId,
+      floorId,
+      signal: new AbortController().signal,
+    });
+    expect(new Set(result.map((item) => item.id)).size).toBe(2_300);
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
   });
 
   it("queries one exact live walkthrough/floor snapshot and canonicalizes it", async () => {

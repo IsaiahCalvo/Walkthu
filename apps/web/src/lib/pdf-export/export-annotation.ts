@@ -250,8 +250,8 @@ export type ExportLink = {
   color: string;
   strokeWidthPx: number;
   style: LinkStyle;
-  /** Null when it opens a page of another plan, which this file doesn't hold. */
-  target: { href: string } | { pageIndex: number; rect?: LinkRect } | null;
+  /** With a floorId it opens a page of another plan, which only a whole walk's file holds. */
+  target: { href: string } | { floorId?: string; pageIndex: number; rect?: LinkRect };
 };
 
 export type ExportAnnotation = (
