@@ -60,10 +60,17 @@ describe("callouts in exported PDFs", () => {
     const media = { widthPt: 1000, heightPt: 500 };
     const tip = pctPointToPdfPoint(leader[0]!, media, 0);
     expect(numbers("CL").slice(0, 2)).toEqual([tip.x, tip.y]);
-    // Rect spans the tip (200, 200) to the box's far corner (700, 400).
-    expect(numbers("Rect")).toEqual([200, 200, 700, 400]);
+    // Rect spans the tip (200, 200), with room for its arrowhead, to the box's far corner (700, 400).
+    const [left, bottom, right, top] = numbers("Rect") as [number, number, number, number];
+    expect([right, top]).toEqual([700, 400]);
+    expect(left).toBeCloseTo(bottom);
+    expect(200 - left).toBeGreaterThan(5);
+    expect(200 - left).toBeLessThan(12);
     // RD (left, top, right, bottom) leaves exactly the box: 500..700 x 350..400.
-    expect(numbers("RD")).toEqual([300, 0, 0, 150]);
+    const [rdLeft, rdTop, rdRight, rdBottom] = numbers("RD") as [number, number, number, number];
+    expect(left + rdLeft).toBeCloseTo(500);
+    expect(bottom + rdBottom).toBeCloseTo(350);
+    expect([rdTop, rdRight]).toEqual([0, 0]);
   });
 
   it("writes a text box's alignment and formatting", async () => {

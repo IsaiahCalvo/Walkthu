@@ -1,46 +1,184 @@
-import { Workbook } from "exceljs";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { type Cell, Workbook, type Worksheet } from "exceljs";
+import { PDFDocument, type PDFFont, StandardFonts, rgb } from "pdf-lib";
+import { excelCellValue, excelCellWords } from "./excel-cell-words";
+import { UNREADABLE_EXCEL } from "./plan-file-words";
 import { safeUnzip } from "./visio/safe-unzip";
 
 const MAX_WORKBOOK_BYTES = 12 * 1024 * 1024;
 const MAX_XML_BYTES = 32 * 1024 * 1024;
-const ROWS_PER_PAGE = 28;
-const COLS_PER_PAGE = 6;
+const MAX_PAGES = 100;
+const LEFT = 26;
+const TOP = 566;
+const WIDTH = 740;
+const HEIGHT = 540;
+const SIZE = 8;
+const LINE = 10;
+const PAD = 3;
+/** A column narrower than this would break most words. */
+const NARROWEST = 30;
 
+type Placed = { cell: Cell; words: string[]; bold: boolean; size: number };
+
+/** Words broken to a width, long words too, so nothing is cut away. */
+function broken(text: string, font: PDFFont, size: number, width: number): string[] {
+  const fits = (words: string) => font.widthOfTextAtSize(words, size) <= width;
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (fits(next)) { line = next; continue; }
+    if (line) lines.push(line);
+    line = "";
+    for (const letter of word) {
+      if (line && !fits(line + letter)) { lines.push(line); line = ""; }
+      line += letter;
+    }
+  }
+  return line ? [...lines, line] : lines;
+}
+
+/** Runs of columns that fit across one page. */
+function acrossPages(widths: { column: number; width: number }[]) {
+  const pages: { column: number; width: number }[][] = [];
+  let left = 0;
+  for (const next of widths) {
+    if (!pages.length || left + next.width > WIDTH) { pages.push([]); left = 0; }
+    pages.at(-1)!.push(next);
+    left += next.width;
+  }
+  return pages;
+}
+
+function shownColumns(sheet: Worksheet) {
+  const columns: { column: number; width: number }[] = [];
+  for (let column = 1; column <= sheet.columnCount; column++) {
+    const { hidden, width } = sheet.getColumn(column);
+    if (!hidden) columns.push({ column, width: Math.min(WIDTH, Math.max(NARROWEST, (width ?? 8.43) * 5.25 + 4)) });
+  }
+  const all = columns.reduce((sum, { width }) => sum + width, 0);
+  // A sheet a little wider than the page is drawn a little smaller, on one page.
+  if (all > WIDTH && all <= WIDTH * 1.4) return columns.map((each) => ({ ...each, width: (each.width * WIDTH) / all }));
+  return columns;
+}
+
+function fillOf(cell: Cell) {
+  const fill = cell.fill;
+  const argb = fill?.type === "pattern" && fill.pattern === "solid" ? fill.fgColor?.argb : undefined;
+  return argb ? inkOf(argb) : null;
+}
+function inkOf(argb: string) {
+  const [red, green, blue] = [2, 4, 6].map((at) => parseInt(argb.slice(at, at + 2), 16) / 255);
+  return Number.isFinite(red! + green! + blue!) ? rgb(red!, green!, blue!) : null;
+}
+
+/** A workbook's sheets as pages to look at and mark, as Excel shows them. */
 export async function excelReferencePdf(file: File): Promise<File> {
   if (file.size > MAX_WORKBOOK_BYTES) throw new Error("Choose an Excel workbook under 12 MB.");
   const bytes = await file.arrayBuffer();
-  safeUnzip(new Uint8Array(bytes), () => false, MAX_XML_BYTES);
   const workbook = new Workbook();
-  await workbook.xlsx.load(bytes);
+  try {
+    safeUnzip(new Uint8Array(bytes), () => false, MAX_XML_BYTES);
+    await workbook.xlsx.load(bytes);
+  } catch (error) {
+    throw new Error(UNREADABLE_EXCEL, { cause: error });
+  }
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const boldFont = await pdf.embedFont(StandardFonts.HelveticaBold);
   const glyphs = new Set(font.getCharacterSet());
-  const encode = (text: string) => Array.from(text.replace(/\s+/g, " "), (char) => glyphs.has(char.codePointAt(0)!) ? char : "?").join("");
+  const encode = (text: string) => Array.from(text.replace(/\s+/g, " ").trim(), (char) => glyphs.has(char.codePointAt(0)!) ? char : "?").join("");
+  const addPage = () => {
+    if (pdf.getPageCount() >= MAX_PAGES) throw new Error(`This workbook needs more than ${MAX_PAGES} pages. Choose a smaller workbook.`);
+    return pdf.addPage([792, 612]);
+  };
 
   for (const sheet of workbook.worksheets) {
-    if (!sheet.actualRowCount) continue;
-    const rows = Math.ceil(sheet.rowCount / ROWS_PER_PAGE);
-    const columns = Math.ceil(sheet.columnCount / COLS_PER_PAGE);
-    if (pdf.getPageCount() + rows * columns > 100) throw new Error("This workbook needs more than 100 reference pages. Choose a smaller workbook.");
+    if (sheet.state !== "visible" || !sheet.actualRowCount) continue;
+    const columns = shownColumns(sheet);
+    const widthOf = new Map(columns.map(({ column, width }) => [column, width]));
+    const rows: number[] = [];
+    for (let row = 1; row <= sheet.rowCount; row++) if (!sheet.getRow(row).hidden) rows.push(row);
 
-    for (let row = 1; row <= sheet.rowCount; row += ROWS_PER_PAGE) {
-      for (let column = 1; column <= sheet.columnCount; column += COLS_PER_PAGE) {
-        const page = pdf.addPage([792, 612]);
-        page.drawText(encode(`${sheet.name} · rows ${row}–${Math.min(row + ROWS_PER_PAGE - 1, sheet.rowCount)}`), { x: 26, y: 580, font, size: 12 });
-        for (let index = 0; index < ROWS_PER_PAGE && row + index <= sheet.rowCount; index++) {
-          const line = sheet.getRow(row + index);
-          for (let cell = 0; cell < COLS_PER_PAGE && column + cell <= sheet.columnCount; cell++) {
-            const x = 26 + cell * 123;
-            const y = 551 - index * 19;
-            page.drawRectangle({ x, y: y - 5, width: 123, height: 19, borderWidth: 0.35, borderColor: rgb(0.7, 0.7, 0.7) });
-            const text = encode(line.getCell(column + cell).text).slice(0, 90);
-            let visible = text;
-            while (visible && font.widthOfTextAtSize(visible, 8) > 115) visible = visible.slice(0, -1);
-            if (visible) page.drawText(visible, { x: x + 4, y, size: 8, font });
+    /** The room a cell has: its own column, or all the columns it is merged over. */
+    const roomOf = (cell: Cell) => {
+      let room = widthOf.get(cell.fullAddress.col) ?? 0;
+      for (let column = cell.fullAddress.col + 1; column <= sheet.columnCount; column++) {
+        const next = sheet.getCell(cell.fullAddress.row, column);
+        if (!next.isMerged || next.master !== cell) break;
+        room += widthOf.get(column) ?? 0;
+      }
+      return room;
+    };
+    const place = (cell: Cell): Placed | null => {
+      if (cell.isMerged && cell.master !== cell) return null;
+      const text = encode(excelCellWords(cell));
+      const bold = cell.font?.bold === true;
+      const room = roomOf(cell) - PAD * 2;
+      return text && room > 0 ? { cell, bold, size: SIZE, words: broken(text, bold ? boldFont : font, SIZE, room) } : null;
+    };
+
+    // The same row is as high on every page across, so the pages line up.
+    const heights = rows.map((row) => {
+      let lines = 1;
+      for (const { column } of columns) lines = Math.max(lines, place(sheet.getCell(row, column))?.words.length ?? 1);
+      return Math.min(HEIGHT, Math.max(15, lines * LINE + 5));
+    });
+
+    for (let first = 0; first < rows.length;) {
+      let last = first;
+      let used = 0;
+      while (last < rows.length && used + heights[last]! <= HEIGHT) used += heights[last++]!;
+      for (const across of acrossPages(columns)) {
+        const page = addPage();
+        page.drawText(encode(`${sheet.name} · rows ${rows[first]}–${rows[last - 1]}`), { x: LEFT, y: 580, font, size: 12 });
+        let y = TOP;
+        for (let index = first; index < last; index++) {
+          const height = heights[index]!;
+          y -= height;
+          let x = LEFT;
+          across.forEach(({ column, width }, at) => {
+            const cell = sheet.getCell(rows[index]!, column);
+            const hides = (other: number, down: number) => {
+              const from = sheet.getCell(rows[down]!, across[other]!.column);
+              return cell.isMerged && from.isMerged && from.master === cell.master;
+            };
+            // A merged cell is one box, drawn from its first corner on this page.
+            const covered = (at > 0 && hides(at - 1, index)) || (index > first && hides(at, index - 1));
+            if (!covered) {
+              let wide = width;
+              let high = height;
+              for (let next = at + 1; next < across.length && hides(next, index); next++) wide += across[next]!.width;
+              for (let next = index + 1; next < last && hides(at, next); next++) high += heights[next]!;
+              const fill = fillOf(cell.master);
+              page.drawRectangle({ x, y: y + height - high, width: wide, height: high, borderWidth: 0.35, borderColor: rgb(0.7, 0.7, 0.7), ...(fill ? { color: fill } : {}) });
+            }
+            x += width;
+          });
+          x = LEFT;
+          for (const { column, width } of across) {
+            const placed = place(sheet.getCell(rows[index]!, column));
+            if (placed) {
+              const { cell, words, size } = placed;
+              const face = placed.bold ? boldFont : font;
+              const room = roomOf(cell);
+              const side = cell.alignment?.horizontal?.replace("general", "");
+              const value = excelCellValue(cell);
+              const toRight = side === "right" || (!side && (typeof value === "number" || value instanceof Date));
+              const argb = cell.font?.color?.argb;
+              words.slice(0, Math.floor((height - 5) / LINE) || 1).forEach((line, at) => {
+                const spare = room - face.widthOfTextAtSize(line, size) - PAD;
+                page.drawText(line, {
+                  x: x + (toRight ? spare : side === "center" ? (spare + PAD) / 2 : PAD),
+                  y: y + height - LINE * (at + 1) - 0.5,
+                  size, font: face, color: (argb && inkOf(argb)) || rgb(0, 0, 0),
+                });
+              });
+            }
+            x += width;
           }
         }
       }
+      first = last;
     }
   }
   if (!pdf.getPageCount()) throw new Error("The workbook has no cells to import.");

@@ -15,6 +15,7 @@ import {
 import {
   circlePolyline,
   calloutHeadParts,
+  calloutHeadSize,
   calloutLeaderBody,
   pathArrowheads,
   shaftBetweenHeads,
@@ -1185,12 +1186,16 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
       ? cloudFillCommands("rect", boxCorners, cloudIntensity, borderWidthPt, 1)
       : null;
 
+  // The head reaches past the leader's tip, and a line half its width past its
+  // knee: room for both, or PDF readers cut them off.
+  const headPt = arrowheadStyle === "none" ? 0 : calloutHeadSize(leaderWidthPt);
+  const reach = (index: number) => [leaderWidthPt / 2 + headPt, leaderWidthPt / 2, 0][index]!;
   let rect = leader
     ? {
-        x1: Math.min(box.x1, ...leader.map((point) => point.x)),
-        y1: Math.min(box.y1, ...leader.map((point) => point.y)),
-        x2: Math.max(box.x2, ...leader.map((point) => point.x)),
-        y2: Math.max(box.y2, ...leader.map((point) => point.y)),
+        x1: Math.min(box.x1, ...leader.map((point, index) => point.x - reach(index))),
+        y1: Math.min(box.y1, ...leader.map((point, index) => point.y - reach(index))),
+        x2: Math.max(box.x2, ...leader.map((point, index) => point.x + reach(index))),
+        y2: Math.max(box.y2, ...leader.map((point, index) => point.y + reach(index))),
       }
     : { ...box };
   if (boxCloud) {

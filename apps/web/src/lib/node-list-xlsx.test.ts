@@ -17,7 +17,7 @@ it("exports styled cells as a workbook and uploads those bytes to a SharePoint l
   const sheet = await zip.file("xl/worksheets/sheet1.xml")!.async("string");
   expect(sheet).toContain('autoFilter ref="A1:R2"');
   expect(sheet).toContain('r="A1" s="1"');
-  expect(sheet).toContain('r="A2"><v>1</v>');
+  expect(sheet).toContain('r="A2" s="2"><v>1</v>');
   expect(sheet).toContain('r="B2" s="2" t="inlineStr"><is><t xml:space="preserve">=A1&lt;&amp;');
   expect(sheet).toContain("2026-12-07 00:00 UTC");
   expect(await zip.file("xl/styles.xml")!.async("string")).toContain('patternType="solid"');

@@ -6,6 +6,7 @@ import { DialogCloseButton } from "@/components/dialog-close-button";
 import { buttonClass } from "@/components/dialog-look";
 import { DialogScrim } from "@/components/dialog-presence";
 import { Spinner } from "@/components/spinner";
+import { Expander } from "@/components/ui/expander";
 import {
   EXPORT_MARK_MODES,
   parsePageList,
@@ -61,6 +62,13 @@ export function ExportPdfDialog({
   const [marks, setMarks] = useState<ExportMarks>("annotated");
   const [pages, setPages] = useState<ExportPagesChoice>("all");
   const [custom, setCustom] = useState("");
+  // The field can take focus only once its section has begun to open.
+  const customInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (pages !== "custom") return;
+    const frame = requestAnimationFrame(() => customInput.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [pages]);
   // The pages as they stood when the dialog opened; nothing behind it changes.
   const [{ entries, activePageKey }] = useState(() => readExportPages(walkthroughId, floorId));
   const [sourceMarked, setSourceMarked] = useState<ReadonlySet<string> | null>(null);
@@ -180,14 +188,14 @@ export function ExportPdfDialog({
                 </button>
               ))}
             </div>
-            {pages === "custom" ? (
+            <Expander open={pages === "custom"} className="xpdf-fold">
               <div className="xpdf-custom">
                 <input
                   className="xpdf-input"
                   aria-label="Pages to export"
                   placeholder={numPages > 3 ? `Like 1-3, ${numPages}` : "Like 1-2"}
                   value={custom}
-                  autoFocus
+                  ref={customInput}
                   disabled={busy}
                   onChange={(event) => setCustom(event.target.value)}
                   onKeyDown={(event) => {
@@ -200,7 +208,7 @@ export function ExportPdfDialog({
                     : customCheck && "error" in customCheck ? customCheck.error : "Pages and ranges, split by commas."}
                 </p>
               </div>
-            ) : null}
+            </Expander>
           </div>
           {error && !busy ? <p className="xpdf-error" role="alert">{error}</p> : null}
         </div>

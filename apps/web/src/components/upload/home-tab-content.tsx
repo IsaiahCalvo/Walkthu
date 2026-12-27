@@ -17,6 +17,7 @@ import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-bounda
 import { ShareModal } from "@/components/viewer/share-modal";
 import { planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
 import { shownReason, uploadAndCreateWalkthrough } from "@/lib/upload-flow";
+import { UNSUPPORTED_AT_HOME, UNSUPPORTED_FILE } from "@/lib/plan-file-words";
 import { desktopHooks, newWalkFailureReason, type StartedWalk } from "@/lib/desktop/desktop-app";
 import {
   NEW_WALK_REFUSED_EVENT,
@@ -686,7 +687,10 @@ function HomeTab({
         const { excelReferencePdf } = await import("@/lib/excel-reference-pdf");
         plan = await excelReferencePdf(file);
       } catch (error) {
-        reportUploadFailure(failureWords("Could not open the Excel workbook.", error), retry);
+        // Its own words are about the file, which Retry can't change.
+        const aboutTheFile = error instanceof Error && /workbook/i.test(error.message);
+        if (aboutTheFile) reportUploadFailure(error.message);
+        else reportUploadFailure(failureWords("Could not open the Excel workbook.", error), retry);
         return;
       }
     }
@@ -707,7 +711,7 @@ function HomeTab({
       });
       // A file Walkthru can't read stays unreadable: no Retry for it.
       const hopeless = result.code === "unsupported_format" || result.code === "empty" || result.code === "too_large";
-      reportUploadFailure(shownReason(result.reason), hopeless ? undefined : retry);
+      reportUploadFailure(result.reason === UNSUPPORTED_FILE ? UNSUPPORTED_AT_HOME : shownReason(result.reason), hopeless ? undefined : retry);
       return;
     }
 

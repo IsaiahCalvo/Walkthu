@@ -52,14 +52,54 @@ export type NodeListInput = Pick<
   timeZone?: string | null;
 };
 
-function tipTapText(node: unknown): string {
+type NoteNode = { type?: unknown; text?: unknown; attrs?: Record<string, unknown> | null; content?: unknown };
+
+const ROMAN: [number, string][] = [
+  [1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"],
+  [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"],
+];
+
+/** An item's number as its list shows it: 1, a, A, i or I. */
+function listNumber(value: number, style: string): string {
+  let text = String(value);
+  if (/roman/.test(style)) {
+    text = "";
+    for (const [amount, letters] of ROMAN) for (; value >= amount; value -= amount) text += letters;
+  } else if (/alpha|latin/.test(style)) {
+    text = "";
+    for (; value > 0; value = Math.floor((value - 1) / 26)) text = String.fromCharCode(97 + ((value - 1) % 26)) + text;
+  }
+  return /^upper/.test(style) ? text.toUpperCase() : text;
+}
+
+/** A note's words, a line for each line on screen, lists with their marks. */
+function noteLines(node: unknown): string {
   if (!node || typeof node !== "object") return "";
-  const record = node as { type?: unknown; text?: unknown; content?: unknown };
-  if (typeof record.text === "string") return record.text;
-  const children = Array.isArray(record.content) ? record.content : [];
-  const parts = children.map(tipTapText).filter(Boolean);
-  const blockTypes = new Set(["doc", "bulletList", "orderedList", "listItem", "table", "tableRow"]);
-  return parts.join(blockTypes.has(String(record.type)) ? "\n" : "");
+  const { type, text, attrs, content } = node as NoteNode;
+  if (typeof text === "string") return text;
+  if (type === "hardBreak") return "\n";
+  if (type === "youtube") return typeof attrs?.src === "string" ? attrs.src : "";
+  const children: NoteNode[] = Array.isArray(content) ? content : [];
+  if (type === "paragraph" || type === "heading" || type === "codeBlock") return children.map(noteLines).join("");
+  if (type === "tableRow") {
+    const cells = children.map((cell) => noteLines(cell).replace(/\n+/g, " ").trim());
+    return cells.some(Boolean) ? cells.join(" | ") : "";
+  }
+  const mark = (item: NoteNode, index: number) => {
+    if (type === "bulletList") return attrs?.listStyle === "dash" ? "\u2013 " : "\u2022 ";
+    if (type === "taskList") return item.attrs?.checked ? "[x] " : "[ ] ";
+    if (type !== "orderedList") return "";
+    const start = typeof attrs?.start === "number" ? attrs.start : 1;
+    return `${listNumber(start + index, String(attrs?.listStyle ?? ""))}. `;
+  };
+  return children
+    .map((child, index) => {
+      const words = noteLines(child);
+      const lead = mark(child, index);
+      return words && lead ? lead + words.replace(/\n/g, "\n   ") : words;
+    })
+    .filter(Boolean)
+    .join("\n");
 }
 
 /** Notes are stored as TipTap JSON; older rows may be plain text. */
@@ -68,7 +108,7 @@ export function noteToPlainText(note: Pick<NoteRecord, "text"> | undefined) {
   if (!raw) return "";
   if (!raw.startsWith("{")) return raw;
   try {
-    return tipTapText(JSON.parse(raw)).replace(/\n{3,}/g, "\n\n").trim();
+    return noteLines(JSON.parse(raw)).replace(/\n{3,}/g, "\n\n").trim();
   } catch {
     return raw;
   }

@@ -13,7 +13,7 @@ import {
 } from "@/app/actions/walkthrough-upload-actions";
 import type { PdfFirstPagePreview } from "./pdf-first-page-preview";
 import { savePdfPageRastersInBackground } from "./pdf-page-rasters-background";
-import { blamesTheFile, EMPTY_FILE, TOO_LARGE_FILE, UNSUPPORTED_FILE, unreadablePdfReason } from "./plan-file-words";
+import { blamesTheFile, EMPTY_FILE, UNREADABLE_VISIO, TOO_LARGE_FILE, UNSUPPORTED_FILE, unreadablePdfReason } from "./plan-file-words";
 
 export type UploadProgress = {
   percent: number;
@@ -147,7 +147,8 @@ async function convertVisioUpload(file: File): Promise<{ file: File } | { error:
     const { importVisioFloor } = await import("./visio-import");
     return { file: await importVisioFloor(file) } as const;
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "Could not read the Visio drawing." } as const;
+    const message = error instanceof Error ? error.message : "";
+    return { error: /^Choose a|has no pages|paper dimensions/.test(message) ? message : UNREADABLE_VISIO } as const;
   }
 }
 

@@ -175,6 +175,28 @@ describe("csv helpers", () => {
     expect(noteToPlainText({ text: null })).toBe("");
   });
 
+  it("keeps a note's lists, line breaks and tables readable", () => {
+    const p = (...content: unknown[]) => ({ type: "paragraph", content });
+    const t = (text: string) => ({ type: "text", text });
+    const list = (type: string, attrs: object, items: unknown[][], item = "listItem") =>
+      ({ type, attrs, content: items.map((content) => ({ type: item, content })) });
+    const doc = { type: "doc", content: [
+      p(t("one"), { type: "hardBreak" }, t("two")),
+      list("bulletList", { listStyle: "disc" }, [[p(t("a")), list("orderedList", { listStyle: "lower-roman" }, [[p(t("x"))], [p(t("y"))]])]]),
+      list("orderedList", { start: 3, listStyle: "upper-alpha" }, [[p(t("c"))], [p(t("d"))]]),
+      { type: "taskList", content: [
+        { type: "taskItem", attrs: { checked: true }, content: [p(t("done"))] },
+        { type: "taskItem", attrs: { checked: false }, content: [p(t("to do"))] },
+      ] },
+      { type: "table", content: [{ type: "tableRow", content: [
+        { type: "tableHeader", content: [p(t("h1"))] }, { type: "tableCell", content: [p(t("h2")), p(t("more"))] },
+      ] }] },
+    ] };
+    expect(noteToPlainText({ text: JSON.stringify(doc) }).split("\n")).toEqual([
+      "one", "two", "• a", "   i. x", "   ii. y", "C. c", "D. d", "[x] done", "[ ] to do", "h1 | h2 more",
+    ]);
+  });
+
   it("formats clocks and file names", () => {
     expect(formatClock(5_000)).toBe("0:05");
     expect(formatClock(3_725_000)).toBe("1:02:05");

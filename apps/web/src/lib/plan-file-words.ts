@@ -7,6 +7,13 @@ export const LOCKED_PDF =
   "This PDF is locked with a password. Save a copy without the password and add that one.";
 export const DAMAGED_PDF =
   "Walkthru can’t read that PDF. It may be damaged. Open it in a PDF viewer, save it again, and try that copy.";
+export const UNREADABLE_VISIO =
+  "Walkthru can’t read that Visio drawing. Open it in Visio, save it again as .vsdx, and try that copy.";
+export const UNREADABLE_EXCEL =
+  "Walkthru can’t read that workbook. Open it in Excel, save it again, and try that copy.";
+/** Home takes more kinds of file than a walk that is open. */
+export const UNSUPPORTED_AT_HOME =
+  "That file type isn’t supported. Use a PDF, Visio, Excel, photo or Kal Voe job (.kvjob) file.";
 const NO_PREVIEW = "Couldn’t prepare the PDF preview. Try the file again.";
 
 /** Why a PDF could not be opened. Only an error about the file blames the file. */
