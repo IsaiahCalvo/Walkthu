@@ -41,7 +41,7 @@ import { modalOpen } from "./fit-shortcut-keys";
 import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
 import { HistoryPanel } from "./floor-rail-history-panel";
-import { RailFootAccount, RailFootButtons, useToolBarSwitches, type RailPanelState } from "./floor-rail-foot";
+import { railFootKeeps, RailFootAccount, RailFootButtons, useToolBarSwitches, type RailPanelState } from "./floor-rail-foot";
 import { useWalkAccount, useWalkFrame } from "./phone-walk-frame";
 import { useLibraryOwner } from "./library/library-context";
 import SurveyMarkLibraryPanel from "@/vendor/survey-viewer/src/markLibrary/MarkLibraryPanel.jsx";
@@ -635,6 +635,11 @@ export function FloorRail({
         // sideways or a short window keeps both in reach (Survey's
         // short-screen rail).
         className={`relative z-[1] flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] phone:w-9 ${isPhone ? SIDE_STRIP_SHORT_SCREEN : SIDE_STRIP_VERY_SHORT} phone:overflow-hidden`}
+        style={
+          hasFootAccount && !isCollapsed
+            ? { paddingBottom: railFootKeeps({ account: Boolean(account), history: mode === "edit" }) }
+            : undefined
+        }
       >
         {/* Phone: the tools, as Survey's rail (Pan, Select, the groups and
             the open group's tools); the panels rise from the dock's pill.

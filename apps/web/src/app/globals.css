@@ -342,11 +342,12 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --pressed-2: #131315;
   /* Disabled words and icons: body ink at 36%, as Survey's --disabled-ink. */
   --disabled-ink: rgba(210, 209, 204, 0.36);
-  /* Survey's chrome sizes (Survey src/styles.css), so the markup bars match. */
-  --chrome-bar-h: 36px;
-  --chrome-control: 28px;
-  --chrome-glyph: 16px;
-  --chrome-gap: 6px;
+  /* The bars' sizes come from the suite's one table (SUITE-RULES, "The sizes of
+     the bars and rails"). A bar's height counts the line under it. */
+  --chrome-bar-h: var(--kv-size-tool-bar);
+  --chrome-control: var(--kv-size-tool-button);
+  --chrome-glyph: var(--kv-size-tool-icon);
+  --chrome-gap: var(--kv-size-tool-gap);
   --chrome-colour-btn: 22px;
   --chrome-colour-gap: 4px;
   --chrome-field-radius: 10px;

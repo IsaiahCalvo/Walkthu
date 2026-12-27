@@ -44,6 +44,8 @@ describe("Space on a button in a walk (#957)", () => {
     share.focus();
     expect(spaceOn(share)).toBe(false);
     expect(screen.getByTestId("tool").textContent).toBe("pan");
+    // A drag makes it a pan, not a tap.
+    fireEvent.pointerDown(document.body);
     fireEvent.keyUp(window, { key: " ", code: "Space" });
     expect(screen.getByTestId("tool").textContent).toBe("select");
   });

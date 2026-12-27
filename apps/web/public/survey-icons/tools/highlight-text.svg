@@ -1,10 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 242 280">
-  <defs>
-    <mask id="highlight-cutout">
-      <rect width="242" height="280" fill="white"/>
-      <path d="M67 68H191V96H141V212H117V96H67Z" fill="black"/>
-    </mask>
-  </defs>
-  <path d="M37 62Q41 44 59 44H223Q241 44 237 62L205 218Q201 236 183 236H19Q1 236 5 218Z" fill="#fff" mask="url(#highlight-cutout)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none"><path fill="currentColor" fill-rule="evenodd" d="M7.1 3.25h13.1a1.75 1.75 0 0 1 1.7 2.13l-3.1 14a1.75 1.75 0 0 1-1.7 1.37H4a1.75 1.75 0 0 1-1.7-2.13l3.1-14A1.75 1.75 0 0 1 7.1 3.25Z M8.15 7.75h8.1v1.5h-3.3v7.5h-1.5v-7.5h-3.3Z"></path></g></svg>

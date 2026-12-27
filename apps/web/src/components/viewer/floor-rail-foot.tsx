@@ -1,5 +1,7 @@
 "use client";
 
+import { SuiteIcon } from "@/components/ui/suite-icon";
+import { iconHistory } from "@/vendor/survey-look/suiteIcons";
 import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import { AccountMenu } from "@/components/account-menu";
 import { HomeIcon } from "@/components/upload/home/home-icons";
@@ -111,11 +113,7 @@ export function RailFootButtons({
 }
 
 export function HistoryGlyph({ size }: { size: number }) {
-  return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3.0156 10H7M3.0156 10V6M3.0156 10L6.34315 6.34315C9.46734 3.21895 14.5327 3.21895 17.6569 6.34315C20.781 9.46734 20.781 14.5327 17.6569 17.6569C14.5327 20.781 9.46734 20.781 6.34315 17.6569C5.55928 16.873 4.97209 15.9669 4.58158 15M12 9V13L15 14.5" />
-    </svg>
-  );
+  return <SuiteIcon icon={iconHistory} size={size} />;
 }
 
 function HistoryButton({ round, active, onClick }: { round: boolean; active: boolean; onClick: () => void }) {
@@ -186,6 +184,16 @@ function RailAccount({ account, walkthroughId, band }: { account: WalkAccount; w
   );
 }
 
+/**
+ * What the rail keeps under its icons while a panel is open: the stack above
+ * your picture is taller than the band that takes its place (41px), and no
+ * icon over it moves as a panel opens or closes (KAL-1023).
+ */
+export function railFootKeeps({ account, history }: { account: boolean; history: boolean }) {
+  const stack = 1 + 10 + (history ? 28 : 0) + (history && account ? 10 : 0) + (account ? 24 : 0) + 8;
+  return Math.max(0, stack - 41);
+}
+
 /** History and your picture: a stack in the rail, or the band under a panel. */
 export function RailFootAccount({
   account,
@@ -220,7 +228,7 @@ export function RailFootAccount({
   ) : (
     <div
       data-presence-footer="collapsed"
-      className="flex shrink-0 flex-col items-center gap-2.5 border-t border-[var(--rule)] bg-[var(--bg-chrome)] px-1.5 py-2.5"
+      className="flex shrink-0 flex-col items-center gap-[var(--kv-size-rail-foot-gap)] border-t border-[var(--rule)] bg-[var(--bg-chrome)] px-1.5 pt-[var(--kv-size-rail-foot-gap)] pb-[var(--kv-size-rail-foot-pad)]"
     >
       {historyButton}
       {picture}

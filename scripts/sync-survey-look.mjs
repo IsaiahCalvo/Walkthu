@@ -1,6 +1,10 @@
-// Survey's suite colour and motion file (src/styles/suite-tokens.css, made from
-// SUITE-RULES), mirrored byte for byte into apps/web/src/vendor/survey-look/
-// (KAL-966). Survey holds the one copy; globals.css points Walkthru's colour and motion names at it.
+// Survey's suite file of colours, motion and bar sizes (src/styles/suite-tokens.css,
+// made from SUITE-RULES) and its file of icons (src/utils/suiteIcons.js, made from
+// its Icons.jsx), mirrored byte for byte into apps/web/src/vendor/survey-look/
+// (KAL-966, KAL-1023). Survey holds the one copy; globals.css points Walkthru's
+// names at the first, components/ui/suite-icon.tsx draws from the second.
+// The tool glyphs the bars use as masks (public/survey-icons/tools/*.svg) are
+// written from the icon file too, so no icon is typed twice.
 //
 // Run from the Walkthru root:
 //   node scripts/sync-survey-look.mjs ../Survey            copy Survey's files in, rewrite the manifest
@@ -10,15 +14,82 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-look");
 /** Survey files copied in. Each must import nothing, so the copy runs as it is. */
-export const FILES = Object.freeze(["src/styles/suite-tokens.css"]);
+export const FILES = Object.freeze(["src/styles/suite-tokens.css", "src/utils/suiteIcons.js"]);
+
+export const TOOL_ROOT = path.join(REPO_ROOT, "apps/web/public/survey-icons/tools");
+/** Each tool glyph's file name, and the icon it holds. */
+export const TOOL_GLYPHS = Object.freeze({
+  "area-redact": "iconAreaRedactTool",
+  "arrow": "iconArrow",
+  "audio-note": "iconAudioNote",
+  "callout": "iconCallout",
+  "cloud": "iconShapeCloud",
+  "counter": "iconCounter",
+  "draw-group": "iconDrawGroup",
+  "ellipse": "iconEllipse",
+  "eraser": "iconEraser",
+  "format-bold": "iconFormatBold",
+  "format-italic": "iconFormatItalic",
+  "format-strikethrough": "iconFormatStrikethrough",
+  "format-underline": "iconFormatUnderline",
+  "highlight-text": "iconTextHighlightTool",
+  "highlighter": "iconHighlighter",
+  "hyperlink": "iconHyperlink",
+  "image": "iconImage",
+  "insert-group": "iconInsertGroup",
+  "lasso-select-rounded": "iconLassoSelect",
+  "line": "iconLine",
+  "measure-angle": "iconMeasureAngle",
+  "measure-area": "iconMeasureArea",
+  "measure-group": "iconTapeMeasure",
+  "measure-length": "iconMeasureLength",
+  "measure-perimeter": "iconMeasurePerimeter",
+  "measure-polylength": "iconMeasurePolylength",
+  "measure-scale": "iconMeasureScale",
+  "measure-volume": "iconMeasureVolume",
+  "measure-wall-area": "iconMeasureWallArea",
+  "pan": "iconPan",
+  "pen": "iconPen",
+  "polygon": "iconPolygon",
+  "polyline": "iconPolyline",
+  "rect": "iconRect",
+  "ruler": "iconRuler",
+  "select": "iconSelectGroup",
+  "selection-cursor-rounded": "iconSelectCursor",
+  "shapes-group": "iconShapes",
+  "signature": "iconSignature",
+  "snapshot": "iconSnapshot",
+  "stamp": "iconStamp",
+  "text-box": "iconTextBox",
+  "text-group": "iconTextGroup",
+  "text-hyperlink": "iconFormatHyperlink",
+  "text-redact": "iconTextRedactTool",
+  "text-remove": "iconTextRemoveTool",
+  "text-select-rounded": "iconTextSelect",
+  "text-squiggly": "iconTextSquiggleTool",
+  "text-strikeout": "iconTextStrikeTool",
+  "text-underline": "iconTextUnderlineTool",
+});
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const mirrorPath = (file) => path.join(MIRROR_ROOT, path.basename(file));
+
+/** The tool glyph files as the mirrored icon file has them. */
+export async function toolGlyphFiles() {
+  const icons = await import(pathToFileURL(path.join(MIRROR_ROOT, "suiteIcons.js")).href);
+  return Object.entries(TOOL_GLYPHS).map(([name, icon]) => {
+    if (!icons[icon]) throw new Error(`Survey has no ${icon} now; point ${name}.svg at another icon`);
+    return {
+      file: path.join(TOOL_ROOT, `${name}.svg`),
+      text: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${icons[icon].box}">${icons[icon].body}</svg>\n`,
+    };
+  });
+}
 
 function surveyCommit(surveyRoot) {
   try {
@@ -44,8 +115,9 @@ export function readManifest() {
   return JSON.parse(readFileSync(path.join(MIRROR_ROOT, "manifest.json"), "utf8"));
 }
 
-/** The mirror's files that differ from the manifest (empty when they match). */
-export function verifyMirror() {
+/** The mirror's files that differ from the manifest, and the tool glyphs that
+ * differ from the mirrored icon file (empty when they match). */
+export async function verifyMirror() {
   const manifest = readManifest();
   const bad = [];
   for (const file of FILES) {
@@ -53,13 +125,16 @@ export function verifyMirror() {
     const full = mirrorPath(file);
     if (!want || !existsSync(full) || sha256(readFileSync(full)) !== want) bad.push(file);
   }
+  for (const { file, text } of await toolGlyphFiles()) {
+    if (!existsSync(file) || readFileSync(file, "utf8") !== text) bad.push(path.relative(REPO_ROOT, file));
+  }
   return bad;
 }
 
-function main(argv) {
+async function main(argv) {
   const args = argv.filter((a) => !a.startsWith("--"));
   if (argv.includes("--verify-only")) {
-    const bad = verifyMirror();
+    const bad = await verifyMirror();
     if (bad.length) {
       console.error(`The Survey look mirror differs from its manifest: ${bad.join(", ")}. Run node scripts/sync-survey-look.mjs ../Survey instead of editing it.`);
       process.exit(1);
@@ -85,7 +160,16 @@ function main(argv) {
     manifest.files[file] = sha256(bytes);
   }
   writeFileSync(path.join(MIRROR_ROOT, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  const names = readFileSync(path.join(MIRROR_ROOT, "suiteIcons.js"), "utf8").match(/(?<=^export const )icon\w+/gm);
+  writeFileSync(path.join(MIRROR_ROOT, "suiteIcons.d.ts"), `// Types for Survey's suiteIcons.js, written by scripts/sync-survey-look.mjs.
+export interface SuiteIconShape {
+  readonly box: string;
+  readonly body: string;
+}
+${names.map((name) => `export declare const ${name}: SuiteIconShape;`).join("\n")}
+`);
+  for (const { file, text } of await toolGlyphFiles()) writeFileSync(file, text);
   console.log(`Copied ${files.length} files from Survey ${manifest.surveyCommit.slice(0, 7)}.`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main(process.argv.slice(2));
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) await main(process.argv.slice(2));
