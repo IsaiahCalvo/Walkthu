@@ -30,6 +30,23 @@ function rowFrom(target: EventTarget | null): { menu: HTMLElement; row: HTMLElem
   return { menu, row };
 }
 
+/** The row each menu's strip sits on. */
+const rowOf = new WeakMap<HTMLElement, HTMLElement>();
+
+/** A menu whose rows change while it is open (a line of news under a row)
+ *  takes its strip along, or drops it with the row it sat on. */
+function followRows(menu: HTMLElement) {
+  const view = menu.ownerDocument.defaultView;
+  if (!view?.MutationObserver) return;
+  new view.MutationObserver(() => {
+    const strip = menu.querySelector<HTMLElement>(":scope > [data-menu-glide]");
+    const row = rowOf.get(menu);
+    if (!strip?.hasAttribute("data-shown") || !row) return;
+    if (menu.contains(row)) moveStrip(strip, menu, row);
+    else hide(menu);
+  }).observe(menu, { childList: true, subtree: true, characterData: true });
+}
+
 function stripOf(menu: HTMLElement): HTMLElement | null {
   const view = menu.ownerDocument.defaultView;
   // The strip is placed against the menu: it needs a positioned box.
@@ -40,12 +57,14 @@ function stripOf(menu: HTMLElement): HTMLElement | null {
     strip.setAttribute("data-menu-glide", "");
     strip.setAttribute("aria-hidden", "true");
     menu.insertBefore(strip, menu.firstChild);
+    followRows(menu);
   }
   return strip;
 }
 
 /** Places `strip` over `row`, gliding there unless it is just showing. */
 export function moveStrip(strip: HTMLElement, menu: HTMLElement, row: HTMLElement) {
+  rowOf.set(menu, row);
   const menuBox = menu.getBoundingClientRect();
   const box = row.getBoundingClientRect();
   const top = box.top - menuBox.top + menu.scrollTop - menu.clientTop;

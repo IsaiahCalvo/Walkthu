@@ -163,7 +163,7 @@ type UseGlobalWorkspaceAudioArgs = {
   /** Turn to this recording and stay on it until it is null again. */
   showRecordingId?: string | null;
   onDeleteRecording?: (recordingId: string) => void;
-  onRestoreRecording?: (recordingId: string) => void;
+  onRestoreRecording?: (recordingId: string, recording?: AudioRecordingRecord | null) => void;
 };
 
 export function useGlobalWorkspaceAudio({
@@ -191,8 +191,8 @@ export function useGlobalWorkspaceAudio({
     // Signed-in only: a guest on a view link has no deleted list.
     enabled: workspaceAudioActive && !(viewer.mode === "readonly" && viewer.invite !== true),
     walkthroughId,
-    onRestored: (restoredId) => {
-      onRestoreRecording?.(restoredId);
+    onRestored: (restoredId, recording) => {
+      onRestoreRecording?.(restoredId, recording);
       router.refresh();
     },
   });
@@ -506,11 +506,9 @@ export function useGlobalWorkspaceAudio({
   });
   const transcriptEdit = useGlobalWorkspaceTranscriptEdit({
     walkthroughId,
-    resetKey: [
-      audioTabActive ? "active" : "inactive",
-      recordingId ?? "none",
-      transcriptView,
-    ].join(":"),
+    // Not the view or the tab: a look at the Original or the Summary must not
+    // throw away an edit that isn't saved.
+    resetKey: recordingId ?? "none",
     visibleTranscriptRecord: audioTabActive ? visibleTranscriptRecord : null,
     visibleTranscriptCues: audioTabActive ? visibleTranscriptCues : [],
     onTranscriptSaved: ({
@@ -558,6 +556,9 @@ export function useGlobalWorkspaceAudio({
           cues,
         }),
       ]);
+      // The database stamps the Summary too, and a Summary edit that carries
+      // the old stamp is refused.
+      if (transcript.recording_id) void loadTranscriptContext(transcript.recording_id).catch(() => {});
     },
   });
 
@@ -600,7 +601,7 @@ export function useGlobalWorkspaceAudio({
   useEffect(() => {
     if (!workspaceAudioActive) return;
     queueMicrotask(() => setAudioCurrentMs(0));
-  }, [recordingId, transcriptView, workspaceAudioActive]);
+  }, [recordingId, workspaceAudioActive]);
 
   useEffect(() => {
     if (!workspaceAudioActive || !recordingId) return;

@@ -38,7 +38,7 @@ import {
   elapsedRecordingMs,
   optimisticCompletedRecording,
 } from "./recording-toggle-model";
-import { RecordingPhoneNote, RecordingToggleView } from "./recording-toggle-view";
+import { RecordingNote, RecordingToggleView } from "./recording-toggle-view";
 import { RecordingDockControl } from "./recording-dock-control";
 import { usePhoneDockStart } from "./phone-dock-store";
 import { recordingRoom } from "@walkthrough/shared";
@@ -68,6 +68,11 @@ const keptOnDevice = () =>
 const NEARLY_FULL =
   "This recording is almost as long as one file can hold. In about 10 minutes it saves by itself and a new one starts.";
 const STARTED_NEXT = "The last recording was full, so it was saved and a new one started.";
+// The mic went away mid-take: a headset ran flat, a cable came out, or the
+// browser took back its permission. The clock must not run on over silence.
+const MIC_CHANGED = "The microphone stopped, so that recording was saved and a new one started.";
+const MIC_GONE =
+  "The microphone stopped. The recording up to then is saved. Connect a microphone, then press Start.";
 
 // A Start that answers this late has audio from well before the row's start,
 // so Stop sends the device's own span with the end (Codex on PR 606).
@@ -150,6 +155,8 @@ export function RecordingToggle({
   // A take that fills one stored file (KAL-980) is saved, then the next starts.
   const [startNext, setStartNext] = useState(false);
   const onTakeRoomRef = useRef<(room: "nearly-full" | "full") => void>(() => {});
+  const onMicGoneRef = useRef<() => void>(() => {});
+  const micGoneRef = useRef(false);
 
   const elsewhere = activeRecordingId !== null && activeRecordingId !== ownTakeId;
   const isRecording = activeRecordingId !== null && !elsewhere;
@@ -404,6 +411,12 @@ export function RecordingToggle({
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
+      // Fires only when the mic goes away by itself, not on our own stop().
+      for (const track of stream.getTracks()) {
+        track.onended = () => {
+          if (streamRef.current === stream) onMicGoneRef.current();
+        };
+      }
       const context = new AudioContext();
       audioContextRef.current = context;
       const source = context.createMediaStreamSource(stream);
@@ -450,12 +463,21 @@ export function RecordingToggle({
       // Open the mic FIRST — if the user denies permission we don't want a
       // dangling DB row marked active with no audio source.
       const stream = await openMicStream();
+      const afterMicGone = micGoneRef.current;
+      micGoneRef.current = false;
       if (!stream) {
         releaseTab();
+        setErrorTone("danger");
         setError(
-          "Microphone access blocked. Allow it in your browser settings to record.",
+          afterMicGone
+            ? MIC_GONE
+            : "Microphone access blocked. Allow it in your browser settings to record.",
         );
         return;
+      }
+      if (afterMicGone) {
+        setErrorTone("info");
+        setError(MIC_CHANGED);
       }
 
       // Record from the press, not from the server's answer (#604): a slow
@@ -831,14 +853,32 @@ export function RecordingToggle({
         setError(NEARLY_FULL);
       }
     };
+    onMicGoneRef.current = () => {
+      if (!isRecording || recorderRef.current === null) return;
+      const wasPaused = isPaused;
+      handleStop();
+      if (wasPaused) {
+        setError(MIC_GONE);
+        return;
+      }
+      // Go on with whatever mic is left, so the walk is not lost.
+      micGoneRef.current = true;
+      setStartNext(true);
+    };
   });
+  // It can also go in the moment between the press of Start and the take.
+  useEffect(() => {
+    if (isRecording && streamRef.current?.getTracks().some((track) => track.readyState === "ended")) {
+      onMicGoneRef.current();
+    }
+  }, [isRecording]);
   useEffect(() => {
     if (!startNext || isPending || activeRecordingId !== null) return;
     setStartNext(false);
     const problem = error;
     handleStart();
     setErrorTone(problem ? errorTone : "info");
-    setError(problem ?? STARTED_NEXT);
+    setError(problem ?? (micGoneRef.current ? null : STARTED_NEXT));
     // Runs once the full take is saved; the rest is read as it stands then.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startNext, isPending, activeRecordingId]);
@@ -897,7 +937,7 @@ export function RecordingToggle({
         />,
         dockStart,
       )}
-      <RecordingPhoneNote error={error} errorTone={errorTone} onDismissError={() => setError(null)} />
+      <RecordingNote error={error} errorTone={errorTone} onDismissError={() => setError(null)} />
       </>
     );
   }

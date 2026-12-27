@@ -22,21 +22,27 @@ import { createPdfExportSnapshotTransport } from "@/lib/pdf-export/snapshot-stre
 import {
   PdfExportError,
   PdfExportTimeoutError,
+  PLAN_FILE_FAILED,
 } from "@/lib/pdf-export/errors";
+import { pdfPasswordFor } from "@/lib/pdf-passwords";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
 import { useViewerActiveState } from "./viewer-active-state";
 import { useViewerMode } from "./viewer-mode";
 import { sharedLinkExportSource, sharedLinkPhotoClient, sharedPlanUrl } from "@/lib/pdf-export/shared-link-source";
 import { tellExportFailed } from "./running-exports";
 import { usePageOrderDisplay } from "./page-order-display";
+import { whenExportPagesReady } from "./export-pages";
+import { exportParts, exportPlans, resolveExportPlan, walkExportName, type ExportPart } from "./export-plans";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { hiddenLayerIds, isOnHiddenLayer } from "@/lib/annotation-layers";
+import { areFileMarksHidden } from "./layers/file-marks-hidden";
 import { formValuesForExport } from "./form-fields/form-values-store";
 import { getLayersSnapshot } from "./layers/layers-store";
 import { sendWorkFirst } from "@/lib/send-work-first";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { readDeviceExportSource } from "@/lib/device-walkthrough/export-source";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import type { PlanPart } from "@/lib/pdf-export/join-plans";
 import type { FloorExportNodeRecord } from "@/lib/pdf-export/node-snapshot";
 import type { NodePhotoClient } from "@/lib/node-photo-export";
 import type { RedactionBoxes } from "@/lib/pdf-export/redacted-copy";
@@ -44,62 +50,30 @@ import type { WalkNoteClient } from "@/lib/walk-note";
 
 export type PdfExportStatus = "idle" | "working" | "success" | "error";
 
+/** The whole walk in one PDF: every plan's pages, in the order the walk shows them. */
+export type WalkExportMode = "download" | "print" | "save";
+
 /**
- * "save" makes the same PDF as a download and hands it back, for a cloud folder;
- * "redact" does too, for the redaction card.
+ * "save" makes the same PDF as a download and hands it back, for a cloud folder.
+ * The rest are one plan by itself.
+ * "redact" is the redaction card's.
  * "build" is that for saving back over the plan's own file: no Node photos and
  * no walk note.
  * "slides" is that for PowerPoint, with no Node notes pages: it has slides of
  * its own for them.
  */
-export type PdfExportMode = "download" | "print" | "save" | "build" | "slides" | "redact";
+export type PdfExportMode = WalkExportMode | "build" | "slides" | "redact";
 
 export type BuiltPdf = { blob: Blob; fileName: string };
 
-type ActivePdfFloor = {
-  floorId: string;
-  assetId: string;
-  sourceAssetId: string;
-  storagePath: string;
-  /** The plan's own name; the export adds "-annotated" (exportBaseName). */
-  fileName: string;
+type ExportJob = {
+  plan: NonNullable<ReturnType<typeof resolveExportPlan>>;
+  /** Its share of the walk's file; none when the plan goes out by itself. */
+  part?: ExportPart;
 };
 
-export function resolveActivePdfFloor(
-  floors: ReadonlyArray<FloorRecord>,
-  activeFloorId: string | null,
-  title: string,
-): ActivePdfFloor | null {
-  if (!activeFloorId) return null;
-  const floor = floors.find((candidate) => candidate.id === activeFloorId);
-  if (!floor?.active_asset_id) return null;
-  const asset = floor.floor_assets.find(
-    (candidate) => candidate.id === floor.active_asset_id,
-  );
-  if (!asset || asset.format !== "pdf") return null;
-  const cleanTitle = title.trim();
-  const cleanFloor = floor.name.trim();
-  const includeFloor =
-    floors.length > 1 &&
-    cleanFloor.length > 0 &&
-    cleanFloor.toLowerCase() !== cleanTitle.toLowerCase();
-  const descriptiveName = includeFloor
-    ? [cleanTitle, cleanFloor].filter(Boolean).join(" - ")
-    : cleanTitle || cleanFloor;
-  const baseName =
-    descriptiveName ||
-    asset.original_filename?.replace(/\.pdf$/i, "") ||
-    "document";
-  return {
-    floorId: floor.id,
-    assetId: asset.id,
-    sourceAssetId: asset.source_asset_id ?? asset.id,
-    storagePath: asset.storage_path,
-    fileName: baseName,
-  };
-}
-
 type DownloadExportModule = typeof import("@/lib/pdf-export/download-export");
+type ExportPdfRequest = Parameters<DownloadExportModule["buildAnnotatedPdfBlob"]>[0];
 
 const EXPORT_CHUNK_RETRY_DELAY_MS = 200;
 
@@ -285,12 +259,21 @@ async function addNodePhotos(
   }
 }
 
+/** A picture plan's own page, ready for its marks. */
+async function readPicturePlan(url: string, format: string, signal: AbortSignal): Promise<Uint8Array> {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new PdfExportError(PLAN_FILE_FAILED);
+  const { picturePlanPdf } = await import("@/lib/pdf-export/picture-plan");
+  return picturePlanPdf(new Uint8Array(await response.arrayBuffer()), format);
+}
+
 export function usePdfExport({
   walkthroughId,
   floors,
   activeFloorId,
   title,
   finishWhenClosed = false,
+  onePlan = false,
 }: {
   walkthroughId: string;
   floors: ReadonlyArray<FloorRecord>;
@@ -298,6 +281,8 @@ export function usePdfExport({
   title: string;
   /** The file still arrives after the menu that asked for it has closed. */
   finishWhenClosed?: boolean;
+  /** Only the plan on screen counts, and moving to another one stops the run. */
+  onePlan?: boolean;
 }) {
   const activeViewer = useViewerActiveState();
   const sharedLink = useViewerMode().sharedLink;
@@ -306,24 +291,28 @@ export function usePdfExport({
     scopeKey: string | null;
     status: PdfExportStatus;
     error: string | null;
+    /** How many of the walk's plans are in, while a file of several is made. */
+    done?: number;
+    of?: number;
   }>({ scopeKey: null, status: "idle", error: null });
   // Why the last run failed, for a caller that awaits it and shows it itself.
   const failure = useRef<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const runRef = useRef(0);
-  const target = useMemo(
-    () => resolveActivePdfFloor(floors, activeFloorId, title),
-    [activeFloorId, floors, title],
-  );
   const ownsViewer =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
-  const scopeKey = ownsViewer && target
-    ? `${walkthroughId}:${target.floorId}:${target.assetId}:${target.sourceAssetId}:${target.storagePath}`
-    : null;
+  // The files this can export. While they stay the same, so does a run.
+  const files = useMemo(() => {
+    const plans = onePlan
+      ? [resolveExportPlan(floors, activeFloorId, title)].filter((plan) => plan?.format === "pdf")
+      : exportPlans(floors, title);
+    return plans.map((plan) => `${plan!.floorId}:${plan!.assetId}:${plan!.sourceAssetId}:${plan!.storagePath}`).join("|");
+  }, [activeFloorId, floors, onePlan, title]);
+  const scopeKey = ownsViewer && files ? `${walkthroughId}:${files}` : null;
   const visibleState =
     state.scopeKey === scopeKey
       ? state
-      : { scopeKey, status: "idle" as const, error: null };
+      : { scopeKey, status: "idle" as const, error: null, done: undefined, of: undefined };
 
   useEffect(() => {
     runRef.current += 1;
@@ -345,15 +334,17 @@ export function usePdfExport({
     };
   }, [finishWhenClosed]);
 
-  const exportActiveFloor = useCallback(async (
-    mode: PdfExportMode = "download",
-    floorId = activeFloorId,
+  const run = useCallback(async (
+    mode: PdfExportMode,
+    /** The plans to write, first page first. */
+    jobsOf: (signal: AbortSignal) => ExportJob[] | Promise<ExportJob[]>,
+    fileName: string,
     /** Export PDF's dialog: marks or none, and which pages. */
     choice?: PdfExportChoice,
     redactions: readonly RedactionBoxes[] = [],
+    walkPages?: { current: Record<string, number> },
   ): Promise<BuiltPdf | null> => {
-    const target = resolveActivePdfFloor(floors, floorId, title);
-    if (!ownsViewer || !target) return null;
+    if (!ownsViewer) return null;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -370,138 +361,200 @@ export function usePdfExport({
     const deviceLink: { release: (() => void) | null } = { release: null };
     let built: BuiltPdf | null = null;
     let notSent = "";
+    // The plan being written, for a failure to name.
+    let at: ExportJob | null = null;
+    let several = false;
+
+    /** Which of the walk's plans it was, when there are several. */
+    const named = (error: string) =>
+      several && at ? `${floors.find((floor) => floor.id === at!.plan.floorId)?.name.trim() || "One plan"}: ${error}` : error;
+
+    /** One plan's file, its marks and its pages, ready to be written. */
+    const requestFor = async ({ plan: target, part }: ExportJob, first: boolean, signal: AbortSignal): Promise<ExportPdfRequest | null> => {
+      // A no-account file has no server copy: its marks and bytes come
+      // from this browser's storage.
+      const deviceFile = isDeviceWalkthrough(walkthroughId);
+      const planOnly = mode === "build" || mode === "slides";
+      const deviceSource = deviceFile ? await readDeviceExportSource(walkthroughId) : null;
+      if (deviceFile && !deviceSource) {
+        throw new PdfExportError("This file is no longer on this device.");
+      }
+      deviceLink.release = deviceSource?.release ?? null;
+      const serverSnapshot = async () => {
+        const client = createClient();
+        const transport = await createPdfExportSnapshotTransport({
+          client,
+          signal,
+        });
+        const byteBudget = createPdfExportSnapshotByteBudget();
+        const annotations = await fetchConfirmedFloorAnnotationSnapshot({
+          transport,
+          walkthroughId,
+          floorId: target.floorId,
+          signal,
+          byteBudget,
+        });
+        const edits = await fetchConfirmedImportedPdfAnnotationEditSnapshot({
+          transport,
+          walkthroughId,
+          floorId: target.floorId,
+          assetId: target.assetId,
+          sourceAssetId: target.sourceAssetId,
+          signal,
+          byteBudget,
+        });
+        const nodes = await fetchConfirmedFloorNodeSnapshot({
+          includeNotes: mode !== "slides",
+          knownCategories: window.__walkthroughPayloadRegistry?.get(walkthroughId)?.nodeTypes,
+          transport,
+          walkthroughId,
+          floorId: target.floorId,
+          signal,
+          byteBudget,
+        });
+        // Node photos go under their notes (#844). PowerPoint gives them
+        // slides of their own, so its pages leave them out.
+        if (!planOnly) await addNodePhotos(client, walkthroughId, nodes, signal);
+        // The walk's own note goes before the Node notes (KAL-960).
+        // PowerPoint gives it a slide; saved back over the plan it is left out.
+        // It is about the whole walk, so a pick of pages leaves it out too.
+        const walkNote = !first || planOnly || choice?.pages
+          ? ""
+          : await (await import("@/lib/walk-note")).loadWalkNote(client as unknown as WalkNoteClient, walkthroughId);
+        return { snapshot: annotations, importedEdits: edits, nodes, walkNote };
+      };
+      const sharedSnapshot = async (shared: NonNullable<typeof sharedLink>) => {
+        const source = sharedLinkExportSource(shared, target);
+        if (!planOnly) await addNodePhotos(sharedLinkPhotoClient(shared), walkthroughId, source.nodes, signal);
+        return {
+          snapshot: source.annotations,
+          importedEdits: source.importedEdits,
+          nodes: source.nodes,
+          walkNote: !first || planOnly || choice?.pages ? "" : source.walkNote,
+        };
+      };
+      const { snapshot, importedEdits, nodes, walkNote } = plain
+        ? { snapshot: [], importedEdits: [], nodes: [], walkNote: "" }
+        : deviceSource
+        ? { snapshot: deviceSource.annotations, importedEdits: deviceSource.importedEdits, nodes: [], walkNote: "" }
+        : sharedLink
+        ? await sharedSnapshot(sharedLink)
+        : await serverSnapshot();
+      if (runRef.current !== run || signal.aborted) return null;
+      const layers = isWebFeatureOn("layers") ? getLayersSnapshot(walkthroughId).layers : null;
+      const hidden = layers ? hiddenLayerIds(layers) : null;
+      const allStrokesByPage = assembleFloorExportAnnotations(
+        withShownNumbers(snapshot),
+        target.floorId,
+        layers && hidden
+          ? (record) => isOnHiddenLayer(record.stroke, layers, hidden)
+          : undefined,
+      );
+      // The PDF's own marks are on the default layer: hidden with it, they stay
+      // out too. A save back over the plan's file keeps them, or they'd be lost.
+      const noFileMarks = mode !== "redact" && mode !== "build" && layers !== null && areFileMarksHidden(layers);
+      const strokeAnnotationsByPage = mode === "redact"
+        ? (await import("@/lib/pdf-export/redacted-copy")).withOnlyTheseRedactions(allStrokesByPage, redactions)
+        : allStrokesByPage;
+      const nodeAnnotationsByPage = mapFloorNodesToExportAnnotations(nodes, target.floorId);
+      const annotationsByPage = mergeExportAnnotationsByPage(
+        strokeAnnotationsByPage,
+        nodeAnnotationsByPage,
+      );
+      assertCombinedPdfExportSnapshotBounds(annotationsByPage, importedEdits);
+      const formValues = await formValuesForExport(walkthroughId, target.assetId);
+      if (runRef.current !== run || signal.aborted) return null;
+      const sourceUrl =
+        deviceSource?.sourceUrl ??
+        (sharedLink ? sharedPlanUrl(sharedLink, target.assetId) : null) ??
+        floorAssetFileProxyUrl({
+          id: target.assetId,
+          storage_path: target.storagePath,
+        });
+      const sourceBytes = deviceSource?.sourceBytes ??
+        (target.format === "pdf" ? null : await readPicturePlan(sourceUrl, target.format, signal));
+      return {
+        sourceUrl,
+        ...(sourceBytes ? { sourceBytes } : {}),
+        password: pdfPasswordFor(target.assetId),
+        annotationsByPage,
+        importedEdits: noFileMarks ? [] : importedEdits,
+        pageLayout: {
+          floorId: target.floorId,
+          assetId: target.assetId,
+          order: pageOrder.filter(
+            (page) => page.floorId === target.floorId && page.assetId === target.assetId,
+          ),
+          ...(part?.pages ? { pages: part.pages } : {}),
+          ...(part ? { numbers: part.numbers, walkPages: walkPages?.current } : {}),
+          ...(plain ? { plain } : {}),
+          ...(noFileMarks ? { noFileMarks } : {}),
+        },
+        ...(walkNote ? { walkNote } : {}),
+        ...(formValues.length ? { formValues } : {}),
+        fileName: exportBaseName(fileName, choice),
+        signal,
+      };
+    };
+
     try {
       // The file is made from what the server has. This waits for uploads,
       // so it stays outside the export's own deadline.
       // A copy with no marks has nothing to wait for.
       if (!plain) notSent = await sendWorkFirst(walkthroughId);
       if (runRef.current !== run || controller.signal.aborted) return null;
-      await withPdfExportDeadline(controller, async (signal) => {
-        // A no-account file has no server copy: its marks and bytes come
-        // from this browser's storage.
-        const deviceFile = isDeviceWalkthrough(walkthroughId);
-        const planOnly = mode === "build" || mode === "slides";
-        const deviceSource = deviceFile ? await readDeviceExportSource(walkthroughId) : null;
-        if (deviceFile && !deviceSource) {
-          throw new PdfExportError("This file is no longer on this device.");
-        }
-        deviceLink.release = deviceSource?.release ?? null;
-        const serverSnapshot = async () => {
-          const client = createClient();
-          const transport = await createPdfExportSnapshotTransport({
-            client,
-            signal,
-          });
-          const byteBudget = createPdfExportSnapshotByteBudget();
-          const annotations = await fetchConfirmedFloorAnnotationSnapshot({
-            transport,
-            walkthroughId,
-            floorId: target.floorId,
-            signal,
-            byteBudget,
-          });
-          const edits = await fetchConfirmedImportedPdfAnnotationEditSnapshot({
-            transport,
-            walkthroughId,
-            floorId: target.floorId,
-            assetId: target.assetId,
-            sourceAssetId: target.sourceAssetId,
-            signal,
-            byteBudget,
-          });
-          const nodes = await fetchConfirmedFloorNodeSnapshot({
-            includeNotes: mode !== "slides",
-            knownCategories: window.__walkthroughPayloadRegistry?.get(walkthroughId)?.nodeTypes,
-            transport,
-            walkthroughId,
-            floorId: target.floorId,
-            signal,
-            byteBudget,
-          });
-          // Node photos go under their notes (#844). PowerPoint gives them
-          // slides of their own, so its pages leave them out.
-          if (!planOnly) await addNodePhotos(client, walkthroughId, nodes, signal);
-          // The walk's own note goes before the Node notes (KAL-960).
-          // PowerPoint gives it a slide; saved back over the plan it is left out.
-          // It is about the whole walk, so a pick of pages leaves it out too.
-          const walkNote = planOnly || choice?.pages
-            ? ""
-            : await (await import("@/lib/walk-note")).loadWalkNote(client as unknown as WalkNoteClient, walkthroughId);
-          return { snapshot: annotations, importedEdits: edits, nodes, walkNote };
-        };
-        const sharedSnapshot = async (shared: NonNullable<typeof sharedLink>) => {
-          const source = sharedLinkExportSource(shared, target);
-          if (!planOnly) await addNodePhotos(sharedLinkPhotoClient(shared), walkthroughId, source.nodes, signal);
-          return {
-            snapshot: source.annotations,
-            importedEdits: source.importedEdits,
-            nodes: source.nodes,
-            walkNote: planOnly || choice?.pages ? "" : source.walkNote,
-          };
-        };
-        const { snapshot, importedEdits, nodes, walkNote } = plain
-          ? { snapshot: [], importedEdits: [], nodes: [], walkNote: "" }
-          : deviceSource
-          ? { snapshot: deviceSource.annotations, importedEdits: deviceSource.importedEdits, nodes: [], walkNote: "" }
-          : sharedLink
-          ? await sharedSnapshot(sharedLink)
-          : await serverSnapshot();
-        if (runRef.current !== run || signal.aborted) return;
-        const layers = isWebFeatureOn("layers") ? getLayersSnapshot(walkthroughId).layers : null;
-        const hidden = layers ? hiddenLayerIds(layers) : null;
-        const allStrokesByPage = assembleFloorExportAnnotations(
-          withShownNumbers(snapshot),
-          target.floorId,
-          layers && hidden
-            ? (record) => isOnHiddenLayer(record.stroke, layers, hidden)
-            : undefined,
-        );
-        const strokeAnnotationsByPage = mode === "redact"
-          ? (await import("@/lib/pdf-export/redacted-copy")).withOnlyTheseRedactions(allStrokesByPage, redactions)
-          : allStrokesByPage;
-        const nodeAnnotationsByPage = mapFloorNodesToExportAnnotations(nodes, target.floorId);
-        const annotationsByPage = mergeExportAnnotationsByPage(
-          strokeAnnotationsByPage,
-          nodeAnnotationsByPage,
-        );
-        assertCombinedPdfExportSnapshotBounds(annotationsByPage, importedEdits);
-        const formValues = await formValuesForExport(walkthroughId, target.assetId);
-        const exportModule = await loadDownloadExportModule(signal);
-        if (runRef.current !== run || signal.aborted) return;
-        const deliver =
-          mode === "print"
-            ? exportModule.exportAndPrintPdf
-            : mode === "save" || mode === "build" || mode === "slides" || mode === "redact"
-              ? (request: Parameters<typeof exportModule.buildAnnotatedPdfBlob>[0]) =>
-                  exportModule.buildAnnotatedPdfBlob(request, fetch)
-              : exportModule.exportAndDownloadPdf;
-        const result = await deliver({
-          sourceUrl:
-            deviceSource?.sourceUrl ??
-            (sharedLink ? sharedPlanUrl(sharedLink, target.assetId) : null) ??
-            floorAssetFileProxyUrl({
-              id: target.assetId,
-              storage_path: target.storagePath,
-            }),
-          ...(deviceSource?.sourceBytes ? { sourceBytes: deviceSource.sourceBytes } : {}),
-          annotationsByPage,
-          importedEdits,
-          pageLayout: {
-            floorId: target.floorId,
-            assetId: target.assetId,
-            order: pageOrder.filter(
-              (page) => page.floorId === target.floorId && page.assetId === target.assetId,
-            ),
-            ...(choice?.pages ? { pages: choice.pages } : {}),
-            ...(plain ? { plain } : {}),
-          },
-          ...(walkNote ? { walkNote } : {}),
-          ...(formValues.length ? { formValues } : {}),
-          fileName: exportBaseName(target.fileName, choice),
-          signal,
+      const jobs = await jobsOf(controller.signal);
+      if (runRef.current !== run || controller.signal.aborted) return null;
+      if (!jobs.length) throw new PdfExportError("Every page of this file is deleted, so there is nothing to export.");
+      several = jobs.length > 1;
+      if (!several) {
+        at = jobs[0]!;
+        await withPdfExportDeadline(controller, async (signal) => {
+          const request = await requestFor(jobs[0]!, true, signal);
+          if (!request) return;
+          const exportModule = await loadDownloadExportModule(signal);
+          if (runRef.current !== run || signal.aborted) return;
+          const result = mode === "print"
+            ? await exportModule.exportAndPrintPdf(request)
+            : mode === "download"
+              ? await exportModule.exportAndDownloadPdf(request)
+              : await exportModule.buildAnnotatedPdfBlob(request, fetch);
+          built = { blob: result.blob, fileName: result.fileName };
         });
-        built = { blob: result.blob, fileName: result.fileName };
-      });
+      } else {
+        // One plan after another, each with its own time to finish, then all
+        // of them in one file.
+        const parts: PlanPart[] = [];
+        for (const job of jobs) {
+          at = job;
+          setState({ scopeKey, status: "working", error: null, done: parts.length, of: jobs.length });
+          const bytes = await withPdfExportDeadline(controller, async (signal) => {
+            const request = await requestFor(job, parts.length === 0, signal);
+            if (!request) return null;
+            const exportModule = await loadDownloadExportModule(signal);
+            const result = await exportModule.buildAnnotatedPdfBlob(request, fetch);
+            return new Uint8Array(await result.blob.arrayBuffer());
+          });
+          if (!bytes || runRef.current !== run) return null;
+          parts.push({
+            bytes,
+            name: floors.find((floor) => floor.id === job.plan.floorId)?.name.trim() || job.plan.fileName,
+            positions: job.part?.numbers ?? [],
+          });
+        }
+        at = null;
+        await withPdfExportDeadline(controller, async (signal) => {
+          const [{ joinPlanPdfs }, exportModule] = await Promise.all([
+            import("@/lib/pdf-export/join-plans"),
+            loadDownloadExportModule(signal),
+          ]);
+          const blob = new Blob([(await joinPlanPdfs(parts, signal)) as BlobPart], { type: "application/pdf" });
+          if (runRef.current !== run || signal.aborted) return;
+          built = { blob, fileName: exportModule.exportFileName(exportBaseName(fileName, choice)) };
+          if (mode === "download") exportModule.triggerBrowserDownload(blob, built.fileName);
+          if (mode === "print") exportModule.printPdfBlob(blob, built.fileName);
+        });
+      }
       if (runRef.current === run && !controller.signal.aborted) {
         setState({ scopeKey, status: "success", error: null });
         // PowerPoint ("slides") says so itself, once for all its plans.
@@ -512,7 +565,7 @@ export function usePdfExport({
     } catch (caught) {
       if (caught instanceof PdfExportTimeoutError && mode !== "redact" && runRef.current === run) {
         console.error("[pdf-export] Export timed out:", caught);
-        fail(caught.message);
+        fail(named(caught.message));
         return null;
       }
       if (
@@ -526,23 +579,57 @@ export function usePdfExport({
       if (mode === "redact") throw caught;
       console.error("[pdf-export] Export failed:", caught);
       fail(
-        caught instanceof PdfExportError
-          ? caught.message
-          : "Could not export this PDF. Try again.",
+        named(caught instanceof PdfExportError ? caught.message : "Could not export this PDF. Try again."),
       );
       return null;
     } finally {
       deviceLink.release?.();
       if (abortRef.current === controller) abortRef.current = null;
     }
-  }, [activeFloorId, floors, ownsViewer, pageOrder, scopeKey, sharedLink, title, walkthroughId]);
+  }, [floors, ownsViewer, pageOrder, scopeKey, sharedLink, walkthroughId]);
+
+  /** One plan by itself: saved back over its own file, on slides, or redacted. */
+  const exportActiveFloor = useCallback(async (
+    mode: Exclude<PdfExportMode, WalkExportMode>,
+    floorId = activeFloorId,
+    redactions: readonly RedactionBoxes[] = [],
+  ): Promise<BuiltPdf | null> => {
+    const plan = resolveExportPlan(floors, floorId, title);
+    if (!plan || (mode !== "slides" && plan.format !== "pdf")) return null;
+    return run(mode, () => [{ plan }], plan.fileName, undefined, redactions);
+  }, [activeFloorId, floors, run, title]);
+
+  /** The whole walk, or the pages picked from it, in one PDF. */
+  const exportWalk = useCallback(async (
+    mode: WalkExportMode,
+    choice?: PdfExportChoice,
+  ): Promise<BuiltPdf | null> => {
+    const plans = exportPlans(floors, title);
+    if (!plans.length) return null;
+    const walkPages = { current: {} as Record<string, number> };
+    const jobsOf = async (signal: AbortSignal): Promise<ExportJob[]> => {
+      if (plans.length === 1 && !choice?.pages) return [{ plan: plans[0]! }];
+      const { entries } = await whenExportPagesReady(walkthroughId, signal);
+      const found = exportParts(entries, choice?.pages ?? null);
+      walkPages.current = found.walkPages;
+      const jobs = found.parts.flatMap((part) => {
+        const plan = plans.find((candidate) => candidate.floorId === part.floorId);
+        return plan ? [{ plan, part }] : [];
+      });
+      return jobs.length || entries.length ? jobs : plans.map((plan) => ({ plan }));
+    };
+    return run(mode, jobsOf, walkExportName(floors, title), choice, [], walkPages);
+  }, [floors, run, title, walkthroughId]);
 
   return {
     status: visibleState.status,
     error: visibleState.error,
-    canExport: ownsViewer && target !== null,
+    /** How far a file of several plans has got: "3 of 21". */
+    progress: visibleState.of ? `${(visibleState.done ?? 0) + 1} of ${visibleState.of}` : null,
+    canExport: scopeKey !== null,
     scopeKey,
     exportActiveFloor,
+    exportWalk,
     lastFailure: useCallback(() => failure.current, []),
   };
 }

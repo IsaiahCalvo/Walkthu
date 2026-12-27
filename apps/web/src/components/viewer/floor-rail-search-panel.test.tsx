@@ -240,6 +240,25 @@ describe("SearchPanel", () => {
     if (!changeQuery) expect(jump).toHaveBeenCalledWith(expect.objectContaining({ sheetNumber: 2, matchIndex: 0 }), false);
   });
 
+  it("searches the other pages when one can't be read, and says so", async () => {
+    vi.mocked(loadPageTextData).mockImplementation(async (entry) => {
+      if (entry.pageIndex === 1) throw new Error("Invalid page request.");
+      return { text: "Front door", items: [], ranges: [], viewportTransform: [] };
+    });
+    const props = renderSearchPanel({ entries: [
+      sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 }),
+      sheet({ key: "floor-1:1", floorId: "floor-1", pageIndex: 1, sheetNumber: 2 }),
+      sheet({ key: "floor-1:2", floorId: "floor-1", pageIndex: 2, sheetNumber: 3 }),
+    ] });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "door" } });
+    await act(async () => { await vi.advanceTimersByTimeAsync(200); });
+    expect(props.onSearchResultsChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ sheetNumber: 1 }), expect.objectContaining({ sheetNumber: 3 }),
+    ]);
+    expect(document.querySelector(".search-text-panel__status")!.textContent).toContain("Couldn’t read 1 page");
+    expect(document.body.textContent).not.toContain("Searching…");
+  });
+
   it("combines whole word and case filters", async () => {
     vi.mocked(loadPageTextData).mockResolvedValue({
       text: "Door doorway door_1 door", items: [], ranges: [], viewportTransform: [],

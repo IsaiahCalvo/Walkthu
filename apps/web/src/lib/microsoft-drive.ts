@@ -4,6 +4,7 @@
 // hands back a short-lived download link; the PDF bytes come straight from
 // Microsoft to the browser.
 
+import { TOO_LARGE_FILE } from "@/lib/plan-file-words";
 import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import { rememberDriveSource } from "./drive-source";
 import { nativeShellSignIn } from "./native-shell-window";
@@ -66,6 +67,7 @@ export function driveHttpError(status?: number): { error: string; code?: string 
     case 423: return { error: "The file is locked in Microsoft 365. You can save a copy.", code: "locked" };
     case 429:
     case 503: return { error: "Microsoft 365 is busy. Try again shortly.", code: "busy" };
+    case 507: return { error: "There is no room left in OneDrive for this file.", code: "full" };
   }
 }
 
@@ -381,7 +383,7 @@ export async function browseDrive(
 
 /** A picked PDF as a File, downloaded straight from Microsoft. */
 // Walkthru takes plans up to 50 MB (upload-flow.ts). Said before the download, not after it.
-export const tooLargeToOpen = (size?: number) => (Number(size) > MAX_UPLOAD_BYTES ? "File too large — 50 MB max." : null);
+export const tooLargeToOpen = (size?: number) => (Number(size) > MAX_UPLOAD_BYTES ? TOO_LARGE_FILE : null);
 
 export async function openDrivePdf(
   client: FunctionsClient,

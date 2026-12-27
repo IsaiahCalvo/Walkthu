@@ -131,7 +131,7 @@ const toolDetails = {
   walkthru_list_recordings: ["List owned audio recordings and transcription status.", "read"],
   walkthru_get_transcript_and_actions: ["Read a recording's transcript, meeting summary, next steps and action items.", "read"],
   walkthru_upload_recording: ["Upload up to 4 MiB of base64 audio to a walkthrough, optionally linked to a node.", "create"],
-  walkthru_start_transcription: ["Run transcription and meeting notes for an uploaded recording.", "create"],
+  walkthru_start_transcription: ["Transcribe an uploaded recording and write its Summary.", "create"],
   walkthru_export_kvjob: ["Get an authenticated .kvjob download URL and a list and count of nodes left out because they have no Category.", "read"],
 } satisfies Record<AgentToolName, [string, "read" | "create" | "update" | "delete"]>;
 

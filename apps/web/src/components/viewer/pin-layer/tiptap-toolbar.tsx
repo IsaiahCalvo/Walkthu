@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type Dispatch } from "react";
+import { insertAfterSelection } from "./tiptap-insert-after";
 import type { Editor } from "@tiptap/react";
 import { ImagePlus, Pencil } from "lucide";
 import { MorphIcon } from "morphicons/react";
@@ -163,7 +164,7 @@ export function TipTapToolbar({
           title="Draw"
           onClick={() => {
             if (!dispatch) return;
-            editor.chain().focus().insertDrawingCanvas().run();
+            insertAfterSelection(editor, { type: "drawingCanvas" });
             dispatch({ type: "TOOLBAR_LOADOUT_SET", loadout: "draw" });
           }}
           className={dispatch ? TIPTAP_TOOLBAR_BTN_CLASS : TIPTAP_TOOLBAR_BTN_SLOT_CLASS}

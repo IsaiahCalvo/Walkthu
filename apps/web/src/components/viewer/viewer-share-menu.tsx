@@ -14,7 +14,8 @@ import { ExportPdfDialog } from "./export-pdf-dialog";
 import { ExportPowerPointItem } from "./export-powerpoint-item";
 import { PdfPrintItem } from "./pdf-print-item";
 import { modalOpen } from "./fit-shortcut-keys";
-import { resolveActivePdfFloor, usePdfExport } from "./use-pdf-export";
+import { exportPlans, walkExportName } from "./export-plans";
+import { usePdfExport } from "./use-pdf-export";
 import { ShareModal } from "./share-modal";
 import { sendWorkFirst } from "@/lib/send-work-first";
 import { useGuestSession } from "@/lib/use-guest-session";
@@ -131,7 +132,7 @@ export function ViewerShareMenu({
   // Survey's Print a flattened copy: Print here always is one, from the PDF
   // the marks are drawn into.
   const [printNow, setPrintNow] = useState(false);
-  const canPrint = !rail && resolveActivePdfFloor(floors, activeFloorId, title) !== null;
+  const canPrint = !rail && exportPlans(floors, title).length > 0;
   useEffect(() => {
     if (!canPrint) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -304,9 +305,12 @@ export function ViewerShareMenu({
                 {csvError ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError}</p> : null}
                 {/* Empty with the clouds off: its line goes with it. */}
                 <ShareMenuSeparator />
-                <div data-share-menu-group="">
-                  <SaveToOneDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title} />
-                  <SaveToGoogleDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title} />
+                {/* As wide as its longest row can be, so the menu holds still when a row's words change. */}
+                <div data-share-menu-group="" className="min-w-[234px]">
+                  <SaveToOneDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title}
+                    onDone={() => setMenuOpen(false)} />
+                  <SaveToGoogleDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title}
+                    onDone={() => setMenuOpen(false)} />
                   {viewOnly ? null : <SaveBackToOneDrive saveBack={saveBack} />}
                   {viewOnly ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
                 </div>
@@ -353,11 +357,11 @@ export function ViewerShareMenu({
       {exportOpen ? (
         <ExportPdfDialog
           walkthroughId={walkthroughId}
-          floorId={activeFloorId}
-          fileName={resolveActivePdfFloor(floors, activeFloorId, title)?.fileName ?? title}
+          fileName={walkExportName(floors, title)}
+          progress={pdf.progress}
           busy={pdf.status === "working"}
           error={pdf.status === "error" ? pdf.error : null}
-          onExport={(choice) => pdf.exportActiveFloor("download", activeFloorId, choice)}
+          onExport={(choice) => pdf.exportWalk("download", choice)}
           onClose={() => {
             setExportOpen(false);
             triggerRef.current?.focus({ preventScroll: true });

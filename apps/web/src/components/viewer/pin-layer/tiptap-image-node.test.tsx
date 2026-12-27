@@ -104,7 +104,7 @@ describe("ResizableImage — schema + attrs", () => {
     // inline style. We expect widthPct to come from the style (or data-width-pct
     // when present) and attrs.width to land at null.
     editor.commands.setContent(
-      '<img src="foo.png" data-width-pct="75" width="240" style="width: 75%" />',
+      '<img src="/api/media/x" data-width-pct="75" width="240" style="width: 75%" />',
     );
     const json = editor.getJSON() as ImageNode;
     const img = findNode(json, (n) => n.type === "image");

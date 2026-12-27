@@ -1,6 +1,5 @@
 "use client";
 
-import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { planDisplayName } from "@/lib/plan-display-name";
 import type { ExportNodePhoto, NodePhotoClient } from "@/lib/node-photo-export";
@@ -62,7 +61,7 @@ async function makePowerPoint({ walkthroughId, title, floors, buildFloor }: {
   buildFloor: (floorId: string) => Promise<BuiltPdf | null>;
 }): Promise<WalkFile> {
   const notSent = await sendWorkFirst(walkthroughId);
-  const { buildPowerPoint, renderPowerPointPlan, renderPowerPointImage, photoSlideImage } = await import("@/lib/pptx-export");
+  const { buildPowerPoint, renderPowerPointPlan, photoSlideImage } = await import("@/lib/pptx-export");
   const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list?format=summary`, { cache: "no-store" });
   if (!response.ok) throw new Error("Could not load the node summary.");
   const nodes: Parameters<typeof buildPowerPoint>[2] = await response.json();
@@ -73,14 +72,9 @@ async function makePowerPoint({ walkthroughId, title, floors, buildFloor }: {
     const asset = floor.floor_assets.find((candidate) => candidate.id === floor.active_asset_id);
     if (!asset) continue;
     const planName = planDisplayName(title, floors, floor);
-    if (asset.format === "pdf") {
-      const built = await buildFloor(floor.id);
-      if (!built) throw new Error(`Could not export ${floor.name}.`);
-      plans.push(...await renderPowerPointPlan(built.blob, planName));
-    } else {
-      const heic = asset.format === "heic" || asset.format === "heif";
-      plans.push(await renderPowerPointImage(floorAssetFileProxyUrl(asset), planName, heic));
-    }
+    const built = await buildFloor(floor.id);
+    if (!built) throw new Error(`Could not export ${floor.name}.`);
+    plans.push(...await renderPowerPointPlan(built.blob, planName));
   }
   const bytes = await buildPowerPoint(title, plans, nodes, nodePhotos.photos, nodePhotos.leftOut, walkNote);
   if (notSent) showToast(notSent, "warn");
@@ -120,7 +114,7 @@ export function useWalkFiles({ walkthroughId, title, floors, activeFloorId, fini
     if (format === "pptx") {
       return makePowerPoint({ walkthroughId, title, floors, buildFloor: (floorId) => pdf.exportActiveFloor("slides", floorId) });
     }
-    const built = await pdf.exportActiveFloor("save", undefined, { marks: "annotated", pages: null });
+    const built = await pdf.exportWalk("save", { marks: "annotated", pages: null });
     if (!built) throw new Error(pdf.lastFailure() ?? "Could not make the PDF. Try again.");
     return { bytes: new Uint8Array(await built.blob.arrayBuffer()), name: built.fileName, contentType: PDF_CONTENT_TYPE };
   }

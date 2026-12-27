@@ -129,8 +129,8 @@ it("brings a device and a mark back to the same spot when the file is opened in 
   const { pages: [page] } = await parseImportKvjob(new Blob([bytes as Uint8Array<ArrayBuffer>]));
   expect(page.pins[0].position.x).toBeCloseTo(0.1);
   expect(page.pins[0].position.y).toBeCloseTo(0.75);
-  const xs = page.marks[0].points.map((point) => point.xPct);
-  const ys = page.marks[0].points.map((point) => point.yPct);
+  const xs = page.marks[0].stroke.points.map((point) => point.xPct);
+  const ys = page.marks[0].stroke.points.map((point) => point.yPct);
   expect([Math.min(...xs), Math.max(...xs)]).toEqual([expect.closeTo(0.1), expect.closeTo(0.3)]);
   expect([Math.min(...ys), Math.max(...ys)]).toEqual([expect.closeTo(0.2), expect.closeTo(0.6)]);
 });
@@ -142,4 +142,21 @@ it("counts pins afresh and stacks marks as the walk shows them", async () => {
   }));
   const { pkg } = await open((await writeWalkPackageZip(await walk({ marks: [pin(1, 1, 5), pin(2, 2)] }))).bytes);
   expect(pkg.annotations.map(({ id, text }: { id: string; text: string }) => [id, text])).toEqual([["pin-2", "2"], ["pin-1", "1"]]);
+});
+
+it("keeps each page's scale and how each Category is drawn", async () => {
+  const scale = { ptPerUnit: 9, unit: "ft" as const, label: `1/8" = 1'` };
+  const look = { color: "#0891b2", fillColor: "#ffffff", glyph: "CA" };
+  const spot = [at(0, 0), at(0, 0)];
+  const { bytes } = await writeWalkPackageZip(await walk({
+    marks: [mark("scale", stroke(spot, { opacity: 0, pageScale: scale }), 1)],
+    categories: [{ id: "cam", name: "Camera", look }],
+  }));
+  const { pkg } = await open(bytes);
+  expect(pkg.pages[0]).not.toHaveProperty("scale");
+  // 1/8 inch on the paper for each real foot: 1 to 96.
+  expect(pkg.pages[1].inPerRealIn).toBeCloseTo(1 / 96);
+  const job = await parseImportKvjob(new Blob([bytes as Uint8Array<ArrayBuffer>]));
+  expect(job.pages.map((page) => page.scale)).toEqual([undefined, scale]);
+  expect(job.looks?.get("Camera")).toEqual(look);
 });

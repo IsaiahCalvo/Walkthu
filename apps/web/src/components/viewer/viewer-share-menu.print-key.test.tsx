@@ -37,8 +37,14 @@ it("prints the marked-up plan on Ctrl+P and Cmd+P, not the app round it (#1059)"
   expect(starts).toHaveBeenCalledWith("print");
 });
 
-it("leaves the browser's own print on a page with no PDF, and on a hidden walk", () => {
-  render(menu("image"));
+it("prints a plan that is a photo the same way", () => {
+  render(menu("jpeg"));
+  expect(fireEvent.keyDown(window, { key: "p", ctrlKey: true })).toBe(false);
+  expect(starts).toHaveBeenCalledWith("print");
+});
+
+it("leaves the browser's own print on a walk with no plan, and on a hidden walk", () => {
+  render(<ViewerShareMenu walkthroughId="walk" title="Test" floors={[]} activeFloorId={null} />);
   expect(fireEvent.keyDown(window, { key: "p", ctrlKey: true })).toBe(true);
   cleanup();
   render(<div hidden>{menu("pdf")}</div>);

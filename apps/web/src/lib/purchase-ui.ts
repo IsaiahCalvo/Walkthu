@@ -12,3 +12,9 @@ export function purchaseUiHidden(win: Window | undefined = globalThis.window): b
 export function planLimitWords(text: string, win?: Window): string {
   return purchaseUiHidden(win) ? text.replace(/\s*Upgrade to Pro\b[^.]*\./g, "") : text;
 }
+
+/** True for a refusal from the plan itself: trying again never helps, a bigger plan does. */
+export const isPlanLimit = (text: string): boolean => /^Free accounts are limited to|^Your plan allows/.test(text);
+
+/** Settings, on the Subscription page, from anywhere in the app. */
+export const PLANS_HREF = "/?section=settings&tab=subscription";

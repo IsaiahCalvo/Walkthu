@@ -1,5 +1,6 @@
 "use client";
 
+import { EMPTY_FILE, TOO_LARGE_FILE, unreadablePdfReason } from "@/lib/plan-file-words";
 import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import {
   cancelDrawingRevisionAction,
@@ -35,8 +36,8 @@ export async function uploadDrawingRevision({
   if (!SUPPORTED.includes(ext)) {
     return { ok: false, reason: "That file type isn’t supported — try PDF, PNG or JPG." };
   }
-  if (file.size <= 0) return { ok: false, reason: "Empty file" };
-  if (file.size > MAX_UPLOAD_BYTES) return { ok: false, reason: "File too large — 50 MB max." };
+  if (file.size <= 0) return { ok: false, reason: EMPTY_FILE };
+  if (file.size > MAX_UPLOAD_BYTES) return { ok: false, reason: TOO_LARGE_FILE };
   if (await sniffSvgPrefix(file)) {
     return { ok: false, reason: "SVG files aren’t supported. Try PDF, PNG or JPG." };
   }
@@ -48,7 +49,7 @@ export async function uploadDrawingRevision({
       preview = await createPdfFirstPagePreview(file);
     } catch (error) {
       console.warn("[drawing-revision:pdf-read-failed]", error);
-      return { ok: false, reason: "Couldn’t read this PDF. Try the file again." };
+      return { ok: false, reason: await unreadablePdfReason(file, error) };
     }
   }
   const pageCount = preview ? (preview.pageCount ?? 0) : 1;

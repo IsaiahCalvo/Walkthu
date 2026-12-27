@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DialogCloseButton } from "@/components/dialog-close-button";
-import { DIALOG_BODY, DIALOG_HEAD, DIALOG_NATIVE, DIALOG_TITLE } from "@/components/dialog-look";
+import { DIALOG_HEAD, DIALOG_NATIVE, DIALOG_TITLE } from "@/components/dialog-look";
 import { createClient } from "@/utils/supabase/client";
 import { GoogleDriveSaveError, googleDriveToken, listGooglePdfs, openGooglePdf, signInCode, type GoogleDriveToken, type GooglePdf } from "@/lib/google-drive";
 import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microsoft-drive";
 import { openSignInTab } from "@/lib/sign-in-tab";
+import { DRIVE_ROW, FileIcon } from "../drive-views";
 import { BUTTON, BUTTON_PRIMARY, PAGE_COUNT } from "./home-control-classes";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
@@ -229,33 +230,37 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
         {connected ? "Google Drive" : "Connect Google Drive"}
       </button>
       {open && createPortal(
-        <dialog ref={dialog} aria-labelledby="google-drive-heading" className={`${DIALOG_NATIVE} w-[480px] max-h-[85dvh] overflow-y-auto`}
+        <dialog ref={dialog} aria-labelledby="google-drive-heading" className={`${DIALOG_NATIVE} w-[480px] max-h-[85dvh] overflow-hidden`}
           onCancel={(event) => { event.preventDefault(); event.stopPropagation(); close(); }}>
           <header className={DIALOG_HEAD}>
             <h2 id="google-drive-heading" className={DIALOG_TITLE}>Google Drive</h2>
             <DialogCloseButton onClick={close} touchTarget />
           </header>
-          <div className={`${DIALOG_BODY} space-y-2`}>
-            {busy && <p role="status" className={PAGE_COUNT}>{busy}</p>}
-            {error && <p role="alert" className="text-sm text-[var(--danger-text)]">{error}</p>}
-            {error && !files && <button type="button" className={needsSignIn ? BUTTON_PRIMARY : BUTTON} onClick={() => launch(needsSignIn)}>
-              {needsSignIn ? "Connect Google Drive" : "Try again"}
-            </button>}
-            {files && <>
-              {files.length ? <ul aria-label="Google Drive PDFs" className="max-h-48 divide-y divide-[var(--rule)] overflow-y-auto">
+          {/* One size for every step, so the window holds still. */}
+          <div className="flex h-[min(50dvh,320px)] flex-col border-t border-[var(--rule)]">
+            {files?.length ? (
+              <ul aria-label="Google Drive PDFs" className="min-h-0 flex-1 overflow-y-auto">
                 {files.map((file) => <li key={file.id}>
-                  <button type="button" className={`${BUTTON} w-full justify-start text-left [overflow-wrap:anywhere]`}
+                  <button type="button" className={`${DRIVE_ROW} border-[var(--rule)]`}
                     disabled={!!busy} onClick={() => {
                       if (session.current) void openFile(file, session.current.signal);
-                    }}>{file.name}</button>
+                    }}><FileIcon /><span className="min-w-0 truncate">{file.name}</span></button>
                 </li>)}
-              </ul> : <p className={PAGE_COUNT}>No PDFs shared with this app yet.</p>}
-              {cursor && <button type="button" className={BUTTON} disabled={!!busy} onClick={() => {
-                if (session.current && listToken.current) void loadFiles(listToken.current, session.current.signal, cursor);
-              }}>Load more</button>}
-              <p className={PAGE_COUNT}>This list shows PDFs already shared with your Kal Voe apps. For other files, download them from Google Drive and choose them from this device.</p>
-            </>}
+                {cursor && <li className="px-[18px] py-2"><button type="button" className={BUTTON} disabled={!!busy} onClick={() => {
+                  if (session.current && listToken.current) void loadFiles(listToken.current, session.current.signal, cursor);
+                }}>Load more</button></li>}
+              </ul>
+            ) : null}
+            {busy && <p role="status" className={files?.length ? `${PAGE_COUNT} border-t border-[var(--rule)] px-[18px] py-2` : "my-auto px-[18px] text-center text-[13px] text-[var(--ink-muted)]"}>{busy}</p>}
+            {error && <div className={files?.length ? "border-t border-[var(--rule)] px-[18px] py-2" : "my-auto px-[18px] text-center"}>
+              <p role="alert" className="text-[13px]">{error}</p>
+              {!files && <button type="button" className={`mt-4 ${needsSignIn ? BUTTON_PRIMARY : BUTTON}`} onClick={() => launch(needsSignIn)}>
+                {needsSignIn ? "Connect Google Drive" : "Try again"}
+              </button>}
+            </div>}
+            {files && !files.length && !busy && !error && <p className="my-auto px-[18px] text-center text-[13px] text-[var(--ink-muted)]">No PDFs shared with this app yet.</p>}
           </div>
+          <p className={`${PAGE_COUNT} border-t border-[var(--rule)] px-[18px] py-3`}>This list shows PDFs already shared with your Kal Voe apps. For other files, download them from Google Drive and choose them from this device.</p>
         </dialog>, document.body,
       )}
     </>

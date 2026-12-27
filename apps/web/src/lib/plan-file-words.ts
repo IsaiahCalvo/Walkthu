@@ -1,0 +1,30 @@
+/** The words for a plan file that can't be added, the same wherever it is added. */
+export const UNSUPPORTED_FILE = "That file type isn’t supported. Use a PDF, PNG, JPG, HEIC or Visio (.vsdx) file.";
+export const EMPTY_FILE = "This file is empty.";
+export const TOO_LARGE_FILE = "File too large — 50 MB max.";
+export const NOT_A_PDF = "This file is not a PDF.";
+export const LOCKED_PDF =
+  "This PDF is locked with a password. Save a copy without the password and add that one.";
+export const DAMAGED_PDF =
+  "Walkthru can’t read that PDF. It may be damaged. Open it in a PDF viewer, save it again, and try that copy.";
+export const UNREADABLE_VISIO =
+  "Walkthru can’t read that Visio drawing. Open it in Visio, save it again as .vsdx, and try that copy.";
+export const UNREADABLE_EXCEL =
+  "Walkthru can’t read that workbook. Open it in Excel, save it again, and try that copy.";
+/** Home takes more kinds of file than a walk that is open. */
+export const UNSUPPORTED_AT_HOME =
+  "That file type isn’t supported. Use a PDF, Visio, Excel, photo or Kal Voe job (.kvjob) file.";
+const NO_PREVIEW = "Couldn’t prepare the PDF preview. Try the file again.";
+
+/** Why a PDF could not be opened. Only an error about the file blames the file. */
+export async function unreadablePdfReason(file: Blob, error: unknown): Promise<string> {
+  const name = (error as { name?: unknown } | null)?.name;
+  if (name === "PasswordException") return LOCKED_PDF;
+  if (name !== "InvalidPDFException") return NO_PREVIEW;
+  // Readers take "%PDF-" anywhere in the first 1024 bytes.
+  const head = new TextDecoder("latin1").decode(await file.slice(0, 1024).arrayBuffer());
+  return head.includes("%PDF-") ? DAMAGED_PDF : NOT_A_PDF;
+}
+
+/** A reason about the file itself: trying the same file again can't help. */
+export const blamesTheFile = (reason: string) => reason !== NO_PREVIEW;

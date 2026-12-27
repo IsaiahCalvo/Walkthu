@@ -1,3 +1,6 @@
+/** A plan's own file did not come: the connection, or us. */
+export const PLAN_FILE_FAILED = "Could not load the plan’s file. Check your connection and try again.";
+
 export class PdfExportError extends Error {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);

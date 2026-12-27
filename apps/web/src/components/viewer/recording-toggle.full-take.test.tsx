@@ -137,3 +137,59 @@ describe("a take that fills one file", () => {
     expect(mocks.finish).toHaveBeenCalledTimes(1);
   });
 });
+
+// A headset that ran flat used to leave the clock running over silence.
+describe("a microphone that goes away", () => {
+  type Track = { stop: () => void; onended?: () => void };
+  const tracks: Track[] = [];
+  beforeEach(() => {
+    tracks.length = 0;
+    vi.mocked(navigator.mediaDevices.getUserMedia).mockImplementation(async () => {
+      const track: Track = { stop: mocks.trackStop };
+      tracks.push(track);
+      return { getTracks: () => [track] } as unknown as MediaStream;
+    });
+    mocks.endAction.mockResolvedValue({ ok: true, durationMs: 4_000 });
+  });
+  const start = async () => {
+    render(<Harness />);
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole("button")[0]!);
+    });
+  };
+
+  it("saves the take and goes on with the mic that is left", async () => {
+    const NEXT = "33333333-3333-4333-8333-333333333333";
+    mocks.startAction
+      .mockResolvedValueOnce({ ok: true, recordingId: RECORDING })
+      .mockResolvedValueOnce({ ok: true, recordingId: NEXT });
+    await start();
+    await act(async () => tracks[0]!.onended?.());
+    await act(async () => {});
+    expect(mocks.upload).toHaveBeenCalledTimes(1);
+    expect(changes).toEqual([RECORDING, null, NEXT]);
+    expect(screen.getAllByText(/The microphone stopped, so that recording was saved/).length).toBeGreaterThan(0);
+  });
+
+  it("saves the take and says so when there is no other mic", async () => {
+    await start();
+    vi.mocked(navigator.mediaDevices.getUserMedia).mockRejectedValue(new Error("NotFoundError"));
+    await act(async () => tracks[0]!.onended?.());
+    await act(async () => {});
+    expect(mocks.upload).toHaveBeenCalledTimes(1);
+    expect(changes).toEqual([RECORDING, null]);
+    expect(screen.getAllByText(/The microphone stopped\. The recording up to then is saved/).length).toBeGreaterThan(0);
+  });
+
+  it("does not start again when the walk was paused", async () => {
+    await start();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    });
+    await act(async () => tracks[0]!.onended?.());
+    await act(async () => {});
+    expect(mocks.upload).toHaveBeenCalledTimes(1);
+    expect(changes).toEqual([RECORDING, null]);
+    expect(screen.getAllByText(/The microphone stopped\. The recording up to then is saved/).length).toBeGreaterThan(0);
+  });
+});

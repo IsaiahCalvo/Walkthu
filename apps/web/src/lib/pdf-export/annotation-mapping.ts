@@ -27,7 +27,7 @@ export type ExportSourceAnnotation = {
   id: string;
   kind: "pen" | "highlighter";
   stroke: CanonicalAnnotationStroke;
-  /** The plan it is on: a link only opens pages of the same one. */
+  /** The plan it is on: a link says when it opens a page of another one. */
   floorId?: string;
 };
 
@@ -248,9 +248,11 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
       target:
         link.kind === "url"
           ? { href: link.href }
-          : link.floorId === source.floorId
-            ? { pageIndex: link.pageIndex, ...(link.kind === "area" ? { rect: link.rect } : {}) }
-            : null,
+          : {
+              ...(link.floorId === source.floorId ? {} : { floorId: link.floorId }),
+              pageIndex: link.pageIndex,
+              ...(link.kind === "area" ? { rect: link.rect } : {}),
+            },
     }];
   }
 

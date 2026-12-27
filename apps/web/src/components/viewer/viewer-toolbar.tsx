@@ -1306,7 +1306,9 @@ export function ViewerToolbar({
       data-tools-in-rail={toolsInRail ? "" : undefined}
       className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
     >
-      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-[calc(var(--chrome-bar-h)-1px)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-[var(--kv-size-tool-bar-pad)] phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
+      {/* On a computer the two sides share the room, so the tools stand in the
+          middle and hold still when the recording buttons come and go. */}
+      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-[calc(var(--chrome-bar-h)-1px)] grid-cols-[auto_minmax(0,1fr)_auto] desk:grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 px-[var(--kv-size-tool-bar-pad)] phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
         <div className="viewer-toolbar-history flex items-center">
           {!isReadonly ? (
             <UndoRedoControls

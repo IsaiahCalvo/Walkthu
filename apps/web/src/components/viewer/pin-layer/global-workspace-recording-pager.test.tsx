@@ -40,8 +40,8 @@ describe("GlobalWorkspaceRecordingPager", () => {
         recordingIndex={0}
         recordingCount={2}
         startedAt="2026-05-29T12:00:00Z"
-        previousAriaLabel="Previous meeting notes"
-        nextAriaLabel="Next meeting notes"
+        previousAriaLabel="Previous Summary"
+        nextAriaLabel="Next Summary"
         onPrevious={vi.fn()}
         onNext={vi.fn()}
       />,
@@ -49,7 +49,7 @@ describe("GlobalWorkspaceRecordingPager", () => {
 
     expect(
       (screen.getByRole("button", {
-        name: "Previous meeting notes",
+        name: "Previous Summary",
       }) as HTMLButtonElement).disabled,
     ).toBe(true);
 
@@ -58,8 +58,8 @@ describe("GlobalWorkspaceRecordingPager", () => {
         recordingIndex={1}
         recordingCount={2}
         startedAt="2026-05-29T12:00:00Z"
-        previousAriaLabel="Previous meeting notes"
-        nextAriaLabel="Next meeting notes"
+        previousAriaLabel="Previous Summary"
+        nextAriaLabel="Next Summary"
         onPrevious={vi.fn()}
         onNext={vi.fn()}
       />,
@@ -67,7 +67,7 @@ describe("GlobalWorkspaceRecordingPager", () => {
 
     expect(
       (screen.getByRole("button", {
-        name: "Next meeting notes",
+        name: "Next Summary",
       }) as HTMLButtonElement).disabled,
     ).toBe(true);
   });

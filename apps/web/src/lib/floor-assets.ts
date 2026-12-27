@@ -1,4 +1,5 @@
 import { walkthroughStoragePath } from "@walkthrough/shared";
+import { UNSUPPORTED_FILE } from "@/lib/plan-file-words";
 import type { FloorAssetFormat, FloorAssetKind } from "@walkthrough/shared";
 
 export type FloorUpload = {
@@ -25,7 +26,7 @@ export function floorAssetFormatForFile(file: File): FloorAssetFormat {
   }
 
   throw new RangeError(
-    "Unsupported format — try PDF, PNG, JPG, or HEIC.",
+    UNSUPPORTED_FILE,
   );
 }
 

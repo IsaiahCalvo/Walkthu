@@ -199,7 +199,7 @@ export async function executeMeetingNotesJob(
     });
   } catch (error) {
     return failMeetingNotesJob(input, {
-      reason: error instanceof Error ? error.message : "Meeting notes failed.",
+      reason: error instanceof Error ? error.message : "Summary failed.",
       errorCode: "unknown",
     });
   }
@@ -232,7 +232,7 @@ export async function executeMeetingNotesJob(
       reason: publication.reason,
     });
     return failMeetingNotesJob(input, {
-      reason: "Meeting notes could not be published. Try again.",
+      reason: "The Summary could not be saved. Try again.",
       errorCode: "unknown",
     });
   }

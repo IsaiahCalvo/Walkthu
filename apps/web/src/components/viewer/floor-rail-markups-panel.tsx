@@ -171,6 +171,11 @@ export function MarkupsPanel({
   const loading = snapshot.status === "loading" || snapshot.status === "idle";
 
   const empty = rows.length === 0 && !loading;
+  const tryAgain = (
+    <button type="button" className="markups-panel__clear" onClick={() => requestAllMarkups(walkthroughId)}>
+      Try again
+    </button>
+  );
 
   const open = (row: MarkupRow, keys?: { add: boolean; toggle: boolean }) => {
     // Asking for a mark while all marks are hidden shows them again.
@@ -309,6 +314,7 @@ export function MarkupsPanel({
               ? `${shown.length} of ${rows.length} annotations`
               : `${rows.length} ${rows.length === 1 ? "annotation" : "annotations"}`}
         </span>
+        {snapshot.status === "error" && empty ? tryAgain : null}
         {filtered && rows.length > 0 ? (
           <button
             type="button"
@@ -325,6 +331,14 @@ export function MarkupsPanel({
           </button>
         ) : null}
       </div>
+
+      {/* A list that is short of some pages never passes for the whole list. */}
+      {snapshot.status === "error" && !empty ? (
+        <div className="markups-panel__summary" role="alert">
+          <span>Couldn’t load every page’s annotations.</span>
+          {tryAgain}
+        </div>
+      ) : null}
 
       {totals.length > 0 ? (
         <div className="markups-panel__totals" data-testid="markups-totals" aria-label="Measurement totals">

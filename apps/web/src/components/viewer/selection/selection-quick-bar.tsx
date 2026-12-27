@@ -37,7 +37,7 @@ import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import { TEXT_FONTS, type TextAlign } from "@/lib/text-format";
 import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
-import { occludedViewerBounds, placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
+import { besideSidePanels, occludedViewerBounds, placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { phoneFootInset } from "@/lib/phone-foot-inset";
 import { dockedBarPosition, isSelectionBarDocked, useSelectionBarDocked } from "@/vendor/survey-viewer/src/utils/selectionBarDock";
@@ -358,8 +358,9 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         parts ??= selectionParts(target);
         const width = bar.offsetWidth;
         const height = bar.offsetHeight;
-        const bounds = phoneRef.current ? occludedViewerBounds(target) : viewerBounds(target);
-        const rect = protectedSelection(target, bounds, parts);
+        const area = phoneRef.current ? occludedViewerBounds(target) : viewerBounds(target);
+        const bounds = phoneRef.current ? area : besideSidePanels(area, width + 2 * MARGIN_PX);
+        const rect = protectedSelection(target, area, parts);
         if (!rect && target.getBoundingClientRect().width) {
           if (bar.dataset.visible !== "false") bar.dataset.visible = "false";
           setPlace(null);

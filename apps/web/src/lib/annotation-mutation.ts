@@ -860,9 +860,8 @@ export function normalizeAnnotationStroke(
         : { measure: copyAnnotationMeasure(value.measure as AnnotationMeasure) }),
       ...(textMarkup ? { textMarkup } : {}),
       ...(typeof value.rotationDeg === "number" && value.rotationDeg !== 0 ? {rotationDeg:value.rotationDeg} : {}),
-      ...(typeof value.stackOrder === "number" && value.stackOrder !== 0
-        ? { stackOrder: value.stackOrder }
-        : {}),
+      // A 0 is sent as it is: the database keeps the old order when none is given.
+      ...(typeof value.stackOrder === "number" ? { stackOrder: value.stackOrder } : {}),
       ...(value.locked === true ? { locked: true } : {}),
       ...(typeof value.groupId === "string" ? { groupId: value.groupId.toLowerCase() } : {}),
       ...(typeof value.layerId === "string" && value.layerId !== DEFAULT_LAYER_ID

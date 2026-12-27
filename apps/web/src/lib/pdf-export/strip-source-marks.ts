@@ -1,7 +1,7 @@
 import { PDFArray, PDFDict, PDFName } from "pdf-lib";
 import type { PDFDocument } from "pdf-lib";
 
-// Kept by Plain, as in Survey: links still jump, and form fields are part of
+// Kept by Plain, as in Survey, and when the marks' layer is hidden: links still jump, and form fields are part of
 // the drawing.
 const PLAIN_KEEPS = new Set(["/Link", "/Widget"]);
 

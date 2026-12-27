@@ -3,6 +3,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { readCuePages } from "@/lib/transcript-cue-pages";
 import { planConfigFor } from "@/lib/account-plan";
 import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
@@ -10,6 +11,7 @@ import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import {
   buildDuplicatePlan,
   duplicateName,
+  duplicateStem,
   MAX_DUPLICATE_FILES,
   seededIds,
   type DuplicateSourceRows,
@@ -46,7 +48,9 @@ async function readSourceRows(
   if (floors.error || !floors.data) return null;
   const floorIds = floors.data.map((floor) => floor.id as string);
 
-  const [assets, nodes, notes, nodeTypes] = await Promise.all([
+  // In pages, and by walkthrough rather than by a list of ids: Supabase cuts
+  // an answer at 1,000 rows, and a long list of ids makes the address too long.
+  const [assets, allNodes, notes, nodeTypes, allMedia] = await Promise.all([
     floorIds.length
       ? supabase
           .from("floor_assets")
@@ -55,14 +59,15 @@ async function readSourceRows(
           .in("floor_id", floorIds)
           .is("deleted_at", null)
       : Promise.resolve({ data: [], error: null }),
-    floorIds.length
-      ? supabase
-          .from("nodes")
-          .select("id,floor_id")
-          .eq("walkthrough_id", walkthroughId)
-          .in("floor_id", floorIds)
-          .is("deleted_at", null)
-      : Promise.resolve({ data: [], error: null }),
+    readCuePages<DuplicateSourceRows["nodes"][number]>((start, end) =>
+      supabase
+        .from("nodes")
+        .select("id,floor_id")
+        .eq("walkthrough_id", walkthroughId)
+        .is("deleted_at", null)
+        .order("id")
+        .range(start, end),
+    ),
     supabase
       .from("notes")
       .select("node_id,floor_id,drawing_path,created_during_recording_id")
@@ -74,22 +79,23 @@ async function readSourceRows(
       .select("id,icon_storage_path")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null),
-  ]);
-  if (assets.error || nodes.error || notes.error || nodeTypes.error) return null;
-
-  const nodeIds = (nodes.data ?? []).map((node) => node.id as string);
-  const media = nodeIds.length
-    ? await supabase
+    readCuePages<DuplicateSourceRows["media"][number]>((start, end) =>
+      supabase
         .from("media_assets")
         .select("id,node_id,storage_path")
         .eq("walkthrough_id", walkthroughId)
-        .in("node_id", nodeIds)
+        .not("node_id", "is", null)
         .is("deleted_at", null)
-    : { data: [], error: null };
-  if (media.error) return null;
+        .order("id")
+        .range(start, end),
+    ),
+  ]);
+  if (assets.error || allNodes.error || notes.error || nodeTypes.error || allMedia.error) return null;
 
-  const nodeSet = new Set(nodeIds);
   const floorSet = new Set(floorIds);
+  const nodes = (allNodes.data ?? []).filter((node) => floorSet.has(node.floor_id));
+  const nodeSet = new Set(nodes.map((node) => node.id));
+  const media = (allMedia.data ?? []).filter((row) => row.node_id && nodeSet.has(row.node_id));
   // The same notes the database copies: on a copied node, or a walkthrough or
   // page note made outside a recording.
   const drawingNotes = (notes.data ?? []).filter((note) =>
@@ -105,8 +111,8 @@ async function readSourceRows(
   return {
     floors: sorted<DuplicateSourceRows["floors"][number]>(floors.data, byId),
     assets: sorted<DuplicateSourceRows["assets"][number]>(assets.data, byId),
-    nodes: sorted<DuplicateSourceRows["nodes"][number]>(nodes.data, byId),
-    media: sorted<DuplicateSourceRows["media"][number]>(media.data, byId),
+    nodes: sorted<DuplicateSourceRows["nodes"][number]>(nodes, byId),
+    media: sorted<DuplicateSourceRows["media"][number]>(media, byId),
     drawingNotes: sorted<DuplicateSourceRows["drawingNotes"][number]>(drawingNotes, (note) => note.drawing_path),
     nodeTypes: sorted<DuplicateSourceRows["nodeTypes"][number]>(nodeTypes.data, byId),
   };
@@ -114,14 +120,22 @@ async function readSourceRows(
 
 type Admin = ReturnType<typeof createSupabaseAdminClient>;
 
-/** The copy's own row, and only while nothing has been filled into it. */
-async function isUnfinishedCopy(admin: Admin, walkthroughId: string, userId: string) {
+/** Names the copy may not take: the person's own documents that start the same. */
+async function takenNames(supabase: Supabase, userId: string, sourceName: string): Promise<string[]> {
+  const start = duplicateStem(sourceName).slice(0, 150).replace(/[\\%_]/g, "\\$&");
+  const { data } = await supabase.from("walkthroughs").select("name")
+    .eq("owner_id", userId).is("deleted_at", null).ilike("name", `${start}%`).limit(1000);
+  return Array.isArray(data) ? data.map((row) => String(row.name ?? "")) : [];
+}
+
+/** The copy's name, and only while nothing has been filled into it. */
+async function unfinishedCopyName(admin: Admin, walkthroughId: string, userId: string) {
   const [walk, floors] = await Promise.all([
-    admin.from("walkthroughs").select("id").eq("id", walkthroughId).eq("owner_id", userId)
+    admin.from("walkthroughs").select("name").eq("id", walkthroughId).eq("owner_id", userId)
       .is("deleted_at", null).maybeSingle(),
     admin.from("floors").select("id").eq("walkthrough_id", walkthroughId).limit(1),
   ]);
-  return !walk.error && Boolean(walk.data) && !floors.error && floors.data?.length === 0;
+  return !walk.error && walk.data && !floors.error && floors.data?.length === 0 ? String(walk.data.name) : null;
 }
 
 /** Total bytes of the files, from Storage's own record in one call. */
@@ -188,7 +202,8 @@ export async function duplicateWalkthroughAction(input: {
     return { ok: false, reason: FAILED };
   }
   const next = input.next;
-  if (next && !(await isUnfinishedCopy(admin, String(next.walkthroughId), user.id))) {
+  const startedName = next ? await unfinishedCopyName(admin, String(next.walkthroughId), user.id) : null;
+  if (next && startedName === null) {
     return { ok: false, reason: FAILED };
   }
 
@@ -232,7 +247,8 @@ export async function duplicateWalkthroughAction(input: {
   const rows = await readSourceRows(supabase, sourceId);
   if (!rows) return { ok: false, reason: FAILED };
 
-  const name = duplicateName(String(source.name ?? ""));
+  const sourceName = String(source.name ?? "");
+  const name = startedName ?? duplicateName(sourceName, await takenNames(supabase, user.id, sourceName));
   const plan = buildDuplicatePlan({
     userId: user.id,
     walkthroughId: newWalkthroughId,

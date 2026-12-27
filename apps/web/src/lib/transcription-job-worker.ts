@@ -15,6 +15,7 @@ import {
 } from "@/lib/ai-job-repository";
 import { normalizeProviderFailure } from "@/lib/ai-job-lifecycle";
 import type { TranscriptionFailure } from "@/lib/cloud-transcription-failure";
+import { localTranscriptionConfigured } from "@/lib/transcription-ready";
 import type { CloudMinutesReservation } from "@/lib/cloud-transcription-quota";
 import {
   assertPaidAiTextUsageAllowed,
@@ -141,6 +142,8 @@ type TranscriptionProviderComparisonResult = Omit<
   textLength: number;
 };
 
+const TRANSCRIPTION_CRASHED = "Something went wrong on our side. Try transcribing again.";
+
 export async function executeTranscriptionJob(
   input: ExecuteTranscriptionJobInput,
   dependencies: ExecuteTranscriptionJobDependencies = {},
@@ -172,6 +175,11 @@ export async function executeTranscriptionJob(
           storagePath: input.recording.storage_path,
           mode: input.effectiveMode,
           expectedDurationMs: input.recording.duration_ms,
+        }).catch((error: unknown): TranscriptionFailure => {
+          // A crash here would leave the job "running": the walk then says
+          // "Transcribing" until the lease runs out, with nothing at work.
+          console.error("[transcription] engine crashed", error);
+          return { ok: false, reason: TRANSCRIPTION_CRASHED };
         }),
     ));
   if (!transcription.ok) {
@@ -924,7 +932,7 @@ async function transcribeAudioWithStorage(input: {
     const openAiBoundsCost =
       !duration.ok && duration.notConfigured && hasOpenAiTranscriptionKey(process.env);
     if (!duration.ok && !openAiBoundsCost) {
-      if (input.mode === "auto") {
+      if (input.mode === "auto" && localTranscriptionConfigured(process.env)) {
         mode = "offline";
       } else {
         return duration;

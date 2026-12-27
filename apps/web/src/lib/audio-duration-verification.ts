@@ -42,7 +42,7 @@ export async function verifyCloudAudioDuration(
   if (expectedDurationMs === null) {
     return {
       ok: false,
-      reason: "Cloud transcription requires a server-recorded audio duration.",
+      reason: "This recording’s length isn’t known, so it can’t be transcribed.",
     };
   }
 
@@ -52,7 +52,7 @@ export async function verifyCloudAudioDuration(
     return {
       ok: false,
       reason:
-        "Cloud transcription requires server-side audio duration verification. Configure WALKTHROUGH_FFPROBE_BIN before enabling cloud transcription.",
+        "Transcription isn’t turned on yet. Your recording is saved.",
       notConfigured: true,
     };
   }

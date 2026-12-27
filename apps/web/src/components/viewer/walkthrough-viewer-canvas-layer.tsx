@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
-import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import type { AudioRecordingRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 import { AssetCanvas } from "./asset-canvas";
 import { usePageOrderDisplay } from "./page-order-display";
 import { gridColumnCount, pageLayoutClass, useGridColumnsSetting } from "./page-spread";
@@ -55,7 +55,7 @@ type WalkthroughViewerCanvasLayerProps = {
     event: PdfRendererRegistrationEvent,
   ) => void;
   onDeleteRecording: (recordingId: string) => void;
-  onRestoreRecording: (recordingId: string) => void;
+  onRestoreRecording: (recordingId: string, recording?: AudioRecordingRecord | null) => void;
 };
 
 export function WalkthroughViewerCanvasLayer({

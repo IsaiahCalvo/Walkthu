@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { addPicturePage } from "@/lib/picture-page";
 import { PDFDocument, degrees } from "pdf-lib";
 import {
   addedPages,
@@ -7,6 +8,8 @@ import {
   pageRotations,
   type PageOrderReference,
 } from "@/lib/page-order";
+import type { FormValueRow } from "@/lib/form-values";
+import { writeFormValues } from "@/lib/pdf-export/form-values-export";
 import { drawPagePaper } from "@/lib/pdf-export/page-layout-export";
 import {
   buildWalkPackage,
@@ -19,13 +22,15 @@ import {
   type WalkPackagePageInput,
   type WalkPackagePageLocation,
 } from "./walk-package";
+import { hiddenLayerIds, isOnHiddenLayer, type AnnotationLayerState } from "@/lib/annotation-layers";
 import { isRedactionStroke } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 import { planDisplayName } from "@/lib/plan-display-name";
 
 /**
  * Writes a walk's `.kvjob` file (KAL-616): `package.json`, `library.json` and
  * each page shown in the walk as its own one-page PDF, in display order. The
- * drawing goes as uploaded (the walk's marks are not drawn on it); the nodes
+ * drawing goes as uploaded, with what was typed into its form fields (the
+ * walk's marks are not drawn on it); the nodes
  * travel as items. A PNG or JPEG plan becomes a one-page PDF the size of the
  * picture; any other picture (HEIC, WebP) goes as it is. Either way the file
  * says so in `notes`. The photos, videos and recordings of the nodes that travel
@@ -70,6 +75,8 @@ export type WalkPackageZipInput = {
   pageOrder: readonly PageOrderReference[] | null;
   nodes: readonly WalkPackageNodeInput[];
   marks?: readonly WalkPackageMark[];
+  /** What people typed into the PDFs' own form fields. */
+  formValues?: readonly FormValueRow[];
   categories: readonly WalkPackageCategoryInput[];
   pageLocations: readonly WalkPackagePageLocation[];
   /** Node photos, videos and recordings, oldest first. */
@@ -79,6 +86,8 @@ export type WalkPackageZipInput = {
   /** A floor or media file's bytes by its storage path, or null when it can't be read. */
   download: (storagePath: string) => Promise<Uint8Array | null>;
   exportedAt?: string;
+  /** The walk's layers: marks on a hidden one are left out. */
+  layers?: AnnotationLayerState;
   /** Lists the boxes to cut in the file, for the app that cuts them. */
   listRedactions?: boolean;
 };
@@ -108,7 +117,8 @@ async function loadSource(asset: WalkPackageFloorAsset, bytes: Uint8Array): Prom
   const format = asset.format.toLowerCase();
   if (format === "pdf") {
     try {
-      return { kind: "pdf", doc: await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false }) };
+      // A locked PDF is refused here: its pages would come out scrambled.
+      return { kind: "pdf", doc: await PDFDocument.load(bytes, { updateMetadata: false }) };
     } catch {
       return null;
     }
@@ -116,10 +126,8 @@ async function loadSource(asset: WalkPackageFloorAsset, bytes: Uint8Array): Prom
   if (format === "png" || format === "jpg" || format === "jpeg") {
     try {
       const doc = await PDFDocument.create();
-      const image = format === "png" ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
-      const page = doc.addPage([image.width, image.height]);
-      page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
-      return { kind: "pdf", doc, note: `is a ${PICTURE_NAMES[format]} picture, not a PDF. It is saved here as a one-page PDF the size of the picture (one pixel to one point).` };
+      await addPicturePage(doc, bytes, format === "png" ? "png" : "jpeg");
+      return { kind: "pdf", doc, note: `is a ${PICTURE_NAMES[format]} picture, not a PDF. It is saved here as a one-page PDF the size of the picture (three quarters of a point to a pixel, as Walkthru shows it).` };
     } catch {
       return null;
     }
@@ -162,18 +170,28 @@ type PlannedPage = {
 };
 
 /** Every page the walk shows, in display order, with the file it comes from. */
-async function planPages(input: WalkPackageZipInput, notes: string[]): Promise<PlannedPage[]> {
+async function planPages(input: WalkPackageZipInput, notes: string[]): Promise<{ planned: PlannedPage[]; plansLeftOut: number }> {
   const order = input.pageOrder ?? [];
   const floors = [...input.floors].sort((a, b) => a.level_index - b.level_index);
   const all: PlannedPage[] = [];
+  let plansLeftOut = 0;
   for (const floor of floors) {
     const asset = activeAsset(floor);
     if (!asset) continue;
     const bytes = await input.download(asset.storage_path);
     const source = bytes ? await loadSource(asset, bytes) : null;
     if (!source) {
-      notes.push(`The drawing for "${floor.name}" could not be read, so its pages are left out.`);
+      plansLeftOut += 1;
+      notes.push(`The drawing for "${floor.name}" is locked or could not be read, so its pages are left out.`);
       continue;
+    }
+    const typed = (input.formValues ?? []).filter((row) => row.assetId === asset.id);
+    if (typed.length && source.kind === "pdf") {
+      try {
+        writeFormValues(source.doc, typed);
+      } catch {
+        notes.push(`What was typed into the form in "${floor.name}" could not be added. It stays in Walkthru.`);
+      }
     }
     const count = source.kind === "pdf" ? source.doc.getPageCount() : 1;
     // A walk with one plan names its pages after the walk, so a rename shows (#376).
@@ -194,7 +212,7 @@ async function planPages(input: WalkPackageZipInput, notes: string[]): Promise<P
       });
     }
   }
-  return orderPages(all, order);
+  return { planned: orderPages(all, order), plansLeftOut };
 }
 
 const LETTER = { widthPt: 612, heightPt: 792 };
@@ -232,7 +250,7 @@ async function onePagePdf(
 /** Plot opens 150 MB of files at most (its safe-unzip.ts); a little is kept for package.json. */
 const MAX_OPENED_BYTES = 145 * 1024 * 1024;
 
-type Left = { plainNodes: number; noPage: number };
+type Left = { plainNodes: number; noPage: number; plans: number };
 
 /**
  * Photos, videos and recordings the file goes without (#607): "all" when the
@@ -287,12 +305,21 @@ async function buildWalkPackageZip(
   input: WalkPackageZipInput,
 ): Promise<{ zip: JSZip; package: KvjobPackage; left: Left; mediaLeftOut: MediaLeftOut; toCut: number }> {
   const notes: string[] = [];
-  const planned = await planPages(input, notes);
+  const { planned, plansLeftOut } = await planPages(input, notes);
+  // Marks on a hidden layer stay home, as in every export. A redaction goes
+  // along even then: without it the words under it would go out.
+  const hiddenLayers = input.layers ? hiddenLayerIds(input.layers) : null;
+  const sent = (input.marks ?? []).filter((mark) =>
+    !hiddenLayers || isRedactionStroke(mark.stroke) || !isOnHiddenLayer(mark.stroke, input.layers!, hiddenLayers));
+  const hiddenMarks = (input.marks?.length ?? 0) - sent.length;
+  if (hiddenMarks) {
+    notes.push(`${hiddenMarks} ${hiddenMarks === 1 ? "mark is on a hidden layer, so it is" : "marks are on hidden layers, so they are"} left out.`);
+  }
   const turns = pageRotations(planned, input.pageOrder ?? []);
   const pages: WalkPackagePageInput[] = [];
   const files: Array<{ path: string; bytes: Uint8Array }> = [];
   const redacted = new Set(
-    (input.marks ?? []).flatMap((mark) => (!mark.deleted_at && isRedactionStroke(mark.stroke) ? [`${mark.floor_id}:${mark.page_index}`] : [])),
+    sent.flatMap((mark) => (!mark.deleted_at && isRedactionStroke(mark.stroke) ? [`${mark.floor_id}:${mark.page_index}`] : [])),
   );
   for (const [position, page] of planned.entries()) {
     const pageId = walkPageId(position, planned.length);
@@ -326,7 +353,7 @@ async function buildWalkPackageZip(
     walk: input.walk,
     pages,
     nodes: input.nodes,
-    marks: input.marks,
+    marks: sent,
     categories: input.categories,
     pageLocations: input.pageLocations,
     exportedAt: input.exportedAt ?? new Date().toISOString(),
@@ -378,7 +405,7 @@ async function buildWalkPackageZip(
   return {
     zip,
     package: built.package,
-    left: built.left,
+    left: { ...built.left, plans: plansLeftOut },
     mediaLeftOut: input.mediaUnreadable ? "all" : unreadMedia + largeAudio,
     toCut: redactions.length,
   };

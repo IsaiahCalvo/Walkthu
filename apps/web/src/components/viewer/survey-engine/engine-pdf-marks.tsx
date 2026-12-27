@@ -8,6 +8,7 @@
 import "./engine-pdf-marks.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
 import PdfjsLinkLayer from "@/vendor/survey-viewer/src/components/PdfjsLinkLayer.jsx";
 import { PdfImportedAnnotationOverlay } from "../pdf-imported-annotation-overlay";
 import {
@@ -19,6 +20,7 @@ import { useImportedPdfAnnotationEditPageScope } from "../pdf-imported-annotatio
 import { mapPdfAnnotation, type PdfImportedAnnotation } from "../pdf-imported-annotations";
 import { FormFieldLayer, useLiveFormWidgets } from "../form-fields/form-field-layer";
 import type { FormWidgets } from "../form-fields/pdf-form-fields";
+import { useFileMarksHidden } from "../layers/file-marks-hidden";
 import { publishPagePdfMarks } from "../pdf-marks-picture";
 import { PdfRasterCanvasHost } from "../pdf-raster-canvas";
 import {
@@ -122,7 +124,11 @@ export function EnginePdfMarks({
     viewportScale: CSS_PX_PER_PT,
     retainAnnotationAppearances: near,
   });
-  const { annotations, annotationAppearances, loadAnnotationAppearances } = marks;
+  const { annotations, annotationAppearances, loadAnnotationAppearances, setSelectedAnnotationIds } = marks;
+  const hidden = useFileMarksHidden();
+  useEffect(() => {
+    if (hidden) setSelectedAnnotationIds([]);
+  }, [hidden, setSelectedAnnotationIds]);
   // The phone's bundled plan can't save a change to these, so there they only show.
   const canPick = useImportedPdfAnnotationEditPageScope(pageKey) !== null && !textSelect;
   useEffect(() => {
@@ -130,9 +136,9 @@ export function EnginePdfMarks({
   }, [loadAnnotationAppearances, near, page]);
   // Pictures of the page (its thumbnail, the Home card) show the marks as they are here.
   useEffect(() => {
-    if (!near || !page || !annotationAppearances.size) return;
+    if (!near || !page || hidden || !annotationAppearances.size) return;
     return publishPagePdfMarks(pageKey, "marks", { marks: annotations, appearances: annotationAppearances, width, height });
-  }, [annotationAppearances, annotations, height, near, page, pageKey, width]);
+  }, [annotationAppearances, annotations, height, hidden, near, page, pageKey, width]);
 
   // Survey's link layer reads one page and, for a link inside the file, the
   // file's own list of places.
@@ -174,10 +180,10 @@ export function EnginePdfMarks({
             host={host}
             frameStyle={frameStyle}
             boxStyle={boxStyle}
-            highlights={highlights}
+            highlights={hidden ? [] : highlights}
             appearances={marks.annotationAppearances}
           />
-          <FixedPdfMarks page={page} pageKey={pageKey} width={width} height={height} live={formWidgets} />
+          <FixedPdfMarks page={page} pageKey={pageKey} width={width} height={height} live={formWidgets} fieldsOnly={hidden} />
           {file && assetId && formWidgets ? (
             <FormFieldLayer
               file={file}
@@ -193,7 +199,7 @@ export function EnginePdfMarks({
             interactive={!textSelect && (activeTool === "pan" || activeTool === "select")}
             onInternalNavigate={openFilePage}
           />
-          <PdfImportedAnnotationOverlay
+          {hidden ? null : <PdfImportedAnnotationOverlay
             sourcePageIndex={sourcePageIndex}
             width={width}
             height={height}
@@ -210,13 +216,14 @@ export function EnginePdfMarks({
             selectedAnnotationIds={marks.selectedAnnotationIds}
             onSelectionChange={marks.setSelectedAnnotationIds}
             onAnnotationsChange={marks.setAnnotations}
-          />
+          />}
         </>
       ) : null}
     </>
   );
 }
 
+const isFormField = (mark: PdfImportedAnnotation) => mark.subtype.toLowerCase() === "widget";
 const isHighlight = (mark: PdfImportedAnnotation) => mark.subtype.toLowerCase() === "highlight";
 
 /**
@@ -255,7 +262,7 @@ function PdfHighlights({
             const paint = resolveImportedPaint(mark, appearance?.originalPaint);
             const { solid, outline, strokeWidth } = importedPaintPaths(mark, paint);
             return (
-              <svg key={mark.id} data-pdf-highlight={mark.id} viewBox={`0 0 ${mark.width} ${mark.height}`} style={style}>
+              <svg key={mark.id} data-pdf-highlight={mark.id} data-mark-layer={DEFAULT_LAYER_ID} viewBox={`0 0 ${mark.width} ${mark.height}`} style={style}>
                 {solid ? <path d={solid} fill={paint.color} fillOpacity={paint.opacity} /> : null}
                 {outline ? <path d={outline} fill="none" stroke={paint.color} strokeOpacity={paint.opacity} strokeWidth={strokeWidth} /> : null}
               </svg>
@@ -267,6 +274,7 @@ function PdfHighlights({
               copy={Boolean(mark.copySourceId)}
               canvas={appearance.canvas}
               data-pdf-highlight={mark.id}
+              data-mark-layer={DEFAULT_LAYER_ID}
               style={style}
             />
           ) : null;
@@ -287,6 +295,7 @@ function FixedPdfMarks({
   width,
   height,
   live,
+  fieldsOnly,
 }: {
   page: UprightPdfPage;
   pageKey: string;
@@ -294,8 +303,10 @@ function FixedPdfMarks({
   height: number;
   /** Form fields on the page as real ones: their pictures stay off it. */
   live: FormWidgets | null;
+  /** The marks are hidden with their layer: only the form fields show. */
+  fieldsOnly: boolean;
 }) {
-  const [drawn, setDrawn] = useState<
+  const [drawnAll, setDrawn] = useState<
     Array<{ mark: PdfImportedAnnotation; appearance: PdfImportedAnnotationAppearance }>
   >([]);
   useEffect(() => {
@@ -327,6 +338,10 @@ function FixedPdfMarks({
       for (const canvas of canvases) canvas.width = canvas.height = 0;
     };
   }, [page, pageKey]);
+  const drawn = useMemo(
+    () => (fieldsOnly ? drawnAll.filter(({ mark }) => isFormField(mark)) : drawnAll),
+    [drawnAll, fieldsOnly],
+  );
   useEffect(() => {
     if (!drawn.length) return;
     return publishPagePdfMarks(pageKey, "fixed", {
@@ -344,6 +359,7 @@ function FixedPdfMarks({
           key={mark.id}
           canvas={appearance.canvas}
           data-pdf-fixed-mark={mark.subtype}
+          data-mark-layer={isFormField(mark) ? undefined : DEFAULT_LAYER_ID}
           style={{ position: "absolute", left: mark.left, top: mark.top, width: mark.width, height: mark.height }}
         />
       ))}

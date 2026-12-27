@@ -9,7 +9,7 @@
 import { useEffect, useMemo, type Dispatch, type MutableRefObject, type ReactElement, type RefObject } from "react";
 import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
-import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import type { AudioRecordingRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 import { WALKTHROUGH_VIEWER_INTERACTION_EVENT, dispatchWalkthroughSignal } from "@/lib/walkthrough-events";
 import { isAddedPageIndex } from "@/lib/page-order";
 import { LIVE_ZOOM_EVENT, isLiveZoomEventForViewer, type SurveyEngineHandle } from "@/vendor/survey-viewer";
@@ -126,7 +126,7 @@ export function EngineCanvasLayer({
   searchResultsByPage: Record<string, RailSearchResult[]>;
   activeSearchResultId: string | null;
   onDeleteRecording: (recordingId: string) => void;
-  onRestoreRecording: (recordingId: string) => void;
+  onRestoreRecording: (recordingId: string, recording?: AudioRecordingRecord | null) => void;
 }) {
   const viewerId = `walkthru-engine-${initialData.id}`;
   const { textSelect, owner } = useSelectionMode();

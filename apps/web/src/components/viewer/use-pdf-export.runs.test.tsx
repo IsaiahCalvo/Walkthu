@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 
+import { PDFDocument } from "pdf-lib";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { PdfPrintItem } from "./pdf-print-item";
-import { resolveActivePdfFloor, usePdfExport } from "./use-pdf-export";
+import { usePublishExportPages } from "./export-pages";
+import { resolveActivePdfFloor } from "./export-plans";
+import type { SheetEntry } from "./floor-rail-model";
+import { usePdfExport } from "./use-pdf-export";
 import { PDF_EXPORT_LIMITS } from "@/lib/pdf-export/limits";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
 
@@ -22,6 +26,7 @@ const mocks = vi.hoisted(() => ({
     accessToken: "access-token",
   },
   createTransport: vi.fn(),
+  deliver: vi.fn(),
   photos: vi.fn(async () => ({ photos: new Map(), leftOut: new Map() })),
 }));
 
@@ -47,6 +52,9 @@ vi.mock("@/lib/pdf-export/download-export", () => ({
   exportAndDownloadPdf: (...args: unknown[]) => mocks.exportPdf(...args),
   exportAndPrintPdf: (...args: unknown[]) => mocks.printPdf(...args),
   buildAnnotatedPdfBlob: (...args: unknown[]) => mocks.exportPdf(...args),
+  exportFileName: (name: string) => `${name}.pdf`,
+  triggerBrowserDownload: (...args: unknown[]) => mocks.deliver("download", ...args),
+  printPdfBlob: (...args: unknown[]) => mocks.deliver("print", ...args),
 }));
 vi.mock("@/lib/pdf-export/snapshot-stream", () => ({
   createPdfExportSnapshotTransport: (...args: unknown[]) =>
@@ -84,10 +92,11 @@ function confirmedRecord(floorId: string) {
   };
 }
 
-function view(isActive: boolean, activeFloorId: string | null) {
+/** A walk of one plan. */
+function view(isActive: boolean, floorId: string | null) {
   return (
     <ViewerActiveStateProvider value={{ walkthroughId, isActive }}>
-      <PdfExportButton walkthroughId={walkthroughId} floors={[pdfFloor(floorA, "asset-a"), pdfFloor(floorB, "asset-b")]} activeFloorId={activeFloorId} title="Walk" />
+      <PdfExportButton walkthroughId={walkthroughId} floors={floorId ? [pdfFloor(floorId, floorId === floorA ? "asset-a" : "asset-b")] : []} activeFloorId={floorId} title="Walk" />
     </ViewerActiveStateProvider>
   );
 }
@@ -101,7 +110,6 @@ function printView() {
 }
 
 function cachedViews(active: "a" | "b") {
-  const floors = [pdfFloor(floorA, "asset-a"), pdfFloor(floorB, "asset-b")];
   return (
     <>
       <ViewerActiveStateProvider
@@ -109,7 +117,7 @@ function cachedViews(active: "a" | "b") {
       >
         <PdfExportButton
           walkthroughId={walkthroughId}
-          floors={floors}
+          floors={[pdfFloor(floorA, "asset-a")]}
           activeFloorId={floorA}
           title="Walk"
         />
@@ -119,7 +127,7 @@ function cachedViews(active: "a" | "b") {
       >
         <PdfExportButton
           walkthroughId={walkthroughId}
-          floors={floors}
+          floors={[pdfFloor(floorB, "asset-b")]}
           activeFloorId={floorB}
           title="Walk"
         />
@@ -137,6 +145,7 @@ afterEach(() => {
   mocks.exportPdf.mockReset();
   mocks.printPdf.mockReset();
   mocks.createTransport.mockReset();
+  mocks.deliver.mockReset();
   mocks.photos.mockClear();
 });
 
@@ -154,11 +163,11 @@ beforeEach(() => {
 
 /** The export as Export PDF's dialog runs it, with its state on screen. */
 function PdfExportButton(props: Parameters<typeof usePdfExport>[0]) {
-  const { status, error, canExport, exportActiveFloor } = usePdfExport(props);
+  const { status, error, canExport, exportWalk } = usePdfExport(props);
   if (!canExport) return null;
   return (
     <>
-      <button type="button" data-testid="pdf-export-button" disabled={status === "working"} onClick={() => void exportActiveFloor()}>
+      <button type="button" data-testid="pdf-export-button" disabled={status === "working"} onClick={() => void exportWalk("download")}>
         {status === "working" ? "Exporting..." : "Export PDF"}
       </button>
       {status === "error" && error ? <span data-testid="pdf-export-error" role="alert">{error}</span> : null}
@@ -234,7 +243,7 @@ describe("usePdfExport", () => {
     );
   });
 
-  it("renders only for the exact active viewer and exact PDF floor", () => {
+  it("renders only for the exact active viewer of a walk with a file", () => {
     const { rerender } = render(view(false, floorA));
     expect(screen.queryByTestId("pdf-export-button")).toBeNull();
     rerender(view(true, null));
@@ -256,7 +265,7 @@ describe("usePdfExport", () => {
     expect(row.className).not.toContain("bg-[var(--bg-elev-1)]");
   });
 
-  it("loads confirmed state and exports only the exact active floor", async () => {
+  it("loads confirmed state and exports it", async () => {
     mocks.snapshot.mockResolvedValue([confirmedRecord(floorB)]);
     const importedEdit = {
       walkthroughId,
@@ -315,7 +324,7 @@ describe("usePdfExport", () => {
     });
     render(
       <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>
-        <PdfPrintItem walkthroughId={walkthroughId} floors={[pdfFloor(floorA, "asset-a"), pdfFloor(floorB, "asset-b")]} activeFloorId={floorB} title="Walk" />
+        <PdfPrintItem walkthroughId={walkthroughId} floors={[pdfFloor(floorB, "asset-b")]} activeFloorId={floorB} title="Walk" />
       </ViewerActiveStateProvider>,
     );
     expect(screen.getByRole("menuitem", { name: "Print…" })).toBeTruthy();
@@ -494,14 +503,76 @@ describe("usePdfExport", () => {
         <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>{children}</ViewerActiveStateProvider>
       ) },
     );
-    for (const mode of ["download", "save", "build"] as const) {
-      await act(async () => void (await result.current.exportActiveFloor(mode)));
-    }
+    for (const mode of ["download", "save"] as const) await act(async () => void (await result.current.exportWalk(mode)));
+    await act(async () => void (await result.current.exportActiveFloor("build")));
     const [download, save, build] = mocks.exportPdf.mock.calls.map(([request]) => request);
     expect(download.walkNote).toBe("Bring a ladder");
     expect(save.walkNote).toBe("Bring a ladder");
     expect(build.walkNote).toBeUndefined();
     expect(mocks.photos).toHaveBeenCalledTimes(2);
+  });
+
+  // KAL-1017: "All pages" was only the plan on screen.
+  describe("a walk of several plans", () => {
+    const floors = [pdfFloor(floorA, "asset-a"), pdfFloor(floorB, "asset-b")];
+    // B's page was dragged between A's two.
+    const entries = [[floorA, 0], [floorB, 0], [floorA, 1]].map(([floorId, pageIndex]) => ({
+      key: `${floorId}:${pageIndex}`, floorId, pageIndex,
+    })) as unknown as SheetEntry[];
+    const setUp = async () => {
+      mocks.snapshot.mockResolvedValue([]);
+      mocks.exportPdf.mockImplementation(async (request: { pageLayout: { floorId: string; pages?: number[] } }) => {
+        const doc = await PDFDocument.create();
+        // A's pages are 101 and 102 wide, B's is 201, a notes page 900.
+        const own = request.pageLayout.floorId === floorA ? [101, 102] : [201];
+        const pages = request.pageLayout.pages?.map((page) => own[page - 1]!) ?? own;
+        for (const width of [...pages, 900]) doc.addPage([width, 100]);
+        return { blob: new Blob([(await doc.save()) as BlobPart]), fileName: "part.pdf" };
+      });
+      const { result } = renderHook(
+        () => {
+          usePublishExportPages(walkthroughId, entries, null, true);
+          return usePdfExport({ walkthroughId, floors, activeFloorId: floorA, title: "Walk" });
+        },
+        { wrapper: ({ children }) => (
+          <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>{children}</ViewerActiveStateProvider>
+        ) },
+      );
+      return result;
+    };
+    const widths = async (blob: Blob) =>
+      (await PDFDocument.load(await blob.arrayBuffer())).getPages().map((page) => page.getWidth());
+
+    it("goes out as one file, in the walk's own page order", async () => {
+      const result = await setUp();
+      for (const mode of ["download", "print"] as const) {
+        await act(async () => void (await result.current.exportWalk(mode)));
+        const [how, blob, name] = mocks.deliver.mock.calls.at(-1)!;
+        expect([how, name]).toEqual([mode, "Walk-annotated.pdf"]);
+        expect(await widths(blob)).toEqual([101, 201, 102, 900, 900]);
+      }
+      const [first, second] = mocks.exportPdf.mock.calls.map(([request]) => request);
+      expect([first.walkNote, second.walkNote]).toEqual(["Bring a ladder", undefined]);
+      expect([first.pageLayout.numbers, second.pageLayout.numbers]).toEqual([[1, 3], [2]]);
+      expect(second.pageLayout.walkPages).toEqual({ [`${floorA}:0`]: 1, [`${floorB}:0`]: 2, [`${floorA}:1`]: 3 });
+    });
+
+    it("counts picked pages over the whole walk", async () => {
+      const result = await setUp();
+      let built: { blob: Blob; fileName: string } | null = null;
+      await act(async () => { built = await result.current.exportWalk("save", { marks: "annotated", pages: [2, 3] }); });
+      expect(built!.fileName).toBe("Walk-annotated-p2-3.pdf");
+      expect(await widths(built!.blob)).toEqual([201, 102, 900, 900]);
+      expect(mocks.deliver).not.toHaveBeenCalled();
+    });
+
+    it("says which plan could not be exported", async () => {
+      const result = await setUp();
+      mocks.exportPdf.mockRejectedValue(new Error("no"));
+      await act(async () => void (await result.current.exportWalk("download")));
+      expect(result.current.error).toBe("A: Could not export this PDF. Try again.");
+      expect(mocks.deliver).not.toHaveBeenCalled();
+    });
   });
 
   it("does not expose provider details on unexpected failure", async () => {

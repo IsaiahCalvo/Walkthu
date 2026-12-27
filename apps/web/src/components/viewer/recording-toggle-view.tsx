@@ -80,7 +80,7 @@ export function RecordingToggleView({
           data-tip={isPaused ? "Paused" : "Recording"}
           // A phone's bar has no room for the wave: the dot and the clock
           // say the same thing there.
-          className={`flex h-8 w-[92px] items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-2 transition-opacity phone:hidden ${
+          className={`flex h-7 w-[92px] items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-2 transition-opacity phone:hidden ${
             isPaused ? "opacity-60" : "opacity-100"
           }`}
         >
@@ -117,7 +117,7 @@ export function RecordingToggleView({
               type="button"
               onClick={onEndElsewhere}
               disabled={isPending}
-              className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-60 phone:min-h-[44px] pointer-coarse:min-h-[44px]"
+              className="inline-flex h-7 items-center whitespace-nowrap rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[12px] font-medium text-[var(--text-secondary)] disabled:opacity-60 phone:h-11 phone:text-[13px] pointer-coarse:h-11"
             >
               End it
             </button>
@@ -156,7 +156,7 @@ export function RecordingToggleView({
               type="button"
               onClick={isPaused ? onResume : onPause}
               disabled={isPending}
-              className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-60 phone:min-h-[44px] pointer-coarse:min-h-[44px]"
+              className="inline-flex h-7 items-center whitespace-nowrap rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[12px] font-medium text-[var(--text-secondary)] disabled:opacity-60 phone:h-11 phone:text-[13px] pointer-coarse:h-11"
             >
               {isPaused ? "Resume" : "Pause"}
             </button>
@@ -166,29 +166,21 @@ export function RecordingToggleView({
             onClick={onStop}
             disabled={isPending}
             aria-label="Stop Walkthrough"
-            className="rounded-md border border-[var(--danger-fill)] bg-[var(--danger-fill)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-destructive)] disabled:opacity-60 phone:min-h-[44px] pointer-coarse:min-h-[44px]"
+            className="inline-flex h-7 items-center whitespace-nowrap rounded-md border border-[var(--danger-fill)] bg-[var(--danger-fill)] px-3 text-[12px] font-medium text-[var(--on-destructive)] disabled:opacity-60 phone:h-11 phone:text-[13px] pointer-coarse:h-11"
           >
-            Stop<span className="phone:hidden"> Walkthrough</span>
+            Stop<span className="whitespace-pre phone:hidden"> Walkthrough</span>
           </button>
         </>
       )}
 
-      {error ? (
-        <span
-          role={errorTone === "info" ? "status" : "alert"}
-          className={`text-[12px] phone:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
-        >
-          {error}
-        </span>
-      ) : null}
-      <RecordingPhoneNote error={error} errorTone={errorTone} onDismissError={onDismissError} />
+      <RecordingNote error={error} errorTone={errorTone} onDismissError={onDismissError} />
     </div>
   );
 }
 
 /**
- * In the bar on a phone this line pushed every tool off screen,
- * so there it is a note of its own. It goes on the body because the
+ * In the bar this line pushed every tool aside, off the screen on a phone,
+ * so it is a note of its own. It goes on the body because the
  * bar scrolls and would clip it. It sits low on the screen where the
  * toasts stand, clear of the pinned tools bar, so it never covers the tool row under
  * the page bar (#691: it sat over Redo, Pan, Select and Node and
@@ -196,9 +188,10 @@ export function RecordingToggleView({
  * Close button puts it away. It rises on the toast time (globals.css,
  * data-toast-motion). Clear of the 44px toggles in the plan's
  * corners (#614).
+ * On a computer it stands in the middle, above where the toasts come in.
  * The phone's bottom dock (recording-dock-control.tsx) shows it too.
  */
-export function RecordingPhoneNote({
+export function RecordingNote({
   error,
   errorTone = "danger",
   onDismissError,
@@ -213,7 +206,7 @@ export function RecordingPhoneNote({
       role={errorTone === "info" ? "status" : "alert"}
       data-toast-motion=""
       data-recording-phone-note=""
-      className={`viewer-editorial pointer-events-none fixed inset-x-[60px] bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-[120] flex items-center gap-1 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] py-0.5 pl-3 pr-0.5 text-[12px] leading-5 shadow-[var(--shadow-float)] desk:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
+      className={`viewer-editorial pointer-events-none fixed inset-x-[60px] bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-[120] flex items-center gap-1 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] py-0.5 pl-3 pr-0.5 text-[12px] leading-5 shadow-[var(--shadow-float)] desk:inset-x-0 desk:bottom-[72px] desk:mx-auto desk:w-fit desk:max-w-[560px] ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
     >
       <span className="min-w-0 flex-1 py-1.5">{error}</span>
       {onDismissError ? (

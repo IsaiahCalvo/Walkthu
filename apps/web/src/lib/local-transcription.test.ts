@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { transcribeAudioFileWithLocalWhisper } from "./local-transcription";
+import { transcribeAudioBlobWithLocalWhisper, transcribeAudioFileWithLocalWhisper } from "./local-transcription";
 
 describe("transcribeAudioFileWithLocalWhisper", () => {
   it("does not create a fake transcript when the offline pack is missing", async () => {
@@ -16,7 +16,7 @@ describe("transcribeAudioFileWithLocalWhisper", () => {
     expect(result).toEqual({
       ok: false,
       reason:
-        "Offline Transcription Pack is not installed. Set WALKTHROUGH_WHISPER_BIN and WALKTHROUGH_WHISPER_MODEL to enable local transcription.",
+        "Offline transcription isn’t set up here. Your recording is saved.",
     });
   });
 
@@ -86,5 +86,16 @@ describe("transcribeAudioFileWithLocalWhisper", () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("transcribeAudioBlobWithLocalWhisper", () => {
+  it("makes no temporary file without the offline pack: Cloudflare has none", async () => {
+    const blob = new Blob(["audio"]);
+    const read = vi.spyOn(blob, "arrayBuffer");
+    await expect(
+      transcribeAudioBlobWithLocalWhisper({ recordingId: "r1", storagePath: "a.webm", blob }),
+    ).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("isn’t set up here") });
+    expect(read).not.toHaveBeenCalled();
   });
 });

@@ -4,6 +4,7 @@ import {
   abortedPdfExportError,
   PdfExportError,
   PdfExportWorkerUnavailableError,
+  PLAN_FILE_FAILED,
   throwIfPdfExportAborted,
 } from "./errors";
 import type { ExportAnnotationsByPage } from "./export-annotation";
@@ -17,6 +18,8 @@ export type ExportPdfRequest = {
   sourceUrl: string;
   /** Optional in-memory PDF bytes (e.g. from IndexedDB on /try) to skip fetch(). */
   sourceBytes?: Uint8Array;
+  /** The password typed in this visit, for a PDF that asks for one. */
+  password?: string;
   annotationsByPage: ExportAnnotationsByPage;
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[];
   pageLayout?: ExportPageLayout;
@@ -290,7 +293,7 @@ async function resolveSourceBytes(
   }
   if (!response.ok) {
     await response.body?.cancel().catch(() => {});
-    throw new PdfExportError(`Could not load the source PDF (status ${response.status}).`);
+    throw new PdfExportError(PLAN_FILE_FAILED);
   }
   const declaredBytes = contentLength(response);
   if (declaredBytes !== null && declaredBytes > PDF_EXPORT_LIMITS.maxSourceBytes) {
@@ -306,7 +309,8 @@ export async function buildAnnotatedPdfBlob(
   bakePdf: BakePdfLike = bakePdfInDefaultWorker,
 ): Promise<ExportPdfResult> {
   throwIfPdfExportAborted(request.signal);
-  const sourceBytes = await resolveSourceBytes(request, fetchImpl);
+  const { plainPdf } = await import("./plain-pdf");
+  const sourceBytes = await plainPdf(await resolveSourceBytes(request, fetchImpl), request.password);
   throwIfPdfExportAborted(request.signal);
 
   // Canonical Storage bytes are only read through the proxy (or IndexedDB for

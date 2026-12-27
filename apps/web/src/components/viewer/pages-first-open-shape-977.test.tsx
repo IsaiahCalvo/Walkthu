@@ -7,7 +7,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { SheetsPanel } from "./floor-rail-sheets-panel";
 import type { SheetEntry } from "./floor-rail-model";
-import { publishRailPageShapes, resetRailPageShapes } from "./rail-page-shapes";
+import { noteRailPageShape, publishRailPageShapes, resetRailPageShapes } from "./rail-page-shapes";
 
 vi.mock("@/app/actions/drawing-revision-actions", () => ({
   listDrawingVersionsAction: vi.fn(),
@@ -99,8 +99,18 @@ it("shapes an added copy like the file page it shows, and a turned page turned",
   expect(boxes()).toEqual(["50%", "200%"]);
 });
 
-it("leaves image pages to their own picture", () => {
+it("gives a photo page its own shape too", () => {
   publishRailPageShapes("floor-1", { width: 200, height: 100 }, {});
   renderPanel([sheet(0, { assetFormat: "image", signedUrl: "https://example.com/p.png" })]);
-  expect(boxes()).toEqual(["129%"]);
+  expect(boxes()).toEqual(["50%"]);
+});
+
+it("learns the shapes from the pages the Survey engine reads", async () => {
+  noteRailPageShape("floor-1", 0, { width: 1584, height: 1224 });
+  noteRailPageShape("floor-1", 1, { width: 1224, height: 1584 });
+  await Promise.resolve();
+  renderPanel([sheet(0), sheet(1), sheet(2)]);
+  const wide = `${(1224 / 1584) * 100}%`;
+  // A page not read yet takes the first one's shape.
+  expect(boxes()).toEqual([wide, `${(1584 / 1224) * 100}%`, wide]);
 });

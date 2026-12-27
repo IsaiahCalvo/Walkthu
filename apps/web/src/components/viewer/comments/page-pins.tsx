@@ -289,6 +289,11 @@ function PinTextBox({ people, placeholder, initial = "", initialMentions = [], e
               pick(matches[active]!);
               return;
             }
+            if (event.key === "Escape") {
+              event.preventDefault();
+              setMention(null);
+              return;
+            }
           }
           if (event.key === "Enter" && (event.metaKey || event.ctrlKey || (enterSaves && !event.shiftKey))) {
             event.preventDefault();
@@ -402,6 +407,24 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
   const { cardRef, style } = useBesidePin(comment.id, 360);
   const { confirm, dialog } = useConfirmDialog();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLSpanElement | null>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("keydown", onKey, true);
+    };
+  }, [menuOpen]);
   const [editing, setEditing] = useState(false);
   const editBox = useRef<BoxHandle | null>(null);
   const nameOf = (id: string | null) => (id ? personLabel(people.find((person) => person.id === id)) : "Former member");
@@ -469,7 +492,7 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
           </span>
           <span style={{ flex: 1 }} />
           {comment.pending ? null : (
-            <span style={{ position: "relative" }}>
+            <span ref={menuRef} style={{ position: "relative" }}>
               <button type="button" className="pin-icon-btn" aria-label="More" aria-haspopup="menu" aria-expanded={menuOpen} {...tip("More", "below")} onClick={() => setMenuOpen((now) => !now)}>
                 ⋮
               </button>
@@ -709,6 +732,9 @@ export function PagePins({ walkthroughId, live, canWrite, activeTool, onArm }: {
       if (!now.draft && !now.openId && now.armedFor !== walkthroughId) return;
       // The question over the card (Delete this comment?) takes its own Escape.
       if (document.querySelector('[role="alertdialog"]')) return;
+      // So does a menu or the people list open in the card: the card, and the
+      // words being written in it, stay.
+      if (document.querySelector('[data-pin-card] :is([role="menu"], [role="listbox"])')) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       if (now.draft || now.openId) setPagePins({ draft: null, openId: null });

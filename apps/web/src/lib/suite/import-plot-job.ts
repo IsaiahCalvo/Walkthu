@@ -245,7 +245,7 @@ function plotMarks(sheet: PlotSheet, page: { width: number; height: number }, le
       kind: "markup", pageId: sheet.id ?? "", shape: drawn.shape, text: drawn.text, color: mark.stroke?.color,
       points: drawn.points.map((at) => spotOn(plan, at)),
     }, page) : null;
-    if (stroke) return [stroke];
+    if (stroke) return [{ kind: "pen" as const, stroke }];
     leftOut.marks += 1;
     return [];
   });

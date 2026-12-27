@@ -180,7 +180,7 @@ describe("assertPaidAiUsageAllowed", () => {
       }),
     ).resolves.toEqual({
       ok: false,
-      reason: "Transcript is too long for cloud meeting notes.",
+      reason: "This transcript is too long for a Summary.",
     });
   });
 

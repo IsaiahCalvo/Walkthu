@@ -32,6 +32,8 @@ vi.mock("@/app/actions/media-actions", () => ({ restoreMediaAction: vi.fn() }));
 vi.mock("@/app/actions/node-actions", () => ({ restoreNodeAction: vi.fn() }));
 
 import { HistoryPanel } from "./floor-rail-history-panel";
+import { publishMarkups } from "./markups/markups-store";
+import type { AnnotationRecord } from "@/lib/walkthroughs";
 
 const ENTRY = { key: "f1:1", floorId: "f1", pageIndex: 1, sheetNumber: 2, title: "Sheet 2" };
 const line = (patch: Partial<WalkHistoryRow>): WalkHistoryRow => ({
@@ -53,6 +55,7 @@ const line = (patch: Partial<WalkHistoryRow>): WalkHistoryRow => ({
 });
 
 const onJump = vi.fn();
+const onOpenMark = vi.fn();
 async function open(patch: Partial<Parameters<typeof HistoryPanel>[0]> = {}) {
   const view = render(
     <HistoryPanel
@@ -63,7 +66,7 @@ async function open(patch: Partial<Parameters<typeof HistoryPanel>[0]> = {}) {
       userId="u1"
       isActive
       onJump={onJump}
-      onOpenMark={vi.fn()}
+      onOpenMark={onOpenMark}
       {...patch}
     />,
   );
@@ -113,6 +116,32 @@ describe("History in a walk (KAL-999)", () => {
     fireEvent.click(screen.getAllByTestId("history-line")[1]!);
     expect(screen.getByText("Back on the page now")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Restore:/ })).toBeNull();
+  });
+
+  it("goes back to the whole list after Restore, with the mark picked where it is", async () => {
+    mocks.rows = [line({ id: "r2", action_type: "delete" })];
+    await open();
+    fireEvent.click(screen.getAllByRole("button", { name: "Deleted" })[0]!);
+    fireEvent.click(screen.getAllByTestId("history-line")[0]!);
+    onOpenMark.mockClear();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /^Restore:/ }));
+    });
+    expect(screen.getByRole("button", { name: "Everyone" }).getAttribute("aria-pressed")).toBe("true");
+    expect(onOpenMark).not.toHaveBeenCalled();
+    act(() =>
+      publishMarkups(
+        "w",
+        {
+          "f1:1": [{
+            id: "m1", floorId: "f1", pageIndex: 1, clientId: "m1", kind: "pen",
+            stroke: { points: [], color: "#ff0000", widthPx: 1, opacity: 1, shape: { kind: "rect" } },
+          } as unknown as AnnotationRecord],
+        },
+        new Set(),
+      ),
+    );
+    expect(onOpenMark).toHaveBeenCalledWith(expect.objectContaining({ id: "m1" }));
   });
 
   it("asks only while it shows, and then only for what is new", async () => {

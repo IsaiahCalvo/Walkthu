@@ -2,9 +2,10 @@ import JSZip from "jszip";
 import { PDFDocument } from "pdf-lib";
 import { z } from "zod";
 import { NODE_LOCATION_MAX, PAGE_LOCATION_FIELD_MAX, MAX_UPLOAD_BYTES } from "@walkthrough/shared";
-import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+import { isValidMeasureScale, scaleFromPaperInches, type MeasureScale } from "@/lib/measure/measure-scale";
 import { uprightSpot } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 import { importMarkup, strokeFromMarkup } from "./import-marks";
+import { isWalkMarkup, strokeFromWalkMarkup, walkMarkId, type ImportMark, type WalkMarkup } from "./import-walk-marks";
 import { SUITE_UUID } from "./suite-transfer";
 
 const MB = 1024 * 1024;
@@ -39,6 +40,17 @@ const page = z.object({
   building: words,
   wing: words,
   floor: words,
+  scale: z.unknown().optional(),
+  inPerRealIn: z.number().positive().optional().catch(undefined),
+  /** Plot says its scale here. */
+  plan: z.object({ inPerRealIn: z.number().positive().optional().catch(undefined) }).optional().catch(undefined),
+});
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i).optional().catch(undefined);
+const categoryLook = z.object({
+  color: hex,
+  fillColor: hex,
+  textColor: hex,
+  glyph: z.string().trim().min(1).max(8).optional().catch(undefined),
 });
 const mediaEntry = z.object({
   mediaId: z.string().min(1),
@@ -73,14 +85,26 @@ export type ImportPage = {
   file: File;
   place: ImportPlace;
   pins: ImportPin[];
-  marks: CanonicalAnnotationStroke[];
+  /** In draw order, bottom first. */
+  marks: ImportMark[];
+  /** Stands for this page in the links that go to it, until the page has an id of its own. */
+  id?: string;
+  scale?: MeasureScale;
 };
 /** What a job brings that Walkthru can't keep, counted. */
 export type ImportLeftOut = { pages: number; media: number; marks: number };
-export type ImportJob = { title: string; note?: string; pages: ImportPage[]; leftOut: ImportLeftOut };
+export type ImportCategoryLook = z.infer<typeof categoryLook>;
+/** looks: how the file says a Category's Nodes are drawn, by its name. */
+export type ImportJob = { title: string; note?: string; pages: ImportPage[]; leftOut: ImportLeftOut; looks?: ReadonlyMap<string, ImportCategoryLook> };
 
 export const clean = (value: unknown, max = 100_000): string | undefined =>
   typeof value === "string" && value.trim() ? value.trim().slice(0, max) : undefined;
+
+function scaleOf(sheet: z.infer<typeof page>): MeasureScale | undefined {
+  if (isValidMeasureScale(sheet.scale)) return sheet.scale;
+  const inches = sheet.inPerRealIn ?? sheet.plan?.inPerRealIn;
+  return (inches && scaleFromPaperInches(inches)) || undefined;
+}
 
 export const placeOf = (from: { building?: string | null; wing?: string | null; floor?: string | null }): ImportPlace => ({
   building: clean(from.building, PAGE_LOCATION_FIELD_MAX),
@@ -205,7 +229,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
         const extension = sheet.file.split(".").pop()!.toLowerCase();
         sizes.set(sheet.pageId, { width: sheet.widthPt ?? 612, height: sheet.heightPt ?? 792 });
         pages.set(sheet.pageId, {
-          title, place: placeOf(sheet), pins: [], marks: [],
+          id: crypto.randomUUID(), title, place: placeOf(sheet), scale: scaleOf(sheet), pins: [], marks: [],
           file: new File([bytes], `${title.replace(/[\\/]/g, "_")}.${extension}`, { type: PICTURE_TYPES[extension] }),
         });
         continue;
@@ -234,21 +258,35 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
     turns.set(sheet.pageId, turn);
     sizes.set(sheet.pageId, turn % 180 ? { width: height, height: width } : { width, height });
     pages.set(sheet.pageId, {
-      title, place: placeOf(sheet), pins: [], marks: [],
+      id: crypto.randomUUID(), title, place: placeOf(sheet), scale: scaleOf(sheet), pins: [], marks: [],
       file: new File([bytes], `${title.replace(/[\\/]/g, "_")}.pdf`, { type: "application/pdf" }),
     });
   }
   if (!pages.size) throw new Error("None of the pages in this job package can be opened in Walkthru.");
 
+  // The pieces of a mark the eraser cut go back together, where the first one is.
+  const pieces = new Map<string, WalkMarkup[]>();
+  for (const each of data.annotations) {
+    if (isWalkMarkup(each)) pieces.set(walkMarkId(each), [...(pieces.get(walkMarkId(each)) ?? []), each]);
+  }
+  const whole = { turnOf: (pageId: string) => turns.get(pageId) ?? 0, floorOf: (pageId: string) => pages.get(pageId)?.id };
+
   const plain: z.infer<typeof pin>[] = [];
   for (const annotation of data.annotations) {
+    if (isWalkMarkup(annotation)) {
+      const parts = pieces.get(walkMarkId(annotation))!;
+      const sheet = pages.get(annotation.pageId);
+      const mark = sheet && strokeFromWalkMarkup(parts, whole);
+      if (mark && parts[0] === annotation) sheet.marks.push(mark);
+      if (mark) continue;
+    }
     const mark = importMarkup.safeParse(annotation).data;
     if (mark) {
       const sheet = pages.get(mark.pageId);
       const stroke = sheet && strokeFromMarkup(
         { ...mark, points: mark.points.map((spot) => shown(mark.pageId, spot)) }, sizes.get(mark.pageId)!, data.sourceApp,
       );
-      if (stroke) sheet.marks.push(stroke);
+      if (stroke) sheet.marks.push({ kind: "pen", stroke });
       else leftOut.marks += 1;
       continue;
     }
@@ -274,7 +312,20 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
       media: media.get(item) ?? [],
     });
   }
-  return { title: data.job.name, note: clean(data.job.note), pages: Array.from(pages.values()), leftOut };
+  return { title: data.job.name, note: clean(data.job.note), pages: Array.from(pages.values()), leftOut, looks: await readLooks() };
+
+  /** The looks are extra: a library that can't be read leaves the Categories their first colors. */
+  async function readLooks() {
+    const entry = readEntry("library.json");
+    if (!entry) return undefined;
+    try {
+      const entries = z.array(z.object({ name: z.string(), look: categoryLook.optional().catch(undefined) }))
+        .parse(JSON.parse(new TextDecoder().decode(await boundedBytes(entry, 4 * MB))));
+      return new Map(entries.flatMap(({ name, look }) => (look ? [[name.trim(), look] as const] : [])));
+    } catch {
+      return undefined;
+    }
+  }
 
   /** Each item's own files, by the item's `mediaIds` or the file's `suiteId`. */
   async function readMedia() {

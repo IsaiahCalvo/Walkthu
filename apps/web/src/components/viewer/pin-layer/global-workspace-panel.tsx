@@ -63,7 +63,7 @@ export type GlobalWorkspacePanelProps = {
   /** Called after a recording is successfully soft-deleted server-side so the
    * parent viewer can drop it from its merged list without a route refresh. */
   onDeleteRecording?: (recordingId: string) => void;
-  onRestoreRecording?: (recordingId: string) => void;
+  onRestoreRecording?: (recordingId: string, recording?: AudioRecordingRecord | null) => void;
   railControls?: ReactElement<{ railOpen?: boolean }> | null;
   portalRootId?: string;
 };

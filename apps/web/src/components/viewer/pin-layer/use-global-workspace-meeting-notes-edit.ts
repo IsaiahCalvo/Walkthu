@@ -120,13 +120,13 @@ export function useGlobalWorkspaceMeetingNotesEdit({
         (raw as Record<string, unknown>).type !== "doc" ||
         !Array.isArray((raw as Record<string, unknown>).content)
       ) {
-        setMeetingNotesError("Meeting notes document is invalid.");
+        setMeetingNotesError("This Summary couldn’t be read. Refresh and try again.");
         setMeetingNotesCanRetry(false);
         return;
       }
       parsed = raw as MeetingDocumentJson;
     } catch {
-      setMeetingNotesError("Meeting notes document is invalid.");
+      setMeetingNotesError("This Summary couldn’t be read. Refresh and try again.");
       setMeetingNotesCanRetry(false);
       return;
     }

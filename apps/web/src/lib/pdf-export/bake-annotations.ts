@@ -30,10 +30,8 @@ import { appendNodeNotes, type NodeKeyEntry, type NodeReportNote } from "./node-
 import { removeNativePdfAnnotationsByExactNames } from "./native-annotation-dedupe";
 import { PdfExportError, UnsupportedPdfExportError, throwIfPdfExportAborted } from "./errors";
 import {
-  PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION,
   PDF_EXPORT_LIMITS,
 } from "./limits";
-import { enforcePdfSourceStructureLimits } from "./source-structure-preflight";
 import { applyImportedPdfAnnotationEdits } from "./imported-edit-bake";
 import { sanitizeUnappliedRedactionsForExport } from "@/vendor/survey-viewer/src/utils/pdfRedactionSafety.js";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
@@ -97,7 +95,7 @@ async function loadPdfDocument(
       (error instanceof Error && error.message === encryptedErrorMessage)
     ) {
       throw new UnsupportedPdfExportError(
-        "Encrypted PDFs cannot be exported. Open an unencrypted copy and try again.",
+        "This PDF is locked against changes, so marks can’t be written into it.",
       );
     }
     throw new PdfExportError("The source PDF is malformed or unsupported.");
@@ -138,13 +136,13 @@ function pointCount(annotation: ExportAnnotation): number {
   return 4;
 }
 
-function pageBoxSize(page: PDFPage): MediaBoxSize {
+export function pageBoxSize(page: PDFPage): MediaBoxSize {
   // pdf-lib exposes the raw boxes separately. pdf.js renders their positive
   // intersection and falls back to MediaBox for an empty intersection.
   return displayedPageBox(page.getMediaBox(), page.getCropBox());
 }
 
-function pageRotation(page: PDFPage): PageRotation {
+export function pageRotation(page: PDFPage): PageRotation {
   // pdf-lib's getRotation() returns a { angle } degrees object.
   const angle = page.getRotation()?.angle ?? 0;
   return normalizePageRotation(angle);
@@ -310,21 +308,9 @@ export async function bakeAnnotationsIntoPdf(
     );
   }
   const totalPoints = allAnnotations.reduce((sum, annotation) => sum + pointCount(annotation), 0);
-  // A picture adds its image and see-through mask to the annotation's two.
-  const imageCount = allAnnotations.filter((annotation) => annotation.type === "image").length;
-  if (
-    allAnnotations.length * PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION + imageCount * 2 >
-    PDF_EXPORT_LIMITS.maxGeneratedObjects
-  ) {
-    throw new PdfExportError("The export would create too many PDF objects.");
-  }
   if (totalPoints > PDF_EXPORT_LIMITS.maxPoints) {
     throw new PdfExportError("The export contains too many annotation points.");
   }
-  await enforcePdfSourceStructureLimits(
-    pdfBytes instanceof Uint8Array ? pdfBytes : new Uint8Array(pdfBytes),
-  );
-  throwIfPdfExportAborted(options.signal);
 
   const pdfDoc = await loadPdfDocument(pdfBytes);
   throwIfPdfExportAborted(options.signal);
@@ -362,7 +348,7 @@ export async function bakeAnnotationsIntoPdf(
     updated: 0,
     bySubtype: {},
   };
-  if (options.pageLayout?.plain) audit.removed += stripSourceMarks(pdfDoc);
+  if (options.pageLayout?.plain || options.pageLayout?.noFileMarks) audit.removed += stripSourceMarks(pdfDoc);
   const importedAudit = applyImportedPdfAnnotationEdits(
     pdfDoc,
     placeImportedEditsOnCopies(pdfDoc, importedEdits, addedPages),
@@ -412,6 +398,7 @@ export async function bakeAnnotationsIntoPdf(
         const opened = pdfDoc.getPage(exportPageIndex(index, addedPages));
         return { page: opened, media: pageBoxSize(opened), rotation: pageRotation(opened) };
       },
+      walkPageNumber: (floorId, index) => options.pageLayout?.walkPages?.[`${floorId}:${index}`] ?? null,
       placeNodeLabel,
       listNodeLabel: (label) => nodeKey.push({ label, planPage: page }),
     };
@@ -454,7 +441,7 @@ export async function bakeAnnotationsIntoPdf(
     );
   }
   throwIfPdfExportAborted(options.signal);
-  await appendNodeNotes(pdfDoc, nodeNotes, options.signal, options.walkNote, nodeKey);
+  await appendNodeNotes(pdfDoc, nodeNotes, options.signal, options.walkNote, nodeKey, options.pageLayout?.numbers);
   // Pictures (Images on a page) are queued embeds: flushing writes them now so
   // the size preflight below is exact. Default-page insertion and
   // field appearance updates stay disabled so save cannot add objects after it.

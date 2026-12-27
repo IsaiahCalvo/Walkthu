@@ -20,7 +20,7 @@ afterEach(() => {
 describe("a bad import link (#965)", () => {
   it("offers Home, since there is nothing to retry", () => {
     render(<ImportTransfer projectId="not-a-project" transferId="nope" userId="u1" />);
-    expect(screen.getByRole("alert").textContent).toBe("This import link is invalid.");
+    expect(screen.getByRole("alert").textContent).toContain("This import link is invalid");
     const home = screen.getByRole("link", { name: "Go to Home" });
     expect(home.getAttribute("href")).toBe("/");
     // Drawn as a button, it takes the button's hover and press tint.

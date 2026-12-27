@@ -138,8 +138,8 @@ export function GlobalWorkspaceMeetingNotesTab({
           recordingIndex={recordingIndex}
           recordingCount={completedRecordingCount}
           startedAt={startedAt}
-          previousAriaLabel="Previous meeting notes"
-          nextAriaLabel="Next meeting notes"
+          previousAriaLabel="Previous Summary"
+          nextAriaLabel="Next Summary"
           onPrevious={() => onRecordingIndexChange(previousRecordingIndex)}
           onNext={() =>
             onRecordingIndexChange((index) =>
@@ -233,14 +233,14 @@ export function GlobalWorkspaceMeetingNotesTab({
           ) : null}
           {meetingNotesSaveStatus === "saved" ? (
             <p className="rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-2 text-[12px] text-[var(--text-muted)]">
-              Meeting notes saved.
+              Summary saved.
             </p>
           ) : null}
           {editingMeetingNotes ? (
             <section className="min-h-[420px] rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
               <DeferredTipTapEditor
                 content={meetingNotesDraft}
-                placeholder="Edit the meeting notes document."
+                placeholder="Edit the Summary."
                 density="full"
                 onChange={changeMeetingNotesDraft}
                 toolbarLoadout={toolbarLoadout}
@@ -264,9 +264,9 @@ export function GlobalWorkspaceMeetingNotesTab({
                   </p>
                 ) : null}
                 {section.items.length > 0 ? (
-                  <ul className="grid gap-2 text-[13px] leading-5 text-[var(--text-primary)]">
+                  <ul className="grid list-disc gap-2 pl-4 text-[13px] leading-5 text-[var(--text-primary)]">
                     {section.items.map((item, index) => (
-                      <li key={`${item}-${index}`}>- {item}</li>
+                      <li key={`${item}-${index}`}>{item}</li>
                     ))}
                   </ul>
                 ) : section.kind === "action_items" ? (

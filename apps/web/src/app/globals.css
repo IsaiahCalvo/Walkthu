@@ -641,6 +641,8 @@ body {
    highlighter default for visual consistency. */
 .ProseMirror mark {
   background-color: rgba(253, 224, 71, 0.4);
+  /* The browser writes black here: too dark on this tint in dark mode. */
+  color: inherit;
   padding: 0 2px;
   border-radius: 2px;
 }
@@ -648,6 +650,9 @@ body {
 /* D-06 / D-07 listStyle markers driven by the `data-list-style` attribute on
    <ul> / <ol>; attribute is set by CustomBulletList / CustomOrderedList in
    tiptap-list-styles.ts. */
+/* Tailwind takes every list's left padding away, and the markers with it: they
+   were cut off at the note's edge. */
+.ProseMirror :is(ul, ol)[data-list-style] { padding-left: 1.8em; }
 .ProseMirror ul[data-list-style="disc"] { list-style-type: disc; }
 .ProseMirror ol[data-list-style="decimal"] { list-style-type: decimal; }
 .ProseMirror ol[data-list-style="upper-alpha"] { list-style-type: upper-alpha; }
@@ -685,6 +690,13 @@ body {
   height: auto;
   cursor: pointer;
   display: block;
+}
+.ProseMirror [data-type="block-image"] > .note-picture-missing {
+  display: block;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--bg-elev-2);
+  color: var(--text-muted);
 }
 /* When the NodeView is selected (click-to-edit-width), draw a soft accent
    outline so the user can clearly see the active image and the floating

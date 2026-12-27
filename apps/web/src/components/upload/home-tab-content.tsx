@@ -15,8 +15,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { deriveWalkthroughName } from "@walkthrough/shared";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { ShareModal } from "@/components/viewer/share-modal";
-import { planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
+import { isPlanLimit, planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
 import { shownReason, uploadAndCreateWalkthrough } from "@/lib/upload-flow";
+import { UNSUPPORTED_AT_HOME, UNSUPPORTED_FILE } from "@/lib/plan-file-words";
 import { desktopHooks, newWalkFailureReason, type StartedWalk } from "@/lib/desktop/desktop-app";
 import {
   NEW_WALK_REFUSED_EVENT,
@@ -105,7 +106,6 @@ const deletedThisSession = new Set<string>();
 
 /** The server's words at the plan's limit; that toast links to the plans and
  * stays 10s, as Survey's does. */
-const PLAN_LIMIT_REASON = /^Free accounts are limited to|^Your plan allows/;
 const PLAN_LIMIT_TOAST_MS = 10_000;
 
 function withoutDeleted<T extends { id: string }>(list: T[]): T[] {
@@ -575,7 +575,7 @@ function HomeTab({
   useEffect(() => {
     const onRefused = (event: Event) => {
       const { name, reason } = (event as CustomEvent<NewWalkRefusal>).detail;
-      if (PLAN_LIMIT_REASON.test(reason)) reportUploadFailure(reason);
+      if (isPlanLimit(reason)) reportUploadFailure(reason);
       else showToast({ kind: "error", text: `\u201c${name}\u201d: ${reason}` });
     };
     window.addEventListener(NEW_WALK_REFUSED_EVENT, onRefused);
@@ -643,7 +643,7 @@ function HomeTab({
 
   /** Why an upload failed, with Retry; at the plan's limit, the plans. */
   function reportUploadFailure(text: string, retry?: () => void) {
-    if (PLAN_LIMIT_REASON.test(text)) {
+    if (isPlanLimit(text)) {
       reportPlanLimit(planLimitWords(text));
       return;
     }
@@ -686,7 +686,10 @@ function HomeTab({
         const { excelReferencePdf } = await import("@/lib/excel-reference-pdf");
         plan = await excelReferencePdf(file);
       } catch (error) {
-        reportUploadFailure(failureWords("Could not open the Excel workbook.", error), retry);
+        // Its own words are about the file, which Retry can't change.
+        const aboutTheFile = error instanceof Error && /workbook/i.test(error.message);
+        if (aboutTheFile) reportUploadFailure(error.message);
+        else reportUploadFailure(failureWords("Could not open the Excel workbook.", error), retry);
         return;
       }
     }
@@ -707,7 +710,7 @@ function HomeTab({
       });
       // A file Walkthru can't read stays unreadable: no Retry for it.
       const hopeless = result.code === "unsupported_format" || result.code === "empty" || result.code === "too_large";
-      reportUploadFailure(shownReason(result.reason), hopeless ? undefined : retry);
+      reportUploadFailure(result.reason === UNSUPPORTED_FILE ? UNSUPPORTED_AT_HOME : shownReason(result.reason), hopeless ? undefined : retry);
       return;
     }
 
@@ -855,7 +858,7 @@ function HomeTab({
     try {
       const result = await duplicateWalkthrough(walkthrough.id);
       if (!result.ok) {
-        if (PLAN_LIMIT_REASON.test(result.reason)) reportUploadFailure(result.reason);
+        if (isPlanLimit(result.reason)) reportUploadFailure(result.reason);
         else showToast({ kind: "error", text: `Couldn’t duplicate: ${result.reason}` });
         return;
       }

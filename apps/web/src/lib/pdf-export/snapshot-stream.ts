@@ -165,3 +165,30 @@ export async function fetchBoundedPdfSnapshotRows({
     throw new PdfExportError(failureMessage);
   }
 }
+
+/** Supabase answers with at most this many rows, whatever limit is asked for. */
+const SNAPSHOT_PAGE_ROWS = 1_000;
+
+/**
+ * Every row of a list, a page at a time, up to one more than `maxRows` so the
+ * caller can tell a full list from one that is too long. The URL's order must
+ * end in a unique column, or rows made at the same moment could be skipped.
+ */
+export async function fetchAllBoundedPdfSnapshotRows({
+  maxRows,
+  ...request
+}: Parameters<typeof fetchBoundedPdfSnapshotRows>[0] & {
+  maxRows: number;
+}): Promise<unknown[]> {
+  const rows: unknown[] = [];
+  while (rows.length <= maxRows) {
+    const url = new URL(request.url);
+    const limit = Math.min(SNAPSHOT_PAGE_ROWS, maxRows + 1 - rows.length);
+    url.searchParams.set("limit", String(limit));
+    url.searchParams.set("offset", String(rows.length));
+    const page = await fetchBoundedPdfSnapshotRows({ ...request, url });
+    for (const row of page) rows.push(row);
+    if (page.length < limit) break;
+  }
+  return rows;
+}

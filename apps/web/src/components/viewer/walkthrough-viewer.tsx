@@ -27,14 +27,13 @@ import { usePublishExportPages } from "./export-pages";
 import { PageOrderDisplayProvider } from "./page-order-display";
 import { PageOrderHistoryHandler } from "./page-order-history";
 import { usePageRasterBackfill } from "./use-page-raster-backfill";
-import { usePageOrderLayout } from "./use-sheet-page-actions";
+import { pageCountsReady, usePageOrderLayout } from "./use-sheet-page-actions";
 import { useViewerPageOrder } from "./use-viewer-page-order";
 import { usePenEraserFlip } from "@/vendor/survey-viewer/src/hooks/usePenEraserFlip";
 import { ViewerHistoryProvider } from "./viewer-history";
 import type { ImportedCommentTarget } from "@/lib/annotation-comments";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import type { MarkupRow } from "./markups/markups-model";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { PinnedToolsDock } from "./pinned-tools-dock";
@@ -278,7 +277,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
   });
 
   usePageRasterBackfill({ enabled: canEditPages, walkthroughId: initialData.id, entries: sheetEntries });
-  usePublishExportPages(initialData.id, sheetEntries, activePageKey);
+  usePublishExportPages(initialData.id, sheetEntries, activePageKey, pageCountsReady(initialData.floors, pdfPageCounts));
 
   // A row in the Markups list: go to the mark and pick it.
   const walkthroughId = initialData.id;
@@ -292,10 +291,9 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
         await handleJump(row.floorId, row.pageIndex);
       }
       if (mode === "edit") {
-        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
-          walkthroughId,
-          annotationIds: pickedIds,
-        });
+        // A pick of its own: Delete and the rest must act on these marks, not
+        // on what was picked on the page before.
+        replaceMarkSelection(walkthroughId, { nativeIds: pickedIds });
       }
     },
     [handleJump, handleJumpToPagePoint, mode, setActiveTool, walkthroughId],

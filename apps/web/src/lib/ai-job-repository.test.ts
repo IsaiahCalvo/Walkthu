@@ -181,7 +181,7 @@ describe("enqueueAiJob", () => {
       status: "failed",
       completed_at: "2026-05-30T00:01:00Z",
       error_code: "provider_timeout",
-      error_message: "The provider timed out. Retry in a moment.",
+      error_message: "This took too long on our side. Try again in a moment.",
     });
     const supabase = createAiJobsSupabaseMock({
       existingResults: [{ data: failed, error: null }],
@@ -211,7 +211,7 @@ describe("enqueueAiJob", () => {
         status: "failed",
         completed_at: expect.any(String),
         error_code: "provider_timeout",
-        error_message: "The provider timed out. Retry in a moment.",
+        error_message: "This took too long on our side. Try again in a moment.",
       }),
     );
   });
@@ -347,7 +347,7 @@ describe("finish ai job attempts", () => {
       locked_at: null,
       locked_by: null,
       error_code: "provider_rate_limited",
-      error_message: "The provider is busy. Retry in a moment.",
+      error_message: "Our AI service is busy. Try again in a moment.",
     });
     const attemptRow = makeAiJobAttemptRow({
       id: "attempt-retry",
@@ -355,7 +355,7 @@ describe("finish ai job attempts", () => {
       status: "failed",
       completed_at: "2026-05-30T00:02:00Z",
       error_code: "provider_rate_limited",
-      error_message: "The provider is busy. Retry in a moment.",
+      error_message: "Our AI service is busy. Try again in a moment.",
     });
     const supabase = createAiJobAttemptSupabaseMock({
       attemptResults: [{ data: attemptRow, error: null }],
@@ -385,14 +385,14 @@ describe("finish ai job attempts", () => {
         locked_at: null,
         locked_by: null,
         error_code: "provider_rate_limited",
-        error_message: "The provider is busy. Retry in a moment.",
+        error_message: "Our AI service is busy. Try again in a moment.",
       }),
     );
     expect(supabase.attemptUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
         status: "failed",
         error_code: "provider_rate_limited",
-        error_message: "The provider is busy. Retry in a moment.",
+        error_message: "Our AI service is busy. Try again in a moment.",
       }),
     );
   });
@@ -411,7 +411,7 @@ describe("finish ai job attempts", () => {
       max_attempts: 1,
       completed_at: "2026-05-30T00:04:00Z",
       error_code: "unknown",
-      error_message: "The job failed. Retry or contact support if it continues.",
+      error_message: "Something went wrong on our side. Try again.",
     });
     const attemptRow = makeAiJobAttemptRow({
       id: "attempt-unknown",
@@ -419,7 +419,7 @@ describe("finish ai job attempts", () => {
       status: "failed",
       completed_at: "2026-05-30T00:04:00Z",
       error_code: "unknown",
-      error_message: "The job failed. Retry or contact support if it continues.",
+      error_message: "Something went wrong on our side. Try again.",
     });
     const supabase = createAiJobAttemptSupabaseMock({
       attemptResults: [{ data: attemptRow, error: null }],
@@ -439,7 +439,7 @@ describe("finish ai job attempts", () => {
 
     const safeFailure = {
       error_code: "unknown",
-      error_message: "The job failed. Retry or contact support if it continues.",
+      error_message: "Something went wrong on our side. Try again.",
     };
     expect(supabase.attemptUpdate).toHaveBeenCalledWith(
       expect.objectContaining(safeFailure),
@@ -520,7 +520,7 @@ describe("finish ai job attempts", () => {
       max_attempts: 1,
       completed_at: "2026-05-30T00:04:00Z",
       error_code: "unknown",
-      error_message: "The job failed. Retry or contact support if it continues.",
+      error_message: "Something went wrong on our side. Try again.",
     });
     const attemptRow = makeAiJobAttemptRow({
       id: "attempt-safe-metadata",
@@ -528,7 +528,7 @@ describe("finish ai job attempts", () => {
       status: "failed",
       completed_at: "2026-05-30T00:04:00Z",
       error_code: "unknown",
-      error_message: "The job failed. Retry or contact support if it continues.",
+      error_message: "Something went wrong on our side. Try again.",
       metadata: { claimedAt: "2026-05-30T00:00:00Z" },
     });
     const supabase = createAiJobAttemptSupabaseMock({
@@ -575,7 +575,7 @@ describe("finish ai job attempts", () => {
       max_attempts: 3,
       completed_at: "2026-05-30T00:04:00Z",
       error_code: "provider_timeout",
-      error_message: "The provider timed out. Retry in a moment.",
+      error_message: "This took too long on our side. Try again in a moment.",
     });
     const attemptRow = makeAiJobAttemptRow({
       id: "attempt-terminal",
@@ -594,7 +594,7 @@ describe("finish ai job attempts", () => {
       attemptId: "attempt-terminal",
       ownerId: "owner-1",
       errorCode: "provider_timeout",
-      errorMessage: "The provider timed out. Retry in a moment.",
+      errorMessage: "This took too long on our side. Try again in a moment.",
     });
 
     expect(supabase.jobUpdate).toHaveBeenCalledWith(

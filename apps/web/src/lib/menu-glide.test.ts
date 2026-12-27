@@ -40,6 +40,23 @@ describe("one hover strip glides between menu rows (m1, Survey MenuGlide)", () =
     expect(strip.hasAttribute("data-shown")).toBe(false);
   });
 
+  it("goes along when the rows move, and goes with a row that is taken away", async () => {
+    installMenuGlide(document);
+    const { card, rows } = menu();
+    let top = 40;
+    rows[1]!.getBoundingClientRect = () => new DOMRect(0, top, 100, 28);
+    rows[1]!.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
+    const strip = card.querySelector<HTMLElement>(":scope > [data-menu-glide]")!;
+    expect(strip.style.transform).toBe("translate(0px, 40px)");
+    top = 90;
+    card.insertBefore(document.createElement("p"), rows[1]!);
+    await Promise.resolve();
+    expect(strip.style.transform).toBe("translate(0px, 90px)");
+    rows[1]!.remove();
+    await Promise.resolve();
+    expect(strip.hasAttribute("data-shown")).toBe(false);
+  });
+
   it("moves with transform only, on the glide time", () => {
     const { card, rows } = menu();
     const strip = document.createElement("span");

@@ -18,6 +18,8 @@
 // unconditionally.
 // ============================================================================
 
+import { annotationDefaults } from "@walkthrough/shared";
+
 export type DrawTool = "pen" | "highlighter" | "eraser";
 
 export type ToolConfig = {
@@ -36,6 +38,8 @@ export const ERASER_LINE_WIDTH = 16;
 
 /** Floor for the highlighter alpha slider — below this it visually disappears. */
 export const HIGHLIGHTER_MIN_ALPHA = 0.1;
+/** The pen starts in the plan pen's own color. */
+export const PEN_DEFAULT_COLOR = annotationDefaults.pen.color;
 /** Default highlighter color (D-17): yellow #fde047. */
 export const HIGHLIGHTER_DEFAULT_COLOR = "#fde047";
 /** Default highlighter opacity percentage (D-17): 40 → real-world highlighter feel. */

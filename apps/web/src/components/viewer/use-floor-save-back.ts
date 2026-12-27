@@ -104,7 +104,7 @@ export function useFloorSaveBack({
 }): FloorSaveBack {
   const flagOn = useCloudFilesOn();
   const on = flagOn && enabled;
-  const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title });
+  const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title, onePlan: true });
   const activeViewer = useViewerActiveState();
   const ownsViewer = activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
   const [links, setLinks] = useState<FloorDriveLink[] | null>(null);
@@ -342,7 +342,8 @@ export function useFloorSaveBack({
   const setAutoOff = useCallback(
     async (off: boolean) => {
       await settings({ syncOff: off });
-      if (off && state.kind === "conflict") setState({ kind: "idle" });
+      // What a save said about saving on its own no longer holds.
+      if (state.kind === "done" || (off && state.kind === "conflict")) setState({ kind: "idle" });
       setAuto(false);
     },
     [settings, state.kind],

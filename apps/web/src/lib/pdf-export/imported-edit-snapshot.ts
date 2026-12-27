@@ -11,7 +11,7 @@ import {
   type PdfExportSnapshotByteBudget,
 } from "./snapshot-budget";
 import {
-  fetchBoundedPdfSnapshotRows,
+  fetchAllBoundedPdfSnapshotRows,
   type PdfExportSnapshotTransport,
 } from "./snapshot-stream";
 
@@ -71,12 +71,9 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
   url.searchParams.set("asset_id", `eq.${assetId}`);
   url.searchParams.set("source_asset_id", `eq.${sourceAssetId}`);
   url.searchParams.set("order", "page_index.asc,source_annotation_id.asc");
-  url.searchParams.set(
-    "limit",
-    String(PDF_EXPORT_LIMITS.maxAnnotations + 1),
-  );
-  const data = await fetchBoundedPdfSnapshotRows({
+  const data = await fetchAllBoundedPdfSnapshotRows({
     url,
+    maxRows: PDF_EXPORT_LIMITS.maxAnnotations,
     accessToken: transport.accessToken,
     publishableKey: transport.publishableKey,
     dbSchema: transport.dbSchema,

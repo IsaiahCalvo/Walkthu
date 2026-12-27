@@ -6,7 +6,6 @@ import {
 } from "./errors";
 import type { ExportAnnotationsByPage } from "./export-annotation";
 import {
-  PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION,
   PDF_EXPORT_LIMITS,
 } from "./limits";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
@@ -72,9 +71,7 @@ function parseWorkerResult(value: unknown): WorkerResult | null {
     !isRecord(audit) ||
     !Number.isSafeInteger(audit.totalConsidered) ||
     Number(audit.totalConsidered) < 0 ||
-    Number(audit.totalConsidered) *
-      PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION >
-      PDF_EXPORT_LIMITS.maxGeneratedObjects ||
+    Number(audit.totalConsidered) > PDF_EXPORT_LIMITS.maxAnnotations ||
     !Number.isSafeInteger(audit.written) ||
     Number(audit.written) < 0 ||
     audit.written !== audit.totalConsidered ||

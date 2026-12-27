@@ -8,27 +8,45 @@ import { loadRailPdfPage, type PdfDocumentLike } from "./floor-rail-pdf";
  * The open walk's pages and the one on screen, for Export PDF's dialog. The
  * viewer owns both; the dialog reads them once, as it opens.
  */
-export type ExportPages = { entries: readonly SheetEntry[]; activePageKey: string | null };
+export type ExportPages = {
+  entries: readonly SheetEntry[];
+  activePageKey: string | null;
+  /** Every plan has opened, so no page is missing from the list. */
+  ready: boolean;
+};
 
 const pagesByWalkthrough = new Map<string, ExportPages>();
 
-export function usePublishExportPages(walkthroughId: string, entries: readonly SheetEntry[], activePageKey: string | null) {
+const READ_EVERY_MS = 100;
+const READY_WITHIN_MS = 20_000;
+
+export function usePublishExportPages(
+  walkthroughId: string,
+  entries: readonly SheetEntry[],
+  activePageKey: string | null,
+  ready: boolean,
+) {
   useEffect(() => {
-    const pages = { entries, activePageKey };
+    const pages = { entries, activePageKey, ready };
     pagesByWalkthrough.set(walkthroughId, pages);
     return () => {
       if (pagesByWalkthrough.get(walkthroughId) === pages) pagesByWalkthrough.delete(walkthroughId);
     };
-  }, [activePageKey, entries, walkthroughId]);
+  }, [activePageKey, entries, ready, walkthroughId]);
 }
 
-/** One plan's pages, in the order the export writes them. */
-export function readExportPages(walkthroughId: string, floorId: string | null): ExportPages {
-  const pages = pagesByWalkthrough.get(walkthroughId);
-  return {
-    entries: pages?.entries.filter((entry) => entry.floorId === floorId) ?? [],
-    activePageKey: pages?.activePageKey ?? null,
-  };
+/** Every page of the walk, in the order it shows them and the export writes them. */
+export function readExportPages(walkthroughId: string): ExportPages {
+  return pagesByWalkthrough.get(walkthroughId) ?? { entries: [], activePageKey: null, ready: false };
+}
+
+/** The same, once every plan has opened. A plan that never opens fails its own export. */
+export async function whenExportPagesReady(walkthroughId: string, signal: AbortSignal): Promise<ExportPages> {
+  for (let waited = 0; waited < READY_WITHIN_MS && !signal.aborted; waited += READ_EVERY_MS) {
+    if (readExportPages(walkthroughId).ready) break;
+    await new Promise((resolve) => setTimeout(resolve, READ_EVERY_MS));
+  }
+  return readExportPages(walkthroughId);
 }
 
 // Links and form fields are part of the drawing, and a note's popup is part of

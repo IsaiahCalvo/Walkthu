@@ -81,7 +81,7 @@ export async function markExhaustedAiJobFailed(
       locked_by: null,
       completed_at: new Date().toISOString(),
       error_code: "unknown",
-      error_message: "The job failed. Retry or contact support if it continues.",
+      error_message: "Something went wrong on our side. Try again.",
     });
     const applyEq = (col: string, val: unknown) => {
       if (query && typeof (query as { eq?: unknown }).eq === "function") {

@@ -23,6 +23,7 @@ import type { ImportSource } from "./import-source";
 import { GoogleDrivePicker } from "./google-drive-picker";
 import { HomeIcon } from "./home-icons";
 import { PaperTemplatesDialog, buildNotebookPaper } from "./paper-templates-dialog";
+import { SURVEY_PDF_ONLY } from "./project-app-files";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((module) => module.OneDrivePicker), { ssr: false });
@@ -306,6 +307,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
               {entries === null && !error && <p role="status" className={PAGE_COUNT}>Loading {appName} files…</p>}
               {entries === null && error && <button type="button" className={BUTTON} onClick={() => { setError(""); setAttempt(attempt + 1); }}>Try again</button>}
               {entries?.length === 0 && <p className={PAGE_COUNT}>{source === "plot" ? "No Plot jobs in your shared projects." : "No Survey documents yet."}</p>}
+              {source === "survey" && !!results?.some(({ path }) => path) && <p className="pb-2 text-[12px] leading-[1.4] text-[var(--ink-soft)]">{SURVEY_PDF_ONLY}</p>}
               {!!results?.length && <ul className="suite-import-list">
                 {results.map((entry) => {
                   const href = entry.projectId && entry.canImport !== false && (

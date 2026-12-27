@@ -6,7 +6,7 @@ import { timeAgo } from "@/lib/time-ago";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
 import dynamic from "next/dynamic";
 import type { NodeSheetSync } from "./use-node-sheet-sync";
-import { FolderRowIcon } from "./share-menu-icons";
+import { FolderRowIcon, SHARE_MENU_DETAIL } from "./share-menu-icons";
 
 const SaveDialog = dynamic(() => import("@/components/upload/onedrive-save-dialog").then((module) => module.OneDriveSaveDialog), { ssr: false });
 
@@ -59,7 +59,7 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
       ) : null}
       {link ? (
         // Several short lines, as for Save back: the menu is narrow.
-        <div className="grid gap-0.5 px-2.5 pb-1 text-[var(--text-muted)]">
+        <div className={`${SHARE_MENU_DETAIL} grid gap-0.5 text-[var(--text-muted)]`}>
           {workbookUrl ? (
             <a href={workbookUrl} target="_blank" rel="noreferrer" className="min-w-0 cursor-pointer truncate underline transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)]">
               {link.name}
@@ -81,14 +81,14 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
           </div>
         </div>
       ) : null}
-      {state.kind === "busy" ? <p className="px-2.5 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
+      {state.kind === "busy" ? <p className={`${SHARE_MENU_DETAIL} text-[var(--text-muted)]`}>{state.text}</p> : null}
       {state.kind === "error" ? (
-        <p role="alert" className="px-2.5 pb-1 text-[var(--danger-text)]">
+        <p role="alert" className={`${SHARE_MENU_DETAIL} text-[var(--danger-text)]`}>
           {state.text}
         </p>
       ) : null}
       {state.kind === "busy" && state.connecting ? (
-        <div className="px-1.5 pb-1">
+        <div className={SHARE_MENU_DETAIL}>
           <button type="button" onClick={sheet.cancelSignIn} className={small}>
             Cancel
           </button>
@@ -97,7 +97,7 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
       ) : null}
       {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void sheet.afterSignIn(!link)} /> : null}
       {state.kind === "done" ? (
-        <ul className="grid gap-0.5 px-2.5 pb-1 text-[var(--text-muted)]">
+        <ul className={`${SHARE_MENU_DETAIL} grid gap-0.5 text-[var(--text-muted)]`}>
           {state.lines.map((line, index) => (
             <li key={index}>{line}</li>
           ))}

@@ -81,12 +81,9 @@ function sheetRatio(
     entry.blank && entry.widthPt && entry.heightPt
       ? { width: entry.widthPt, height: entry.heightPt }
       : null;
-  // Walkthru #977: the page's own shape from the viewer's PDF geometry comes
+  // Walkthru #977: the page's own shape from the viewer comes
   // before its picture, so the box never changes shape when the picture lands.
-  const fileShape =
-    entry.assetFormat === "pdf"
-      ? railPageShape(shapes, entry.floorId, entry.sourcePageIndex ?? entry.pageIndex)
-      : undefined;
+  const fileShape = railPageShape(shapes, entry.floorId, entry.sourcePageIndex ?? entry.pageIndex);
   const shape = picked ?? fileShape ?? thumbnail;
   if (!shape?.width || !shape.height) return quarterTurn ? 1 / 1.29 : 1.29;
   return quarterTurn ? shape.width / shape.height : shape.height / shape.width;

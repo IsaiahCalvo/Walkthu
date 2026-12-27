@@ -65,6 +65,26 @@ describe("createSheetDocument", () => {
     await expect(sheet.getOutline()).resolves.toBeNull();
   });
 
+  it("says each file page's size as it is read, before the view turn", async () => {
+    const a = fakeFloor([{ width: 600, height: 400 }, { width: 600, height: 400, rotate: 90 }]);
+    const onFilePageSize = vi.fn();
+    const sheet = createSheetDocument({
+      pages: [
+        { key: "a:0", kind: "pdf", floorId: "a", sourcePageIndex: 0, turn: 90 },
+        { key: "a:1", kind: "pdf", floorId: "a", sourcePageIndex: 1 },
+      ],
+      floorDocs: new Map([["a", a]]),
+      fingerprint: "test",
+      onFilePageSize,
+    });
+    await sheet.getPage(1);
+    await sheet.getPage(2);
+    expect(onFilePageSize.mock.calls).toEqual([
+      ["a", 0, { width: 600, height: 400 }],
+      ["a", 1, { width: 400, height: 600 }],
+    ]);
+  });
+
   it("tells the drawing workers which file, page and turn each page comes from", () => {
     const a = fakeFloor([{ width: 600, height: 400 }, { width: 600, height: 400 }]);
     const input = {

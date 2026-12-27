@@ -3,9 +3,9 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
-import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { useCloudFilesOn } from "@/lib/use-cloud-files";
 import type { WalkFileFormat } from "@/lib/walk-file-formats";
+import { showSavedToast } from "./saved-to-drive-toast";
 import { CloudUploadRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
 import { useWalkFiles } from "./use-walk-files";
 import { walkFileNames } from "./walk-file-names";
@@ -18,27 +18,24 @@ const OneDriveSaveDialog = dynamic(() => import("@/components/upload/onedrive-sa
  * and Plot. The window asks for the format (the marked-up PDF, the
  * PowerPoint or the Excel node list), the name and the folder.
  */
-export function SaveToOneDriveItem({ walkthroughId, floors, activeFloorId, title }: {
+export function SaveToOneDriveItem({ walkthroughId, floors, activeFloorId, title, onDone }: {
   walkthroughId: string;
   floors: ReadonlyArray<FloorRecord>;
   activeFloorId: string | null;
   title: string;
+  /** The file is saved: the menu closes, as after every other export. */
+  onDone?: () => void;
 }) {
   const on = useCloudFilesOn();
   const files = useWalkFiles({ walkthroughId, title, floors, activeFloorId });
   const [open, setOpen] = useState(false);
-  const [saved, setSaved] = useState<{ name: string; webUrl: string | null; place: string } | null>(null);
   if (!on) return null;
-  const names = walkFileNames(floors, activeFloorId, title);
-  const savedUrl = safeHttpsUrl(saved?.webUrl);
+  const names = walkFileNames(floors, title);
 
   return (
     <div className="text-xs">
       <button type="button" role="menuitem" className={SHARE_MENU_ROW}
-        onClick={() => {
-          setSaved(null);
-          setOpen(true);
-        }}>
+        onClick={() => setOpen(true)}>
         <CloudUploadRowIcon />
         Save to OneDrive…
       </button>
@@ -48,19 +45,12 @@ export function SaveToOneDriveItem({ walkthroughId, floors, activeFloorId, title
           defaultName={names[files.formats[0]!.value]}
           formats={files.formats.map((format) => ({ ...format, name: names[format.value] }))}
           makeFile={async (format) => (await files.make(format as WalkFileFormat)).bytes}
-          onSaved={setSaved}
+          onSaved={({ name, webUrl, place }) => {
+            showSavedToast(name, "OneDrive", place === "OneDrive" ? null : place, webUrl);
+            onDone?.();
+          }}
           onClose={() => setOpen(false)}
         />
-      ) : null}
-      {saved ? (
-        <p role="status" className="px-2.5 pb-1 text-[var(--text-muted)]">
-          Saved in {saved.place} as{" "}
-          {savedUrl ? (
-            <a href={savedUrl} target="_blank" rel="noreferrer" className="break-all underline">{saved.name}</a>
-          ) : (
-            <span className="break-all">{saved.name}</span>
-          )}
-        </p>
       ) : null}
     </div>
   );

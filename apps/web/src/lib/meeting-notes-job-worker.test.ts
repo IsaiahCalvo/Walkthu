@@ -351,7 +351,7 @@ describe("executeMeetingNotesJob", () => {
 
     expect(result).toMatchObject({
       ok: false,
-      reason: "Meeting notes could not be published. Try again.",
+      reason: "The Summary could not be saved. Try again.",
     });
     expect(supabase.inserts.billing_usage_events).toBeUndefined();
     warn.mockRestore();
@@ -431,14 +431,14 @@ describe("executeMeetingNotesJob", () => {
         surface: "meeting_notes",
         status: "failed",
         error_code: "unknown",
-        error_message: "The job failed. Retry or contact support if it continues.",
+        error_message: "Something went wrong on our side. Try again.",
       }),
       attemptResult: makeAttemptRow({
         id: "meeting-attempt-1",
         jobId: "meeting-job-1",
         status: "failed",
         error_code: "unknown",
-        error_message: "The job failed. Retry or contact support if it continues.",
+        error_message: "Something went wrong on our side. Try again.",
       }),
     });
 
@@ -473,12 +473,12 @@ describe("executeMeetingNotesJob", () => {
     expect(supabase.updates.ai_job_attempts?.[0]).toMatchObject({
       status: "failed",
       error_code: "unknown",
-      error_message: "The job failed. Retry or contact support if it continues.",
+      error_message: "Something went wrong on our side. Try again.",
     });
     expect(supabase.updates.ai_jobs?.[0]).toMatchObject({
       status: "failed",
       error_code: "unknown",
-      error_message: "The job failed. Retry or contact support if it continues.",
+      error_message: "Something went wrong on our side. Try again.",
     });
   });
 });

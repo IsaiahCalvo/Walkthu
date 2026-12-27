@@ -26,7 +26,7 @@ import { NoteConflictBanner } from "./note-conflict-banner";
 import { useNoteConflictResolution } from "./use-note-conflict-resolution";
 import { upsertNodeNotesAction } from "@/app/actions/node-actions";
 import { isUnreachable } from "@/lib/server-reach";
-import { uploadOrKeepMedia } from "./media-upload-or-keep";
+import { usePopupMediaUpload } from "./use-popup-media-upload";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { savedNodeId } from "./saved-node-ids";
 import { isNotesEmpty, isUnsavedNodeId } from "./smart-delete-behavior";
@@ -253,18 +253,15 @@ export function PinSidebar({
     cancelPendingDebounce,
   });
 
-  // Hidden file input ref for Add media (D-26).
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   // Phase 03.5-04 (D-14): editor-flavor image upload handler. Same factory as
   // popup.tsx; closes over the current node's id (no-op when node is null).
   const handlerNodeId = node?.id ?? null;
   const imageUploadHandler = useMemo(
     () =>
       handlerNodeId
-        ? createImageUploadHandler({ walkthroughId, nodeId: handlerNodeId })
+        ? createImageUploadHandler({ walkthroughId, nodeId: handlerNodeId, dispatch })
         : undefined,
-    [handlerNodeId, walkthroughId],
+    [handlerNodeId, walkthroughId, dispatch],
   );
 
   function handleTitleBlur() {
@@ -418,34 +415,13 @@ export function PinSidebar({
     });
   }
 
-  function startUpload(localId: string, file: File, kind: "photo" | "video") {
-    if (!node) return;
-    // Offline (KAL-688): the file is kept on this device and uploads later.
-    void uploadOrKeepMedia({ dispatch, walkthroughId, nodeId: node.id, localId, file, kind });
-  }
-
-  // Add media file picker handler (D-26) — same as popup but sidebar uses thumbSize="full".
-  function onFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
-    if (!node) return;
-    const files = Array.from(e.target.files ?? []);
-    e.target.value = "";
-    for (const file of files) {
-      const localId = `sidebar-${node.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      const kind = file.type.startsWith("video/") ? "video" : "photo";
-      dispatchWalkthroughEvent("walkthrough.media.started", {
-        walkthroughId,
-        nodeId: node.id,
-        localId,
-        kind,
-      });
-      dispatch({
-        type: "MEDIA_UPLOAD_STARTED",
-        pinId: node.id,
-        upload: { localId, fileName: file.name, kind, status: "uploading", file },
-      });
-      startUpload(localId, file, kind);
-    }
-  }
+  // The card's own upload, so a file that failed can be retried or dropped here too.
+  const { fileInputRef, onFilesSelected, onRetryMediaUpload, onDismissMediaUpload } = usePopupMediaUpload({
+    walkthroughId,
+    nodeId: node?.id ?? "",
+    dispatch,
+    pendingMediaUploads,
+  });
 
   // 03.5-09 polish: portal to #viewer-pin-sidebar-root (sibling of the canvas
   // viewport, NOT document.body) so the sidebar inherits the canvas viewport's
@@ -527,6 +503,8 @@ export function PinSidebar({
         titleBaseline.begin();
       }}
       onFilesSelected={onFilesSelected}
+      onRetryMediaUpload={onRetryMediaUpload}
+      onDismissMediaUpload={onDismissMediaUpload}
       onCloseSidebar={handleCloseSidebar}
       onMediaItemClick={setLightboxIndex}
       onCloseLightbox={() => setLightboxIndex(null)}

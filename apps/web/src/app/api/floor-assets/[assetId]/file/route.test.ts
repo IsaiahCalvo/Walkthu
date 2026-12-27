@@ -124,6 +124,17 @@ describe("floor asset PDF file route", () => {
     expect(response.headers.get("content-disposition")).toContain(`filename*=UTF-8''${encoded}`);
   });
 
+  it("serves a plan that is a photo as the picture it is", async () => {
+    vi.mocked(openFloorFile).mockResolvedValueOnce({
+      url: "https://r2.local/copy.jpg", storagePath: "assets/floor.jpg", originalFilename: "floor.jpg", format: "jpeg",
+    });
+    const response = await GET(new Request("http://localhost/api/floor-assets/asset-1/file"), {
+      params: Promise.resolve({ assetId: "asset-1" }),
+    });
+    expect(response.status).toBe(206);
+    expect(response.headers.get("content-type")).toBe("image/jpeg");
+  });
+
   it("streams the R2 copy for one database call", async () => {
     vi.mocked(openFloorFile).mockResolvedValueOnce({
       url: "https://r2.local/copy.pdf",

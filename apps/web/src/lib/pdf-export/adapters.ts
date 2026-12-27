@@ -15,6 +15,7 @@ import {
 import {
   circlePolyline,
   calloutHeadParts,
+  calloutHeadSize,
   calloutLeaderBody,
   pathArrowheads,
   shaftBetweenHeads,
@@ -104,6 +105,8 @@ export type AdapterContext = {
   /** Embedded pictures, by annotation id (Images on a page). */
   images?: ReadonlyMap<string, PDFRef>;
   /** The page of this file a link opens; null for one that isn't in it. */
+  /** A page of another plan, by its number in the walk's file; null when that file doesn't hold it. */
+  walkPageNumber?: (floorId: string, pageIndex: number) => number | null;
   linkPage?: (pageIndex: number) => { page: PDFPage; media: MediaBoxSize; rotation: PageRotation } | null;
   placeNodeLabel?: ReturnType<typeof createNodeLabelLayout>;
   /** Puts a label that has no room on the plan in the Node key, and gives its number there. */
@@ -1185,12 +1188,16 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
       ? cloudFillCommands("rect", boxCorners, cloudIntensity, borderWidthPt, 1)
       : null;
 
+  // The head reaches past the leader's tip, and a line half its width past its
+  // knee: room for both, or PDF readers cut them off.
+  const headPt = arrowheadStyle === "none" ? 0 : calloutHeadSize(leaderWidthPt);
+  const reach = (index: number) => [leaderWidthPt / 2 + headPt, leaderWidthPt / 2, 0][index]!;
   let rect = leader
     ? {
-        x1: Math.min(box.x1, ...leader.map((point) => point.x)),
-        y1: Math.min(box.y1, ...leader.map((point) => point.y)),
-        x2: Math.max(box.x2, ...leader.map((point) => point.x)),
-        y2: Math.max(box.y2, ...leader.map((point) => point.y)),
+        x1: Math.min(box.x1, ...leader.map((point, index) => point.x - reach(index))),
+        y1: Math.min(box.y1, ...leader.map((point, index) => point.y - reach(index))),
+        x2: Math.max(box.x2, ...leader.map((point, index) => point.x + reach(index))),
+        y2: Math.max(box.y2, ...leader.map((point, index) => point.y + reach(index))),
       }
     : { ...box };
   if (boxCloud) {
@@ -1658,13 +1665,22 @@ export const adaptCounter: Adapter<ExportCounter> = (annotation, ctx) => {
 // --- Hyperlink ---------------------------------------------------------------
 // A real /Link, as Survey writes it: its border and where it goes, never the
 // fill the screen shows.
+/** Marks a link in one plan's part of a walk's file that opens a page of another part. */
+export const WALK_PAGE_LINK = "WalkthruPage";
 const LINK_BORDER_STYLE = { box: "S", none: "S", dashed: "D", underline: "U" } as const;
 
 /** A web address as a PDF string: plain ASCII, with its brackets escaped. */
 const linkAddress = (href: string) =>
   pdfString(href.replace(/[^\x21-\x7e]+/g, encodeURIComponent).replace(/[\\()]/g, "\\$&"));
 
-function linkDestination(target: { pageIndex: number; rect?: LinkRect }, ctx: AdapterContext) {
+function linkDestination(target: { floorId?: string; pageIndex: number; rect?: LinkRect }, ctx: AdapterContext) {
+  if (target.floorId) {
+    // Another plan's page. This part doesn't hold it, so the number waits for
+    // joinPlanPdfs to turn it into the page itself.
+    const number = ctx.walkPageNumber?.(target.floorId, target.pageIndex);
+    const { x, y, width, height } = target.rect ?? { x: 0, y: 0, width: 0, height: 0 };
+    return number ? [number, WALK_PAGE_LINK, x, y, width, height] : null;
+  }
   const opened = ctx.linkPage?.(target.pageIndex);
   if (!opened) return null;
   const { page, media, rotation } = opened;
@@ -1701,7 +1717,7 @@ export const adaptLink: Adapter<ExportLink> = (annotation, ctx) => {
   const underline = annotation.style === "underline";
   const line = (underline ? [bottomLeft!, bottomRight!] : corners).map((corner) => inward(corner, !underline));
   const { target } = annotation;
-  const destination = target && "pageIndex" in target ? linkDestination(target, ctx) : null;
+  const destination = "pageIndex" in target ? linkDestination(target, ctx) : null;
   return registerAnnotationDict(pdfDoc, {
     Type: "Annot",
     Subtype: "Link",
@@ -1715,7 +1731,7 @@ export const adaptLink: Adapter<ExportLink> = (annotation, ctx) => {
     NM: pdfString(annotationName(annotation.id)),
     P: page.ref,
     F: 4,
-    ...(target && "href" in target
+    ...("href" in target
       ? { A: { S: "URI", URI: linkAddress(target.href) } }
       : destination
         ? { A: { S: "GoTo", D: destination } }

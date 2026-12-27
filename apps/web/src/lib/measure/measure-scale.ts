@@ -176,6 +176,29 @@ export function scaleFromPreset(presetId: string): MeasureScale | null {
   };
 }
 
+/** Inches on the paper for each real inch: how a job file says a page's scale to Plot and Survey. */
+export const paperInchesPerRealInch = (scale: MeasureScale) =>
+  scale.ptPerUnit / PT_PER_INCH / MEASURE_UNITS[scale.unit].inches;
+
+/** The page scale a job file names by that number, in the words of the scale list where one fits. */
+export function scaleFromPaperInches(perRealInch: number): MeasureScale | null {
+  const paperIn = perRealInch * 12;
+  if (!(paperIn > 0) || !Number.isFinite(paperIn)) return null;
+  const preset = MEASURE_PRESETS.find((candidate) => candidate.unit === "ft" && Math.abs(candidate.paperIn / paperIn - 1) < 0.001);
+  if (preset) return scaleFromPreset(preset.id);
+  const feet = 1 / paperIn;
+  const whole = Math.round(feet);
+  // Drawings name a scale as a fraction of an inch a foot (3/32" = 1') or feet an inch (1" = 20').
+  const step = [2, 4, 8, 16, 32, 64].find((parts) => Math.abs(Math.round(paperIn * parts) / (paperIn * parts) - 1) < 0.001);
+  const label = whole > 1 && !step && Math.abs(whole / feet - 1) < 0.001
+    ? `1" = ${whole}'`
+    : step && paperIn < 1
+      ? `${Math.round(paperIn * step)}/${step}" = 1'`
+      : `${Math.round(paperIn * 10_000) / 10_000}" = 1'`;
+  const scale: MeasureScale = { ptPerUnit: paperIn * PT_PER_INCH, unit: "ft", label };
+  return isValidMeasureScale(scale) ? scale : null;
+}
+
 function formatNumber(value: number) {
   return String(Math.round(value * 100) / 100);
 }

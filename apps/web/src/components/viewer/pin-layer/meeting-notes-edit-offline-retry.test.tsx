@@ -370,7 +370,7 @@ describe("summary (meeting notes) offline failure, retry, and conflict (#582)", 
       expectedUpdatedAt: "2026-12-01T12:00:00.000Z",
       isRetry: true,
     });
-    expect(screen.getByText("Meeting notes saved.")).toBeInTheDocument();
+    expect(screen.getByText("Summary saved.")).toBeInTheDocument();
     expect(screen.getByText(/Added offline line\./)).toBeInTheDocument();
   });
 

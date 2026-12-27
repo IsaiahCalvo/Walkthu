@@ -3,6 +3,7 @@ import { createSnippet } from "./floor-rail-model";
 import {
   buildPageTextData,
   buildRectanglesForMatch,
+  loadPageTextData,
   multiplyPdfMatrices,
   normalizeTextItem,
   normalizeTextStyles,
@@ -345,4 +346,19 @@ describe("floor rail PDF helpers", () => {
     expect(closetRects[0]!.x).toBeCloseTo(200, 0);
     expect(closetRects[0]!.width).toBeGreaterThan(59);
   });
+});
+
+it("reads a copied page's words from the page it copies, and none from an added blank page", async () => {
+  const getPage = vi.fn(async () => ({
+    getViewport: () => ({ transform: [1, 0, 0, 1, 0, 0], width: 100, height: 100 }),
+    getTextContent: async () => ({ items: [{ str: "STAIR A", width: 40, height: 10, transform: [1, 0, 0, 1, 0, 0] }], styles: {} }),
+  }));
+  const entry = {
+    key: "f:1000001", floorId: "f", pageIndex: 1000001, sourcePageIndex: 2, sheetNumber: 4, title: "", nodeCount: 0,
+    thumbnailHint: "PDF", assetFormat: "pdf", signedUrl: "https://example.com/a.pdf",
+  };
+  const pdfs = { get: () => Promise.resolve({ getPage }), set: () => {}, has: () => true } as never;
+  expect((await loadPageTextData(entry, pdfs, new Map()))?.text).toBe("STAIR A");
+  expect(getPage).toHaveBeenCalledWith(3);
+  expect(await loadPageTextData({ ...entry, blank: true }, pdfs, new Map())).toBeNull();
 });

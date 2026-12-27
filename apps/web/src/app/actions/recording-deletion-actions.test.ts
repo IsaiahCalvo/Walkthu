@@ -12,7 +12,11 @@ vi.mock("@/lib/auth", () => ({
   requireUser: vi.fn(async () => ({ id: "user-1" })),
 }));
 vi.mock("@/utils/supabase/server", () => ({
-  createClient: vi.fn(async () => ({ rpc: mocks.userRpc })),
+  createClient: vi.fn(async () => {
+    const row = { data: { id: "rec-1", storage_path: "a.webm" }, error: null };
+    const query = { select: () => query, eq: () => query, is: () => query, maybeSingle: async () => row };
+    return { from: () => query };
+  }),
 }));
 vi.mock("@/lib/supabase-admin", () => ({
   createSupabaseAdminClient: vi.fn(() => ({ rpc: mocks.adminRpc })),
@@ -108,7 +112,7 @@ describe("recently deleted recordings", () => {
       recordingId: "rec-1",
     });
 
-    expect(result).toEqual({ ok: true });
+    expect(result).toEqual({ ok: true, recording: { id: "rec-1", storage_path: "a.webm" } });
     expect(mocks.adminRpc).toHaveBeenCalledWith(
       "restore_audio_recording_deletion",
       { p_recording_id: "rec-1", p_actor_id: "user-1", p_walkthrough_id: "wt-1" },

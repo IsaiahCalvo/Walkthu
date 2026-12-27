@@ -7,6 +7,8 @@ const widthOf: Partial<Record<(typeof headers)[number], number>> = {
   Node: 28, Category: 25, Plan: 28, Page: 8, Building: 16, Location: 24,
   Notes: 48, "Talked about at": 18, "What was said": 56, Updated: 20,
 };
+/** Written as numbers, so Excel can sort and add them. */
+const numbers = new Set<(typeof headers)[number]>(["Page", "X (%)", "Y (%)", "Photos", "Videos", "Audio clips"]);
 const widths = headers.map((header) => widthOf[header] ?? 12);
 const lastColumn = String.fromCharCode(64 + headers.length);
 const sheet = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
@@ -29,7 +31,8 @@ export async function buildNodeListXlsx(input: NodeListInput) {
     const n = index + 1;
     return `<row r="${n}">${row.map((value, column) => {
       const ref = String.fromCharCode(65 + column) + n;
-      if (index > 0 && column === 0) return `<c r="${ref}"><v>${value}</v></c>`;
+      if (index > 0 && column === 0) return `<c r="${ref}" s="2"><v>${value}</v></c>`;
+      if (index > 0 && numbers.has(headers[column]!) && /^\d+(\.\d+)?$/.test(value)) return `<c r="${ref}" s="2"><v>${value}</v></c>`;
       return `<c r="${ref}" s="${index === 0 ? 1 : 2}" t="inlineStr"><is><t xml:space="preserve">${escapeCell(value)}</t></is></c>`;
     }).join("")}</row>`;
   }).join("");
@@ -47,6 +50,6 @@ export async function buildNodeListXlsx(input: NodeListInput) {
     <cellXfs count="3"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs>
     <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
   </styleSheet>`);
-  zip.file("xl/worksheets/sheet1.xml", xml + `<worksheet xmlns="${sheet}"><dimension ref="${range}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((width, i) => `<col min="${i + 1}" max="${i + 1}" width="${width}" customWidth="1"/>`).join("")}</cols><sheetData>${grid}</sheetData><autoFilter ref="${range}"/></worksheet>`);
+  zip.file("xl/worksheets/sheet1.xml", xml + `<worksheet xmlns="${sheet}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="${range}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((width, i) => `<col min="${i + 1}" max="${i + 1}" width="${width}" customWidth="1"/>`).join("")}</cols><sheetData>${grid}</sheetData><autoFilter ref="${range}"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`);
   return zip.generateAsync({ type: "arraybuffer", compression: "DEFLATE" });
 }

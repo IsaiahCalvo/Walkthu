@@ -62,13 +62,13 @@ export type UpdateTranscriptCuesResult =
     storagePath: string;
     updatedAt: string;
   }
-  | { ok: false; reason: string };
+  | { ok: false; reason: string; canRetry?: false };
 
 export type SaveTranscriptCorrectionsForFutureResult =
   | (Extract<UpdateTranscriptCuesResult, { ok: true }> & {
       savedCorrectionCount: number;
     })
-  | { ok: false; reason: string };
+  | { ok: false; reason: string; canRetry?: false };
 
 export async function updateTranscriptCuesAction(
   input: UpdateTranscriptCuesInput,
@@ -191,7 +191,9 @@ async function commitTranscriptCueEdit(
     if (corrections.length === 0) {
       return {
         ok: false,
-        reason: "Make a word or phrase correction before saving it for future transcripts.",
+        reason:
+          "Only a word or phrase you swapped for another can be used in future transcripts. Untick the box to save this edit.",
+        canRetry: false,
       };
     }
   }
@@ -489,7 +491,7 @@ export async function updateMeetingNotesDocumentAction(
   const user = await requireUser();
   const supabase = await createClient();
   if (!input.walkthroughId || !input.insightId) {
-    return { ok: false, reason: "Missing meeting notes reference." };
+    return { ok: false, reason: "Summary not found." };
   }
   const expectedUpdatedAt =
     typeof input.expectedUpdatedAt === "string"
@@ -499,16 +501,16 @@ export async function updateMeetingNotesDocumentAction(
     input.expectedUpdatedAt !== undefined &&
     (!expectedUpdatedAt || !Number.isFinite(Date.parse(expectedUpdatedAt)))
   ) {
-    return { ok: false, reason: "Invalid meeting notes version." };
+    return { ok: false, reason: "This Summary couldn’t be read. Refresh and try again." };
   }
   if (!isMeetingDocumentJson(input.documentJson)) {
-    return { ok: false, reason: "Meeting notes document is invalid." };
+    return { ok: false, reason: "This Summary couldn’t be read. Refresh and try again." };
   }
   const contentSecurity = assertSafeTipTapContent(input.documentJson);
   if (!contentSecurity.ok) return contentSecurity;
   const serialized = JSON.stringify(input.documentJson);
   if (serialized.length > 1_000_000) {
-    return { ok: false, reason: "Meeting notes document is too large." };
+    return { ok: false, reason: "This Summary is too long to save." };
   }
 
   const access = await authorizeWalkthroughAction({
@@ -517,7 +519,7 @@ export async function updateMeetingNotesDocumentAction(
     walkthroughId: input.walkthroughId,
     permission: "write",
   });
-  if (!access) return { ok: false, reason: "Meeting notes not found." };
+  if (!access) return { ok: false, reason: "Summary not found." };
 
   const now = new Date().toISOString();
   let updateQuery = supabase
@@ -533,11 +535,11 @@ export async function updateMeetingNotesDocumentAction(
     .select("document_json,updated_at")
     .maybeSingle();
   if (error) {
-    return { ok: false, reason: "Could not save meeting notes." };
+    return { ok: false, reason: "The Summary could not be saved. Try again." };
   }
   if (!data) {
     if (!expectedUpdatedAt) {
-      return { ok: false, reason: "Meeting notes not found." };
+      return { ok: false, reason: "Summary not found." };
     }
     return reconcileOrConflictMeetingNotesEdit({
       supabase,
@@ -575,10 +577,10 @@ async function reconcileOrConflictMeetingNotesEdit(input: {
     .is("deleted_at", null)
     .maybeSingle();
   if (latestError) {
-    return { ok: false, reason: "Could not save meeting notes." };
+    return { ok: false, reason: "The Summary could not be saved. Try again." };
   }
   if (!latest) {
-    return { ok: false, reason: "Meeting notes not found." };
+    return { ok: false, reason: "Summary not found." };
   }
 
   const latestUpdatedAt =

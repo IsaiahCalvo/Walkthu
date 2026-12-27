@@ -22,7 +22,7 @@ export function useGlobalWorkspaceDeletedRecordings({
 }: {
   enabled: boolean;
   walkthroughId: string;
-  onRestored?: (recordingId: string) => void;
+  onRestored?: (recordingId: string, recording: AudioRecordingRecord | null) => void;
 }) {
   const [deleted, setDeleted] = useState<DeletedRecording[]>(EMPTY_DELETED);
   const [version, setVersion] = useState(0);
@@ -63,7 +63,7 @@ export function useGlobalWorkspaceDeletedRecordings({
           return;
         }
         setDeleted((prev) => prev.filter((item) => item.recordingId !== recordingId));
-        onRestored?.(recordingId);
+        onRestored?.(recordingId, result.recording ?? null);
         reload();
       });
     },

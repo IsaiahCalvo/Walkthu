@@ -164,37 +164,3 @@ export async function renderPowerPointPlan(pdf: Blob, title: string): Promise<Pl
     await task.destroy();
   }
 }
-
-export async function renderPowerPointImage(url: string, title: string, heic: boolean): Promise<PlanSlide> {
-  const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok) throw new Error(`Could not open ${title}.`);
-  let source: HTMLCanvasElement | ImageBitmap;
-  if (heic) {
-    const { default: decode } = await import("heic-decode");
-    const decoded = await decode({ buffer: new Uint8Array(await response.arrayBuffer()) });
-    const canvas = document.createElement("canvas");
-    canvas.width = decoded.width;
-    canvas.height = decoded.height;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Canvas is unavailable.");
-    context.putImageData(new ImageData(new Uint8ClampedArray(decoded.data), decoded.width, decoded.height), 0, 0);
-    source = canvas;
-  } else {
-    source = await createImageBitmap(await response.blob());
-  }
-  try {
-    const scale = Math.min(1, 1800 / Math.max(source.width, source.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(source.width * scale));
-    canvas.height = Math.max(1, Math.round(source.height * scale));
-    const context = canvas.getContext("2d", { alpha: false });
-    if (!context) throw new Error("Canvas is unavailable.");
-    context.fillStyle = "white";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(source, 0, 0, canvas.width, canvas.height);
-    return { title, data: canvas.toDataURL("image/jpeg", 0.85), width: canvas.width, height: canvas.height };
-  } finally {
-    if ("close" in source) source.close();
-    else { source.width = 0; source.height = 0; }
-  }
-}

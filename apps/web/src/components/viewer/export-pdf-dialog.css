@@ -41,7 +41,10 @@
 .xpdf-page__count { min-width: 24px; padding: 1px 7px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; text-align: center; }
 /* On a chosen row the pill sinks to the list's own well, or it would vanish. */
 .xpdf-page.is-on .xpdf-page__count { background: var(--surface-1); }
-.xpdf-custom { display: flex; flex-direction: column; gap: 2px; }
+/* Opens in one motion (Expander). The section's gap folds with it, and the
+   inner edge leaves room for the field's focus ring. */
+.xpdf-fold { margin: -8px -2px -2px; }
+.xpdf-custom { display: flex; flex-direction: column; gap: 2px; padding: 8px 2px 2px; }
 .xpdf-input { min-height: 36px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-1); color: inherit; font-size: 14px; }
 .xpdf-input:focus { outline: 2px solid var(--focus); outline-offset: 0; }
 .xpdf-help { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--text-3); }

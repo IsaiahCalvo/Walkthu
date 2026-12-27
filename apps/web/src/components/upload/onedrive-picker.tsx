@@ -11,12 +11,13 @@ import {
   buttonClass,
 } from "@/components/dialog-look";
 import { DialogScrim } from "@/components/dialog-presence";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/utils/supabase/client";
 import {
   browseDrive,
   SHAREPOINT_SITES,
+  isSharePointDirectory,
   childFolder,
   connectMicrosoft,
   formatDriveSize,
@@ -27,7 +28,8 @@ import {
   type DriveFile,
   type DriveListing,
 } from "@/lib/microsoft-drive";
-import { DriveViews, placeInView, type DriveView } from "./drive-views";
+import { TOO_LARGE_FILE } from "@/lib/plan-file-words";
+import { DRIVE_ROW, DriveViews, FileIcon, LineIcon, placeInView, type DriveView } from "./drive-views";
 import { MicrosoftCodeBox } from "./microsoft-code-box";
 import { MicrosoftConnectStep } from "./microsoft-connect-step";
 import { ClearSearch } from "@/components/clear-search";
@@ -38,7 +40,7 @@ type View =
   | { kind: "connecting" }
   | { kind: "list"; listing: DriveListing; folder: string; title: string; search?: string }
   | { kind: "busy"; text: string }
-  | { kind: "error"; error: string; reconnect?: boolean; resume?: string };
+  | { kind: "error"; error: string; reconnect?: boolean; again?: () => void };
 
 /**
  * Open a plan PDF from OneDrive, SharePoint or Teams. Uses the Microsoft
@@ -63,6 +65,9 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
   // picker and Microsoft's own do. Asked once; a refusal hides the list only.
   const [recent, setRecent] = useState<DriveFile[] | null>(null);
   const listed = view.kind === "list";
+  // A site's library has an address of its own: the site it was opened from is one step up.
+  const [placeParent, setPlaceParent] = useState<Record<string, string>>({});
+  const upFrom = (folder: string) => placeParent[folder] ?? parentFolder(folder);
 
   // Kept in refs so a parent re-render never reloads the listing.
   const onPickedRef = useRef(onPicked);
@@ -72,25 +77,28 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
     onCloseRef.current = onClose;
   });
 
-  const pick = useCallback(async (file: DriveFile) => {
+  /** The list last on screen: a failure goes back to it, not to the top. */
+  const [lastList, setLastList] = useState<{ request: { folder?: string; search?: string }; title: string } | null>(null);
+
+  const pick = useCallback(async function pickFile(file: DriveFile) {
     setView({ kind: "busy", text: `Getting ${file.name}…` });
     const got = await openDrivePdf(createClient(), file);
     if (isDriveError(got)) {
-      setView({ kind: "error", error: got.error, reconnect: got.code === "reconnect" });
+      setView({ kind: "error", error: got.error, reconnect: got.code === "reconnect", again: got.error === TOO_LARGE_FILE ? undefined : () => void pickFile(file) });
       return;
     }
     onPickedRef.current(got);
     onCloseRef.current();
   }, []);
 
-  const load = useCallback(async (request: { folder?: string; search?: string; folderLink?: string }, title: string) => {
+  const load = useCallback(async function open(request: { folder?: string; search?: string; folderLink?: string }, title: string) {
     setFilter("");
     setView({ kind: "busy", text: request.search ? "Searching…" : "Opening…" });
     // No kind: Survey's driveBrowse already lists PDFs and Visio drawings,
     // and its request check refuses any kind it doesn't know (#916).
     const res = await browseDrive(createClient(), request);
     if (isDriveError(res)) {
-      setView({ kind: "error", error: res.error, reconnect: res.code === "reconnect" || res.code === "not_connected", resume: request.folder ? parentFolder(request.folder) ?? "" : undefined });
+      setView({ kind: "error", error: res.error, reconnect: res.code === "reconnect" || res.code === "not_connected", again: request.folderLink ? undefined : () => void open(request, title) });
       return;
     }
     if (res.file) {
@@ -100,6 +108,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
     const folder = res.folder ?? request.folder ?? "";
     if (!folder) setScope((current) => current === "sites" ? "all" : current);
     if (folder) setFolderTitles((titles) => ({ ...titles, [folder]: res.name || titles[folder] || title }));
+    setLastList({ request: request.search ? { folder: request.folder, search: request.search } : { folder }, title });
     setView({ kind: "list", listing: res, folder, title: res.name || title, search: request.search });
   }, [pick]);
 
@@ -110,7 +119,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
       const status = await microsoftStatus(createClient());
       if (!live) return;
       if (isDriveError(status)) {
-        setView({ kind: "error", error: status.error });
+        setView({ kind: "error", error: status.error, again: () => void load({ folder: "" }, "OneDrive") });
         return;
       }
       setEmail(status.email);
@@ -140,8 +149,15 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
     setView({ kind: "connecting" });
     const result = await connectMicrosoft(createClient(), { tab, cancelled: () => attempt.current !== mine });
     if (attempt.current !== mine) return;
-    if (!result.ok) setView({ kind: "connect", error: result.error });
-    else void load({ folder: "" }, "OneDrive");
+    if (!result.ok) {
+      setView({ kind: "connect", error: result.error });
+      return;
+    }
+    // The account's name stands in the heading from the first list on, so it never moves the list later.
+    const status = await microsoftStatus(createClient());
+    if (attempt.current !== mine) return;
+    if (!isDriveError(status)) setEmail(status.email);
+    void load({ folder: "" }, "OneDrive");
   }, [load]);
   useEffect(() => {
     let live = signInTab !== undefined;
@@ -157,10 +173,11 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
   // A code typed here finished the sign-in, so stop waiting for the other tab.
   function codeDone() {
     attempt.current += 1;
+    void microsoftStatus(createClient()).then((status) => { if (!isDriveError(status)) setEmail(status.email); });
     void load({ folder: "" }, "OneDrive");
   }
 
-  const row = "flex min-h-9 w-full cursor-pointer pointer-coarse:min-h-11 items-center gap-2.5 border-b px-[18px] py-2 text-left text-[13px] [&>svg]:h-3.5 [&>svg]:w-3.5";
+  const row = DRIVE_ROW;
   const head = "border-b px-[18px] pb-1.5 pt-3 text-[11px] font-semibold";
   const atSiteList = view.kind === "list" && view.folder === SHAREPOINT_SITES;
   const atTop = view.kind === "list" && !view.search && view.folder === "";
@@ -171,8 +188,10 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
   const showRecent = atTop && scope === "all" && !filter && Boolean(recent?.length);
   const breadcrumbs: string[] = [];
   if (view.kind === "list" && !view.search) {
-    for (let folder: string | null = view.folder; folder !== null; folder = parentFolder(folder)) {
+    for (let folder: string | null = view.folder; folder !== null; folder = upFrom(folder)) {
       breadcrumbs.unshift(folder);
+      // A site is not in anyone's OneDrive, so its path starts at the sites.
+      if (folder === SHAREPOINT_SITES) break;
     }
   }
 
@@ -245,13 +264,18 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
             <p role="alert" className="text-[13px]">
               {view.error}
             </p>
-            <button
-              type="button"
-              onClick={() => (view.reconnect ? void connect() : void load({ folder: view.resume ?? "" }, folderTitles[view.resume ?? ""] ?? "OneDrive"))}
-              className={`mt-4 ${buttonClass("primary", "md")}`}
-            >
-              {view.reconnect ? "Connect Microsoft again" : view.resume !== undefined ? "Back to parent folder" : "Try again"}
-            </button>
+            <div className="mt-4 flex justify-center gap-2">
+              {view.reconnect || view.again ? (
+                <button type="button" onClick={() => (view.reconnect ? void connect() : view.again?.())} className={buttonClass("primary", "md")}>
+                  {view.reconnect ? "Connect Microsoft again" : "Try again"}
+                </button>
+              ) : null}
+              {view.reconnect || (view.again && !lastList) ? null : (
+                <button type="button" onClick={() => void load(lastList?.request ?? { folder: "" }, lastList?.title ?? "OneDrive")} className={buttonClass("ghost", "md")}>
+                  Back to files
+                </button>
+              )}
+            </div>
             {view.reconnect ? <MicrosoftCodeBox onDone={codeDone} /> : null}
           </div>
         ) : null}
@@ -296,10 +320,10 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
             ) : null}
             {showRecent ? null : (
               <div className="flex min-h-9 items-center gap-2 px-[18px] py-1.5 text-[12px]" style={{ color: "var(--ink-muted)" }}>
-                {view.search || parentFolder(view.folder) !== null ? (
+                {view.search || upFrom(view.folder) !== null ? (
                   <button
                     type="button"
-                    onClick={() => void load({ folder: view.search ? "" : (parentFolder(view.folder) ?? "") }, "OneDrive")}
+                    onClick={() => void load({ folder: view.search ? "" : (upFrom(view.folder) ?? "") }, "OneDrive")}
                     className={buttonClass("ghost", "xs")}
                   >
                     Back
@@ -308,7 +332,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
                 {view.search ? <span className="truncate">{view.title}</span> : (
                   <nav aria-label="Folder path" className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap">
                     {breadcrumbs.map((folder) => {
-                      const label = folderTitles[folder] ?? folder.split("/").at(-1);
+                      const label = folder ? folderTitles[folder] ?? folder.split("/").at(-1) : scope === "shared" ? "Shared with me" : folderTitles[""];
                       return folder === view.folder ? <span key={folder} aria-current="location">{label}</span> : (
                         <button type="button" key={folder} className="underline" onClick={() => void load({ folder }, label ?? "Folder")}>
                           {label} <span aria-hidden="true">›</span>
@@ -332,7 +356,10 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
                 </>
               ) : null}
               {places.map((p) => (
-                <button key={p.folder} type="button" className={row} style={{ borderColor: "var(--rule)" }} onClick={() => void load({ folder: p.folder }, p.name)}>
+                <button key={p.folder} type="button" className={row} style={{ borderColor: "var(--rule)" }} onClick={() => {
+                  if (isSharePointDirectory(view.folder)) setPlaceParent((from) => ({ ...from, [p.folder]: view.folder }));
+                  void load({ folder: p.folder }, p.name);
+                }}>
                   <LinkIcon />
                   <span className="truncate">{p.name}</span>
                 </button>
@@ -357,8 +384,14 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
               ) : null}
               {!places.length && !folders.length && !files.length && !showRecent ? (
                 <div className="px-[18px] py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
-                  {scope === "sites" && atTop && !filter ? "Paste a SharePoint or Teams link to browse its files." : filter ? "No matches in this location." : "No folders or PDFs here."}
-                  <ClearSearch query={filter} onClear={() => setFilter("")} center />
+                  {scope === "sites" && atTop && !filter ? "Paste a SharePoint or Teams link to browse its files." : filter ? "No matches in this location." : view.search ? "No plans match your search." : "No folders or PDFs here."}
+                  <ClearSearch query={filter || (view.search ?? "")} onClear={() => {
+                    if (filter) setFilter("");
+                    else {
+                      setSearch("");
+                      void load({ folder: atSiteList ? SHAREPOINT_SITES : "" }, atSiteList ? "SharePoint Sites" : "OneDrive");
+                    }
+                  }} center />
                 </div>
               ) : null}
             </div>
@@ -389,33 +422,6 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
       </div>
     </DialogScrim>,
     document.body,
-  );
-}
-
-function LineIcon({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      className="h-4 w-4 shrink-0"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      style={{ color: "var(--ink-muted)" }}
-    >
-      {children}
-    </svg>
-  );
-}
-
-function FileIcon() {
-  return (
-    <LineIcon>
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-      <path d="M14 3v5h5" />
-    </LineIcon>
   );
 }
 

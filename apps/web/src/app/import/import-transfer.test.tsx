@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ImportTransfer } from "./import-transfer";
 
@@ -31,4 +31,21 @@ it("says what was left out before the document opens (#743)", async () => {
   expect(await screen.findByText("The import left out 1 mark.")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Open document" }).getAttribute("href")).toBe("/walkthroughs/walk");
   expect(mocks.replace).not.toHaveBeenCalled();
+});
+
+it("at the plan's limit shows the plans and the way Home, not Try again", async () => {
+  mocks.plot.mockRejectedValue(new Error("Free accounts are limited to 2 active documents. Upgrade to Pro for unlimited documents."));
+  show("00000000-0000-4000-8000-000000000004");
+  expect(await screen.findByText(/^Free accounts are limited to 2/)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "See plans" }).getAttribute("href")).toBe("/?section=settings&tab=subscription");
+  expect(screen.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/");
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});
+
+it("offers Try again and the way Home when the import fails", async () => {
+  mocks.plot.mockRejectedValueOnce(new Error("Could not name the first sheet.")).mockResolvedValue("walk");
+  show("00000000-0000-4000-8000-000000000005");
+  expect(await screen.findByRole("link", { name: "Go to Home" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/walkthroughs/walk"));
 });

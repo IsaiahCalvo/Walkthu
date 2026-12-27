@@ -12,6 +12,7 @@
 //   - select: narrow HTML hit regions stay interactive; the SVG passes through.
 //   - other tools: pointer-events:none so PinLayer / smart-delete still work.
 //
+import { getPagePins } from "../comments/page-pins-store";
 import { usePageGridStep } from "../page-grid";
 import { CloseIcon } from "@/components/ui/action-icons";
 import { watchPageWrappers } from "../pin-layer/page-wrapper-targets";
@@ -484,7 +485,7 @@ import { useDrawInputSettings } from "./draw-input-settings";
 import { isPalmContact } from "./stylus-palm-rejection";
 import { drawReadout } from "@/vendor/survey-viewer/src/utils/measure/drawReadout";
 import {
-  convertMeasureDepth,
+  carryMeasureDepth,
   loadMeasureDepth,
   rememberMeasureDepth,
 } from "@/vendor/survey-viewer/src/utils/measure/measureScale";
@@ -2034,7 +2035,7 @@ export function StrokeLayer({
     async (pageKey: string, scale: MeasureScale, { allPages, setDefault, resetOwn }: ApplyScaleOptions, line: LiveStroke | null) => {
       const before = scaleOfPageRef.current(pageKey);
       // The depth the tool draws with stays the same real size.
-      setMeasureDepth((depth) => convertMeasureDepth(depth, before, scale));
+      setMeasureDepth((depth) => carryMeasureDepth(depth, before, scale));
       const groupId = crypto.randomUUID();
       if (setDefault) {
         saveDefaultMeasureScale(scale);
@@ -3179,8 +3180,10 @@ function PageStrokeOverlay({
       setHoveredMarkId(null);
       if (isPanTool && page) page.style.cursor = previousCursor;
     };
+    // The next press puts a page comment down, so it picks nothing (page-pins.tsx).
+    const commentTakesPress = () => getPagePins().armedFor !== null;
     const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch" || event.buttons !== 0) {
+      if (event.pointerType === "touch" || event.buttons !== 0 || commentTakesPress()) {
         clearHover();
         return;
       }
@@ -3203,7 +3206,7 @@ function PageStrokeOverlay({
     const onPagePointerDown = (event: PointerEvent) => {
       if (!page?.contains(event.target as Node)) return;
       clearHover();
-      if (event.button !== 0) return;
+      if (event.button !== 0 || commentTakesPress()) return;
       if ((event.target as Element | null)?.closest?.(INTERACTIVE_UI)) return;
       downAt = {
         x: event.clientX,

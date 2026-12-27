@@ -73,7 +73,7 @@ export async function generateMeetingNotesForTranscriptAction(
     return { ok: false, reason: "Transcript not found." };
   }
   if (transcript.kind !== "cleaned") {
-    return { ok: false, reason: "Meeting notes require a cleaned transcript." };
+    return { ok: false, reason: "The Summary needs a transcript first." };
   }
   if (!transcript.storage_path) {
     return { ok: false, reason: "Transcript text is not available yet." };

@@ -11,7 +11,7 @@ import { RECORDING_BITS_PER_SECOND, recordingRoom } from "@walkthrough/shared";
 import { useNativeShellRecording } from "@/lib/native-shell-recording";
 import { createClient } from "@/utils/supabase/client";
 import type { AudioRecordingRecord } from "@/lib/walkthrough-read-model/types";
-import { RecordingPhoneNote, RecordingToggleView } from "./recording-toggle-view";
+import { RecordingNote, RecordingToggleView } from "./recording-toggle-view";
 import { RecordingDockControl } from "./recording-dock-control";
 import { usePhoneDockStart } from "./phone-dock-store";
 
@@ -141,7 +141,7 @@ export function NativeShellRecordingToggle({
     return (
       <>
         {createPortal(<RecordingDockControl {...shared} />, dockStart)}
-        <RecordingPhoneNote
+        <RecordingNote
           error={note?.text ?? null}
           errorTone={note?.tone ?? "danger"}
           onDismissError={dismissNote}
