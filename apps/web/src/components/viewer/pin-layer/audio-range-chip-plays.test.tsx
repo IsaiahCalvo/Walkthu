@@ -27,7 +27,7 @@ it("plays the recording from the start of the range (KAL-1005)", () => {
   const played = vi.fn();
   const stop = addWalkthroughEventListener("walkthrough.recording.play", ({ detail }) => played(detail));
   fireEvent.click(show(null));
-  expect(played).toHaveBeenCalledWith({ walkthroughId: "w", recordingId: "rec", ms: 5_000 });
+  expect(played).toHaveBeenCalledWith({ walkthroughId: "w", recordingId: "rec", ms: 5_000, untilMs: 9_000 });
   stop();
 });
 

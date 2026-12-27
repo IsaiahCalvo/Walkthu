@@ -199,11 +199,13 @@ export type WalkthroughBrowserEventPayloads = {
     range: AudioRangeRecord;
     deleted: boolean;
   };
-  /** Open the Audio panel at this recording and play it from here. */
+  /** Open the Audio panel at this recording and play it from here, as far as
+   *  `untilMs` when it is given (a Node's marked range). */
   "walkthrough.recording.play": {
     walkthroughId: string;
     recordingId: string;
     ms: number;
+    untilMs?: number;
   };
   "walkthrough.global-media.open": {
     walkthroughId?: string;

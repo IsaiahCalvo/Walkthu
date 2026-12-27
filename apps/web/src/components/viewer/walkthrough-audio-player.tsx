@@ -22,9 +22,17 @@ export type WalkthroughAudioPlayerProps = {
   seekRequest?: { ms: number } | null;
   // A request from outside (a Node's "Dropped at") to play from here. It may
   // come before the file has loaded; onPlayFromStarted says it was used.
-  playFrom?: { ms: number } | null;
+  // With untilMs (a marked range) it stops there.
+  playFrom?: { ms: number; untilMs?: number } | null;
   onPlayFromStarted?: () => void;
 };
+
+// The default rate too: a sound that loads again after a failure goes back
+// to it, and the button would still show the chosen speed.
+function setSpeed(audio: HTMLAudioElement, rate: PlaybackRate) {
+  audio.defaultPlaybackRate = rate;
+  audio.playbackRate = rate;
+}
 
 export function WalkthroughAudioPlayer({
   src,
@@ -41,7 +49,10 @@ export function WalkthroughAudioPlayer({
   const rafRef = useRef<number | null>(null);
   const rateRef = useRef<HTMLDivElement>(null);
   const attempt = useRef(0);
-  const waitingMs = useRef<number | null>(null);
+  const waiting = useRef<{ ms: number; untilMs?: number } | null>(null);
+  // Where a marked range ends. Moving through the sound by hand, or playing
+  // on once it has stopped, leaves the range.
+  const stopAtMs = useRef<number | null>(null);
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -76,6 +87,7 @@ export function WalkthroughAudioPlayer({
     setFailed(false);
     audio.pause();
     audio.currentTime = 0;
+    stopAtMs.current = null;
     setPlaying(false);
     setProgress(0);
     setCurrentMs(0);
@@ -84,7 +96,7 @@ export function WalkthroughAudioPlayer({
   }, [src, seedKey]);
 
   useEffect(() => {
-    if (audioRef.current) audioRef.current.playbackRate = rate;
+    if (audioRef.current) setSpeed(audioRef.current, rate);
   }, [rate, src]);
 
   // The speed choices close like any menu: a press elsewhere, or Escape.
@@ -112,6 +124,15 @@ export function WalkthroughAudioPlayer({
     };
   }, []);
 
+  // Also run on timeupdate: a tab behind draws no frames but plays on.
+  function stopAtRangeEnd() {
+    const audio = audioRef.current;
+    const end = stopAtMs.current;
+    if (!audio || audio.paused || end === null || audio.currentTime * 1000 < end) return;
+    stopAtMs.current = null;
+    audio.pause();
+  }
+
   function startProgressLoop() {
     function tick() {
       const audio = audioRef.current;
@@ -121,6 +142,7 @@ export function WalkthroughAudioPlayer({
       onTimeUpdateMs?.(Math.floor(cur * 1000));
       setProgress(dur > 0 ? cur / dur : 0);
       setCurrentMs(Math.floor(cur * 1000));
+      stopAtRangeEnd();
       rafRef.current = requestAnimationFrame(tick);
     }
     rafRef.current = requestAnimationFrame(tick);
@@ -187,10 +209,11 @@ export function WalkthroughAudioPlayer({
 
   function playWaiting() {
     const audio = audioRef.current;
-    const ms = waitingMs.current;
-    if (!audio || ms === null || !isFinite(audio.duration)) return;
-    waitingMs.current = null;
-    seekToMs(ms);
+    const from = waiting.current;
+    if (!audio || from === null || !isFinite(audio.duration)) return;
+    waiting.current = null;
+    seekToMs(from.ms);
+    stopAtMs.current = from.untilMs ?? null;
     const request = ++attempt.current;
     // A browser may refuse to start sound this long after the press. The
     // player then waits at the right spot for Play.
@@ -203,6 +226,7 @@ export function WalkthroughAudioPlayer({
   function seekToMs(ms: number) {
     const audio = audioRef.current;
     if (!audio) return;
+    stopAtMs.current = null;
     const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
     const seconds = Math.max(0, dur > 0 ? Math.min(dur, ms / 1000) : ms / 1000);
     audio.currentTime = seconds;
@@ -226,7 +250,7 @@ export function WalkthroughAudioPlayer({
   });
   useEffect(() => {
     if (!playFrom) return;
-    waitingMs.current = playFrom.ms;
+    waiting.current = playFrom;
     playWaitingRef.current();
   }, [playFrom]);
 
@@ -251,6 +275,7 @@ export function WalkthroughAudioPlayer({
         onLoadedMetadata={handleLoadedMetadata}
         onPlaying={handlePlaying}
         onPause={stopPlaying}
+        onTimeUpdate={stopAtRangeEnd}
         onError={() => {
           stopPlaying();
           setFailed(true);
@@ -333,7 +358,7 @@ export function WalkthroughAudioPlayer({
 
         <div ref={rateRef} className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center gap-1">
           {rateOpen ? (
-            <div data-testid="audio-rate-options" className="absolute bottom-full right-0 z-10 flex items-center gap-1 rounded-full bg-[var(--bg-elev-2)] p-0.5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]">
+            <div data-testid="audio-rate-options" data-menu-motion="up" className="absolute bottom-full right-0 z-10 flex items-center gap-1 rounded-full bg-[var(--bg-elev-2)] p-0.5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]">
               {PLAYBACK_RATES.map((option) => (
                 <button
                   key={option}

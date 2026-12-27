@@ -51,12 +51,23 @@ export type AudioCarouselProps = {
 export function AudioCarousel({
   items,
   uploading = false,
-  pendingAudio = null,
+  pendingAudio: latestAudio = null,
   recording,
   onDeleted,
   onPendingAudioUnavailable,
 }: AudioCarouselProps) {
-  const visibleItems = getVisibleAudioItems(items, pendingAudio?.mediaId);
+  const [deletingIds, setDeletingIds] = useState<ReadonlySet<string>>(new Set());
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const pendingAudio =
+    latestAudio?.mediaId && deletingIds.has(latestAudio.mediaId) ? null : latestAudio;
+  // A clip just added plays from this device until the pop-up moves on. Once
+  // it is saved, it can be deleted like any other.
+  const savedPending = pendingAudio?.mediaId
+    ? items.find((item) => item.id === pendingAudio.mediaId)
+    : undefined;
+  const visibleItems = getVisibleAudioItems(items, pendingAudio?.mediaId).filter(
+    (item) => !deletingIds.has(item.id),
+  );
   // Default to the LATEST item — most users want to play back the most
   // recently captured audio, not the oldest. Older items are reachable via
   // the prev arrow.
@@ -85,29 +96,38 @@ export function AudioCarousel({
   });
   const item = visibleItems[safeIndex];
 
-  function handleDelete() {
-    if (!item) return;
-    // Optimistic — drop from the UI immediately so the click feels instant.
-    // Server roundtrip continues in the background; if it fails we log a
-    // warning (the soft-delete is best-effort idempotent so a retry on
-    // next page load is fine).
-    const targetId = item.id;
-    const deletedRecord = item;
-    onDeleted?.(targetId);
-    if (safeIndex >= visibleItems.length - 1 && safeIndex > 0) {
-      setIndex(safeIndex - 1);
-    }
+  function handleDelete(record: MediaRecord) {
+    // Gone from the pop-up at once, and back with a message if the save
+    // fails, as a photo's delete does (media-carousel.tsx).
+    setDeleteError(null);
+    setDeletingIds((prev) => new Set(prev).add(record.id));
+    if (safeIndex >= totalCount - 1 && safeIndex > 0) setIndex(safeIndex - 1);
     startDelete(async () => {
-      const result = await orUnreachable(deleteAudioAction({ audioId: targetId }));
-      if (result.ok) recordMediaDelete(deletedRecord);
-      if (!result.ok) {
-        console.warn("[audio-carousel] delete failed", { id: targetId, reason: result.reason });
+      const result = await orUnreachable(deleteAudioAction({ audioId: record.id }));
+      if (result.ok) {
+        if (record.id === latestAudio?.mediaId) onPendingAudioUnavailable?.();
+        onDeleted?.(record.id);
+        recordMediaDelete(record);
+      } else {
+        setIndex(safeIndex);
+        setDeleteError("Couldn’t delete the audio. Check the connection and try again.");
       }
+      // Also after a success: Undo brings the same clip back.
+      setDeletingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(record.id);
+        return next;
+      });
     });
   }
 
   return (
     <div data-testid="audio-carousel" className="px-1">
+      {deleteError ? (
+        <p role="alert" className="m-0 text-center text-[11px] text-[var(--danger-text)]">
+          {deleteError}
+        </p>
+      ) : null}
       {isPendingSlide ? (
         recording ? (
           <RecordingPlayer
@@ -127,12 +147,13 @@ export function AudioCarousel({
               signedUrl: pendingAudio.url,
             }}
             onSourceUnavailable={onPendingAudioUnavailable}
+            onDelete={savedPending && !isReadonly ? () => handleDelete(savedPending) : undefined}
           />
         ) : (
           <UploadingPlayer />
         )
       ) : (
-        <AudioPlayer key={item.id} item={item} onDelete={isReadonly ? undefined : handleDelete} />
+        <AudioPlayer key={item.id} item={item} onDelete={isReadonly ? undefined : () => handleDelete(item)} />
       )}
 
       <div className="mt-2 flex items-center justify-between">

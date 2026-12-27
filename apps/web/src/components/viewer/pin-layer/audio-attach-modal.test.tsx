@@ -82,7 +82,7 @@ describe("AudioAttachModal file pick (Walkthu #361)", () => {
   it("says when a pick fails, in the upload card, and stays open", async () => {
     uploadMock.mockResolvedValue({
       ok: false,
-      reason: "Audio must be mp3, mp4/m4a, wav, or webm.",
+      reason: "Audio must be an MP3, M4A, MP4, WAV or WebM file.",
       code: "unsupported_format",
     });
     const onClose = vi.fn();
@@ -91,7 +91,7 @@ describe("AudioAttachModal file pick (Walkthu #361)", () => {
     pick(new File(["abc"], "notes.ogg", { type: "audio/ogg" }));
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Couldn’t add notes.ogg. Audio must be mp3, mp4/m4a, wav, or webm.");
+    expect(alert).toHaveTextContent("Couldn’t add notes.ogg. Audio must be an MP3, M4A, MP4, WAV or WebM file.");
     expect(screen.getByTestId("audio-option-upload")).toContainElement(alert);
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Choose file" })).not.toBeDisabled();

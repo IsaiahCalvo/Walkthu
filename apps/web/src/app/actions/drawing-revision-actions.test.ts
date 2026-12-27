@@ -197,13 +197,13 @@ describe("finishDrawingRevisionAction", () => {
   });
 
   it("removes the upload when the file fails its check", async () => {
-    vi.mocked(validateUploadedWalkthroughObject).mockResolvedValue({ ok: false, reason: "Uploaded file type is not allowed." } as never);
+    vi.mocked(validateUploadedWalkthroughObject).mockResolvedValue({ ok: false, reason: "This kind of file can’t be added here." } as never);
     const admin = adminClient({ cancel_drawing_revision_upload: { data: ["s.pdf"] } });
     vi.mocked(createClient).mockResolvedValue(userClient(rows).client as never);
     vi.mocked(createSupabaseAdminClient).mockReturnValue(admin.client as never);
     expect(await finishDrawingRevisionAction({ walkthroughId, floorId, assetId, pageCount: 2 })).toEqual({
       ok: false,
-      reason: "Uploaded file type is not allowed.",
+      reason: "This kind of file can’t be added here.",
     });
     expect(admin.rpc).not.toHaveBeenCalledWith("finalize_drawing_revision", expect.anything());
   });

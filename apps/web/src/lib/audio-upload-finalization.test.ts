@@ -252,7 +252,7 @@ describe("mobile audio upload finalization", () => {
     mocks.validateObject.mockResolvedValue({
       ok: false,
       code: "content_mismatch",
-      reason: "Uploaded audio content does not match its type.",
+      reason: "This audio couldn’t be read. It may be damaged, or have the wrong ending in its name.",
       quarantine: true,
     });
 
@@ -286,7 +286,7 @@ describe("mobile audio upload finalization", () => {
     mocks.validateObject.mockResolvedValue({
       ok: false,
       code: "content_mismatch",
-      reason: "Uploaded audio content does not match its type.",
+      reason: "This audio couldn’t be read. It may be damaged, or have the wrong ending in its name.",
       quarantine: true,
     });
 

@@ -23,7 +23,7 @@ describe("validateUploadedWalkthroughObject", () => {
 
     expect(result).toEqual({
       ok: false,
-      reason: "Uploaded file type is not allowed.",
+      reason: "This kind of file can’t be added here.",
     });
   });
 
@@ -38,7 +38,7 @@ describe("validateUploadedWalkthroughObject", () => {
 
     expect(result).toEqual({
       ok: false,
-      reason: "Uploaded file content does not match its type.",
+      reason: "This file couldn’t be read. It may be damaged, or have the wrong ending in its name.",
     });
   });
 
@@ -157,7 +157,7 @@ describe("validateUploadedWalkthroughObjectRange", () => {
     expect(result).toEqual({
       ok: false,
       code: "content_mismatch",
-      reason: "Uploaded audio content does not match its type.",
+      reason: "This audio couldn’t be read. It may be damaged, or have the wrong ending in its name.",
       quarantine: true,
     });
   });

@@ -90,9 +90,9 @@ export async function validateUploadedWalkthroughObject(input: {
     };
   }
 
-  if (blob.size <= 0) return { ok: false, reason: "Uploaded file is empty." };
+  if (blob.size <= 0) return { ok: false, reason: "This file is empty. Pick another one." };
   if (blob.size > input.maxBytes) {
-    return { ok: false, reason: "Uploaded file is too large." };
+    return { ok: false, reason: "This file is too large." };
   }
 
   const mimeType = (blob.type ?? "").split(";")[0].trim().toLowerCase();
@@ -100,11 +100,11 @@ export async function validateUploadedWalkthroughObject(input: {
   let headText: string | null = null;
   if (input.allowedMimeTypes) {
     if (!mimeType || !input.allowedMimeTypes.has(mimeType)) {
-      return { ok: false, reason: "Uploaded file type is not allowed." };
+      return { ok: false, reason: "This kind of file can’t be added here." };
     }
     headBytes = new Uint8Array(await blob.slice(0, 64).arrayBuffer());
     if (!mimeMatchesBytes(mimeType, headBytes)) {
-      return { ok: false, reason: "Uploaded file content does not match its type." };
+      return { ok: false, reason: "This file couldn’t be read. It may be damaged, or have the wrong ending in its name." };
     }
   }
 
@@ -113,7 +113,7 @@ export async function validateUploadedWalkthroughObject(input: {
       await blob.slice(0, 512).arrayBuffer(),
     );
     if (SVG_PREFIX_RE.test(headText)) {
-      return { ok: false, reason: "Upload rejected: SVG content detected." };
+      return { ok: false, reason: "SVG pictures can’t be added here." };
     }
   }
 
@@ -270,7 +270,7 @@ export async function validateUploadedWalkthroughObjectRange(input: {
   ) {
     return rangedFailure(
       "content_mismatch",
-      "Uploaded audio content does not match its type.",
+      "This audio couldn’t be read. It may be damaged, or have the wrong ending in its name.",
       true,
     );
   }
