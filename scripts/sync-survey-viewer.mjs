@@ -100,6 +100,7 @@ export const CONFIG = Object.freeze({
     "src/utils/counterNumbering.js",
     "src/utils/drawSnap.js",
     "src/utils/eraserLook.js",
+    "src/utils/commentsCsv.js",
     "src/utils/fileDrop.js",
     "src/hooks/useFileDropZone.js",
     "src/utils/focusRingSource.js",

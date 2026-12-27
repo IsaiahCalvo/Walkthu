@@ -14,11 +14,18 @@ import {
   type ExportPagesChoice,
   type PdfExportChoice,
 } from "@/lib/pdf-export/export-choice";
+import { personLabel } from "@/lib/annotation-comments";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import { commentsCsv, commentsCsvFileName } from "@/vendor/survey-viewer/src/utils/commentsCsv";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
+import Icon from "@/vendor/survey-viewer/src/Icons";
+import { useComments } from "./comments/comments-store";
+import { saveBlob } from "./export-download";
 import { pagesWithSourceMarks, readExportPages } from "./export-pages";
 import { useSheetMarks } from "./floor-rail-sheet-marks";
 import { DownloadRowIcon, FilePdfRowIcon } from "./share-menu-icons";
 import type { BuiltPdf } from "./use-pdf-export";
+import { useViewerMode } from "./viewer-mode";
 import "./export-pdf-dialog.css";
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -87,6 +94,32 @@ export function ExportPdfDialog({
     };
   }, [entries]);
 
+  // A shared link and a walk kept on this device have no comments of the team's.
+  const sharedLink = useViewerMode().sharedLink;
+  const [withComments, setWithComments] = useState(false);
+  const { comments, people } = useComments(walkthroughId, !sharedLink && !isDeviceWalkthrough(walkthroughId));
+  const pageNumbers = useMemo(
+    () => new Map(entries.map((entry, index) => [`${entry.floorId}:${entry.pageIndex}`, index + 1])),
+    [entries],
+  );
+  // Comments of a deleted page go with it, as its marks do.
+  const written = useMemo(
+    () =>
+      comments.flatMap((comment) => {
+        const pageNumber = pageNumbers.get(`${comment.floorId}:${comment.pageIndex}`);
+        return pageNumber && !comment.deletedAt ? [{ ...comment, pageNumber }] : [];
+      }),
+    [comments, pageNumbers],
+  );
+  const saveComments = () => {
+    const csv = commentsCsv(written, {
+      documentName: fileName,
+      nameOf: (id) => personLabel(people.find((person) => person.id === id)),
+    });
+    // The mark at the front makes Excel read accents and other alphabets right.
+    saveBlob(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }), commentsCsvFileName(fileName));
+  };
+
   const numPages = entries.length;
   const currentPage = entries.findIndex(({ key }) => key === activePageKey) + 1;
   const marked = useMemo(
@@ -102,7 +135,7 @@ export function ExportPdfDialog({
   const picked = pages === "all" ? null : pages === "current" ? [currentPage] : pages === "marked" ? marked ?? [] : customPages ?? [];
   const pageCount = picked ? picked.length : numPages;
   const blocked = pages !== "all" && pageCount === 0;
-  const summary = [pageCount ? count(pageCount, "page") : "", marks === "plain" ? "no marks" : "editable marks"].filter(Boolean).join(" · ");
+  const summary = [pageCount ? count(pageCount, "page") : "", marks === "plain" ? "no marks" : "editable marks", withComments && written.length ? "comments CSV" : ""].filter(Boolean).join(" · ");
   const mode = EXPORT_MARK_MODES.find(({ id }) => id === marks)!;
 
   const choices: Array<{ id: ExportPagesChoice; label: string; name?: string; detail?: string; count?: number; disabled?: boolean }> = [
@@ -133,6 +166,7 @@ export function ExportPdfDialog({
     if (busy || blocked) return;
     const built = await onExport({ marks, pages: picked });
     if (!built) return;
+    if (withComments && written.length) saveComments();
     showToast(`Exported ${built.fileName}`, "success");
     onClose();
   };
@@ -211,6 +245,19 @@ export function ExportPdfDialog({
               </div>
             </Expander>
           </div>
+          {written.length ? (
+            <div className="xpdf-section">
+              <div className="xpdf-pages">
+                <button type="button" role="checkbox" aria-checked={withComments} disabled={busy}
+                  className={`xpdf-page${withComments ? " is-on" : ""}`} onClick={() => setWithComments((on) => !on)}>
+                  <span className="xpdf-check" aria-hidden="true">{withComments ? <Icon name="check" size={11} /> : null}</span>
+                  <span className="xpdf-page__label">Save comments as a separate CSV</span>
+                  <span className="xpdf-page__count">{written.length}</span>
+                </button>
+              </div>
+              <p className="xpdf-help">Comment threads are not drawn on the PDF. Turn this on to download them as a CSV file.</p>
+            </div>
+          ) : null}
           {error && !busy ? <p className="xpdf-error" role="alert">{error}</p> : null}
         </div>
         <div className="xpdf-foot">

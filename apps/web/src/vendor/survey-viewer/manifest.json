@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "77486d73f7b1992c72f958ee885c4278b5ee5c19",
+  "surveyCommit": "728487d38c23219b40aa00b3a675e9c0297e7705",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -76,6 +76,7 @@
     "src/utils/counterNumbering.js",
     "src/utils/drawSnap.js",
     "src/utils/eraserLook.js",
+    "src/utils/commentsCsv.js",
     "src/utils/fileDrop.js",
     "src/hooks/useFileDropZone.js",
     "src/utils/focusRingSource.js",
@@ -276,6 +277,7 @@
     "src/utils/calloutGeometry.js": "82cf78bfe204d3a329ed588cde0769eefd5a94be337a2b911acbf712391cd61b",
     "src/utils/chromeInsets.js": "630a4f2d152476207778f9bcceee4c82c96e2673fb6c8804e8af5cd39f006875",
     "src/utils/cloudAnnotationGeometry.js": "5a120efbb4235032cbf6f3e891d3096ab2483cb9fcc95ba0de0eca4e52503141",
+    "src/utils/commentsCsv.js": "ba1b9ce931c478a6de31ff867bf0bcc510f3e17384ae17ff10994216a6cec76f",
     "src/utils/counterGeometry.js": "ac06159aa10071058c90c081a517dcb814c93592b860c32f74882c5985b77e25",
     "src/utils/counterNumbering.js": "366d9ff6e8c3a99bd489e227d1a3b9e839b3bbd7d6a43447289fcc1381bfc9d4",
     "src/utils/cutRedactions.js": "39360765205aa73949a50d325f3192a4481367e41570ce39001717b813296945",
@@ -606,6 +608,7 @@
     "src/utils/drawSnap.d.ts",
     "src/utils/elasticEdges.d.ts",
     "src/utils/eraserLook.d.ts",
+    "src/utils/commentsCsv.d.ts",
     "src/utils/fileDrop.d.ts",
     "src/utils/focusRingSource.d.ts",
     "src/utils/groupResize.d.ts",
