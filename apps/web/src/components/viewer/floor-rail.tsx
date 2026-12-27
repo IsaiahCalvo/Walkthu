@@ -635,11 +635,6 @@ export function FloorRail({
         // sideways or a short window keeps both in reach (Survey's
         // short-screen rail).
         className={`relative z-[1] flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] phone:w-9 ${isPhone ? SIDE_STRIP_SHORT_SCREEN : SIDE_STRIP_VERY_SHORT} phone:overflow-hidden`}
-        style={
-          hasFootAccount && !isCollapsed
-            ? { paddingBottom: railFootKeeps({ account: Boolean(account), history: mode === "edit" }) }
-            : undefined
-        }
       >
         {/* Phone: the tools, as Survey's rail (Pan, Select, the groups and
             the open group's tools); the panels rise from the dock's pill.
@@ -684,7 +679,7 @@ export function FloorRail({
             pinnedTools
             panelState={{ open: !isCollapsed, panel: activeTab }}
             onApplyPanel={applyPanel}
-            bandBelow={hasFootAccount && !isCollapsed}
+            keeps={hasFootAccount && !isCollapsed ? railFootKeeps({ account: Boolean(account), history: mode === "edit" }) : null}
           >
             {footerAction}
           </RailFootButtons>

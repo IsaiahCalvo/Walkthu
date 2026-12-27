@@ -60,7 +60,7 @@ export function RailFootButtons({
   pinnedTools,
   panelState,
   onApplyPanel,
-  bandBelow,
+  keeps,
   children,
 }: {
   /** The walk has a tool bar to hide (not a read-only link). */
@@ -68,13 +68,19 @@ export function RailFootButtons({
   pinnedTools: boolean;
   panelState: RailPanelState;
   onApplyPanel: (next: RailPanelState) => void;
-  /** A panel is open, so the picture and History below are one row, not a stack. */
-  bandBelow: boolean;
+  /** With a panel open: the room to hold under these buttons (railFootKeeps). */
+  keeps: number | null;
   children?: ReactNode;
 }) {
   return (
-    // The rail keeps the stack's room (RailFootFlip), so these buttons hold still.
-    <div data-rail-foot-actions="" className={`shrink-0 bg-[var(--bg-chrome)] px-2 ${bandBelow ? "pb-[calc(8px+var(--rail-foot-hold,40px))]" : "pb-2"}`}>
+    // With a panel open the picture and History below are one row, not a stack.
+    // The rail keeps the stack's room, once: RailFootFlip measures it, and
+    // `keeps` stands in until it has.
+    <div
+      data-rail-foot-actions=""
+      className="shrink-0 bg-[var(--bg-chrome)] px-2 pb-2"
+      style={keeps === null ? undefined : { paddingBottom: `calc(8px + var(--rail-foot-hold, ${keeps}px))` }}
+    >
       {toolbars ? (
         <ToolbarsMenu
           pinnedToolsOn={pinnedTools}
@@ -225,7 +231,7 @@ export function RailFootAccount({
   return band ? (
     <div
       data-presence-footer="expanded"
-      className="relative z-[1] flex min-h-10 shrink-0 items-center justify-between border-t border-r border-[var(--rule)] bg-[var(--bg-chrome)] px-3 py-2"
+      className="relative z-[1] flex min-h-10 shrink-0 items-center justify-between border-t border-r border-[var(--rule)] bg-[var(--bg-chrome)] py-2 pr-3 pl-[11.5px]"
     >
       {picture ?? <span />}
       {historyButton}
