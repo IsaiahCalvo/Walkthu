@@ -16,6 +16,7 @@ import { setSignatureCardOpen, useSignatureCardOpen } from "@/vendor/survey-view
 import { AUDIO_NOTE_OPEN_EVENT } from "@/vendor/survey-viewer/src/utils/audioNote.js";
 import { ImageInsertButton } from "./image-insert-menu";
 import { PageCommentToolButton } from "./comments/page-comment-tool";
+import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import { StampPickerCard } from "./stamp-picker-card";
 import { useHeldMark } from "./stroke-layer/held-mark";
 import { useStampPageTool } from "./stroke-layer/stamp-tool";
@@ -642,6 +643,12 @@ export function ViewerToolbar({
     if (activeTool !== "pan" && activeTool !== "select") setSignatureCardOpen(false);
   }, [activeTool]);
 
+  /** The Stamp and Signature cards open with nothing picked, as Survey's: a
+   * picked mark's bar would lie over them. The page sees no tool change here. */
+  function dropPick() {
+    if (activeViewer.walkthroughId) replaceMarkSelection(activeViewer.walkthroughId, { nativeIds: [] });
+  }
+
   function handleClick(toolId: ToolId) {
     setLaserOn(false);
     if (isReadonly && !READONLY_VISIBLE_TOOLS.has(toolId)) {
@@ -656,6 +663,7 @@ export function ViewerToolbar({
       openInsertRow();
       return;
     }
+    if (toolId === "stamp") dropPick();
     setHeldRow(toolId === "stamp" ? "insert" : null);
     onToolChange(toolId);
   }
@@ -683,6 +691,7 @@ export function ViewerToolbar({
   function toggleSignatureCard() {
     if (isReadonly) return;
     openInsertRow();
+    if (!signatureOpen) dropPick();
     setSignatureCardOpen(!signatureOpen);
   }
   function openAudioNote() {
@@ -1310,7 +1319,8 @@ export function ViewerToolbar({
       // Phone with the tools in the left rail: the bar is one row, as
       // Survey's phone header (markup-chrome.css).
       data-tools-in-rail={toolsInRail ? "" : undefined}
-      className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
+      // mobile-pdf-header: Survey's own cards (RailFlyout.jsx) stay below it.
+      className={`viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]${activeViewer.isActive ? " mobile-pdf-header" : ""}`}
     >
       {/* On a computer the two sides share the room, so the tools stand in the
           middle and hold still when the recording buttons come and go. */}
