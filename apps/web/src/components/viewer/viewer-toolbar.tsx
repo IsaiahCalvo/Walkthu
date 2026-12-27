@@ -16,6 +16,7 @@ import { setSignatureCardOpen, useSignatureCardOpen } from "@/vendor/survey-view
 import { AUDIO_NOTE_OPEN_EVENT } from "@/vendor/survey-viewer/src/utils/audioNote.js";
 import { ImageInsertButton } from "./image-insert-menu";
 import { PageCommentToolButton } from "./comments/page-comment-tool";
+import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import { StampPickerCard } from "./stamp-picker-card";
 import { useHeldMark } from "./stroke-layer/held-mark";
 import { useStampPageTool } from "./stroke-layer/stamp-tool";
@@ -642,6 +643,12 @@ export function ViewerToolbar({
     if (activeTool !== "pan" && activeTool !== "select") setSignatureCardOpen(false);
   }, [activeTool]);
 
+  /** The Stamp and Signature cards open with nothing picked, as Survey's: a
+   * picked mark's bar would lie over them. The page sees no tool change here. */
+  function dropPick() {
+    if (activeViewer.walkthroughId) replaceMarkSelection(activeViewer.walkthroughId, { nativeIds: [] });
+  }
+
   function handleClick(toolId: ToolId) {
     setLaserOn(false);
     if (isReadonly && !READONLY_VISIBLE_TOOLS.has(toolId)) {
@@ -656,6 +663,7 @@ export function ViewerToolbar({
       openInsertRow();
       return;
     }
+    if (toolId === "stamp") dropPick();
     setHeldRow(toolId === "stamp" ? "insert" : null);
     onToolChange(toolId);
   }
@@ -683,6 +691,7 @@ export function ViewerToolbar({
   function toggleSignatureCard() {
     if (isReadonly) return;
     openInsertRow();
+    if (!signatureOpen) dropPick();
     setSignatureCardOpen(!signatureOpen);
   }
   function openAudioNote() {

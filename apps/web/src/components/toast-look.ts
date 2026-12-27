@@ -13,7 +13,7 @@
  * bottom), as Survey's ToastHost does: --toast-bottom (toast-stack.tsx).
  */
 export const TOAST_SPOT =
-  "pointer-events-none fixed inset-x-3 bottom-[var(--toast-bottom,24px)] z-[1000] flex flex-col items-center gap-2";
+  "pointer-events-none fixed inset-x-3 bottom-[var(--toast-bottom,24px)] z-[100000] flex flex-col items-center gap-2";
 
 const TOAST_SHAPE =
   "pointer-events-auto flex max-w-[min(92vw,420px)] items-center gap-4 rounded-[8px] border px-3.5 py-[9px] text-[13px] font-medium leading-[1.45] text-[var(--ink)] shadow-[var(--shadow-toast)] [animation:wt-toast-in_var(--motion-toast)_var(--ease-out)]";
