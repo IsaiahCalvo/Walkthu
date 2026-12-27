@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "c70b1bb4b656a048c5346569a8a8cd49fa242420",
+  "surveyCommit": "3af31532244cd3b610851c0c04fc30ce289b6660",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -167,7 +167,7 @@
     "src/components/SurveyMediaCapture.jsx": "b300942f7c1c0c5eccd5cc09aec236b0b2ae6225cd5c159ba848cdce70793495",
     "src/components/SwipeActionsRow.css": "55348f02f44a157b7b1946c16f91d9416e183a96931558a7abc225fe4e2c3f3c",
     "src/components/SwipeActionsRow.jsx": "88765f61b5de5e6060e4a19a129a8180c4155d52a68b53d6d8b84e5eb442b0a8",
-    "src/components/TextAlignGrid.css": "b91afd27691ef7fd2c38e58bf13c374cf39d5c632824bf0b1ed7b38070df6fad",
+    "src/components/TextAlignGrid.css": "7ddc0c4e660875eb94223ff7a5e07c9650f61448f0a4d41fcab6bfa74a246a4f",
     "src/components/TextAlignGrid.jsx": "e1166c47421119a43e06b67449dd8edb1b333f8457e48844c9d8b30ca6ec0624",
     "src/components/TextMarkupLinkLayer.jsx": "09af7891bba516a3321e91b8dfc6d58c3e6a68b6b452ff4436ff6e0b9c674298",
     "src/components/TextSelectionActionBar.css": "f0d78b9fdaf6b26f93738b99af883c5a39246ead25c5057732cc7557bff19416",
