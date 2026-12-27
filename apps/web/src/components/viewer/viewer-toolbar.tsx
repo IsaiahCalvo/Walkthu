@@ -1,5 +1,7 @@
 "use client";
 
+import { SuiteIcon } from "@/components/ui/suite-icon";
+import { iconRedo, iconUndo } from "@/vendor/survey-look/suiteIcons";
 import useLoadoutTransition, { useLeavingRow, useRowCrossfade } from "@/vendor/survey-viewer/src/hooks/useLoadoutTransition.js";
 import { deviceCanHover } from "@/vendor/survey-viewer/src/utils/panTextSelect.js";
 import type { TextDragKind } from "@/lib/text-markup";
@@ -1177,7 +1179,7 @@ export function ViewerToolbar({
       // while they fit, the row lets them show past its new end meanwhile.
       data-panel-glide-unclip
       data-testid="viewer-tool-subrow"
-      className="relative flex h-[var(--chrome-bar-h)] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2 pointer-coarse:h-12"
+      className="relative flex h-[var(--chrome-bar-h)] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-[var(--kv-size-tool-bar-pad)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2 pointer-coarse:h-12"
     >
       <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
@@ -1306,7 +1308,7 @@ export function ViewerToolbar({
     >
       {/* On a computer the two sides share the room, so the tools stand in the
           middle and hold still when the recording buttons come and go. */}
-      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-[var(--chrome-bar-h)] grid-cols-[auto_minmax(0,1fr)_auto] desk:grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 px-3 phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
+      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-[calc(var(--chrome-bar-h)-1px)] grid-cols-[auto_minmax(0,1fr)_auto] desk:grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 px-[var(--kv-size-tool-bar-pad)] phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
         <div className="viewer-toolbar-history flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
@@ -1385,29 +1387,7 @@ function UndoRedoControls({
               }}
               className={`${TOOL_BUTTON} text-[var(--text-1)]`}
             >
-{/* Survey's undo and redo glyphs, drawn the way Survey turns them. */}
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                className="h-3.5 w-3.5"
-                style={{ transform: "rotate(180deg) scaleX(-1)" }}
-              >
-                <g transform={direction === "undo" ? "translate(0.5 1.5)" : "translate(-0.5 1.5)"}>
-                  <path
-                    d={
-                      direction === "undo"
-                        ? "M9 14H14C17.3137 14 20 11.3137 20 8C20 4.68629 17.3137 2 14 2H9"
-                        : "M15 14H10C6.68629 14 4 11.3137 4 8C4 4.68629 6.68629 2 10 2H15"
-                    }
-                    {...lineAttrs()}
-                  />
-                  <path
-                    d={direction === "undo" ? "M9 14V19L3 14L9 9V14Z" : "M15 14V19L21 14L15 9V14Z"}
-                    {...lineAttrs()}
-                    fill="currentColor"
-                  />
-                </g>
-              </svg>
+<SuiteIcon icon={direction === "undo" ? iconUndo : iconRedo} className="h-3.5 w-3.5" />
             </button>
           </ToolButtonTooltip>
         );
@@ -1497,6 +1477,7 @@ function StrokeStyleFlyout({
           opacity={selectedStyle.opacity ?? 1}
           fontSizePx={selectedStyle.fontSizePx ?? selectedStyle.widthPx}
           format={selectedStyle.textFormat}
+          canMoveUpDown={selectedStyle.canMoveUpDown}
           onInk={applyInk}
           onFontSize={(fontSizePx) => applyInk({ fontSizePx })}
           onFormat={(textFormat, meta) => applyInk({ textFormat }, meta)}

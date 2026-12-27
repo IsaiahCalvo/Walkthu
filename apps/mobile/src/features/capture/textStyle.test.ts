@@ -58,7 +58,7 @@ describe("the words' look on the phone", () => {
     let style = patchTextStyle(undefined, { bold: true, fontFamily: "Georgia", textAlign: "center", verticalAlign: "middle" });
     expect(style).toEqual({ bold: true, fontFamily: "Georgia", textAlign: "center", verticalAlign: "middle" });
     style = patchTextStyle(style, { bold: false, fontFamily: "Helvetica", textAlign: "left", verticalAlign: "top" });
-    expect(style).toBeUndefined();
+    expect(style).toEqual({ verticalAlign: "top" });
     const format = { borderColor: "#112233", borderWidth: 2, italic: true };
     expect(textStyleOf(format)).toEqual({ italic: true });
     expect(withTextStyle(format, { underline: true })).toEqual({ borderColor: "#112233", borderWidth: 2, underline: true });

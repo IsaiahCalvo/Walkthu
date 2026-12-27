@@ -11,14 +11,17 @@ import { TemplateItemMenu } from "@/components/upload/templates/template-item-me
 
 afterEach(cleanup);
 
+/** The plus that sets Duplicate apart from Copy, as Survey draws it. */
+const PLUS = '<line x1="15" x2="15" y1="12" y2="18"></line><line x1="12" x2="18" y1="15" y2="15"></line>';
+
 const markup = (node: unknown) => renderToStaticMarkup(<>{node as never}</>);
 
 describe("one icon for one action (SUITE-RULES, KAL-931)", () => {
   it("never draws two actions alike: Duplicate (copy-plus) is not Copy", () => {
     const drawn = Object.values(ACTION_GLYPHS).map(markup);
     expect(new Set(drawn).size).toBe(drawn.length);
-    expect(markup(ACTION_GLYPHS.duplicate)).toContain("M15 12v6M12 15h6");
-    expect(markup(ACTION_GLYPHS.copy)).not.toContain("M15 12v6");
+    expect(markup(ACTION_GLYPHS.duplicate)).toContain(PLUS);
+    expect(markup(ACTION_GLYPHS.copy)).not.toContain(PLUS);
   });
 
   it("is the set Home's Select bars use", () => {

@@ -120,7 +120,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   const name = initialData.name;
   const deviceFile = isDeviceWalkthrough(initialData.id);
   useResendDraftsWhenOnline(initialData.id, !deviceFile && mode !== "readonly");
-  const { activeTool: armedTool, setActiveTool: setTool } = useViewerToolState({
+  const { activeTool: armedTool, setActiveTool: setTool, onSpaceTap } = useViewerToolState({
     // Every open starts on Pan, as in Survey.
     initialTool: "pan",
     readonly: mode === "readonly",
@@ -497,7 +497,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                 aria-hidden="true"
                 data-testid="viewer-tool-subrow-reserve"
                 data-viewer-top-reserve="true"
-                className="pointer-events-none invisible absolute inset-x-0 top-0 h-[37px] phone:h-11"
+                className="pointer-events-none invisible absolute inset-x-0 top-0 h-[var(--kv-size-tool-bar)] phone:h-11"
               />
               {isPhone ? null : (
                 <div
@@ -558,6 +558,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                       isActive={isActive}
                       activeTool={activeTool}
                       onToolChange={setActiveTool}
+                      onSpaceTap={onSpaceTap}
                       viewportRef={viewportRef}
                       engineRef={engineRef}
                       sheet={sheet}

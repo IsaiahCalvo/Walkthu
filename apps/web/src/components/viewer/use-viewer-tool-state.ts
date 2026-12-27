@@ -2,6 +2,7 @@
 
 import { isSnapToggleKey } from "./selection/mark-snapping";
 import { useCallback, useEffect, useRef, useState } from "react";
+import * as surveySpaceTap from "@/vendor/survey-viewer/src/utils/spaceTapToggle";
 import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
 import "./shortcut-listener";
 import { isPartialEraseKey, toolForKeyEvent } from "./tool-key-bindings";
@@ -11,6 +12,16 @@ import {
   isSpacePanHotkey,
   shouldIgnoreViewerHotkeyTarget,
 } from "./viewer-hotkeys";
+
+// Survey's file is plain JavaScript; its types are read from the empty defaults.
+const { isSpaceTap, isSpaceTapBlockedTarget, resolveSpaceTap } = surveySpaceTap as {
+  isSpaceTap: (press: { downAt: number; upAt: number; dragged?: boolean }) => boolean;
+  isSpaceTapBlockedTarget: (target: EventTarget | null) => boolean;
+  resolveSpaceTap: (state: { tool: ToolId; savedTool: ToolId | null }) => {
+    nextTool: ToolId | null;
+    savedTool: ToolId | null;
+  };
+};
 
 const READONLY_TOOL_IDS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
 const BLOCKING_ESCAPE_OVERLAY_SELECTOR =
@@ -75,6 +86,11 @@ export function useViewerToolState({
   );
   const activeToolRef = useRef<ToolId>(activeTool);
   const spacePanRestoreToolRef = useRef<ToolId | null>(null);
+  // The Space press in progress, and the tool a quick tap of Space put down.
+  // Holding Space pans while it is held; a tap swaps to Pan and the next tap
+  // brings the tool back, by Survey's own rules (spaceTapToggle.js).
+  const spacePressRef = useRef<{ at: number; tool: ToolId; dragged: boolean } | null>(null);
+  const spaceTapToolRef = useRef<ToolId | null>(null);
 
   const setActiveTool = useCallback(
     (tool: ToolId) => {
@@ -90,6 +106,7 @@ export function useViewerToolState({
 
   useEffect(() => {
     activeToolRef.current = activeTool;
+    if (activeTool !== "pan") spaceTapToolRef.current = null;
   }, [activeTool]);
 
   useEffect(() => {
@@ -100,12 +117,25 @@ export function useViewerToolState({
   }, [readonly]);
 
   const restoreSpacePanTool = useCallback(() => {
+    spacePressRef.current = null;
     const restoreTool = spacePanRestoreToolRef.current;
     if (!restoreTool) return;
     spacePanRestoreToolRef.current = null;
     activeToolRef.current = restoreTool;
     setActiveToolState(restoreTool);
   }, []);
+
+  const tapSpace = useCallback((tool: ToolId = activeToolRef.current): boolean => {
+    const { nextTool, savedTool } = resolveSpaceTap({ tool, savedTool: spaceTapToolRef.current });
+    if (!nextTool) return false;
+    spacePanRestoreToolRef.current = null;
+    spaceTapToolRef.current = savedTool;
+    activeToolRef.current = nextTool;
+    setActiveToolState(nextTool);
+    return true;
+  }, []);
+  /** Survey's page engine takes the Space key itself and reports a tap. */
+  const onSpaceTap = useCallback(() => void tapSpace(), [tapSpace]);
 
   useEffect(() => {
     if (!isActive) {
@@ -141,6 +171,9 @@ export function useViewerToolState({
         if (spacePressesFocusedControl(event.target)) return;
         event.preventDefault();
         if (event.repeat) return;
+        spacePressRef.current = isSpaceTapBlockedTarget(event.target)
+          ? null
+          : { at: event.timeStamp, tool: activeToolRef.current, dragged: false };
         if (spacePanRestoreToolRef.current || activeToolRef.current === "pan") {
           return;
         }
@@ -168,21 +201,36 @@ export function useViewerToolState({
 
     const onKeyUp = (event: KeyboardEvent) => {
       if (!isSpacePanHotkey(event.key, event.code)) return;
+      const press = spacePressRef.current;
+      spacePressRef.current = null;
+      if (press && isSpaceTap({ downAt: press.at, upAt: event.timeStamp, dragged: press.dragged })) {
+        if (tapSpace(press.tool)) {
+          event.preventDefault();
+          return;
+        }
+      }
       if (!spacePanRestoreToolRef.current) return;
       event.preventDefault();
       restoreSpacePanTool();
     };
 
+    // A drag while Space is down is a pan, however short.
+    const onPointerDown = () => {
+      if (spacePressRef.current) spacePressRef.current.dragged = true;
+    };
+
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("blur", restoreSpacePanTool);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("blur", restoreSpacePanTool);
       restoreSpacePanTool();
     };
-  }, [isActive, readonly, refuseTool, restoreSpacePanTool]);
+  }, [isActive, readonly, refuseTool, restoreSpacePanTool, tapSpace]);
 
-  return { activeTool, setActiveTool };
+  return { activeTool, setActiveTool, onSpaceTap };
 }

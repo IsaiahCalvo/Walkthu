@@ -90,6 +90,23 @@ describe("buildWalkPackage", () => {
     });
   });
 
+  it("says where the words sit in their box, a callout's top too", () => {
+    const points = [{ xPct: 0.2, yPct: 0.3 }, { xPct: 0.6, yPct: 0.3 }, { xPct: 0.6, yPct: 0.8 }, { xPct: 0.2, yPct: 0.8 }, { xPct: 0.2, yPct: 0.3 }];
+    const base = { floor_id: "f1", page_index: 0, created_at: "2026-11-17T12:00:00Z", deleted_at: null };
+    const spots = (kind: "text" | "callout") => (["top", "middle", "bottom", undefined] as const).map((verticalAlign, index) => ({
+      ...base,
+      id: `${kind}${index}`,
+      stroke: {
+        points, geometry: { type: "centerline" as const, segments: [points] }, color: "#123456", opacity: 1, widthPx: 1,
+        text: { kind, value: "Hi", fontSizePx: 16, ...(verticalAlign ? { format: { verticalAlign } } : {}) },
+      },
+    }));
+    const { annotations } = buildWalkPackage(sampleWalk({ marks: [...spots("text"), ...spots("callout")] })).package;
+    expect(annotations.map((mark) => (mark as { style?: { valign?: string } }).style?.valign)).toEqual([
+      "top", "middle", "bottom", undefined, "top", "middle", "bottom", "top",
+    ]);
+  });
+
   it("says what each measurement reads, at the size of the page as it shows (KAL-1000)", () => {
     const scale = { ptPerUnit: 18, unit: "ft" as const, label: "1/4\" = 1'-0\"" };
     const line = (points: { xPct: number; yPct: number }[]) => ({ points, geometry: { type: "centerline" as const, segments: [points] }, color: "#ff0000", opacity: 1, widthPx: 2 });

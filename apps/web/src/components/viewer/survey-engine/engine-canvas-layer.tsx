@@ -69,6 +69,7 @@ export function EngineCanvasLayer({
   isActive,
   activeTool,
   onToolChange,
+  onSpaceTap,
   viewportRef,
   engineRef,
   sheet,
@@ -99,6 +100,8 @@ export function EngineCanvasLayer({
   isActive: boolean;
   activeTool: ToolId;
   onToolChange: (tool: ToolId) => void;
+  /** A quick tap of Space swaps to Pan and back (use-viewer-tool-state.ts). */
+  onSpaceTap: () => void;
   viewportRef: RefObject<HTMLDivElement | null>;
   engineRef: MutableRefObject<SurveyEngineHandle | null>;
   sheet: SheetDocument | null;
@@ -177,6 +180,7 @@ export function EngineCanvasLayer({
           onPageChanged={nav.onEnginePageChanged}
           onZoomChanged={nav.onEngineZoomChanged}
           onZoomPhase={nav.onEngineZoomPhase}
+          onSpaceTap={onSpaceTap}
         />
       </FormFieldsProvider>
       <PinLayer

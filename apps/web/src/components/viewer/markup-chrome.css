@@ -262,6 +262,10 @@
   background: var(--surface-3);
 }
 
+.chrome-menu--align {
+  padding: 6px;
+}
+
 /* The line styles draw longer samples (Survey's stroke-list-popover). */
 .chrome-menu--lines {
   --chrome-menu-sample-w: 32px;

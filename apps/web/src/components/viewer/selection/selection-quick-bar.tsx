@@ -45,10 +45,14 @@ import { authorChipText, type AuthorGroup } from "./mark-authors";
 import { bindSelectionToolbar, placeSelectionMenu, protectedSelection, selectionParts } from "./clear-menu-placement";
 import {
   computeSelectionQuickBarPosition,
-  nextTextAlign,
   selectionKeepOut,
   stepFontSize,
 } from "@/vendor/survey-viewer/src/utils/selectionQuickBar.js";
+import TextAlignGrid, { TextAlignGlyph } from "@/vendor/survey-viewer/src/components/TextAlignGrid";
+import useCoarsePointer from "@/vendor/survey-viewer/src/hooks/useCoarsePointer";
+import { useMenuFocus } from "@/vendor/survey-viewer/src/hooks/useMenuFocus";
+import { textAlignButtonLabel } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
+import { leavingProps, useExitPresence } from "../use-exit-presence";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { longPressMayArm } from "../touch-long-press";
 import "./selection-quick-bar.css";
@@ -84,9 +88,9 @@ export type QuickBarMark<S extends ImportedLineStyle = NativeLineStyle> = {
   /** The two ends of an open line. */
   ends?: { start: ArrowheadStyle; end: ArrowheadStyle };
   /** The words of a text box or a callout. */
-  text?: { color: string; sizePt: number; fontFamily: string; bold: boolean; align: TextAlign };
+  text?: { color: string; sizePt: number; fontFamily: string; bold: boolean; textAlign: TextAlign; verticalAlign: "top" | "middle" | "bottom"; canMoveUpDown?: boolean };
   /** On a pick of several: what the marks don't agree on. */
-  mixed?: { color?: boolean; opacity?: boolean; width?: boolean; lineStyle?: boolean; fill?: boolean; hatch?: boolean };
+  mixed?: { color?: boolean; opacity?: boolean; width?: boolean; lineStyle?: boolean; fill?: boolean; hatch?: boolean; align?: boolean };
   /** Line styles this mark can take; none hides the style rows. */
   lineStyles: readonly S[];
   /** A mark on a PDF's own words takes a colour and no line. */
@@ -152,9 +156,6 @@ const ICONS: Record<string, ReactNode> = {
   ),
   minus: <path d="M5 12H19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />,
   plus: <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />,
-  alignLeft: <path d="M4 6H20M4 12H14M4 18H18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />,
-  alignCenter: <path d="M4 6H20M7 12H17M5 18H19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />,
-  alignRight: <path d="M4 6H20M10 12H20M6 18H20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />,
   more: (
     <g fill="currentColor">
       <circle cx="12" cy="5" r="1.5" />
@@ -164,15 +165,8 @@ const ICONS: Record<string, ReactNode> = {
   ),
 };
 
-const ALIGN_BUTTONS: Record<TextAlign, [label: string, icon: string]> = {
-  left: ["Align left", "alignLeft"],
-  center: ["Align center", "alignCenter"],
-  right: ["Align right", "alignRight"],
-  justify: ["Align left", "alignLeft"],
-};
-
 /** The bar's cards, by the button that opens each. */
-type Card = "Who made these marks" | "Line" | "Start and end" | "Fill" | "Text color" | "Font";
+type Card = "Who made these marks" | "Line" | "Start and end" | "Fill" | "Text color" | "Font" | "Text alignment";
 
 const NO_AUTHORS: readonly AuthorGroup[] = [];
 
@@ -270,6 +264,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   hasAnyRef.current = hasAny;
   const touchPress = useRef(false);
   const barRef = useRef<HTMLDivElement | null>(null);
+  const touchScreen = useCoarsePointer();
   const [place, setPlace] = useState<{ left: number; top: number; side: "above" | "below" } | null>(null);
   const [openCard, setOpenCard] = useState<Card | null>(null);
   const [measureOpen, setMeasureOpen] = useState(false);
@@ -287,10 +282,18 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       Fill: style.mark.fillable && style.mark.fillEach !== false,
       "Text color": Boolean(style.mark.text),
       Font: Boolean(style.mark.text),
+      "Text alignment": Boolean(style.mark.text),
     }[openCard])
       ? openCard
       : null;
   const cardRef = useRef<HTMLDivElement | null>(null);
+  // A closed card stays for its exit, unless its bar has gone too.
+  const [, cardLeaving] = useExitPresence(card !== null);
+  const [lastCard, setLastCard] = useState<Card | null>(null);
+  if (card && card !== lastCard) setLastCard(card);
+  const shownCard = card ?? (cardLeaving && visible && !measureOpen ? lastCard : null);
+  // The alignment card moves its own focus with all four arrows.
+  useMenuFocus(cardRef, card === "Text alignment", { arrows: false });
   // KAL-793: a card opens away from the mark, flips to the other side
   // of the bar when only that side has room under the top bars, and scrolls
   // when neither does. It also slides sideways to stay in the viewer.
@@ -469,6 +472,11 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   if (typeof document === "undefined") return null;
   const shown = visible && place !== null && hasAny;
   const tipSide = place?.side === "above" ? "above" : "below";
+  const tip = (label: string, side: string) => ({ "data-tip": label, "data-tip-side": side });
+  // A finger's bigger buttons keep the bigger icons, as Survey's.
+  const big = phone || touchScreen;
+  const iconSize = big ? 18 : 16;
+  const sampleSize = big ? "h-[20px] w-[20px]" : "h-[18px] w-[18px]";
   const button = (
     label: string,
     icon: ReactNode,
@@ -487,13 +495,17 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       onClick={(event) => onActivate(event.currentTarget, event.detail > 0 && touchPress.current)}
     >
       {typeof icon === "string" ? (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none" aria-hidden="true">
           {ICONS[icon]}
         </svg>
       ) : icon}
     </button>
   );
-  const cardButton = (name: Card, face: ReactNode, { label = name, look = "" }: { label?: string; look?: string } = {}) => (
+  const cardButton = (
+    name: Card,
+    face: ReactNode,
+    { label = name, hint = label, look = "" }: { label?: string; hint?: string; look?: string } = {},
+  ) => (
     <button
       type="button"
       className={`selection-quick-bar__button${look}${card === name ? " is-open" : ""}`}
@@ -501,7 +513,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       aria-label={label}
       aria-haspopup="dialog"
       aria-expanded={card === name}
-      data-tip={card === name ? undefined : label}
+      data-tip={card === name ? undefined : hint}
       data-tip-side={tipSide}
       onClick={() => { setMeasureOpen(false); setOpenCard(card === name ? null : name); }}
     >
@@ -579,7 +591,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
     if (!look.colourOnly && look.lineCard !== false) {
       groups.push({
         key: "line",
-        node: cardButton("Line", <LineSample style={mixed?.lineStyle ? "solid" : look.lineStyle ?? "solid"} width={20} />),
+        node: cardButton("Line", <LineSample style={mixed?.lineStyle ? "solid" : look.lineStyle ?? "solid"} width={big ? 20 : 18} />),
       });
     }
     if (ends) {
@@ -605,7 +617,6 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       });
     }
     if (text) {
-      const [alignLabel, alignIcon] = ALIGN_BUTTONS[text.align];
       const size = Math.round(text.sizePt);
       groups.push({
         key: "text",
@@ -631,11 +642,15 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
             {button("Larger text", "plus", () => write({ fontSizePx: ptToPagePx(stepFontSize(size, 1)) }))}
             {button(
               "Bold",
-              <MaskedToolIcon src="/survey-icons/tools/format-bold.svg" className="h-[18px] w-[18px]" />,
+              <MaskedToolIcon src="/survey-icons/tools/format-bold.svg" className={big ? "h-[18px] w-[18px]" : "h-[16px] w-[16px]"} />,
               () => write({ textFormat: { bold: !text.bold } }),
               { pressed: text.bold },
             )}
-            {button(alignLabel, alignIcon, () => write({ textFormat: { textAlign: nextTextAlign(text.align) } }))}
+            {cardButton(
+              "Text alignment",
+              <TextAlignGlyph textAlign={text.textAlign} verticalAlign={text.verticalAlign} mixed={mixed?.align} size={iconSize} />,
+              { label: textAlignButtonLabel(text.textAlign, text.verticalAlign, mixed?.align), hint: "Text alignment" },
+            )}
           </div>
         ),
       });
@@ -656,7 +671,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
             data-tip-side={tipSide}
             onClick={() => { setOpenCard(null); setMeasureOpen((open) => !open); }}
           >
-            <MaskedToolIcon src="/survey-icons/tools/measure-scale.svg" className="h-[20px] w-[20px]" />
+            <MaskedToolIcon src="/survey-icons/tools/measure-scale.svg" className={sampleSize} />
           </button>
         </span>
       ),
@@ -681,7 +696,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
             </button>
           ) : null}
           {link.onEdit
-            ? button("Link", <MaskedToolIcon src="/survey-icons/tools/hyperlink.svg" className="h-[20px] w-[20px]" />, link.onEdit)
+            ? button("Link", <MaskedToolIcon src="/survey-icons/tools/hyperlink.svg" className={sampleSize} />, link.onEdit)
             : null}
         </span>
       ),
@@ -750,14 +765,15 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       {measureOpen && shown && place && measure && onMeasure ? (
         <MeasurementCard barRef={barRef} place={place} measure={measure} onPatch={onMeasure} onClose={closeMeasure} />
       ) : null}
-      {card
+      {shownCard
         ? createPortal(
             <div
-              key={card}
+              key={shownCard}
               ref={cardRef}
               className="selection-quick-bar__popover"
               data-survey-part=""
-              data-card={card}
+              data-card={shownCard}
+              {...leavingProps(card === null)}
               data-side={cardPlace.side}
               style={{
                 position: "fixed",
@@ -770,22 +786,22 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
                 overflowY: cardPlace.maxHeight ? "auto" : undefined,
               }}
               role="dialog"
-              aria-label={card}
+              aria-label={shownCard}
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => event.stopPropagation()}
               onContextMenu={(event) => event.preventDefault()}
             >
-              {card === "Who made these marks" ? <AuthorsCard authors={authors} /> : null}
-              {card === "Line" && style ? <LineCard {...style} /> : null}
-              {card === "Start and end" && style?.mark.ends ? (
+              {shownCard === "Who made these marks" ? <AuthorsCard authors={authors} /> : null}
+              {shownCard === "Line" && style ? <LineCard {...style} /> : null}
+              {shownCard === "Start and end" && style?.mark.ends ? (
                 <EndingsCard
                   start={style.mark.ends.start}
                   end={style.mark.ends.end}
                   onChange={(side, head) => style.onStyle(side === "start" ? { startArrowhead: head } : { endArrowhead: head })}
                 />
               ) : null}
-              {card === "Fill" && style ? <FillCard {...style} /> : null}
-              {card === "Text color" && style?.mark.text ? (
+              {shownCard === "Fill" && style ? <FillCard {...style} /> : null}
+              {shownCard === "Text color" && style?.mark.text ? (
                 <div className="selection-quick-bar__fill-row">
                   {/* The fill's colours: white words read on a dark fill. */}
                   <QuickColourDots
@@ -796,7 +812,20 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
                   />
                 </div>
               ) : null}
-              {card === "Font" && style?.mark.text ? (
+              {shownCard === "Text alignment" && style?.mark.text ? (
+                <TextAlignGrid
+                  textAlign={style.mark.text.textAlign}
+                  verticalAlign={style.mark.text.verticalAlign}
+                  mixed={style.mark.mixed?.align}
+                  canMoveUpDown={style.mark.text.canMoveUpDown}
+                  tip={tip}
+                  onPick={(align) => {
+                    style.onStyle({ textFormat: align });
+                    setOpenCard(null);
+                  }}
+                />
+              ) : null}
+              {shownCard === "Font" && style?.mark.text ? (
                 <div className="selection-quick-bar__fonts" role="menu" aria-label="Font">
                   {TEXT_FONTS.map((font) => (
                     <button

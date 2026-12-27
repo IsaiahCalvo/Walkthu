@@ -23,6 +23,7 @@ export function TextEditActions({
   box,
   leader = [],
   fontSizePx = 0,
+  canMoveUpDown,
   scale,
   onCancel,
   onKeep,
@@ -32,12 +33,14 @@ export function TextEditActions({
   leader?: ReadonlyArray<{ x: number; y: number }>;
   /** The room under the last line grows with the words, as in Survey. */
   fontSizePx?: number;
+  /** False while the box is no taller than its words. */
+  canMoveUpDown?: boolean;
   /** Page px in one screen px, so the pair stays one size at every zoom. */
   scale: number;
   onCancel: () => void;
   onKeep: () => void;
 }) {
-  useMarkTextTyping();
+  useMarkTextTyping(canMoveUpDown);
   const pairRef = useRef<HTMLDivElement>(null);
   const [spot, setSpot] = useState<{ left: number; top: number; side: string } | null>(null);
   const leaderKey = leader.map((point) => `${point.x},${point.y}`).join(" ");

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ToolId } from "./viewer-toolbar";
 import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
@@ -71,6 +71,35 @@ describe("useViewerToolState", () => {
     fireEvent.keyDown(window, { key: " ", code: "Space", repeat: true });
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
 
+    const release = createEvent.keyUp(window, { key: " ", code: "Space" });
+    Object.defineProperty(release, "timeStamp", { value: release.timeStamp + 400 });
+    fireEvent(window, release);
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pen");
+  });
+
+  it("swaps to Pan on a quick tap of Space and back on the next, as Survey", () => {
+    render(<ToolHarness initialTool="pen" />);
+    const tap = () => {
+      fireEvent.keyDown(window, { key: " ", code: "Space" });
+      fireEvent.keyUp(window, { key: " ", code: "Space" });
+    };
+    const tool = () => screen.getByTestId("viewer-active-tool").textContent;
+    tap();
+    expect(tool()).toBe("pan");
+    tap();
+    expect(tool()).toBe("pen");
+    // Another tool picked in between forgets the first.
+    tap();
+    fireEvent.keyDown(window, { key: "e" });
+    fireEvent.keyDown(window, { key: "m" });
+    tap();
+    expect(tool()).toBe("pan");
+  });
+
+  it("brings the tool back after a short drag with Space down", () => {
+    render(<ToolHarness initialTool="pen" />);
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    fireEvent.pointerDown(document.body);
     fireEvent.keyUp(window, { key: " ", code: "Space" });
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pen");
   });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SHEET_COLORS,
@@ -14,6 +14,7 @@ import {
   previewDash,
 } from "./phone-tool-sheet-controls";
 import {
+  TextAlignRows,
   pickedToolSheetBinding,
   pickerChange,
   sheetPreviewFor,
@@ -21,6 +22,7 @@ import {
   toolSheetKind,
   toolSheetLineStyles,
 } from "./phone-tool-sheet";
+import { useMarkTextTyping } from "./text-typing-store";
 
 afterEach(cleanup);
 
@@ -179,5 +181,45 @@ describe("a picked mark's sheet", () => {
     expect(rect.values.penType).toBeUndefined();
     rect.set({ widthPx: 6 });
     expect(apply).toHaveBeenLastCalledWith({ widthPx: 6 }, undefined);
+  });
+});
+
+describe("where the words sit, on the phone", () => {
+  const rows = (style: object) => {
+    const onStyle = vi.fn();
+    const binding = pickedToolSheetBinding(
+      { kind: "pen", color: "#000000", widthPx: 1, textKind: "callout", fontSizePx: 16, ...style },
+      "callout",
+      onStyle,
+      true,
+    );
+    render(<TextAlignRows binding={binding} />);
+    return onStyle;
+  };
+  const button = (name: string) => screen.getByLabelText<HTMLButtonElement>(name);
+
+  it("a callout has both rows, and a snug one can't move up or down", () => {
+    const onStyle = rows({ textFormat: { verticalAlign: "middle" }, canMoveUpDown: false });
+    expect(button("Align to the top").disabled).toBe(true);
+    expect(button("Align to the middle").disabled).toBe(false);
+    expect(button("Align to the bottom").disabled).toBe(true);
+    fireEvent.click(button("Align right"));
+    expect(onStyle).toHaveBeenCalledTimes(1);
+    expect(onStyle.mock.calls[0]![0]).toEqual({ textFormat: { textAlign: "right" } });
+  });
+
+  it("goes by the box open for typing while there is one", () => {
+    const Pair = () => (useMarkTextTyping(false), null);
+    const { unmount } = render(<Pair />);
+    rows({ textFormat: { verticalAlign: "middle" }, canMoveUpDown: true });
+    expect(button("Align to the top").disabled).toBe(true);
+    act(unmount);
+    expect(button("Align to the top").disabled).toBe(false);
+  });
+
+  it("a taller one takes every spot", () => {
+    const onStyle = rows({ textFormat: { verticalAlign: "middle" }, canMoveUpDown: true });
+    fireEvent.click(button("Align to the top"));
+    expect(onStyle.mock.calls[0]![0]).toEqual({ textFormat: { verticalAlign: "top" } });
   });
 });

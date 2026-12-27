@@ -401,6 +401,11 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
+.phone-tool-sheet__seg > button:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
 .phone-tool-sheet__seg > button:focus:not(:focus-visible) {
   outline: none;
 }

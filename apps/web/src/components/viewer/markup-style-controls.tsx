@@ -32,6 +32,7 @@ import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { pathArrowheads, shaftBetweenHeads } from "@/lib/markup-geometry/arrowheads";
 import CompactColorPickerJs from "@/vendor/survey-viewer/src/components/CompactColorPicker";
 import DismissBarrierJs from "@/vendor/survey-viewer/src/components/DismissBarrier";
+import { useMenuFocus } from "@/vendor/survey-viewer/src/hooks/useMenuFocus";
 import {
   QuickColourDots as QuickColourDotsJs,
   QuickPaintSwatch as QuickPaintSwatchJs,
@@ -266,6 +267,7 @@ export function PillMenu({
   menuAsWide = false,
   sizeCard = false,
   strip = false,
+  card = false,
   disabled,
   testId,
   spoken,
@@ -282,6 +284,8 @@ export function PillMenu({
   sizeCard?: boolean;
   /** Hangs off the phone strip: 26px rows in a list that scrolls (phone-rail.css). */
   strip?: boolean;
+  /** Holds one control that moves its own focus, not a list of rows. */
+  card?: boolean;
   disabled?: boolean;
   testId?: string;
   spoken?: string;
@@ -298,10 +302,12 @@ export function PillMenu({
     setOpen(false);
     buttonRef.current?.focus({ preventScroll: true });
   }, []);
+  useMenuFocus(menuRef, open && card, { arrows: false });
   return (
     <>
       <ChromePill
         buttonRef={buttonRef}
+        popup={card ? "dialog" : undefined}
         label={label}
         value={value}
         preview={preview}
@@ -320,12 +326,12 @@ export function PillMenu({
           {open ? <DismissBarrier active insideRefs={[menuRef, buttonRef]} onDismiss={(event) => {
             if (event instanceof KeyboardEvent) close();
             else setOpen(false);
-          }} menu /> : null}
+          }} menu={!card} /> : null}
           <AnchoredLayer anchorRef={buttonRef}>
             {(side) => (
               <div
                 ref={menuRef}
-                role={leaving ? undefined : "listbox"}
+                role={leaving ? undefined : card ? "dialog" : "listbox"}
                 aria-label={leaving ? undefined : label}
                 {...leavingProps(leaving)}
                 className={menuClassName ? `chrome-menu ${menuClassName}` : "chrome-menu"}

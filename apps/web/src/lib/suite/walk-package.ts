@@ -278,8 +278,14 @@ function pagesOf(input: WalkPackageInput): KvjobPage[] {
   });
 }
 
-/** A stamp is stored as its words; the sizes it is drawn at depend on its box on the page. */
+/**
+ * A stamp is stored as its words; the sizes it is drawn at depend on its box on the page.
+ * A callout with no up-and-down choice is drawn at the top here and in the middle in Survey, so it says so.
+ */
 function drawnStroke(stroke: CanonicalAnnotationStroke, page: WalkPackagePageInput): CanonicalAnnotationStroke {
+  if (stroke.text?.kind === "callout" && !stroke.text.format?.verticalAlign) {
+    return { ...stroke, text: { ...stroke.text, format: { ...stroke.text.format, verticalAlign: "top" } } };
+  }
   if (stroke.text?.kind !== "stamp") return stroke;
   const sideways = (page.rotationDeg ?? 0) % 180 !== 0;
   const [width, height] = sideways ? [page.heightPt, page.widthPt] : [page.widthPt, page.heightPt];

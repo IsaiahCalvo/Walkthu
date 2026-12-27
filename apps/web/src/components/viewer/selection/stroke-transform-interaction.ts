@@ -143,9 +143,10 @@ export function resizeEdgePoints(
   };
 }
 
-/** Pictures, stamps and text keep their proportions on a corner drag. */
+/** Pictures and stamps keep their proportions on a corner drag. A Text box or
+ * Callout stretches freely, as Survey's: its words keep their size. */
 export function cornerKeepsProportions(stroke: AnnotationStroke) {
-  return Boolean(stroke.image || stroke.counter || stroke.text);
+  return Boolean(stroke.image || stroke.counter);
 }
 
 function isResizeEdge(handle: ResizeHandle): handle is ResizeEdge {

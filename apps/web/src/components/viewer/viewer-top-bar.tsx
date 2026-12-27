@@ -99,7 +99,7 @@ export function ViewerTopBar({
         )}
         </>
       ) : (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-[var(--chrome-gap)] phone:gap-1">
           {/* Survey's right-hand cluster (SUITE-RULES, "Where things sit"):
               pinned tools, then Share with export inside. Start, Walkthru's
               own main action, stays last. */}

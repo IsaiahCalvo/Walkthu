@@ -26,7 +26,7 @@ describe("quickBarMark", () => {
   it("shows a text box's frame as its line and fill, and its words apart", () => {
     const mark = quickBarMark(text({ borderColor: "#0000ff", borderWidth: 3, fillColor: "#ffff00", bold: true }))!;
     expect(mark).toMatchObject({ color: "#0000ff", widthPx: 3, fillColor: "#ffff00", fillable: true });
-    expect(mark.text).toMatchObject({ color: "#000000", bold: true, align: "left" });
+    expect(mark.text).toMatchObject({ color: "#000000", bold: true, textAlign: "left", verticalAlign: "top" });
   });
 
   it("leaves Line and Start and end to the Measurement card", () => {
@@ -47,6 +47,14 @@ describe("quickBarMark", () => {
 });
 
 describe("quickBarPick", () => {
+  it("says so when the picked boxes' words sit in different spots", () => {
+    const low = text({ verticalAlign: "bottom" });
+    expect(quickBarPick([low, low])!.mixed!.align).toBeUndefined();
+    expect(quickBarPick([low, text()])!.mixed!.align).toBe(true);
+    // No value is the top.
+    expect(quickBarPick([text({ verticalAlign: "top", textAlign: "left" }), text()])!.mixed!.align).toBeUndefined();
+  });
+
   it("shows Fill only when every picked mark can be filled", () => {
     expect(quickBarPick([rect(), rect()])).toMatchObject({ fillEach: true });
     expect(quickBarPick([rect(), line])).toMatchObject({ fillEach: false });
