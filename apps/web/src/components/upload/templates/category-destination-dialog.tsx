@@ -100,8 +100,12 @@ export function CategoryDestinationDialog({
           />
           <p className="text-[12px] leading-[1.4] text-[var(--ink-muted)]">
             {mode === "move"
-              ? "Moves the categories into the chosen template; they leave this one."
-              : "Copies the categories into the chosen template; this one keeps them."}
+              ? count === 1
+                ? "Moves the category into the chosen template. It leaves this one."
+                : "Moves the categories into the chosen template. They leave this one."
+              : count === 1
+                ? "Copies the category into the chosen template. This one keeps it."
+                : "Copies the categories into the chosen template. This one keeps them."}
           </p>
         </>
       )}

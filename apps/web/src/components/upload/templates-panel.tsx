@@ -1170,7 +1170,9 @@ function ShareLibraryDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  const title = kind === "template" ? "Share templates" : "Share categories";
+  const title = kind === "template"
+    ? count === 1 ? "Share template" : "Share templates"
+    : count === 1 ? "Share category" : "Share categories";
   return (
     <DialogScrim
       onClose={onCancel}
@@ -1215,6 +1217,11 @@ function ShareLibraryDialog({
             type="email"
             value={email}
             onChange={(event) => onEmailChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              if (!pending && email.trim()) onConfirm();
+            }}
             className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper)] px-2.5 text-[13px] phone:text-[16px] ${FIELD}`}
             style={{ color: "var(--ink)" }}
           />

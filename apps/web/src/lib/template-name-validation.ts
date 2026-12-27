@@ -26,3 +26,14 @@ export function duplicateCategoryNameReason(name: string): string {
 export function duplicateWalkCategoryReason(name: string): string {
   return `This walkthrough already has a Category named "${name.trim()}".`;
 }
+
+export const CATEGORY_MOVE_NAME_TAKEN = "That template already has a Category with this name.";
+
+/** A copy's name: its own if free, else "Camera copy", "Camera copy 2", as Survey numbers them. `taken` learns it. */
+export function freeCategoryName(name: string, taken: Set<string>): string {
+  const base = name.trim();
+  let free = base;
+  for (let n = 1; taken.has(normalizeCategoryName(free)); n += 1) free = n === 1 ? `${base} copy` : `${base} copy ${n}`;
+  taken.add(normalizeCategoryName(free));
+  return free;
+}
