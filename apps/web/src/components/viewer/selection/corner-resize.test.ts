@@ -34,6 +34,12 @@ describe("corner resize (Survey)", () => {
     expect(t).toMatchObject({ kind: "resize", scaleX: 2, scaleY: 2 });
   });
 
+  it("stretches a text box freely, so a corner drag can make it tall", () => {
+    const box = { ...rect, text: { kind: "textbox", content: "Move this", fontSizePx: 16 } } as unknown as AnnotationStroke;
+    expect(transformForSession(session(box), { x: 210, y: 300 }, false)).toMatchObject({ kind: "resize", scaleX: 1.1, scaleY: 2 });
+    expect(transformForSession(session(box), { x: 210, y: 300 }, true)).toMatchObject({ kind: "resize", scaleX: 2, scaleY: 2 });
+  });
+
   it("always keeps a picture's proportions", () => {
     const picture = { ...rect, image: { src: "x" } } as unknown as AnnotationStroke;
     const t = transformForSession(session(picture), { x: 300, y: 250 }, false);
