@@ -6,6 +6,8 @@
 // are drawn into Walkthru's own page boxes, so they turn and scroll with the
 // page and keep their size at every zoom.
 
+import { swallowNextClick } from "@/components/phone-sheet/sheet-motion";
+import { keyboardClockValue } from "@/vendor/survey-viewer/src/mobile/keyboardViewport";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -156,6 +158,13 @@ const visibleRects = (selector: string) =>
     (rect) => rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < window.innerWidth,
   );
 
+/** Where the room for a card ends: the phone's dock or the keyboard, else the window (Survey's roomBottom). */
+function roomBottom() {
+  // The card rides on the keyboard's edge; low on the page it sat under the keys (KAL-1018).
+  const keys = window.innerHeight - (keyboardClockValue(performance.now()) ?? 0);
+  return Math.min(keys, ...visibleRects(".phone-viewer-dock").map((rect) => rect.top));
+}
+
 /** Beside the pin (right, else left), top-aligned; on a narrow screen, under it. */
 function useBesidePin(anchor: string, width: number) {
   const [place, setPlace] = useState<{ left: number; top: number; width: number } | null>(null);
@@ -174,7 +183,7 @@ function useBesidePin(anchor: string, width: number) {
           height: cardRef.current?.offsetHeight || 160,
           leftEdge: Math.max(view?.left ?? 0, ...visibleRects('[data-pinned-dock-shell="left"]').map((rect) => rect.right)),
           rightEdge: Math.min(view?.right ?? window.innerWidth, ...visibleRects('[data-pinned-dock-shell="right"]').map((rect) => rect.left)),
-          viewportHeight: window.innerHeight,
+          viewportHeight: roomBottom(),
         });
         setPlace((now) => (now && now.left === next.left && now.top === next.top && now.width === next.width ? now : next));
       }
@@ -675,7 +684,10 @@ export function PagePins({ walkthroughId, live, canWrite, activeTool, onArm }: {
       if (Math.hypot(event.clientX - from.x, event.clientY - from.y) > TAP_SLOP) return;
       const key = parsePageKey(page.dataset.pageKey);
       const point = pointOnPage(page, event.clientX, event.clientY);
-      if (key && point) setPagePins({ draft: { walkthroughId, ...key, ...point }, openId: null });
+      if (!key || !point) return;
+      // The box opens now; a finger's own click, still to come, must not land on it.
+      if (event.pointerType === "touch") swallowNextClick(document);
+      setPagePins({ draft: { walkthroughId, ...key, ...point }, openId: null });
     };
     const cancel = () => {
       start = null;

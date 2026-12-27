@@ -5,3 +5,5 @@ export function installFocusWithoutPan(
   options?: { desktop?: boolean; takeOverFocus?: boolean },
 ): { dispose(): void };
 export function isAppleTouchWebKit(win: Window): boolean;
+export function startKeyboardClock(phase: "show" | "hide", from: number, to: number, now: number): void;
+export function keyboardClockValue(now: number): number | null;

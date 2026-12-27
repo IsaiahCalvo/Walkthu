@@ -138,7 +138,8 @@ export function GuestLinksSection({
               : "No account needed. Guests can change this document only. Their files count against your storage."}
         </span>
       </div>
-      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 phone:grid-cols-1">
+      {/* On a phone the keyboard leaves Make link in sight, not only the password. */}
+      <div data-keyboard-reveal-target="" className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 phone:grid-cols-1">
         <ValueSelect
           size="sm"
           label="Guests"

@@ -273,6 +273,7 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { hiddenLayerIds, isOnHiddenLayer, resolveLayerId, setLayerVisible } from "@/lib/annotation-layers";
 import { changeLayers, useLayers } from "../layers/layers-store";
 import { requestOpenComments } from "../comments/comments-store";
+import { getPagePins } from "../comments/page-pins-store";
 import { styleForTool, textLineKind, useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
 import { turnPoint } from "../selection/rotation";
 import { RotationHandle } from "../selection/rotation-handle";
@@ -3205,6 +3206,8 @@ function PageStrokeOverlay({
       clearHover();
       if (event.button !== 0) return;
       if ((event.target as Element | null)?.closest?.(INTERACTIVE_UI)) return;
+      // The press puts a page comment down: it picks no mark under it.
+      if (getPagePins().armedFor === walkthroughId) return;
       downAt = {
         x: event.clientX,
         y: event.clientY,
@@ -3283,6 +3286,7 @@ function PageStrokeOverlay({
     pageRect.w,
     selectedAnnotationIds.size,
     shouldPaintAnnotations,
+    walkthroughId,
   ]);
 
   useEffect(() => {
