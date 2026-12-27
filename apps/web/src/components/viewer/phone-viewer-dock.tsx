@@ -59,7 +59,9 @@ export function PhoneViewerDock({
       aria-label="Document panels"
       data-testid="phone-viewer-dock"
       data-walkthrough-id={walkthroughId}
-      className="phone-viewer-dock"
+      // Survey's name for it too: Survey's own cards (RailFlyout.jsx) look for
+      // it, to stop above this bar.
+      className="phone-viewer-dock mobile-pdf-dock"
     >
       <div className="phone-viewer-dock__surface" aria-hidden="true" />
       <div ref={startRef} data-testid="phone-dock-start" className="phone-viewer-dock__side" />

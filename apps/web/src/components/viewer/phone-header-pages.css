@@ -267,7 +267,12 @@
 .phone-header-pages__menu[data-view] {
   position: fixed;
   top: var(--phone-header-view-top, 48px);
-  left: 50%;
+  /* Centred with margins, never a transform: a transform would clip the Paper,
+     Lines and Grid cards that open from here, which are fixed to the screen. */
+  right: 0;
+  left: 0;
+  margin-inline: auto;
+  transform: none;
   /* Survey's ViewStripMenu.css (owner 2026-12-08): a card the width of its
      rows, centred under the page pill, not the width of the screen. */
   width: min(264px, calc(100vw - 16px));

@@ -1610,7 +1610,7 @@ html[data-theme="light"] select {
   [data-toast-stack] {
     top: calc(max(env(safe-area-inset-top, 0px), var(--toast-chrome-bottom, calc(env(safe-area-inset-top, 0px) + 48px))) + 8px);
     bottom: auto;
-    z-index: 1300;
+    z-index: 100000; /* above every card and dialog, as Survey: an error is never hidden */
   }
 }
 

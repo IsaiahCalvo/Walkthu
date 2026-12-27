@@ -125,7 +125,7 @@ describe("on a phone", () => {
     const { unmount } = render(rail());
     const dock = screen.getByRole("navigation", { name: "Document panels" });
     expect(dock.parentElement).toBe(document.body);
-    expect(dock.className).toBe("phone-viewer-dock");
+    expect(dock.className).toBe("phone-viewer-dock mobile-pdf-dock");
     expect(pill().getAttribute("aria-label")).toBe("Open pages, search, and bookmarks");
     expect(pill().getAttribute("aria-expanded")).toBe("false");
     expect(pill().textContent).toBe("Pages");
