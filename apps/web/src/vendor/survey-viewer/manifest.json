@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "3af31532244cd3b610851c0c04fc30ce289b6660",
+  "surveyCommit": "bcb0aaa45263672e8d09d410456fe3b11b18cce7",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -439,7 +439,7 @@
     "src/utils/viewerSideOverlay.js": "985ca4c17cf32b3cb513669f5958e63233dc34cdd605f6f9d4bef88ac44def84",
     "src/utils/viewerTopOverlay.js": "d98ba4e612ef200b213d960d26283b68e7fabb1884eb999dc46b4e27df143805",
     "src/utils/visiblePageLayout.js": "e8b1dae04b089b82f615536eb4935a18fc184c3af8171b9cacd0bbe54c8728e2",
-    "src/utils/wheelTail.js": "fe21aef5a25659b8295bba8252eeda6f95cf5c83e756ff5538508bb0ac21c619",
+    "src/utils/wheelTail.js": "ce8d7a957ed29c86305b7a54b59897f566dd21f45cbd742433d9ce5d9063ba3c",
     "src/utils/workspaces.js": "e4fc6bf77fd039bc0b6f07ecd0f8a016666631d0abfd959deceb248856d3f46e",
     "src/utils/zoomGlide.js": "f0cea81f2c57585ef0925e5a695bfa9ab6048aceec2efea5a7a4c913cac9814a",
     "src/utils/zoomToArea.js": "690e985b2c8beb87ab721cfd9ade67db3ab0cfe878e4440727d129bda8592308",
