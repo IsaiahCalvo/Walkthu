@@ -15,7 +15,7 @@ const openedMs = (invite: WalkthroughInvite) => Date.parse(invite.lastOpenedAt ?
 
 /** The people who joined, in the picked order. The owner's row is drawn first. */
 export function sortMembers(invites: readonly WalkthroughInvite[], sort: AccessSort): WalkthroughInvite[] {
-  const byName = (a: WalkthroughInvite, b: WalkthroughInvite) => a.email.localeCompare(b.email);
+  const byName = (a: WalkthroughInvite, b: WalkthroughInvite) => (a.name || a.email).localeCompare(b.name || b.email);
   return invites
     .filter((invite) => invite.state === "joined")
     .sort((a, b) => {

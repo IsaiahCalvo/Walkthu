@@ -101,7 +101,7 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
   }, [load, round]);
 
   function putInvite(next: WalkthroughInvite) {
-    setAccess((now) => now && { ...now, invites: now.invites.map((row) => (row.id === next.id ? { ...next, lastOpenedAt: row.lastOpenedAt } : row)) });
+    setAccess((now) => now && { ...now, invites: now.invites.map((row) => (row.id === next.id ? { ...next, lastOpenedAt: row.lastOpenedAt, name: row.name } : row)) });
   }
 
   /** One change to a person: the list, then a line that says what happened. */
@@ -216,9 +216,9 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
                   return (
                     <AccessRow
                       key={invite.id}
-                      primary={invite.email}
-                      secondary={pending ? inviteStatusDetail(invite) : ""}
-                      faceOf={pending ? null : { id: null, email: invite.email }}
+                      primary={(!pending && invite.name) || invite.email}
+                      secondary={pending ? inviteStatusDetail(invite) : invite.name ? invite.email : ""}
+                      faceOf={pending ? null : { id: invite.userId ?? null, name: invite.name, email: invite.email }}
                       pending={pending}
                       role={inviteRoleLabel(invite.role)}
                       status={

@@ -41,7 +41,7 @@ export function DocumentTeam({ walkthrough: w, account }: {
         id: w.id,
         people: result.invites
           .filter(({ state }) => state === "joined")
-          .map(({ id, email }) => ({ id, name: null, email })),
+          .map(({ id, userId, name, email }) => ({ id: userId ?? id, name: name ?? null, email })),
       });
     }, () => {});
     return () => { live = false; };

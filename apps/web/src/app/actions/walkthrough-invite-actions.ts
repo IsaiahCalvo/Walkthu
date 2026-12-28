@@ -5,6 +5,7 @@
 // Removing an invite marks it removed; the row stays, so nothing is lost.
 // An invite nobody has opened ends 7 days after it was last sent.
 
+import { mapPeopleRows, type CommentPerson } from "@/lib/annotation-comments";
 import { requireUser } from "@/lib/auth";
 import { sendSuiteMail } from "@/lib/suite-mail";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
@@ -71,6 +72,16 @@ async function lastOpens(supabase: Supabase, walkthroughId: string): Promise<Map
   }
 }
 
+/** Names of the people on the walk, by account. Empty when they can't be read. */
+async function namesOnWalk(supabase: Supabase, walkthroughId: string): Promise<Map<string, CommentPerson>> {
+  try {
+    const { data } = await supabase.rpc("annotation_comment_people", { p_walkthrough_id: walkthroughId });
+    return new Map(mapPeopleRows(data).map((person) => [person.id, person]));
+  } catch {
+    return new Map();
+  }
+}
+
 /** Joining is itself an open, and older ones were not kept. */
 function withLastOpened(invite: WalkthroughInvite, opens: Map<string, string> | null): WalkthroughInvite {
   if (!opens || invite.state !== "joined") return invite;
@@ -85,7 +96,7 @@ export async function listWalkthroughInvitesAction(input: {
   const access = await managed(supabase, user.id, input.walkthroughId);
   if (!access) return NOT_FOUND;
 
-  const [{ data, error }, opens] = await Promise.all([
+  const [{ data, error }, opens, people] = await Promise.all([
     supabase
       .from("walkthrough_shares")
       .select(INVITE_ROW_COLUMNS)
@@ -93,6 +104,7 @@ export async function listWalkthroughInvitesAction(input: {
       .is("revoked_at", null)
       .order("created_at", { ascending: true }),
     lastOpens(supabase, access.walkthroughId),
+    namesOnWalk(supabase, access.walkthroughId),
   ]);
   if (error) {
     console.warn("[invites:list] failed", error.message);
@@ -100,11 +112,19 @@ export async function listWalkthroughInvitesAction(input: {
   }
   return {
     ok: true,
-    invites: ((data as WalkthroughInviteRow[] | null) ?? []).map((row) => withLastOpened(inviteFromRow(row), opens)),
+    invites: ((data as WalkthroughInviteRow[] | null) ?? []).map((row) => {
+      const invite = withLastOpened(inviteFromRow(row), opens);
+      return invite.userId ? { ...invite, name: people.get(invite.userId)?.name ?? null } : invite;
+    }),
     owner: {
       ...(access.ownerId === user.id
         ? { id: user.id, name: user.displayName, email: user.email, you: true }
-        : { id: access.ownerId, name: null, email: null, you: false }),
+        : {
+            id: access.ownerId,
+            name: people.get(access.ownerId)?.name ?? null,
+            email: people.get(access.ownerId)?.email ?? null,
+            you: false,
+          }),
       ...(opens ? { lastOpenedAt: opens.get("") ?? null } : {}),
     },
   };

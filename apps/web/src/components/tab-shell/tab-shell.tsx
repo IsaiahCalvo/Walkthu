@@ -332,18 +332,19 @@ export function TabShell({ user, isNightly, children }: Props) {
                 />
               ) : (
                 <SharedWalkAccess
-                  walkthroughId={id}
-                  ownerId={details.owner_id}
+                  details={details}
                   userId={user.id}
                   isActive={id === activeWalkthroughId}
                 >
-                  <DeferredWalkthroughViewer
-                    initialData={details}
-                    isActive={id === activeWalkthroughId}
-                    accountPlan={user.accountPlan}
-                    transcriptionMode={preferences.transcriptionMode}
-                    nodeToolbarVisibleCount={preferences.nodeToolbarVisibleCount}
-                  />
+                  {(shown) => (
+                    <DeferredWalkthroughViewer
+                      initialData={shown}
+                      isActive={id === activeWalkthroughId}
+                      accountPlan={user.accountPlan}
+                      transcriptionMode={preferences.transcriptionMode}
+                      nodeToolbarVisibleCount={preferences.nodeToolbarVisibleCount}
+                    />
+                  )}
                 </SharedWalkAccess>
               )}
               {id === activeWalkthroughId &&
