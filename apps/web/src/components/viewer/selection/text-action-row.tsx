@@ -96,7 +96,8 @@ const pickUnder = (mark: AnnotationRecord, markup: TextMarkup): PageTextPick => 
   pageKey: `${mark.floor_id}:${mark.pageIndex}`,
   text: markup.text,
   rects: markup.quads.map(rectFromQuad),
-  turn: textTurnOf(mark.stroke),
+  // Level words carry no turn, as a fresh pick of them doesn't.
+  ...(textTurnOf(mark.stroke) ? { turn: textTurnOf(mark.stroke) } : {}),
 });
 
 /** The row and the small menu, for the words picked now or those under a picked text mark. */
