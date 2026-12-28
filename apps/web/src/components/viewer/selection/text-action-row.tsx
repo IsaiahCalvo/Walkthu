@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { LINK_FILL, numberedLink, savedLink, type LinkPages } from "@/lib/link-marks";
 import type { MarkLink } from "@/lib/survey-tool-marks";
-import { TEXT_MARKUP_KINDS, rectFromQuad, type SavedTextMarkupKind, type TextMarkup, type TextMarkupKind } from "@/lib/text-markup";
+import { TEXT_MARKUP_KINDS, rectFromQuad, textTurnOf, type SavedTextMarkupKind, type TextMarkup, type TextMarkupKind } from "@/lib/text-markup";
 import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import TextSelectionActionBarJsx from "@/vendor/survey-viewer/src/components/TextSelectionActionBar.jsx";
@@ -50,15 +50,18 @@ const TEXT_LINK = { color: "#2563eb", widthPt: 1.2 } as const;
 
 /** The link marks that lay `link` over the picked words, one for each line. */
 export function textLinkStrokes(pick: PageTextPick, link: MarkLink): AnnotationStroke[] {
+  const turn = pick.turn ?? 0;
   return pick.rects.map(({ left, top, right, bottom }) => {
-    const points = [
+    const box = [
       { xPct: left, yPct: top },
       { xPct: right, yPct: top },
       { xPct: right, yPct: bottom },
       { xPct: left, yPct: bottom },
-      { xPct: left, yPct: top },
     ];
+    // Round from the words' own top left: the line goes under them on a sideways one too.
+    const points = [0, 1, 2, 3, 4].map((index) => box[(index + turn / 90) % 4]!);
     return {
+      ...(turn ? { rotationDeg: turn } : {}),
       points,
       geometry: { type: "centerline" as const, segments: [points] },
       color: TEXT_LINK.color,
@@ -93,6 +96,7 @@ const pickUnder = (mark: AnnotationRecord, markup: TextMarkup): PageTextPick => 
   pageKey: `${mark.floor_id}:${mark.pageIndex}`,
   text: markup.text,
   rects: markup.quads.map(rectFromQuad),
+  turn: textTurnOf(mark.stroke),
 });
 
 /** The row and the small menu, for the words picked now or those under a picked text mark. */

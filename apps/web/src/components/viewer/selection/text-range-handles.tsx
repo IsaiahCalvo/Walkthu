@@ -5,7 +5,8 @@ import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { PageTextData } from "../floor-rail-pdf";
 import { loadTextForPage } from "../text-highlight/page-text-registry";
 import { edgeHandleStyle, type HandleLook } from "./selection-handle-look";
-import { endLinesOf, stretchTextMark } from "./text-selection-marks";
+import { textTurnOf } from "@/lib/text-markup";
+import { endLinesOf, spotOf, stretchTextMark } from "./text-selection-marks";
 
 /** Survey's press area round each grabber, in screen px. */
 const HIT_PX = 44;
@@ -86,16 +87,19 @@ export function TextRangeHandles({
   }, [held]);
 
   // No words to go by: the mark keeps the ones it has.
-  const markup = (draft ?? stroke).textMarkup;
+  const shown = draft ?? stroke;
+  const markup = shown.textMarkup;
   if (!pageText || !markup) return null;
-  const { first, last } = endLinesOf(markup);
+  const turn = textTurnOf(shown);
+  const { first, last } = endLinesOf({ ...shown, textMarkup: markup });
+  // The ends move along the words: up and down the page when they are sideways.
+  const sideways = turn % 180 !== 0;
+  const cursor = sideways ? "ns-resize" : "ew-resize";
   const hit = HIT_PX * scale;
   return ENDS.map(([end, label]) => {
     const line = end === "start" ? first : last;
-    const at = {
-      x: (end === "start" ? line.left : line.right) * width,
-      y: ((line.top + line.bottom) / 2) * height,
-    };
+    const spot = spotOf(end === "start" ? line.left : line.right, (line.top + line.bottom) / 2, turn);
+    const at = { x: spot.xPct * width, y: spot.yPct * height };
     return (
       <div
         key={end}
@@ -112,7 +116,7 @@ export function TextRangeHandles({
           width: hit,
           height: hit,
           borderRadius: hit / 2,
-          cursor: "ew-resize",
+          cursor,
           touchAction: "none",
           pointerEvents: "auto",
           zIndex: 65,
@@ -150,7 +154,7 @@ export function TextRangeHandles({
         <span
           aria-hidden="true"
           data-suite-handle={look?.suite ? "" : undefined}
-          style={{ ...edgeHandleStyle({ x: hit / 2, y: hit / 2 }, "v", scale, "ew-resize", look), pointerEvents: "none", ...(hidden ? { opacity: 0 } : null) }}
+          style={{ ...edgeHandleStyle({ x: hit / 2, y: hit / 2 }, sideways ? "h" : "v", scale, cursor, look), pointerEvents: "none", ...(hidden ? { opacity: 0 } : null) }}
         />
       </div>
     );

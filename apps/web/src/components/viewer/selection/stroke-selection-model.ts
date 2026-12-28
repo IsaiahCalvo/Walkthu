@@ -1,3 +1,4 @@
+import { boxTurnOf } from "@/lib/text-markup";
 import { counterBoxStroke, counterFromBox } from "@/lib/counter-marks";
 import { turnPoint } from "./rotation";
 import { calloutKnee, calloutTip, withCalloutLeader } from "../stroke-layer/callout-leader";
@@ -52,7 +53,7 @@ export function selectionBBox(
   let top = Infinity;
   let right = -Infinity;
   let bottom = -Infinity;
-  const angle = stroke.rotationDeg ?? 0;
+  const angle = boxTurnOf(stroke);
   for (const world of points) {
     const point = angle ? turnPoint(world,{x:0,y:0},-angle) : world;
     left = Math.min(left, point.x);

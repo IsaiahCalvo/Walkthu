@@ -1,3 +1,4 @@
+import { boxTurnOf } from "@/lib/text-markup";
 import { canonicalGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import {
   cloudCommands,
@@ -75,7 +76,7 @@ export function unionSelectionBox(
       halfWidth: !suiteSelectionFrame(stroke).edgeOnly,
     });
     if (!box) continue;
-    const angle = stroke.rotationDeg ?? 0;
+    const angle = boxTurnOf(stroke);
     const center = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
     const corners = [
       { x: box.left, y: box.top },

@@ -26,6 +26,29 @@ export type TextDragKind = SavedTextMarkupKind | "remove";
 /** A pending redaction's outline, as Survey draws it: colour, and width in points. */
 export const REDACTION_OUTLINE = { color: "#d0021b", widthPt: 1.2 } as const;
 
+/**
+ * Which way marked words read, in quarter turns clockwise of level: 270 reads up the side of the page.
+ * A mark on words keeps it as its `rotationDeg`. Its boxes stay upright, so nothing is turned by it:
+ * it says which side of a box is under the words.
+ */
+export type TextTurn = 0 | 90 | 180 | 270;
+
+export function textTurnOf(stroke: { rotationDeg?: number }): TextTurn {
+  const turn = stroke.rotationDeg;
+  return turn === 90 || turn === 180 || turn === 270 ? turn : 0;
+}
+
+/** How far the box round a mark is turned: never for one on words. */
+export function boxTurnOf(stroke: { rotationDeg?: number; textMarkup?: unknown }): number {
+  return stroke.textMarkup ? 0 : stroke.rotationDeg ?? 0;
+}
+
+/** The turn nearest to the way (dx, dy) points, y running down the page. */
+export function turnToward(dx: number, dy: number): TextTurn {
+  if (Math.abs(dx) >= Math.abs(dy)) return dx < 0 ? 180 : 0;
+  return dy > 0 ? 90 : 270;
+}
+
 /** What the annotation is called inside a PDF. */
 export function textMarkupSubtype(kind: SavedTextMarkupKind | undefined) {
   switch (kind) {
@@ -41,6 +64,8 @@ export function textMarkupSubtype(kind: SavedTextMarkupKind | undefined) {
       return "Highlight";
   }
 }
+
+type Corner = readonly [number, number];
 
 /** Where a text mark's words sit, in any units whose y runs down the page. */
 export type TextMarkupBox = { left: number; top: number; width: number; height: number };
@@ -61,10 +86,14 @@ export function textMarkupDrawing(
   kind: SavedTextMarkupKind,
   boxes: readonly TextMarkupBox[],
   unit: number,
+  turn: TextTurn = 0,
 ): TextMarkupDrawing {
   const quads = boxes.map(({ left, top, width, height }) => {
     const [x1, x2, y1, y2] = [left / unit, (left + width) / unit, top / unit, (top + height) / unit];
-    return { x1, y1, x2, y2: y1, x3: x1, y3: y2, x4: x2, y4: y2 };
+    // The corners from the words' own top left round, whichever way they read.
+    const ring = [[x1, y1], [x2, y1], [x2, y2], [x1, y2]] as const;
+    const [tl, tr, br, bl] = [0, 1, 2, 3].map((index) => ring[(index + turn / 90) % 4]!) as [Corner, Corner, Corner, Corner];
+    return { x1: tl[0], y1: tl[1], x2: tr[0], y2: tr[1], x3: bl[0], y3: bl[1], x4: br[0], y4: br[1] };
   });
   const spec = buildTextMarkupRenderSpec({ data: { type: "text-markup", markupType: kind, quads } });
   if (!spec) return { runs: [], lineWidth: null, closed: false };
@@ -100,6 +129,17 @@ export const TEXT_MARKUP_MAX_QUADS = 32;
 export const TEXT_MARKUP_MAX_TEXT = 16_000;
 
 export type PctRect = { left: number; top: number; right: number; bottom: number };
+
+/** A box on the page turned with the page about it. By `360 - turn`, words that read at `turn` come level. */
+export function turnRect(rect: PctRect, turn: number): PctRect {
+  const { left, top, right, bottom } = rect;
+  switch (turn % 360) {
+    case 90: return { left: 1 - bottom, top: left, right: 1 - top, bottom: right };
+    case 180: return { left: 1 - right, top: 1 - bottom, right: 1 - left, bottom: 1 - top };
+    case 270: return { left: top, top: 1 - right, right: bottom, bottom: 1 - left };
+    default: return rect;
+  }
+}
 
 export function quadFromRect(rect: PctRect): TextMarkupQuad {
   return [
@@ -177,8 +217,10 @@ export function normalizeTextMarkup(value: unknown): TextMarkup | null {
 /**
  * Join boxes on the same line into one, and keep at most the quad limit by
  * joining the closest lines last. Input and output are page fractions.
+ * `turn` is the way the words read, so lines are told apart along them.
  */
-export function mergeLineRects(rects: ReadonlyArray<PctRect>): PctRect[] {
+export function mergeLineRects(rects: ReadonlyArray<PctRect>, turn: TextTurn = 0): PctRect[] {
+  if (turn) return mergeLineRects(rects.map((rect) => turnRect(rect, 360 - turn))).map((rect) => turnRect(rect, turn));
   const sorted = rects
     .filter((rect) => rect.right > rect.left && rect.bottom > rect.top)
     .map((rect) => ({ ...rect }))
@@ -221,7 +263,7 @@ export const TEXT_HIGHLIGHT_OPACITY = 0.4;
 
 /** The saved mark: its quads, plus their outer box as the stroke's outline. */
 export function textHighlightStroke(
-  pick: { text: string; rects: PctRect[] },
+  pick: { text: string; rects: PctRect[]; turn?: TextTurn },
   color: string,
   kind: SavedTextMarkupKind = "highlight",
   opacity?: number,
@@ -248,6 +290,7 @@ export function textHighlightStroke(
     color,
     opacity: resolvedOpacity,
     widthPx: 1,
+    ...(pick.turn && kind !== "redact" ? { rotationDeg: pick.turn } : {}),
     textMarkup: {
       kind,
       text: pick.text.slice(0, 16_000),

@@ -24,6 +24,8 @@ export type WalkMarkup = {
   outline?: string;
   box?: MarkupSpot[];
   boxes?: MarkupBox[];
+  /** Each box's corners from the words' own top left round, for words that don't read level. */
+  quads?: MarkupSpot[][];
   rings?: MarkupSpot[][];
   style?: Record<string, unknown>;
   measure?: Record<string, unknown>;

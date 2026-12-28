@@ -1,3 +1,4 @@
+import { turnToward, type TextTurn } from "@/lib/text-markup";
 import { pdfjsFontOptions, pdfWorkerUrl } from "@/lib/pdfjs-assets";
 import { pdfPasswordFor } from "@/lib/pdf-passwords";
 import { loadCachedPdfBytesWithin } from "@/lib/device-cache/pdf-byte-cache";
@@ -356,9 +357,9 @@ export function buildRectanglesForMatch(
   matchLength: number,
   transformMatrices = transformPdfMatrices,
   measureTextWidth: TextMeasurer = measureTextWidthWithCanvas,
-): SearchRectangle[] {
+): (SearchRectangle & { turn?: TextTurn })[] {
   const matchEnd = matchStart + matchLength;
-  const rects: SearchRectangle[] = [];
+  const rects: (SearchRectangle & { turn?: TextTurn })[] = [];
   // Magnitude stays correct for the 90-degree viewport matrices PDF.js emits.
   const viewportScale =
     Math.hypot(
@@ -486,11 +487,13 @@ export function buildRectanglesForMatch(
       }
     }
 
+    const turn = turnToward(...advanceUnit);
     rects.push({
       x: minX,
       y: minY,
       width: Math.max(maxX - minX, 2),
       height: Math.max(maxY - minY, TEXT_HIGHLIGHT_MIN_HEIGHT * viewportScale),
+      ...(turn ? { turn } : {}),
     });
   }
 

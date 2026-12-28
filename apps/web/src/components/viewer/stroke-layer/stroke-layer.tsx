@@ -443,16 +443,17 @@ import { getRulerPlace, projectOntoEdge, rulerEdgeNear, type RulerEdge } from ".
 import {
   TEXT_HIGHLIGHT_OPACITY,
   pickTextBetween,
+  type TextHighlightPick,
 } from "../text-highlight/text-highlight-tool";
 import {
   REDACTION_OUTLINE,
   SAVED_TEXT_MARKUP_KINDS,
   TEXT_MARKUP_KINDS,
+  boxTurnOf,
   quadFromRect,
   rectFromQuad,
   textHighlightStroke,
   textMarkupBoxes,
-  type PctRect,
   type SavedTextMarkupKind,
   type TextDragKind,
   type TextMarkupKind,
@@ -2139,7 +2140,7 @@ export function StrokeLayer({
       (effectiveByPage[pick.pageKey] ?? []).filter(({ stroke }) => {
         if (stroke.locked) return false;
         if (kind === "link") return Boolean(stroke.link) && boxesPickedLine(stroke.points, pick.rects);
-        return stroke.textMarkup?.kind === kind && markCoversPick(stroke.textMarkup, pick.rects);
+        return stroke.textMarkup?.kind === kind && markCoversPick({ ...stroke, textMarkup: stroke.textMarkup }, pick.rects);
       }),
     [effectiveByPage],
   );
@@ -2253,8 +2254,9 @@ export function StrokeLayer({
             const { id, stroke } = annotation;
             const markup = stroke.textMarkup;
             if (!markup || markup.kind === "redact" || stroke.locked || id.startsWith("optimistic-")) return [];
-            if (!markTouchesPick(markup, pick.rects)) return [];
-            return [{ annotation, stroke: markWithoutPick({ ...stroke, textMarkup: markup }, pick) }];
+            const mark = { ...stroke, textMarkup: markup };
+            if (!markTouchesPick(mark, pick.rects)) return [];
+            return [{ annotation, stroke: markWithoutPick(mark, pick) }];
           }),
         );
         if (changes.length > 0) void handlePartialErase(changes);
@@ -2943,7 +2945,7 @@ function PageStrokeOverlay({
     pointerId: number;
   } | null>(null);
   const washesWords = highlighterStyle.textMarkupKind === "redact" || highlighterStyle.textMarkupKind === "remove";
-  const [highlightPreview, setHighlightPreview] = useState<PctRect[] | null>(null);
+  const [highlightPreview, setHighlightPreview] = useState<TextHighlightPick | null>(null);
   const isTextToolActive =
     activeTool === "text" ||
     activeTool === "callout" ||
@@ -4289,7 +4291,7 @@ function PageStrokeOverlay({
         highlightDragRef.current = { start: point, end: point, pointerId: e.pointerId };
         const data = pageTextRef.current;
         const pick = data ? pickTextBetween(data, point, point) : null;
-        setHighlightPreview(pick?.rects ?? null);
+        setHighlightPreview(pick);
         return;
       }
       // A click away from an open text box finishes it, as in Survey. Commit
@@ -4483,7 +4485,7 @@ function PageStrokeOverlay({
         highlightDrag.end = point;
         const data = pageTextRef.current;
         const pick = data ? pickTextBetween(data, highlightDrag.start, point) : null;
-        setHighlightPreview(pick?.rects ?? null);
+        setHighlightPreview(pick);
         return;
       }
       if (eraseSession.current && eraseSession.current.pointerId !== e.pointerId) return;
@@ -4941,7 +4943,7 @@ function PageStrokeOverlay({
           pageTextRef.current = data;
           const pick = pickTextBetween(data, highlightDrag.start, end);
           if (!pick) return;
-          onTextDrag([{ pageKey, text: pick.text, rects: pick.rects }]);
+          onTextDrag([{ pageKey, ...pick }]);
         });
         return;
       }
@@ -6435,7 +6437,7 @@ function PageStrokeOverlay({
   // never pulling one out from under a resize already in progress.
   const modifierMove =
     moveModifierHeld && (transformSession === null || transformSession.mode === "move");
-  const frameAngle = framedStroke?.rotationDeg ?? 0;
+  const frameAngle = framedStroke ? boxTurnOf(framedStroke) : 0;
   const center = selectedBBox ? {x:selectedBBox.left+selectedBBox.width/2,y:selectedBBox.top+selectedBBox.height/2} : {x:0,y:0};
   // Survey's cloud chrome (suite-match): the frame and its grabbers hug the
   // outer hull of the crowns instead of the box the cloud was drawn from.
@@ -6746,7 +6748,8 @@ function PageStrokeOverlay({
           <g data-text-highlight-preview="" pointerEvents="none" style={highlighterStyle.textMarkupKind ? undefined : { mixBlendMode: "multiply" }}>
             <TextMarkupShape
               kind={textLineKind(highlighterStyle.textMarkupKind) ?? "highlight"}
-              boxes={textMarkupBoxes(highlightPreview.map(quadFromRect), pageRect.w, pageRect.h)}
+              boxes={textMarkupBoxes(highlightPreview.rects.map(quadFromRect), pageRect.w, pageRect.h)}
+              turn={highlightPreview.turn}
               color={washesWords ? liveDragPaint(highlighterStyle.textMarkupKind) : highlighterStyle.color}
               opacity={washesWords ? 1 : (highlighterStyle.opacity ?? TEXT_HIGHLIGHT_OPACITY)}
               unitScale={cloudUnitScale}

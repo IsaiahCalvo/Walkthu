@@ -51,6 +51,7 @@ const cases: [string, CanonicalAnnotationStroke, "pen" | "highlighter"][] = [
   ["callout", withCalloutLeader(text("callout"), at(0.1, 0.8), 1000, 800), "pen"],
   ["callout with a look", withCalloutLeader(text("callout", { fillColor: "transparent", borderColor: "#ff0000", verticalAlign: "middle", arrowheadStyle: "diamond" }), at(0.9, 0.8), 1000, 800), "pen"],
   ["highlighted words", stroke(BOX, { widthPx: 1, opacity: 0.4, textMarkup: { kind: "highlight", text: "STAIR A", overlapMode: "uniform", quads: [[at(0.2, 0.3), at(0.5, 0.3), at(0.2, 0.4), at(0.5, 0.4)]] } }), "highlighter"],
+  ["underlined words up the side", stroke(BOX, { widthPx: 1, rotationDeg: 270, textMarkup: { kind: "underline", text: "STAIR A", quads: [[at(0.2, 0.3), at(0.5, 0.3), at(0.2, 0.4), at(0.5, 0.4)]] } }), "highlighter"],
   ["picture", stroke(BOX, { widthPx: 1, shape: { kind: "rect" }, image: { src: PNG, width: 40, height: 20 } }), "pen"],
   ["web link", stroke(BOX, { shape: { kind: "rect", fillColor: "#0078d7", fillOpacity: 0.3 }, link: { kind: "url", href: "https://example.com", style: "dashed" } }), "pen"],
   ["page link", stroke(BOX, { shape: { kind: "rect", fillColor: "#0078d7", fillOpacity: 0.3 }, link: { kind: "page", floorId: FLOOR, pageIndex: 0 } }), "pen"],

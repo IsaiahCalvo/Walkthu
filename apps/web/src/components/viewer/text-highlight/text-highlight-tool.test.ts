@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
-import { fakePageText } from "./text-highlight-fixture";
+import { fakePageText, fakeSidewaysText } from "./text-highlight-fixture";
 import { pickTextBetween, textHighlightStroke } from "./text-highlight-tool";
 
 const measure = (_font: string, text: string) => text.length * 6;
@@ -26,6 +26,19 @@ describe("pickTextBetween", () => {
 
   it("picks the word under a click", () => {
     expect(pickTextBetween(fakePageText(), px(160, 96), px(160, 96), measure)!.text).toBe("Lobby");
+  });
+
+  it("says which way sideways words read (KAL-1030)", () => {
+    const pick = pickTextBetween(fakeSidewaysText(), px(47, 299), px(47, 260), measure)!;
+    expect(pick.text).toBe("STAIR 2");
+    expect(pick.turn).toBe(270);
+    const [band] = pick.rects;
+    // Taller than wide, over the words.
+    expect((band!.bottom - band!.top) * 400).toBeGreaterThan(40);
+    expect((band!.right - band!.left) * 600).toBeLessThan(16);
+    const saved = normalizeAnnotationStroke(textHighlightStroke(pick, "#0000ff", "underline"));
+    expect(saved.ok && saved.value.rotationDeg).toBe(270);
+    expect(pickTextBetween(fakePageText(), px(101, 96), px(147, 96), measure)).not.toHaveProperty("turn");
   });
 
   it("needs a press on or near the words", () => {
