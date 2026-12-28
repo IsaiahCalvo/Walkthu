@@ -947,10 +947,11 @@ function HomeTab({
   }
 
   // Sort, Filter, the counts and Export list speak of every document, as in
-  // Survey, so the rest are read once the first are on screen. A
-  // read that fails leaves "Load more" at the foot of the list.
+  // Survey, so the rest are read once the first are on screen, whichever
+  // section that is: the side menu's counts stand beside them all. A read
+  // that fails leaves "Load more" at the foot of the list.
   const readsRest =
-    shownSection === "home" && walkthroughPageInfo.hasNextPage && !trimmedSearchQuery &&
+    walkthroughPageInfo.hasNextPage && !trimmedSearchQuery &&
     !isLoadingMoreWalkthroughs && !loadMoreWalkthroughsError;
   const loadMoreRef = useRef(handleLoadMoreWalkthroughs);
   useEffect(() => {
