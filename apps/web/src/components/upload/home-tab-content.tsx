@@ -313,6 +313,9 @@ function HomeTab({
     // Sections switch at once, as Survey's do (KAL-907 round 5: no fade).
     const apply = () => {
       if (next === "templates") setHasOpenedTemplates(true);
+      // Settings always opens on General, as Survey's: a page left days ago
+      // is not the one asked for now. A link that names a page still wins.
+      if (next === "settings") setSettingsSection("general");
       if (next !== "home") {
         setSearchQuery("");
       }

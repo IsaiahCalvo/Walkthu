@@ -108,6 +108,25 @@ describe("planExportPaths", () => {
   });
 });
 
+describe("walk folders", () => {
+  it("puts a walk's plans and photos in one folder, and two walks of one name in two", () => {
+    const twin = "66666666-6666-4666-8666-666666666666";
+    const paths = planExportPaths(manifest({
+      tables: { walkthru: { walkthroughs: [{ id: WALK, name: "Level 1.pdf" }, { id: twin, name: "level 1" }] } },
+      files: [
+        { bucket: "walkthrough-assets", path: `${USER}/${WALK}/source/a1/v1/plan.pdf`, url: "u" },
+        { bucket: "walkthrough-assets", path: `${USER}/walkthroughs/${WALK}/photos/p1.jpg`, url: "u" },
+        { bucket: "walkthrough-assets", path: `${USER}/${twin}/source/a2/v1/plan.pdf`, url: "u" },
+      ],
+    })).map((f) => f.zipPath);
+    expect(paths).toEqual([
+      "Walkthru files/Level 1/source/a1/v1/plan.pdf",
+      "Walkthru files/Level 1/photos/p1.jpg",
+      "Walkthru files/level 1 (2)/source/a2/v1/plan.pdf",
+    ]);
+  });
+});
+
 describe("Plot jobs", () => {
   const JOB = "44444444-4444-4444-8444-444444444444";
   const JOB2 = "55555555-5555-4555-8555-555555555555";
