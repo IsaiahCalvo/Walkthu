@@ -20,7 +20,7 @@ describe("Survey's Home rules", () => {
       "src/home/fileNameDisplay.js", "src/home/inviteSendSummary.js", "src/home/paperTemplates.js", "src/home/projectNameRules.js",
       "src/library/libraryModel.js", "src/library/libraryStore.js", "src/projectAccess/projectAccess.js",
       "src/projectItems/projectActivity.js", "src/projectItems/projectItems.js", "src/projectPhotos/projectPhotos.js", "src/teamPlus/teamCsv.js",
-      "src/utils/failureWords.js", "src/utils/searchText.js", "src/utils/userColors.js",
+      "src/utils/failureWords.js", "src/utils/searchText.js", "src/utils/serverReachable.js", "src/utils/undoWindow.js", "src/utils/userColors.js",
     ]);
     for (const file of files) {
       const copy = (rel: string) => new URL(`../../../vendor/survey-home/${rel}`, import.meta.url);

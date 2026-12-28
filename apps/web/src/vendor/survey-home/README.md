@@ -13,6 +13,10 @@ follows the same rules as Survey's and Plot's:
   of New / Import, as line marks (KAL-1001).
 - `failureWords.js` (Survey `src/utils/`): the words for something that failed:
   what failed, why, and what to do (KAL-1003).
+- `serverReachable.js` (Survey `src/utils/`): whether the server answers, not
+  just whether the browser says it is online (KAL-1018).
+- `undoWindow.js` (Survey `src/utils/`): a delete that waits for Undo, and is
+  still sent when the page closes first (KAL-1018).
 - `userColors.js` (Survey `src/utils/`): each person's chip colour.
 
 The project page's rules (KAL-1001) keep Survey's folders, because they import
