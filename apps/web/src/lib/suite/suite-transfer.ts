@@ -3,6 +3,7 @@ import { getPublicSupabaseEnv } from "@/lib/env";
 import { webReleaseChannel } from "@/lib/release-channel";
 import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 import { createClient } from "@/utils/supabase/client";
+import { BadJobFile } from "./bad-job-file";
 
 export const SUITE_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export type SuiteApp = "walkthru" | "survey" | "plot";
@@ -56,9 +57,9 @@ async function transferRequest<T>(body: Record<string, unknown>): Promise<T> {
   if (!response.ok) {
     const failure = await response.json().catch(() => null);
     const reason = failure?.error;
-    if (reason === "not_allowed") throw new Error("You do not have access to this project transfer.");
+    if (reason === "not_allowed") throw new Error("You don’t have access to this file. Ask the person who sent it to add you to the project.");
     if (reason === "not_signed_in") throw new Error("Sign in to transfer a project file.");
-    if (reason === "no_transfer") throw new Error("This transfer has expired or was removed.");
+    if (reason === "no_transfer") throw new BadJobFile("This file is no longer here. Ask for it to be sent again.");
     if (response.status === 404) throw new Error("This server can't send files between Kal Voe apps.");
     throw new Error("The project transfer failed. Try again.");
   }
@@ -75,7 +76,7 @@ export async function uploadSuiteTransfer({
   blob: Blob;
   sourceId: string;
 }) {
-  if (!blob.size || blob.size > MAX_BYTES) throw new Error("The job package must be 150 MB or less.");
+  if (!blob.size || blob.size > MAX_BYTES) throw new Error("The job file must be 150 MB or less.");
   const { transferId, uploadUrl } = await transferRequest<{ transferId: string; uploadUrl: string }>({
     op: "upload", ...(projectId ? { projectId } : {}), sourceApp: "walkthru", targetApp, kind: "kvjob", title,
     bytes: blob.size, metadata: { sourceId },
@@ -87,11 +88,11 @@ export async function uploadSuiteTransfer({
     headers: { "Content-Type": "application/zip" },
     body: blob,
   });
-  if (!response.ok) throw new Error("The job package could not be uploaded.");
+  if (!response.ok) throw new Error("The job file could not be uploaded.");
   const committed = await transferRequest<{ ok: boolean; transferId: string }>({
     op: "commit", transferId, bytes: blob.size,
   });
-  if (!committed.ok || committed.transferId !== transferId) throw new Error("The job package could not be shared.");
+  if (!committed.ok || committed.transferId !== transferId) throw new Error("The job file could not be shared.");
   return transferId;
 }
 
@@ -108,12 +109,15 @@ type Transfer = {
 
 export async function downloadSuiteTransfer(projectId: string, transferId: string) {
   const item = await transferRequest<Transfer & { downloadUrl: string }>({ op: "download", transferId });
+  if (item.targetApp === "survey" || item.targetApp === "plot") {
+    throw new BadJobFile(`This file was sent to ${item.targetApp === "survey" ? "Survey" : "Plot"}. Open the link there.`);
+  }
   if (item.transferId !== transferId || (item.projectId ?? "") !== projectId || item.targetApp !== "walkthru" ||
       !["plot", "survey"].includes(item.sourceApp) || item.kind !== "kvjob" ||
       !Number.isSafeInteger(item.bytes) || item.bytes <= 0 || item.bytes > MAX_BYTES) {
-    throw new Error("This transfer is not a job package for this project.");
+    throw new BadJobFile("This job file was sent to a different project or app.");
   }
-  const blob = await downloadSuiteFile(item.downloadUrl, item.bytes, MAX_BYTES, "job package");
+  const blob = await downloadSuiteFile(item.downloadUrl, item.bytes, MAX_BYTES, "job file");
   return { blob: blob.slice(0, blob.size, "application/zip"), title: item.title };
 }
 

@@ -83,7 +83,7 @@ export function ProjectDetailBody({
     return [
       ...rows,
       ...sent.filter(({ transferId }) => !listed.has(transferId))
-        .map(({ transferId, title }) => ({ id: transferId, name: title || "Job package", sent: true })),
+        .map(({ transferId, title }) => ({ id: transferId, name: title || "Job file", sent: true })),
     ];
   };
   const survey = appFiles(detail.documents, "survey");

@@ -117,7 +117,7 @@ async function accountDocuments(source: Source, project?: ProjectEntry | null): 
       });
     }
     entries.push(...packages.filter(({ transferId }) => !linked.has(transferId)).map(({ transferId, title }) => ({
-      id: transferId, name: title || "Job package", projectId: entry.id, projectName: nameOf(entry), transferId,
+      id: transferId, name: title || "Job file", projectId: entry.id, projectName: nameOf(entry), transferId,
     })));
   }
   return entries;
