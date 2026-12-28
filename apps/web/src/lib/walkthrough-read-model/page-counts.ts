@@ -68,3 +68,12 @@ export async function loadPageCounts(
   }
   return counts;
 }
+
+/**
+ * The count, once it can be trusted. The pictures it is counted by are made
+ * the first time a walkthrough is opened: until then, one page a plan may
+ * only be the first of many (a duplicate of a three page file read "1 page").
+ */
+export function knownPages(counted: number | undefined, plans: number, opened: boolean): number | undefined {
+  return counted !== undefined && (opened || counted > plans) ? counted : undefined;
+}

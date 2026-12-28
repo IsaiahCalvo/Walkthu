@@ -1,7 +1,7 @@
 // Walkthru's types for Survey's projectAccess/projectAccess.js (copied byte for byte; see README.md).
 export type ProjectSettingsRow = {
   id: string; name: string; description: string | null; cover_path: string | null;
-  company_access: string | null; organization_id: string | null; user_id: string | null;
+  company_access: string | null; company_id: string | null; user_id: string | null;
 };
 export type AccessKind = "private" | "company";
 export type AccessRole = "viewer" | "editor";

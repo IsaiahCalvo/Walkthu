@@ -4,7 +4,7 @@ import { loadWalkthroughDeletePermissions } from "./delete-permissions";
 import { ListReadError, pgrErrorFields, readOnceSignedIn } from "./errors";
 import { floorAssetPreviewProxyUrl } from "./floor-asset-proxy-url";
 import { loadHomeExtras } from "./home-extras";
-import { loadPageCounts } from "./page-counts";
+import { knownPages, loadPageCounts } from "./page-counts";
 import { readHomeWalkthroughRows, type HomeWalkthroughRows } from "./home-walkthrough-rows";
 import { createStorageUrlSigner, type StorageUrlSigner } from "./storage-urls";
 import type { FloorAssetRecord, WalkthroughSummary } from "./types";
@@ -158,6 +158,8 @@ export async function getWalkthroughsPage(
         ? pdfRasterThumbnails.get(thumbnailAsset.id)
         : undefined;
       const rotation = thumbnailRotations.get(w.id);
+      const floors = numberOrZero(w.floors_count);
+      const pages = knownPages(pageCounts.get(w.id), floors, Boolean(extras.openedAt?.has(w.id)));
       return {
         id: w.id,
         name: w.name,
@@ -179,8 +181,8 @@ export async function getWalkthroughsPage(
           : {}),
         thumbnail: await thumbnailFrom(w, thumbnailAsset, rasterThumbnail, storageUrlSigner, rotation),
         stats: {
-          floors: numberOrZero(w.floors_count),
-          ...(pageCounts.has(w.id) ? { pages: pageCounts.get(w.id) } : {}),
+          floors,
+          ...(pages !== undefined ? { pages } : {}),
           nodes: numberOrZero(w.nodes_count),
           notes: numberOrZero(w.notes_count),
           photos: numberOrZero(w.photos_count),

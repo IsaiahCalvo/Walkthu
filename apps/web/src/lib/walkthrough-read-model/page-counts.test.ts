@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { countPages, loadPageCounts } from "./page-counts";
+import { countPages, knownPages, loadPageCounts } from "./page-counts";
 import { MAX_SOURCE_PAGE_INDEX } from "@/lib/page-order";
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -45,4 +45,11 @@ it("says nothing when it can't be sure", async () => {
   expect((await read(database(floors, { data: null, error: { message: "no" } }))).size).toBe(0);
   // Pictures stop at page 100.
   expect((await read(database(floors, { data: [{ id: plan, pictures: [{ count: 99 }] }] }))).size).toBe(0);
+});
+
+it("doesn't call a file that was never opened one page long", () => {
+  expect(knownPages(1, 1, false)).toBeUndefined();
+  expect(knownPages(1, 1, true)).toBe(1);
+  expect(knownPages(3, 1, false)).toBe(3);
+  expect(knownPages(undefined, 1, true)).toBeUndefined();
 });

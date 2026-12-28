@@ -33,6 +33,7 @@ import {
   consumeWalkthroughStatDeltas,
   type WalkthroughStats,
 } from "./home-stats";
+import { DUPLICATE_TOAST } from "./home/use-document-actions";
 import { deleteWalkthroughsInChunks } from "./home/delete-in-chunks";
 import { duplicateWalkthrough } from "./home/duplicate-walkthrough";
 import type { OrganizationWorkspace } from "@/lib/organizations";
@@ -637,9 +638,10 @@ function HomeTab({
   }
 
   /** At the plan's limit: why, with the plans (Survey's toast). */
-  function reportPlanLimit(text: string) {
+  function reportPlanLimit(text: string, replaces?: string) {
     showToast({
       text,
+      replaces,
       duration: PLAN_LIMIT_TOAST_MS,
       action: purchaseUiHidden() ? undefined : { label: "See plans", onClick: openUpgradeSettings },
     });
@@ -804,20 +806,21 @@ function HomeTab({
   async function handleDuplicate(walkthrough: Walkthrough) {
     if (duplicatingRef.current) return;
     duplicatingRef.current = true;
-    showToast({ text: `Duplicating “${walkthrough.name}”…` });
+    showToast({ text: `Duplicating “${walkthrough.name}”…`, duration: 0, replaces: DUPLICATE_TOAST });
     try {
       const result = await duplicateWalkthrough(walkthrough.id);
       if (!result.ok) {
-        if (isPlanLimit(result.reason)) reportUploadFailure(result.reason);
-        else showToast({ kind: "error", text: `Couldn’t duplicate: ${result.reason}` });
+        if (isPlanLimit(result.reason)) reportPlanLimit(planLimitWords(result.reason), DUPLICATE_TOAST);
+        else showToast({ kind: "error", replaces: DUPLICATE_TOAST, text: `Couldn’t duplicate: ${result.reason}` });
         return;
       }
       await copyLiveThumbnail(walkthrough.id, result.walkthroughId).catch(() => {});
-      showToast({ text: "Duplicated" });
+      showToast({ text: "Duplicated", replaces: DUPLICATE_TOAST });
       router.refresh();
     } catch {
       showToast({
         kind: "error",
+        replaces: DUPLICATE_TOAST,
         text: "Couldn’t duplicate: check your connection and try again.",
       });
     } finally {

@@ -27,6 +27,9 @@ export type DocumentRef = {
   locked?: boolean;
 };
 
+/** One job, one toast: "Duplicating…" stays until "Duplicated" takes its place. */
+export const DUPLICATE_TOAST = "duplicate";
+
 /** Fired when documents come back from Archive anywhere on Home, so a list
  * that hid them while they left shows them again. */
 export const DOCUMENTS_RESTORED_EVENT = "walkthru:documents-restored";
@@ -195,7 +198,7 @@ export function useDocumentActions({
 
   const duplicate = useCallback((docs: readonly DocumentRef[]) => run(async () => {
     if (!docs.length) return;
-    showToast({ text: docs.length === 1 ? `Duplicating “${docs[0].name}”…` : `Duplicating ${docs.length} documents…` });
+    showToast({ text: docs.length === 1 ? `Duplicating “${docs[0].name}”…` : `Duplicating ${docs.length} documents…`, duration: 0, replaces: DUPLICATE_TOAST });
     let reason = "";
     const { done, failed } = await eachOf(docs, async (doc) => {
       const result = await duplicateWalkthrough(doc.id);
@@ -208,8 +211,8 @@ export function useDocumentActions({
     });
     if (done.length) onChanged?.();
     showToast(failed
-      ? { kind: "error", text: [batchResultMessage(done.length, failed, { past: "duplicated", verb: "duplicate" }), reason].filter(Boolean).join(". ") }
-      : { text: done.length === 1 ? "Duplicated" : `Duplicated ${done.length} documents` });
+      ? { kind: "error", replaces: DUPLICATE_TOAST, text: [batchResultMessage(done.length, failed, { past: "duplicated", verb: "duplicate" }), reason].filter(Boolean).join(". ") }
+      : { replaces: DUPLICATE_TOAST, text: done.length === 1 ? "Duplicated" : `Duplicated ${done.length} documents` });
   }), [onChanged, run, showToast]);
 
   /**
