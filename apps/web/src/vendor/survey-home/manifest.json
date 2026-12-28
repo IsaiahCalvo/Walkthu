@@ -1,5 +1,5 @@
 {
-  "surveyCommit": "2fe68b1b0dbb8f19d9cdbb215af3a4775792e02f",
+  "surveyCommit": "1b06879e254ad67e8533a3ffc608434d9a766037",
   "files": {
     "src/home/accountName.js": "be4ac479442a804dd46285ce2a6a4b8dde60889bc71ff4e4e433b706b89347de",
     "src/home/countLabel.js": "ebd727fdd5988f249c9d8266fe58f281261f67147d6435c4cc297bb47d87aec6",
@@ -12,12 +12,12 @@
     "src/utils/userColors.js": "8ffe31b58b1d3addebbedfc9bdc0b10b4cde46790ddcfdb84263c0805676f1f6",
     "src/home/accessRows.js": "d0c3c28b7b686b4ee0af8a6e0364fa8c2b37decec348adbc3f556c24f54ca4db",
     "src/home/inviteSendSummary.js": "3ea8240366395e3c928dc0f2742d6b68e81b38aec859421e2a4477958dea0e36",
-    "src/home/projectNameRules.js": "d1109c670cf2210fd4e3f208d1643db940e7c0e1747ce6ff1ddb034315356351",
+    "src/home/projectNameRules.js": "1b759537d58ab080aad2617c2c7cc2ec9b34f2f4f123dc18e55f94f802f6822d",
     "src/library/libraryModel.js": "30e2db2283d302805e731f89c4e6f6c8dfff42d0d7933a1870e32ccf41385b61",
     "src/library/libraryStore.js": "9ac69cdaad455ddf47cda7d9271393f18235ae303d4cc96f1c6c600d6778717d",
     "src/projectAccess/projectAccess.js": "735f25deca71eb31400fa578705c089959ee34aeb630c0d9606476972126a608",
-    "src/projectItems/projectActivity.js": "76d3892ceb82063d403ad65d6d960bf3749d72d34a83cd8a7e31fb3c7724e290",
-    "src/projectItems/projectItems.js": "8a912af96bc5ea955387f0287edd6218642c70c94c6308d7be7d9dbbcf45c673",
+    "src/projectItems/projectActivity.js": "11e1b37e56df0c58548adeac73b31bd288529cb8905efa29f228f01fdad3ac0e",
+    "src/projectItems/projectItems.js": "76371856479b23ec30b438f0c0462ebdc95ea0b85adbe96e1fda561410638e65",
     "src/projectPhotos/projectPhotos.js": "20a9e0f73557d030f98040940d7ef5e58d4c21ddda8954e2c2b306cbc53257e8",
     "src/teamPlus/teamCsv.js": "371a6a742e3277de994e32ad37884facfb79b7965abed112f26e4af258f1de3e",
     "src/utils/searchText.js": "35fb3bcd002427a4649ecfdf0272afa8049a2e525662c9352f6e95cbe04a9ee3"
