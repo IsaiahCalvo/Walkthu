@@ -46,6 +46,15 @@ beforeEach(() => {
   mocks.from.mockReturnValue(mocks.chain);
 });
 
+/** What the "is this name in use" read answers. */
+function nameLookup(rows: unknown[]) {
+  const read = { regexIMatch: vi.fn(), neq: vi.fn(), limit: vi.fn(async () => ({ data: rows, error: null })) };
+  read.regexIMatch.mockReturnValue(read);
+  read.neq.mockReturnValue(read);
+  mocks.rpc.mockReturnValue(read);
+  return read;
+}
+
 it("takes a document out of one project only", async () => {
   mocks.setResult({ data: [{ walkthrough_id: walkthroughId }], error: null });
   const response = await post({ op: "unlink", projectId, walkthroughId });
@@ -83,12 +92,22 @@ it("words a failed restore as a restore, not a delete", async () => {
 
 it("renames a project with a trimmed name, and refuses when no row comes back", async () => {
   mocks.setResult({ data: { id: projectId }, error: null });
+  const sameName = nameLookup([]);
   expect((await post({ op: "rename-project", projectId, name: "  Roof survey  " })).status).toBe(204);
+  expect(sameName.neq).toHaveBeenCalledWith("project_id", projectId);
   expect(mocks.from).toHaveBeenCalledWith("projects");
   expect(mocks.calls[0]).toEqual(["update", { name: "Roof survey" }]);
   mocks.setResult({ data: null, error: null });
   expect((await post({ op: "rename-project", projectId, name: "Roof" })).status).toBe(403);
   expect((await post({ op: "rename-project", projectId, name: "   " })).status).toBe(400);
+});
+
+it("won't give a project a name another one already has, as Create won't", async () => {
+  nameLookup([{ project_id: "other" }]);
+  const refused = await post({ op: "rename-project", projectId, name: "drop  TEST" });
+  expect(refused.status).toBe(409);
+  await expect(refused.json()).resolves.toEqual({ error: "A project with this name already exists. Please choose a different name." });
+  expect(mocks.calls).toEqual([]);
 });
 
 it("archives and restores a project through Survey's own Archive", async () => {

@@ -5,6 +5,9 @@ export type ProjectEntry = {
   /** This person made the project (projects.user_id): only they may delete
    * it. Absent when the server could not tell. */
   creator?: boolean;
+  /** What Project settings holds, on an opened project only. */
+  description?: string;
+  coverPath?: string;
 };
 /** Survey's own rules for a project's name (its projectNameRules.js). */
 export const PROJECT_NAME_MAX = 255;
@@ -17,6 +20,11 @@ export type ProjectAsset = {
   hasCloudFile?: boolean;
   /** A Walkthru or Survey document's owner, when this person may read it. */
   ownerId?: string;
+  /** Of a teammate's walk in the project, which Home's own list doesn't hold:
+   * its owner's name (also after they left), its last edit and first page. */
+  ownerName?: string;
+  updatedAt?: string;
+  preview?: { format: "jpeg"; signedUrl: string; originalFilename: null; width: number | null; height: number | null };
 };
 export type ProjectList = {
   projects: ProjectEntry[];

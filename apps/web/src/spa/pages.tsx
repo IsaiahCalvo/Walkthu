@@ -517,8 +517,8 @@ export function SurveyProjectWalkRoute({
     <PublicShareViewer
       initialData={state.details}
       mode="readonly"
-      shareCreatedAt={state.linkMeta.createdAt}
-      shareExpiresAt={state.linkMeta.expiresAt}
+      // Opened through the project: no link, so no link dates in the bar.
+      shareCreatedAt={null}
     />
   );
 }

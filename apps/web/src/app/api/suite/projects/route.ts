@@ -8,6 +8,8 @@ import { LOOSE_SURVEY_DOCUMENTS, PROJECT_NAME_MAX, PROJECT_NAME_TAKEN, isLooseSu
 const PAGE_SIZE = 50;
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const headers = { "Cache-Control": "private, no-store" };
+/** Any case, and any run of spaces, reads as the same name (Survey's rule). */
+const sameNamePattern = (name: string) => `^\\s*${name.split(/\s+/).map(projectNamePattern).join("\\s+")}\\s*$`;
 const fail = (status: number) => new Response(null, { status, headers });
 
 // A stall at the sign-in service is not a sign-out: answer 503 so the app
@@ -64,11 +66,16 @@ export async function GET(request: Request): Promise<Response> {
     if (!member) return fail(403);
     const { name, role } = member as { name: string; role: string };
     // Only the person who made the project may delete it (archive_project
-    // checks projects.user_id), not a member promoted to owner.
-    const created = role === "owner"
-      ? await db.from("projects").select("id").eq("id", projectId).eq("user_id", user.id).maybeSingle()
-      : null;
-    const project: ProjectEntry = { id: projectId, name, role, ...(created && !created.error ? { creator: Boolean(created.data) } : {}) };
+    // checks projects.user_id), not a member promoted to owner. The same row
+    // holds the description and the cover the project page shows.
+    const { data: look, error: lookError } = await db.from("projects").select("user_id,description,cover_path").eq("id", projectId).maybeSingle();
+    const row = look as { user_id?: string | null; description?: string | null; cover_path?: string | null } | null;
+    const project: ProjectEntry = {
+      id: projectId, name, role,
+      ...(role === "owner" && !lookError ? { creator: row?.user_id === user.id } : {}),
+      ...(row?.description ? { description: row.description } : {}),
+      ...(row?.cover_path ? { coverPath: row.cover_path } : {}),
+    };
     // Each Survey document's owner, so Delete's confirm counts only the ones
     // that go to Archive with the project (archive_project takes the
     // creator's own and leaves the members' where they are). The asset RPC
@@ -92,11 +99,35 @@ export async function GET(request: Request): Promise<Response> {
         return ownerId ? { ...document, ownerId } : document;
       });
     };
+    // A walk's own row is only readable by the people on it. The project's
+    // list names the rest for everyone else on the project (KAL-1017).
+    const withTeammateRows = async (walks: ProjectAsset[], rows: unknown) => {
+      const told = new Map((Array.isArray(rows) ? rows : []).map((row) => [row?.id, row] as const));
+      const paths = [...told.values()].flatMap((row) => typeof row?.preview?.path === "string" && row.owner_id !== user.id ? [row.preview.path as string] : []);
+      const signed = paths.length
+        ? await supabase.storage.from("walkthrough-assets").createSignedUrls(paths, 3600).catch(() => null)
+        : null;
+      const urls = new Map((signed?.data ?? []).map(({ path, signedUrl }) => [path, signedUrl] as const));
+      return walks.map((walk) => {
+        const row = told.get(walk.id);
+        const signedUrl = urls.get(row?.preview?.path);
+        return {
+          ...walk,
+          ...(typeof row?.owner_id === "string" ? { ownerId: row.owner_id } : {}),
+          ...(typeof row?.owner_name === "string" && row.owner_name.trim() ? { ownerName: row.owner_name.trim() } : {}),
+          ...(typeof row?.updated_at === "string" ? { updatedAt: row.updated_at } : {}),
+          ...(signedUrl ? { preview: {
+            format: "jpeg" as const, signedUrl, originalFilename: null,
+            width: Number(row.preview.width) || null, height: Number(row.preview.height) || null,
+          } } : {}),
+        };
+      });
+    };
     // Leaves out documents in Archive and adds each one's owner, so Home can
     // tell whether this person may delete it (not only the ones on its own
     // paginated list).
     const activeWalks = async (rows: unknown) => {
-      const walks = assets(rows, "walkthrough_id");
+      const walks = await withTeammateRows(assets(rows, "walkthrough_id"), rows);
       if (!walks.length) return walks;
       const active: ProjectAsset[] = [];
       for (let offset = 0; offset < walks.length; offset += 100) {
@@ -282,9 +313,7 @@ export async function POST(request: Request): Promise<Response> {
   if (input.op === "create-project") {
     const name = typeof input.name === "string" ? input.name.trim() : "";
     if (!name || name.length > PROJECT_NAME_MAX) return fail(400);
-    // Any case, and any run of spaces, reads as the same name (Survey's rule).
-    const taken = await db.rpc("plot_my_projects")
-      .regexIMatch("name", `^\\s*${name.split(/\s+/).map(projectNamePattern).join("\\s+")}\\s*$`).limit(1);
+    const taken = await db.rpc("plot_my_projects").regexIMatch("name", sameNamePattern(name)).limit(1);
     if (taken.data?.length) return NextResponse.json({ error: PROJECT_NAME_TAKEN }, { status: 409, headers });
     const { data, error } = await db.from("projects").insert({ name, user_id: user.id })
       .select("id,name").single();
@@ -320,6 +349,9 @@ export async function POST(request: Request): Promise<Response> {
   if (input.op === "rename-project") {
     const name = typeof input.name === "string" ? input.name.trim() : "";
     if (!name || name.length > PROJECT_NAME_MAX) return fail(400);
+    // The same rule as a new project: two you can see never share a name.
+    const taken = await db.rpc("plot_my_projects").regexIMatch("name", sameNamePattern(name)).neq("project_id", projectId).limit(1);
+    if (taken.data?.length) return NextResponse.json({ error: PROJECT_NAME_TAKEN }, { status: 409, headers });
     const { data, error } = await db.from("projects").update({ name }).eq("id", projectId)
       .select("id").maybeSingle();
     if (error) return fail(error.code === "42501" ? 403 : 502);

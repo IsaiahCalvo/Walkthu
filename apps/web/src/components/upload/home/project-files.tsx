@@ -144,8 +144,11 @@ export function ProjectFiles({
 
   // Who made each document: you by your own account, others by Survey's lookup.
   const people = useProjectPeople(project.id, entries.some((entry) => ownerOf(entry, documentsById)));
-  const ownerFace = (id: string | undefined) => {
-    const person = id ? people.get(id) : undefined;
+  const ownerFace = (entry: ProjectAsset) => {
+    const id = ownerOf(entry, documentsById);
+    const person = (id ? people.get(id) : undefined)
+      // Someone who left the project still made their files.
+      ?? (entry.ownerName ? { name: entry.ownerName, email: null } : undefined);
     if (!id || !person) return null;
     const account = { id, displayName: person.name, email: person.email };
     return { ...accountFace(account), first: accountName(account).split(" ")[0] };
@@ -313,8 +316,9 @@ export function ProjectFiles({
           {shown.map((entry) => {
             const doc = documentsById?.get(entry.id);
             const name = doc?.name ?? entry.name;
+            const edited = doc?.updated_at ?? entry.updatedAt;
             const isPicked = selected.has(entry.id);
-            const owner = ownerFace(ownerOf(entry, documentsById));
+            const owner = ownerFace(entry);
             return (
               <li
                 key={entry.id}
@@ -335,12 +339,12 @@ export function ProjectFiles({
                   style={{ opacity: draggingIds.has(entry.id) ? 0.5 : undefined }}
                 >
                   <span className="home-tile__thumb">
-                    <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail} variant="fill" />
+                    <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail ?? entry.preview} variant="fill" />
                   </span>
                   <span className="home-tile__foot">
                     <span className="home-tile__text">
                       <span className="home-tile__name">{name}</span>
-                      <span className="home-tile__meta">{[owner?.first, doc?.updated_at ? fmtShortWhen(doc.updated_at) : null].filter(Boolean).join(" · ") || "\u00a0"}</span>
+                      <span className="home-tile__meta">{[owner?.first, edited ? fmtShortWhen(edited) : null].filter(Boolean).join(" · ") || "\u00a0"}</span>
                     </span>
                   </span>
                 </button>
@@ -365,9 +369,10 @@ export function ProjectFiles({
             {shown.map((entry) => {
               const doc = documentsById?.get(entry.id);
               const name = doc?.name ?? entry.name;
+              const edited = doc?.updated_at ?? entry.updatedAt;
               const isPicked = selected.has(entry.id);
               const dragging = draggingIds.has(entry.id);
-              const owner = ownerFace(ownerOf(entry, documentsById));
+              const owner = ownerFace(entry);
               return (
                 <li key={entry.id} className="home-file-row relative">
                   <SwipeActionsRow
@@ -397,7 +402,7 @@ export function ProjectFiles({
                         <span className="flex h-[26px] min-w-0 items-center justify-center overflow-hidden">
                           <RowPictureHeight.Provider value={26}>
                             <RowPictureMaxWidth.Provider value={40}>
-                              <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail} variant="row" />
+                              <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail ?? entry.preview} variant="row" />
                             </RowPictureMaxWidth.Provider>
                           </RowPictureHeight.Provider>
                         </span>
@@ -410,7 +415,7 @@ export function ProjectFiles({
                           <span className="hidden truncate leading-[1.4] text-[var(--ink-muted)] phone:block">
                             {doc?.lock ? <LockedBadge lock={doc.lock} className="mr-[5px] align-[-2px]" /> : null}
                             {offlineCopies.get(entry.id) === "kept" ? <OfflineBadge className="mr-[5px] align-[-2px]" /> : null}
-                            {fmtLongDate(doc?.updated_at)}
+                            {fmtLongDate(edited)}
                           </span>
                         </span>
                         <span className="flex min-w-0 items-center gap-1.5 phone:hidden">
@@ -425,7 +430,7 @@ export function ProjectFiles({
                             </>
                           ) : <span className="text-[11px] text-[var(--ink-muted)]">—</span>}
                         </span>
-                        <span className="text-[11px] leading-[16px] tabular-nums text-[var(--ink-muted)] phone:hidden">{fmtShortWhen(doc?.updated_at)}</span>
+                        <span className="text-[11px] leading-[16px] tabular-nums text-[var(--ink-muted)] phone:hidden">{fmtShortWhen(edited)}</span>
                         <span className="grid place-items-center">
                           {selectMode ? <SelectCheckbox checked={isPicked} /> : null}
                         </span>

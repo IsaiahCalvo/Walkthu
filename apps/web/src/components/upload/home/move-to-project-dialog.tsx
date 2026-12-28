@@ -44,12 +44,18 @@ function listNames(names: readonly string[]): string {
 export function changeProjectLine(
   mode: ProjectChangeMode,
   leavingNames: readonly string[],
+  count = 1,
 ): { line: string; also: string | null } {
   if (mode === "copy") {
-    return { line: "Copies the documents into the chosen project; originals stay where they are.", also: null };
+    return {
+      line: count === 1
+        ? "Copies the document into the chosen project; the original stays where it is."
+        : "Copies the documents into the chosen project; originals stay where they are.",
+      also: null,
+    };
   }
   return {
-    line: "Moves the documents into the chosen project.",
+    line: `Moves the ${count === 1 ? "document" : "documents"} into the chosen project.`,
     also: leavingNames.length > 1 ? `Also leaves: ${listNames(leavingNames)}` : null,
   };
 }
@@ -153,7 +159,7 @@ export function MoveToProjectDialog({
   const title = count === 1 && itemName ? itemName : `${count} document${count === 1 ? "" : "s"}`;
   const leaving = [...new Set(leavingProjectIds)].filter((id) => id && id !== destId);
   const leavingNames = leaving.map((id) => names.get(id) ?? "a project you can’t see");
-  const { line, also } = changeProjectLine(mode, leavingNames);
+  const { line, also } = changeProjectLine(mode, leavingNames, count);
 
   async function confirm() {
     if (!destination || !canConfirm) return;

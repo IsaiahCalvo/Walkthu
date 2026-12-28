@@ -43,6 +43,7 @@ import { ProjectViewSwitch, useProjectView } from "./project-view-switch";
 import { downloadWalkthroughs } from "./home-download";
 import type { AccountPlan } from "@/lib/account-plan";
 import { purchaseUiHidden } from "@/lib/purchase-ui";
+import { ProjectCover } from "./project-cover";
 import { ProjectNameField, ProjectNameSaveRow, useProjectNameDraft } from "./project-name-field";
 import { CountWords } from "./count-words";
 import { PhoneHeaderRow } from "./phone-header";
@@ -713,11 +714,17 @@ function ProjectsPanelBody({
                 )}
                 {/* The name keeps its whole width: where the buttons don't fit
                     beside it, they wrap under it (KAL-1001). */}
-                <div className="flex min-w-0 max-w-full flex-[999_1_auto] items-center gap-2.5 phone:basis-full">
-                  <h2 className={DETAIL_TITLE} aria-label={project.name}>
-                    {canRename && !phone ? <ProjectNameField draft={nameDraft} /> : project.name}
-                  </h2>
-                  {loose ? <span className={`shrink-0 ${PAGE_COUNT}`}>Your Survey documents outside a project</span> : null}
+                <div className="flex min-w-0 max-w-full flex-[999_1_auto] items-center gap-3.5 phone:basis-full">
+                  {detail?.project?.coverPath ? <ProjectCover path={detail.project.coverPath} /> : null}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <h2 className={DETAIL_TITLE} aria-label={project.name}>
+                        {canRename && !phone ? <ProjectNameField draft={nameDraft} /> : project.name}
+                      </h2>
+                      {loose ? <span className={`shrink-0 ${PAGE_COUNT}`}>Your Survey documents outside a project</span> : null}
+                    </div>
+                    {detail?.project?.description ? <p data-project-description="" className="mt-0.5 truncate text-[12px] text-[var(--ink-muted)]">{detail.project.description}</p> : null}
+                  </div>
                 </div>
                 <div className="flex min-w-0 max-w-full flex-[1_1_auto] flex-wrap items-center gap-2">
                   {loose ? null : (
@@ -849,6 +856,7 @@ function ProjectsPanelBody({
             setSettingsFor(null);
             setListAttempt((value) => value + 1);
             setDetailAttempt((value) => value + 1);
+            toast.show({ text: "Project settings saved" });
           }}
         />
       ) : null}
