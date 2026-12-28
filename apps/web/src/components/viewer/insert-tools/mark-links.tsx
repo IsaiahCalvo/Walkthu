@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 import { isTextLink } from "@/lib/link-marks";
 import type { MarkAudio } from "@/lib/survey-tool-marks";
-import TextMarkupLinkLayerJsx from "@/vendor/survey-viewer/src/components/TextMarkupLinkLayer.jsx";
+import TextMarkupLinkLayerJsx, { isLinkTap } from "@/vendor/survey-viewer/src/components/TextMarkupLinkLayer.jsx";
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip.jsx";
 import { linkRequests } from "./insert-requests";
 
@@ -27,23 +27,38 @@ function AudioNoteButton({ audio, box }: { audio: MarkAudio; box: Box }) {
   const [playing, setPlaying] = useState(false);
   useEffect(() => () => player.current?.pause(), []);
   const words = playing ? "Stop" : `Play ${audio.name}`;
+  const press = useRef({ x: 0, y: 0, tapped: false });
+  const toggle = () => {
+    if (playing) {
+      player.current?.pause();
+      setPlaying(false);
+      return;
+    }
+    const sound = new Audio(audio.src);
+    sound.onended = () => setPlaying(false);
+    player.current = sound;
+    setPlaying(true);
+    sound.play().catch(() => setPlaying(false));
+  };
   return (
     <button
       type="button"
       aria-label={words}
       {...tip(words, "below")}
-      onPointerDown={(event) => event.stopPropagation()}
+      onPointerDown={(event) => {
+        event.stopPropagation();
+        press.current = { x: event.clientX, y: event.clientY, tapped: false };
+      }}
+      // The page takes a finger's touch for panning, so no click follows a tap.
+      onPointerUp={(event) => {
+        const { x, y } = press.current;
+        if (event.pointerType === "mouse" || !isLinkTap({ x, y }, event)) return;
+        press.current.tapped = true;
+        toggle();
+      }}
       onClick={() => {
-        if (playing) {
-          player.current?.pause();
-          setPlaying(false);
-          return;
-        }
-        const sound = new Audio(audio.src);
-        sound.onended = () => setPlaying(false);
-        player.current = sound;
-        setPlaying(true);
-        sound.play().catch(() => setPlaying(false));
+        if (press.current.tapped) press.current.tapped = false;
+        else toggle();
       }}
       style={{
         position: "absolute",

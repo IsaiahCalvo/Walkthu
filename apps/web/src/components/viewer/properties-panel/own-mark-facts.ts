@@ -1,3 +1,4 @@
+import { boxTurnOf } from "@/lib/text-markup";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { counterPinColor } from "@/lib/counter-marks";
 import { markupKindLabel } from "../markups/markups-model";
@@ -62,7 +63,7 @@ export function ownMarkFacts(annotation: AnnotationRecord, page: PageSizePt | un
     box: outer,
     width: own ? own.width / ptToPagePx(page.width) : outer.right - outer.left,
     height: own ? own.height / ptToPagePx(page.height) : outer.bottom - outer.top,
-    turn: stroke.rotationDeg ?? 0,
+    turn: boxTurnOf(stroke),
     sizable: movable && isSizable(stroke),
     turnable: movable && !isCallout(stroke) && !stroke.counter,
     colours: coloursOf(stroke),

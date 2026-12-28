@@ -1,3 +1,4 @@
+import type { TextTurn } from "@/lib/text-markup";
 import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import type { TextFormat } from "@/lib/text-format";
 // Normalized, storage-agnostic annotation model consumed by the pdf-export
@@ -134,6 +135,8 @@ export type ExportHighlight = {
   opacity: number;
   /** One band per line for a text highlight; the box above when absent. */
   bands?: Array<{ leftPct: number; topPct: number; widthPct: number; heightPct: number }>;
+  /** Which way the highlighted words read, clockwise of level. */
+  turn?: TextTurn;
   /** A line under or through the words, or a redaction's outline, instead of a colour band. */
   markupKind?: "underline" | "strikeout" | "squiggly" | "redact";
   /** The highlighted words, written as the annotation's contents. */

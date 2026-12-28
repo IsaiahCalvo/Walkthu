@@ -1,3 +1,4 @@
+import { textTurnOf } from "@/lib/text-markup";
 import { isClosedShape } from "@/lib/line-dash";
 // Map Walkthrough's stored annotation shapes into the normalized
 // ExportAnnotation model the adapters consume. This is the ONLY module that
@@ -287,6 +288,7 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
       color: stroke.color,
       opacity: stroke.opacity,
       bands,
+      ...(textTurnOf(stroke) ? { turn: textTurnOf(stroke) } : {}),
       ...(stroke.textMarkup.kind === "highlight"
         ? { blendMode: stroke.textMarkup.overlapMode ? ("Normal" as const) : ("Multiply" as const) }
         : { markupKind: stroke.textMarkup.kind }),

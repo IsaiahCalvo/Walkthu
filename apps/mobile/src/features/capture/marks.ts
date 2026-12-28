@@ -500,7 +500,7 @@ export function markHitTest(swipe: MarkPoint[], width: number, height: number, z
     if (fill && insideFill(swipe[0], paths)) return true;
     let segments = paths;
     if (stroke.textMarkup) {
-      const bands = markupBands(stroke.textMarkup, width / zoom, height / zoom);
+      const bands = markupBands(stroke, width / zoom, height / zoom);
       if (bands.some(b => !b.thickness && insideFill(swipe[0]!, [b.points]))) return true;
       segments = bands.map(b => b.points);
     } else if (stroke.text) {

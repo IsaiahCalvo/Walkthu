@@ -3,7 +3,7 @@ import { LINK_FILL } from "@/lib/link-marks";
 import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import type { LinkRect, MarkCounter } from "@/lib/survey-tool-marks";
 import type { TextFormat } from "@/lib/text-format";
-import { quadFromRect, type SavedTextMarkupKind } from "@/lib/text-markup";
+import { quadFromRect, turnToward, type SavedTextMarkupKind } from "@/lib/text-markup";
 import { uprightSpot } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 
 type Spot = { x: number; y: number };
@@ -59,6 +59,7 @@ export type WalkMarkup = {
   outline?: string;
   box?: Spot[];
   boxes?: LinkRect[];
+  quads?: Spot[][];
   rings?: Spot[][];
   image?: CanonicalAnnotationStroke["image"];
   audio?: CanonicalAnnotationStroke["audio"];
@@ -193,7 +194,16 @@ export function strokeFromWalkMarkup(
           const { x, y, width, height } = boxOn(mark.pageId, box);
           return quadFromRect({ left: clamp(x), top: clamp(y), right: clamp(x + width), bottom: clamp(y + height) });
         });
-        return drawn([ringOf(mark.points)], {
+        // Which way the words read, off their own corners as they lie on this page.
+        const [from, to] = (mark.quads?.[0] ?? mark.points).map(at);
+        const turn = from && to ? turnToward(to.xPct - from.xPct, to.yPct - from.yPct) : 0;
+        // The corners come from the words' own top left; the mark here is an upright box from the page's.
+        const corners = mark.points.map(at);
+        const [xs, ys] = [corners.map(({ xPct }) => xPct), corners.map(({ yPct }) => yPct)];
+        const [left, top, right, bottom] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        const box = [[left, top], [right, top], [right, bottom], [left, bottom], [left, top]].map(([xPct, yPct]) => ({ xPct: xPct!, yPct: yPct! }));
+        return drawn([box], {
+          rotationDeg: turn || undefined,
           textMarkup: only({ kind: mark.shape as SavedTextMarkupKind, text: mark.text ?? "", quads, overlapMode: look.blend }),
         });
       }

@@ -5,7 +5,7 @@ import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
 import { DIMENSION_EXTENSION_PT } from "@/vendor/survey-viewer/src/utils/measure/dimensionLine";
 import { stampLayout } from "@/lib/stamp-layout";
 import { textBoxFrame } from "@/lib/text-format";
-import { textMarkupBoxes, textMarkupDrawing } from "@/lib/text-markup";
+import { textMarkupBoxes, textMarkupDrawing, textTurnOf } from "@/lib/text-markup";
 import { PX_PER_PT } from "../stroke-layer/callout-leader";
 import { outlineGeometryToSvgPath, visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { strokeDimension } from "../stroke-layer/measured-mark";
@@ -90,7 +90,7 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
   if (stroke.textMarkup) {
     const { kind, quads } = stroke.textMarkup;
     const boxes = textMarkupBoxes(quads, w, h);
-    const drawing = textMarkupDrawing(kind, boxes, cloudScale);
+    const drawing = textMarkupDrawing(kind, boxes, cloudScale, textTurnOf(stroke));
     if (erase && drawing.lineWidth !== null && !drawing.closed) {
       for (const run of drawing.runs) addChain(run, drawing.lineWidth);
     } else if (drawing.lineWidth === null) {

@@ -64,4 +64,24 @@ describe("MarkLinks", () => {
     fireEvent.click(screen.getByRole("button", { name: "Stop" }));
     expect(pause).toHaveBeenCalled();
   });
+
+  it("plays an audio note on a finger's tap, which brings no click, and not on a pan", () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    play.mockClear();
+    show(true);
+    const note = screen.getByRole("button", { name: "Play Audio note" });
+    const finger = (type: string, clientX: number) => {
+      const event = new MouseEvent(type, { bubbles: true, clientX, clientY: 5 });
+      Object.defineProperty(event, "pointerType", { value: "touch" });
+      fireEvent(note, event);
+    };
+    finger("pointerdown", 5);
+    finger("pointerup", 60);
+    expect(play).not.toHaveBeenCalled();
+    finger("pointerdown", 5);
+    finger("pointerup", 6);
+    expect(play).toHaveBeenCalledOnce();
+    fireEvent.click(note); // a browser that does send one must not stop it
+    expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy();
+  });
 });
