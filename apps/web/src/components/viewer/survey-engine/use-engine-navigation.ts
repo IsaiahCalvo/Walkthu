@@ -62,6 +62,16 @@ function boxPointToEngine(box: HTMLElement, x: number, y: number, turn: number) 
   );
 }
 
+/** The zoom this tab last had, when it was not Fit page. */
+function askSavedZoom(
+  engine: SurveyEngineHandle,
+  { zoomMode, zoomPct }: { zoomMode: ZoomMode; zoomPct: number | null },
+) {
+  if (zoomMode === "fit-width") engine.magnificationModule.fitToWidth();
+  else if (zoomMode === "fit-height") engine.magnificationModule.fitToHeight();
+  else if (zoomMode === "custom" && zoomPct) engine.magnificationModule.zoomTo(zoomPct);
+}
+
 export function useEngineNavigation({
   engineRef,
   sheetRef,
@@ -147,7 +157,9 @@ export function useEngineNavigation({
     if (source === "imperative") return;
     // In a transition, as above: the viewer's re-render must not hold up
     // the pinch's first frames.
-    if (phase === "gesture-start") startTransition(() => setZoomMode("custom"));
+    if (phase !== "gesture-start") return;
+    openingRef.current = { zoomMode: "custom", zoomPct: null };
+    startTransition(() => setZoomMode("custom"));
   }, []);
   const onEngineLiveZoom = useCallback((next: number) => liveScale.set(next), [liveScale]);
 
@@ -234,10 +246,8 @@ export function useEngineNavigation({
     }
     // The view this tab last had: its zoom first, then its page.
     const opening = openingRef.current;
-    if (opening.zoomMode === "fit-width") engine.magnificationModule.fitToWidth();
-    else if (opening.zoomMode === "fit-height") engine.magnificationModule.fitToHeight();
-    else if (opening.zoomMode === "custom" && opening.zoomPct) engine.magnificationModule.zoomTo(opening.zoomPct);
-    else if (opening.zoomMode === "fit-page") {
+    askSavedZoom(engine, opening);
+    if (opening.zoomMode === "fit-page") {
       // Survey's PDFViewer asks for Fit page right after the document loads
       // (handlePdfjsDocumentLoad, triggerInitialFitPageIfPending). The
       // engine's own opening scale is drawn without remembering it as a fit,
@@ -272,6 +282,8 @@ export function useEngineNavigation({
       }
       // Asked again now that there is a page to centre between the panels.
       if (zoomModeRef.current === "fit-page") engine.magnificationModule.fitToPage();
+      // The engine's own opening fit has run by now and dropped the saved zoom.
+      else if (openingRef.current === opening) askSavedZoom(engine, opening);
       engine.goToPage(landing);
     };
     requestAnimationFrame(land);

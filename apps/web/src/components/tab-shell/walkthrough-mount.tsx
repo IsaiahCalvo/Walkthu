@@ -11,6 +11,7 @@ import {
   initialWalkthroughDetailsUrl,
   takePrefetchedWalkthroughDetails,
 } from "@/lib/walkthrough-open-warmup";
+import { openingPicture } from "./opening-picture";
 import { WalkthroughLoading } from "./walkthrough-loading";
 import {
   WalkthroughGone,
@@ -52,6 +53,7 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
       })?.activePageKey ?? null,
     [walkthroughId],
   );
+  const picture = useMemo(() => openingPicture(walkthroughId), [walkthroughId]);
   const [attempt, setAttempt] = useState(0);
   const [loadState, setLoadState] = useState<LoadState>({
     status: "loading",
@@ -216,7 +218,7 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
   return (
     <WalkthroughLoading
       previewUrl={
-        effectivePreviewState.status === "ready"
+        effectivePreviewState.status === "ready" && picture === "fit"
           ? effectivePreviewState.objectUrl
           : undefined
       }

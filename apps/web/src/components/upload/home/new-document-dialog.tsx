@@ -146,12 +146,15 @@ export function NewDocumentDialog({ existingNames, onCreate, onClose }: {
                 onFocus={(event) => event.target.select()}
               />
             </label>
-            <span
-              aria-hidden="true"
-              data-new-document-sketch={`${orientation} ${paper}`}
-              className="flex-none rounded-[2px] border border-[var(--rule-strong)] bg-white"
-              style={{ width: Math.round(box.widthPt * scale), height: Math.round(box.heightPt * scale), ...SKETCH[paper] }}
-            />
+            {/* One size of room for every page shape: turning the page moves nothing. */}
+            <span className="flex h-[72px] w-[72px] flex-none items-end justify-center">
+              <span
+                aria-hidden="true"
+                data-new-document-sketch={`${orientation} ${paper}`}
+                className="flex-none rounded-[2px] border border-[var(--rule-strong)] bg-white"
+                style={{ width: Math.round(box.widthPt * scale), height: Math.round(box.heightPt * scale), ...SKETCH[paper] }}
+              />
+            </span>
           </div>
           <div className="flex gap-2.5">
             <div className="min-w-0 flex-1">

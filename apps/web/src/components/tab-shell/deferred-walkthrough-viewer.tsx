@@ -6,6 +6,7 @@ import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-bounda
 import { readViewerSession } from "@/components/viewer/viewer-session";
 import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
 import { OpeningNameProvider, WalkthroughLoading } from "./walkthrough-loading";
+import { laidOutPageBox, openingPicture, type PageBox } from "./opening-picture";
 import { selectedBootstrapPreview } from "./walkthrough-bootstrap-preview";
 
 type WalkthroughViewerComponent =
@@ -25,10 +26,13 @@ const LazyWalkthroughViewer = dynamic<Props>(
 
 export function DeferredWalkthroughViewer(props: Props) {
   const previewUrl = firstActivePreviewUrl(props.initialData);
-  const [handoffReady, setHandoffReady] = useState(previewUrl === null);
-  // The picture fades into the drawn page: a file with more pages, or one
-  // opened where it was left, has its first page somewhere else.
-  const [coverGone, setCoverGone] = useState(previewUrl === null);
+  const [picture] = useState(() => openingPicture(props.initialData.id, props.initialData));
+  const noCover = previewUrl === null || picture === "no";
+  const [handoffReady, setHandoffReady] = useState(noCover);
+  // Once the page is laid out behind the cover its picture stands exactly on it.
+  const [pageBox, setPageBox] = useState<PageBox | null>(null);
+  // The picture fades into the drawn page.
+  const [coverGone, setCoverGone] = useState(noCover);
   useEffect(() => {
     if (!handoffReady || coverGone) return;
     const timeoutId = window.setTimeout(() => setCoverGone(true), COVER_FADE_MS);
@@ -39,12 +43,25 @@ export function DeferredWalkthroughViewer(props: Props) {
   useEffect(() => {
     if (!previewUrl || handoffReady) return;
     let frameId = 0;
+    // A page with a zoom of its own is laid out whole first, then zoomed.
+    const settleMs = picture === "drawn" ? COVER_FADE_MS : 0;
+    let seen: PageBox | null = null;
+    let seenAt = 0;
     const timeoutId = window.setTimeout(
       () => setHandoffReady(true),
       PREVIEW_HANDOFF_TIMEOUT_MS,
     );
     const checkHandoff = () => {
       const root = rootRef.current;
+      const box = root ? laidOutPageBox(root) : null;
+      if (box && !(seen && sameBox(seen, box))) {
+        seen = box;
+        seenAt = performance.now();
+      }
+      if (seen && performance.now() - seenAt >= settleMs) {
+        const settled = seen;
+        setPageBox((was) => (was && sameBox(was, settled) ? was : settled));
+      }
       const preview = root?.querySelector<HTMLImageElement>(
         "[data-viewer-content] [data-pdf-first-page-preview=true]",
       );
@@ -77,7 +94,7 @@ export function DeferredWalkthroughViewer(props: Props) {
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(timeoutId);
     };
-  }, [handoffReady, previewUrl]);
+  }, [handoffReady, picture, previewUrl]);
 
   useEffect(() => {
     if (!previewUrl?.startsWith("blob:")) return;
@@ -103,7 +120,8 @@ export function DeferredWalkthroughViewer(props: Props) {
           className={`absolute inset-0 z-10 bg-[var(--bg-canvas-deep)] transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${handoffReady ? "pointer-events-none opacity-0" : ""}`}
         >
           <WalkthroughLoading
-            previewUrl={previewUrl}
+            previewUrl={picture === "fit" || pageBox ? previewUrl : undefined}
+            pageBox={pageBox}
             onPreviewError={() => setHandoffReady(true)}
           />
         </div>
@@ -111,6 +129,10 @@ export function DeferredWalkthroughViewer(props: Props) {
     </div>
     </OpeningNameProvider>
   );
+}
+
+function sameBox(a: PageBox, b: PageBox) {
+  return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
 }
 
 function hasVisibleBox(element: HTMLElement) {
