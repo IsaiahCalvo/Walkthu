@@ -23,6 +23,7 @@ vi.mock("@/utils/supabase/client", () => ({
 
 import {
   getCommentsSnapshot as getCommentsForTest,
+  nameAuthors,
   postComment,
   resetCommentsStore,
   startComments,
@@ -62,6 +63,20 @@ describe("comments store", () => {
     expect(await promise).toBeNull();
     expect(getCommentsForTest(W).comments[0]).toMatchObject({ body: "Hi" });
     expect(getCommentsForTest(W).comments[0]!.pending).toBeUndefined();
+  });
+
+  it("reads the people again, once, for a mark by someone who came later", async () => {
+    startComments(W);
+    await flush();
+    const asks = () => rpc.mock.calls.filter(([fn]) => fn === "annotation_comment_people").length;
+    expect(asks()).toBe(1);
+    await nameAuthors(W, ["me", null]);
+    expect(asks()).toBe(1);
+    rpc.mockImplementationOnce(async () => ({ data: [{ user_id: "me", name: "Me" }, { user_id: "gus", name: "Gus" }], error: null }));
+    await nameAuthors(W, ["gus", "gone"]);
+    expect(getCommentsForTest(W).people.map(({ name }) => name)).toEqual(["Me", "Gus"]);
+    await nameAuthors(W, ["gus", "gone"]);
+    expect(asks()).toBe(2);
   });
 
   it("keeps a page comment's spot, and still posts its words on a database that can't", async () => {

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveR2ProxyReadUrl } from "@/lib/r2/r2-reads";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { findPublicShareFile } from "@/lib/walkthrough-read-model/public-share-files";
 import { GET, HEAD } from "./route";
 
 // These links have no password unless a test says so; the check itself is
@@ -16,6 +17,12 @@ vi.mock("@/lib/supabase-admin", () => ({
   createSupabaseAdminClient: vi.fn(),
 }));
 
+// Which files a link hands out is public-share-files.test.ts.
+vi.mock("@/lib/walkthrough-read-model/public-share-files", () => ({
+  findPublicShareFile: vi.fn(async () => null),
+}));
+
+const findPublicShareFileMock = vi.mocked(findPublicShareFile);
 const resolveR2ProxyReadUrlMock = vi.mocked(resolveR2ProxyReadUrl);
 const createSupabaseAdminClientMock = vi.mocked(createSupabaseAdminClient);
 const STORAGE_PATH =
@@ -24,6 +31,7 @@ const STORAGE_PATH =
 describe("public shared asset proxy", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    shareHolds(STORAGE_PATH);
     resolveR2ProxyReadUrlMock.mockResolvedValue(null);
   });
 
@@ -31,13 +39,12 @@ describe("public shared asset proxy", () => {
     vi.unstubAllGlobals();
   });
 
-  it("streams a signed asset only after the share RPC authorizes its path", async () => {
+  it("streams a signed asset only after the link is found to hand out its path", async () => {
     const createSignedUrl = vi.fn(async () => ({
       data: { signedUrl: "https://storage.example/signed" },
       error: null,
     }));
     createSupabaseAdminClientMock.mockReturnValue({
-      rpc: vi.fn(async () => ({ data: shareBundle(), error: null })),
       storage: { from: vi.fn(() => ({ createSignedUrl })) },
     } as never);
     const fetchMock = vi.fn(async () =>
@@ -165,10 +172,9 @@ describe("public shared asset proxy", () => {
     );
   });
 
-  it("does not sign storage paths outside the share bundle", async () => {
+  it("does not sign storage paths the link does not hand out", async () => {
     const createSignedUrl = vi.fn();
     createSupabaseAdminClientMock.mockReturnValue({
-      rpc: vi.fn(async () => ({ data: shareBundle(), error: null })),
       storage: { from: vi.fn(() => ({ createSignedUrl })) },
     } as never);
     const fetchMock = vi.fn();
@@ -315,10 +321,9 @@ describe("public shared asset proxy", () => {
     );
   });
 
-  it("serves shared photos and PDFs directly from R2 after share RPC validates the path", async () => {
+  it("serves shared photos and PDFs directly from R2 after the link is found to hand out the path", async () => {
     const createSignedUrl = vi.fn();
     createSupabaseAdminClientMock.mockReturnValue({
-      rpc: vi.fn(async () => ({ data: shareBundle(), error: null })),
       storage: { from: vi.fn(() => ({ createSignedUrl })) },
     } as never);
     resolveR2ProxyReadUrlMock.mockResolvedValueOnce(
@@ -385,7 +390,7 @@ describe("public shared asset proxy", () => {
     await expect(fromErr.text()).resolves.toBe("supabase-after-err");
   });
 
-  it("never calls R2 for a path outside the share bundle", async () => {
+  it("never calls R2 for a path the link does not hand out", async () => {
     mockStorageSigning();
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -408,11 +413,8 @@ function mockStorageSigning(
   storagePath = STORAGE_PATH,
   originalFilename?: string,
 ) {
+  shareHolds(storagePath, originalFilename);
   createSupabaseAdminClientMock.mockReturnValue({
-    rpc: vi.fn(async () => ({
-      data: shareBundle(storagePath, originalFilename),
-      error: null,
-    })),
     storage: {
       from: vi.fn(() => ({
         createSignedUrl: vi.fn(async () => ({
@@ -435,57 +437,9 @@ function shareContext() {
   return { params: Promise.resolve({ token: "token-1" }) };
 }
 
-function shareBundle(storagePath = STORAGE_PATH, originalFilename?: string) {
-  const isFloorAsset = originalFilename !== undefined;
-  return [
-    {
-      link_created_at: "2026-05-30T00:00:00Z",
-      link_expires_at: null,
-      walkthrough: {
-        id: "walk-1",
-        name: "Shared walkthrough",
-        address: null,
-        status: "review",
-        updated_at: "2026-05-30T00:00:00Z",
-        owner_id: "owner-1",
-      },
-      floors: isFloorAsset
-        ? [
-            {
-              id: "floor-1",
-              name: "Level 1",
-              level_index: 0,
-              active_asset_id: "asset-1",
-              floor_assets: [
-                {
-                  id: "asset-1",
-                  kind: "source",
-                  format: "pdf",
-                  storage_path: storagePath,
-                  original_filename: originalFilename,
-                  width: null,
-                  height: null,
-                },
-              ],
-            },
-          ]
-        : [],
-      nodes: [],
-      media_assets: isFloorAsset
-        ? []
-        : [
-            {
-              id: "media-1",
-              kind: "photo",
-              node_id: null,
-              captured_at_ms: 0,
-              storage_path: storagePath,
-            },
-          ],
-      notes: [],
-      audio_recordings: [],
-      transcripts: [],
-      action_items: [],
-    },
-  ];
+function shareHolds(held: string, filename?: string) {
+  findPublicShareFileMock.mockImplementation(async (_admin, token, path) => {
+    if (token !== "token-1" || path !== held) return null;
+    return filename === undefined ? { of: "media", kind: "photo" } : { of: "plan", format: "pdf", filename };
+  });
 }

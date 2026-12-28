@@ -8,6 +8,7 @@ import { readCuePages } from "@/lib/transcript-cue-pages";
 import { createClient } from "@/utils/supabase/client";
 import { listenToRowNotes } from "@/lib/row-notes";
 import { notifyCommentMentionsAction } from "@/app/actions/annotation-comment-actions";
+import { OWN_AUTHOR } from "@/lib/walkthrough-read-model/types";
 import {
   COMMENT_COLUMNS,
   mapCommentRow,
@@ -52,7 +53,13 @@ type Outgoing = {
   createdAt: string;
 };
 
-type Account = { id: string; sending: boolean; stopLive: () => void };
+type Account = {
+  id: string;
+  sending: boolean;
+  stopLive: () => void;
+  /** Authors the people list was read again for, so each is asked about once. */
+  askedFor: Set<string>;
+};
 type Entry = {
   snapshot: CommentsSnapshot;
   started: boolean;
@@ -274,7 +281,7 @@ async function load(walkthroughId: string, entry: Entry) {
     const userId = identity.id;
     if (entry.account?.id !== userId) {
       entry.account?.stopLive();
-      const account: Account = { id: userId, sending: false, stopLive: () => undefined };
+      const account: Account = { id: userId, sending: false, stopLive: () => undefined, askedFor: new Set() };
       entry.account = account;
       update(walkthroughId, () => ({ ...EMPTY, userId, status: "loading" }));
       account.stopLive = subscribeLive(walkthroughId, account);
@@ -349,7 +356,9 @@ function subscribeLive(walkthroughId: string, account: Account): () => void {
       );
       if (!live()) return;
       if (error) throw error;
-      for (const row of data as unknown as Array<Record<string, unknown>>) applyComment(walkthroughId, mapCommentRow(row));
+      const read = (data as unknown as Array<Record<string, unknown>>).map(mapCommentRow);
+      for (const comment of read) applyComment(walkthroughId, comment);
+      void nameAuthors(walkthroughId, read.map(({ authorId }) => authorId));
       if (changed.size) readSoon();
     } catch {
       // Still unread. A lost connection reloads everything when it is back.
@@ -564,6 +573,46 @@ export function useComments(walkthroughId: string, enabled: boolean): CommentsSn
     () => (enabled ? entryFor(walkthroughId).snapshot : EMPTY),
     () => EMPTY,
   );
+}
+
+/**
+ * Reads the walk's people again when a mark or a comment is by someone who came
+ * after they were read, such as a guest opening an edit link: that person was
+ * "Someone" until a reload (KAL-1017).
+ */
+export async function nameAuthors(walkthroughId: string, authorIds: readonly (string | null | undefined)[]) {
+  const { account, snapshot } = entryFor(walkthroughId);
+  if (!account || snapshot.status !== "ready") return;
+  const asked = account.askedFor;
+  const known = new Set([OWN_AUTHOR, account.id, ...snapshot.people.map(({ id }) => id)]);
+  const missing = authorIds.filter((id): id is string => Boolean(id) && !known.has(id!) && !asked.has(id!));
+  if (!missing.length) return;
+  for (const id of missing) asked.add(id);
+  try {
+    const identity = await sessionIdentity(account);
+    if (!identity || !active(walkthroughId, account)) return;
+    const { data, error } = await asUser(
+      getClient().rpc("annotation_comment_people", { p_walkthrough_id: walkthroughId }),
+      identity,
+    );
+    if (!active(walkthroughId, account)) return;
+    if (error) throw error;
+    update(walkthroughId, (s) => ({ ...s, people: mapPeopleRows(data) }));
+  } catch {
+    // Asked again the next time one of them shows up.
+    for (const id of missing) asked.delete(id);
+  }
+}
+
+/** `useComments`, with a name ready for everyone whose marks are listed. */
+export function useAuthorNames(walkthroughId: string, enabled: boolean, authorIds: readonly string[]): CommentsSnapshot {
+  const comments = useComments(walkthroughId, enabled);
+  const { status } = comments;
+  const key = [...new Set(authorIds)].sort().join(",");
+  useEffect(() => {
+    if (enabled && status === "ready" && key) void nameAuthors(walkthroughId, key.split(","));
+  }, [enabled, key, status, walkthroughId]);
+  return comments;
 }
 
 export function getCommentsSnapshot(walkthroughId: string): CommentsSnapshot {

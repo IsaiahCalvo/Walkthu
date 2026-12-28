@@ -13,7 +13,7 @@ import { MOTION_MS } from "@/lib/motion";
 import { leavingProps, useExitPresence } from "../use-exit-presence";
 import { viewerScopeFor } from "../viewer-scope";
 import { useMarkupsSnapshot } from "../markups/markups-store";
-import { useComments } from "../comments/comments-store";
+import { useAuthorNames } from "../comments/comments-store";
 import { groupStyle } from "../selection/group-style";
 import { holdPickedPdfMarks, unionPickBox, usePickedPdfMarks } from "../selection/pick-move";
 import { annotationPageKey } from "../stroke-layer/stroke-layer-model";
@@ -146,7 +146,9 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
   // Who made the one picked mark: a PDF names its own, yours have an account.
   const lone = count === 1 ? facts?.[0] : undefined;
   const makerId = lone && picked.length === 1 ? lone.author : null;
-  const { people, userId } = useComments(walkthroughId, deskShown && Boolean(makerId) && makerId !== OWN_AUTHOR);
+  const { people, userId } = useAuthorNames(
+    walkthroughId, deskShown && Boolean(makerId) && makerId !== OWN_AUTHOR, makerId ? [makerId] : [],
+  );
   const maker = picked.length === 1 ? authorLabel(makerId, userId, people) : lone?.author || "Unknown";
   const about = lone ? [maker, formatMarkDate(lone.created)].filter(Boolean).join(" · ") : null;
   const group = useMemo(() => {

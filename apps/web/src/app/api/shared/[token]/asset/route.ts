@@ -2,13 +2,7 @@ import { contentDisposition } from "@/lib/content-disposition";
 import { resolveR2ProxyReadUrl } from "@/lib/r2/r2-reads";
 import { openShareLink } from "@/lib/share-link-password-server";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import {
-  rowsFromPublicShareBundle,
-  type PublicShareBundleRow,
-  type PublicShareFloorRow,
-  type PublicShareMediaRow,
-} from "@/lib/walkthrough-read-model/public-share-assembler";
-import { publicShareCategoryIcon } from "@/lib/walkthrough-read-model/public-share-categories";
+import { findPublicShareFile } from "@/lib/walkthrough-read-model/public-share-files";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -157,7 +151,7 @@ async function tryFetchSharedAssetFromR2(input: {
   { upstream: Response; usedHeadRangeFallback: boolean } | null
 > {
   // Only called after resolvePublicShareAsset verified the share token and
-  // confirmed storagePath belongs to that share's bundle.
+  // confirmed storagePath belongs to that share's walk.
   const r2Url = await resolveR2ProxyReadUrl(
     input.storagePath,
     SIGNED_URL_TTL_SECONDS,
@@ -252,74 +246,26 @@ async function resolvePublicShareAsset(
   token: string,
   storagePath: string,
 ): Promise<PublicShareAsset | null> {
-  const supabase = createSupabaseAdminClient();
-  const { data, error } = await supabase.rpc("get_public_share_walkthrough", {
-    p_token: token,
-  });
-  if (error) {
-    console.warn("[share:asset-rpc-failed]", {
+  try {
+    const file = await findPublicShareFile(createSupabaseAdminClient(), token, storagePath);
+    if (!file) return null;
+    return {
+      storagePath,
+      filename: (file.of === "plan" && file.filename) || basename(storagePath),
+      contentType:
+        file.of === "plan" && file.format === "pdf"
+          ? "application/pdf"
+          : file.of === "media"
+            ? contentTypeForMedia(file.kind, storagePath)
+            : contentTypeForStoragePath(storagePath),
+    };
+  } catch (error) {
+    console.warn("[share:asset-read-failed]", {
       tokenPrefix: safeTokenPrefix(token),
-      message: error.message,
+      message: (error as { message?: string } | null)?.message ?? "unknown error",
     });
     return null;
   }
-
-  const row = (Array.isArray(data) ? data[0] : data) as
-    | PublicShareBundleRow
-    | null
-    | undefined;
-  const bundle = rowsFromPublicShareBundle(row);
-  if (!bundle) return null;
-
-  for (const floor of bundle.rows.floors ?? []) {
-    const asset = assetFromFloor(storagePath, floor);
-    if (asset) return asset;
-  }
-
-  for (const media of bundle.rows.mediaAssets ?? []) {
-    const asset = assetFromMedia(storagePath, media);
-    if (asset) return asset;
-  }
-
-  if (await publicShareCategoryIcon(supabase, bundle.rows, storagePath)) {
-    return {
-      storagePath,
-      filename: basename(storagePath),
-      contentType: contentTypeForStoragePath(storagePath),
-    };
-  }
-
-  return null;
-}
-
-function assetFromFloor(
-  storagePath: string,
-  floor: PublicShareFloorRow,
-): PublicShareAsset | null {
-  const asset = (floor.floor_assets ?? []).find(
-    (candidate) => candidate.storage_path === storagePath,
-  );
-  if (!asset) return null;
-  return {
-    storagePath: asset.storage_path,
-    filename: asset.original_filename ?? basename(asset.storage_path),
-    contentType:
-      asset.format === "pdf"
-        ? "application/pdf"
-        : contentTypeForStoragePath(asset.storage_path),
-  };
-}
-
-function assetFromMedia(
-  storagePath: string,
-  media: PublicShareMediaRow,
-): PublicShareAsset | null {
-  if (media.storage_path !== storagePath) return null;
-  return {
-    storagePath: media.storage_path,
-    filename: basename(media.storage_path),
-    contentType: contentTypeForMedia(media.kind, media.storage_path),
-  };
 }
 
 function isValidStoragePath(value: string | null): value is string {
