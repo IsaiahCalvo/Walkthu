@@ -47,7 +47,7 @@ export function DocumentListControl({ phone, rows, busy, partial, sort, onSort, 
     const count = `${rows.length} document${rows.length === 1 ? "" : "s"}`;
     if (partial && !await confirm({
       title: `Export ${count}?`,
-      message: `Only ${count} ${rows.length === 1 ? "is" : "are"} loaded. To include more, cancel and load more documents first.`,
+      message: `Only ${count} ${rows.length === 1 ? "is" : "are"} loaded so far. To include the rest, cancel and wait for the list to finish loading.`,
       confirmLabel: "Export list",
     })) return;
     showToast({ text: saveDocumentList(rows) });

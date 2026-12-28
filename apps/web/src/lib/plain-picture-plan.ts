@@ -1,0 +1,36 @@
+import { heicPhotoToJpeg, isHeicPhoto } from "./heic-photo";
+import { UNREADABLE_PICTURE } from "./plan-file-words";
+
+/** Higher than a Node photo's: people zoom in on a plan. */
+const PLAN_JPEG_QUALITY = 0.92;
+
+/**
+ * A picked plan, in a kind every app can draw. A HEIC photo is stored as a
+ * JPEG and a WebP picture as a PNG: Plot, Survey and the PDF writers can't
+ * read either, so the page and its Nodes went missing when the walk was sent.
+ */
+export async function plainPicturePlan(file: File): Promise<{ file: File } | { error: string }> {
+  const webp = /\.webp$/i.test(file.name);
+  if (!file.size || !(webp || isHeicPhoto(file))) return { file };
+  try {
+    return { file: webp ? await webpToPng(file) : await heicPhotoToJpeg(file, PLAN_JPEG_QUALITY) };
+  } catch (error) {
+    console.warn("[plan-picture] could not be read", error);
+    return { error: UNREADABLE_PICTURE };
+  }
+}
+
+async function webpToPng(file: File): Promise<File> {
+  const picture = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  canvas.width = picture.width;
+  canvas.height = picture.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas 2D context unavailable.");
+  ctx.drawImage(picture, 0, 0);
+  picture.close();
+  const blob = await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((made) => (made ? resolve(made) : reject(new Error("toBlob failed"))), "image/png"),
+  );
+  return new File([blob], file.name.replace(/\.webp$/i, ".png"), { type: "image/png" });
+}

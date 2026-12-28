@@ -31,7 +31,7 @@ vi.mock("@/utils/supabase/client", () => ({
           done({ data: live.answer, error: null });
         },
       };
-      for (const step of ["select", "eq", "in", "gt", "is", "order", "limit"]) {
+      for (const step of ["select", "eq", "in", "gt", "is", "order", "limit", "range"]) {
         query[step] = (column: string, value?: unknown) => {
           if (["in", "gt", "is"].includes(step)) asked.push(`${step} ${column} ${String(value)}`);
           return query;

@@ -13,7 +13,7 @@ vi.mock("@/utils/supabase/client", () => ({
   createClient: () => {
     const query: Record<string, unknown> = {};
     for (const name of ["select", "eq", "order"]) query[name] = () => query;
-    query.limit = async () => ({ data: rows, error: null });
+    query.range = async () => ({ data: rows, error: null });
     return {
       auth: { getUser: async () => ({ data: { user: { id: "me" } } }) },
       from: () => query,
@@ -177,5 +177,13 @@ describe("Comments panel", () => {
     renderPanel();
     fireEvent.click(await screen.findByRole("button", { name: "Comment on page 1" }));
     expect(getPagePins().openId).toBe(id);
+  });
+
+  it("leaves out the comments of a deleted page", async () => {
+    rows.push(row({ id: "33333333-3333-4333-8333-333333333333", body: "Still here" }));
+    rows.push(row({ id: "44444444-4444-4444-8444-444444444444", body: "Gone with its page", page_index: 4 }));
+    renderPanel();
+    expect(await screen.findByText("Still here")).toBeTruthy();
+    expect(screen.queryByText("Gone with its page")).toBeNull();
   });
 });

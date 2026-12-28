@@ -11,7 +11,7 @@ beforeEach(() => {
 });
 afterEach(() => window.localStorage.clear());
 
-const assignToolKey = (tool: ToolId, chord: string) => assignShortcut({ chord: "", tool }, chord, false);
+const assignToolKey = (tool: ToolId, chord: string) => assignShortcut({ chord: "", tool }, chord);
 
 describe("tool keys", () => {
   it("starts with the default keys", () => {
@@ -40,12 +40,12 @@ describe("tool keys", () => {
   });
 
   it("refuses a key something else uses, a browser key and a key with no letter", () => {
-    expect(assignToolKey("pan", "p")).toBe("This key is already used (P).");
-    expect(assignToolKey("pan", "mod+z")).toBe("This key is already used (Ctrl + Z).");
+    expect(assignToolKey("pan", "p")).toBe("This key is already used by Pen.");
+    expect(assignToolKey("pan", "mod+z")).toBe("This key is already used by Undo.");
     expect(assignToolKey("pan", "mod+w")).toBe("This key is used by your browser.");
     expect(assignToolKey("pan", "!")).toBe("Press a letter or a key combination.");
     // Select's Shift key moves with it, and Shift + S is the snapping switch.
-    expect(assignToolKey("select", "s")).toBe("This key is already used (Shift + S).");
+    expect(assignToolKey("select", "s")).toBe("This key is already used by Turn snapping on or off.");
     expect(getViewerToolHotkey("p")).toBe("pen");
   });
 

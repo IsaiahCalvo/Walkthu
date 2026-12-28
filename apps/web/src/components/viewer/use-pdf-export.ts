@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/client";
+import { mapPeopleRows, personLabel } from "@/lib/annotation-comments";
+import { markMade, type MakerNames } from "@/lib/pdf-export/mark-made";
 import { withShownNumbers } from "./counter/counter-store";
+import { markupKindLabel } from "./markups/markups-model";
 import { assembleFloorExportAnnotations } from "@/lib/pdf-export/assemble-floor-export";
 import { fetchConfirmedFloorAnnotationSnapshot } from "@/lib/pdf-export/annotation-snapshot";
 import { fetchConfirmedImportedPdfAnnotationEditSnapshot } from "@/lib/pdf-export/imported-edit-snapshot";
@@ -259,6 +262,16 @@ async function addNodePhotos(
   }
 }
 
+/** The names of the people on the walk, for the marks they made. A file without them is still right. */
+async function loadMakerNames(client: ReturnType<typeof createClient>, walkthroughId: string): Promise<MakerNames> {
+  try {
+    const { data } = await client.rpc("annotation_comment_people", { p_walkthrough_id: walkthroughId });
+    return new Map(mapPeopleRows(data).map((person) => [person.id, personLabel(person)]));
+  } catch {
+    return new Map();
+  }
+}
+
 /** A picture plan's own page, ready for its marks. */
 async function readPicturePlan(url: string, format: string, signal: AbortSignal): Promise<Uint8Array> {
   const response = await fetch(url, { signal });
@@ -364,6 +377,7 @@ export function usePdfExport({
     // The plan being written, for a failure to name.
     let at: ExportJob | null = null;
     let several = false;
+    let makerNames: Promise<MakerNames> | null = null;
 
     /** Which of the walk's plans it was, when there are several. */
     const named = (error: string) =>
@@ -421,7 +435,8 @@ export function usePdfExport({
         const walkNote = !first || planOnly || choice?.pages
           ? ""
           : await (await import("@/lib/walk-note")).loadWalkNote(client as unknown as WalkNoteClient, walkthroughId);
-        return { snapshot: annotations, importedEdits: edits, nodes, walkNote };
+        const names = await (makerNames ??= loadMakerNames(client, walkthroughId));
+        return { snapshot: annotations, importedEdits: edits, nodes, walkNote, names };
       };
       const sharedSnapshot = async (shared: NonNullable<typeof sharedLink>) => {
         const source = sharedLinkExportSource(shared, target);
@@ -431,12 +446,13 @@ export function usePdfExport({
           importedEdits: source.importedEdits,
           nodes: source.nodes,
           walkNote: !first || planOnly || choice?.pages ? "" : source.walkNote,
+          names: undefined,
         };
       };
-      const { snapshot, importedEdits, nodes, walkNote } = plain
-        ? { snapshot: [], importedEdits: [], nodes: [], walkNote: "" }
+      const { snapshot, importedEdits, nodes, walkNote, names } = plain
+        ? { snapshot: [], importedEdits: [], nodes: [], walkNote: "", names: undefined }
         : deviceSource
-        ? { snapshot: deviceSource.annotations, importedEdits: deviceSource.importedEdits, nodes: [], walkNote: "" }
+        ? { snapshot: deviceSource.annotations, importedEdits: deviceSource.importedEdits, nodes: [], walkNote: "", names: undefined }
         : sharedLink
         ? await sharedSnapshot(sharedLink)
         : await serverSnapshot();
@@ -449,6 +465,7 @@ export function usePdfExport({
         layers && hidden
           ? (record) => isOnHiddenLayer(record.stroke, layers, hidden)
           : undefined,
+        (record) => markMade(markupKindLabel(record), record, names),
       );
       // The PDF's own marks are on the default layer: hidden with it, they stay
       // out too. A save back over the plan's file keeps them, or they'd be lost.
@@ -456,7 +473,7 @@ export function usePdfExport({
       const strokeAnnotationsByPage = mode === "redact"
         ? (await import("@/lib/pdf-export/redacted-copy")).withOnlyTheseRedactions(allStrokesByPage, redactions)
         : allStrokesByPage;
-      const nodeAnnotationsByPage = mapFloorNodesToExportAnnotations(nodes, target.floorId);
+      const nodeAnnotationsByPage = mapFloorNodesToExportAnnotations(nodes, target.floorId, names);
       const annotationsByPage = mergeExportAnnotationsByPage(
         strokeAnnotationsByPage,
         nodeAnnotationsByPage,

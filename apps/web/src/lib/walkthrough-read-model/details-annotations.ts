@@ -1,3 +1,4 @@
+import { readCuePages } from "@/lib/transcript-cue-pages";
 import { pgrErrorFields } from "./errors";
 import { mapAnnotationsByPage, type RawAnnotation } from "./details-mappers";
 import {
@@ -16,7 +17,7 @@ type QueryResult<T> = { data: T | null; error: unknown };
 type QueryBuilder<T> = PromiseLike<QueryResult<T>> & {
   eq(column: string, value: string | number): QueryBuilder<T>;
   is(column: string, value: null): QueryBuilder<T>;
-  limit(count: number): QueryBuilder<T>;
+  range(start: number, end: number): QueryBuilder<T>;
   order(column: string, options?: { ascending?: boolean }): QueryBuilder<T>;
 };
 
@@ -36,12 +37,16 @@ export async function loadAnnotationsByPage({
   walkthroughId: string;
 }): Promise<Record<string, AnnotationRecord[]>> {
   const db = supabase as SupabaseClient;
-  const { data: annotationRows, error: annotationsErr } = await db
-    .from<RawAnnotation[]>("annotations")
-    .select("id, walkthrough_id, floor_id, page_index, kind, stroke, version, updated_at, created_at, owner_id")
-    .eq("walkthrough_id", walkthroughId)
-    .is("deleted_at", null)
-    .order("created_at", { ascending: true });
+  const { data: annotationRows, error: annotationsErr } = await readCuePages<RawAnnotation>((start, end) =>
+    db
+      .from<RawAnnotation[]>("annotations")
+      .select("id, walkthrough_id, floor_id, page_index, kind, stroke, version, updated_at, created_at, owner_id")
+      .eq("walkthrough_id", walkthroughId)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(start, end),
+  );
 
   if (annotationsErr) {
     console.error("[getWalkthroughDetails:annotations]", {
@@ -65,19 +70,18 @@ export async function loadAnnotationsForPage({
   pageIndex: number;
 }): Promise<AnnotationRecord[]> {
   const db = supabase as SupabaseClient;
-  let query = db
-    .from<RawAnnotation[]>("annotations")
-    .select("id, walkthrough_id, floor_id, page_index, kind, stroke, version, updated_at, created_at, owner_id")
-    .eq("walkthrough_id", walkthroughId)
-    .eq("page_index", pageIndex)
-    .is("deleted_at", null);
-
-  query = floorId === null ? query.is("floor_id", null) : query.eq("floor_id", floorId);
-
-  const { data: annotationRows, error: annotationsErr } = await query.order(
-    "created_at",
-    { ascending: true },
-  );
+  const { data: annotationRows, error: annotationsErr } = await readCuePages<RawAnnotation>((start, end) => {
+    const query = db
+      .from<RawAnnotation[]>("annotations")
+      .select("id, walkthrough_id, floor_id, page_index, kind, stroke, version, updated_at, created_at, owner_id")
+      .eq("walkthrough_id", walkthroughId)
+      .eq("page_index", pageIndex)
+      .is("deleted_at", null);
+    return (floorId === null ? query.is("floor_id", null) : query.eq("floor_id", floorId))
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(start, end);
+  });
 
   if (annotationsErr) {
     console.error("[annotations:page]", {
@@ -119,7 +123,7 @@ export async function loadImportedPdfAnnotationEditsByAssetPage({
   walkthroughId: string;
 }): Promise<Record<string, ImportedPdfAnnotationEditRecord[]>> {
   const db = supabase as SupabaseClient;
-  const { data, error } = await db
+  const { data, error } = await readCuePages<RawImportedPdfAnnotationEdit>((start, end) => db
     .from<RawImportedPdfAnnotationEdit[]>("imported_pdf_annotation_edits")
     .select(
       "walkthrough_id, floor_id, asset_id, source_asset_id, page_index, source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, style, copy_source_id, copy_origin, revision, updated_at",
@@ -128,7 +132,7 @@ export async function loadImportedPdfAnnotationEditsByAssetPage({
     .order("asset_id", { ascending: true })
     .order("page_index", { ascending: true })
     .order("source_annotation_id", { ascending: true })
-    .limit(IMPORTED_PDF_ANNOTATION_EDIT_MAX_READ_ROWS + 1);
+    .range(start, end), IMPORTED_PDF_ANNOTATION_EDIT_MAX_READ_ROWS);
 
   if (error) {
     console.error("[getWalkthroughDetails:imported-pdf-annotation-edits]", {

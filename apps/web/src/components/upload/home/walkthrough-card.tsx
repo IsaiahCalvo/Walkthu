@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
-import { PHONE_ROW_PICTURE, RowPictureHeight, RowPictureMaxWidth } from "../row-picture-height";
+import { PHONE_ROW_HEIGHT, PHONE_ROW_PICTURE, RowPictureHeight, RowPictureMaxWidth } from "../row-picture-height";
 import { useHomePhone } from "./home-pointer";
 import { contentsLine, fmtEditedTime, fmtLongDate, fmtSize, relativeTime } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
@@ -289,6 +289,8 @@ export function WalkthroughCard({
   const contents = density === "compact" ? "" : contentsLine(w.stats);
   // Two lines keep the row as tall as one line does.
   const filePad = contents ? row.pad - 4 : row.pad;
+  // The name's line, the contents line, the padding and the row's own line.
+  const heldHeight = density === "large" ? row.height : 2 * filePad + (contents ? 34 : 19.2);
   const labelsColumn = columns.keys.indexOf("labels");
   return (
     <div
@@ -298,7 +300,14 @@ export function WalkthroughCard({
       data-density={density}
       data-filled={filled ? "true" : undefined}
       // The fill runs under the 2px edge too, as Survey's row's does.
-      style={{ gridTemplateColumns: columns.template, background: filled ? "var(--bg-elev-3)" : undefined }}
+      style={{
+        gridTemplateColumns: columns.template,
+        background: filled ? "var(--bg-elev-3)" : undefined,
+        // Rows off the screen are neither laid out nor painted, as in Survey,
+        // so a list of hundreds stays quick. They hold their own height.
+        contentVisibility: "auto",
+        containIntrinsicSize: `auto ${phone ? PHONE_ROW_HEIGHT : heldHeight}px`,
+      }}
     >
     <button
       type="button"

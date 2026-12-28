@@ -212,6 +212,8 @@ function HomeTab({
   const [loadMoreWalkthroughsError, setLoadMoreWalkthroughsError] = useState<
     string | null
   >(null);
+  // Pages past the first have been read (the list reads them by itself).
+  const readPastFirstPageRef = useRef(false);
   const [workspace, setWorkspace] =
     useState<OrganizationWorkspace | null>(initialWorkspace);
 
@@ -431,15 +433,23 @@ function HomeTab({
   useEffect(() => {
     return deferStateSync(() => {
       const deltas = consumeWalkthroughStatDeltas(initialUpdatedAtReferenceTimeMs);
-      setVisibleWalkthroughs(
-        shownOnHome(withNewWalks(walkthroughs)).map((walkthrough) => ({
-          ...walkthrough,
-          stats: walkthrough.stats
-            ? applyWalkthroughStatDeltas(walkthrough.stats, deltas[walkthrough.id])
-            : walkthrough.stats,
-        })),
-      );
-      setWalkthroughPageInfo(initialWalkthroughPageInfo);
+      const first = shownOnHome(withNewWalks(walkthroughs)).map((walkthrough) => ({
+        ...walkthrough,
+        stats: walkthrough.stats
+          ? applyWalkthroughStatDeltas(walkthrough.stats, deltas[walkthrough.id])
+          : walkthrough.stats,
+      }));
+      // The server sends the first page again. The older rows already read
+      // stay, so the list doesn't shrink and read them all once more.
+      const cursor = initialWalkthroughPageInfo.nextCursor;
+      const keepsOlder = readPastFirstPageRef.current && cursor !== null;
+      setVisibleWalkthroughs((prev) => keepsOlder
+        ? appendNewWalkthroughs(first, prev.filter((row) => Date.parse(row.updated_at) <= Date.parse(cursor.updatedAt)))
+        : first);
+      if (!keepsOlder) {
+        readPastFirstPageRef.current = false;
+        setWalkthroughPageInfo(initialWalkthroughPageInfo);
+      }
       setLoadMoreWalkthroughsError(null);
       setIsLoadingMoreWalkthroughs(false);
     });
@@ -884,58 +894,68 @@ function HomeTab({
     setShareTarget(labelSource.find((walkthrough) => walkthrough.id === id) ?? null);
   }
 
-  async function handleLoadMoreWalkthroughs() {
-    const activePageInfo = activeSearchResults
-      ? activeSearchResults.pageInfo
-      : walkthroughPageInfo;
-    const cursor = activePageInfo.nextCursor;
-    if (!activePageInfo.hasNextPage || !cursor || isLoadingMoreWalkthroughs) {
+  /** The next page, or with `rest` every page left, shown together so a long
+   * list is drawn once and not once a page. */
+  async function handleLoadMoreWalkthroughs(rest = false) {
+    const search = rest ? null : activeSearchResults;
+    let pageInfo = (search ?? { pageInfo: walkthroughPageInfo }).pageInfo;
+    if (!pageInfo.hasNextPage || !pageInfo.nextCursor || isLoadingMoreWalkthroughs) {
       return;
     }
 
     setIsLoadingMoreWalkthroughs(true);
     setLoadMoreWalkthroughsError(null);
 
+    const rows: Walkthrough[] = [];
     try {
-      const params = new URLSearchParams({
-        beforeUpdatedAt: cursor.updatedAt,
-        beforeId: cursor.id,
-      });
-      if (activeSearchResults) {
-        params.set("q", activeSearchResults.query);
-      }
-      const response = await fetch(`/api/walkthroughs/home?${params}`);
-      if (!response.ok) {
-        throw new Error(`Home page request failed: ${response.status}`);
-      }
-      const page = (await response.json()) as WalkthroughListPage;
-      if (activeSearchResults) {
-        setSearchState((prev) =>
-          prev &&
-          prev.query === activeSearchResults.query
-            ? {
-                ...prev,
-                walkthroughs: appendNewWalkthroughs(
-                  prev.walkthroughs,
-                  shownOnHome(page.walkthroughs),
-                ),
-                pageInfo: page.pageInfo,
-              }
-            : prev,
-        );
-      } else {
-        setVisibleWalkthroughs((prev) =>
-          appendNewWalkthroughs(prev, shownOnHome(page.walkthroughs)),
-        );
-        setWalkthroughPageInfo(page.pageInfo);
-      }
+      do {
+        const params = new URLSearchParams({
+          beforeUpdatedAt: pageInfo.nextCursor!.updatedAt,
+          beforeId: pageInfo.nextCursor!.id,
+          limit: "100",
+        });
+        if (search) params.set("q", search.query);
+        const response = await fetch(`/api/walkthroughs/home?${params}`);
+        if (!response.ok) {
+          throw new Error(`Home page request failed: ${response.status}`);
+        }
+        const page = (await response.json()) as WalkthroughListPage;
+        rows.push(...shownOnHome(page.walkthroughs));
+        pageInfo = page.pageInfo;
+      } while (rest && mountedRef.current && pageInfo.hasNextPage && pageInfo.nextCursor);
     } catch (error) {
       console.error("[home] load-more:failed", error);
       setLoadMoreWalkthroughsError("Couldn't load more documents.");
     } finally {
+      // What was read before a failure shows, and the next press goes on from there.
+      if (search) {
+        setSearchState((prev) =>
+          prev && prev.query === search.query
+            ? { ...prev, walkthroughs: appendNewWalkthroughs(prev.walkthroughs, rows), pageInfo }
+            : prev,
+        );
+      } else {
+        readPastFirstPageRef.current ||= rows.length > 0;
+        setVisibleWalkthroughs((prev) => appendNewWalkthroughs(prev, rows));
+        setWalkthroughPageInfo(pageInfo);
+      }
       setIsLoadingMoreWalkthroughs(false);
     }
   }
+
+  // Sort, Filter, the counts and Export list speak of every document, as in
+  // Survey, so the rest are read once the first are on screen. A
+  // read that fails leaves "Load more" at the foot of the list.
+  const readsRest =
+    shownSection === "home" && walkthroughPageInfo.hasNextPage && !trimmedSearchQuery &&
+    !isLoadingMoreWalkthroughs && !loadMoreWalkthroughsError;
+  const loadMoreRef = useRef(handleLoadMoreWalkthroughs);
+  useEffect(() => {
+    loadMoreRef.current = handleLoadMoreWalkthroughs;
+  });
+  useEffect(() => {
+    if (readsRest) void loadMoreRef.current(true);
+  }, [readsRest, walkthroughPageInfo]);
 
   const displayedSearchResults = useMemo(
     () =>
@@ -988,6 +1008,7 @@ function HomeTab({
   // A phone's header names the project that is open (Survey's phone).
   const [pageTitle, setPageTitle] = useState<string | null>(null);
   const pullRefresh = useCallback(() => {
+    readPastFirstPageRef.current = false;
     setSearchRefresh((n) => n + 1);
     setProjectsReload((n) => n + 1);
     router.refresh();
@@ -1174,7 +1195,7 @@ function HomeTab({
           }
           isLoadingMoreWalkthroughs={isLoadingMoreWalkthroughs}
           loadMoreWalkthroughsError={loadMoreWalkthroughsError}
-          onLoadMoreWalkthroughs={handleLoadMoreWalkthroughs}
+          onLoadMoreWalkthroughs={() => void handleLoadMoreWalkthroughs()}
           onJumpToTemplates={() => selectHomeSection("templates")}
           onNewImport={() => setPicker("new")}
           onUpload={(f) => {

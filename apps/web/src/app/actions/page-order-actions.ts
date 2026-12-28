@@ -9,6 +9,7 @@ import {
   type PageOrderReference,
 } from "@/lib/page-order";
 import { copyPageLocation } from "@/lib/page-locations";
+import { readCuePages } from "@/lib/transcript-cue-pages";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
 import { isRevisionConflictCode } from "@/lib/postgres-conflict";
@@ -178,13 +179,17 @@ export async function copyPageAction(input: {
   }
   if (pageIndex !== copy.pageIndex) order[entryAt] = { ...entry, pageIndex };
 
-  const { data: nodes, error: nodesError } = await supabase
-    .from("nodes")
-    .select("id")
-    .eq("walkthrough_id", input.walkthroughId)
-    .eq("floor_id", floorId)
-    .eq("page_index", copy.contentPageIndex)
-    .is("deleted_at", null);
+  const { data: nodes, error: nodesError } = await readCuePages<{ id: string }>((start, end) =>
+    supabase
+      .from("nodes")
+      .select("id")
+      .eq("walkthrough_id", input.walkthroughId)
+      .eq("floor_id", floorId)
+      .eq("page_index", copy.contentPageIndex)
+      .is("deleted_at", null)
+      .order("id")
+      .range(start, end),
+  );
   if (nodesError || !nodes) return { ok: false, reason: "Could not copy the page. Try again." };
   const nodeMap: Record<string, string> = {};
   for (const node of nodes) nodeMap[node.id as string] = randomUUID();
@@ -193,20 +198,30 @@ export async function copyPageAction(input: {
   const mediaMap: Record<string, { id: string; path: string; sourcePath: string }> = {};
   const blobMap: Record<string, string> = {};
   if (nodeIds.length) {
+    // The whole walk's files, picked here: the names of a few hundred Nodes make
+    // a request too long to send.
     const [media, notes] = await Promise.all([
-      supabase
-        .from("media_assets")
-        .select("id,node_id,storage_path")
-        .eq("walkthrough_id", input.walkthroughId)
-        .in("node_id", nodeIds)
-        .is("deleted_at", null),
-      supabase
-        .from("notes")
-        .select("node_id,drawing_path")
-        .eq("walkthrough_id", input.walkthroughId)
-        .in("node_id", nodeIds)
-        .is("deleted_at", null)
-        .not("drawing_path", "is", null),
+      readCuePages<{ id: string; node_id: string; storage_path: string | null }>((start, end) =>
+        supabase
+          .from("media_assets")
+          .select("id,node_id,storage_path")
+          .eq("walkthrough_id", input.walkthroughId)
+          .not("node_id", "is", null)
+          .is("deleted_at", null)
+          .order("id")
+          .range(start, end),
+      ),
+      readCuePages<{ node_id: string; drawing_path: string | null }>((start, end) =>
+        supabase
+          .from("notes")
+          .select("node_id,drawing_path")
+          .eq("walkthrough_id", input.walkthroughId)
+          .not("node_id", "is", null)
+          .not("drawing_path", "is", null)
+          .is("deleted_at", null)
+          .order("id")
+          .range(start, end),
+      ),
     ]);
     if (media.error || notes.error || !media.data || !notes.data) {
       return { ok: false, reason: "Could not copy the page. Try again." };

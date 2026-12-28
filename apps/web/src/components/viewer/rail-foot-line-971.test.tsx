@@ -106,6 +106,21 @@ describe("the rail's foot (#971, KAL-999)", () => {
     expect(band.contains(screen.getByRole("button", { name: "History" }))).toBe(true);
   });
 
+  // Two holds, one on the icon strip and one on the foot, pushed Toolbars and Keyboard shortcuts up when a panel opened.
+  it("makes room for the band in one place only, so no icon moves when a panel opens", async () => {
+    render(
+      <PhoneWalkFrameProvider value={{ onBack: vi.fn(), onRename: vi.fn(), user: { id: "u1", email: "pat@example.com", displayName: "Pat Doe" }, onOpenHome: vi.fn() }}>
+        {railNode(null)}
+      </PhoneWalkFrameProvider>,
+    );
+    await act(async () => {});
+    // The panel an earlier test opened is still open (the rail keeps it).
+    if (!document.querySelector("[data-presence-footer='expanded']")) fireEvent.click(screen.getByRole("button", { name: "History" }));
+    const holds = [...document.querySelectorAll<HTMLElement>("[style*='padding-bottom']")];
+    expect(holds.map((node) => node.dataset.railFootActions ?? node.className)).toEqual([""]);
+    expect(holds[0].style.paddingBottom).toMatch(/^calc\(8px \+ var\(--rail-foot-hold, \d+px\)\)$/);
+  });
+
   it("tells the avatar that this walk syncs while it is open", async () => {
     const view = rail(null);
     render(<Tracked id="w" />);

@@ -84,10 +84,10 @@ export async function startDrawingRevisionAction(
   try {
     format = floorAssetFormatForFile({ name: input.fileName, type: input.fileType } as File);
   } catch {
-    return { ok: false, reason: "That file type isn’t supported — try PDF, PNG or JPG." };
+    return { ok: false, reason: "That file type isn’t supported. Use a PDF, PNG or JPG." };
   }
   if (format === "heic") {
-    return { ok: false, reason: "HEIC can’t be a new version yet — try PDF, PNG or JPG." };
+    return { ok: false, reason: "HEIC can’t be a new version. Use a PDF, PNG or JPG." };
   }
   const preview = input.preview;
   if (

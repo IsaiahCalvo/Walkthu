@@ -13,6 +13,7 @@ import {
 } from "@/app/actions/walkthrough-upload-actions";
 import type { PdfFirstPagePreview } from "./pdf-first-page-preview";
 import { savePdfPageRastersInBackground } from "./pdf-page-rasters-background";
+import { plainPicturePlan } from "./plain-picture-plan";
 import { blamesTheFile, EMPTY_FILE, UNREADABLE_VISIO, TOO_LARGE_FILE, UNSUPPORTED_FILE, unreadablePdfReason } from "./plan-file-words";
 
 export type UploadProgress = {
@@ -141,8 +142,9 @@ export function shownReason(reason: string | null | undefined): string {
 const UNREACHABLE_REASON =
   "Couldn\u2019t reach Walkthru to save this plan. Check your connection and try again.";
 
-async function convertVisioUpload(file: File): Promise<{ file: File } | { error: string }> {
-  if (!/\.vsdx$/i.test(file.name)) return { file } as const;
+/** The file as it is stored: a Visio drawing becomes a PDF, a HEIC photo a JPEG. */
+async function planToStore(file: File): Promise<{ file: File } | { error: string }> {
+  if (!/\.vsdx$/i.test(file.name)) return plainPicturePlan(file);
   try {
     const { importVisioFloor } = await import("./visio-import");
     return { file: await importVisioFloor(file) } as const;
@@ -170,7 +172,7 @@ export async function uploadAndCreateWalkthrough({
 /** Everything about a new walk that needs no server. */
 export async function readyPlan(file: File): Promise<ReadyPlan | Refused> {
   // Pre-upload validation (D-08 — fast-fail before any network).
-  const converted = await convertVisioUpload(file);
+  const converted = await planToStore(file);
   if ("error" in converted) return { ok: false, reason: converted.error, code: "unsupported_format" };
   file = converted.file;
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
@@ -344,7 +346,7 @@ export async function uploadFloorPlanToWalkthrough({
   file: File;
   onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
-  const converted = await convertVisioUpload(file);
+  const converted = await planToStore(file);
   if ("error" in converted) return { ok: false, reason: converted.error, code: "unsupported_format" };
   file = converted.file;
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";

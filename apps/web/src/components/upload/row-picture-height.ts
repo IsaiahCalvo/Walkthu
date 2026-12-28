@@ -10,5 +10,8 @@ export const RowPictureHeight = createContext(30);
  * box 52px wide and 54px tall, whatever the list size. */
 export const PHONE_ROW_PICTURE = { width: 52, height: 54 } as const;
 
+/** A phone row's height with one line of details, held for rows not drawn yet. */
+export const PHONE_ROW_HEIGHT = 66;
+
 /** The widest a row picture may be, where that is not its height plus 16px. */
 export const RowPictureMaxWidth = createContext<number | null>(null);

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
-import { linkCategoryToLibrary } from "@/lib/library-link";
+import { linkCategoryToLibrary, withLibraryLinks } from "@/lib/library-link";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
@@ -15,6 +15,8 @@ import {
 import {
   duplicateCategoryNameReason,
   duplicateWalkCategoryReason,
+  CATEGORY_MOVE_NAME_TAKEN,
+  freeCategoryName,
   normalizeCategoryName,
   validateTemplateOrCategoryName,
 } from "@/lib/template-name-validation";
@@ -374,6 +376,22 @@ async function ownedActiveTemplates(
     .order("created_at", { ascending: true });
 }
 
+/** The names a template's Categories already use, in the form they are compared in. */
+async function takenCategoryNames(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  templateId: string,
+): Promise<Set<string>> {
+  const { data } = await supabase
+    .from("node_types")
+    .select("name")
+    .eq("template_id", templateId)
+    .eq("owner_id", userId)
+    .is("walkthrough_id", null)
+    .is("deleted_at", null);
+  return new Set(((data as Array<{ name: string | null }> | null) ?? []).map((row) => normalizeCategoryName(row.name ?? "")));
+}
+
 async function ownedActiveNodeTypes(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
@@ -638,7 +656,7 @@ export async function duplicateTemplatesAction(
   if (copiedNodeTypes.length > 0) {
     const { error: insertNodeTypesErr } = await supabase
       .from("node_types")
-      .insert(copiedNodeTypes);
+      .insert(await withLibraryLinks(supabase, copiedNodeTypes, user.id));
     if (insertNodeTypesErr) {
       return { ok: false, reason: dbErrorReason(insertNodeTypesErr, TEMPLATE_SAVE_FAILED) };
     }
@@ -1093,6 +1111,7 @@ export async function duplicateTemplateNodeTypesAction(
   if (sourceNodeTypes.length === 0) return { ok: true, duplicated: 0 };
 
   const nextOrderByTemplate = new Map<string, number>();
+  const takenByTemplate = new Map<string, Set<string>>();
   const copiedNodeTypes = [];
   const copiedFrom: string[] = [];
   for (const nodeType of sourceNodeTypes) {
@@ -1108,6 +1127,9 @@ export async function duplicateTemplateNodeTypesAction(
         return { ok: false, reason: nextOrder.reason };
       sortOrder = nextOrder;
     }
+    const taken = takenByTemplate.get(nodeType.template_id)
+      ?? await takenCategoryNames(supabase, user.id, nodeType.template_id);
+    takenByTemplate.set(nodeType.template_id, taken);
     copiedFrom.push(nodeType.id);
     copiedNodeTypes.push(
       copyNodeTypeInsert({
@@ -1115,7 +1137,7 @@ export async function duplicateTemplateNodeTypesAction(
         ownerId: user.id,
         templateId: nodeType.template_id,
         organizationId: nodeType.organization_id ?? null,
-        name: `${nodeType.name} copy`,
+        name: freeCategoryName(nodeType.name, taken),
         sortOrder,
       }),
     );
@@ -1176,9 +1198,11 @@ export async function copyTemplateNodeTypesAction(input: {
   });
   if (typeof nextOrder !== "number")
     return { ok: false, reason: nextOrder.reason };
+  const taken = await takenCategoryNames(supabase, user.id, destinationTemplate.id);
   const copiedNodeTypes = sourceNodeTypes.map((nodeType, index) =>
     copyNodeTypeInsert({
       source: nodeType,
+      name: freeCategoryName(nodeType.name, taken),
       ownerId: user.id,
       templateId: destinationTemplate.id,
       organizationId: destinationTemplate.organization_id ?? null,
@@ -1187,7 +1211,7 @@ export async function copyTemplateNodeTypesAction(input: {
   );
   const { error: insertErr } = await supabase
     .from("node_types")
-    .insert(copiedNodeTypes);
+    .insert(await withLibraryLinks(supabase, copiedNodeTypes, user.id));
   if (insertErr) return { ok: false, reason: dbErrorReason(insertErr, TEMPLATE_SAVE_FAILED) };
   await copyCategoryTypes(supabase, copiedNodeTypes.map((row, index) => ({ from: sourceNodeTypes[index]!.id, to: row.id })));
 
@@ -1239,6 +1263,10 @@ export async function moveTemplateNodeTypesAction(input: {
   });
   if (typeof nextOrder !== "number")
     return { ok: false, reason: nextOrder.reason };
+  const taken = await takenCategoryNames(supabase, user.id, destinationTemplate.id);
+  if (sourceNodeTypes.some((row) => row.template_id !== destinationTemplate.id && taken.has(normalizeCategoryName(row.name)))) {
+    return { ok: false, reason: CATEGORY_MOVE_NAME_TAKEN };
+  }
   const updates = await Promise.all(
     ownedIds.map((id, index) =>
       supabase
@@ -1508,7 +1536,7 @@ export async function acceptTemplateLibraryShareAction(input: {
     if (copiedNodeTypes.length > 0) {
       const { error: nodeTypeErr } = await supabase
         .from("node_types")
-        .insert(copiedNodeTypes);
+        .insert(await withLibraryLinks(supabase, copiedNodeTypes, user.id));
       if (nodeTypeErr) return { ok: false, reason: dbErrorReason(nodeTypeErr, TEMPLATE_SAVE_FAILED) };
       await writeCategoryTypes(supabase, copiedNodeTypes.map((row, index) => ({
         id: row.id,
@@ -1551,6 +1579,7 @@ export async function acceptTemplateLibraryShareAction(input: {
       return { ok: false, reason: nextOrder.reason };
     const copiedNodeType = copyNodeTypeInsert({
       source: payload.nodeType,
+      name: freeCategoryName(payload.nodeType.name, await takenCategoryNames(supabase, user.id, templateId)),
       ownerId: user.id,
       templateId,
       organizationId: destinationTemplate.organization_id ?? null,
@@ -1560,7 +1589,7 @@ export async function acceptTemplateLibraryShareAction(input: {
     copiedNodeType.id = copiedNodeTypeId;
     const { error: nodeTypeErr } = await supabase
       .from("node_types")
-      .insert(copiedNodeType);
+      .insert(await withLibraryLinks(supabase, [copiedNodeType], user.id));
     if (nodeTypeErr) return { ok: false, reason: dbErrorReason(nodeTypeErr, TEMPLATE_SAVE_FAILED) };
     await writeCategoryTypes(supabase, [{ id: copiedNodeTypeId, types: categoryTypesOf(payload.nodeType.category_types) }]);
   }

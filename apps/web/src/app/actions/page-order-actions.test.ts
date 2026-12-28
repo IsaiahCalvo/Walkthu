@@ -20,7 +20,7 @@ const photoPath = `${userId}/walkthroughs/${walkthroughId}/nodes/${nodeId}/media
 /** A query that resolves to the rows given for its table, whatever filters it gets. */
 function query(rows: unknown[]) {
   const builder: Record<string, unknown> = {};
-  for (const name of ["select", "eq", "gt", "in", "is", "not", "order", "limit"]) {
+  for (const name of ["select", "eq", "gt", "in", "is", "not", "order", "limit", "range"]) {
     builder[name] = () => builder;
   }
   builder.then = (resolve: (value: unknown) => unknown) => resolve({ data: rows, error: null });

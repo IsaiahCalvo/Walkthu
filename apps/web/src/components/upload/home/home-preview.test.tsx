@@ -234,6 +234,6 @@ describe("Survey-style Documents controls", () => {
     render(<HomeIndex {...props({ hasMoreWalkthroughs: true })} />);
     fireEvent.click(screen.getByRole("button", { name: "Export list" }));
     const box = screen.getByRole("alertdialog", { name: "Export 2 documents?" });
-    expect(box.textContent).toContain("Only 2 documents are loaded.");
+    expect(box.textContent).toContain("Only 2 documents are loaded so far.");
   });
 });

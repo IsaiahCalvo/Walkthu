@@ -9,6 +9,7 @@ import {
   buttonClass,
 } from "../../dialog-look";
 import { DialogScrim } from "@/components/dialog-presence";
+import { Segment } from "../home/settings-controls-primitives";
 
 // Drag-to-pan + slider-to-scale icon framing editor. Modal-style; commits
 // state via parent callbacks on every change so the live <NodePin> preview
@@ -145,7 +146,8 @@ export function IconFramingModal({
             step={0.05}
             value={scale}
             onChange={(e) => setScale(parseFloat(e.target.value))}
-            className="w-full"
+            aria-label="Zoom"
+            className="w-full accent-[var(--accent)]"
           />
         </div>
 
@@ -154,36 +156,15 @@ export function IconFramingModal({
             className="text-[11px] font-semibold"
             style={{ color: "var(--ink-quiet)" }}
           >
-            Form factor
+            Ring
           </span>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setIconMode("inset")}
-              data-active={!isFullbleed}
-              className="flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors pointer-coarse:min-h-[44px] phone:min-h-[44px]"
-              style={{
-                background: !isFullbleed ? "var(--ink)" : "transparent",
-                color: !isFullbleed ? "var(--paper)" : "var(--ink-muted)",
-                borderColor: !isFullbleed ? "var(--ink)" : "var(--rule-strong)",
-              }}
-            >
-              Inset · ringed
-            </button>
-            <button
-              type="button"
-              onClick={() => setIconMode("fullbleed")}
-              data-active={isFullbleed}
-              className="flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors pointer-coarse:min-h-[44px] phone:min-h-[44px]"
-              style={{
-                background: isFullbleed ? "var(--ink)" : "transparent",
-                color: isFullbleed ? "var(--paper)" : "var(--ink-muted)",
-                borderColor: isFullbleed ? "var(--ink)" : "var(--rule-strong)",
-              }}
-            >
-              No ring
-            </button>
-          </div>
+          <Segment<"inset" | "fullbleed">
+            label="Ring"
+            fill
+            value={iconMode}
+            onChange={setIconMode}
+            options={[{ id: "inset", label: "With ring" }, { id: "fullbleed", label: "No ring" }]}
+          />
         </div>
 
         </div>

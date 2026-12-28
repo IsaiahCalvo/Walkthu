@@ -4,12 +4,14 @@ import type { ImportedPdfAnnotationEditScopeIdentity } from "../pdf-imported-ann
 import { useEffect, useSyncExternalStore } from "react";
 import { announceLocalRowAdded } from "@/lib/local-rows";
 import { retryWhileOnline } from "@/lib/retry-while-online";
+import { readCuePages } from "@/lib/transcript-cue-pages";
 import { createClient } from "@/utils/supabase/client";
 import { listenToRowNotes } from "@/lib/row-notes";
 import { notifyCommentMentionsAction } from "@/app/actions/annotation-comment-actions";
 import {
   COMMENT_COLUMNS,
   mapCommentRow,
+  mapPeopleRows,
   mergeComment,
   rowsKeepPins,
   type CommentPin,
@@ -279,17 +281,15 @@ async function load(walkthroughId: string, entry: Entry) {
     }
     const account = entry.account;
     const [list, who] = await Promise.all([
-      asUser(supabase.from("annotation_comments").select(COMMENT_COLUMNS)
-        .eq("walkthrough_id", walkthroughId).order("created_at", { ascending: true }).limit(5000), identity),
+      readCuePages((start, end) =>
+        asUser(supabase.from("annotation_comments").select(COMMENT_COLUMNS)
+          .eq("walkthrough_id", walkthroughId).order("created_at", { ascending: true }).order("id")
+          .range(start, end), identity)),
       asUser(supabase.rpc("annotation_comment_people", { p_walkthrough_id: walkthroughId }), identity),
     ]);
     if (!current()) return;
     if (list.error) throw list.error;
-    const people = ((who.data as Array<Record<string, unknown>> | null) ?? []).map((row) => ({
-      id: String(row.user_id),
-      name: typeof row.name === "string" ? row.name : null,
-      email: typeof row.email === "string" ? row.email : null,
-    }));
+    const people = mapPeopleRows(who.data);
     const listed = list.data as unknown as Array<Record<string, unknown>>;
     const loaded = listed.map(mapCommentRow);
     const waiting = readOutbox(walkthroughId)

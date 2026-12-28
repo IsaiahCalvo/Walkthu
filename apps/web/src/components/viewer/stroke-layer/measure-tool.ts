@@ -256,3 +256,20 @@ export function restampMeasurements(
   }
   return changes;
 }
+
+/**
+ * A measurement as it lands on a page (a paste, a drag copy, a copy to other
+ * pages) reads in that page's scale, as in Survey. The page can take its scale
+ * from its newest measurement, so one that kept its old page's scale changed
+ * every number there. A mark on a scale of its own keeps it.
+ */
+export function measureOnLandingScale<T extends { measure?: AnnotationMeasure }>(
+  stroke: T,
+  scale: MeasureScale | null | undefined,
+): T {
+  const measure = stroke.measure;
+  if (!measure || measure.ownScale || !scale || !isValidMeasureScale(scale)) return stroke;
+  const next = copyAnnotationMeasure({ ...measure, scale });
+  if (measure.depth !== undefined) next.depth = convertMeasureDepth(measure.depth, measure.scale, scale);
+  return { ...stroke, measure: next };
+}

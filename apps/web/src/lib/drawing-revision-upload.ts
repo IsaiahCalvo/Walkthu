@@ -9,9 +9,10 @@ import {
 } from "@/app/actions/drawing-revision-actions";
 import type { PdfFirstPagePreview } from "./pdf-first-page-preview";
 import { savePdfPageRastersInBackground } from "./pdf-page-rasters-background";
+import { plainPicturePlan } from "./plain-picture-plan";
 import { putSignedUploads, sniffSvgPrefix } from "./upload-flow";
 
-const SUPPORTED = ["pdf", "png", "jpg", "jpeg", "webp"];
+const SUPPORTED = ["pdf", "png", "jpg", "jpeg"];
 
 export type DrawingRevisionUploadResult =
   | { ok: true; version: number }
@@ -32,14 +33,17 @@ export async function uploadDrawingRevision({
   file: File;
   onProgress?: (percent: number) => void;
 }): Promise<DrawingRevisionUploadResult> {
+  const plain = await plainPicturePlan(file);
+  if ("error" in plain) return { ok: false, reason: plain.error };
+  file = plain.file;
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   if (!SUPPORTED.includes(ext)) {
-    return { ok: false, reason: "That file type isn’t supported — try PDF, PNG or JPG." };
+    return { ok: false, reason: "That file type isn’t supported. Use a PDF, PNG, JPG or HEIC file." };
   }
   if (file.size <= 0) return { ok: false, reason: EMPTY_FILE };
   if (file.size > MAX_UPLOAD_BYTES) return { ok: false, reason: TOO_LARGE_FILE };
   if (await sniffSvgPrefix(file)) {
-    return { ok: false, reason: "SVG files aren’t supported. Try PDF, PNG or JPG." };
+    return { ok: false, reason: "SVG files aren’t supported. Use a PDF, PNG, JPG or HEIC file." };
   }
 
   let preview: PdfFirstPagePreview | null = null;

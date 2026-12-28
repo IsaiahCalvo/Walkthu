@@ -10,7 +10,7 @@ vi.mock("@/utils/supabase/client", () => ({
   createClient: () => {
     const query: Record<string, unknown> = {};
     for (const name of ["select", "eq", "order"]) query[name] = () => query;
-    query.limit = async () => ({ data: rows, error: null });
+    query.range = async (from: number, to: number) => ({ data: rows.slice(from, to + 1), error: null });
     return {
       auth: { getUser: async () => ({ data: { user: { id: "me" } } }) },
       from: () => query,

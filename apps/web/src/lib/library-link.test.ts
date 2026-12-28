@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkCategoryToLibrary } from "./library-link";
+import { linkCategoryToLibrary, withLibraryLinks } from "./library-link";
 
 type Call = { schema: string; table: string; steps: [string, unknown[]][] };
 
@@ -44,7 +44,7 @@ describe("linkCategoryToLibrary", () => {
     expect(await linkCategoryToLibrary(db.client as never, { nodeTypeId: "nt-1", name: "Door", userId: "u1" })).toBe("lib-2");
     expect(db.calls[1].steps).toContainEqual([
       "insert",
-      [{ kind: "category", scope: "mine", name: "Door", created_by: "u1" }],
+      [{ id: expect.stringMatching(/^[0-9a-f-]{36}$/), kind: "category", scope: "mine", name: "Door", created_by: "u1" }],
     ]);
   });
 
@@ -53,5 +53,34 @@ describe("linkCategoryToLibrary", () => {
     expect(await linkCategoryToLibrary(db.client as never, { nodeTypeId: "nt-1", name: "Door", userId: "u1" })).toBeNull();
     const failedUpdate = fakeDb({ found: { id: "lib-1" }, updateError: { message: "no column" } });
     expect(await linkCategoryToLibrary(failedUpdate.client as never, { nodeTypeId: "nt-1", name: "Door", userId: "u1" })).toBeNull();
+  });
+});
+
+describe("withLibraryLinks", () => {
+  const library = (rows: unknown[], insertError: unknown = null) => {
+    const inserted: Record<string, unknown>[][] = [];
+    const query: Record<string, unknown> = {};
+    query.eq = query.is = () => query;
+    query.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: rows, error: null }).then(ok);
+    const table = {
+      select: () => query,
+      insert: async (made: Record<string, unknown>[]) => (inserted.push(made), { error: insertError }),
+    };
+    return { inserted, db: { schema: () => ({ from: () => table }) } };
+  };
+
+  it("ties copies to the entry of the same name and makes the missing ones once", async () => {
+    const { db, inserted } = library([{ id: "lib-1", name: "Camera" }]);
+    const rows = await withLibraryLinks(db, [{ id: "a", name: "Camera" }, { id: "b", name: "Door" }, { id: "c", name: "Door" }], "u1");
+    expect(inserted).toHaveLength(1);
+    expect(inserted[0]).toMatchObject([{ kind: "category", scope: "mine", name: "Door", created_by: "u1" }]);
+    const door = inserted[0][0].id;
+    expect(door).toMatch(/^[0-9a-f-]{36}$/);
+    expect(rows.map((row) => row.library_entry_id)).toEqual(["lib-1", door, door]);
+  });
+
+  it("still gives the copies back when the library refuses", async () => {
+    const { db } = library([], { message: "no" });
+    expect(await withLibraryLinks(db, [{ id: "a", name: "Door" }], "u1")).toEqual([{ id: "a", name: "Door" }]);
   });
 });

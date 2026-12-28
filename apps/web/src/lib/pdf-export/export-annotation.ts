@@ -16,6 +16,7 @@ import type { PctPoint } from "./coordinate-space";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import type { MarkWords } from "@/lib/mark-words";
+import type { MarkMade } from "./mark-made";
 import type { LinkRect, LinkStyle, MarkCounter } from "@/lib/survey-tool-marks";
 
 export type ExportLineStyle = "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
@@ -274,6 +275,8 @@ export type ExportAnnotation = (
 ) & {
   /** The mark's own Subject and Note: its /Subj, and its /Contents when it says nothing itself. */
   words?: MarkWords;
+  /** Its maker, its date and its kind, for the lists of other PDF apps. */
+  made?: MarkMade;
 };
 
 /** 1-indexed page → its annotations, matching the importer/exporter contract. */

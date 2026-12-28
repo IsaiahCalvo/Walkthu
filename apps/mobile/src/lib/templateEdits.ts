@@ -285,7 +285,8 @@ async function linkCategoryToLibrary(categoryId: string, name: string, userId: s
     let entryId = (found.data as { id?: string } | null)?.id ?? null;
     if (!entryId) {
       const made = await library.from("library_entries")
-        .insert({ kind: "category", scope: "mine", name: clean, created_by: userId })
+        // The table gives no id of its own: every app makes its entry ids.
+        .insert({ id: newId(), kind: "category", scope: "mine", name: clean, created_by: userId })
         .select("id")
         .single();
       if (made.error) return;

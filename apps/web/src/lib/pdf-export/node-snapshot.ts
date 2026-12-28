@@ -23,6 +23,7 @@ const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const DEFAULT_NODE_COLOR = "#E07A5E";
 
 import type { ExportNodePhoto } from "@/lib/node-photo-export";
+import { markMade, type MakerNames, type MarkMade } from "./mark-made";
 
 export type FloorExportNodeRecord = {
   id: string;
@@ -38,6 +39,9 @@ export type FloorExportNodeRecord = {
   wing: string | null;
   floorLabel: string | null;
   location: string | null;
+  /** Who dropped it, and when. */
+  ownerId?: string;
+  createdAt?: string;
   note?: string;
   /** Photos for the notes pages, added in the browser after the snapshot (#844). */
   photos?: ExportNodePhoto[];
@@ -171,7 +175,7 @@ export async function fetchConfirmedFloorNodeSnapshot({
   const nodesUrl = new URL("/rest/v1/nodes", transport.supabaseUrl);
   nodesUrl.searchParams.set(
     "select",
-    "id,walkthrough_id,floor_id,node_type_id,title,page_index,x_pct,y_pct,building,wing,floor_label,location",
+    "id,walkthrough_id,floor_id,node_type_id,title,page_index,x_pct,y_pct,building,wing,floor_label,location,owner_id,created_at",
   );
   nodesUrl.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
   nodesUrl.searchParams.set("floor_id", `eq.${floorId}`);
@@ -276,6 +280,8 @@ export async function fetchConfirmedFloorNodeSnapshot({
       wing: cleanText(row.wing) ?? pageLoc?.wing ?? null,
       floorLabel: cleanText(row.floor_label) ?? pageLoc?.floorLabel ?? null,
       location: cleanText(row.location),
+      ...(typeof row.owner_id === "string" ? { ownerId: row.owner_id } : {}),
+      ...(typeof row.created_at === "string" ? { createdAt: row.created_at } : {}),
     });
   }
   if (includeNotes && snapshot.length > 0) {
@@ -356,6 +362,7 @@ function pickCategoryBadgeText(categoryName: string | null): string | undefined 
 export function mapFloorNodesToExportAnnotations(
   nodes: ReadonlyArray<FloorExportNodeRecord>,
   floorId: string,
+  names?: MakerNames,
 ): ExportAnnotationsByPage {
   const byPage: ExportAnnotationsByPage = {};
   const pinRadius = 0.0085;
@@ -370,7 +377,7 @@ export function mapFloorNodesToExportAnnotations(
 
     const pinLeft = clamp(node.xPct - pinRadius, 0.002, 1 - pinDiameter - 0.002);
     const pinTop = clamp(node.yPct - pinRadius, 0.002, 1 - pinDiameter - 0.002);
-    const pin: ExportCircle = {
+    const pin: ExportCircle & { made?: MarkMade } = {
       type: "circle",
       id: `node-pin-${node.id}`,
       leftPct: pinLeft,
@@ -397,7 +404,7 @@ export function mapFloorNodesToExportAnnotations(
       ? pinLeft + pinDiameter + 0.005
       : clamp(pinLeft - 0.005 - widthPct, 0.005, 1 - widthPct - 0.005);
     const labelTop = clamp(node.yPct - heightPct / 2, 0.005, 1 - heightPct - 0.005);
-    const label: ExportText = {
+    const label: ExportText & { made?: MarkMade } = {
       type: "text",
       id: `node-label-${node.id}`,
       leftPct: labelLeft,
@@ -431,6 +438,7 @@ export function mapFloorNodesToExportAnnotations(
       },
     };
 
+    pin.made = label.made = markMade("Node", node, names);
     (byPage[pageNumber] ??= []).push(pin, label);
   }
   return byPage;

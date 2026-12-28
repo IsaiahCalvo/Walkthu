@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type Dispatch } from "react";
 import { listenToRowNotes } from "@/lib/row-notes";
+import { readCuePages } from "@/lib/transcript-cue-pages";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { NodeRecord } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/client";
@@ -13,7 +14,6 @@ const GATHER_MS = 80;
 const RETRY_MS = 1_500;
 const RETRIES = 3;
 const READ_CHUNK = 100;
-const CATCH_UP_LIMIT = 500;
 const HIDDEN_PAUSE_MS = 15_000;
 
 // A build with no database set still opens a walk; it only isn't live.
@@ -111,7 +111,7 @@ export function useLiveNodes({
         const missed = () => (from ? rowsOfWalk().gt("updated_at", from) : rowsOfWalk().is("deleted_at", null));
         const answers = await Promise.all([
           ...(ids.length ? [rowsOfWalk().in("id", ids)] : []),
-          ...(all ? [missed().order("updated_at").limit(CATCH_UP_LIMIT)] : []),
+          ...(all ? [readCuePages((start, end) => missed().order("updated_at").order("id").range(start, end))] : []),
         ]);
         if (stopped) return;
         for (const { data, error } of answers) {
