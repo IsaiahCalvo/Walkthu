@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
-import { isInsideOpenLayer } from "./dismiss-rules";
+import { hasOpenLightPopover, isInsideOpenLayer } from "./dismiss-rules";
 import { tabStops } from "./menu-keyboard";
 
 /**
@@ -14,6 +14,9 @@ function focusInAnotherLayer(dialog: HTMLElement, at: Element | null): boolean {
   if (at === document.body || at === document.documentElement) return false;
   return isInsideOpenLayer(at);
 }
+
+/** Open dialogs that use `useDialogFocus`, oldest first. */
+const cards: RefObject<HTMLElement | null>[] = [];
 
 /**
  * A dialog keeps focus as Survey's do (#951). Tab and Shift+Tab wrap inside
@@ -49,6 +52,30 @@ export function useDialogFocus(dialogRef: RefObject<HTMLElement | null>, active 
     const dialog = dialogRef.current;
     if (dialog && !dialog.contains(document.activeElement) && document.activeElement !== document.body) return;
     if (before && before !== document.body && before.isConnected) before.focus({ preventScroll: true });
+  }, [active, dialogRef]);
+
+  // A button that turns off while it works drops focus on the page, so Escape
+  // never reached the dialog after a refused Move. The top dialog takes it.
+  useEffect(() => {
+    if (!active) return;
+    cards.push(dialogRef);
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      const dialog = dialogRef.current;
+      if (event.key !== "Escape" || event.defaultPrevented || !dialog || cards[cards.length - 1] !== dialogRef) return;
+      if (typeof HTMLDialogElement !== "undefined" && dialog instanceof HTMLDialogElement) return;
+      // The key passed on below comes through here again.
+      if (event.target instanceof Node && dialog.contains(event.target)) return;
+      if (openDialogs.length || hasOpenLightPopover() || (document.activeElement && document.activeElement !== document.body)) return;
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      dialog.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      const index = cards.lastIndexOf(dialogRef);
+      if (index !== -1) cards.splice(index, 1);
+    };
   }, [active, dialogRef]);
 
   return useCallback(

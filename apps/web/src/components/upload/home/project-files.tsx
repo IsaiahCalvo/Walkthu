@@ -36,6 +36,9 @@ import { lockedReason } from "@/lib/walkthrough-lock-copy";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export const NEED_EDIT = "You need edit access to this project.";
+/** A project lets everyone on it read a teammate's walk. Copying it or filing
+ * it elsewhere needs the walk itself (the database checks the same). */
+export const ASK_OWNER = "Ask the owner to share this document with you first.";
 export const NOT_OWNER_DELETE = "Only a document’s owner can delete it.";
 
 /** Who owns a project's document: the route sends it; Home's own list is
@@ -166,8 +169,13 @@ export function ProjectFiles({
   const ownsAll = (rows: ProjectAsset[]) =>
     Boolean(userId) && rows.every((entry) => ownerOf(entry, documentsById) === userId);
   const docsOf = (rows: ProjectAsset[]) => rows.map((entry) => ({ lock: documentsById?.get(entry.id)?.lock }));
+  const onlyThroughProject = (rows: ProjectAsset[]) => rows.some((entry) => {
+    const owner = ownerOf(entry, documentsById);
+    return Boolean(owner) && owner !== userId && !editableWalkIds.includes(entry.id) && !documentsById?.has(entry.id);
+  });
   const reasons = (rows: ProjectAsset[]) => ({
-    move: !editor ? NEED_EDIT : lockedReason(docsOf(rows), "move"),
+    move: !editor ? NEED_EDIT : onlyThroughProject(rows) ? ASK_OWNER : lockedReason(docsOf(rows), "move"),
+    copy: onlyThroughProject(rows) ? ASK_OWNER : null,
     remove: !editor ? NEED_EDIT : lockedReason(docsOf(rows), "move"),
     delete: !ownsAll(rows) ? NOT_OWNER_DELETE : lockedReason(docsOf(rows), "delete"),
   });
@@ -187,7 +195,7 @@ export function ProjectFiles({
     const why = reasons(rows);
     return [
       { key: "move", label: "Move to project…", verb: "move", icon: SELECT_ICONS.move, can: why.move ?? true, run: () => run("move", rows) },
-      { key: "copy", label: "Copy to project…", verb: "copy", icon: SELECT_ICONS.copy, run: () => run("copy", rows) },
+      { key: "copy", label: "Copy to project…", verb: "copy", icon: SELECT_ICONS.copy, can: why.copy ?? true, run: () => run("copy", rows) },
       { key: "remove", label: "Remove from project", verb: "remove", icon: SELECT_ICONS.remove, can: why.remove ?? true, run: () => run("remove", rows) },
       { key: "delete", label: "Delete", verb: "delete", icon: SELECT_ICONS.delete, danger: true, can: why.delete ?? true, run: () => run("delete", rows) },
     ];
@@ -205,7 +213,7 @@ export function ProjectFiles({
     return [
       ...(rows.length === 1 ? [{ key: "open", label: "Open" }] : []),
       { key: "move", label: "Move to project…", icon: SELECT_ICONS.move, reason: why.move },
-      { key: "copy", label: "Copy to project…", icon: SELECT_ICONS.copy },
+      { key: "copy", label: "Copy to project…", icon: SELECT_ICONS.copy, reason: why.copy },
       { key: "remove", label: "Remove from project", icon: SELECT_ICONS.remove, reason: why.remove },
       { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: why.delete },
     ];
@@ -235,12 +243,12 @@ export function ProjectFiles({
   // A desktop row (or every pick it is one of) drags onto a project in the
   // side menu: Move, out of this project (Survey's list, KAL-932).
   const canDrag = !phone && !selectMode && editor;
-  const dragProps = (entry: ProjectAsset) => canDrag ? {
+  const dragProps = (entry: ProjectAsset) => canDrag && !onlyThroughProject([entry]) ? {
     draggable: true,
     "data-dragging": draggingIds.has(entry.id) ? "true" : undefined,
     onDragStart: (event: DragEvent<HTMLElement>) => {
       const multi = selected.has(entry.id) && picked.length > 1;
-      const rows = multi ? picked : [entry];
+      const rows = multi ? picked.filter((row) => !onlyThroughProject([row])) : [entry];
       if (!multi) {
         anchor.current = entry.id;
         setSelected(new Set([entry.id]));

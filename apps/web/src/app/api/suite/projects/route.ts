@@ -117,8 +117,9 @@ export async function GET(request: Request): Promise<Response> {
           ...(typeof row?.owner_name === "string" && row.owner_name.trim() ? { ownerName: row.owner_name.trim() } : {}),
           ...(typeof row?.updated_at === "string" ? { updatedAt: row.updated_at } : {}),
           ...(signedUrl ? { preview: {
-            format: "jpeg" as const, signedUrl, originalFilename: null,
+            format: typeof row.preview.format === "string" ? row.preview.format : "jpeg", signedUrl, originalFilename: null,
             width: Number(row.preview.width) || null, height: Number(row.preview.height) || null,
+            ...([90, 180, 270].includes(row.preview.rotation) ? { rotation: row.preview.rotation as 90 | 180 | 270 } : {}),
           } } : {}),
         };
       });

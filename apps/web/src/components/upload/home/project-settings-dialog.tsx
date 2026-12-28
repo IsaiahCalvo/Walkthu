@@ -151,7 +151,7 @@ export function ProjectSettingsDialog({ project, onClose, onSaved }: {
         testId="project-settings-dialog"
         footer={(
           <>
-            <button type="button" className={buttonClass("ghost")} disabled={busy} onClick={onClose}>Cancel</button>
+            <button type="button" className={buttonClass("ghost")} disabled={busy} onClick={onClose}>{project.role === "viewer" ? "Close" : "Cancel"}</button>
             {project.role === "viewer" ? null : (
               <button type="submit" className={buttonClass("primary")} disabled={busy || !row || Boolean(problem)} aria-busy={busy || undefined}>
                 {busy ? <Spinner size={11} /> : null}

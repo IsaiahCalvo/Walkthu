@@ -80,7 +80,7 @@ it("says who made a teammate's walk, when it was edited and shows its first page
   mocks.storageFrom.mockReturnValue({ createSignedUrls });
   mocks.rpc.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({
     data: { walkthroughs: [
-      { id, name: "Plan", owner_id: "teammate", owner_name: "Ana Reyes", updated_at: "2026-12-28T10:00:00Z", preview: { path: "a/first-page.jpg", width: 1280, height: 828 } },
+      { id, name: "Plan", owner_id: "teammate", owner_name: "Ana Reyes", updated_at: "2026-12-28T10:00:00Z", preview: { path: "a/first-page.jpg", format: "png", width: 1280, height: 828, rotation: 90 } },
     ], documents: [], plot_jobs: [] },
     error: null,
   });
@@ -88,7 +88,7 @@ it("says who made a teammate's walk, when it was edited and shows its first page
   expect(createSignedUrls).toHaveBeenCalledWith(["a/first-page.jpg"], 3600);
   expect((await response.json()).walks).toEqual([{
     id, name: "Plan", ownerId: "teammate", ownerName: "Ana Reyes", updatedAt: "2026-12-28T10:00:00Z",
-    preview: { format: "jpeg", signedUrl: "https://files/a/first-page.jpg", originalFilename: null, width: 1280, height: 828 },
+    preview: { format: "png", signedUrl: "https://files/a/first-page.jpg", originalFilename: null, width: 1280, height: 828, rotation: 90 },
   }]);
 });
 

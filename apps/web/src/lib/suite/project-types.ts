@@ -24,7 +24,7 @@ export type ProjectAsset = {
    * its owner's name (also after they left), its last edit and first page. */
   ownerName?: string;
   updatedAt?: string;
-  preview?: { format: "jpeg"; signedUrl: string; originalFilename: null; width: number | null; height: number | null };
+  preview?: { format: string; signedUrl: string; originalFilename: null; width: number | null; height: number | null; rotation?: 90 | 180 | 270 };
 };
 export type ProjectList = {
   projects: ProjectEntry[];
