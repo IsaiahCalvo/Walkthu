@@ -166,6 +166,7 @@ export const CONFIG = Object.freeze({
     "src/supabaseClient.js",
     "src/utils/annotationCreationCommit.js",
     "src/utils/pdfAnnotationImporter.js",
+    "src/utils/plainPdf.js",
     "src/survey/markerShapes.js",
     "src/viewerShared.js",
   ],

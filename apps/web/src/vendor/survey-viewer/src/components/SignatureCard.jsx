@@ -43,6 +43,7 @@ import {
 } from '../signature/signaturePicture.js';
 import './SelectionPropertiesPanel.css';
 import './SignatureCard.css';
+import { useCloseCardOnPressOutside } from '../hooks/useCloseCardOnPressOutside.js';
 
 export const SIGNATURE_ITEM_PREFIX = 'signature:';
 
@@ -99,7 +100,7 @@ function ChoiceRow({ label, options, value, onChange, render }) {
   );
 }
 
-export function AddSignatureDialog({ onClose, onSaved }) {
+export function AddSignatureDialog({ onClose, onSaved, userId = null }) {
   const [tab, setTab] = useState('draw');
   // Nightly 'phone-sign': a Phone tab with a QR code (signature/phoneSign.js).
   const [phoneSignOn] = useState(() => isFeatureOn('phone-sign'));
@@ -119,7 +120,7 @@ export function AddSignatureDialog({ onClose, onSaved }) {
       ? drawnSignature(strokes, { width: PAD_W, height: PAD_H, ink, lineWidth })
       : typedSignature(text, { fontId, ink });
     if (!picture) return;
-    const row = getSignatureStore().add({ title: title.trim() || 'Signature', ...picture });
+    const row = getSignatureStore(userId).add({ title: title.trim() || 'Signature', ...picture });
     if (row) onSaved?.(row);
     onClose();
   };
@@ -148,6 +149,9 @@ export function AddSignatureDialog({ onClose, onSaved }) {
               role="tab"
               aria-selected={tab === id}
               data-signature-tab={id}
+              // Focus starts here, not in the Title: on a phone that would raise
+              // the keyboard over the pad you came to draw on.
+              data-autofocus={tab === id ? 'true' : undefined}
               className={`signature-tabs__tab${tab === id ? ' is-active' : ''}`}
               onClick={() => setTab(id)}
             >
@@ -230,10 +234,13 @@ export function AddSignatureDialog({ onClose, onSaved }) {
   );
 }
 
-export default function SignatureCard({ enabled = false, phone = false, tip = null }) {
+const closeCard = () => setSignatureCardOpen(false);
+const PRESS_OUTSIDE = { cardSelector: '[data-signature-card]', toggleLabel: 'Signature' };
+
+export default function SignatureCard({ enabled = false, phone = false, tip = null, userId = null }) {
   const isOpen = useSignatureCardOpen();
   const armedId = useArmedId();
-  const store = getSignatureStore();
+  const store = getSignatureStore(userId);
   const rows = useSyncExternalStore(store.subscribe, store.get, store.get);
   const items = useMemo(() => rows.map((row) => ({ row, item: signatureItem(row) })).filter((x) => x.item), [rows]);
   const [frame, setFrame] = useState(null);
@@ -262,12 +269,15 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
     return () => window.removeEventListener('keydown', onKey);
   }, [active, armedId, adding]);
 
+  useCloseCardOnPressOutside(active && phone && !adding, closeCard, PRESS_OUTSIDE);
+
   useEffect(() => () => setSignatureCardOpen(false), []);
   useEffect(() => { if (!active) setAdding(false); }, [active]);
 
   const pick = useCallback((item) => {
     if (pointerTypeRef.current === 'touch' || phone) {
-      placeLibraryItem(item, { center: true });
+      // As the Stamp card: it goes away, so the signature it placed is in sight.
+      if (placeLibraryItem(item, { center: true }) && phone) setSignatureCardOpen(false);
       return;
     }
     if (getArmedLibraryItem()?.item?.id === item.id) disarmLibraryItem();
@@ -362,6 +372,7 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
       )}
       {adding && (
         <AddSignatureDialog
+          userId={userId}
           onClose={() => setAdding(false)}
           onSaved={(row) => {
             // A new signature is picked at once, ready to place.

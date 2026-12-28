@@ -4,7 +4,9 @@
 // (src/home/documentSelection.js), the middle cut of a long file name
 // (src/home/fileNameDisplay.js), the ruled, graph and music papers
 // (src/home/paperTemplates.js, KAL-1001), the words for something that failed
-// (src/utils/failureWords.js, KAL-1003) and each person's chip colour
+// (src/utils/failureWords.js, KAL-1003), whether the server answers
+// (src/utils/serverReachable.js), a delete that waits for Undo
+// (src/utils/undoWindow.js, both KAL-1018) and each person's chip colour
 // (src/utils/userColors.js). Then the project page's and the library's rules
 // (KAL-1001), which import each other. Survey holds the one copy; Walkthru's
 // Home reads these.
@@ -22,7 +24,7 @@ import { fileURLToPath } from "node:url";
 export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-home");
 /** Survey files copied in flat. Each must import nothing, so the copy runs as it is. */
-const FLAT_FILES = ["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/fileNameDisplay.js", "src/home/paperTemplates.js", "src/utils/failureWords.js", "src/utils/userColors.js"];
+const FLAT_FILES = ["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/fileNameDisplay.js", "src/home/paperTemplates.js", "src/utils/failureWords.js", "src/utils/serverReachable.js", "src/utils/undoWindow.js", "src/utils/userColors.js"];
 /** Survey files that import each other. They keep Survey's own folders, so those imports still point at one another. */
 const TREE_FILES = ["src/home/accessRows.js", "src/home/inviteSendSummary.js", "src/home/projectNameRules.js", "src/library/libraryModel.js", "src/library/libraryStore.js", "src/projectAccess/projectAccess.js", "src/projectItems/projectActivity.js", "src/projectItems/projectItems.js", "src/projectPhotos/projectPhotos.js", "src/teamPlus/teamCsv.js", "src/utils/searchText.js"];
 export const FILES = Object.freeze([...FLAT_FILES, ...TREE_FILES]);
