@@ -126,9 +126,6 @@ export async function buildVercelOutput(options = {}) {
     banner: {
       js: 'import { createRequire as __walkthruCreateRequire } from "node:module"; const require = __walkthruCreateRequire(import.meta.url);',
     },
-    // Browser only: it unlocks a PDF with the PDF engine and its .wasm file.
-    // Survey's form-field code names it, but no /api route calls that part.
-    external: ["@/lib/pdf-export/plain-pdf"],
     logLevel: options.silent ? "silent" : "info",
   });
 
