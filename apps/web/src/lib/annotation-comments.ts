@@ -180,10 +180,13 @@ export function mentionQueryAt(text: string, caret: number): { start: number; qu
   return { start: before.length - match[2]!.length - 1, query: match[2]! };
 }
 
+/** Guests on an edit link have no email, so nothing would tell them of an @mention. */
+const isGuest = (person: CommentPerson) => !person.email;
+
 export function matchPeople(people: readonly CommentPerson[], query: string, exclude: readonly string[] = []) {
   const q = query.toLowerCase();
   return people
-    .filter((p) => !exclude.includes(p.id))
+    .filter((p) => !isGuest(p) && !exclude.includes(p.id))
     .filter((p) => !q || personLabel(p).toLowerCase().includes(q) || (p.email ?? "").toLowerCase().includes(q))
     .slice(0, 6);
 }
