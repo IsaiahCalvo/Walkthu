@@ -25,12 +25,14 @@ const db = vi.hoisted(() => ({
   auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "me" } } }) },
   schema: vi.fn().mockReturnThis(), from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
   is: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), order: vi.fn(), in: vi.fn(),
+  rpc: vi.fn(),
 }));
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => db }));
 
 beforeEach(() => {
   db.order.mockResolvedValue({ data: [] });
   db.in.mockResolvedValue({ data: [] });
+  db.rpc.mockResolvedValue({ data: [] });
 });
 afterEach(() => {
   cleanup();
@@ -134,6 +136,19 @@ describe("Team in the preview pane", () => {
     expect(mocks.invites).not.toHaveBeenCalled();
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
     expect(screen.getAllByRole("listitem")[1].textContent).toContain("Sam Lee (you)");
+  });
+
+  it("names the owner and everyone else on someone else's", async () => {
+    db.rpc.mockResolvedValue({ data: [
+      { user_id: "bo", name: null, email: "bo@example.com" }, { user_id: "me", name: "Sam Lee", email: "sam@example.com" },
+      { user_id: "them", name: "Ana Ruiz", email: "ana@example.com" },
+    ] });
+    render(<DocumentTeam walkthrough={{ id: "w-1", owner_id: "them", shared_by_me: false }} account={me} />);
+    await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(3));
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "ARAna RuizOwner", "SLSam Lee (you)", expect.stringContaining("bo"),
+    ]);
+    expect(db.rpc).toHaveBeenCalledWith("annotation_comment_people", { p_walkthrough_id: "w-1" });
   });
 });
 

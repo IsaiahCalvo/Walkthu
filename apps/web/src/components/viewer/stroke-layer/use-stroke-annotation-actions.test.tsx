@@ -612,7 +612,7 @@ describe("useStrokeAnnotationActions", () => {
     });
   });
 
-  it("rolls a stale revision back and requires an authoritative reload", async () => {
+  it("rolls a stale revision back and says someone else changed it", async () => {
     mutateSavedAnnotationsAction.mockResolvedValue({
       ok: false,
       reason: "Annotation changed. Refresh and try again.",
@@ -626,7 +626,7 @@ describe("useStrokeAnnotationActions", () => {
     expect(result.current.mutationError).toEqual(
       expect.objectContaining({ retryable: false }),
     );
-    expect(result.current.mutationError?.message).toMatch(/reload/i);
+    expect(result.current.mutationError?.message).toMatch(/someone else changed/i);
   });
 
   it("replays a failed request with the exact mutation id", async () => {

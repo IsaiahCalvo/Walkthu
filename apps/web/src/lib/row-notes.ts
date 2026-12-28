@@ -14,7 +14,7 @@ const ROW_NOTES_EVENT = "rows";
 const REFUSED_RETRY_MS = 2_000;
 const REFUSED_RETRY_MAX_MS = 10 * 60_000;
 
-export type RowNote = { table: string; op: "INSERT" | "UPDATE" | "DELETE"; rows: Array<{ id?: string }> };
+export type RowNote = { table: string; op: "INSERT" | "UPDATE" | "DELETE"; rows: Array<{ id?: string; version?: number }> };
 type Client = Pick<SupabaseClient, "channel" | "removeChannel">;
 
 // client -> topic -> the channel on its way out. supabase.channel(topic) hands

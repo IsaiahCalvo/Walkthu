@@ -183,6 +183,10 @@ export function useStrokeAnnotationActions({
     },
     [],
   );
+  const isOwnRevision = useCallback(
+    (annotationId: string, revision: number) => ownRevisionsRef.current.has(`${annotationId}:${revision - 1}`),
+    [],
+  );
   // New marks the server has not answered for yet.
   const unsavedMarksRef = useRef(new Map<string, PendingMark>());
   const shelvedMarksRef = useRef(new Set<string>());
@@ -701,7 +705,7 @@ export function useStrokeAnnotationActions({
         else keepForRetry(preparedChanges.map((change) => change.annotation.id), commit);
         setMutationError({
           message: stale
-            ? "That annotation changed elsewhere. The previous version was restored; reload before editing it."
+            ? "Someone else changed that annotation first, so your change wasn’t saved."
             : timedOut
               ? "Saving that annotation change timed out. The previous version was restored. Try again."
               : "Couldn’t save that annotation change. The previous version was restored. Try again.",
@@ -934,7 +938,7 @@ export function useStrokeAnnotationActions({
           if (cancelled) return;
           retryRef.current = null;
           setMutationError({
-            message: "A mark edit made with no connection couldn’t be saved because the mark changed elsewhere. Reload to see the saved version.",
+            message: "A change made with no connection wasn’t saved, because someone else changed that annotation first.",
             retryable: false,
           });
         },
@@ -1029,6 +1033,7 @@ export function useStrokeAnnotationActions({
     discardMutationRetry: dismissMutationError,
     mutationBusy,
     noteOwnRevisions,
+    isOwnRevision,
   };
 }
 

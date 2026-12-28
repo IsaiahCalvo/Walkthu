@@ -12,12 +12,15 @@ import {
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { expandGroupSelection } from "./mark-groups";
+import type { LiveMark } from "./use-live-marks";
 import { useViewerActiveState } from "../viewer-active-state";
 import {
   annotationIdsForAvailableEvent,
+  annotationPageKey,
   mergeEffectiveAnnotations,
   allAnnotationsApiUrl,
   mergeFetchedAnnotationsByPage,
+  mergeLiveMarks,
   pageAnnotationsApiUrl,
   type OptimisticAnnotationPatch,
 } from "./stroke-layer-model";
@@ -321,6 +324,36 @@ export function useStrokeAnnotationState(
     [],
   );
 
+  // Marks another person drew, changed or deleted while the walk is open.
+  const takeLiveMarks = useCallback(
+    async (marks: LiveMark[]) => {
+      // A page still being read may answer with how it was a moment ago.
+      await Promise.all(marks.map(({ record }) => record && pageRequestCacheRef.current.get(annotationPageKey(record))));
+      const gone = marks.filter(({ record }) => !record).map(({ id }) => id);
+      const here = marks.flatMap(({ record }) => record ?? []);
+      if (here.length > 0) {
+        // A page not read yet brings its marks when it is.
+        const read = here.filter((mark) => pageRequestCacheRef.current.has(annotationPageKey(mark)));
+        setLoadedAnnotationsByPage((prev) => mergeLiveMarks(prev, read));
+        setOptimisticUpdated((prev) => {
+          const old = here.filter((mark) => prev.has(mark.id) && (prev.get(mark.id)!.revision ?? 0) < (mark.revision ?? 0));
+          if (old.length === 0) return prev;
+          const next = new Map(prev);
+          for (const mark of old) next.delete(mark.id);
+          return next;
+        });
+        setOptimisticDeleted((prev) => {
+          if (!here.some((mark) => prev.has(mark.id))) return prev;
+          const next = new Set(prev);
+          for (const mark of here) next.delete(mark.id);
+          return next;
+        });
+      }
+      if (gone.length > 0) markAnnotationsDeletedFromEvent(gone);
+    },
+    [markAnnotationsDeletedFromEvent],
+  );
+
   // A pick of one group member picks the whole group (Nightly).
   const effectiveByPageRef = useRef<Record<string, AnnotationRecord[]>>({});
   const withGroups = useCallback(
@@ -427,6 +460,21 @@ export function useStrokeAnnotationState(
     ],
   );
 
+  const recordsRef = useRef(recordsByPage);
+  useEffect(() => {
+    recordsRef.current = recordsByPage;
+  }, [recordsByPage]);
+  const shownRevision = useCallback(
+    (annotationId: string) => {
+      for (const rows of Object.values(recordsRef.current)) {
+        const mark = rows.find((row) => row.id === annotationId);
+        if (mark) return mark.revision;
+      }
+      return undefined;
+    },
+    [],
+  );
+
   // A stored page scale is sheet metadata. Keep it out of pick, paint and markup lists.
   const { committedByPage, scaleRecords } = useMemo(() => {
     const committedByPage: Record<string, AnnotationRecord[]> = {};
@@ -504,5 +552,7 @@ export function useStrokeAnnotationState(
     clearSelection,
     loadPageAnnotations,
     loadAllAnnotations,
+    takeLiveMarks,
+    shownRevision,
   };
 }
