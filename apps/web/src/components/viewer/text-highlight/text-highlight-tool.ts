@@ -1,6 +1,7 @@
 import {
   mergeLineRects,
   type PctRect,
+  type TextTurn,
 } from "@/lib/text-markup";
 import {
   buildRectanglesForMatch,
@@ -21,7 +22,15 @@ const START_REACH_PX = 14;
 type Point = { xPct: number; yPct: number };
 type Measurer = Parameters<typeof buildRectanglesForMatch>[4];
 
-export type TextHighlightPick = { text: string; rects: PctRect[] };
+/** `turn` is there only for words that don't read level. */
+export type TextHighlightPick = { text: string; rects: PctRect[]; turn?: TextTurn };
+
+/** The way most of the words read, by how far they run. */
+export function turnOfMost(runs: ReadonlyArray<{ turn?: TextTurn; length: number }>): TextTurn {
+  const total = new Map<TextTurn, number>();
+  for (const { turn = 0, length } of runs) total.set(turn, (total.get(turn) ?? 0) + length);
+  return [...total].reduce<[TextTurn, number]>((most, one) => (one[1] > most[1] ? one : most), [0, 0])[0];
+}
 
 function isWordChar(char: string | undefined) {
   return !!char && /[\p{L}\p{N}_'-]/u.test(char);
@@ -64,6 +73,7 @@ export function pickTextBetween(
     multiplyPdfMatrices,
     measureTextWidth,
   );
+  const turn = turnOfMost(boxes.map((box) => ({ turn: box.turn, length: Math.max(box.width, box.height) })));
   const rects = mergeLineRects(
     boxes.map((box) => ({
       left: box.x / size.width,
@@ -71,9 +81,10 @@ export function pickTextBetween(
       right: (box.x + box.width) / size.width,
       bottom: (box.y + box.height) / size.height,
     })),
+    turn,
   );
   if (rects.length === 0) return null;
-  return { text: textBetween(pageData, lo, hi), rects };
+  return { text: textBetween(pageData, lo, hi), rects, ...(turn ? { turn } : {}) };
 }
 
 /** The words in [lo, hi), with a space where one run of text ends. */

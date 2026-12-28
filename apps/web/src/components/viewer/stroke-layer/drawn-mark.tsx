@@ -16,8 +16,10 @@ import {
   textMarkupBoxes,
   textMarkupDrawing,
   textMarkupPathData,
+  textTurnOf,
   type SavedTextMarkupKind,
   type TextMarkupBox,
+  type TextTurn,
 } from "@/lib/text-markup";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { PX_PER_PT } from "./callout-leader";
@@ -94,6 +96,7 @@ export function DrawnMark({
           <TextMarkupShape
             kind={stroke.textMarkup.kind}
             boxes={textMarkupBoxes(stroke.textMarkup.quads, pageRect.w, pageRect.h)}
+            turn={textTurnOf(stroke)}
             color={stroke.color}
             opacity={stroke.opacity}
             unitScale={unitScale}
@@ -570,17 +573,20 @@ export function SolidHighlights({
 export function TextMarkupShape({
   kind,
   boxes,
+  turn,
   color,
   opacity,
   unitScale,
 }: {
   kind: SavedTextMarkupKind;
   boxes: readonly TextMarkupBox[];
+  /** The way the words read, when they aren't level. */
+  turn?: TextTurn;
   color: string;
   opacity: number;
   unitScale: number;
 }) {
-  const drawing = textMarkupDrawing(kind, boxes, unitScale);
+  const drawing = textMarkupDrawing(kind, boxes, unitScale, turn);
   const d = textMarkupPathData(drawing);
   if (drawing.lineWidth === null) {
     return <path d={d} fill={color} fillOpacity={screenHighlightOpacity(opacity)} />;

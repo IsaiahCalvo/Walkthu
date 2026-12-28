@@ -844,12 +844,10 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
     const at = (xPct: number, yPct: number) => pctPointToPdfPoint({ xPct, yPct }, media, rotation);
     const right = band.leftPct + band.widthPct;
     const bottom = band.topPct + band.heightPct;
-    return {
-      tl: at(band.leftPct, band.topPct),
-      tr: at(right, band.topPct),
-      bl: at(band.leftPct, bottom),
-      br: at(right, bottom),
-    };
+    // From the words' own top left round, so another reader draws the line under them too.
+    const ring = [at(band.leftPct, band.topPct), at(right, band.topPct), at(right, bottom), at(band.leftPct, bottom)];
+    const corner = (index: number) => ring[(index + (annotation.turn ?? 0) / 90) % 4]!;
+    return { tl: corner(0), tr: corner(1), br: corner(2), bl: corner(3) };
   });
   const quadPoints = corners.flatMap(({ tl, tr, bl, br }) => [
     tl.x, tl.y,
@@ -868,6 +866,7 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
       height: band.heightPct * display.heightPt,
     })),
     1,
+    annotation.turn,
   );
   const runs = drawing.runs.map((run) =>
     run.map(({ x, y }) => pctPointToPdfPoint({ xPct: x / display.widthPt, yPct: y / display.heightPt }, media, rotation)),

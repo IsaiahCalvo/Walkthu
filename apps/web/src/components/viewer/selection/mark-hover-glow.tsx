@@ -1,6 +1,6 @@
 import { counterDrawing } from "@/lib/counter-marks";
 import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
-import { textMarkupBoxes, textMarkupDrawing, textMarkupPathData } from "@/lib/text-markup";
+import { textMarkupBoxes, textMarkupDrawing, textMarkupPathData, textTurnOf } from "@/lib/text-markup";
 import { measurePill, pillUnit } from "../stroke-layer/measure-marks";
 import { savedMeasureMark, strokeDimension } from "../stroke-layer/measured-mark";
 import { visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
@@ -109,7 +109,7 @@ export function MarkHoverGlow({
   if (stroke.textMarkup) {
     const { kind, quads } = stroke.textMarkup;
     if (!quads.length) return null;
-    const drawing = textMarkupDrawing(kind, textMarkupBoxes(quads, pageWidth, pageHeight), cloudUnitScale);
+    const drawing = textMarkupDrawing(kind, textMarkupBoxes(quads, pageWidth, pageHeight), cloudUnitScale, textTurnOf(stroke));
     // Round a highlight's edge, along a line.
     const band = drawing.closed;
     return (

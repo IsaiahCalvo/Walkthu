@@ -279,6 +279,25 @@ describe("text highlights in exported PDFs", () => {
     expect(bm).toBeInstanceOf(PDFName);
     expect(bm?.toString()).toBe("/Multiply");
   });
+
+  it("writes an underline on sideways words with its corners from the words' own top left (KAL-1030)", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([720, 720]);
+    const points = [[0.1, 0.2], [0.12, 0.2], [0.12, 0.6], [0.1, 0.6], [0.1, 0.2]].map(([xPct, yPct]) => ({ xPct: xPct!, yPct: yPct! }));
+    const bytes = await bakeAnnotationsIntoPdf(await doc.save(), assembleFloorExportAnnotations([{
+      id: "00000000-0000-4000-8000-000000000001", walkthroughId, floorId, pageIndex: 0, kind: "highlighter", revision: 1,
+      stroke: {
+        points, geometry: { type: "centerline", segments: [points] }, color: "#0000ff", opacity: 1, widthPx: 1, rotationDeg: 270,
+        textMarkup: { kind: "underline", text: "STAIR 2", quads: [quad(0.1, 0.2, 0.12, 0.6)] },
+      },
+    }], floorId), { returnAudit: true }) as BakeResult;
+    const out = await PDFDocument.load(bytes.bytes);
+    const mark = (out.getPage(0).node.lookup(PDFName.of("Annots")) as PDFArray).asArray().map((ref) => out.context.lookup(ref) as PDFDict)
+      .find((dict) => dict.lookup(PDFName.of("Subtype"))?.toString() === "/Underline")!;
+    const corners = (mark.lookup(PDFName.of("QuadPoints")) as PDFArray).asArray().map((one) => Math.round(Number(one.toString())));
+    // Top left, top right, bottom left, bottom right of the words; y runs up the PDF page.
+    expect(corners).toEqual([72, 288, 72, 576, 86, 288, 86, 576]);
+  });
 });
 
 function extGStateBm(dict: PDFDict) {

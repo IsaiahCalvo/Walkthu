@@ -20,3 +20,15 @@ export function fakePageText(): PageTextData {
     viewportSize: { width: 600, height: 400 },
   };
 }
+
+/** The same page with one more line, "STAIR 2", that reads up the side: 10 px text, from (50, 300) to (50, 258) on screen. */
+export function fakeSidewaysText(): PageTextData {
+  const page = fakePageText();
+  const str = "STAIR 2";
+  return {
+    ...page,
+    text: page.text + str,
+    items: [...page.items, { str, width: str.length * 6, height: 10, transform: [0, 10, -10, 0, 50, 100], fontName: "f" }],
+    ranges: [...page.ranges, { start: page.text.length, end: page.text.length + str.length, itemIndex: 2 }],
+  };
+}
