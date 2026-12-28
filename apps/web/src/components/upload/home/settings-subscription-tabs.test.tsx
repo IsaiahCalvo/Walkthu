@@ -127,7 +127,7 @@ describe("Subscription: Usage", () => {
     show();
     openUsage();
     expect((await screen.findByRole("alert")).textContent).toContain("Could not load usage.");
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("progressbar", { name: "Storage" })).toBeTruthy();
   });
 

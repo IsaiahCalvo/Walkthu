@@ -239,7 +239,7 @@ describe("summary (meeting notes) offline failure, retry, and conflict (#582)", 
     ).toHaveValue("Lobby camera verified.\nAdded offline line.");
     expect(onSaved).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     await waitFor(() => {
       expect(onSaved).toHaveBeenCalledTimes(1);
@@ -313,7 +313,7 @@ describe("summary (meeting notes) offline failure, retry, and conflict (#582)", 
     );
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    const retryButton = await screen.findByRole("button", { name: "Retry" });
+    const retryButton = await screen.findByRole("button", { name: "Try again" });
     fireEvent.click(retryButton);
     fireEvent.click(retryButton);
     fireEvent.click(screen.getByRole("button", { name: /Sav/i }));
@@ -353,7 +353,7 @@ describe("summary (meeting notes) offline failure, retry, and conflict (#582)", 
     );
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    const retryButton = await screen.findByRole("button", { name: "Retry" });
+    const retryButton = await screen.findByRole("button", { name: "Try again" });
     fireEvent.click(retryButton);
 
     await waitFor(() => {
@@ -393,12 +393,12 @@ describe("summary (meeting notes) offline failure, retry, and conflict (#582)", 
     );
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Summary changed. Refresh and try again.");
     expect(
-      screen.queryByRole("button", { name: "Retry" }),
+      screen.queryByRole("button", { name: "Try again" }),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("textbox", { name: "Summary document editor" }),

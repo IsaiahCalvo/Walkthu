@@ -16,7 +16,7 @@ export function UploadBanner({ message, onRetry }: Props) {
           onClick={onRetry}
           className="rounded-md border border-[var(--destructive)] px-3 py-1 text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elev-1)]"
         >
-          Retry
+          Try again
         </button>
       ) : null}
     </div>

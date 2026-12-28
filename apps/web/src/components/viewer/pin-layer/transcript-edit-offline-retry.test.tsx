@@ -230,7 +230,7 @@ describe("transcript edit offline failure and retry (#572)", () => {
     expect(screen.getByRole("textbox")).toHaveValue("Door 4.2 remains blocked.");
     expect(onSaved).not.toHaveBeenCalled();
 
-    const retryButton = screen.getByRole("button", { name: "Retry" });
+    const retryButton = screen.getByRole("button", { name: "Try again" });
     fireEvent.click(retryButton);
 
     await waitFor(() => {
@@ -326,7 +326,7 @@ describe("transcript edit offline failure and retry (#572)", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    const retryButton = await screen.findByRole("button", { name: "Retry" });
+    const retryButton = await screen.findByRole("button", { name: "Try again" });
     fireEvent.click(retryButton);
     fireEvent.click(retryButton);
     fireEvent.click(screen.getByRole("button", { name: /Sav/i }));
@@ -392,7 +392,7 @@ describe("transcript edit offline failure and retry (#572)", () => {
       }),
     ).toBeChecked();
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     await waitFor(() => {
       expect(onSaved).toHaveBeenCalledTimes(1);

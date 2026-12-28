@@ -69,6 +69,7 @@ const Viewer = dynamic(
 
 const HOME_LAYER = "__home__";
 const FILE_GONE = "That file is no longer on this device.";
+const PDF_GONE = "This file’s PDF can’t be read any more on this device. Import the PDF again to keep working.";
 const ACCOUNT_NOTE_MS = 6_000;
 const NO_LABELS: HomeLabels = { byDoc: new Map(), of: () => [], add: () => {}, remove: () => {} };
 
@@ -232,7 +233,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
     void Promise.all([readDeviceWalkthrough(activeId), readDeviceWalkthroughBytes(activeId)]).then(([file, bytes]) => {
       if (cancelled) return;
       if (!file || !bytes) {
-        showToast({ kind: "error", text: FILE_GONE });
+        showToast({ kind: "error", text: file ? PDF_GONE : FILE_GONE });
         closeFile(activeId);
         void refreshFiles();
         return;
@@ -366,7 +367,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
     for (const doc of docs) {
       const [file, bytes] = await Promise.all([readDeviceWalkthrough(doc.id), readDeviceWalkthroughBytes(doc.id)]);
       if (file && bytes) saveBlob(new Blob([bytes], { type: "application/pdf" }), file.filename);
-      else showToast({ kind: "error", text: FILE_GONE });
+      else showToast({ kind: "error", text: file ? PDF_GONE : FILE_GONE });
     }
   }, [showToast]);
 

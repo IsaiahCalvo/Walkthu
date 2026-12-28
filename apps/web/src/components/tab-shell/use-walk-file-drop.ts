@@ -32,7 +32,7 @@ export function useWalkFileDrop({
       return;
     }
     showToast(`“${file.name}”: ${reason}`, "error", {
-      action: retry ? { label: "Retry", onClick: retry, id: file.name } : undefined,
+      action: retry ? { label: "Try again", onClick: retry, id: file.name } : undefined,
     });
   }
 

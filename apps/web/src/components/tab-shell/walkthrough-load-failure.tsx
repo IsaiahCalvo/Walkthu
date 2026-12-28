@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouterLocation } from "@/lib/web-runtime/navigation";
 import { takePaintedRailsDown } from "@/lib/painted-rails";
@@ -71,6 +71,14 @@ export function WalkthroughLoadFailure({
   /** A way out when there is nothing to retry, such as a deleted walkthrough. */
   homeLink?: boolean;
 }) {
+  // Back online, it tries once more by itself.
+  const retry = useRef(onRetry);
+  useEffect(() => { retry.current = onRetry; }, [onRetry]);
+  useEffect(() => {
+    const again = () => retry.current?.();
+    window.addEventListener("online", again);
+    return () => window.removeEventListener("online", again);
+  }, []);
   const box = (
     <div
       data-load-failure={compact ? "compact" : undefined}
@@ -91,7 +99,7 @@ export function WalkthroughLoadFailure({
             className="mt-3 rounded border border-[var(--border-2)] px-3 py-1.5 text-sm text-[var(--text-primary)]"
             onClick={onRetry}
           >
-            Retry
+            Try again
           </button>
         ) : null}
         {homeLink ? (

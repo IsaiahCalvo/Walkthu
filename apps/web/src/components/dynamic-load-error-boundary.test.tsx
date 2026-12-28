@@ -39,7 +39,7 @@ describe("DynamicLoadErrorBoundary", () => {
     );
     expect(consoleError).toHaveBeenCalledWith("[shell:load-failed]");
     expect(onError).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(retry).toHaveBeenCalledOnce();
   });
 });

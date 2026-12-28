@@ -2,11 +2,11 @@
 
 import { useCallback } from "react";
 import {
-  canKeepOffline,
   makeAvailableOffline,
   removeOfflineCopy,
   useOfflineCopies,
 } from "@/lib/desktop/offline-copies";
+import { canKeepOffline } from "@/lib/desktop/desktop-app";
 import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import type { OfflineCopy } from "./walkthrough-card-menu";
 import type { HomeToastInput } from "./home-toast";

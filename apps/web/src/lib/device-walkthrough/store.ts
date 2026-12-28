@@ -4,7 +4,7 @@
 // tabs on the same file never wipe each other's work.
 
 import { removeLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
-import type { DeviceWalkthrough } from "./model";
+import { mendDeviceWalkthrough, type DeviceWalkthrough } from "./model";
 
 export const DEVICE_WALKTHROUGH_DB_NAME = "walkthru-device-files";
 const DB_VERSION = 1;
@@ -100,7 +100,9 @@ export async function listDeviceWalkthroughs(env?: DeviceStoreEnv): Promise<Devi
   if (!db) return [];
   try {
     const rows = await result(db.transaction(FILES, "readonly").objectStore(FILES).getAll());
-    return ((rows ?? []) as DeviceWalkthrough[]).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return (rows ?? [])
+      .flatMap((row) => mendDeviceWalkthrough(row) ?? [])
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   } catch {
     return [];
   }
@@ -114,7 +116,7 @@ export async function readDeviceWalkthrough(
   if (!db) return null;
   try {
     const row = await result(db.transaction(FILES, "readonly").objectStore(FILES).get(id));
-    return (row as DeviceWalkthrough | undefined) ?? null;
+    return mendDeviceWalkthrough(row);
   } catch {
     return null;
   }
@@ -150,7 +152,7 @@ export async function updateDeviceWalkthrough<T>(
     const transaction = db.transaction(FILES, "readwrite");
     const store = transaction.objectStore(FILES);
     const finished = done(transaction);
-    const current = (await result(store.get(id))) as DeviceWalkthrough | undefined;
+    const current = mendDeviceWalkthrough(await result(store.get(id)));
     if (!current) {
       transaction.abort();
       await finished;

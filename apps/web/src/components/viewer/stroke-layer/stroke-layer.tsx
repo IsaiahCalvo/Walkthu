@@ -2387,7 +2387,7 @@ export function StrokeLayer({
               onClick={() => void retryMutation()}
               className={TOAST_ACTION}
             >
-              Retry
+              Try again
             </button>
           ) : null}
           <button

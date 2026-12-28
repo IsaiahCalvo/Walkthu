@@ -204,7 +204,7 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
       <WalkthroughLoadFailure
         {...loadFailureWords(currentLoadState.noAnswer, {
           title: "Couldn’t load walkthrough",
-          message: "Try the request again.",
+          message: "The problem may be on our side. Try again in a minute.",
         })}
         onRetry={() => {
           setLoadState({ status: "loading", walkthroughId });

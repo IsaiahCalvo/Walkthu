@@ -51,7 +51,7 @@ function UploadHarness({
         Global
       </button>
       <button type="button" onClick={() => onRetryMediaUpload("local-1")}>
-        Retry
+        Try again
       </button>
       <button type="button" onClick={() => onDismissMediaUpload("local-1")}>
         Dismiss
@@ -205,7 +205,7 @@ describe("usePopupMediaUpload", () => {
       nodeId: "node-1",
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(dispatch).toHaveBeenCalledWith({
       type: "MEDIA_UPLOAD_RETRY",
       pinId: "node-1",

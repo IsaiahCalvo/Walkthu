@@ -91,7 +91,7 @@ function Harness({
         {label}
       </button>
       <button type="button" onClick={() => void actions.retry()}>
-        Retry
+        Try again
       </button>
     </div>
   );
@@ -207,7 +207,7 @@ describe("useImportedAnnotationEditActions", () => {
     expect(screen.getByTestId("message").textContent).toContain("Try again");
     const mutationId = mocks.commit.mock.calls[0]?.[0].mutationId;
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(screen.getByRole("status").textContent).toBe("saved"));
     expect(mocks.commit.mock.calls[1]?.[0].mutationId).toBe(mutationId);
     expect(applyPersistedEdits).toHaveBeenCalledTimes(1);
@@ -261,7 +261,7 @@ describe("useImportedAnnotationEditActions", () => {
     expect(applyPersistedEdits).toHaveBeenCalledWith([currentEdit]);
     expect(rollbackAnnotation).not.toHaveBeenCalled();
     expect(screen.getByTestId("can-retry").textContent).toBe("false");
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(mocks.commit).toHaveBeenCalledTimes(1);
   });
 

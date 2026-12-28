@@ -56,19 +56,32 @@ export const desktopHooks: {
 /** Sent on window after a save reached the server, so the kept walk is read again. */
 export const DESKTOP_SAVED_EVENT = "walkthru:desktop-saved";
 
+/** A phone app's web view and a page that isn't secure have neither. */
+export function canKeepOffline(): boolean {
+  return typeof window !== "undefined" && "caches" in window && Boolean(window.navigator.serviceWorker);
+}
+
 export type LoadFailureWords = { title: string; message: string };
 
 /**
  * What to say when a walk didn't load. `noAnswer`: the server couldn't be
  * reached. In the desktop app that means the walk was never opened there,
- * or it would have come from this computer.
+ * or it would have come from this computer. In a browser, Survey's words.
  */
 export function loadFailureWords(noAnswer: boolean | undefined, words: LoadFailureWords): LoadFailureWords {
-  if (!noAnswer || !isDesktopApp()) return words;
-  return {
-    title: "This walk isn’t on this computer yet",
-    message: "Open it once with a connection and it’s kept here.",
-  };
+  if (!noAnswer) return words;
+  if (isDesktopApp()) {
+    return {
+      title: "This walk isn’t on this computer yet",
+      message: "Open it once with a connection and it’s kept here.",
+    };
+  }
+  return navigator.onLine === false
+    ? {
+        title: "You’re offline",
+        message: `This walk isn’t kept on this device, so it needs a connection to open. It opens by itself when you’re back online.${canKeepOffline() ? " Next time, use Make available offline to open it with no signal." : ""}`,
+      }
+    : { ...words, message: "We can’t reach the server. Check your connection and try again." };
 }
 
 /** Only what desktopHooks.startWalk doesn't do, such as a job package, still needs the server. */

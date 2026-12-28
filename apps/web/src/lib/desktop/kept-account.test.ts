@@ -86,12 +86,16 @@ describe("who is signed in, in the desktop app", () => {
 
 describe("words", () => {
   const words = { title: "Couldn't load walkthrough", message: "Try again." };
-  it("says why in the desktop app, and nothing new on the web", () => {
+  it("says why, in the desktop app and in a browser", () => {
     expect(loadFailureWords(true, words).title).toMatch(/isn’t on this computer yet/);
     expect(loadFailureWords(false, words)).toBe(words);
     expect(newWalkFailureReason("Try again.")).toMatch(/needs a connection/);
     delete window.kalvoeDesktop;
-    expect(loadFailureWords(true, words)).toBe(words);
+    expect(loadFailureWords(true, words)).toEqual({ ...words, message: "We can’t reach the server. Check your connection and try again." });
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    expect(loadFailureWords(true, words).title).toBe("You’re offline");
+    expect(loadFailureWords(false, words)).toBe(words);
+    online.mockRestore();
     expect(newWalkFailureReason("Try again.")).toBe("Try again.");
     keep(me);
     expect(readKeptAccount()).toBeNull();

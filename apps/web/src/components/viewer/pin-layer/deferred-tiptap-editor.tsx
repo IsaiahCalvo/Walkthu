@@ -43,7 +43,7 @@ export function DeferredTipTapEditor(props: TipTapEditorProps) {
             setLoadAttempt((attempt) => attempt + 1);
           }}
         >
-          Retry
+          Try again
         </button>
       </div>
     );

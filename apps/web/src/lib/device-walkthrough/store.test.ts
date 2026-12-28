@@ -47,6 +47,17 @@ describe("the no-account file store", () => {
     expect((await listDeviceWalkthroughs(env)).map((file) => file.id)).toEqual(["new", "old"]);
   });
 
+  it("keeps showing every file when one saved record is damaged", async () => {
+    await addDeviceWalkthrough(fileOf("good", "2026-11-16T12:00:00.000Z"), bytes(), env);
+    const damaged = { id: "bad", filename: "Level 2.pdf", annotations: [null, { id: "m" }] };
+    await addDeviceWalkthrough(damaged as unknown as ReturnType<typeof fileOf>, bytes(), env);
+
+    expect((await listDeviceWalkthroughs(env)).map((file) => file.id)).toEqual(["good", "bad"]);
+    expect(await readDeviceWalkthrough("bad", env)).toMatchObject({ name: "Level 2", annotations: [], pageOrder: [] });
+    expect(await updateDeviceWalkthrough("bad", (file) => ({ file: { ...file, name: "Mended" }, result: true }), env)).toBe(true);
+    expect((await readDeviceWalkthrough("bad", env))?.name).toBe("Mended");
+  });
+
   it("changes the newest saved record, so a second change builds on the first", async () => {
     await addDeviceWalkthrough(fileOf("a", "2026-11-16T12:00:00.000Z"), bytes(), env);
     const bump = () =>

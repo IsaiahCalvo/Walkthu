@@ -164,7 +164,7 @@ export function GlobalWorkspaceMeetingNotesTab({
             disabled={summaryRetry.writing}
             className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1 text-[12px] font-medium text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-progress disabled:opacity-60"
           >
-            Retry
+            Try again
           </button>
         </div>
       ) : null}
@@ -226,7 +226,7 @@ export function GlobalWorkspaceMeetingNotesTab({
                   disabled={savingMeetingNotes}
                   className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Retry
+                  Try again
                 </button>
               ) : null}
             </div>

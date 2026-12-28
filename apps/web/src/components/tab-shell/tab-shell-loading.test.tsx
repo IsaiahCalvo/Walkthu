@@ -178,7 +178,7 @@ describe("TabShell viewer loading state", () => {
     expect(screen.getByRole("alert")).toBeTruthy();
     expect(screen.getByText("Couldn’t load walkthrough")).toBeTruthy();
     expect(screen.queryByTestId("stale-route-content")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(registryMock.retryWalkthrough).toHaveBeenCalledWith("walk-1");
   });
 
@@ -205,7 +205,7 @@ describe("TabShell viewer loading state", () => {
     expect(
       screen.getByText("Some walkthrough content didn’t load"),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(registryMock.retryWalkthrough).toHaveBeenCalledWith("walk-1");
   });
 
