@@ -2,7 +2,7 @@
 
 import { purchaseUiHidden } from "@/lib/purchase-ui";
 import type { AccountPlan } from "@/lib/account-plan";
-import { createSuiteProject, linkProjectWalk, archiveSuiteProject } from "@/lib/suite/project-client";
+import { createSuiteProject, linkProjectWalk, archiveSuiteProject, renameSuiteProject } from "@/lib/suite/project-client";
 import type { ProjectAssets, ProjectEntry } from "@/lib/suite/project-types";
 import { createClient } from "@/utils/supabase/client";
 import { PROJECT_PHOTOS_BUCKET } from "@/vendor/survey-home/projectPhotos/projectPhotos.js";
@@ -66,6 +66,8 @@ export async function saveProjectSettings(project: ProjectSettingsRow, changes: 
   const patch: Record<string, string | null> = {};
   let uploaded: string | null = null;
   try {
+    // First, by the list's own Rename, so a name already in use stops here.
+    if (changes.name) await renameSuiteProject(project.id, changes.name);
     if (changes.coverFile) {
       const picture = await preparePhoto(changes.coverFile).catch(() => null);
       uploaded = picture && coverPath(project.id, project.cover_path, picture.mime);
@@ -74,7 +76,6 @@ export async function saveProjectSettings(project: ProjectSettingsRow, changes: 
       if (error) throw error;
       patch.cover_path = uploaded;
     } else if (changes.removeCover) patch.cover_path = null;
-    if (changes.name) patch.name = changes.name;
     if (changes.description !== undefined) patch.description = changes.description || null;
     if (Object.keys(patch).length) {
       const { data, error } = await db().from("projects")

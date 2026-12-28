@@ -93,8 +93,7 @@ describe("Survey Project walk page (KAL-595)", () => {
     expect(admin.storage.from).toHaveBeenCalledWith("walkthrough-assets");
     expect(element.props).toMatchObject({
       mode: "readonly",
-      shareCreatedAt: "2026-11-17T00:00:00Z",
-      shareExpiresAt: null,
+      shareCreatedAt: null,
       initialData: { id: WALK, name: "Collier walk" },
     });
     const media = (element.props as { initialData: { mediaAssets: Array<{ signedUrl: string | null }> } })

@@ -191,6 +191,18 @@ describe("a project's files", () => {
     expect(first.getAttribute("aria-pressed")).toBe("false");
   });
 
+  it("holds back Move and Copy on a teammate's walk nobody shared, and says why (KAL-1017)", async () => {
+    render(<ProjectsPanel userId="someone-else" documents={[]} />);
+    fireEvent.click(await screen.findByRole("button", { name: "More actions for Roof walk" }));
+    const menu = screen.getByRole("menu", { name: "Actions for Roof walk" });
+    for (const name of [/^Move to project/, /^Copy to project/]) {
+      const item = within(menu).getByRole("menuitem", { name });
+      expect(item.getAttribute("aria-disabled")).toBe("true");
+      expect(item.getAttribute("data-tip")).toBe("Ask the owner to share this document with you first.");
+    }
+    expect(within(menu).getByRole("menuitem", { name: "Remove from project" }).getAttribute("aria-disabled")).not.toBe("true");
+  });
+
   it("moves a document from its row menu, out of this project", async () => {
     render(<ProjectsPanel userId="user-1" documents={documents} />);
     fireEvent.click(await screen.findByRole("button", { name: "More actions for Roof walk" }));

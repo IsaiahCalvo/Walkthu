@@ -17,6 +17,7 @@ export function MemberFace({ member, size }: { member: TeamMember; size: number 
     <span
       aria-hidden="true"
       data-member-face=""
+      data-drag-keep-fill=""
       className="grid flex-none place-items-center rounded-full font-semibold leading-none"
       style={{ width: size, height: size, fontSize: size * (tiny ? 0.6 : 0.42), background: face.fill, color: face.ink }}
     >{tiny ? face.initials.slice(0, 1) : face.initials}</span>

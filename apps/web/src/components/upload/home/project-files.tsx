@@ -36,6 +36,9 @@ import { lockedReason } from "@/lib/walkthrough-lock-copy";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export const NEED_EDIT = "You need edit access to this project.";
+/** A project lets everyone on it read a teammate's walk. Copying it or filing
+ * it elsewhere needs the walk itself (the database checks the same). */
+export const ASK_OWNER = "Ask the owner to share this document with you first.";
 export const NOT_OWNER_DELETE = "Only a document’s owner can delete it.";
 
 /** Who owns a project's document: the route sends it; Home's own list is
@@ -144,8 +147,11 @@ export function ProjectFiles({
 
   // Who made each document: you by your own account, others by Survey's lookup.
   const people = useProjectPeople(project.id, entries.some((entry) => ownerOf(entry, documentsById)));
-  const ownerFace = (id: string | undefined) => {
-    const person = id ? people.get(id) : undefined;
+  const ownerFace = (entry: ProjectAsset) => {
+    const id = ownerOf(entry, documentsById);
+    const person = (id ? people.get(id) : undefined)
+      // Someone who left the project still made their files.
+      ?? (entry.ownerName ? { name: entry.ownerName, email: null } : undefined);
     if (!id || !person) return null;
     const account = { id, displayName: person.name, email: person.email };
     return { ...accountFace(account), first: accountName(account).split(" ")[0] };
@@ -163,8 +169,13 @@ export function ProjectFiles({
   const ownsAll = (rows: ProjectAsset[]) =>
     Boolean(userId) && rows.every((entry) => ownerOf(entry, documentsById) === userId);
   const docsOf = (rows: ProjectAsset[]) => rows.map((entry) => ({ lock: documentsById?.get(entry.id)?.lock }));
+  const onlyThroughProject = (rows: ProjectAsset[]) => rows.some((entry) => {
+    const owner = ownerOf(entry, documentsById);
+    return Boolean(owner) && owner !== userId && !editableWalkIds.includes(entry.id) && !documentsById?.has(entry.id);
+  });
   const reasons = (rows: ProjectAsset[]) => ({
-    move: !editor ? NEED_EDIT : lockedReason(docsOf(rows), "move"),
+    move: !editor ? NEED_EDIT : onlyThroughProject(rows) ? ASK_OWNER : lockedReason(docsOf(rows), "move"),
+    copy: onlyThroughProject(rows) ? ASK_OWNER : null,
     remove: !editor ? NEED_EDIT : lockedReason(docsOf(rows), "move"),
     delete: !ownsAll(rows) ? NOT_OWNER_DELETE : lockedReason(docsOf(rows), "delete"),
   });
@@ -184,7 +195,7 @@ export function ProjectFiles({
     const why = reasons(rows);
     return [
       { key: "move", label: "Move to project…", verb: "move", icon: SELECT_ICONS.move, can: why.move ?? true, run: () => run("move", rows) },
-      { key: "copy", label: "Copy to project…", verb: "copy", icon: SELECT_ICONS.copy, run: () => run("copy", rows) },
+      { key: "copy", label: "Copy to project…", verb: "copy", icon: SELECT_ICONS.copy, can: why.copy ?? true, run: () => run("copy", rows) },
       { key: "remove", label: "Remove from project", verb: "remove", icon: SELECT_ICONS.remove, can: why.remove ?? true, run: () => run("remove", rows) },
       { key: "delete", label: "Delete", verb: "delete", icon: SELECT_ICONS.delete, danger: true, can: why.delete ?? true, run: () => run("delete", rows) },
     ];
@@ -202,7 +213,7 @@ export function ProjectFiles({
     return [
       ...(rows.length === 1 ? [{ key: "open", label: "Open" }] : []),
       { key: "move", label: "Move to project…", icon: SELECT_ICONS.move, reason: why.move },
-      { key: "copy", label: "Copy to project…", icon: SELECT_ICONS.copy },
+      { key: "copy", label: "Copy to project…", icon: SELECT_ICONS.copy, reason: why.copy },
       { key: "remove", label: "Remove from project", icon: SELECT_ICONS.remove, reason: why.remove },
       { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: why.delete },
     ];
@@ -232,12 +243,12 @@ export function ProjectFiles({
   // A desktop row (or every pick it is one of) drags onto a project in the
   // side menu: Move, out of this project (Survey's list, KAL-932).
   const canDrag = !phone && !selectMode && editor;
-  const dragProps = (entry: ProjectAsset) => canDrag ? {
+  const dragProps = (entry: ProjectAsset) => canDrag && !onlyThroughProject([entry]) ? {
     draggable: true,
     "data-dragging": draggingIds.has(entry.id) ? "true" : undefined,
     onDragStart: (event: DragEvent<HTMLElement>) => {
       const multi = selected.has(entry.id) && picked.length > 1;
-      const rows = multi ? picked : [entry];
+      const rows = multi ? picked.filter((row) => !onlyThroughProject([row])) : [entry];
       if (!multi) {
         anchor.current = entry.id;
         setSelected(new Set([entry.id]));
@@ -313,8 +324,9 @@ export function ProjectFiles({
           {shown.map((entry) => {
             const doc = documentsById?.get(entry.id);
             const name = doc?.name ?? entry.name;
+            const edited = doc?.updated_at ?? entry.updatedAt;
             const isPicked = selected.has(entry.id);
-            const owner = ownerFace(ownerOf(entry, documentsById));
+            const owner = ownerFace(entry);
             return (
               <li
                 key={entry.id}
@@ -335,12 +347,12 @@ export function ProjectFiles({
                   style={{ opacity: draggingIds.has(entry.id) ? 0.5 : undefined }}
                 >
                   <span className="home-tile__thumb">
-                    <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail} variant="fill" />
+                    <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail ?? entry.preview} variant="fill" />
                   </span>
                   <span className="home-tile__foot">
                     <span className="home-tile__text">
                       <span className="home-tile__name">{name}</span>
-                      <span className="home-tile__meta">{[owner?.first, doc?.updated_at ? fmtShortWhen(doc.updated_at) : null].filter(Boolean).join(" · ") || "\u00a0"}</span>
+                      <span className="home-tile__meta">{[owner?.first, edited ? fmtShortWhen(edited) : null].filter(Boolean).join(" · ") || "\u00a0"}</span>
                     </span>
                   </span>
                 </button>
@@ -365,9 +377,10 @@ export function ProjectFiles({
             {shown.map((entry) => {
               const doc = documentsById?.get(entry.id);
               const name = doc?.name ?? entry.name;
+              const edited = doc?.updated_at ?? entry.updatedAt;
               const isPicked = selected.has(entry.id);
               const dragging = draggingIds.has(entry.id);
-              const owner = ownerFace(ownerOf(entry, documentsById));
+              const owner = ownerFace(entry);
               return (
                 <li key={entry.id} className="home-file-row relative">
                   <SwipeActionsRow
@@ -397,7 +410,7 @@ export function ProjectFiles({
                         <span className="flex h-[26px] min-w-0 items-center justify-center overflow-hidden">
                           <RowPictureHeight.Provider value={26}>
                             <RowPictureMaxWidth.Provider value={40}>
-                              <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail} variant="row" />
+                              <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail ?? entry.preview} variant="row" />
                             </RowPictureMaxWidth.Provider>
                           </RowPictureHeight.Provider>
                         </span>
@@ -410,7 +423,7 @@ export function ProjectFiles({
                           <span className="hidden truncate leading-[1.4] text-[var(--ink-muted)] phone:block">
                             {doc?.lock ? <LockedBadge lock={doc.lock} className="mr-[5px] align-[-2px]" /> : null}
                             {offlineCopies.get(entry.id) === "kept" ? <OfflineBadge className="mr-[5px] align-[-2px]" /> : null}
-                            {fmtLongDate(doc?.updated_at)}
+                            {fmtLongDate(edited)}
                           </span>
                         </span>
                         <span className="flex min-w-0 items-center gap-1.5 phone:hidden">
@@ -425,7 +438,7 @@ export function ProjectFiles({
                             </>
                           ) : <span className="text-[11px] text-[var(--ink-muted)]">—</span>}
                         </span>
-                        <span className="text-[11px] leading-[16px] tabular-nums text-[var(--ink-muted)] phone:hidden">{fmtShortWhen(doc?.updated_at)}</span>
+                        <span className="text-[11px] leading-[16px] tabular-nums text-[var(--ink-muted)] phone:hidden">{fmtShortWhen(edited)}</span>
                         <span className="grid place-items-center">
                           {selectMode ? <SelectCheckbox checked={isPicked} /> : null}
                         </span>

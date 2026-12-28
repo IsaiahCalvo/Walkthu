@@ -243,7 +243,7 @@ describe("the Move/Copy picker (P1, D3, D6)", () => {
     );
     await screen.findByRole("option", { name: "Roof" });
     expect(screen.getByTestId("move-to-project-line").textContent)
-      .toBe("Moves the documents into the chosen project.Also leaves: Lobby, Roof and Annex");
+      .toBe("Moves the document into the chosen project.Also leaves: Lobby, Roof and Annex");
     fireEvent.click(screen.getByRole("option", { name: "Roof" }));
     expect(screen.getByTestId("move-to-project-also").textContent).toBe("Also leaves: Lobby and Annex");
     fireEvent.click(screen.getByRole("radio", { name: "Copy" }));
@@ -251,10 +251,13 @@ describe("the Move/Copy picker (P1, D3, D6)", () => {
   });
 
   it("says a Move from a project's own list leaves only that project", () => {
-    const line = "Moves the documents into the chosen project.";
+    const line = "Moves the document into the chosen project.";
     expect(changeProjectLine("move", ["Lobby"])).toEqual({ line, also: null });
     expect(changeProjectLine("move", [])).toEqual({ line, also: null });
-    expect(changeProjectLine("copy", ["Lobby"])).toEqual({
+    expect(changeProjectLine("move", [], 2).line).toBe("Moves the documents into the chosen project.");
+    expect(changeProjectLine("copy", ["Lobby"]).line)
+      .toBe("Copies the document into the chosen project; the original stays where it is.");
+    expect(changeProjectLine("copy", ["Lobby"], 2)).toEqual({
       line: "Copies the documents into the chosen project; originals stay where they are.", also: null,
     });
   });

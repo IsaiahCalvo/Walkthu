@@ -32,6 +32,29 @@ function Dialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+it("closes on Escape when the button that had focus turned off (KAL-1017)", () => {
+  const onClose = vi.fn();
+  function Working() {
+    const ref = useRef<HTMLDivElement>(null);
+    const keepFocus = useDialogFocus(ref);
+    const [busy, setBusy] = useState(false);
+    return (
+      <div ref={ref} role="dialog" aria-label="Move" onKeyDown={(event) => (event.key === "Escape" ? onClose() : keepFocus(event))}>
+        <button type="button" disabled={busy} onClick={() => setBusy(true)}>Move here</button>
+      </div>
+    );
+  }
+  render(<Working />);
+  const move = screen.getByText("Move here");
+  // A browser drops focus on the page when the button turns off; jsdom doesn't.
+  move.focus();
+  move.blur();
+  fireEvent.click(move);
+  expect(document.activeElement).toBe(document.body);
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
 function Opener() {
   const [open, setOpen] = useState(false);
   return (

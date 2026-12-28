@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
@@ -43,11 +43,13 @@ import { ProjectViewSwitch, useProjectView } from "./project-view-switch";
 import { downloadWalkthroughs } from "./home-download";
 import type { AccountPlan } from "@/lib/account-plan";
 import { purchaseUiHidden } from "@/lib/purchase-ui";
+import { ProjectCover } from "./project-cover";
 import { ProjectNameField, ProjectNameSaveRow, useProjectNameDraft } from "./project-name-field";
 import { CountWords } from "./count-words";
 import { PhoneHeaderRow } from "./phone-header";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { ProjectDetailBody } from "./projects-detail";
+import { endedProjectMessage, useSharedProjectWatch } from "./shared-project-watch";
 import { useEdgeSwipeBack } from "../templates/use-edge-swipe-back";
 import type { Walkthrough } from "./home-types";
 import { matchesSearch } from "@/lib/search-match";
@@ -181,6 +183,7 @@ function ProjectsPanelBody({
   const [listSelectMode, setListSelectMode] = useState(false);
   const [listSelected, setListSelected] = useState<ReadonlySet<string>>(() => new Set());
   const listAnchor = useRef<string | null>(null);
+  const detailRef = useRef<HTMLElement>(null);
 
   const needle = query.trim().toLowerCase();
   const complete = listResult?.path === "/api/suite/projects?offset=0&survey=1" &&
@@ -232,6 +235,32 @@ function ProjectsPanelBody({
   // The server answers 403 or 404 for a project this account can't open:
   // trying again can't help, so say so and offer Home (#965).
   const detailDenied = detailFailed && "status" in detailResult! && (detailResult.status === 403 || detailResult.status === 404);
+  const projectsEnded = (ended: ProjectEntry[]) => {
+    toast.show({ text: endedProjectMessage(ended) });
+    if (ended.some(({ id }) => id === project?.id)) {
+      if (linkedProjectId) showAllProjects();
+      else {
+        setPicked(null);
+        setDrilled(false);
+        keepProjectForBack(null);
+      }
+    }
+    setListAttempt((value) => value + 1);
+  };
+  useSharedProjectWatch({
+    projects: list?.projects ?? [],
+    enabled: Boolean(userId),
+    onScreen: () => Boolean(detailRef.current && !detailRef.current.closest("[inert]")),
+    onEnded: projectsEnded,
+  });
+  // The open project's own answer can say it first (the window came back).
+  const deniedProject = detailDenied && !linkedProjectId ? project : null;
+  const endDenied = useEffectEvent(projectsEnded);
+  const deniedId = deniedProject?.id;
+  useEffect(() => {
+    if (deniedProject) endDenied([deniedProject]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each project
+  }, [deniedId]);
   const activeDocument = linkedProjectId && !picked && detail?.documents.some(({ id }) => id === initialDocumentId)
     ? initialDocumentId : null;
   useEffect(() => {
@@ -496,7 +525,6 @@ function ProjectsPanelBody({
   // One pane with a project open: the back gesture, Android's Back and a
   // swipe in from the left edge return to the project list, as Templates'
   // open template does and Survey's projects list does (KAL-931 P4).
-  const detailRef = useRef<HTMLElement>(null);
   // A project opened from a link already has its own browser history entry,
   // and its way back rewrites the address, so only a tap-opened project adds
   // a back layer.
@@ -713,11 +741,17 @@ function ProjectsPanelBody({
                 )}
                 {/* The name keeps its whole width: where the buttons don't fit
                     beside it, they wrap under it (KAL-1001). */}
-                <div className="flex min-w-0 max-w-full flex-[999_1_auto] items-center gap-2.5 phone:basis-full">
-                  <h2 className={DETAIL_TITLE} aria-label={project.name}>
-                    {canRename && !phone ? <ProjectNameField draft={nameDraft} /> : project.name}
-                  </h2>
-                  {loose ? <span className={`shrink-0 ${PAGE_COUNT}`}>Your Survey documents outside a project</span> : null}
+                <div className="flex min-w-0 max-w-full flex-[999_1_auto] items-center gap-3.5 phone:basis-full">
+                  {detail?.project?.coverPath ? <ProjectCover path={detail.project.coverPath} /> : null}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <h2 className={DETAIL_TITLE} aria-label={project.name}>
+                        {canRename && !phone ? <ProjectNameField draft={nameDraft} /> : project.name}
+                      </h2>
+                      {loose ? <span className={`shrink-0 ${PAGE_COUNT}`}>Your Survey documents outside a project</span> : null}
+                    </div>
+                    {detail?.project?.description ? <p data-project-description="" className="mt-0.5 truncate text-[12px] text-[var(--ink-muted)]">{detail.project.description}</p> : null}
+                  </div>
                 </div>
                 <div className="flex min-w-0 max-w-full flex-[1_1_auto] flex-wrap items-center gap-2">
                   {loose ? null : (
@@ -849,6 +883,7 @@ function ProjectsPanelBody({
             setSettingsFor(null);
             setListAttempt((value) => value + 1);
             setDetailAttempt((value) => value + 1);
+            toast.show({ text: "Project settings saved" });
           }}
         />
       ) : null}
@@ -902,6 +937,15 @@ function keep(key: string, value: unknown) {
   }
 }
 
+function forget(key: string) {
+  kept.delete(key);
+  try {
+    globalThis.localStorage?.removeItem(KEEP_PREFIX + key);
+  } catch {
+    // Storage blocked: nothing was kept there.
+  }
+}
+
 function load<T>(path: string, set: (result: Loaded<T>) => void, scope: string | null = null): () => void {
   const controller = new AbortController();
   const key = scope ? `${scope}:${path}` : null;
@@ -910,7 +954,10 @@ function load<T>(path: string, set: (result: Loaded<T>) => void, scope: string |
   fetch(path, { signal: controller.signal })
     .then(async (response) => {
       if (!response.ok) {
-        if (!controller.signal.aborted && copy === undefined) set({ path, error: true, status: response.status });
+        // Taken off the project: the copy kept from before goes too.
+        const denied = response.status === 403 || response.status === 404;
+        if (denied && key) forget(key);
+        if (!controller.signal.aborted && (denied || copy === undefined)) set({ path, error: true, status: response.status });
         return;
       }
       const data = (await response.json()) as T;

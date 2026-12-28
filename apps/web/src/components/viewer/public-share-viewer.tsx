@@ -9,7 +9,7 @@ type ViewerProps = {
   initialData: WalkthroughDetails;
   mode: "readonly";
   shareCreatedAt: string | null;
-  shareExpiresAt: string | null;
+  shareExpiresAt?: string | null;
 };
 
 const Viewer = dynamic<ViewerProps>(

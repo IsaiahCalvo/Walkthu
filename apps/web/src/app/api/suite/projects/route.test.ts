@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => {
     range: vi.fn(), maybeSingle: vi.fn(), regexIMatch: vi.fn().mockReturnThis(),
     limit: vi.fn(), single: vi.fn(),
   };
-  return { user: vi.fn(), outage: false, schema: vi.fn(), from: vi.fn(), rpc: vi.fn(), filter };
+  return { user: vi.fn(), outage: false, schema: vi.fn(), from: vi.fn(), rpc: vi.fn(), storageFrom: vi.fn(), filter };
 });
 vi.mock("@/lib/auth", () => ({
   getCurrentUser: mocks.user,
@@ -19,7 +19,7 @@ vi.mock("@/lib/auth", () => ({
     : { user: await mocks.user(), transientError: false }),
 }));
 vi.mock("@/utils/supabase/server", () => ({
-  createClient: async () => ({ schema: mocks.schema, from: mocks.from }),
+  createClient: async () => ({ schema: mocks.schema, from: mocks.from, storage: { from: mocks.storageFrom } }),
 }));
 
 const id = "00000000-0000-4000-8000-000000000011";
@@ -75,6 +75,23 @@ it("loads project assets without exposing extra data", async () => {
   });
 });
 
+it("says who made a teammate's walk, when it was edited and shows its first page (KAL-1017)", async () => {
+  const createSignedUrls = vi.fn(async (paths: string[]) => ({ data: paths.map((path) => ({ path, signedUrl: `https://files/${path}`, error: null })), error: null }));
+  mocks.storageFrom.mockReturnValue({ createSignedUrls });
+  mocks.rpc.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({
+    data: { walkthroughs: [
+      { id, name: "Plan", owner_id: "teammate", owner_name: "Ana Reyes", updated_at: "2026-12-28T10:00:00Z", preview: { path: "a/first-page.jpg", format: "png", width: 1280, height: 828, rotation: 90 } },
+    ], documents: [], plot_jobs: [] },
+    error: null,
+  });
+  const response = await GET(new Request(url + "?project=" + id));
+  expect(createSignedUrls).toHaveBeenCalledWith(["a/first-page.jpg"], 3600);
+  expect((await response.json()).walks).toEqual([{
+    id, name: "Plan", ownerId: "teammate", ownerName: "Ana Reyes", updatedAt: "2026-12-28T10:00:00Z",
+    preview: { format: "png", signedUrl: "https://files/a/first-page.jpg", originalFilename: null, width: 1280, height: 828, rotation: 90 },
+  }]);
+});
+
 it("uses older Walkthrough and Plot RPCs before the new assets RPC deploys", async () => {
   mocks.rpc.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({ error: { code: "PGRST202" } })
     .mockResolvedValueOnce({ data: [{ walkthrough_id: id, name: "Walk" }] })
@@ -128,7 +145,7 @@ it("marks which owned projects this person made: a promoted co-owner may not del
 it("gives each Survey document its owner, so Delete counts only the maker's own (KAL-931 D4)", async () => {
   mocks.filter.maybeSingle
     .mockResolvedValueOnce({ data: { name: "Mine", role: "owner" } })
-    .mockResolvedValueOnce({ data: { id }, error: null });
+    .mockResolvedValueOnce({ data: { user_id: "user-1", description: "Doors", cover_path: "p/cover-1.jpg" }, error: null });
   const doc2 = "00000000-0000-4000-8000-000000000013";
   mocks.rpc.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({
     data: { walkthroughs: [], documents: [{ document_id: id, name: "A" }, { document_id: doc2, name: "B" }], plot_jobs: [] },
@@ -137,7 +154,7 @@ it("gives each Survey document its owner, so Delete counts only the maker's own 
   mocks.filter.in.mockResolvedValueOnce({ data: [{ id, user_id: "user-1" }, { id: doc2, user_id: "user-2" }], error: null });
   const response = await GET(new Request(url + "?project=" + id));
   await expect(response.json()).resolves.toEqual({
-    project: { id, name: "Mine", role: "owner", creator: true },
+    project: { id, name: "Mine", role: "owner", creator: true, description: "Doors", coverPath: "p/cover-1.jpg" },
     walks: [],
     documents: [{ id, name: "A", ownerId: "user-1" }, { id: doc2, name: "B", ownerId: "user-2" }],
     drawings: [],

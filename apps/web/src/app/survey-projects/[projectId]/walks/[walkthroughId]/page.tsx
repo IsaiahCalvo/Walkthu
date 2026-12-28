@@ -71,8 +71,8 @@ export default async function SurveyProjectWalkPage({
     <PublicShareViewer
       initialData={result.details}
       mode="readonly"
-      shareCreatedAt={result.linkMeta.createdAt}
-      shareExpiresAt={result.linkMeta.expiresAt}
+      // Opened through the project: no link, so no link dates in the bar.
+      shareCreatedAt={null}
     />
   );
 }

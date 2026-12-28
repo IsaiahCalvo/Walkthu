@@ -11,6 +11,7 @@ import { teamCsv, teamCsvFileName } from "@/vendor/survey-home/teamPlus/teamCsv.
 import { saveBlob } from "@/components/viewer/export-download";
 import { FIELD, ICON_BUTTON } from "./home-control-classes";
 import { HomeIcon } from "./home-icons";
+import { ClearSearch } from "@/components/clear-search";
 import { HomeRowMenu, RowMoreButton, menuAtButton, useRowMenu, type RowMenuItem } from "./home-row-menu";
 import {
   emailTeamChange, inviteUrl, listProjectInvites, removeMember, resendProjectInvite, revokeProjectInvite, setMemberRole,
@@ -292,7 +293,9 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
         <div className={`${GRID} shrink-0 border-b border-[var(--rule)] px-[18px] pb-1 pt-1.5 text-[11px] font-semibold leading-[1.4] text-[var(--ink-muted)] phone:[&>:nth-child(n+3)]:hidden`}>
           <span />{head("name", "Users")}{head("role", "Role")}{head("added", "Added")}<span />
         </div>
-        <div className="flex min-h-[min(172px,30vh)] flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-3 pt-1.5" role="list" aria-label="Project members" aria-busy={!team && !loadFailed}>
+        {/* The note under the list takes the list's empty room, so the window stays put. */}
+        <div className="flex min-h-[min(172px,30vh)] flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-3 pt-1.5" role="list" aria-label="Project members" aria-busy={!team && !loadFailed}>
           {loadFailed && !team ? (
             <div role="alert" className="flex flex-col items-start gap-2 px-2.5 py-[18px] text-[12px] text-[var(--ink-muted)]">
               <p>{loadFailed}</p>
@@ -344,12 +347,13 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
             </div>
           ))}
           {team && !shown.length && !shownInvites.length ? (
-            <p className="px-2.5 py-[18px] text-[12px] text-[var(--ink-muted)]">{words ? `You searched for “${search.trim()}”. No one here matches.` : "No members listed."}</p>
+            <div className="px-2.5 py-[18px] text-[12px] text-[var(--ink-muted)]">{words ? <ClearSearch query={search} onClear={() => setSearch("")} /> : "No members listed."}</div>
           ) : null}
         </div>
         {said ? (
           <p role={said.error ? "alert" : "status"} className={`shrink-0 border-t border-[var(--rule)] px-[18px] py-2 text-[12px] leading-[1.45] ${said.error ? "text-[var(--danger-text)]" : "text-[var(--ok)]"}`}>{said.error ?? said.status}</p>
         ) : null}
+        </div>
         <div className={`${DIALOG_FOOT} shrink-0 justify-between!`}>
           <span className="text-[11px] font-semibold text-[var(--ink-muted)]">
             {team ? `${members.length} member${members.length === 1 ? "" : "s"} · ${pending.length} pending` : ""}

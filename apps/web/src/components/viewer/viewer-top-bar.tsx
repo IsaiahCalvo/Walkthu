@@ -5,6 +5,7 @@ import { RecordingToggle } from "./recording-toggle";
 import { NativeShellRecordingToggle } from "./native-shell-recording-toggle";
 import { nativeShellRecords } from "@/lib/native-shell-recording";
 import { useViewerMode } from "./viewer-mode";
+import { fmtLongDate } from "@/components/upload/home/home-formatters";
 import { formatExpiryLabel } from "@/lib/share-links";
 import type { AudioRecordingRecord, FloorRecord } from "@/lib/walkthroughs";
 import { PinnedToolsToggle } from "./pinned-tools-toggle";
@@ -84,7 +85,7 @@ export function ViewerTopBar({
             {/* The dates don't fit a phone's bar; they would push it wide. */}
             <span className="phone:hidden">
               {shareCreatedAt
-                ? `. Shared ${new Date(shareCreatedAt).toLocaleDateString()}`
+                ? `. Shared ${fmtLongDate(shareCreatedAt)}`
                 : ""}
               {shareExpiresAt !== undefined
                 ? `, ${formatExpiryLabel(shareExpiresAt ?? null).toLowerCase()}`

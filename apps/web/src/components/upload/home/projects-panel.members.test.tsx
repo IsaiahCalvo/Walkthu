@@ -49,8 +49,8 @@ import { ManageTeamDialog } from "./manage-team-dialog";
 
 const project = { id: "p1", name: "School", role: "owner", creator: true };
 const me = { id: "me", name: "Kal Tester", email: "me@example.test" };
-const open = (user = me) => render(
-  <ManageTeamDialog project={project} user={user} plan="pro" onClose={vi.fn()} />,
+const open = (user = me, onClose = vi.fn()) => render(
+  <ManageTeamDialog project={project} user={user} plan="pro" onClose={onClose} />,
 );
 
 beforeEach(() => {
@@ -94,8 +94,23 @@ async function changeZoe() {
   fireEvent.click(screen.getByRole("button", { name: "More actions for Zoe Hall" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Change role" }));
   await act(async () => { await new Promise((done) => setTimeout(done, 5)); });
+  // The role they have now carries a tick (KAL-1017).
+  expect(screen.getByRole("menuitemradio", { name: "Viewer" }).querySelector("svg")).toBeTruthy();
+  expect(screen.getByRole("menuitemradio", { name: "Editor" }).querySelector("svg")).toBeNull();
   await act(async () => { fireEvent.click(screen.getByRole("menuitemradio", { name: "Editor" })); });
 }
+
+it("closes only the row's menu on Escape, not the window under it (KAL-1017)", async () => {
+  const onClose = vi.fn();
+  open(me, onClose);
+  await rows();
+  fireEvent.click(screen.getByRole("button", { name: "More actions for Zoe Hall" }));
+  fireEvent.keyDown(screen.getByRole("menuitem", { name: "Change role" }), { key: "Escape" });
+  expect(screen.queryByRole("menuitem", { name: "Change role" })).toBeNull();
+  expect(onClose).not.toHaveBeenCalled();
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
 
 it("changes a role, says so, and tells the person by email", async () => {
   open();
