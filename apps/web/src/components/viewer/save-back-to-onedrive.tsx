@@ -146,7 +146,7 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
           <MicrosoftCodeBox onDone={() => undefined} />
         </div>
       ) : null}
-      {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void saveBack.afterSignIn()} /> : null}
+      {state.kind === "error" && state.connect ? <div className={SHARE_MENU_DETAIL}><MicrosoftCodeBox onDone={() => void saveBack.afterSignIn()} /></div> : null}
       {state.kind === "done" ? (
         <div className={`${SHARE_MENU_DETAIL} text-[var(--text-muted)]`} role="status">
           <p>{state.text}</p>

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { PHONE_WEB_SHELL_GUEST_PATH, SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { useReadAgainOnReturn } from "@/lib/read-again-on-return";
-import { ServerActionError } from "@/lib/web-runtime/action-client";
+import { authRedirect } from "@/lib/web-runtime/action-client";
 import Link from "@/lib/web-runtime/link";
 import {
   navigateTo,
@@ -264,6 +264,21 @@ function AuthPageRoute({ oauthProviders }: { oauthProviders?: OAuthProvider[] } 
   const searchParams = useSearchParams();
   const error = searchParams.get("error") ?? undefined;
   const next = safeNextPath(searchParams.get("next") ?? undefined);
+  const [answer, setAnswer] = useState(0);
+  useEffect(() => {
+    // A wrong password or a refused sign-up answers on this same page: change
+    // its address without a fresh load, so what was typed stays.
+    const inPlace = (dest: string) => {
+      if (dest !== "/auth" && !dest.startsWith("/auth?")) return false;
+      navigateTo(dest, { replace: true });
+      setAnswer((count) => count + 1);
+      return true;
+    };
+    authRedirect.inPlace = inPlace;
+    return () => {
+      if (authRedirect.inPlace === inPlace) authRedirect.inPlace = null;
+    };
+  }, []);
   return (
     <main className={AUTH_PAGE}>
       <DeviceCacheReset />
@@ -285,6 +300,7 @@ function AuthPageRoute({ oauthProviders }: { oauthProviders?: OAuthProvider[] } 
           next={next}
           domain={searchParams.get("domain") ?? undefined}
           oauthProviders={oauthProviders}
+          answer={answer}
           // An invite or a shared page needs an account, so only plain sign-in offers it.
           noAccount={
             next === "/" ? (

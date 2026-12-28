@@ -7,7 +7,7 @@ import { NewPasswordFields } from "./new-password-fields";
  * side by side, the password with its rules, and the "I agree" tick. One
  * account serves all three apps, so each app asks for the same things.
  */
-export function SignUpFields() {
+export function SignUpFields({ email = "" }: { email?: string }) {
   return (
     <>
       <label className={AUTH_LABEL} htmlFor="signup-email">
@@ -19,6 +19,7 @@ export function SignUpFields() {
         type="email"
         required
         autoComplete="email"
+        defaultValue={email}
         placeholder="you@example.com"
         className={AUTH_INPUT}
       />

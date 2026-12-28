@@ -20,7 +20,7 @@ describe("settings plan picker components", () => {
   it("maps plan tier details into stable card copy", () => {
     expect(planTierCardDetails("enterprise")).toEqual({
       featureLimit: "Unlimited team",
-      transcription: "Depends on your account",
+      transcription: "Billed by use",
       storage: "Scales with team",
       features: [
         "Everything in Pro",
@@ -90,11 +90,7 @@ describe("settings plan picker components", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
 
-    expect(
-      screen.getByText(
-        "Cloud transcription depends on your account",
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText("100 hours of cloud transcription a month")).toBeTruthy();
     expect(screen.queryByText(/server-local|account configuration/i)).toBeNull();
     expect(
       screen.queryByText(/cloud transcription hours per month/i),

@@ -1,6 +1,7 @@
 "use client";
 
 import { buttonClass } from "./home-control-classes";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { useState, useTransition } from "react";
 import { PLAN_CONFIGS, type AccountPlan, type BillingPlanId } from "@/lib/account-plan";
 import type { OrganizationWorkspace } from "@/lib/organizations";
@@ -89,6 +90,7 @@ export function ManageAccountSection({
     setError(null);
     startBillingTransition(async () => {
       let body: BillingAnswer;
+      let status = 0;
       try {
         const response = await fetch(`/api/billing/${endpoint}`, {
           method: "POST",
@@ -105,10 +107,12 @@ export function ManageAccountSection({
                 })
               : JSON.stringify({ organizationId: workspace?.id }),
         });
+        status = response.status;
         body = (await response.json()) as BillingAnswer;
-      } catch {
-        // Left uncaught, a lost connection takes the whole window down.
-        setError("Couldn’t reach billing. Check your connection and try again.");
+      } catch (err) {
+        // Left uncaught, a lost connection takes the whole window down. An
+        // answer that is no answer (a 500 page) is our fault, not theirs.
+        setError(failureWords("Couldn’t open billing.", status ? { status } : err));
         return;
       }
       if (!body.ok) {

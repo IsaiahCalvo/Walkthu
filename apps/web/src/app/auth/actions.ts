@@ -6,6 +6,7 @@ import {
   AUTH_AUX_TIMEOUT_MS,
   AUTH_REQUEST_TIMEOUT_MS,
   isAuthTimeoutError,
+  isAuthTransientServiceError,
   SIGN_IN_INVALID_CREDENTIALS_MESSAGE,
   SIGN_IN_TIMEOUT_MESSAGE,
   signInErrorMessage,
@@ -43,6 +44,9 @@ const SIGN_IN_ERROR_MESSAGE = SIGN_IN_INVALID_CREDENTIALS_MESSAGE;
 // the same for a new and a known email.
 const SIGN_UP_RESULT_MESSAGE =
   "Check your inbox for a confirmation link. Click it to verify your account, then sign in.";
+const CONFIRMATION_SENT_MESSAGE =
+  "If that email is waiting to be confirmed, a new link is on its way. Check your inbox.";
+const CONFIRMATION_FAILED_MESSAGE = "Could not send the email right now. Try again in a minute.";
 const RESET_REQUEST_MESSAGE =
   "If that email has an account, a reset link is on its way. Check your inbox.";
 const OAUTH_FAILED_MESSAGE = "That sign-in option is not available right now.";
@@ -272,6 +276,49 @@ export async function signUpAction(formData: FormData) {
 
 function authErrorCode(error: unknown): unknown {
   return (error as { code?: unknown } | null)?.code;
+}
+
+/** Survey's "Resend confirmation email": the first one can be lost or run out. */
+export async function resendConfirmationAction(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  const next = nextFrom(formData);
+  await rememberSignInEmail(email);
+  if (!EMAIL_PATTERN.test(email)) {
+    redirect(authPage(INVALID_EMAIL_MESSAGE, next));
+  }
+
+  let failure: unknown = null;
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: {
+        ...captchaOptions(formData),
+        emailRedirectTo: authCallbackUrl(
+          requestOrigin(await headers()),
+          next === "/" ? undefined : next,
+        ),
+      },
+    });
+    failure = error;
+  } catch (error) {
+    failure = error;
+  }
+
+  if (authErrorCode(failure) === "captcha_failed") {
+    redirect(authPage(CAPTCHA_FAILED_MESSAGE, next));
+  }
+  // An outage says so; anything else answers the same for every email. "Too
+  // soon after the last one" comes only for a real sign-up, so it stays quiet.
+  if (
+    failure &&
+    authErrorCode(failure) !== "over_email_send_rate_limit" &&
+    isAuthTransientServiceError(failure)
+  ) {
+    redirect(authPage(CONFIRMATION_FAILED_MESSAGE, next));
+  }
+  redirect(authNotice(CONFIRMATION_SENT_MESSAGE, next, "confirm"));
 }
 
 export async function requestPasswordResetAction(formData: FormData) {

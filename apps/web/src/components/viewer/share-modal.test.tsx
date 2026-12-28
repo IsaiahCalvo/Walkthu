@@ -337,7 +337,9 @@ describe("Share document (Invite)", () => {
     fireEvent.keyDown(field, { key: "Enter" });
     expect(dialog.queryByRole("alert")).toBeNull();
     fireEvent.keyDown(field, { key: "Enter", shiftKey: true });
-    expect((await dialog.findByRole("alert")).textContent).toBe("Enter at least one valid email.");
+    expect((await dialog.findByRole("alert")).textContent).toBe(
+      "\"not\", \"an\" and \"address\" are not email addresses. Fix or remove them.",
+    );
     expect(actions.inviteToWalkthroughAction).not.toHaveBeenCalled();
   });
 

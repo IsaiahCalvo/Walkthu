@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PRO_CLOUD_TIERS } from "@/lib/account-plan";
 import {
-  PLAN_ORDER,
   planPickerSubtitle,
   planPickerTitle,
   planTierCardState,
   planTierFeatures,
-  proTierDisplayName,
   proTierFeatures,
 } from "./settings-plan-picker-model";
 
@@ -14,15 +12,15 @@ describe("settings plan picker model", () => {
   it("labels each picker view", () => {
     expect(planPickerTitle("tiers")).toBe("Plans");
     expect(planPickerSubtitle("pro")).toBe(
-      "Pick a Pro plan. Cloud transcription and its limits depend on your account.",
+      "Each Pro plan has everything in Pro. They differ in how much audio is turned into text.",
     );
     expect(planPickerTitle("enterprise")).toBe("Enterprise seats");
   });
 
-  it("uses exact neutral feature rows for every visible plan", () => {
+  it("names the same limits as the pricing page on every plan", () => {
     expect(planTierFeatures("free")).toEqual([
       "Limits: 2 active documents / 1 template",
-      "Transcription: Depends on your account",
+      "Transcription: 60 minutes a month",
       "Storage: 2 GB",
       "Create documents",
       "Floor plans and images",
@@ -33,7 +31,7 @@ describe("settings plan picker model", () => {
     ]);
     expect(planTierFeatures("pro")).toEqual([
       "Limits: Unlimited personal",
-      "Transcription: Depends on your account",
+      "Transcription: 50 hours a month",
       "Storage: 100 GB",
       "Unlimited documents",
       "Templates + node styles",
@@ -43,7 +41,7 @@ describe("settings plan picker model", () => {
     ]);
     expect(planTierFeatures("enterprise")).toEqual([
       "Limits: Unlimited team",
-      "Transcription: Depends on your account",
+      "Transcription: Billed by use",
       "Storage: Scales with team",
       "Everything in Pro",
       "Team workspace",
@@ -82,38 +80,12 @@ describe("settings plan picker model", () => {
     });
   });
 
-  it("uses the same exact neutral transcription copy for every Pro tier", () => {
-    for (const tier of PRO_CLOUD_TIERS) {
-      expect(proTierFeatures(tier)).toEqual([
-        "Cloud transcription depends on your account",
-        "Transcripts and summaries",
-        "Talking points, action items, and next steps",
-      ]);
-    }
-  });
-
-  it("uses neutral display labels for every billing tier", () => {
-    expect(PRO_CLOUD_TIERS.map(proTierDisplayName)).toEqual([
-      "Pro",
-      "Pro",
-      "Pro",
-      "Pro",
+  it("tells the Pro plans apart by the hours each one buys", () => {
+    expect(PRO_CLOUD_TIERS.map((tier) => proTierFeatures(tier).slice(0, 2))).toEqual([
+      ["50 hours of cloud transcription a month", "Recordings up to 2 hours each"],
+      ["75 hours of cloud transcription a month", "Recordings up to 2.5 hours each"],
+      ["100 hours of cloud transcription a month", "Recordings up to 3 hours each"],
+      ["150 hours of cloud transcription a month", "Recordings up to 3 hours each"],
     ]);
-  });
-
-  it("does not expose retired transcription entitlements", () => {
-    const visibleCopy = [
-      ...PLAN_ORDER.flatMap(planTierFeatures),
-      ...PRO_CLOUD_TIERS.flatMap(proTierFeatures),
-      ...PRO_CLOUD_TIERS.map(proTierDisplayName),
-      planPickerSubtitle("pro"),
-    ].join("\n");
-
-    expect(visibleCopy).not.toMatch(
-      /\b(?:50|60|75|100|150)\s+(?:cloud\s+)?(?:transcription\s+)?(?:minutes?|hours?)\b/i,
-    );
-    expect(visibleCopy).not.toMatch(/cloud\s*\+\s*offline/i);
-    expect(visibleCopy).not.toMatch(/offline transcription pack included/i);
-    expect(visibleCopy).not.toMatch(/\bPro (?:50|75|100|150)\b/);
   });
 });

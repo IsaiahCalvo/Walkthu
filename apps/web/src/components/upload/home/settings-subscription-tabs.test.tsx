@@ -96,9 +96,13 @@ describe("Subscription: month, year and trial", () => {
   it("says so when billing can't be reached", async () => {
     show();
     const start = await screen.findByRole("button", { name: "Start 7-day trial" });
-    fetchMock.mockRejectedValue(new TypeError("offline"));
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
     fireEvent.click(start);
-    expect((await screen.findByRole("alert")).textContent).toMatch(/Couldn’t reach billing/);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/^Couldn’t open billing\. We can’t reach the server/);
+    // A broken answer is ours, never "check your connection".
+    fetchMock.mockResolvedValue(new Response("<html>", { status: 500 }));
+    fireEvent.click(start);
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/on our side, not yours/));
   });
 
   it("asks a paying account for no billing period", async () => {
