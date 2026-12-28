@@ -229,6 +229,11 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
     onClose={() => { setOpenTemplates(false); onClose(); }} />;
 
   const appName = source === "plot" ? "Plot" : "Survey";
+  // Inside a project the list holds that project's files alone, so it must not
+  // say the account has none. The words are the project page's own.
+  const emptyWords = project
+    ? `No ${source === "plot" ? "Plot drawings" : "Survey documents"} in this project yet.`
+    : source === "plot" ? "No Plot jobs in your shared projects." : "No Survey documents yet.";
   const channel = webReleaseChannel();
   const appUrl = source === "plot" ? plotAppUrl(channel) : surveyAppUrl(channel);
   const pickFiles = (files: FileList | File[] | null | undefined) => {
@@ -306,7 +311,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
             <section aria-label={`${appName} files`} className="suite-import-results">
               {entries === null && !error && <p role="status" className={PAGE_COUNT}>Loading {appName} files…</p>}
               {entries === null && error && <button type="button" className={BUTTON} onClick={() => { setError(""); setAttempt(attempt + 1); }}>Try again</button>}
-              {entries?.length === 0 && <p className={PAGE_COUNT}>{source === "plot" ? "No Plot jobs in your shared projects." : "No Survey documents yet."}</p>}
+              {entries?.length === 0 && <p className={PAGE_COUNT}>{emptyWords}</p>}
               {source === "survey" && !!results?.some(({ path }) => path) && <p className="pb-2 text-[12px] leading-[1.4] text-[var(--ink-soft)]">{SURVEY_PDF_ONLY}</p>}
               {!!results?.length && <ul className="suite-import-list">
                 {results.map((entry) => {

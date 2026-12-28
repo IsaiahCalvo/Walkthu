@@ -54,7 +54,7 @@ export function loadMyCompany(): ReturnType<typeof readMyCompany> {
 
 export async function readProjectSettings(projectId: string): Promise<ProjectSettingsRow> {
   const { data, error } = await db().from("projects")
-    .select("id,name,description,cover_path,company_access,organization_id,user_id").eq("id", projectId).single();
+    .select("id,name,description,cover_path,company_access,company_id,user_id").eq("id", projectId).single();
   if (error) throw error;
   return data as ProjectSettingsRow;
 }

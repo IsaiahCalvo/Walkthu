@@ -187,7 +187,7 @@ export function ProjectListPane({
                         className={`${LIST_CARD_ROW} shrink-0 pl-[52px]! phone:pl-[42px]! ${actions.length ? "pr-12" : ""} ${selectMode && !loose ? `cursor-pointer ${checked ? "bg-[var(--bg-elev-3)]" : ""}` : picked && !selectMode ? PICK_ON : "cursor-pointer"}`}
                       >
                         <span className={LIST_CARD_NAME} data-tip={entry.name} data-tip-side="right">{entry.name}</span>
-                        {loose ? looseCount ? <span className="mt-[3px] block h-[18px] truncate text-[11px] tabular-nums leading-[1.3] text-[var(--ink-muted)]">{countLabel(looseCount, "file")}</span> : null : <ProjectTeamSummary team={teamOf?.(entry.id) ?? null} />}
+                        {loose ? looseCount ? <span className="mt-[3px] block h-[18px] truncate text-[11px] tabular-nums leading-[1.3] text-[var(--ink-muted)]">{countLabel(looseCount, "Survey document")}</span> : null : <ProjectTeamSummary team={teamOf?.(entry.id) ?? null} />}
                       </button>
                       {/* Survey's 28px handle column; only it drags. */}
                       {handle ? <span className="absolute left-4 top-1/2 grid w-7 phone:left-[10px] -translate-y-1/2 place-items-center">{handle}</span> : null}

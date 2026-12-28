@@ -9,7 +9,9 @@ import { searchedFor } from "@/components/clear-search";
 import { LABEL } from "./home-control-classes";
 import { HomeEmptyState } from "./home-empty-state";
 import { fmtLongDate, fmtShortWhen } from "./home-formatters";
+import { useOfflineCopies } from "@/lib/desktop/offline-copies";
 import { useProjectPeople } from "./project-people";
+import { LockedBadge, OfflineBadge } from "./row-badges";
 import type { ProjectView } from "./project-view-switch";
 import type { Walkthrough } from "./home-types";
 import { useHomePhone } from "./home-pointer";
@@ -149,6 +151,7 @@ export function ProjectFiles({
     return { ...accountFace(account), first: accountName(account).split(" ")[0] };
   };
 
+  const offlineCopies = useOfflineCopies();
   const editor = project.role !== "viewer";
   const ref = (entry: ProjectAsset): DocumentRef => ({
     id: entry.id,
@@ -399,8 +402,14 @@ export function ProjectFiles({
                           </RowPictureHeight.Provider>
                         </span>
                         <span className="min-w-0">
-                          <span className="block truncate leading-[16px] phone:text-[13px] phone:font-semibold">{name}</span>
+                          <span className="flex min-w-0 items-center">
+                            <span className="truncate leading-[16px] phone:text-[13px] phone:font-semibold">{name}</span>
+                            {doc?.lock ? <LockedBadge lock={doc.lock} className="ml-1.5 phone:hidden" /> : null}
+                            {offlineCopies.get(entry.id) === "kept" ? <OfflineBadge className="ml-1.5 phone:hidden" /> : null}
+                          </span>
                           <span className="hidden truncate leading-[1.4] text-[var(--ink-muted)] phone:block">
+                            {doc?.lock ? <LockedBadge lock={doc.lock} className="mr-[5px] align-[-2px]" /> : null}
+                            {offlineCopies.get(entry.id) === "kept" ? <OfflineBadge className="mr-[5px] align-[-2px]" /> : null}
                             {fmtLongDate(doc?.updated_at)}
                           </span>
                         </span>

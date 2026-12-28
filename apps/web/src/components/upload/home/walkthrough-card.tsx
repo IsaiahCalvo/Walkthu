@@ -18,7 +18,7 @@ import type { RowDrag } from "./document-drag";
 import { splitFileNameLines } from "./file-name-display";
 import { useTouchLongPress } from "@/components/viewer/touch-long-press";
 import type { HomeSort } from "./home-sort";
-import { HomeIcon } from "./home-icons";
+import { LockedBadge, OfflineBadge } from "./row-badges";
 
 export function WalkthroughCard({
   w,
@@ -344,6 +344,7 @@ export function WalkthroughCard({
           <span className="truncate text-[13px] font-semibold leading-[1.4]" style={{ color: "var(--ink)" }}>
             {w.name}
           </span>
+          {w.lock ? <LockedBadge lock={w.lock} className="ml-1.5" /> : null}
           {offline ? <OfflineBadge className="ml-1.5" /> : null}
         </span>
         {contents ? (
@@ -364,6 +365,7 @@ export function WalkthroughCard({
           style={{ color: "var(--ink-muted)" }}
           data-phone-meta=""
         >
+          {w.lock ? <LockedBadge lock={w.lock} className="mr-[5px] align-[-2px]" /> : null}
           {offline ? <OfflineBadge className="mr-[5px] align-[-2px]" /> : null}
           {phoneMeta}
         </span>
@@ -403,23 +405,6 @@ export function WalkthroughCard({
     ) : null}
     {moreButton}
     </div>
-  );
-}
-
-/** Survey's mark on a document kept on this device. */
-function OfflineBadge({ className }: { className: string }) {
-  return (
-    <span
-      role="img"
-      aria-label="Available offline"
-      data-tip="Available offline on this device"
-      data-tip-side="below"
-      data-offline-badge=""
-      className={`inline-flex shrink-0 items-center ${className}`}
-      style={{ color: "var(--text-secondary)" }}
-    >
-      <HomeIcon name="availableOffline" size={12} />
-    </span>
   );
 }
 
