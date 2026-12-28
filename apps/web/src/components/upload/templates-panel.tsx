@@ -1303,8 +1303,8 @@ function IncomingTemplateShares({
                   className="mt-0.5 text-[11px] font-semibold"
                   style={{ color: "var(--ink-quiet)" }}
                 >
-                  {share.kind}
-                  {share.senderEmail ? ` - ${share.senderEmail}` : ""}
+                  {share.kind === "template" ? "Template" : "Category"}
+                  {share.senderEmail ? ` from ${share.senderEmail}` : ""}
                 </div>
               </div>
               <button
