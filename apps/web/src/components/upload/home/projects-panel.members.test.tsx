@@ -94,6 +94,9 @@ async function changeZoe() {
   fireEvent.click(screen.getByRole("button", { name: "More actions for Zoe Hall" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Change role" }));
   await act(async () => { await new Promise((done) => setTimeout(done, 5)); });
+  // The role they have now carries a tick (KAL-1017).
+  expect(screen.getByRole("menuitemradio", { name: "Viewer" }).querySelector("svg")).toBeTruthy();
+  expect(screen.getByRole("menuitemradio", { name: "Editor" }).querySelector("svg")).toBeNull();
   await act(async () => { fireEvent.click(screen.getByRole("menuitemradio", { name: "Editor" })); });
 }
 

@@ -17,6 +17,7 @@ import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-pres
 import { useBackLayer } from "@/lib/back-layer";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
+import { HomeIcon } from "./home-icons";
 import { MoreDots } from "@/components/ui/action-icons";
 import { MenuGlide } from "@/components/ui/menu-glide";
 
@@ -227,7 +228,7 @@ export function HomeRowMenu({
               // a finger. Keyboard focus is the suite's 2px ring.
               className={`hub-menu-row ${item.danger ? "is-danger" : ""} ${off ? "cursor-not-allowed text-[var(--disabled-ink)]!" : ""} ${touch ? "min-h-[44px]!" : ""}`}
             >
-              {item.icon ?? <span aria-hidden="true" className="inline-block h-[14px] w-[14px] shrink-0" />}
+              {item.icon ?? (item.checked ? <HomeIcon name="check" /> : <span aria-hidden="true" className="inline-block h-[14px] w-[14px] shrink-0" />)}
               {item.label}
             </button>
             {off ? <span id={describedBy} hidden>{item.reason}</span> : null}
