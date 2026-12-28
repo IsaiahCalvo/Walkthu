@@ -381,10 +381,10 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
           </button>
         </section>}
       </div>
-      {busy || error ? <footer className="suite-import-feedback">
+      <footer className={`suite-import-feedback${busy || error ? " is-on" : ""}`}>
         {busy ? <p role="status" className="suite-import-progress"><Spinner size={14} />{busyWith === "notebook" ? "Making the notebook paper…" : "Importing into Walkthru…"}</p> : null}
         {error ? <p role="alert" className="suite-import-error">{error}</p> : null}
-      </footer> : null}
+      </footer>
     </dialog>
   );
 }
