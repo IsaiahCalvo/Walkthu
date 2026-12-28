@@ -2,13 +2,24 @@
 
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { lockNow } from "@/lib/walkthrough-lock-changes";
+import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { SharedWalkAccess } from "./shared-walk-access";
 
 const db = vi.hoisted(() => ({
   sessionUserId: "me" as string | null,
-  row: { id: "walk-1" } as { id: string } | null,
+  row: { id: "walk-1" } as { id: string; locked_at?: string } | null,
   error: null as { message: string } | null,
+  role: "editor" as string | null,
   from: vi.fn(),
+  note: null as (() => void) | null,
+}));
+
+vi.mock("@/lib/row-notes", () => ({
+  listenToRowNotes: (_client: unknown, { onNote }: { onNote: () => void }) => {
+    db.note = onNote;
+    return () => { db.note = null; };
+  },
 }));
 
 vi.mock("@/utils/supabase/client", () => ({
@@ -29,6 +40,7 @@ vi.mock("@/utils/supabase/client", () => ({
         db.from(table);
         return query;
       },
+      rpc: async () => ({ data: db.role, error: null }),
     };
   },
 }));
@@ -37,14 +49,15 @@ beforeEach(() => {
   db.sessionUserId = "me";
   db.row = { id: "walk-1" };
   db.error = null;
+  db.role = "editor";
   db.from.mockClear();
 });
 afterEach(cleanup);
 
 async function open(ownerId: string, isActive = true) {
   render(
-    <SharedWalkAccess walkthroughId="walk-1" ownerId={ownerId} userId="me" isActive={isActive}>
-      <div data-testid="viewer" />
+    <SharedWalkAccess details={{ id: "walk-1", owner_id: ownerId, viewerAccess: "edit" } as WalkthroughDetails} userId="me" isActive={isActive}>
+      {(details) => <div data-testid="viewer" data-access={details.viewerAccess} />}
     </SharedWalkAccess>,
   );
   await act(async () => {
@@ -83,4 +96,24 @@ it("never asks about your own walk or one in a tab behind", async () => {
   cleanup();
   await open("someone-else", false);
   expect(db.from).not.toHaveBeenCalled();
+});
+
+it("follows the owner's change of role on the open walk, there and back", async () => {
+  await open("someone-else");
+  expect(screen.getByTestId("viewer").dataset.access).toBe("edit");
+  const told = (role: string) => act(async () => {
+    db.role = role;
+    db.note?.();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  await told("viewer");
+  expect(screen.getByTestId("viewer").dataset.access).toBe("view");
+  await told("editor");
+  expect(screen.getByTestId("viewer").dataset.access).toBe("edit");
+});
+
+it("follows a lock the owner puts on it", async () => {
+  db.row = { id: "walk-1", locked_at: "2026-12-28T10:00:00Z" };
+  await open("someone-else");
+  expect(lockNow("walk-1", null)?.lockedAt).toBe("2026-12-28T10:00:00Z");
 });

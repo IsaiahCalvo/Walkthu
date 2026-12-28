@@ -43,7 +43,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-const LOAD_FAILED = { title: "Couldn’t load walkthrough", message: "The request failed. Try it again." };
+const LOAD_FAILED = { title: "Couldn’t load walkthrough", message: "The problem may be on our side. Try again in a minute." };
 
 /** The route's own layer (Home, a loading or failed walkthrough). */
 const ROUTE_LAYER = "__route__";
@@ -332,18 +332,19 @@ export function TabShell({ user, isNightly, children }: Props) {
                 />
               ) : (
                 <SharedWalkAccess
-                  walkthroughId={id}
-                  ownerId={details.owner_id}
+                  details={details}
                   userId={user.id}
                   isActive={id === activeWalkthroughId}
                 >
-                  <DeferredWalkthroughViewer
-                    initialData={details}
-                    isActive={id === activeWalkthroughId}
-                    accountPlan={user.accountPlan}
-                    transcriptionMode={preferences.transcriptionMode}
-                    nodeToolbarVisibleCount={preferences.nodeToolbarVisibleCount}
-                  />
+                  {(shown) => (
+                    <DeferredWalkthroughViewer
+                      initialData={shown}
+                      isActive={id === activeWalkthroughId}
+                      accountPlan={user.accountPlan}
+                      transcriptionMode={preferences.transcriptionMode}
+                      nodeToolbarVisibleCount={preferences.nodeToolbarVisibleCount}
+                    />
+                  )}
                 </SharedWalkAccess>
               )}
               {id === activeWalkthroughId &&

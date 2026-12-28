@@ -651,7 +651,7 @@ function HomeTab({
       reportPlanLimit(planLimitWords(text));
       return;
     }
-    showToast({ text, kind: "error", action: retry ? { label: "Retry", onClick: retry } : undefined });
+    showToast({ text, kind: "error", action: retry ? { label: "Try again", onClick: retry } : undefined });
   }
 
   // The upload runs behind Home, as Survey's does: New / Import says

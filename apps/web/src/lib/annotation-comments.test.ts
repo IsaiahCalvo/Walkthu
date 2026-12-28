@@ -75,6 +75,8 @@ describe("annotation comments", () => {
     const at = mentionQueryAt("Hi @ol", 6)!;
     expect(at).toEqual({ start: 3, query: "ol" });
     expect(matchPeople([olive, sam], "ol").map((p) => p.id)).toEqual(["o"]);
+    // A guest has no email to be told at.
+    expect(matchPeople([olive, { id: "g", name: "Olga Guest", email: null }], "ol")).toEqual([olive]);
     const next = insertMention("Hi @ol", at, olive);
     expect(next.text).toBe("Hi @Olive ");
     expect(mentionsInText(next.text, [olive, sam])).toEqual(["o"]);

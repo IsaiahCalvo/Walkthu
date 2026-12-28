@@ -28,7 +28,7 @@ describe("DeferredTipTapEditor", () => {
     expect((await screen.findByRole("alert")).textContent).toContain(
       "Couldn’t load notes editor",
     );
-    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
     expect(consoleError).toHaveBeenCalledWith("[notes:editor-load-failed]");
   });
 });

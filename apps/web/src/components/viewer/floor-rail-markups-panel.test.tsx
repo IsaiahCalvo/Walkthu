@@ -8,7 +8,7 @@ import type { SheetEntry } from "./floor-rail-model";
 const { comments } = vi.hoisted(() => ({
   comments: { people: [] as Array<{ id: string; name: string; email: null }>, userId: null as string | null },
 }));
-vi.mock("./comments/comments-store", () => ({ useComments: () => comments }));
+vi.mock("./comments/comments-store", () => ({ useAuthorNames: () => comments }));
 import { MarkupsPanel } from "./floor-rail-markups-panel";
 import {
   publishMarkups,

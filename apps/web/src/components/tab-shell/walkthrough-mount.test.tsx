@@ -74,7 +74,7 @@ describe("WalkthroughMount", () => {
     render(<WalkthroughMount walkthroughId="missing" />);
 
     expect(await screen.findByText("Walkthrough not found")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
 
   it("says a walk in Archive is there, not an empty new walk (#1079)", async () => {
@@ -105,7 +105,7 @@ describe("WalkthroughMount", () => {
 
     render(<WalkthroughMount walkthroughId="walk-1" />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
     await waitFor(() => expect(detailsAttempts).toBe(2));
   });
 

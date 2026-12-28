@@ -188,6 +188,22 @@ export function mergeFetchedAnnotationsByPage(
   };
 }
 
+/** The marks as loaded, with rows read since put over their older copies. */
+export function mergeLiveMarks(
+  annotationsByPage: Record<string, AnnotationRecord[]>,
+  marks: readonly AnnotationRecord[],
+): Record<string, AnnotationRecord[]> {
+  let next = annotationsByPage;
+  for (const mark of marks) {
+    const pageKey = annotationPageKey(mark);
+    const list = next[pageKey] ?? [];
+    const index = list.findIndex(({ id }) => id === mark.id);
+    if (index >= 0 && (list[index]!.revision ?? 0) >= (mark.revision ?? 0)) continue;
+    next = { ...next, [pageKey]: index < 0 ? [...list, mark] : list.map((old) => (old.id === mark.id ? mark : old)) };
+  }
+  return next;
+}
+
 export function annotationIdsForAvailableEvent(
   annotationsByPage: Record<string, AnnotationRecord[]>,
 ): string[] {

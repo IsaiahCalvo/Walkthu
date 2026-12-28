@@ -1464,7 +1464,7 @@ export function PdfImportedAnnotationOverlay({
           <span className="min-w-0">{editActions.message}</span>
           {editActions.canRetry ? (
             <button type="button" onClick={() => void editActions.retry()} className={TOAST_ACTION}>
-              Retry
+              Try again
             </button>
           ) : null}
         </div>

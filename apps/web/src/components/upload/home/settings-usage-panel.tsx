@@ -39,7 +39,7 @@ export function UsagePanel() {
             void load();
           }}
         >
-          Retry
+          Try again
         </button>
       </div>
     );

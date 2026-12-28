@@ -53,11 +53,6 @@ export function setKeptCopies(ids: readonly string[]) {
 
 export const useOfflineCopies = (): Copies => useSyncExternalStore(subscribe, () => copies, () => NONE);
 
-/** A phone app's web view and a page that isn't secure have neither. */
-export function canKeepOffline(): boolean {
-  return typeof window !== "undefined" && "caches" in window && Boolean(window.navigator.serviceWorker);
-}
-
 const browserAccount = () => {
   try {
     return window.localStorage.getItem(HERE);

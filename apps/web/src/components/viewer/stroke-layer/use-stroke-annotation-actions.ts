@@ -1,5 +1,6 @@
 "use client";
 
+import { askAccessNow } from "@/lib/use-access-watch";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { MIN_STROKE_OPACITY, strokeWithOpacity } from "../suite-opacity";
 import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
@@ -91,6 +92,10 @@ export function withLayer(payload: AnnotationStroke, layerId: string | null): An
   return layerId === DEFAULT_LAYER_ID ? rest : { ...rest, layerId };
 }
 
+/** The server's words when this person can't change the walk (any more). */
+const NO_LONGER_ALLOWED = /unavailable|locked/i;
+const NOT_ALLOWED_NOTE = "That wasn’t saved, because you can’t edit this document any more.";
+
 export function useStrokeAnnotationActions({
   walkthroughId,
   addOptimisticAnnotation,
@@ -181,6 +186,10 @@ export function useStrokeAnnotationActions({
         ownRevisionsRef.current.set(`${row.id}:${row.revision - 1}`, row.revision);
       }
     },
+    [],
+  );
+  const isOwnRevision = useCallback(
+    (annotationId: string, revision: number) => ownRevisionsRef.current.has(`${annotationId}:${revision - 1}`),
     [],
   );
   // New marks the server has not answered for yet.
@@ -388,6 +397,8 @@ export function useStrokeAnnotationActions({
         pendingEditsRef.current.delete(tempId);
         removeOptimisticAnnotation(tempId);
         const retryable = !/invalid|unavailable|not found/i.test(result.reason);
+        const refused = NO_LONGER_ALLOWED.test(result.reason);
+        if (refused) askAccessNow();
         const timedOut = /timed out/i.test(result.reason);
         if (retryable) {
           keepForRetry([], commit);
@@ -399,7 +410,9 @@ export function useStrokeAnnotationActions({
             ? "Saving that annotation timed out. Try again."
             : retryable
               ? "Couldn’t save that annotation. Try again."
-              : "That annotation could not be saved safely.",
+              : refused
+                ? NOT_ALLOWED_NOTE
+                : "That annotation could not be saved safely.",
           retryable,
         });
         console.warn("[draw:canvas:stroke-save-failed]", {
@@ -697,15 +710,19 @@ export function useStrokeAnnotationActions({
         const reason = !result.ok ? result.reason : "Save failed.";
         const stale = /changed|refresh/i.test(reason);
         const timedOut = /timed out/i.test(reason);
-        if (stale) retryRef.current = null;
+        const refused = NO_LONGER_ALLOWED.test(reason);
+        if (refused) askAccessNow();
+        if (stale || refused) retryRef.current = null;
         else keepForRetry(preparedChanges.map((change) => change.annotation.id), commit);
         setMutationError({
           message: stale
-            ? "That annotation changed elsewhere. The previous version was restored; reload before editing it."
-            : timedOut
+            ? "Someone else changed that annotation first, so your change wasn’t saved."
+            : refused
+              ? NOT_ALLOWED_NOTE
+              : timedOut
               ? "Saving that annotation change timed out. The previous version was restored. Try again."
               : "Couldn’t save that annotation change. The previous version was restored. Try again.",
-          retryable: !stale,
+          retryable: !stale && !refused,
         });
         console.warn("[draw:canvas:mutation-failed]", {
           mutationId,
@@ -934,7 +951,7 @@ export function useStrokeAnnotationActions({
           if (cancelled) return;
           retryRef.current = null;
           setMutationError({
-            message: "A mark edit made with no connection couldn’t be saved because the mark changed elsewhere. Reload to see the saved version.",
+            message: "A change made with no connection wasn’t saved, because someone else changed that annotation first.",
             retryable: false,
           });
         },
@@ -1029,6 +1046,7 @@ export function useStrokeAnnotationActions({
     discardMutationRetry: dismissMutationError,
     mutationBusy,
     noteOwnRevisions,
+    isOwnRevision,
   };
 }
 

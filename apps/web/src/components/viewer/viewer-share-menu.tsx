@@ -204,7 +204,10 @@ export function ViewerShareMenu({
     });
   }, [menuOpen]);
 
-  const canShare = !guestSession && !editInvite && !viewOnly;
+  // Who the document is shared with is its owner's to change. Sending it on
+  // stays with everyone who can edit it (SUITE-RULES, The Share menu).
+  const canSend = !guestSession && !viewOnly;
+  const canShare = canSend && !editInvite;
   const shareRow = (
     <button
       type="button"
@@ -253,8 +256,8 @@ export function ViewerShareMenu({
                 send to another app, the files, the clouds, the job file. */}
             {canShare ? shareRow : null}
             {canShare ? <ShareMenuSeparator /> : null}
-            {canShare && !deviceFile ? <SendToAppRows onPick={(app) => { setMenuOpen(false); setSendTo(app); }} /> : null}
-            {canShare && !deviceFile ? <ShareMenuSeparator /> : null}
+            {canSend && !deviceFile ? <SendToAppRows onPick={(app) => { setMenuOpen(false); setSendTo(app); }} /> : null}
+            {canSend && !deviceFile ? <ShareMenuSeparator /> : null}
             {pdf.canExport ? (
               <button
                 type="button"
@@ -314,8 +317,8 @@ export function ViewerShareMenu({
                   {viewOnly ? null : <SaveBackToOneDrive saveBack={saveBack} />}
                   {viewOnly ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
                 </div>
-                {canShare ? <ShareMenuSeparator /> : null}
-                {canShare ? <JobFileMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} /> : null}
+                {canSend ? <ShareMenuSeparator /> : null}
+                {canSend ? <JobFileMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} /> : null}
               </>
             )}
             <div aria-hidden="true" className="pointer-events-none sticky bottom-0 z-[1] h-0">

@@ -7,6 +7,13 @@ export type AccessAnswer = "open" | "ended" | "unknown";
 
 export const ACCESS_CHECK_MS = 30_000;
 
+const ASK_NOW = "walkthru:ask-access";
+
+/** Something was just refused: have every open watch look again now. */
+export function askAccessNow() {
+  window.dispatchEvent(new Event(ASK_NOW));
+}
+
 /**
  * Asks, while this tab is in view, whether the person may still open what they
  * have open, so taking a share away also ends the walk already on their screen
@@ -43,10 +50,12 @@ export function useAccessWatch(check: (() => Promise<AccessAnswer>) | null): boo
     onVisible();
     const timer = window.setInterval(onVisible, ACCESS_CHECK_MS);
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener(ASK_NOW, onVisible);
     return () => {
       stopped = true;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener(ASK_NOW, onVisible);
     };
   }, [watching]);
 

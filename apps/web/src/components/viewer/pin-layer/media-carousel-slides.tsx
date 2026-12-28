@@ -259,7 +259,7 @@ export function PendingMediaSlide({
               className="relative rounded bg-[var(--accent)] px-2 py-0.5 text-[10px] font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:-inset-y-3 pointer-coarse:after:content-['']"
               data-testid="media-pending-retry"
             >
-              Retry
+              Try again
             </button>
           )}
           {onDismiss && (

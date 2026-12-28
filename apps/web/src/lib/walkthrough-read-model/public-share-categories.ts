@@ -101,13 +101,3 @@ export async function readCategories(
 function warn(what: string, error: unknown) {
   console.warn(`[share] could not load ${what}`, (error as { message?: string } | null)?.message ?? error);
 }
-
-/** Lets a view link serve the icon of a Category its own Nodes use, and no other. */
-export async function publicShareCategoryIcon(
-  admin: AdminClient,
-  rows: PublicShareRows,
-  storagePath: string,
-): Promise<boolean> {
-  const categories = await readCategories(admin, (rows.nodes ?? []).map((node) => node.node_type_id));
-  return categories.some((category) => category.icon_storage_path === storagePath);
-}

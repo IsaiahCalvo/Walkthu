@@ -121,6 +121,41 @@ export function newDeviceWalkthrough(input: {
   };
 }
 
+const text = (value: unknown, fallback: string) => (typeof value === "string" && value ? value : fallback);
+const revision = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
+const list = <T>(value: unknown): T[] =>
+  Array.isArray(value) ? value.filter((each) => each !== null && typeof each === "object") : [];
+
+/**
+ * A saved record with a part missing or broken keeps everything else it
+ * holds. One bad record must never hide the other files or stop its own from
+ * opening. Null only when there is no id to open it by.
+ */
+export function mendDeviceWalkthrough(row: unknown): DeviceWalkthrough | null {
+  if (!row || typeof row !== "object") return null;
+  const file = row as Partial<DeviceWalkthrough>;
+  if (typeof file.id !== "string" || !file.id) return null;
+  const createdAt = text(file.createdAt, text(file.updatedAt, new Date(0).toISOString()));
+  const filename = text(file.filename, `${text(file.name, "Untitled")}.pdf`);
+  return {
+    ...file,
+    id: file.id,
+    floorId: text(file.floorId, file.id),
+    assetId: text(file.assetId, file.id),
+    name: text(file.name, displayName(filename)),
+    filename,
+    size: revision(file.size),
+    createdAt,
+    updatedAt: text(file.updatedAt, createdAt),
+    pageOrder: list(file.pageOrder),
+    pageOrderRevision: revision(file.pageOrderRevision),
+    annotations: list<DeviceAnnotation>(file.annotations).filter((mark) => mark.stroke && typeof mark.stroke === "object"),
+    layers: file.layers ?? null,
+    layersRevision: revision(file.layersRevision),
+    importedEdits: list(file.importedEdits),
+  };
+}
+
 /** "Level 2 plan.pdf" reads as "Level 2 plan". */
 export function displayName(filename: string): string {
   const clean = filename.trim().replace(/\.pdf$/i, "").trim();

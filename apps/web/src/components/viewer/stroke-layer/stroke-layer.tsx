@@ -269,6 +269,7 @@ import {
   useStrokeAnnotationActions,
   type SavedStrokeMutation,
 } from "./use-stroke-annotation-actions";
+import { useLiveMarks } from "./use-live-marks";
 import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { hiddenLayerIds, isOnHiddenLayer, resolveLayerId, setLayerVisible } from "@/lib/annotation-layers";
@@ -655,6 +656,8 @@ export function StrokeLayer({
     clearSelection,
     loadPageAnnotations,
     loadAllAnnotations,
+    takeLiveMarks,
+    shownRevision,
   } = useStrokeAnnotationState(annotationsByPage, {
     walkthroughId,
     // A no-account file opens with every mark it has; there is no server copy.
@@ -791,7 +794,7 @@ export function StrokeLayer({
     const timedOut = /timed out/i.test(reason);
     setHistoryError({
       message: stale
-        ? "That annotation changed elsewhere. Reload before retrying undo or redo."
+        ? "Someone else changed that annotation, so undo and redo leave it alone."
         : timedOut
           ? "Undo or redo timed out. The previous state was restored; try again."
           : "Couldn’t apply undo or redo. The confirmed state was restored; try again.",
@@ -910,6 +913,7 @@ export function StrokeLayer({
     discardMutationRetry,
     mutationBusy,
     noteOwnRevisions,
+    isOwnRevision,
   } = useStrokeAnnotationActions({
     walkthroughId,
     addOptimisticAnnotation,
@@ -923,6 +927,18 @@ export function StrokeLayer({
     onCreateConfirmed: recordCreateConfirmed,
     onSavedMutationConfirmed: recordSavedMutationHistory,
     newMarkLayerIdRef,
+  });
+
+  useLiveMarks({
+    walkthroughId,
+    gate: mutationGate,
+    isShown: useCallback(
+      (id, revision) => isOwnRevision(id, revision) || (shownRevision(id) ?? 0) >= revision,
+      [isOwnRevision, shownRevision],
+    ),
+    onRead: takeLiveMarks,
+    // Signed-in people only: a public link has no account to ask as.
+    enabled: loadsSavedMarks && !isDeviceWalkthrough(walkthroughId),
   });
 
   useEffect(() => {
@@ -2371,7 +2387,7 @@ export function StrokeLayer({
               onClick={() => void retryMutation()}
               className={TOAST_ACTION}
             >
-              Retry
+              Try again
             </button>
           ) : null}
           <button

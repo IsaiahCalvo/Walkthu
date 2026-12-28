@@ -92,7 +92,7 @@ describe("the Share menu's groups", () => {
     expect(menu.className).not.toMatch(/(^|\s)w-56(\s|$)/);
   });
 
-  describe("for someone who can only view (KAL-1001)", () => {
+  describe("for someone who is not its owner (KAL-1001)", () => {
     const menuFor = (mode: Parameters<typeof ViewerModeProvider>[0]["value"]) => {
       render(
         <ViewerModeProvider value={mode}>
@@ -109,6 +109,13 @@ describe("the Share menu's groups", () => {
       const list = menuFor({ mode: "readonly", invite: true });
       expect(list.slice(0, 5)).toEqual(["Export PDF…", "Print…", "Export PowerPoint (.pptx)", "Export Excel (.xlsx)", "Export node list (.csv)"]);
       expect(list.join(" ")).not.toMatch(/Share…|Send to|job file|Sync|Excel on|Save back/);
+    });
+
+    it("sends the document on with an invite to edit, and leaves who it is shared with to its owner", () => {
+      const list = menuFor({ mode: "edit", editInvite: true });
+      expect(list.slice(0, 2)).toEqual(["Send to Survey", "Send to Plot"]);
+      expect(list.at(-1)).toBe("Download job file (.kvjob)");
+      expect(list).not.toContain("Share…");
     });
 
     it("exports and prints on a public link, with nothing that needs an account", () => {

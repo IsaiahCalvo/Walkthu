@@ -20,6 +20,9 @@ export type WalkthroughInvite = {
   createdAt: string;
   /** When someone who joined last opened the walk. Left out when it couldn't be read. */
   lastOpenedAt?: string | null;
+  /** The account that joined with it, and its name when it has one. */
+  userId?: string | null;
+  name?: string | null;
 };
 
 /** Who owns the walk, for the first row of Document access. Name and email are
@@ -35,10 +38,11 @@ export type WalkthroughInviteRow = {
   accepted_at: string | null;
   expires_at?: string | null;
   created_at: string;
+  invitee_user_id?: string | null;
 };
 
 export const INVITE_ROW_COLUMNS =
-  "id, invitee_email, role, last_sent_at, send_count, accepted_at, expires_at, created_at";
+  "id, invitee_email, role, last_sent_at, send_count, accepted_at, expires_at, created_at, invitee_user_id";
 
 /** An invite nobody has opened lasts this long from its last send. */
 export const INVITE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
@@ -85,6 +89,7 @@ export function inviteFromRow(row: WalkthroughInviteRow, now = Date.now()): Walk
     joinedAt: row.accepted_at,
     expiresAt,
     createdAt: row.created_at,
+    ...(row.accepted_at && row.invitee_user_id ? { userId: row.invitee_user_id } : {}),
   };
 }
 

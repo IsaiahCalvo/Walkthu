@@ -4,7 +4,7 @@ import { ClearSearch } from "@/components/clear-search";
 import { useEffect, useMemo, useState } from "react";
 import type { SheetEntry } from "./floor-rail-model";
 import { OWN_AUTHOR } from "@/lib/walkthrough-read-model/types";
-import { useComments } from "./comments/comments-store";
+import { useAuthorNames } from "./comments/comments-store";
 import { authorLabel } from "./properties-panel/properties-panel-model";
 import {
   MARKUP_GROUPINGS,
@@ -109,8 +109,8 @@ export function MarkupsPanel({
     [isActive, layerState, sheetNumbers, snapshot.annotationsByPage, snapshot.pageSizes],
   );
   // The people on the walkthrough, asked for only when a mark is under an account's name.
-  const named = built.some((row) => row.authorId && row.authorId !== OWN_AUTHOR);
-  const { people, userId } = useComments(walkthroughId, isActive && named);
+  const named = built.map((row) => row.authorId).filter((id) => id && id !== OWN_AUTHOR);
+  const { people, userId } = useAuthorNames(walkthroughId, isActive && named.length > 0, named);
   // A mark drawn in this visit and one read back are both the person here's.
   const rows = useMemo(
     () => (userId ? built.map((row) => (row.authorId === userId ? { ...row, authorId: OWN_AUTHOR } : row)) : built),

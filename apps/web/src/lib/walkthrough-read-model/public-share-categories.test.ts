@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { assemblePublicShareDetails, type PublicShareRows } from "./public-share-assembler";
-import { publicShareCategoryIcon, withCategoriesAndPlaces } from "./public-share-categories";
+import { withCategoriesAndPlaces } from "./public-share-categories";
 
 const CAMERA = {
   id: "type-camera",
@@ -107,9 +107,4 @@ it("still opens the walk when the extra reads fail", async () => {
   const added = await withCategoriesAndPlaces(admin(tables, { message: "down" }), rows);
   expect(added.nodes).toEqual(rows.nodes);
   expect(added.categories).toEqual([]);
-});
-
-it("serves the icon of a Category in the walk, and of no other", async () => {
-  expect(await publicShareCategoryIcon(admin(tables), rows, "owner-1/node-types/camera.png")).toBe(true);
-  expect(await publicShareCategoryIcon(admin(tables), rows, "owner-1/node-types/door.png")).toBe(false);
 });

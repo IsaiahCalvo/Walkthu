@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { listWalkthroughInvitesAction } from "@/app/actions/walkthrough-invite-actions";
 import { accountFace, accountName } from "@/lib/account-face";
+import { mapPeopleRows } from "@/lib/annotation-comments";
+import { createClient } from "@/utils/supabase/client";
 import { LABEL } from "./home-control-classes";
 import type { SettingsUser, Walkthrough } from "./home-types";
 
@@ -10,8 +12,8 @@ type Person = { id: string; name: string | null; email: string | null; you?: boo
 
 /**
  * Survey's Team in the preview pane (documentTeam.js): who owns the document,
- * then who joined it by invite, a row each with their face. Only your own
- * shared documents ask the server; for someone else's it shows the owner and you.
+ * then who joined it by invite, a row each with their face. A document nobody
+ * else is on asks the server nothing.
  */
 export function DocumentTeam({ walkthrough: w, account }: {
   walkthrough: Pick<Walkthrough, "id" | "owner_id" | "shared_by_me">;
@@ -22,24 +24,39 @@ export function DocumentTeam({ walkthrough: w, account }: {
   const [joined, setJoined] = useState<{ id: string; people: Person[] } | null>(null);
 
   useEffect(() => {
-    if (!asks) return;
+    if (!asks && mine) return;
     let live = true;
+    if (!mine) {
+      // Someone else's document: the invites are the owner's to read, but
+      // everyone on it may know who else is (the @mention list's own call).
+      createClient().rpc("annotation_comment_people", { p_walkthrough_id: w.id }).then(({ data }) => {
+        const listed = mapPeopleRows(data);
+        if (live && listed.length > 0) setJoined({ id: w.id, people: listed });
+      }, () => {});
+      return () => { live = false; };
+    }
     listWalkthroughInvitesAction({ walkthroughId: w.id }).then((result) => {
       if (!live || !result.ok) return;
       setJoined({
         id: w.id,
         people: result.invites
           .filter(({ state }) => state === "joined")
-          .map(({ id, email }) => ({ id, name: null, email })),
+          .map(({ id, userId, name, email }) => ({ id: userId ?? id, name: name ?? null, email })),
       });
     }, () => {});
     return () => { live = false; };
-  }, [asks, w.id]);
+  }, [asks, mine, w.id]);
 
   const you: Person = { id: account.id, name: account.displayName, email: account.email, you: true, owner: mine };
+  const others = joined?.id === w.id ? joined.people : [];
+  const owner = others.find(({ id }) => id === w.owner_id);
   const people: Person[] = mine
-    ? [you, ...(asks && joined?.id === w.id ? joined.people : [])]
-    : [{ id: w.owner_id ?? "owner", name: "Owner", email: null }, you];
+    ? [you, ...(asks ? others : [])]
+    : [
+      owner ? { ...owner, owner: true } : { id: w.owner_id ?? "owner", name: "Owner", email: null },
+      you,
+      ...others.filter(({ id }) => id !== w.owner_id && id !== account.id),
+    ];
 
   return (
     <div className="mt-3.5 flex-none" data-testid="walkthrough-preview-team">
