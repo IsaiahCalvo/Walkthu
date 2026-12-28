@@ -11,6 +11,7 @@ import { teamCsv, teamCsvFileName } from "@/vendor/survey-home/teamPlus/teamCsv.
 import { saveBlob } from "@/components/viewer/export-download";
 import { FIELD, ICON_BUTTON } from "./home-control-classes";
 import { HomeIcon } from "./home-icons";
+import { ClearSearch } from "@/components/clear-search";
 import { HomeRowMenu, RowMoreButton, menuAtButton, useRowMenu, type RowMenuItem } from "./home-row-menu";
 import {
   emailTeamChange, inviteUrl, listProjectInvites, removeMember, resendProjectInvite, revokeProjectInvite, setMemberRole,
@@ -344,7 +345,7 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
             </div>
           ))}
           {team && !shown.length && !shownInvites.length ? (
-            <p className="px-2.5 py-[18px] text-[12px] text-[var(--ink-muted)]">{words ? `You searched for “${search.trim()}”. No one here matches.` : "No members listed."}</p>
+            <div className="px-2.5 py-[18px] text-[12px] text-[var(--ink-muted)]">{words ? <ClearSearch query={search} onClear={() => setSearch("")} /> : "No members listed."}</div>
           ) : null}
         </div>
         {said ? (

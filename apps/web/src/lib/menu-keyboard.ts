@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, type KeyboardEvent, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type KeyboardEvent, type RefObject } from "react";
+import { registerModalLayer } from "./dismiss-rules";
 
 const ROWS = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 
@@ -60,6 +61,23 @@ export function useMenuKeyboard({
     if (menu?.contains(document.activeElement)) return;
     menuRows(menu, rows)[0]?.focus({ preventScroll: true });
   }, [open, menuRef, rows]);
+
+  // R5: a menu over a dialog is the topmost thing, so Escape closes the menu
+  // and the dialog stays (Manage team closed with its own row menu).
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+  useEffect(() => {
+    if (!open) return;
+    return registerModalLayer({
+      contains: (target) => Boolean(menuRef.current?.contains(target)),
+      close: () => {
+        closeRef.current();
+        triggerRef.current?.focus({ preventScroll: true });
+      },
+    });
+  }, [open, menuRef, triggerRef]);
 
   return useCallback(
     (event: KeyboardEvent<HTMLElement>) => {

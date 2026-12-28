@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useBackLayer } from "@/lib/back-layer";
+import { registerModalLayer } from "@/lib/dismiss-rules";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
 
 /**
@@ -101,17 +102,15 @@ export function HomePopover({
       if (openerRef.current?.contains(target)) return;
       close(false);
     };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      close(true);
-    };
     window.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("keydown", onKeyDown, true);
+    // One stack for Escape: only the topmost thing closes.
+    const leaveStack = registerModalLayer({
+      contains: (target) => Boolean(ref.current?.contains(target)),
+      close: () => close(true),
+    });
     return () => {
       window.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("keydown", onKeyDown, true);
+      leaveStack();
     };
   }, [leaving]);
   useBackLayer(!leaving, onClose);
