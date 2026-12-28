@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LOCAL_ROWS_ADDED_EVENT } from "@/lib/local-rows";
+import { serverReached, subscribeServerReached } from "@/lib/server-watch";
 import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import { SAVES_IN_FLIGHT_EVENT, savesInFlight } from "@/lib/saves-in-flight";
 import { formValuesWaiting } from "./form-fields/form-values-store";
@@ -61,10 +62,6 @@ export function retryWaitingChanges() {
   requestPendingRecordingsRetry();
 }
 
-function browserOnline() {
-  return typeof navigator === "undefined" || navigator.onLine !== false;
-}
-
 export function useSyncStatus(
   walkthroughId: string,
   enabled: boolean,
@@ -103,7 +100,7 @@ export function useSyncStatus(
         .catch(() => 0)
         .then((count) => {
           if (cancelled) return;
-          const isOnline = browserOnline();
+          const isOnline = serverReached();
           const now = Date.now();
           const onTheWay = savesInFlight(walkthroughId);
           const open = count + onTheWay;
@@ -133,8 +130,7 @@ export function useSyncStatus(
     };
     readIfVisible();
     const unsubscribe = subscribePendingRecordings(read);
-    window.addEventListener("online", read);
-    window.addEventListener("offline", read);
+    const unwatch = subscribeServerReached(read);
     window.addEventListener("storage", read);
     window.addEventListener(LOCAL_ROWS_ADDED_EVENT, read);
     window.addEventListener(SAVES_IN_FLIGHT_EVENT, onSaves);
@@ -143,8 +139,7 @@ export function useSyncStatus(
       cancelled = true;
       clearTimer();
       unsubscribe();
-      window.removeEventListener("online", read);
-      window.removeEventListener("offline", read);
+      unwatch();
       window.removeEventListener("storage", read);
       window.removeEventListener(LOCAL_ROWS_ADDED_EVENT, read);
       window.removeEventListener(SAVES_IN_FLIGHT_EVENT, onSaves);

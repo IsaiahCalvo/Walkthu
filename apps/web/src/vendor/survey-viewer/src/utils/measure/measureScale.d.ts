@@ -69,6 +69,8 @@ export function carryMeasureDepth(
 export function measureDepthText(depth: number): string;
 export function normalizeMeasureDepth(value: unknown): number | null;
 export function parseMeasureDepth(text: string, scale: MeasureScale | null | undefined): number | null;
+/** What a depth box says. Left as it was shown, it is still the exact depth. */
+export function readMeasureDepthText(text: string, scale: MeasureScale | null | undefined, shownDepth: unknown): number | null;
 export function loadMeasureDepth(storage?: Storage): number;
 export function rememberMeasureDepth(depth: number, storage?: Storage): void;
 export function loadRecentMeasureScales(storage?: Storage): MeasureScale[];

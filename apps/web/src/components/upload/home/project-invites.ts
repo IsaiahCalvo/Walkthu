@@ -25,12 +25,6 @@ const db = () => createClient().schema("public");
 
 export const inviteUrl = (invite: { token: string }) => `${APP_ORIGIN}/invite/${encodeURIComponent(invite.token)}`;
 
-/** The addresses in a typed list, each once. */
-export function parseInviteEmails(text: string): string[] {
-  const found = text.split(/[\s,;]+/).map((word) => word.trim().toLowerCase()).filter((word) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(word));
-  return [...new Set(found)];
-}
-
 function newToken(): string {
   return [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }

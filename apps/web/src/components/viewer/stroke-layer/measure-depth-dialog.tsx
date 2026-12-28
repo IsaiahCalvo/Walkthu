@@ -10,7 +10,7 @@ import {
   type DepthMeasureKind,
   type MeasureScale,
 } from "@/lib/measure/measure-scale";
-import { measureDepthText, parseMeasureDepth } from "@/vendor/survey-viewer/src/utils/measure/measureScale";
+import { measureDepthText, readMeasureDepthText } from "@/vendor/survey-viewer/src/utils/measure/measureScale";
 import { lengthHint } from "@/vendor/survey-viewer/src/utils/measure/realLength";
 import "./measure-scale-dialog.css";
 
@@ -41,7 +41,7 @@ export function MeasureDepthDialog({
   const fieldRef = useRef<HTMLInputElement | null>(null);
   const { title, sum, field } = WORDS[kind];
   const unit = scale?.unit ?? "in";
-  const depth = parseMeasureDepth(value, scale);
+  const depth = readMeasureDepthText(value, scale, initialDepth);
   const hint = depth ? null : lengthHint(value, unit);
 
   const submit = (event: FormEvent) => {

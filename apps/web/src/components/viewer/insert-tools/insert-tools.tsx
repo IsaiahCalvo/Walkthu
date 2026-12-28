@@ -3,6 +3,7 @@
 import { useEffect, useMemo, type ComponentType, type RefObject } from "react";
 import type { LinkPages } from "@/lib/link-marks";
 import type { FloorRecord } from "@/lib/walkthroughs";
+import { useOwnUserId } from "@/lib/own-account";
 import type { MarkAudio } from "@/lib/survey-tool-marks";
 import AudioNoteHostJsx from "@/vendor/survey-viewer/src/components/AudioNoteHost.jsx";
 import SignatureCardJsx, { setSignatureCardOpen } from "@/vendor/survey-viewer/src/components/SignatureCard.jsx";
@@ -24,6 +25,8 @@ const SignatureCard = SignatureCardJsx as unknown as ComponentType<{
   enabled: boolean;
   phone: boolean;
   tip: (words: string, side?: string) => Record<string, unknown>;
+  /** Each account has its own saved signatures. */
+  userId: string | null;
 }>;
 const SnapshotTool = SnapshotToolJsx as unknown as ComponentType<{
   active: boolean;
@@ -61,6 +64,7 @@ export function InsertTools({
 }) {
   const phone = usePhoneWidth();
   const tip = useTooltip();
+  const userId = useOwnUserId();
   const { annotationsByPage, selectedIds } = useMarkupsSnapshot(walkthroughId);
   const selectedAudio = useMemo((): PickedAudio | null => {
     if (selectedIds.size !== 1) return null;
@@ -111,7 +115,7 @@ export function InsertTools({
       <SnapshotTool active={isActive && activeTool === "snapshot"} wrapperRef={viewportRef} pdfDoc={pdfDoc} />
       <AudioNoteHost isActive={isActive} selectedAudio={selectedAudio} />
       <RedactionCard walkthroughId={walkthroughId} isActive={isActive} floors={floors} title={title} />
-      {isActive ? <SignatureCard enabled phone={phone} tip={tip} /> : null}
+      {isActive && userId !== undefined ? <SignatureCard enabled phone={phone} tip={tip} userId={userId} /> : null}
     </>
   );
 }

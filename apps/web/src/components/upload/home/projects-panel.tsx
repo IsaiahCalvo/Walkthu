@@ -40,7 +40,7 @@ import { ProjectTabs, type ProjectTab } from "./project-tabs";
 import { ProjectPhotos } from "./project-photos";
 import { ProjectActivity } from "./project-activity";
 import { ProjectViewSwitch, useProjectView } from "./project-view-switch";
-import { downloadWalkthroughs } from "./home-download";
+import { exportProjectZip } from "./home-download";
 import type { AccountPlan } from "@/lib/account-plan";
 import { purchaseUiHidden } from "@/lib/purchase-ui";
 import { ProjectCover } from "./project-cover";
@@ -159,7 +159,8 @@ function ProjectsPanelBody({
   const [documentQuery, setDocumentQuery] = useState("");
   const [listResult, setListResult] = useState<Loaded<ProjectList> | null>(null);
   const [detailResult, setDetailResult] = useState<Loaded<ProjectAssets> | null>(null);
-  const [transfers, setTransfers] = useState<{ projectId: string; list: Transfers } | null>(null);
+  const [transfers, setTransfers] = useState<{ projectId: string; list: Transfers; failed?: boolean } | null>(null);
+  const [transfersAttempt, setTransfersAttempt] = useState(0);
   const [namingProject, setNamingProject] = useState(false);
   const [picker, setPicker] = useState<{ project: ProjectEntry | null } | null>(null);
   const shownPicker = useKeptWhileLeaving(picker, DIALOG_EXIT_MS);
@@ -226,9 +227,12 @@ function ProjectsPanelBody({
     let live = true;
     listSuiteTransfers(project.id)
       .then(({ transfers: found }) => { if (live) setTransfers({ projectId: project.id, list: found }); })
-      .catch(() => {});
+      .catch(() => {
+        // A refresh that fails keeps the list it had.
+        if (live) setTransfers((now) => (now?.projectId === project.id && !now.failed ? now : { projectId: project.id, list: [], failed: true }));
+      });
     return () => { live = false; };
-  }, [project]);
+  }, [project, transfersAttempt]);
 
   const detail = detailResult?.path === detailPath && "data" in detailResult ? detailResult.data : null;
   const detailFailed = detailResult?.path === detailPath && "error" in detailResult;
@@ -267,7 +271,9 @@ function ProjectsPanelBody({
     if (!activeDocument) return;
     document.getElementById(`project-doc-${activeDocument}`)?.scrollIntoView?.({ block: "nearest" });
   }, [activeDocument]);
-  const shownTransfers = project && transfers?.projectId === project.id ? transfers.list : [];
+  const ownTransfers = project && transfers?.projectId === project.id ? transfers : null;
+  // Nobody can bring a file in as a viewer, so none is asked for.
+  const sentFiles = ownTransfers?.failed ? "failed" : ownTransfers || !project || project.role === "viewer" || isLooseSurveyDocuments(project.id) ? "ready" : "loading";
   // "No project" (your Survey documents outside one) leads the first page's list.
   const showLoose = Boolean(list?.looseSurveyCount) &&
     (!needle || matchesSearch(`${LOOSE_SURVEY_DOCUMENTS.name} Survey documents not in a project`, needle));
@@ -412,7 +418,7 @@ function ProjectsPanelBody({
   const exportProject = async (entry: ProjectEntry) => {
     try {
       const walks = await readProjectWalks(entry.id);
-      if (walks.length) await downloadWalkthroughs(walks, toast.show);
+      if (walks.length) await exportProjectZip(entry, walks, toast.show);
       else toast.show({ text: "This project has no Walkthru documents to export." });
     } catch (error) {
       toast.show({ kind: "error", text: failureWords("Could not export the project.", error) });
@@ -796,7 +802,9 @@ function ProjectsPanelBody({
                           project={project}
                           detail={detail}
                           failed={detailFailed}
-                          transfers={shownTransfers}
+                          transfers={ownTransfers?.list ?? []}
+                          sentFiles={sentFiles}
+                          onRetrySent={() => setTransfersAttempt((value) => value + 1)}
                           editableWalkIds={editableWalkIds}
                           documentsById={documentsById}
                           selectedDocumentId={activeDocument}

@@ -2,6 +2,8 @@ import { createBrowserClient } from "@supabase/ssr";
 
 import { browserAuthCookies, SHARED_AUTH_KEY, usesSharedAuth } from "@/lib/supabase/kalvoe-shared-auth-storage";
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { serverWatch } from "@/lib/server-watch";
+import { withLeavingKeepalive } from "@/vendor/survey-home/undoWindow.js";
 
 function computeRealtimeReconnectDelayMs(tries: number): number {
   const attempt = Math.max(1, Math.floor(Number(tries) || 1));
@@ -21,6 +23,9 @@ export const createClient = () => {
     ...(browser ? { cookies: browserAuthCookies(url) } : {}),
     ...(shared ? { cookieEncoding: "raw", cookieOptions: { name: SHARED_AUTH_KEY } } : {}),
     db: { schema: dbSchema },
+    // As Survey's client: a change sent as the page closes still arrives, and a
+    // server that stops answering is known (server-watch.ts).
+    ...(browser ? { global: { fetch: serverWatch.wrap(withLeavingKeepalive((input, init) => fetch(input, init))) } } : {}),
     realtime: { reconnectAfterMs: computeRealtimeReconnectDelayMs },
   });
 };

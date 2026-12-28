@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { buttonClass } from "@/components/dialog-look";
@@ -26,6 +26,7 @@ import {
   PAPER_UNITS,
   customMeasureScale,
   customScaleInputs,
+  displayFollowingUnit,
   displayForScaleUnit,
   isFractionalDisplay,
   normalizeMeasurePrecision,
@@ -143,6 +144,13 @@ export function MeasureScaleDialog({
     : recentPick !== null
       ? recent[recentPick]!
       : scaleFromPreset(preset);
+  // The units follow the scale picked: 1:100 or 12.5 m reads in metric, 1/4" in
+  // feet and inches. Units chosen by hand stay.
+  const unitsPicked = useRef(false);
+  const followUnit = (nextUnit: MeasureUnit) => {
+    const next = unitsPicked.current ? null : displayFollowingUnit(display, base?.unit ?? unit, nextUnit);
+    if (next) pickDisplay(next);
+  };
   const scale =
     custom && !calibrating
       ? customMeasureScale({ paper, paperUnit, realText: customReal, display, precision, title })
@@ -199,6 +207,7 @@ export function MeasureScaleDialog({
       chip(each.id, each.label, recentPick === null && preset === each.id, () => {
         setPreset(each.id);
         setRecentPick(null);
+        followUnit(each.unit);
       }),
     );
 
@@ -254,7 +263,10 @@ export function MeasureScaleDialog({
               {chips(
                 "Unit",
                 (Object.keys(MEASURE_UNITS) as MeasureUnit[]).map((each) =>
-                  chip(each, MEASURE_UNITS[each].label, unit === each, () => setUnit(each)),
+                  chip(each, MEASURE_UNITS[each].label, unit === each, () => {
+                    setUnit(each);
+                    followUnit(each);
+                  }),
                 ),
                 "units",
               )}
@@ -369,7 +381,10 @@ export function MeasureScaleDialog({
                       {chips(
                         "Recent scale",
                         recent.map((each, index) =>
-                          chip(`recent-${index}`, each.label, recentPick === index, () => setRecentPick(index)),
+                          chip(`recent-${index}`, each.label, recentPick === index, () => {
+                            setRecentPick(index);
+                            followUnit(each.unit);
+                          }),
                         ),
                       )}
                     </>
@@ -410,6 +425,7 @@ export function MeasureScaleDialog({
                       key={each.id}
                       active={display === each.id}
                       onPick={() => {
+                        unitsPicked.current = true;
                         pickDisplay(each.id);
                         close();
                       }}

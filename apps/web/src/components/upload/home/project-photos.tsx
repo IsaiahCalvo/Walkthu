@@ -11,6 +11,7 @@ import {
   EMPTY_FILTER, GROUPINGS, WITHIN_OPTIONS, filterIsEmpty, filterPhotos, groupPhotos, photoFileName, uploadedOn,
   type PhotoFilter, type PhotoGrouping, type ProjectPhoto,
 } from "@/vendor/survey-home/projectPhotos/projectPhotos.js";
+import { afterUndoWindow } from "@/vendor/survey-home/undoWindow.js";
 import { BUTTON, BUTTON_PRIMARY, buttonClass } from "./home-control-classes";
 import { HomeDialog } from "./home-dialog";
 import { HomeEmptyState } from "./home-empty-state";
@@ -254,7 +255,7 @@ export function ProjectPhotos({ project, team, userId }: { project: ProjectEntry
     setViewed(null);
     setPicks(new Set());
     show(ids, true);
-    const timer = setTimeout(() => {
+    const callOff = afterUndoWindow(() => {
       void remove(list)
         .then((gone) => { if (gone < ids.length) toast.show({ kind: "error", text: "You can’t delete this photo." }); })
         .catch((error: unknown) => toast.show({ kind: "error", text: failureWords("Could not delete the photo", error) }))
@@ -263,7 +264,7 @@ export function ProjectPhotos({ project, team, userId }: { project: ProjectEntry
     toast.show({
       text: ids.length === 1 ? "Photo deleted" : `${ids.length} photos deleted`,
       duration: HOME_UNDO_TOAST_MS,
-      undo: () => { clearTimeout(timer); show(ids, false); },
+      undo: () => { callOff(); show(ids, false); },
     });
   };
   const download = async (list: readonly ProjectPhoto[]) => {

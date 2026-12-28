@@ -3,7 +3,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useEffect } from "react";
-import { downloadWalkthroughs, type DownloadNotice } from "./home-download";
+import { downloadWalkthroughs, exportProjectZip, type DownloadNotice } from "./home-download";
 import { useHomeToast, type HomeToast } from "./home-toast";
 
 const saveBlob = vi.hoisted(() => vi.fn());
@@ -51,5 +51,37 @@ describe("Home Download (E43)", () => {
     expect(said.at(-1)).toBe("Downloaded the file");
     await downloadWalkthroughs([docs[0]], notify, async () => new Response("", { status: 500 }));
     expect(said.at(-1)).toBe("Couldn’t download A. Try again.");
+  });
+});
+
+describe("a project's Export", () => {
+  afterEach(() => saveBlob.mockReset());
+  const docs = [{ id: "1", name: "A" }, { id: "2", name: "B" }];
+  const notice = (said: string[]): DownloadNotice => ({ text }) => said.push(text);
+
+  it("puts every file in one zip, none over another of the same name", async () => {
+    const said: string[] = [];
+    await exportProjectZip({ name: "Oak: Street" }, docs, notice(said), async () => file("plan.pdf"));
+    expect(said).toEqual(["Adding file 1 of 2…", "Adding file 2 of 2…", "Packing the zip…", "Exported Oak Street (2 items).zip"]);
+    expect(saveBlob).toHaveBeenCalledTimes(1);
+    const { default: JSZip } = await import("jszip");
+    const bytes = await new Promise<ArrayBuffer>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as ArrayBuffer);
+      reader.readAsArrayBuffer(saveBlob.mock.calls[0][0] as Blob);
+    });
+    const zip = await JSZip.loadAsync(bytes);
+    expect(Object.keys(zip.files)).toEqual(["plan.pdf", "plan (2).pdf"]);
+  });
+
+  it("names a file it had to leave out, and saves nothing when all fail", async () => {
+    const said: string[] = [];
+    await exportProjectZip({ name: "Oak" }, docs, notice(said),
+      async (url) => (String(url).includes("/1/") ? file("a.pdf") : new Response("", { status: 500 })));
+    expect(said.at(-1)).toBe("Exported Oak (1 item).zip without B. Try again for it.");
+    saveBlob.mockReset();
+    await exportProjectZip({ name: "Oak" }, docs, notice(said), async () => { throw new TypeError("Failed to fetch"); });
+    expect(said.at(-1)).toBe("Couldn’t export Oak. Check your connection and try again.");
+    expect(saveBlob).not.toHaveBeenCalled();
   });
 });

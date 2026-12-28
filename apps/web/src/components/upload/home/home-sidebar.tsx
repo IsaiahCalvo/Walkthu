@@ -1,5 +1,6 @@
 import { type DragEvent, type ReactNode } from "react";
 import { useEffect, useState } from "react";
+import { useServerReached } from "@/lib/server-watch";
 import { AccountMenu } from "@/components/account-menu";
 import { HomeIcon } from "./home-icons";
 import { useHomePhone } from "./home-pointer";
@@ -368,7 +369,7 @@ export function ProfileMenu({ user: account, onChange, onStorage }: {
   const user = account ?? GUEST;
   const name = accountName(user);
   const face = accountFace(user);
-  const online = useOnline();
+  const online = useServerReached();
   return (
     // Survey's .who: a line over it, 10px above and below that line, and a
     // button with 4px 6px padding, its 24px picture 7px from the words.
@@ -388,7 +389,7 @@ export function ProfileMenu({ user: account, onChange, onStorage }: {
               style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
             <span className="min-w-0 phone:hidden">
               <span className="block truncate text-[12px] font-semibold leading-[1.15] text-[var(--ink)]">{name}</span>
-              <span className="block truncate text-[11px] leading-[13px] text-[var(--ink-muted)]">{account
+              <span data-account-line="" className="block truncate text-[11px] leading-[13px] text-[var(--ink-muted)]">{account
                 ? <>{online ? "Synced" : "Offline"} · <span className="capitalize">{account.accountPlan}</span></>
                 : "On this device"}</span>
             </span>
@@ -425,21 +426,6 @@ function TemplatesIcon() {
 
 function ProjectsIcon() {
   return <svg {...iconProps}><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.5L10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" /></svg>;
-}
-
-function useOnline() {
-  const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
-  useEffect(() => {
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener("online", on);
-    window.addEventListener("offline", off);
-    return () => {
-      window.removeEventListener("online", on);
-      window.removeEventListener("offline", off);
-    };
-  }, []);
-  return online;
 }
 
 function ArchiveIcon() {
