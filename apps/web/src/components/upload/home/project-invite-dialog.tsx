@@ -83,7 +83,8 @@ export function ProjectInviteDialog({ context, canInvite, onChanged, onClose }: 
   }
 
   function showOutcome(entries: InviteEntry[]) {
-    const summary = summarizeInviteSend(entries, { roleLabel: roleWord(emailRole) });
+    // A file's people can have different roles, so no one role is named.
+    const summary = summarizeInviteSend(entries, { roleLabel: csv ? "" : roleWord(emailRole) });
     if (summary.tone === "success") {
       setUnsent(null);
       setSaid({ done: summary.message });
@@ -141,7 +142,7 @@ export function ProjectInviteDialog({ context, canInvite, onChanged, onClose }: 
     );
   }
 
-  const summary = unsent && !blocked ? summarizeInviteSend(unsent, { roleLabel: roleWord(emailRole) }) : null;
+  const summary = unsent && !blocked ? summarizeInviteSend(unsent, { roleLabel: csv ? "" : roleWord(emailRole) }) : null;
   const copyButton = (item: InviteSendItem) => item.canCopyLink && item.invite ? (
     <button type="button" className={buttonClass("ghost")} disabled={Boolean(busy)} onClick={() => copyUnsent(item)}>
       {copied === item.email ? "Copied" : "Copy link"}

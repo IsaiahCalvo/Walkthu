@@ -165,6 +165,8 @@ it("invites everyone in a CSV file, each with their own role, and puts the note 
   expect(db.sent.map(([name, options]) => [name, (options as { body: { message?: string } }).body.message]))
     .toEqual([["send-invite-email", "See you Monday"], ["send-invite-email", "See you Monday"]]);
   expect(box.queryByTestId("invite-csv")).toBeNull();
+  // A Viewer and an Editor went out: no one role is named (KAL-1017).
+  expect(box.getByText("Sent 2 invites.")).toBeTruthy();
 });
 
 it("saves the team list as a CSV file", async () => {
