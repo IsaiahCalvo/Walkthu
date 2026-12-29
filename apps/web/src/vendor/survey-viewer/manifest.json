@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "7d7683a63e6c56a09b0f92e3348f0b3c151eb735",
+  "surveyCommit": "0824039c234ff7a28276da0ba16d1a3d7c909960",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -253,7 +253,7 @@
     "src/sidebar/bookmarkReorderUtils.js": "5e0a7844bba0494562be26f3257994176fc8d8a05b03370696317b1ddcf9e98b",
     "src/sidebar/railFootFlip.js": "eee887a082444ad24063fbc7bbac68b6f16bf9da9fbeb3dd54aae8595f371ebf",
     "src/sidebar/searchTextPanel.css": "802ca5f2cf3f605a2f24aacd402ea88c10af65d1f1dd9ba7e48fb2a166af8616",
-    "src/signature/SignaturePad.jsx": "6d569c786890d8a373c4c7244e063c576fe9250fe61e00577eaefe23a76a9e6e",
+    "src/signature/SignaturePad.jsx": "721f48047c5b0d1dc0e4963b77d80acce48afb0c8b38670f1c7cb1a97853421d",
     "src/signature/phoneSign.js": "4fd9e039cce76f1c6cbe2e28c0bdeadeab48e1c032cb367cb511130f2a6d295c",
     "src/signature/signaturePicture.js": "277537f155098ba844caa5457eaaa0d4e8e0dd0aaef26c48a0a4605d0d2f1361",
     "src/signature/signatureStore.js": "3f5832550eeffb12f1185fe8654b0d7f1a97e5462296fc7109448d2f71b19040",
