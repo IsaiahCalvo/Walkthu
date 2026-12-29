@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "c2d1285b55eebcf7761a2a5df7ff95caf0ead412",
+  "surveyCommit": "98a8099d698481f6d376c98eba3fe5ffc99188d6",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -302,7 +302,7 @@
     "src/utils/commentsCsv.js": "ba1b9ce931c478a6de31ff867bf0bcc510f3e17384ae17ff10994216a6cec76f",
     "src/utils/counterGeometry.js": "ac06159aa10071058c90c081a517dcb814c93592b860c32f74882c5985b77e25",
     "src/utils/counterNumbering.js": "ebc79f585cd9ebeb69bbef67956a7fe1dbb39efb3ee0af207930e5e82d238064",
-    "src/utils/cutRedactions.js": "39360765205aa73949a50d325f3192a4481367e41570ce39001717b813296945",
+    "src/utils/cutRedactions.js": "4f1517c3e20ffc7a8e4042f83632ccd9d61b888c797ad5d5ac3dde305f4fe42d",
     "src/utils/deepClone.js": "3ab67d2ade4a91d09466b4941097f91e311dab70fa2385e24c1c02094c7ac790",
     "src/utils/destroyPdfDocument.js": "f2305bf4cf2b1902c4eb05d7a5291a77d19d9c0ab3769e06a986f5e4d7db8ff5",
     "src/utils/disabledActions.js": "3cacaa43ccdc94f5f573fb399ae2624563be71934e43e797429e36b01b5efbd5",

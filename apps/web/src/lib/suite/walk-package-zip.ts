@@ -151,9 +151,14 @@ function pageSize(doc: PDFDocument, index: number): { widthPt: number; heightPt:
   return { widthPt, heightPt };
 }
 
-/** The turn saved in the page's own PDF. */
+/** The turn saved in the page's own PDF. A blank page has none. */
 function ownTurn(page: PlannedPage): number {
-  if (page.blank || page.source.kind !== "pdf") return 0;
+  return page.blank ? 0 : turnOf(page);
+}
+
+/** The turn saved in the file page it shows, or takes its size from. */
+function turnOf(page: PlannedPage): number {
+  if (page.source.kind !== "pdf") return 0;
   return ((((page.source.doc.getPages()[page.sourceIndex]?.getRotation().angle ?? 0) % 360) + 360) % 360);
 }
 
@@ -224,7 +229,9 @@ function sizeOf(page: PlannedPage): { widthPt: number; heightPt: number } {
     page.source.kind === "raw"
       ? { widthPt: page.source.widthPt, heightPt: page.source.heightPt }
       : pageSize(page.source.doc, page.sourceIndex);
-  return size && size.widthPt > 0 && size.heightPt > 0 ? size : LETTER;
+  if (!size || !(size.widthPt > 0 && size.heightPt > 0)) return LETTER;
+  // A blank page is as its source shows, and has no turn of its own.
+  return page.blank && turnOf(page) % 180 !== 0 ? { widthPt: size.heightPt, heightPt: size.widthPt } : size;
 }
 
 /** One page as its own PDF, turned the way the walk shows it. A blank page has no source. */
