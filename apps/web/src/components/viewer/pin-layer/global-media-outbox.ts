@@ -7,6 +7,7 @@ import {
   keepPendingMedia,
   listPendingMedia,
   noteLeftAsset,
+  uploadsInFlight,
   type PendingMedia,
 } from "@/lib/pending-media";
 import { uploadWalkthroughMedia } from "@/lib/pin-media";
@@ -147,7 +148,11 @@ export async function uploadOrKeepGlobalMedia(
   }: { walkthroughId: string; localId: string; file: File; kind: Kind },
   env: GlobalMediaEnv = DEFAULT_ENV,
 ): Promise<{ state: "uploaded"; record: MediaRecord } | { state: "waiting" } | { state: "refused"; reason: string }> {
+  const settle = isDeviceWalkthrough(walkthroughId)
+    ? () => {}
+    : uploadsInFlight.track(localId, { localId, walkthroughId, nodeId: null, kind, file });
   const outcome = await tryGlobalUpload(walkthroughId, file, kind, env);
+  settle(outcome.state === "offline" ? "kept" : "done");
   if (outcome.state !== "offline") return outcome;
   if (
     !isDeviceWalkthrough(walkthroughId) &&
@@ -175,6 +180,7 @@ export function flushPendingGlobalMedia(
     let sent = 0;
     for (const media of await listPendingGlobalMedia(walkthroughId)) {
       if (media.kind === "audio") continue; // Audio belongs to a Node.
+      if (uploadsInFlight.has(media.localId)) continue; // Going up right now.
       const outcome = await tryGlobalUpload(walkthroughId, media.file, media.kind, env, media.leftAssetId);
       if (outcome.state === "offline") {
         await noteLeftAsset(media.localId, outcome.leftAssetId);

@@ -902,6 +902,67 @@ describe("useStrokeAnnotationActions", () => {
     mutateSavedAnnotationsAction.mockReset();
   });
 
+  // A phone can end a hidden app while its saves hang on a dead connection (KAL-1017).
+  const show = (state: "hidden" | "visible") =>
+    act(() => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, value: state });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+  it("keeps a mark on its way while the page is hidden, and lets go of it once back", async () => {
+    window.localStorage.clear();
+    let answer!: (value: unknown) => void;
+    createAnnotationAction.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const { result } = renderActions();
+    let saving!: Promise<boolean>;
+    act(() => void (saving = result.current.handleStrokeFinalized(drawn(1))));
+    show("hidden");
+    expect(listPendingMarks(walkthroughId)).toHaveLength(1);
+    show("visible");
+    expect(listPendingMarks(walkthroughId)).toHaveLength(0);
+    show("hidden");
+    await act(async () => {
+      answer({ ok: false, reason: "invalid" });
+      await saving;
+    });
+    expect(listPendingMarks(walkthroughId)).toHaveLength(0);
+    show("visible");
+    createAnnotationAction.mockReset();
+  });
+
+  it("keeps edits and deletes on their way while the page is hidden, each on the version before it", async () => {
+    window.localStorage.clear();
+    mutateSavedAnnotationsAction.mockReset();
+    const answers: Array<(value: unknown) => void> = [];
+    mutateSavedAnnotationsAction.mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
+    const { result } = renderActions();
+    const saves: Promise<unknown>[] = [];
+    act(() => {
+      saves.push(result.current.handlePartialErase([{ annotation: annotation(), stroke: next }]));
+      saves.push(result.current.handleDeleteAnnotations([annotation()], null));
+    });
+    show("hidden");
+    const kept = () =>
+      listPendingMarkChanges(walkthroughId).map((change) =>
+        (change.operations as Array<{ type: string; expectedRevision: number }>).map((one) => [one.type, one.expectedRevision]),
+      );
+    expect(kept()).toEqual([[["update", 5]], [["delete", 6]]]);
+    // The first is saved: only the second is left to keep.
+    await act(async () => {
+      answers[0]!({ ok: true, annotations: [{ id: annotationId, revision: 6, updatedAt: "saved", stroke: next }] });
+      await saves[0];
+    });
+    expect(kept()).toEqual([[["delete", 6]]]);
+    show("visible");
+    expect(kept()).toEqual([]);
+    await act(async () => {
+      answers[1]!({ ok: true, annotations: [{ id: annotationId, revision: 7, updatedAt: "gone", deletedAt: "gone" }] });
+      await saves[1];
+    });
+    expect(kept()).toEqual([]);
+    mutateSavedAnnotationsAction.mockReset();
+  });
+
   it("keeps marks still in line on the device when the page closes", async () => {
     window.localStorage.clear();
     createAnnotationAction.mockReturnValue(new Promise(() => {}));

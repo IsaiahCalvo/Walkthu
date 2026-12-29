@@ -1,4 +1,5 @@
 import type { CreateAnnotationInput, CreateAnnotationResult } from "@/app/actions/annotation-actions";
+import { createInFlight } from "@/lib/in-flight";
 import { createLocalRows } from "@/lib/local-rows";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
@@ -58,6 +59,21 @@ export function dropPendingMark(walkthroughId: string, tempId: string) {
 export function isPendingMarkId(walkthroughId: string, annotationId: string) {
   return markRows.list(walkthroughId).some((row) => row.tempId === annotationId);
 }
+
+/**
+ * New marks whose save has no answer yet, by stand-in id: kept here while the
+ * page is put away. Each goes up under its own mutation id, so one that did
+ * land is not doubled.
+ */
+export const marksInFlight = createInFlight<{ walkthroughId: string; tempId: string; mark: () => PendingMark | null }>({
+  keep: (items) => {
+    for (const { walkthroughId, mark } of items) {
+      const now = mark();
+      if (now) keepPendingMark(walkthroughId, now);
+    }
+  },
+  drop: (items) => items.forEach(({ walkthroughId, tempId }) => dropPendingMark(walkthroughId, tempId)),
+});
 
 export type SavedMark = Extract<CreateAnnotationResult, { ok: true }>["annotation"];
 
@@ -119,8 +135,10 @@ async function flushOnce(
   // every time; stop rather than send it again and again.
   const handled = new Set<string>();
   while (true) {
-    const [mark] = markRows.list(walkthroughId);
-    if (!mark) return { sent, stopped: false };
+    const rows = markRows.list(walkthroughId);
+    // One still on its way from this page is only kept in case it closes.
+    const mark = rows.find((row) => !marksInFlight.has(row.tempId));
+    if (!mark) return { sent, stopped: rows.length > 0 };
     if (handled.has(mark.tempId)) return { sent, stopped: true };
     handled.add(mark.tempId);
     const result = await orUnreachable(env.create(mark.input));
@@ -190,9 +208,36 @@ export function listPendingMarkChanges(walkthroughId: string): PendingMarkChange
   return changeRows.list(walkthroughId);
 }
 
-export function hasPendingMarkChangeFor(walkthroughId: string, annotationId: string) {
-  return changeRows.list(walkthroughId).some((row) => row.patches.some((patch) => patch.annotationId === annotationId));
+/** The changes that wait for a connection, without the ones only kept in case the page closes. */
+function waitingChanges(walkthroughId: string): PendingMarkChange[] {
+  const standIns = new Set(markChangesInFlight.standIns(walkthroughId).map((change) => change.mutationId));
+  return changeRows.list(walkthroughId).filter((row) => !standIns.has(row.mutationId));
 }
+
+export function hasPendingMarkChangeFor(walkthroughId: string, annotationId: string) {
+  return waitingChanges(walkthroughId).some((row) => row.patches.some((patch) => patch.annotationId === annotationId));
+}
+
+export type UnsentMarkChange = {
+  mutationId: string;
+  /**
+   * What the change does, as things stand. `revisions` is what each mark is at
+   * after the changes in line before this one, and takes this one's in.
+   */
+  row: (revisions: Map<string, number>) => PendingMarkChange | null;
+};
+
+/** Edits and deletes of saved marks with no answer yet, by walkthrough, in order. */
+export const markChangesInFlight = createInFlight<UnsentMarkChange & { walkthroughId: string }>({
+  keep: (items) => {
+    const revisions = new Map<string, number>();
+    for (const { walkthroughId, row } of items) {
+      const change = row(revisions);
+      if (change) keepPendingMarkChange(walkthroughId, change);
+    }
+  },
+  drop: (items) => items.forEach(({ walkthroughId, mutationId }) => dropPendingMarkChange(walkthroughId, mutationId)),
+});
 
 function dropPendingMarkChange(walkthroughId: string, mutationId: string) {
   changeRows.change(walkthroughId, (rows) => rows.filter((row) => row.mutationId !== mutationId));
@@ -245,8 +290,9 @@ async function flushChangesOnce(
   let sent = 0;
   const handled = new Set<string>();
   while (true) {
-    const [change] = changeRows.list(walkthroughId);
-    if (!change) return { sent, stopped: false };
+    const [change] = waitingChanges(walkthroughId);
+    // Any left are on their way from this page: their own answers settle them.
+    if (!change) return { sent, stopped: changeRows.list(walkthroughId).length > 0 };
     if (handled.has(change.mutationId)) return { sent, stopped: true };
     handled.add(change.mutationId);
     const result = await orUnreachable(

@@ -2,7 +2,7 @@ import type { Dispatch } from "react";
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { asOnlySender, BUSY } from "@/lib/one-sender";
-import { dropPendingMedia, keepPendingMedia, listPendingMedia, noteLeftAsset } from "@/lib/pending-media";
+import { dropPendingMedia, keepPendingMedia, listPendingMedia, noteLeftAsset, uploadsInFlight } from "@/lib/pending-media";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { MediaRecord } from "@/lib/walkthroughs";
@@ -105,7 +105,11 @@ export async function uploadOrKeepMedia({
   file: File;
   kind: Kind;
 }): Promise<MediaRecord | null> {
+  const settle = isDeviceWalkthrough(walkthroughId)
+    ? () => {}
+    : uploadsInFlight.track(localId, { localId, walkthroughId, nodeId, kind, file });
   const outcome = await tryUpload(nodeId, file, kind);
+  settle(outcome.state === "offline" ? "kept" : "done");
   if (outcome.state === "uploaded") {
     confirm(dispatch, walkthroughId, nodeId, localId, outcome.record);
     return outcome.record;
@@ -161,6 +165,8 @@ export function flushPendingMedia(
     for (const media of await listPendingMedia(walkthroughId)) {
       // Walkthrough-wide files go through global-media-outbox.ts.
       if (!media.nodeId || isUnsavedNodeId(media.nodeId)) continue;
+      // Going up from this page right now.
+      if (uploadsInFlight.has(media.localId)) continue;
       const nodeId = media.nodeId;
       if (media.kind === "audio") {
         const outcome = await sendWaitingAudio(media, nodeId, dispatch);

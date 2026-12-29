@@ -37,6 +37,7 @@ import { noteMarksShown } from "@/lib/desktop/marks-shown";
 import { retryWhileOnline } from "@/lib/retry-while-online";
 import { beginSaveInFlight, endSaveInFlight } from "@/lib/saves-in-flight";
 import { ServerActionError } from "@/lib/web-runtime/action-client";
+import type { Settle } from "@/lib/in-flight";
 import {
   dropPendingMark,
   flushPendingMarkChanges,
@@ -47,7 +48,10 @@ import {
   keepPendingMarkChange,
   listPendingMarkChanges,
   listPendingMarks,
+  markChangesInFlight,
+  marksInFlight,
   type PendingMark,
+  type PendingMarkChange,
 } from "./stroke-outbox";
 
 const OFFLINE_MARK_NOTE =
@@ -65,6 +69,34 @@ export type SavedStrokeMutation = {
   annotation: AnnotationRecord;
   stroke: AnnotationStroke | null;
 };
+
+/**
+ * A change still in line, as the offline outbox keeps one. `revisions` is what
+ * the changes before it leave each mark at. A mark not saved yet is left out:
+ * it is kept with its newest look instead.
+ */
+function pendingChangeRow(
+  mutationId: string,
+  changes: SavedStrokeMutation[],
+  revisions: ReadonlyMap<string, number>,
+): PendingMarkChange | null {
+  const row: PendingMarkChange = { mutationId, operations: [], patches: [] };
+  for (const { annotation, stroke: wanted } of changes) {
+    if (annotation.id.startsWith("optimistic-")) continue;
+    const expectedRevision = revisions.get(annotation.id) ?? annotation.revision;
+    if (!isValidAnnotationRevision(expectedRevision)) return null;
+    const geometry = wanted ? canonicalGeometry(wanted) : null;
+    if (wanted && !geometry) return null;
+    const stroke = wanted && geometry ? { ...wanted, geometry } : null;
+    row.operations.push(
+      stroke
+        ? { type: "update", annotationId: annotation.id, expectedRevision, stroke }
+        : { type: "delete", annotationId: annotation.id, expectedRevision },
+    );
+    row.patches.push({ annotationId: annotation.id, stroke, revision: expectedRevision + 1 });
+  }
+  return row.operations.length > 0 ? row : null;
+}
 
 /** Splits a change to many marks into saves the server takes in one go, the Undo of each too. */
 export function saveBatches(changes: SavedStrokeMutation[]): SavedStrokeMutation[][] {
@@ -238,8 +270,6 @@ export function useStrokeAnnotationActions({
     [],
   );
   // New marks the server has not answered for yet.
-  const unsavedMarksRef = useRef(new Map<string, PendingMark>());
-  const shelvedMarksRef = useRef(new Set<string>());
   // Saves that failed and wait for Retry, in the order they were made. `ids`
   // are the saved marks an edit was for; a new mark has none yet.
   const failedSavesRef = useRef<Array<{ ids: string[]; commit: () => Promise<unknown> }>>([]);
@@ -331,6 +361,24 @@ export function useStrokeAnnotationActions({
     [markAnnotationDeleted, queueRemappedEdit, replaceOptimisticAnnotation],
   );
 
+  const keepWhileSending = useCallback(
+    (tempId: string, mark: PendingMark): Settle => {
+      if (isDeviceWalkthrough(walkthroughId)) return () => {};
+      return marksInFlight.track(tempId, {
+        walkthroughId,
+        tempId,
+        mark: () => {
+          const inLine = newestQueuedEdit(tempId);
+          // Deleted while it was still on its way: nothing to keep.
+          if (inLine && !inLine.stroke) return null;
+          const editedStroke = inLine?.stroke ?? pendingEditsRef.current.get(tempId);
+          return editedStroke ? { ...mark, editedStroke } : mark;
+        },
+      });
+    },
+    [newestQueuedEdit, walkthroughId],
+  );
+
   const handleStrokeFinalized = useCallback(
     /**
      * Saves a new mark; resolves true once it is saved. Marks made together
@@ -379,7 +427,8 @@ export function useStrokeAnnotationActions({
           stroke: payload,
         };
         addOptimisticAnnotation(optimisticRecord);
-        unsavedMarksRef.current.set(tempId, { tempId, input, record: optimisticRecord });
+        // Kept on this device if the page is put away before the answer.
+        const settle = keepWhileSending(tempId, { tempId, input, record: optimisticRecord });
         options?.batch?.add(input);
         beginSave();
         const turn = gate.takeTurn();
@@ -411,10 +460,7 @@ export function useStrokeAnnotationActions({
         } finally {
           gate.release();
           endSave();
-          // Taken off this device again if the page was put away meanwhile
-          // and came back: this answer settles it.
-          unsavedMarksRef.current.delete(tempId);
-          if (shelvedMarksRef.current.delete(tempId)) dropPendingMark(walkthroughId, tempId);
+          settle("done");
         }
 
         // Offline (KAL-687): keep the mark on the page and send it when the
@@ -478,6 +524,7 @@ export function useStrokeAnnotationActions({
     },
     [
       tellKept,
+      keepWhileSending,
       addOptimisticAnnotation,
       removeOptimisticAnnotation,
       reconcileCreatedMark,
@@ -626,7 +673,34 @@ export function useStrokeAnnotationActions({
         }
       };
 
+      const asSavedNow = (all: SavedStrokeMutation[]) =>
+        all.map((change) => {
+          const saved = remappedMarksRef.current.get(change.annotation.id);
+          const id = saved?.id ?? change.annotation.id;
+          let revision = saved?.revision ?? change.annotation.revision;
+          while (revision !== undefined && ownRevisionsRef.current.has(`${id}:${revision}`)) {
+            revision = ownRevisionsRef.current.get(`${id}:${revision}`);
+          }
+          return id === change.annotation.id && revision === change.annotation.revision
+            ? change
+            : { ...change, annotation: { ...change.annotation, id, revision } };
+        });
+
+      /** Exactly what went out, once it has. */
+      let sentRow: PendingMarkChange | null = null;
+      let settle: Settle = () => {};
+      /** This change as an offline one, for a page put away before its answer. */
+      const unsentRow = (revisions: Map<string, number>): PendingMarkChange | null => {
+        const row = sentRow ?? pendingChangeRow(mutationId, asSavedNow(changes), revisions);
+        for (const patch of row?.patches ?? []) revisions.set(patch.annotationId, patch.revision);
+        return row;
+      };
+
       const commit = async (): Promise<void> => {
+        sentRow = null;
+        settle = isDeviceWalkthrough(walkthroughId)
+          ? () => {}
+          : markChangesInFlight.track(walkthroughId, { walkthroughId, mutationId, row: unsentRow });
         beginSave();
         const turn = gate.takeTurn();
         if (turn) {
@@ -644,6 +718,8 @@ export function useStrokeAnnotationActions({
         try {
           await send(releaseGate, turn !== null);
         } finally {
+          // After the new versions are noted: what is still in line builds on them.
+          settle("done");
           releaseGate();
         }
       };
@@ -653,17 +729,7 @@ export function useStrokeAnnotationActions({
         if (typeof wanted === "function" && changes.length === 0) changes = wanted();
         // While this waited, its marks may have been saved for the first time or
         // moved on by the change before it.
-        let settled = changes.map((change) => {
-          const saved = remappedMarksRef.current.get(change.annotation.id);
-          const id = saved?.id ?? change.annotation.id;
-          let revision = saved?.revision ?? change.annotation.revision;
-          while (revision !== undefined && ownRevisionsRef.current.has(`${id}:${revision}`)) {
-            revision = ownRevisionsRef.current.get(`${id}:${revision}`);
-          }
-          return id === change.annotation.id && revision === change.annotation.revision
-            ? change
-            : { ...change, annotation: { ...change.annotation, id, revision } };
-        });
+        let settled = asSavedNow(changes);
         // Drawn offline and never sent: changed on this device alone. With saved
         // marks in the same go, one Undo takes both back.
         if (settled.some((change) => isPendingMarkId(walkthroughId, change.annotation.id))) {
@@ -718,17 +784,23 @@ export function useStrokeAnnotationActions({
           );
         }
         if (operations.length === 0) return;
+        const outgoing: PendingMarkChange = {
+          mutationId,
+          operations,
+          patches: preparedChanges.map((change) => ({
+            annotationId: change.annotation.id,
+            stroke: change.stroke,
+            revision: (change.annotation.revision ?? 0) + 1,
+          })),
+        };
 
         // Offline (KAL-688): keep the edit on this device, in order, and send it
         // later. The mark takes the revision the server will give it.
         const keepForLater = () => {
           if (isDeviceWalkthrough(walkthroughId)) return false;
-          const patches = preparedChanges.map((change) => ({
-            annotationId: change.annotation.id,
-            stroke: change.stroke,
-            revision: (change.annotation.revision ?? 0) + 1,
-          }));
-          if (!keepPendingMarkChange(walkthroughId, { mutationId, operations, patches })) return false;
+          const { patches } = outgoing;
+          if (!keepPendingMarkChange(walkthroughId, outgoing)) return false;
+          settle("kept");
           const now = new Date().toISOString();
           for (const patch of patches) {
             if (patch.stroke) {
@@ -776,6 +848,7 @@ export function useStrokeAnnotationActions({
             }
           }
 
+          sentRow = outgoing;
           const response = await throwIfNoAnswer(
             mutateSavedAnnotationsAction({ walkthroughId, mutationId, operations }),
           );
@@ -981,23 +1054,6 @@ export function useStrokeAnnotationActions({
     retryRef.current = null;
     setMutationError(null);
   }, []);
-
-  // Closing or reloading the page while marks are still in line: keep them on
-  // this device, as offline marks are, and the next open sends them. Each goes
-  // up under its own mutation id, so one that did land is not doubled.
-  useEffect(() => {
-    if (isDeviceWalkthrough(walkthroughId)) return;
-    const shelve = () => {
-      for (const mark of unsavedMarksRef.current.values()) {
-        const edited = pendingEditsRef.current.get(mark.tempId);
-        if (keepPendingMark(walkthroughId, edited ? { ...mark, editedStroke: edited } : mark)) {
-          shelvedMarksRef.current.add(mark.tempId);
-        }
-      }
-    };
-    window.addEventListener("pagehide", shelve);
-    return () => window.removeEventListener("pagehide", shelve);
-  }, [walkthroughId]);
 
   // Shows marks drawn offline again after a reload, and sends them when the
   // walkthrough opens and whenever the connection comes back (KAL-687).

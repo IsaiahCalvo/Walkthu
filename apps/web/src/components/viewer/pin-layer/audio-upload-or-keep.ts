@@ -1,6 +1,6 @@
 import type { Dispatch } from "react";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
-import { dropPendingMedia, keepPendingMedia, type PendingMedia } from "@/lib/pending-media";
+import { dropPendingMedia, keepPendingMedia, uploadsInFlight, type PendingMedia } from "@/lib/pending-media";
 import { audioRefusal, normalizeAudioMime, uploadPinAudio, type UploadPinAudioArgs } from "@/lib/pin-audio";
 import type { PinLayerAction } from "./pin-state";
 import { showUploadedAudio } from "./show-uploaded-audio";
@@ -37,9 +37,23 @@ export async function uploadOrKeepAudio({
   localId?: string;
 }): Promise<AudioOutcome> {
   // A Node placed offline has no saved id yet: its clips wait for it.
+  const waiting =
+    dispatch && walkthroughId && !isDeviceWalkthrough(walkthroughId) && !audioRefusal(clip.blob, clip.fileType)
+      ? {
+          localId,
+          walkthroughId,
+          nodeId: clip.nodeId,
+          kind: "audio" as const,
+          file: new File([clip.blob], clip.fileName, { type: normalizeAudioMime(clip.fileType) }),
+          durationMs: clip.durationMs,
+          capturedAtMs,
+        }
+      : null;
+  const settle = waiting ? uploadsInFlight.track(localId, waiting) : () => {};
   const result = isUnsavedNodeId(clip.nodeId)
     ? (audioRefusal(clip.blob, clip.fileType) ?? OFFLINE)
     : await uploadPinAudio(clip).catch(() => OFFLINE);
+  settle(!result.ok && result.transient ? "kept" : "done");
   if (result.ok) {
     const shown = dispatch
       ? await showUploadedAudio({ dispatch, nodeId: clip.nodeId, upload: result, capturedAtMs })
@@ -50,17 +64,9 @@ export async function uploadOrKeepAudio({
       ...(shown && !shown.ok ? { notShown: shown.reason } : {}),
     };
   }
-  if (result.transient && dispatch && walkthroughId && !isDeviceWalkthrough(walkthroughId)) {
-    const file = new File([clip.blob], clip.fileName, { type: normalizeAudioMime(clip.fileType) });
-    const kept = await keepPendingMedia({
-      localId,
-      walkthroughId,
-      nodeId: clip.nodeId,
-      kind: "audio",
-      file,
-      durationMs: clip.durationMs,
-      capturedAtMs,
-    });
+  if (result.transient && dispatch && waiting) {
+    const { file } = waiting;
+    const kept = await keepPendingMedia(waiting);
     if (kept) {
       dispatch({
         type: "MEDIA_UPLOAD_STARTED",
