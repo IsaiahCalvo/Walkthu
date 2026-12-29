@@ -1,3 +1,5 @@
+import { dateWords } from "@/vendor/survey-viewer/src/utils/dateWords.js";
+
 export function fmtBytes(n: number) {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
@@ -12,7 +14,7 @@ export function fmtUpdated(iso: string, referenceTimeMs = Date.now()) {
   if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
   if (diff < 86400 * 7) return `${Math.floor(diff / 86400)}d ago`;
-  return d.toLocaleDateString("en-US", {
+  return dateWords(d, "en-US", {
     month: "short",
     day: "numeric",
     timeZone: "UTC",
@@ -91,14 +93,14 @@ function validDate(iso: string | null | undefined): Date | null {
 /** Survey's Last edited cell, first line: the time, "4:41 PM". */
 export function fmtEditedTime(iso: string | null | undefined): string {
   const d = validDate(iso);
-  return d ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "—";
+  return d ? dateWords(d, "en-US", { hour: "numeric", minute: "2-digit" }) : "—";
 }
 
 /** Survey's long date, "Dec 12, 2026": the Last edited cell's second line
  * and the preview's dates. */
 export function fmtLongDate(iso: string | null | undefined): string {
   const d = validDate(iso);
-  return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+  return d ? dateWords(d, "en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
 }
 
 /** Survey's Edited cell in a project's files (shortWhen): "Today", "1d ago",
@@ -109,7 +111,7 @@ export function fmtShortWhen(iso: string | null | undefined, now = Date.now()): 
   const days = Math.floor((now - d.getTime()) / 86_400_000);
   if (days <= 0) return "Today";
   if (days < 30) return `${days}d ago`;
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return dateWords(d, "en-US", { month: "short", day: "numeric" });
 }
 
 /** Survey's relative time (homeLibrary.js relativeTime), for Last opened and
@@ -138,5 +140,5 @@ export function relativeTime(iso: string | number | null | undefined, now = Date
     const months = Math.max(1, Math.floor(days / 30.44));
     return `${months} month${months === 1 ? "" : "s"} ago`;
   }
-  return new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return dateWords(new Date(t), "en-US", { month: "short", day: "numeric", year: "numeric" });
 }

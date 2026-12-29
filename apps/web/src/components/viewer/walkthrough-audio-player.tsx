@@ -6,6 +6,7 @@ import { formatDuration } from "./pin-layer/audio-recorder";
 import { deterministicEnvelope, PLAYBACK_RATES, type PlaybackRate } from "./pin-layer/audio-carousel-model";
 
 import { useAudioScrubber } from "./use-audio-scrubber";
+import { seekableSound } from "@/vendor/survey-viewer/src/utils/seekableSound.js";
 
 export type WalkthroughAudioPlayerProps = {
   src: string;
@@ -26,6 +27,23 @@ export type WalkthroughAudioPlayerProps = {
   playFrom?: { ms: number; untilMs?: number } | null;
   onPlayFromStarted?: () => void;
 };
+
+// A sound recorded in Firefox before KAL-1048 can't be moved about in. This
+// gives an address for the same sound put right, or null when nothing was wrong.
+async function mendedAddress(src: string): Promise<string | null> {
+  try {
+    const answer = await fetch(src);
+    if (!answer.ok) return null;
+    const sound = new Blob([await answer.arrayBuffer()], { type: "audio/webm" });
+    const mended = await seekableSound(sound);
+    return mended === sound ? null : URL.createObjectURL(mended);
+  } catch {
+    return null;
+  }
+}
+
+// Seconds. Asking for it makes a browser find a recording's real length.
+const PAST_ANY_END = 1e9;
 
 // The default rate too: a sound that loads again after a failure goes back
 // to it, and the button would still show the chosen speed.
@@ -54,6 +72,9 @@ export function WalkthroughAudioPlayer({
   // on once it has stopped, leaves the range.
   const stopAtMs = useRef<number | null>(null);
   const [failed, setFailed] = useState(false);
+  const [mended, setMended] = useState<{ src: string; url: string } | null>(null);
+  const mending = useRef<string | null>(null);
+  const address = mended?.src === src ? mended.url : src;
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [currentMs, setCurrentMs] = useState(0);
@@ -77,8 +98,31 @@ export function WalkthroughAudioPlayer({
       playWaiting();
     };
     audio.addEventListener("durationchange", onSeek);
-    audio.currentTime = 1e9;
+    audio.currentTime = PAST_ANY_END;
+    // Firefox won't even start to look in one of its own older recordings.
+    if (audio.seeking === false) void mend();
   }
+
+  // Plays the same sound from a copy put right, from the same spot. False when
+  // the file had nothing to put right.
+  async function mend() {
+    if (mending.current === src) return false;
+    mending.current = src;
+    const url = await mendedAddress(src);
+    if (!url) return false;
+    if (mending.current !== src) {
+      URL.revokeObjectURL(url);
+      return true;
+    }
+    const audio = audioRef.current;
+    if (audio && !audio.paused && !audio.error) waiting.current ??= { ms: audio.currentTime * 1000 };
+    setMended({ src, url });
+    return true;
+  }
+
+  useEffect(() => () => {
+    if (mended) URL.revokeObjectURL(mended.url);
+  }, [mended]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -120,6 +164,7 @@ export function WalkthroughAudioPlayer({
 
   useEffect(() => {
     return () => {
+      mending.current = null;
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
@@ -270,14 +315,20 @@ export function WalkthroughAudioPlayer({
       <audio
         ref={audioRef}
         key={src}
-        src={src || undefined}
+        src={address || undefined}
         preload="metadata"
         onLoadedMetadata={handleLoadedMetadata}
         onPlaying={handlePlaying}
         onPause={stopPlaying}
         onTimeUpdate={stopAtRangeEnd}
-        onError={() => {
+        onError={async (event) => {
+          const audio = event.currentTarget;
           stopPlaying();
+          // Only the jump that finds the length: a link that died while the
+          // sound played needs its new link at once, not another look.
+          if (audio.currentTime >= PAST_ANY_END && (await mend())) return;
+          // Another sound was picked while this one was looked at.
+          if (audio !== audioRef.current) return;
           setFailed(true);
           onSourceUnavailable?.();
         }}

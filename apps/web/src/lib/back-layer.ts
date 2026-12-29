@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { closeTopBackLayer } from "@/vendor/survey-viewer/src/utils/backNavigation.js";
+import { closeTopLightPopover } from "./dismiss-rules";
 import { usePhoneLayout } from "./phone-layout";
 
 /**
@@ -101,6 +103,22 @@ function takeOverPush(win: Window) {
   };
 }
 
+type HistoryPlace = { index: number };
+type NavigationLike = EventTarget & { currentEntry?: HistoryPlace | null };
+const navigationOf = (win: Window) => (win as Window & { navigation?: NavigationLike }).navigation;
+
+/** Where the page stood in its history before its last step. */
+let cameFrom: number | null = null;
+function onEntryChange(event: Event) {
+  cameFrom = (event as Event & { from?: HistoryPlace }).from?.index ?? null;
+}
+
+/** Was it the Forward button? Where a browser can't tell, it counts as Back. */
+function wentForward(win: Window): boolean {
+  const now = navigationOf(win)?.currentEntry?.index;
+  return now !== undefined && cameFrom !== null && now > cameFrom;
+}
+
 function onPopState(event: PopStateEvent) {
   const win = event.currentTarget as Window;
   if (quietBacks > 0) {
@@ -111,6 +129,15 @@ function onPopState(event: PopStateEvent) {
   }
   if (hasMark(win)) return;
   if (layers.length === 0) {
+    // A menu or card on a computer writes no history, nor do Survey's own.
+    // Back closes it all the same, and the page it would have left is stepped
+    // back onto, unheard.
+    if (!wentForward(win) && (closeTopBackLayer(win.document) || closeTopLightPopover())) {
+      event.stopImmediatePropagation();
+      quietBacks += 1;
+      win.history.forward();
+      return;
+    }
     // Landed on an entry left from before: clear it, so it is never taken
     // for a live one. The router hears this back as it always did.
     if (hasStaleMark(win)) clearStaleMark(win);
@@ -134,6 +161,7 @@ function install(win: Window) {
   if (installedOn === win) return;
   installedOn = win;
   win.addEventListener("popstate", onPopState, true);
+  navigationOf(win)?.addEventListener?.("currententrychange", onEntryChange);
   takeOverPush(win);
   // A reload while a sheet was open leaves its entry marked; nothing is open
   // now, so it is just a page entry again.
@@ -171,6 +199,11 @@ function sync(win: Window) {
   }, 120);
 }
 
+/** Hear Back from the start, so it closes a menu before any layer has opened. */
+export function hearBack(win: Window | undefined = typeof window === "undefined" ? undefined : window) {
+  if (win?.history?.pushState) install(win);
+}
+
 /** Register an open layer; returns its removal. */
 export function pushBackLayer(close: () => void, win: Window | undefined = typeof window === "undefined" ? undefined : window): () => void {
   if (!win?.history?.pushState) return () => {};
@@ -199,10 +232,10 @@ export function useBackLayer(open: boolean, close: () => void) {
 }
 
 /**
- * A layer for a phone flyout only (a menu, a card, a popover). Survey uses
- * back layers for phone flyouts only: on a desktop a menu writes no history,
- * so a right-click or an open menu never leaves an entry behind for a later
- * Back to spend doing nothing.
+ * A layer for a phone flyout only (a menu, a card, a popover). On a computer
+ * a menu writes no history, so a right-click or an open menu never leaves an
+ * entry behind for a later Back to spend doing nothing: there Back closes it
+ * through the list of open popovers instead (onPopState).
  */
 export function usePhoneBackLayer(open: boolean, close: () => void) {
   const phone = usePhoneLayout();
@@ -222,6 +255,8 @@ export function resetBackLayersForTests() {
   takeOffTimer = null;
   liveToken = null;
   installedOn?.removeEventListener("popstate", onPopState, true);
+  if (installedOn) navigationOf(installedOn)?.removeEventListener?.("currententrychange", onEntryChange);
+  cameFrom = null;
   installedOn = null;
   if (nativePush) nativePush.history.pushState = nativePush.native;
   nativePush = null;

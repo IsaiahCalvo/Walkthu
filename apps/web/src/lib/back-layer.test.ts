@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { backLayerCount, pushBackLayer, resetBackLayersForTests } from "./back-layer";
+import { backLayerCount, hearBack, pushBackLayer, resetBackLayersForTests } from "./back-layer";
+import { watchLightPopover } from "./dismiss-rules";
 
 // The listener here takes these backs before anyone else hears them, so the
 // test waits for the history to settle instead of listening.
@@ -173,5 +174,39 @@ describe("the back gesture closes the top layer first (Survey's useBackLayer)", 
     await back();
     expect(closed).toHaveBeenCalledTimes(1);
     expect((window.history.state as Record<string, unknown>).page).toBe("next");
+  });
+});
+
+describe("Back on a computer with a menu open (Survey, KAL-1052)", () => {
+  it("closes the newest menu, stays on the page, and only the next one leaves", async () => {
+    hearBack();
+    window.history.pushState({}, "", "/walkthroughs/w1");
+    const left = vi.fn();
+    window.addEventListener("popstate", left);
+    const closed: string[] = [];
+    const open = (name: string) => {
+      const stop: () => void = watchLightPopover({
+        contains: () => false,
+        close: () => {
+          closed.push(name);
+          stop();
+        },
+      });
+    };
+    open("Share");
+    open("Colour");
+
+    await back();
+    expect(closed).toEqual(["Colour"]);
+    expect(window.location.pathname).toBe("/walkthroughs/w1");
+    await back();
+    expect(closed).toEqual(["Colour", "Share"]);
+    expect(window.location.pathname).toBe("/walkthroughs/w1");
+    expect(left).not.toHaveBeenCalled();
+
+    await back();
+    expect(window.location.pathname).toBe("/");
+    expect(left).toHaveBeenCalledTimes(1);
+    window.removeEventListener("popstate", left);
   });
 });

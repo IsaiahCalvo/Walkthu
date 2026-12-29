@@ -607,6 +607,7 @@ export function beginPanelGlide(scope: HTMLElement | null | undefined): PanelGli
             if (anim.playState !== "idle" && anim.id !== PANEL_GLIDE_ID) anim.startTime = pinnedAt;
           });
         });
+        keepGlideThroughStalls(Number(pinnedAt));
       }
 
       if (reach >= 0.5) {
@@ -621,6 +622,40 @@ export function beginPanelGlide(scope: HTMLElement | null | undefined): PanelGli
       }
     },
   };
+}
+
+const STALL_MS = 50;
+const FRAME_MS = 1000 / 60;
+const guarded = new Set<number>();
+
+/**
+ * Everything that glides with a panel runs on one start time, the frame of the
+ * press. Putting the panel up can hold that frame, or the next, past 100 ms on
+ * a slow computer, and the glide's clock ran on under it: the page stood still,
+ * then leapt most of its way (KAL-1054). A frame that came late now counts as
+ * one frame, for every part alike, so they stay together. Survey's own glides
+ * do the same (PdfjsViewerContainer, stallSafe).
+ */
+export function keepGlideThroughStalls(startedAt: number) {
+  if (typeof requestAnimationFrame !== "function" || guarded.has(startedAt)) return;
+  if (typeof document.getAnimations !== "function") return;
+  guarded.add(startedAt);
+  let start = startedAt;
+  let last = startedAt;
+  const look = () => {
+    const now = Number(document.timeline.currentTime);
+    const late = now - last - FRAME_MS;
+    last = now;
+    if (late > STALL_MS - FRAME_MS) {
+      for (const anim of document.getAnimations()) {
+        if (anim.startTime != null && Math.abs(Number(anim.startTime) - start) < 0.5) anim.startTime = start + late;
+      }
+      start += late;
+    }
+    if (now - start < MOTION_MS.panel) requestAnimationFrame(look);
+    else guarded.delete(startedAt);
+  };
+  requestAnimationFrame(look);
 }
 
 /** Makes `change` (a panel opening or closing) in one glide. */

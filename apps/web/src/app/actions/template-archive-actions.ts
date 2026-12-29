@@ -29,9 +29,10 @@ export async function listArchivedTemplatesAction(): Promise<ArchivedTemplate[]>
   if (error) throw new Error(FAILED);
   const templates = (data ?? []) as Array<{ id: string; name: string; deleted_at: string }>;
   if (templates.length === 0) return [];
-  const { data: categories } = await db.from("node_types").select("template_id,name")
+  const { data: categories, error: categoriesError } = await db.from("node_types").select("template_id,name")
     .in("template_id", templates.map(({ id }) => id)).is("walkthrough_id", null).is("deleted_at", null)
     .order("sort_order", { ascending: true });
+  if (categoriesError) throw new Error(FAILED);
   const names = new Map<string, string[]>();
   for (const row of (categories ?? []) as Array<{ template_id: string; name: string }>) {
     names.set(row.template_id, [...(names.get(row.template_id) ?? []), row.name]);

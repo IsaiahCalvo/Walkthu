@@ -5,7 +5,7 @@
 // other mark. The picture is kept inside the mark as a data URL, shrunk so
 // one mark stays well under the save limit.
 
-import { drawablePhoto } from "@/lib/heic-photo";
+import { drawablePhoto, openPicture } from "@/lib/heic-photo";
 
 /** Longer side, in pixels, a picture is shrunk to. */
 export const INSERTED_IMAGE_MAX_PX = 1600;
@@ -139,9 +139,11 @@ function drawable(file: Blob): Promise<File> {
 async function decode(file: Blob): Promise<{ source: CanvasImageSource; width: number; height: number; close?: () => void }> {
   if (typeof createImageBitmap === "function") {
     try {
-      const bitmap = await createImageBitmap(file);
+      const bitmap = await openPicture(file);
       return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
-    } catch {
+    } catch (error) {
+      // Its end is missing: <img> would show the part there is, and grey.
+      if ((error as { cutOff?: boolean } | null)?.cutOff) throw error;
       // Fall back to <img>.
     }
   }

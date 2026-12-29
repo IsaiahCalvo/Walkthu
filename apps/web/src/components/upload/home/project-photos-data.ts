@@ -2,7 +2,7 @@
 
 import { inIdChunks } from "@/lib/in-id-chunks";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { drawablePhoto } from "@/lib/heic-photo";
+import { drawablePhoto, openPicture } from "@/lib/heic-photo";
 import { useReadAgainOnReturn } from "@/lib/read-again-on-return";
 import { createClient } from "@/utils/supabase/client";
 import {
@@ -36,7 +36,7 @@ export const photoUrl = (photo: ProjectPhoto): string | null => signedUrl(shownP
 /** A photo ready to send, drawn again as a JPEG at Survey's size, which also
  * leaves the place it was taken behind. */
 export async function preparePhoto(file: File): Promise<{ blob: Blob; mime: string; width: number; height: number }> {
-  const bitmap = await createImageBitmap(await drawablePhoto(file));
+  const bitmap = await openPicture(await drawablePhoto(file));
   try {
     const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
     const width = Math.max(1, Math.round(bitmap.width * scale));

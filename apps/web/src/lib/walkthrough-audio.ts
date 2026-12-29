@@ -1,5 +1,6 @@
 "use client";
 
+import { seekableSound } from "@/vendor/survey-viewer/src/utils/seekableSound.js";
 import {
   attachWalkthroughRecordingStoragePathAction,
   createWalkthroughRecordingUploadUrlAction,
@@ -86,8 +87,9 @@ export async function uploadWalkthroughRecording(args: {
   blob: Blob;
   mimeType: string;
 }): Promise<UploadRecordingResult> {
-  const { blob } = args;
   const bareMime = args.mimeType.split(";")[0].trim().toLowerCase();
+  // Every take goes up here, one kept on the device too. The size stays the same.
+  const blob = await seekableSound(args.blob);
 
   // A server action that fails outright (offline, a 500) rejects instead of
   // returning ok: false. Inside the Stop transition that rejection would

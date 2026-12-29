@@ -179,6 +179,28 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     expect(document.querySelector<HTMLElement>("[data-viewer-scope]")!.style.getPropertyValue("--left-panel-width")).toBe("320px");
   });
 
+  // KAL-1054: measured with the strip's old width but the engine's new room,
+  // the engine's box stood 320 px too wide, lost its scroll, and the page leapt.
+  it("never measures with the slot's width and the engine's room out of step", async () => {
+    window.localStorage.clear(); // the rail opens as it was left
+    const { dock } = mount();
+    await act(async () => {});
+    const scope = document.querySelector<HTMLElement>("[data-viewer-scope]")!;
+    const seen: string[] = [];
+    placed(dock, () => {
+      const slot = screen.getByTestId("floor-rail-slot");
+      const width = slot.style.width ? Number.parseFloat(slot.style.width) : /(^| )w-12( |$)/.test(slot.className) ? 48 : 368;
+      seen.push(`${width} ${scope.style.getPropertyValue("--left-panel-width") || "0px"}`);
+      return { left: width + 8, width: 40 };
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
+    expect([...new Set(seen)]).toEqual(["48 0px", "368 320px"]);
+    seen.length = 0;
+    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
+    expect([...new Set(seen)]).toEqual(["368 320px", "48 0px"]);
+    expect(scope.style.getPropertyValue("--left-panel-width")).toBe("");
+  });
+
   it("closing, slides the panel back under the strip while the rail keeps its width", async () => {
     const { dock } = mount();
     await act(async () => {});

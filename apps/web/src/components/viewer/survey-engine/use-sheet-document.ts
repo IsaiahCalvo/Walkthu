@@ -11,6 +11,7 @@
 // same counts on both engines.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { openPicture } from "@/lib/heic-photo";
 import { forgetPdfPassword, isPdfPasswordError, pdfPasswordFor, rememberPdfPassword } from "@/lib/pdf-passwords";
 import { askAgainForPdfReader } from "@/lib/pdf-reader";
 import type { FloorAssetRecord, FloorRecord } from "@/lib/walkthroughs";
@@ -110,14 +111,8 @@ function fileIdentity(file: FloorFile) {
 async function decodeImage(file: FloorFile): Promise<SheetImage> {
   const response = await fetch(file.signedUrl);
   if (!response.ok) throw Object.assign(new Error(`Image ${response.status}`), { status: response.status });
-  if (file.asset.format === "heic") {
-    const { default: decode } = await import("heic-decode");
-    const decoded = await decode({ buffer: new Uint8Array(await response.arrayBuffer()) });
-    const data = new ImageData(new Uint8ClampedArray(decoded.data), decoded.width, decoded.height);
-    const bitmap = await createImageBitmap(data);
-    return { source: bitmap, width: bitmap.width, height: bitmap.height };
-  }
-  const bitmap = await createImageBitmap(await response.blob());
+  const blob = await response.blob();
+  const bitmap = await (file.asset.format === "heic" ? openPicture(blob) : createImageBitmap(blob));
   return { source: bitmap, width: bitmap.width, height: bitmap.height };
 }
 
