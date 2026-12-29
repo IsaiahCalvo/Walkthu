@@ -4,6 +4,7 @@ import {
   updateTemplateAction,
   updateTemplateNodeTypeAction,
 } from "@/app/actions/template-actions";
+import { answerInTime } from "@/components/viewer/pin-layer/send-in-turn";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 
 /**
@@ -101,6 +102,14 @@ function send(edit: PendingTemplateEdit, env: TemplateEditEnv): Promise<Result> 
 }
 
 /**
+ * Edits sent straight to the server with no answer yet. A newer edit of the
+ * same thing takes the older one along under it, so an older one that fails
+ * late never lands on top (KAL-1048).
+ */
+const straight = new Set<{ edit: PendingTemplateEdit; joined: boolean; answered: Promise<unknown> }>();
+const straightFor = (edit: PendingTemplateEdit) => [...straight].filter((sent) => sameTarget(sent.edit, edit));
+
+/**
  * Saves a template edit, or keeps it on this device when the server can't be
  * reached. `queued` in the result means it is waiting here.
  */
@@ -108,12 +117,18 @@ export async function saveTemplateEdit(
   edit: PendingTemplateEdit,
   env: TemplateEditEnv = TEMPLATE_EDIT_ACTIONS,
 ): Promise<Result> {
+  for (const sent of straightFor(edit)) {
+    if (!sent.joined) sent.joined = queueTemplateEdit(sent.edit);
+  }
   if (readAll().some((row) => sameTarget(row, edit)) && queueTemplateEdit(edit)) {
     void flushPendingTemplateEdits(env);
     return QUEUED;
   }
-  const result = await orUnreachable(send(edit, env));
-  if (isUnreachable(result) && queueTemplateEdit(edit)) return QUEUED;
+  const answer = orUnreachable(answerInTime(send(edit, env)));
+  const own = { edit, joined: false, answered: answer.catch(() => {}) };
+  straight.add(own);
+  const result = await answer.finally(() => straight.delete(own));
+  if (isUnreachable(result) && (own.joined || queueTemplateEdit(edit))) return QUEUED;
   return result;
 }
 
@@ -130,6 +145,11 @@ async function flushOnce(env: TemplateEditEnv): Promise<number> {
   for (;;) {
     const edit = readAll()[0];
     if (!edit) break;
+    const before = straightFor(edit);
+    if (before.length) {
+      await Promise.all(before.map(({ answered }) => answered));
+      continue;
+    }
     const result = await orUnreachable(send(edit, env));
     if (isUnreachable(result)) break;
     const rows = readAll();
