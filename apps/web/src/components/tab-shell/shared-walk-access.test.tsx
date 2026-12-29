@@ -114,6 +114,18 @@ it.each(["me", "someone-else"])("tells the tab when the walk of %s went to Archi
   expect(archived).toHaveBeenCalledWith("walk-1");
 });
 
+it("asks at once when another tab of this browser locks a walk (KAL-1048)", async () => {
+  await open("me");
+  const asked = db.from.mock.calls.length;
+  const otherTab = new BroadcastChannel("walkthru:lock-changed");
+  await act(async () => {
+    otherTab.postMessage("walk-1");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
+  otherTab.close();
+  expect(db.from.mock.calls.length).toBeGreaterThan(asked);
+});
+
 it("leaves a walk started here with no internet open until the server has it", async () => {
   db.row = null;
   setNewWalks([{ id: "walk-1" } as never]);

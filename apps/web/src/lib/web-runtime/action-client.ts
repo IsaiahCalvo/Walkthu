@@ -1,5 +1,6 @@
 import { SESSION_CHECK_UNAVAILABLE_MESSAGE } from "@/lib/auth-errors";
 import { desktopHooks } from "@/lib/desktop/desktop-app";
+import { signedInAsSomeoneElse } from "@/lib/page-account";
 import { navigateTo, triggerRouterRefresh } from "./navigation";
 
 /** The module id the actions plugin gives `src/app/auth/actions.ts`. */
@@ -53,6 +54,8 @@ export function isSessionCheckOutageRedirect(dest: string): boolean {
 export const authRedirect: { inPlace: ((dest: string) => boolean) | null } = { inPlace: null };
 
 const SIGNED_OUT_MESSAGE = "Your sign-in expired. Sign in again to keep saving.";
+
+const OTHER_ACCOUNT_MESSAGE = "Someone else signed in here. Sign in again to keep saving.";
 
 const VIEW_LINK_MESSAGE = "This link is for viewing only.";
 
@@ -113,6 +116,10 @@ async function callServerAction<T>(
   signal?: AbortSignal,
 ): Promise<T> {
   const url = `/api/_actions/${encodeURIComponent(moduleId)}/${encodeURIComponent(exportName)}`;
+  // Fails like a lost connection, so what it was saving waits on the device.
+  if (moduleId !== AUTH_ACTIONS_MODULE && signedInAsSomeoneElse()) {
+    throw new ServerActionError(OTHER_ACCOUNT_MESSAGE, { status: 401, isTransportError: true });
+  }
   const isSingleFormData =
     args.length === 1 && typeof FormData !== "undefined" && args[0] instanceof FormData;
 

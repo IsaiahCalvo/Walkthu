@@ -1,5 +1,7 @@
 import { pgrErrorFields } from "./errors";
 import { isAddedPageIndex, parsePageOrder, type PageOrderReference } from "@/lib/page-order";
+import { inIdChunks } from "@/lib/in-id-chunks";
+import { readCuePages } from "@/lib/transcript-cue-pages";
 import { MAX_PAGE_RASTERS } from "@/lib/pdf-page-raster-limit";
 import type { createClient } from "@/utils/supabase/server";
 
@@ -35,23 +37,29 @@ export async function loadPageCounts(
   const counts = new Map<string, number>();
   if (!ids.length) return counts;
   try {
-    const { data: floors, error } = await supabase.from("floors")
-      .select("id,walkthrough_id,active_asset_id").in("walkthrough_id", ids).is("deleted_at", null);
+    // Many walks with many plans pass both the 1,000 rows of one answer and
+    // the ids one address can carry (KAL-1048).
+    const { data: floors, error } = await inIdChunks<Omit<PlanPages, "filePages">>(ids, (walks) =>
+      readCuePages((start, end) =>
+        supabase.from("floors")
+          .select("id,walkthrough_id,active_asset_id").in("walkthrough_id", walks).is("deleted_at", null)
+          .order("id").range(start, end)));
     if (error) throw error;
-    const rows = (floors ?? []) as Omit<PlanPages, "filePages">[];
-    const files = rows.flatMap(({ active_asset_id: id }) => (id ? [id] : []));
-    if (!files.length) return counts;
-    const { data: pictured, error: pictureError } = await supabase.from("floors")
-      .select("id,pictures:floor_assets!floor_assets_floor_id_fkey(count)")
-      .in("id", rows.map(({ id }) => id))
-      .in("pictures.source_asset_id", files)
-      .eq("pictures.kind", "raster")
-      .like("pictures.original_filename", "page-%")
-      .is("pictures.deleted_at", null);
-    if (pictureError) throw pictureError;
-    const pictures = new Map(
-      ((pictured ?? []) as unknown as { id: string; pictures?: { count?: number }[] }[]).map((row) => [row.id, row.pictures?.[0]?.count ?? 0]),
+    const rows = floors ?? [];
+    const fileOf = new Map(rows.flatMap(({ id, active_asset_id: file }) => (file ? [[id, file] as const] : [])));
+    if (!fileOf.size) return counts;
+    const { data: pictured, error: pictureError } = await inIdChunks<{ id: string; pictures?: { count?: number }[] }>(
+      [...fileOf.keys()],
+      (plansNow) => supabase.from("floors")
+        .select("id,pictures:floor_assets!floor_assets_floor_id_fkey(count)")
+        .in("id", plansNow)
+        .in("pictures.source_asset_id", plansNow.map((id) => fileOf.get(id)!))
+        .eq("pictures.kind", "raster")
+        .like("pictures.original_filename", "page-%")
+        .is("pictures.deleted_at", null),
     );
+    if (pictureError) throw pictureError;
+    const pictures = new Map((pictured ?? []).map((row) => [row.id, row.pictures?.[0]?.count ?? 0]));
     const plans = new Map<string, PlanPages[]>();
     for (const row of rows) {
       plans.set(row.walkthrough_id, [...(plans.get(row.walkthrough_id) ?? []), { ...row, filePages: 1 + (pictures.get(row.id) ?? 0) }]);

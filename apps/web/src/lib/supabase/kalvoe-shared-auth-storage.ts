@@ -86,14 +86,14 @@ const MAX_UNREADABLE_RECHECKS = 8;
  * goes away again never does: a reload drops whatever the page was doing
  * (Walkthu #1107).
  */
-export function watchSharedAccount(refresh: () => void) {
-  const first = readSharedAccount(document.cookie);
+export function watchSharedAccount(refresh: () => void, read = () => readSharedAccount(document.cookie)) {
+  const first = read();
   let account: string | null = first.kind === "unreadable" ? null : accountKey(first);
   let refreshing = false;
   let confirm: ReturnType<typeof setTimeout> | undefined;
   // True or false once the cookie can be read; null while it can't.
   const changed = (): boolean | null => {
-    const now = readSharedAccount(document.cookie);
+    const now = read();
     if (now.kind === "unreadable") return null;
     if (account === null) {
       // Started mid-write: the first clear read is the account this page has.
@@ -305,6 +305,19 @@ export function browserAuthCookies(url: string) {
 export function readBrowserAuth(url: string) {
   const key = usesSharedAuth(url, window.location.hostname) ? SHARED_AUTH_KEY : supabaseAuthKey(url);
   return rawAuthValue(readLegacyCookie(browserAuthCookies(url).getAll(), key));
+}
+
+/** Who this browser is signed in as right now, on kalvoe.com or anywhere else. */
+export function readBrowserAccount(url: string): SharedAccountState {
+  if (usesSharedAuth(url, window.location.hostname)) return readSharedAccount(document.cookie);
+  const value = readBrowserAuth(url);
+  if (!value) return { kind: "signed-out" };
+  try {
+    const id = JSON.parse(value)?.user?.id;
+    return typeof id === "string" && id ? { kind: "account", id } : { kind: "unreadable" };
+  } catch {
+    return { kind: "unreadable" };
+  }
 }
 
 export function sharedServerCookies(url: string, host: string, header: string) {

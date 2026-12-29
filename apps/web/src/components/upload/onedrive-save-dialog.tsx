@@ -131,6 +131,8 @@ export function OneDriveSaveDialog({
   const [email, setEmail] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const here = trail[trail.length - 1]!;
+  /** `here` has been on screen: a place that asks to connect again can be left for it. */
+  const [wasListed, setWasListed] = useState(false);
 
   const onCloseRef = useRef(onClose);
   // Closing the dialog, by Cancel, Escape or the scrim, stops a save under way.
@@ -152,6 +154,7 @@ export function OneDriveSaveDialog({
     }
     if (!place.folder) setScope((current) => current === "sites" ? "all" : current);
     setTrail(nextTrail);
+    setWasListed(true);
     setView({ kind: "list", listing: res });
   }, []);
 
@@ -357,15 +360,22 @@ export function OneDriveSaveDialog({
             <p role="alert" className="text-[13px]">
               {view.error}
             </p>
-            <button
-              type="button"
-              onClick={() =>
-                view.reconnect ? void connect() : stuck ? void open(TOP, () => [TOP]) : void open(here, (current) => current)
-              }
-              className={`mt-4 ${buttonClass("primary", "md")}`}
-            >
-              {view.reconnect ? "Connect Microsoft again" : stuck ? "Back to OneDrive" : "Back to the folder"}
-            </button>
+            <div className="mt-4 flex justify-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  view.reconnect ? void connect() : stuck ? void open(TOP, () => [TOP]) : void open(here, (current) => current)
+                }
+                className={buttonClass("primary", "md")}
+              >
+                {view.reconnect ? "Connect Microsoft again" : stuck ? "Back to OneDrive" : "Back to the folder"}
+              </button>
+              {view.reconnect && wasListed ? (
+                <button type="button" onClick={() => void open(here, (current) => current)} className={buttonClass("ghost", "md")}>
+                  Back to the folder
+                </button>
+              ) : null}
+            </div>
             {view.reconnect ? <MicrosoftCodeBox onDone={codeDone} /> : null}
           </div>
         ) : null}

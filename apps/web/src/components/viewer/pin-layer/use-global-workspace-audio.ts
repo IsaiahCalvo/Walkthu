@@ -102,6 +102,9 @@ export type GlobalWorkspaceAudioTabState = {
   transcriptEditError: string | null;
   transcriptEditStatus: TranscriptEditStatus;
   transcriptTextError: string | null;
+  onRetryTranscript?: () => void;
+  /** False until the real line times are here: an edit saved before that would write made-up ones. */
+  canEditTranscript?: boolean;
   transcriptView: TranscriptView;
   transcriptionButtonLabel: string | null;
   transcriptionError: string | null;
@@ -236,6 +239,9 @@ export function useGlobalWorkspaceAudio({
   );
   const [contextLoadedIds, setContextLoadedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [transcriptTextErrors, setTranscriptTextErrors] = useState<Record<string, string>>({});
+  const [contextErrors, setContextErrors] = useState<Record<string, string>>({});
+  // Goes up on Try again, and when the internet is back: what failed is asked for again.
+  const [transcriptTry, setTranscriptTry] = useState(0);
   const [audioCurrentMs, setAudioCurrentMs] = useState(0);
   const copyTimerRef = useRef<number | null>(null);
   const requestedTranscriptTextIdsRef = useRef<Set<string>>(new Set());
@@ -315,8 +321,16 @@ export function useGlobalWorkspaceAudio({
   const visibleTranscriptId = visibleTranscriptRecord?.id ?? null;
   const loadingTranscriptText =
     visibleTranscriptId !== null && loadingTranscriptTextIds.has(visibleTranscriptId);
+  const hasLineTimes = useMemo(
+    () => allTranscriptCues.some((cue) => cue.transcript_id === visibleTranscriptId),
+    [allTranscriptCues, visibleTranscriptId],
+  );
   const transcriptTextError =
-    visibleTranscriptId !== null ? transcriptTextErrors[visibleTranscriptId] ?? null : null;
+    (visibleTranscriptId !== null ? transcriptTextErrors[visibleTranscriptId] : null) ??
+    // Not loaded is not the same as none: never "Transcribe the audio..." here.
+    (recordingId !== null && !hasLineTimes ? contextErrors[recordingId] : null) ??
+    null;
+  const canEditTranscript = hasLineTimes || (recordingId !== null && contextLoadedIds.has(recordingId));
   const visibleTranscriptCues = useMemo(() => {
     if (!visibleTranscriptRecord || !visibleTranscript) return [];
     const stored = allTranscriptCues
@@ -480,6 +494,12 @@ export function useGlobalWorkspaceAudio({
         ),
       );
       setContextLoadedIds((prev) => new Set(prev).add(contextRecordingId));
+      setContextErrors((prev) => {
+        if (!(contextRecordingId in prev)) return prev;
+        const next = { ...prev };
+        delete next[contextRecordingId];
+        return next;
+      });
     },
     [walkthroughId],
   );
@@ -614,6 +634,7 @@ export function useGlobalWorkspaceAudio({
       // Left before it arrived: ask again when this recording comes back.
       requestedRecordingIds.delete(recordingId);
       if (controller.signal.aborted) return;
+      setContextErrors((prev) => ({ ...prev, [recordingId]: failureWords("Could not load the transcript", error) }));
       console.warn("[global-workspace] transcript-context failed", {
         walkthroughId,
         recordingId,
@@ -624,7 +645,7 @@ export function useGlobalWorkspaceAudio({
     return () => {
       controller.abort();
     };
-  }, [loadTranscriptContext, recordingId, walkthroughId, workspaceAudioActive]);
+  }, [loadTranscriptContext, recordingId, transcriptTry, walkthroughId, workspaceAudioActive]);
 
   useEffect(() => {
     if (!transcriptTextLoadEnabled) return;
@@ -696,7 +717,21 @@ export function useGlobalWorkspaceAudio({
     visibleTranscriptRecord,
     visibleTranscript,
     walkthroughId,
+    transcriptTry,
   ]);
+
+  const retryTranscript = useCallback(() => {
+    setTranscriptTextErrors({});
+    setContextErrors({});
+    setTranscriptTry((tries) => tries + 1);
+  }, []);
+  const transcriptFailed =
+    Object.keys(transcriptTextErrors).length > 0 || Object.keys(contextErrors).length > 0;
+  useEffect(() => {
+    if (!transcriptFailed) return;
+    window.addEventListener("online", retryTranscript);
+    return () => window.removeEventListener("online", retryTranscript);
+  }, [retryTranscript, transcriptFailed]);
 
   useEffect(() => {
     return () => {
@@ -753,6 +788,8 @@ export function useGlobalWorkspaceAudio({
       transcriptEditError: transcriptEdit.transcriptEditError,
       transcriptEditStatus: transcriptEdit.transcriptEditStatus,
       transcriptTextError,
+      onRetryTranscript: retryTranscript,
+      canEditTranscript,
       transcriptView,
       transcriptionButtonLabel: transcription.transcriptionButtonLabel,
       transcriptionError: transcription.transcriptionError,

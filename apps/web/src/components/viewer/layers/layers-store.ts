@@ -1,5 +1,6 @@
 "use client";
 
+import { workStorage } from "@/lib/work-storage";
 import { useEffect, useSyncExternalStore } from "react";
 import { announceLocalRowAdded } from "@/lib/local-rows";
 import { retryWhileOnline } from "@/lib/retry-while-online";
@@ -81,6 +82,14 @@ function writeStorage(key: string, value: string) {
   }
 }
 
+/** A change that waits is work; a copy of the server's list is not, but an old one must not stay behind. */
+function writeCopy(walkthroughId: string, copy: string, pending: boolean) {
+  const key = cacheKey(walkthroughId);
+  if (pending) return workStorage.setItem(key, copy);
+  workStorage.removeItem(key);
+  writeStorage(key, copy);
+}
+
 function parseCopy(raw: string | null): Cached | null {
   if (!raw) return null;
   try {
@@ -100,7 +109,7 @@ function parseCopy(raw: string | null): Cached | null {
 function entryFor(walkthroughId: string): Entry {
   let entry = entries.get(walkthroughId);
   if (!entry) {
-    const copy = typeof window === "undefined" ? null : readStorage(cacheKey(walkthroughId));
+    const copy = typeof window === "undefined" ? null : workStorage.getItem(cacheKey(walkthroughId));
     const cached = parseCopy(copy);
     const layers = cached?.layers ?? DEFAULT_LAYER_STATE;
     const storedActive = typeof window === "undefined" ? null : readStorage(activeKey(walkthroughId));
@@ -131,7 +140,7 @@ function emit(walkthroughId: string) {
 /** Takes over what another tab of this browser wrote. True when there was something. */
 function takeOtherTab(walkthroughId: string): boolean {
   const entry = entryFor(walkthroughId);
-  const copy = readStorage(cacheKey(walkthroughId));
+  const copy = workStorage.getItem(cacheKey(walkthroughId));
   if (copy === entry.copy) return false;
   const cached = parseCopy(copy);
   // Cleared (signed out in another tab): this page keeps what it shows.
@@ -165,7 +174,7 @@ function setSnapshot(
     entry.base = server.layers;
   }
   entry.copy = JSON.stringify({ layers, revision: entry.revision, pending: entry.snapshot.pending, base: entry.base });
-  writeStorage(cacheKey(walkthroughId), entry.copy);
+  writeCopy(walkthroughId, entry.copy, entry.snapshot.pending);
   emit(walkthroughId);
 }
 

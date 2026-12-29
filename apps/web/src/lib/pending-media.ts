@@ -2,6 +2,7 @@
 
 import { createInFlight } from "@/lib/in-flight";
 import { indexKeys } from "@/lib/index-keys";
+import { isSetAsideWalk } from "@/lib/set-aside-walk";
 import { announceLocalRowAdded } from "@/lib/local-rows";
 import { createTabLine } from "@/lib/other-tabs";
 
@@ -93,7 +94,7 @@ function openDb(env?: PendingMediaEnv): Promise<IDBDatabase | null> {
   return promise;
 }
 
-async function withStore<T>(
+export async function withStore<T>(
   env: PendingMediaEnv | undefined,
   mode: IDBTransactionMode,
   run: (store: IDBObjectStore) => IDBRequest<T>,
@@ -154,7 +155,7 @@ export async function listPendingMedia(walkthroughId: string, env?: PendingMedia
 export async function walksWithPendingMedia(env?: PendingMediaEnv): Promise<string[]> {
   try {
     const db = await openDb(env);
-    return db ? await indexKeys(db.transaction(STORE, "readonly").objectStore(STORE).index("walkthroughId")) : [];
+    return db ? (await indexKeys(db.transaction(STORE, "readonly").objectStore(STORE).index("walkthroughId"))).filter((id) => !isSetAsideWalk(id)) : [];
   } catch {
     return [];
   }

@@ -6,7 +6,6 @@ import { useBackLayer } from "@/lib/back-layer";
 import { useModalTrap } from "@/lib/dialog-focus";
 import { registerModalLayer } from "@/lib/dismiss-rules";
 import { useExitCopyRef } from "@/lib/exit-copy";
-import { usePhoneLayout } from "@/lib/phone-layout";
 
 /**
  * The one dialog scrim, and the dialog shell's rules with it (Survey's
@@ -21,9 +20,10 @@ import { usePhoneLayout } from "@/lib/phone-layout";
  * - It is one layer of the dismiss stack (R5): Escape closes only the topmost
  *   popover or dialog. With `onClose`, Escape calls it (not while `busy`);
  *   without, the dialog keeps its own Escape handler.
- * - On a phone the back gesture closes it (Survey's useBackLayer on every
- *   sheet and dialog): `onBack`, else `onClose`, never while `busy` (the
- *   layer then stays, and the next back asks again).
+ * - Back closes it, on a phone and in a computer's browser (Survey's
+ *   backNavigation.js): `onBack`, else `onClose`, never while `busy` (the
+ *   layer then stays, and the next back asks again). Without it, Back showed
+ *   Home with the walkthrough's dialog still on top (KAL-1048).
  */
 export function DialogScrim({
   className = "",
@@ -49,7 +49,6 @@ export function DialogScrim({
     },
     [exitRef],
   );
-  const phone = usePhoneLayout();
   const back = useRef(onBack ?? onClose);
   const close = useRef(onClose);
   const busyRef = useRef(busy);
@@ -73,7 +72,7 @@ export function DialogScrim({
       }),
     [ownsEscape],
   );
-  useBackLayer(phone && Boolean(onBack ?? onClose), () => {
+  useBackLayer(Boolean(onBack ?? onClose), () => {
     if (!busyRef.current) back.current?.();
   });
   return <div {...rest} ref={setRef} data-dialog-scrim="" className={`${DIALOG_SCRIM} ${className}`.trim()} />;
@@ -83,17 +82,15 @@ export function DialogScrim({
  * For a dialog whose scrim is drawn by a component this file can't reach (a
  * Home dialog, which another thread owns): a box that is not drawn
  * (display: contents) around it, so the dialog it holds still plays the
- * dialog exit when it leaves the page, and the phone's back gesture closes
- * it. Mount the host with the dialog ({open && <DialogExitHost>…}).
+ * dialog exit when it leaves the page, and Back closes it. Mount the host with the dialog ({open && <DialogExitHost>…}).
  */
 export function DialogExitHost({ onBack, children }: { onBack?: () => void; children: ReactNode }) {
   const exitRef = useExitCopyRef<HTMLDivElement>("dialog");
-  const phone = usePhoneLayout();
   const back = useRef(onBack);
   useEffect(() => {
     back.current = onBack;
   }, [onBack]);
-  useBackLayer(phone && Boolean(onBack), () => back.current?.());
+  useBackLayer(Boolean(onBack), () => back.current?.());
   return (
     <div ref={exitRef} data-dialog-host="" style={{ display: "contents" }}>
       {children}

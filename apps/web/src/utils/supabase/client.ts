@@ -2,6 +2,7 @@ import { createBrowserClient } from "@supabase/ssr";
 
 import { browserAuthCookies, readBrowserAuth, SHARED_AUTH_KEY, usesSharedAuth } from "@/lib/supabase/kalvoe-shared-auth-storage";
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { signedInAsSomeoneElse } from "@/lib/page-account";
 import { serverWatch } from "@/lib/server-watch";
 import { withQuickOfflineAuth } from "@/vendor/survey-home/quickOfflineAuth.js";
 import { readStoredSession, withSignedInGuard } from "@/vendor/survey-home/signedInRequestGuard.js";
@@ -15,6 +16,9 @@ function computeRealtimeReconnectDelayMs(tries: number): number {
   const jitter = 0.75 + Math.random() * 0.5;
   return Math.max(1_000, Math.round(raw * jitter));
 }
+
+/** Everything but the sign-in itself. */
+const DATA_URL = /\/(rest|storage|functions)\/v1\//;
 
 // The browser has one client; every call here gets the same one.
 const ready = new WeakSet<object>();
@@ -39,6 +43,9 @@ export const createClient = () => {
     ...(browser ? {
       global: {
         fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+          if (DATA_URL.test(input instanceof Request ? input.url : String(input)) && signedInAsSomeoneElse()) {
+            throw new TypeError("Failed to fetch: someone else is signed in here now.");
+          }
           try {
             return await guarded(input, init);
           } catch (error) {

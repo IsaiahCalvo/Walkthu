@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { registerBarePageProbe, watchLightPopover } from "./dismiss-rules";
+import { closeLightPopovers, registerBarePageProbe, registerModalLayer, watchLightPopover } from "./dismiss-rules";
 
 const cleanups: Array<() => void> = [];
 afterEach(() => {
@@ -107,6 +107,17 @@ describe("the shared dismiss rules (M5, Survey DISMISS-RULES)", () => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     expect(upper.close).toHaveBeenCalledTimes(1);
     expect(lower.close).not.toHaveBeenCalled();
+  });
+
+  it("Back that leaves the page closes every light popover, and no dialog (KAL-1048)", () => {
+    const lower = popover();
+    const upper = popover();
+    const dialog = vi.fn();
+    cleanups.push(registerModalLayer({ contains: () => false, close: dialog }));
+    closeLightPopovers(new PopStateEvent("popstate"));
+    expect(lower.close).toHaveBeenCalledTimes(1);
+    expect(upper.close).toHaveBeenCalledTimes(1);
+    expect(dialog).not.toHaveBeenCalled();
   });
 
   it("marks the viewer's page area with Survey's names", () => {

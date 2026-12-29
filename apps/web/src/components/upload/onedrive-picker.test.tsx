@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const browseDrive = vi.fn();
@@ -49,6 +49,20 @@ describe("OneDrivePicker", () => {
     for (const name of ["Projects", "Team site"]) {
       expect((await screen.findByRole("button", { name })).classList).toContain("pointer-coarse:min-h-11");
     }
+  });
+
+  it("goes back to the files when only the SharePoint sites ask to connect again (KAL-1048)", async () => {
+    browseDrive.mockImplementation(async (_client: unknown, request: { recent?: boolean; folder?: string }) =>
+      request.folder === "sharepoint:"
+        ? { error: "Connect Microsoft again to see SharePoint sites.", code: "reconnect" }
+        : { folders: ["Projects"], places: [{ name: "SharePoint Sites", folder: "sharepoint:" }], files: [] },
+    );
+    render(<OneDrivePicker onPicked={vi.fn()} onClose={vi.fn()} />);
+
+    fireEvent.click((await screen.findAllByRole("button", { name: "SharePoint Sites" }))[0]!);
+    expect(await screen.findByRole("button", { name: "Connect Microsoft again" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Back to files" }));
+    expect(await screen.findByText("Projects", { selector: "span" })).toBeTruthy();
   });
 
   it("a refused Recent list leaves the folders", async () => {

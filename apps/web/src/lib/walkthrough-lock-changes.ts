@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { createTabLine } from "@/lib/other-tabs";
 import type { WalkthroughLock } from "@/lib/walkthrough-lock-copy";
 
 /**
@@ -13,6 +14,9 @@ type Change = { was: string | null; now: WalkthroughLock | null };
 const changes = new Map<string, Change>();
 const listeners = new Set<() => void>();
 let version = 0;
+
+/** Your other tabs: Home may lock a walk that is open beside it (KAL-1048). They ask the server themselves. */
+export const lockChangedHere = createTabLine<string>("walkthru:lock-changed");
 
 export function rememberLockChange(walkthroughId: string, was: WalkthroughLock | null | undefined, now: WalkthroughLock | null) {
   changes.set(walkthroughId, { was: was?.lockedAt ?? null, now });

@@ -1,5 +1,6 @@
 "use server";
 
+import { inIdChunks } from "@/lib/in-id-chunks";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
@@ -367,13 +368,13 @@ async function ownedActiveTemplates(
   userId: string,
   ids: string[],
 ) {
-  return supabase
+  return inIdChunks<TemplateLibraryTemplateRow>(ids, (some) => supabase
     .from("templates")
     .select(TEMPLATE_LIBRARY_TEMPLATE_COLUMNS)
-    .in("id", ids)
+    .in("id", some)
     .eq("owner_id", userId)
     .is("deleted_at", null)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true }));
 }
 
 /** The names a template's Categories already use, in the form they are compared in. */
@@ -397,15 +398,15 @@ async function ownedActiveNodeTypes(
   userId: string,
   ids: string[],
 ) {
-  return supabase
+  return inIdChunks<TemplateLibraryNodeTypeRow>(ids, (some) => supabase
     .from("node_types")
     .select(TEMPLATE_LIBRARY_NODE_TYPE_COLUMNS)
-    .in("id", ids)
+    .in("id", some)
     .eq("owner_id", userId)
     .is("walkthrough_id", null)
     .is("deleted_at", null)
     .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true }));
 }
 
 async function copyIconForRecipient(input: {
@@ -1081,13 +1082,13 @@ export async function deleteTemplateNodeTypesAction(
   );
   if (ownedIds.length === 0) return { ok: true, deleted: 0 };
 
-  const { error: updateErr } = await supabase
+  const { error: updateErr } = await inIdChunks(ownedIds, (some) => supabase
     .from("node_types")
     .update({ template_id: null })
-    .in("id", ownedIds)
+    .in("id", some)
     .eq("owner_id", user.id)
     .is("walkthrough_id", null)
-    .is("deleted_at", null);
+    .is("deleted_at", null));
   if (updateErr) return { ok: false, reason: dbErrorReason(updateErr, TEMPLATE_SAVE_FAILED) };
 
   revalidatePath("/", "layout");

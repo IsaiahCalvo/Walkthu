@@ -1,3 +1,4 @@
+import { inIdChunks } from "@/lib/in-id-chunks";
 import "server-only";
 
 import { walkthroughCanDelete } from "@/lib/walkthrough-read-model/delete-permissions";
@@ -34,11 +35,11 @@ export async function findWalkthroughsAlreadyDeletedBy({
   const gone = new Set<string>();
   if (!actorId || walkthroughIds.length === 0) return gone;
 
-  const walks = await admin
+  const walks = await inIdChunks(walkthroughIds, (ids) => admin
     .from("walkthroughs")
     .select("id,owner_id,organization_id")
-    .in("id", walkthroughIds)
-    .not("deleted_at", "is", null);
+    .in("id", ids)
+    .not("deleted_at", "is", null));
   if (walks.error || !Array.isArray(walks.data)) return gone;
 
   const rows = (walks.data as Array<Record<string, unknown>>).filter(

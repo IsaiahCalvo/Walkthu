@@ -629,6 +629,29 @@ describe("useStrokeAnnotationActions", () => {
     expect(result.current.mutationError?.message).toMatch(/someone else changed/i);
   });
 
+  it("says a locked document is locked, with nothing to try again (KAL-1048)", async () => {
+    // The server fails the call for a locked walk, so waiting work stays waiting.
+    const locked = new Error("This document is locked.");
+    mutateSavedAnnotationsAction.mockRejectedValue(locked);
+    createAnnotationAction.mockRejectedValue(locked);
+    const { result } = renderActions();
+    const says = { message: "That wasn’t saved, because this document is locked.", retryable: false };
+    await act(() => result.current.handleStrokeUpdated(annotation(), next));
+    expect(result.current.mutationError).toEqual(expect.objectContaining(says));
+    act(() => result.current.dismissMutationError());
+    await act(() =>
+      result.current.handleStrokeFinalized({
+        pageKey: `${floorId}:0`,
+        floorId,
+        pageIndex: 0,
+        kind: "pen",
+        points: previous.points,
+        pointerId: 1,
+      }),
+    );
+    expect(result.current.mutationError).toEqual(expect.objectContaining(says));
+  });
+
   it("replays a failed request with the exact mutation id", async () => {
     mutateSavedAnnotationsAction
       .mockResolvedValueOnce({

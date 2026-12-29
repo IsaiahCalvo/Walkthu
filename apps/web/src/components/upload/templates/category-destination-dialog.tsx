@@ -13,7 +13,6 @@ import {
   buttonClass,
 } from "@/components/dialog-look";
 import { DialogScrim } from "@/components/dialog-presence";
-import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { ValueSelect } from "@/components/ui/value-select";
@@ -59,8 +58,7 @@ export function CategoryDestinationDialog({
   onConfirm: (templateId: string, mode?: CategoryMoveMode) => void;
 }) {
   const accept = initialMode === "accept";
-  // Back closes it, as Cancel does (KAL-931), but not while it is working.
-  // The phone sheet keeps its own Back layer.
+  // The phone sheet closes on Back, as Cancel does (KAL-931), but not while it is working.
   const pendingRef = useRef(pending);
   useEffect(() => {
     pendingRef.current = pending;
@@ -68,7 +66,6 @@ export function CategoryDestinationDialog({
   const cancelUnlessPending = () => {
     if (!pendingRef.current) onCancel();
   };
-  useBackLayer(!phone, cancelUnlessPending);
   const [mode, setMode] = useState<CategoryMoveMode>(initialMode === "copy" ? "copy" : "move");
   const card = useRef<HTMLDivElement>(null);
   const keepFocus = useDialogFocus(card);

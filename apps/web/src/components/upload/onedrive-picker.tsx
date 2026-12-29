@@ -270,7 +270,8 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
                   {view.reconnect ? "Connect Microsoft again" : "Try again"}
                 </button>
               ) : null}
-              {view.reconnect || (view.again && !lastList) ? null : (
+              {/* Also when Microsoft must be connected again: the rest of OneDrive may still open (KAL-1048). */}
+              {(view.reconnect || view.again) && !lastList ? null : (
                 <button type="button" onClick={() => void load(lastList?.request ?? { folder: "" }, lastList?.title ?? "OneDrive")} className={buttonClass("ghost", "md")}>
                   Back to files
                 </button>

@@ -1,3 +1,4 @@
+import { workStorage } from "@/lib/work-storage";
 import { addCounts, oneRunAtATime } from "@/lib/one-run";
 import {
   reorderTemplateNodeTypesAction,
@@ -54,7 +55,7 @@ function sameTarget(a: PendingTemplateEdit, b: PendingTemplateEdit) {
 function readAll(): PendingTemplateEdit[] {
   if (typeof window === "undefined") return [];
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? "[]");
+    const parsed: unknown = JSON.parse(workStorage.getItem(KEY) ?? "[]");
     if (!Array.isArray(parsed)) return [];
     return (parsed as PendingTemplateEdit[]).filter(
       (row) => row && typeof row.id === "string" && ["template", "category", "order"].includes(row.kind),
@@ -66,13 +67,9 @@ function readAll(): PendingTemplateEdit[] {
 
 function writeAll(rows: PendingTemplateEdit[]): boolean {
   if (typeof window === "undefined") return false;
-  try {
-    if (rows.length === 0) window.localStorage.removeItem(KEY);
-    else window.localStorage.setItem(KEY, JSON.stringify(rows));
-    return true;
-  } catch {
-    return false;
-  }
+  if (rows.length === 0) workStorage.removeItem(KEY);
+  else workStorage.setItem(KEY, JSON.stringify(rows));
+  return true;
 }
 
 export function listPendingTemplateEdits(): PendingTemplateEdit[] {

@@ -12,7 +12,7 @@ function database(...answers: { data: unknown; error?: unknown }[]) {
     from: () => {
       const answer = answers.shift()!;
       const query: Record<string, unknown> = { then: (done: (value: unknown) => unknown) => Promise.resolve({ error: null, ...answer }).then(done) };
-      for (const step of ["select", "in", "eq", "is", "like"]) query[step] = (...args: unknown[]) => { asked.push([step, ...args]); return query; };
+      for (const step of ["select", "in", "eq", "is", "like", "order", "range"]) query[step] = (...args: unknown[]) => { asked.push([step, ...args]); return query; };
       return query;
     },
   };
@@ -38,6 +38,15 @@ it("adds added pages and leaves out deleted ones", async () => {
   const db = database(floors, { data: [{ id: plan, pictures: [{ count: 2 }] }] });
   expect((await read(db, [{ id: "w", page_order: order }])).get("w")).toBe(4);
   expect(countPages([], [])).toBe(0);
+});
+
+it("asks for many plans in parts, since their ids travel in the address (KAL-1048)", async () => {
+  const many = Array.from({ length: 250 }, (_, n) => ({ id: uuid(1000 + n), walkthrough_id: "w", active_asset_id: uuid(5000 + n) }));
+  const part = (from: number, to: number) => ({ data: many.slice(from, to).map(({ id }) => ({ id, pictures: [{ count: 1 }] })) });
+  const db = database({ data: many }, part(0, 100), part(100, 200), part(200, 250));
+  expect((await read(db)).get("w")).toBe(500);
+  const lists = db.asked.filter(([step, column]) => step === "in" && column !== "walkthrough_id").map(([, , ids]) => (ids as string[]).length);
+  expect(lists).toEqual([100, 100, 100, 100, 50, 50]);
 });
 
 it("says nothing when it can't be sure", async () => {

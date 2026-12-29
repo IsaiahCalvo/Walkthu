@@ -62,6 +62,8 @@ export function GlobalWorkspaceAudioTab({
   transcriptEditError,
   transcriptEditStatus,
   transcriptTextError,
+  onRetryTranscript,
+  canEditTranscript = true,
   transcriptView,
   transcriptionButtonLabel,
   transcriptionError,
@@ -334,7 +336,7 @@ export function GlobalWorkspaceAudioTab({
                   {savingTranscript ? "Saving" : "Save"}
                 </button>
               </div>
-            ) : (
+            ) : canEditTranscript && !transcriptTextError ? (
               <button
                 type="button"
                 onClick={onStartTranscriptEdit}
@@ -342,7 +344,7 @@ export function GlobalWorkspaceAudioTab({
               >
                 Edit
               </button>
-            )
+            ) : null
           ) : null}
         </div>
         {loadingTranscriptText ? (
@@ -350,9 +352,20 @@ export function GlobalWorkspaceAudioTab({
             Loading transcript…
           </p>
         ) : transcriptTextError ? (
-          <p role="alert" className="text-[13px] text-[var(--danger-text)]">
-            {transcriptTextError}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p role="alert" className="text-[13px] text-[var(--danger-text)]">
+              {transcriptTextError}
+            </p>
+            {onRetryTranscript ? (
+              <button
+                type="button"
+                onClick={onRetryTranscript}
+                className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)]"
+              >
+                Try again
+              </button>
+            ) : null}
+          </div>
         ) : visibleTranscript && visibleTranscriptCues.length > 0 ? (
           <TimedTranscript
             cues={

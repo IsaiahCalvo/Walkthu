@@ -2,7 +2,7 @@
 
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { SharePasswordGate } from "@/components/viewer/share-password-gate";
-import { browserAuthCookies, usesSharedAuth, watchSharedAccount } from "@/lib/supabase/kalvoe-shared-auth-storage";
+import { browserAuthCookies, readBrowserAccount, watchSharedAccount } from "@/lib/supabase/kalvoe-shared-auth-storage";
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useState } from "react";
 import { bootFrameShown, markFrameReady } from "@/lib/boot-frame";
 import { AppViewport } from "@/components/app-viewport";
@@ -21,6 +21,8 @@ import { HomeBoot } from "@/components/tab-shell/home-boot";
 import type { CurrentUser } from "@/lib/auth";
 import { keepsWalksHere, useKeepsWalksHere } from "@/lib/desktop/offline-copies";
 import { DesktopOffline } from "@/components/desktop/desktop-offline";
+import { setPageAccount } from "@/lib/page-account";
+import { workOfAccount } from "@/lib/work-of-account";
 import { WaitingWork } from "@/components/desktop/waiting-work";
 import type { OAuthProvider } from "@/lib/auth-redirect";
 import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
@@ -170,14 +172,12 @@ function SpaShell() {
     try {
       const { url } = getPublicSupabaseEnv();
       browserAuthCookies(url).getAll();
-      if (usesSharedAuth(url, window.location.hostname)) {
-        stopWatching = watchSharedAccount(() => {
-          cancelled = true;
-          setBootstrap(null);
-          // Reset the tab shell and all account-scoped, in-memory caches.
-          window.location.reload();
-        });
-      }
+      stopWatching = watchSharedAccount(() => {
+        cancelled = true;
+        setBootstrap(null);
+        // Reset the tab shell and all account-scoped, in-memory caches.
+        window.location.reload();
+      }, () => readBrowserAccount(url));
     } catch {
       // The bootstrap route reports missing or invalid auth configuration.
     }
@@ -190,7 +190,16 @@ function SpaShell() {
     });
     const ask = () => loadBootstrap<BootstrapPayload>({ isCancelled: () => cancelled });
     const show = (data: BootstrapPayload | null) => {
-      if (!cancelled) setBootstrap(data ?? signedOut());
+      if (cancelled) return;
+      const userId = data?.user?.id ?? null;
+      setPageAccount(userId, () => readBrowserAccount(getPublicSupabaseEnv().url));
+      const draw = () => {
+        if (!cancelled) setBootstrap(data ?? signedOut());
+      };
+      // Someone else's waiting work goes aside before anything here can send it.
+      const settled = userId ? workOfAccount(userId) : null;
+      if (settled) void settled.then(draw);
+      else draw();
     };
     let stopAccount: (() => void) | undefined;
     if (keepsWalksHere()) {

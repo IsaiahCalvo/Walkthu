@@ -4,6 +4,7 @@
 // Per D-38: survives accidental close, reload, tab close (localStorage semantics).
 
 import { announceLocalRowAdded } from "@/lib/local-rows";
+import { workStorage } from "@/lib/work-storage";
 
 export type FieldKey = "title" | "notes";
 
@@ -32,7 +33,7 @@ export function nodeOfNotesDraft(walkthroughId: string, key: string): string | n
 export function readDraft(key: string): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(key);
+    return workStorage.getItem(key);
   } catch {
     return null;
   }
@@ -61,7 +62,7 @@ export function draftBaseVersionKey(key: string): string {
 export function readDraftBaseVersion(key: string): number | undefined {
   if (typeof window === "undefined") return undefined;
   try {
-    const raw = window.localStorage.getItem(draftBaseVersionKey(key));
+    const raw = workStorage.getItem(draftBaseVersionKey(key));
     if (raw === null || !/^\d+$/.test(raw)) return undefined;
     return Number(raw);
   } catch {
@@ -73,7 +74,7 @@ export function writeDraftBaseVersion(key: string, version: number): void {
   if (typeof window === "undefined") return;
   if (!Number.isInteger(version) || version < 0) return;
   try {
-    window.localStorage.setItem(draftBaseVersionKey(key), String(version));
+    workStorage.setItem(draftBaseVersionKey(key), String(version));
   } catch {
     /* ignore */
   }
@@ -82,7 +83,7 @@ export function writeDraftBaseVersion(key: string, version: number): void {
 export function clearDraftBaseVersion(key: string): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(draftBaseVersionKey(key));
+    workStorage.removeItem(draftBaseVersionKey(key));
   } catch {
     /* ignore */
   }
@@ -96,7 +97,7 @@ export type WriteDraftOptions = {
 };
 
 /**
- * Write a draft to localStorage. Silently logs on failure in dev (quota exceeded, etc.).
+ * Write a draft. A full storage is said, and the page holds it (work-storage.ts).
  */
 export function writeDraft(
   key: string,
@@ -107,8 +108,8 @@ export function writeDraft(
   writtenThisVisit.add(key);
   try {
     // The first letter of a new draft: something waits to be saved now.
-    const isNew = window.localStorage.getItem(key) === null;
-    window.localStorage.setItem(key, value);
+    const isNew = workStorage.getItem(key) === null;
+    workStorage.setItem(key, value);
     if (isNew) announceLocalRowAdded();
     if (
       typeof options?.baseVersion === "number" &&
@@ -116,7 +117,7 @@ export function writeDraft(
       options.baseVersion >= 0 &&
       (options.forceBaseVersion || readDraftBaseVersion(key) === undefined)
     ) {
-      window.localStorage.setItem(
+      workStorage.setItem(
         draftBaseVersionKey(key),
         String(options.baseVersion),
       );
@@ -134,8 +135,8 @@ export function writeDraft(
 export function clearDraft(key: string): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(key);
-    window.localStorage.removeItem(draftBaseVersionKey(key));
+    workStorage.removeItem(key);
+    workStorage.removeItem(draftBaseVersionKey(key));
   } catch {
     /* ignore */
   }

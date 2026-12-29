@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { finishTypingOnLeave } from "@/lib/finish-typing";
 import { StaysHome } from "@/lib/web-runtime/router-context";
 import { useTabState } from "./tab-state";
 import { TabStrip } from "./tab-strip";
@@ -219,6 +220,8 @@ export function TabShell({ user, isNightly, children }: Props) {
     }),
     [userId, email, displayName],
   );
+
+  useEffect(() => finishTypingOnLeave(), []);
 
   // Home pressed while a walk was still opening: its drawn rails come off now
   // (public/rail-paint.js), not when they time out.

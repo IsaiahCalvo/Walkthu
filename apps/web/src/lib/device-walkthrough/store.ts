@@ -12,6 +12,9 @@ const FILES = "files";
 const BYTES = "bytes";
 /** A no-account file stays small: the browser's storage is not a drive. */
 export const DEVICE_WALKTHROUGH_MAX_BYTES = 150 * 1024 * 1024;
+// Chrome turns down plain bytes over 127 MB in one value, but keeps a Blob of
+// any size. Smaller files stay plain bytes: older Safari failed to keep a Blob.
+const PLAIN_BYTES_MOST = 100 * 1024 * 1024;
 
 export type DeviceStoreEnv = { indexedDb?: IDBFactory | null };
 
@@ -87,7 +90,7 @@ export async function addDeviceWalkthrough(
   try {
     const transaction = db.transaction([FILES, BYTES], "readwrite");
     transaction.objectStore(FILES).put(file);
-    transaction.objectStore(BYTES).put(bytes, file.id);
+    transaction.objectStore(BYTES).put(bytes.byteLength > PLAIN_BYTES_MOST ? new Blob([bytes]) : bytes, file.id);
     return await done(transaction);
   } catch {
     return false;
@@ -129,7 +132,8 @@ export async function readDeviceWalkthroughBytes(
   const db = await open(env);
   if (!db) return null;
   try {
-    const bytes = await result(db.transaction(BYTES, "readonly").objectStore(BYTES).get(id));
+    const kept = await result(db.transaction(BYTES, "readonly").objectStore(BYTES).get(id));
+    const bytes = kept instanceof Blob ? await kept.arrayBuffer() : kept;
     return bytes instanceof ArrayBuffer && bytes.byteLength > 0 ? bytes : null;
   } catch {
     return null;
