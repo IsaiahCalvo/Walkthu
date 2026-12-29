@@ -70,11 +70,17 @@ export function TextSelectionQuickMenu({
   // A press elsewhere hides it. One that leaves the pick as it was (a click,
   // not a drag) dismisses it. A right click on the words brings it back.
   useEffect(() => {
-    let down: { x: number; y: number; key: string } | null = null;
+    let down: { x: number; y: number; key: string; onPage: boolean } | null = null;
     let timer = 0;
     const onDown = (event: PointerEvent) => {
       if (event.button === 2 || menuRef.current?.contains(event.target as Node)) return;
-      down = { x: event.clientX, y: event.clientY, key: keyRef.current };
+      const viewer = (event.target as Element | null)?.closest?.("[data-survey-page-engine]");
+      down = {
+        x: event.clientX,
+        y: event.clientY,
+        key: keyRef.current,
+        onPage: event.button === 0 && !event.shiftKey && Boolean(viewer),
+      };
       setPressing(true);
     };
     const onUp = (event: PointerEvent) => {
@@ -87,7 +93,11 @@ export function TextSelectionQuickMenu({
       if (moved) return;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        if (ownRange(owner) && keyRef.current === start.key) setDismissed(start.key);
+        if (!ownRange(owner) || keyRef.current !== start.key) return;
+        setDismissed(start.key);
+        // A plain click on blank paper, or beside the page, lets the words go
+        // as in Survey. A tool bar click keeps them: it marks them.
+        if (start.onPage && event.type === "pointerup") window.getSelection()?.removeAllRanges();
       }, 60);
     };
     const onContextMenu = (event: MouseEvent) => {

@@ -150,6 +150,23 @@ async function decode(file: Blob): Promise<{ source: CanvasImageSource; width: n
   }
 }
 
+/** The picture as a PNG with its see-through parts, no bigger than `maxPx` on its longer side. */
+export async function pictureToPng(file: Blob, maxPx: number): Promise<StrokeImage | null> {
+  const picture = await decode(file);
+  try {
+    const size = fitPixels(picture.width, picture.height, maxPx);
+    const canvas = document.createElement("canvas");
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(picture.source, 0, 0, size.width, size.height);
+    return { src: canvas.toDataURL("image/png"), ...size };
+  } finally {
+    picture.close?.();
+  }
+}
+
 /** The picture as a PNG (kept for PNGs, which may be see-through) or JPEG, within the caps. */
 export async function imageFileToStrokeImage(file: Blob): Promise<StrokeImage | null> {
   if (!/^image\//i.test(file.type || "")) return null;

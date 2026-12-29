@@ -19,10 +19,9 @@ import {
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
-/** The ring a Node with no Category wears on the page. */
-const DEFAULT_NODE_COLOR = "#E07A5E";
 
 import type { ExportNodePhoto } from "@/lib/node-photo-export";
+import { DEFAULT_NODE_COLOR, NODE_LOOK_COLUMNS, nodeLook, type NodeLook, type NodeLookSource } from "./node-look";
 import { markMade, type MakerNames, type MarkMade } from "./mark-made";
 
 export type FloorExportNodeRecord = {
@@ -35,6 +34,8 @@ export type FloorExportNodeRecord = {
   yPct: number;
   categoryName: string | null;
   color: string;
+  /** How its Category looks on the page; shared by all Nodes of one Category. */
+  look?: NodeLook;
   building: string | null;
   wing: string | null;
   floorLabel: string | null;
@@ -49,12 +50,7 @@ export type FloorExportNodeRecord = {
   photosLeftOut?: number;
 };
 
-type RawNodeTypeRow = {
-  id?: unknown;
-  name?: unknown;
-  color?: unknown;
-  fill_color?: unknown;
-};
+type RawNodeTypeRow = NodeLookSource & { id?: unknown };
 
 type RawPageLocationRow = {
   floor_id?: unknown;
@@ -192,7 +188,7 @@ export async function fetchConfirmedFloorNodeSnapshot({
   if (data.length === 0) return [];
 
   const nodeTypesUrl = new URL("/rest/v1/node_types", transport.supabaseUrl);
-  nodeTypesUrl.searchParams.set("select", "id,name,color,fill_color");
+  nodeTypesUrl.searchParams.set("select", NODE_LOOK_COLUMNS);
   nodeTypesUrl.searchParams.set("deleted_at", "is.null");
   nodeTypesUrl.searchParams.set("or", `(walkthrough_id.eq.${walkthroughId},walkthrough_id.is.null)`);
   nodeTypesUrl.searchParams.set("order", "id.asc");
@@ -221,14 +217,19 @@ export async function fetchConfirmedFloorNodeSnapshot({
   ]);
   throwIfPdfExportAborted(signal);
 
-  const nodeTypeById = new Map<string, { name: string | null; color: string }>();
+  const nodeTypeById = new Map<string, { name: string | null; color: string; look: NodeLook }>();
+  // The saved row has the newest look; the open walk has the picture's address.
+  const pictureUrls = new Map<string, unknown>();
   for (const row of [...knownCategories, ...nodeTypeRows]) {
     if (!isRecord(row)) continue;
     const typed = row as RawNodeTypeRow;
     if (typeof typed.id !== "string") continue;
-    nodeTypeById.set(typed.id.toLowerCase(), {
+    const id = typed.id.toLowerCase();
+    if (typed.iconSignedUrl) pictureUrls.set(id, typed.iconSignedUrl);
+    nodeTypeById.set(id, {
       name: cleanText(typed.name),
       color: normalizeColor(typed.color, typed.fill_color),
+      look: nodeLook({ ...typed, iconSignedUrl: pictureUrls.get(id) }),
     });
   }
 
@@ -276,6 +277,7 @@ export async function fetchConfirmedFloorNodeSnapshot({
       yPct: clamp(yPct, 0, 1),
       categoryName: typeMeta?.name ?? null,
       color: typeMeta?.color ?? DEFAULT_NODE_COLOR,
+      ...(typeMeta ? { look: typeMeta.look } : {}),
       building: cleanText(row.building) ?? pageLoc?.building ?? null,
       wing: cleanText(row.wing) ?? pageLoc?.wing ?? null,
       floorLabel: cleanText(row.floor_label) ?? pageLoc?.floorLabel ?? null,
@@ -372,8 +374,8 @@ export function mapFloorNodesToExportAnnotations(
     const pageNumber = node.pageIndex + 1;
     if (!Number.isInteger(pageNumber) || pageNumber < 1) continue;
 
-    const badgeText = pickCategoryBadgeText(node.categoryName);
     const pinColor = normalizeColor(node.color, null);
+    const look = node.look ?? { ...nodeLook(null), ring: pinColor, ink: pinColor, glyph: pickCategoryBadgeText(node.categoryName) ?? "" };
 
     const pinLeft = clamp(node.xPct - pinRadius, 0.002, 1 - pinDiameter - 0.002);
     const pinTop = clamp(node.yPct - pinRadius, 0.002, 1 - pinDiameter - 0.002);
@@ -384,13 +386,13 @@ export function mapFloorNodesToExportAnnotations(
       topPct: pinTop,
       widthPct: pinDiameter,
       heightPct: pinDiameter,
-      color: pinColor,
-      fill: pinColor,
+      color: look.ring ?? pinColor,
+      fill: look.fill,
       strokeWidthPx: 2,
-      opacity: 0.95,
+      opacity: 1,
       pinMarker: {
         center: { xPct: node.xPct, yPct: node.yPct },
-        ...(badgeText ? { badgeText } : {}),
+        look,
       },
     };
 

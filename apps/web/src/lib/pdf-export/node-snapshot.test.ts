@@ -208,9 +208,9 @@ describe("Walkthru PDF export Nodes (#369)", () => {
     expect(Math.abs(circleRect.width - circleRect.height)).toBeLessThan(0.05);
     expect(circleRect.width).toBeGreaterThanOrEqual(14);
     expect(circleRect.width).toBeLessThanOrEqual(26);
-    // Non-white fill and stroke even if white was passed in.
-    const circleFill = readRgb(circle, "IC");
-    expect(circleFill.every((c) => c > 0.94)).toBe(false);
+    // A ring that isn't white even if white was passed in, round a white middle, as on the page.
+    expect(readRgb(circle, "C").every((c) => c > 0.94)).toBe(false);
+    expect(readRgb(circle, "IC")).toEqual([1, 1, 1]);
     expect(circle.lookup(PDFName.of("AP"), PDFDict).get(PDFName.of("N"))).toBeTruthy();
 
     const labelRect = readRect(label);
@@ -248,7 +248,7 @@ describe("Walkthru PDF export Nodes (#369)", () => {
 
     const pageAnnots = nodeAnnotations[1]!;
     const pinAnnot = pageAnnots.find((a) => a.type === "circle");
-    expect(pinAnnot?.type === "circle" ? pinAnnot.pinMarker?.badgeText : null).toBe("🚧");
+    expect(pinAnnot?.type === "circle" ? pinAnnot.pinMarker?.look.glyph : null).toBe("🚧");
 
     const drawnTexts: string[] = [];
     class FakeOffscreenCanvas {

@@ -36,7 +36,6 @@ import {
 } from "./rotated-text-appearance";
 import {
   canEncodeWinAnsi,
-  firstGrapheme,
   createNodeTextMeasurer,
   unicodeNodeLabelImage,
   unicodePinBadgeImage,
@@ -110,6 +109,8 @@ export type AdapterContext = {
   walkPageNumber?: (floorId: string, pageIndex: number) => number | null;
   linkPage?: (pageIndex: number) => { page: PDFPage; media: MediaBoxSize; rotation: PageRotation } | null;
   placeNodeLabel?: ReturnType<typeof createNodeLabelLayout>;
+  /** The Solid highlights already written on this page, by their paint. */
+  solidHighlights?: Map<string, { x: number; y: number }[][]>;
   /** Puts a label that has no room on the plan in the Node key, and gives its number there. */
   listNodeLabel?: (label: string) => number;
   /** When this file is written: the change date of its marks. */
@@ -609,69 +610,83 @@ export const adaptCircle: Adapter<ExportCircle> = (annotation, ctx) => {
   if (annotation.pinMarker) {
     const display = displaySizeForPage(media, rotation);
     if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
+    const { look } = annotation.pinMarker;
     const diameterPt = nodePinDiameterPt(display);
     const radiusPt = diameterPt / 2;
-    const strokeWidth = 1.5;
+    // On the page a Node is 22 px across, with a 3 px ring and 9 px letters.
+    const px = diameterPt / 22;
+    const ringPt = 3 * px;
+    const haloPt = 0.75;
+    const image = look.picture?.src ? ctx.images?.get(look.picture.src) : undefined;
+    const picture = image && look.picture ? look.picture : null;
+    const bare = picture?.bare ?? false;
+    const ring = bare || look.ring === null ? null : cssColorToRgbTriplet(look.ring);
+    const fill = bare || look.fill === null ? null : cssColorToRgbTriplet(look.fill);
+
     const minX = media.xPt ?? 0;
     const minY = media.yPt ?? 0;
     const maxX = minX + media.widthPt;
     const maxY = minY + media.heightPt;
     const rawCenter = pctPointToPdfPoint(annotation.pinMarker.center, media, rotation);
-    const pad = radiusPt + strokeWidth;
+    const pad = radiusPt + haloPt;
     const cx = Math.min(Math.max(rawCenter.x, minX + pad), Math.max(minX + pad, maxX - pad));
     const cy = Math.min(Math.max(rawCenter.y, minY + pad), Math.max(minY + pad, maxY - pad));
-    const geometryRect = { x1: cx - radiusPt, y1: cy - radiusPt, x2: cx + radiusPt, y2: cy + radiusPt };
-    const rect = strokePaddedPdfRect(geometryRect, strokeWidth, media);
-    const stroke = cssColorToRgbTriplet(annotation.color);
-    const fill = annotation.fill ? cssColorToRgbTriplet(annotation.fill) : stroke;
-    const opacity = clampOpacity(annotation.opacity);
-    const left = geometryRect.x1 - rect.x1;
-    const bottom = geometryRect.y1 - rect.y1;
-    const width = geometryRect.x2 - geometryRect.x1;
-    const height = geometryRect.y2 - geometryRect.y1;
-    const circlePath = ellipseAppearancePath(left, bottom, width, height);
-    const rawBadge = firstGrapheme(annotation.pinMarker.badgeText ?? "");
-    const badge = canEncodeWinAnsi(rawBadge) ? rawBadge.toUpperCase() : rawBadge;
-    const badgeNeedsUnicode = badge.length > 0 && !canEncodeWinAnsi(badge);
     const { u, v } = displayBasisInPdf(media, rotation, display);
-    const centerLocalX = left + width / 2;
-    const centerLocalY = bottom + height / 2;
-    const badgeFontPt = Math.max(7.5, diameterPt * 0.56);
-    const badgeImage = badgeNeedsUnicode
-      ? unicodePinBadgeImage(pdfDoc, badge, diameterPt, badgeFontPt)
+
+    // The picture covers the space inside the ring; with no ring all of it shows, at its own shape.
+    const box = bare || !ring ? diameterPt : diameterPt - 2 * ringPt;
+    const aspect = (picture?.width || 1) / (picture?.height || 1);
+    const fit = bare ? Math.max(1, aspect) : Math.min(1, aspect);
+    const pictureW = picture ? (box * aspect / fit) * picture.scale : 0;
+    const pictureH = picture ? (box / fit) * picture.scale : 0;
+    const shiftX = (picture?.x ?? 0) * 0.5 * box;
+    const shiftY = -(picture?.y ?? 0) * 0.5 * box;
+    const reach = bare
+      ? Math.max(radiusPt, Math.abs(shiftX) + pictureW / 2, Math.abs(shiftY) + pictureH / 2)
+      : pad;
+    const rect = {
+      x1: Math.max(minX, cx - reach),
+      y1: Math.max(minY, cy - reach),
+      x2: Math.min(maxX, cx + reach),
+      y2: Math.min(maxY, cy + reach),
+    };
+    const opacity = clampOpacity(annotation.opacity);
+    const centerX = cx - rect.x1;
+    const centerY = cy - rect.y1;
+    /** A spot measured from the Node's middle, across and up as the page is read. */
+    const at = (across: number, up: number) =>
+      [centerX + u.x * across + v.x * up, centerY + u.y * across + v.y * up] as const;
+    const circle = (radius: number) =>
+      ellipseAppearancePath(centerX - radius, centerY - radius, radius * 2, radius * 2);
+    const numbers = (values: readonly number[]) => values.map(pdfNumberToken).join(" ");
+    const place = (width: number, height: number, across = 0, up = 0) =>
+      `${numbers([u.x * width, u.y * width, v.x * height, v.y * height, ...at(across - width / 2, up - height / 2)])} cm`;
+
+    const badge = picture ? "" : look.glyph;
+    const ink = cssColorToRgbTriplet(look.ink);
+    const badgeFontPt = 9 * px;
+    const badgeImage = badge && !canEncodeWinAnsi(badge)
+      ? unicodePinBadgeImage(pdfDoc, badge, diameterPt, badgeFontPt, look.ink)
       : null;
-    const badgeGlyphWidth = helveticaWidth(badge || "W", badgeFontPt) * 1.06;
-    const badgeOriginX = centerLocalX - u.x * (badgeGlyphWidth / 2) - v.x * (badgeFontPt * 0.35);
-    const badgeOriginY = centerLocalY - u.y * (badgeGlyphWidth / 2) - v.y * (badgeFontPt * 0.35);
-    const badgeImageBlX = centerLocalX - u.x * (diameterPt / 2) - v.x * (diameterPt / 2);
-    const badgeImageBlY = centerLocalY - u.y * (diameterPt / 2) - v.y * (diameterPt / 2);
-    const innerDotR = radiusPt * 0.28;
-    const innerDotPath = ellipseAppearancePath(
-      centerLocalX - innerDotR,
-      centerLocalY - innerDotR,
-      innerDotR * 2,
-      innerDotR * 2,
-    );
-    const useVectorBadge = badge.length > 0 && !badgeNeedsUnicode;
+    const letters = badge.length > 0 && canEncodeWinAnsi(badge);
+    const word = letters
+      ? [
+          "BT",
+          `/HelvB ${pdfNumberToken(badgeFontPt)} Tf`,
+          `${numbers([u.x, u.y, v.x, v.y, ...at(-helveticaWidth(badge, badgeFontPt, true) / 2, -badgeFontPt * 0.36)])} Tm`,
+        ]
+      : [];
     const bodyCommands = [
-      // White halo ring keeps colored pins legible on dark or busy plans.
-      `${pdfNumberToken(strokeWidth)} w`,
-      "1 1 1 RG",
-      `${fill.map(pdfNumberToken).join(" ")} rg`,
-      circlePath,
-      "B",
-      badgeImage
-        ? `q ${[u.x * diameterPt, u.y * diameterPt, v.x * diameterPt, v.y * diameterPt, badgeImageBlX, badgeImageBlY].map(pdfNumberToken).join(" ")} cm /Glyphs Do Q`
-        : useVectorBadge
-          ? [
-              "BT",
-              `/HelvB ${pdfNumberToken(badgeFontPt)} Tf`,
-              "1 1 1 rg",
-              `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${pdfNumberToken(badgeOriginX)} ${pdfNumberToken(badgeOriginY)} Tm`,
-              `${winAnsiHex(badge)} Tj`,
-              "ET",
-            ].join("\n")
-          : ["1 1 1 rg", innerDotPath, "f"].join("\n"),
+      // A white edge keeps the ring clear of dark or busy plans.
+      ...(ring ? ["1 1 1 rg", circle(pad), "f"] : []),
+      ...(fill ? [`${numbers(fill)} rg`, circle(radiusPt), "f"] : []),
+      ...(picture
+        ? ["q", ...(bare ? [] : [circle(box / 2), "W n"]), place(pictureW, pictureH, shiftX, shiftY), "/Picture Do", "Q"]
+        : []),
+      ...(ring ? [`${pdfNumberToken(ringPt)} w`, `${numbers(ring)} RG`, circle(radiusPt - ringPt / 2), "S"] : []),
+      ...(badgeImage ? ["q", place(diameterPt, diameterPt), "/Glyphs Do", "Q"] : []),
+      ...(letters && look.outlined ? [...word, `1 Tr 0 0 0 RG ${pdfNumberToken(px)} w 1 j`, `${winAnsiHex(badge)} Tj`, "ET"] : []),
+      ...(letters ? [...word, `0 Tr ${numbers(ink)} rg`, `${winAnsiHex(badge)} Tj`, "ET"] : []),
     ].join("\n");
     const appearance = pdfDoc.context.register(
       pdfDoc.context.flateStream(`q\n/GS0 gs\n${bodyCommands}\nQ\n`, {
@@ -684,31 +699,38 @@ export const adaptCircle: Adapter<ExportCircle> = (annotation, ctx) => {
           ExtGState: {
             GS0: { Type: "ExtGState", CA: opacity, ca: opacity },
           },
-          ...(badgeImage
-            ? { XObject: { Glyphs: badgeImage } }
-            : useVectorBadge
-              ? {
-                  Font: {
-                    HelvB: {
-                      Type: "Font",
-                      Subtype: "Type1",
-                      BaseFont: "Helvetica-Bold",
-                      Encoding: "WinAnsiEncoding",
-                    },
+          ...(badgeImage || picture
+            ? { XObject: { ...(badgeImage ? { Glyphs: badgeImage } : {}), ...(picture ? { Picture: image } : {}) } }
+            : {}),
+          ...(letters
+            ? {
+                Font: {
+                  HelvB: {
+                    Type: "Font",
+                    Subtype: "Type1",
+                    BaseFont: "Helvetica-Bold",
+                    Encoding: "WinAnsiEncoding",
                   },
-                }
-              : {}),
+                },
+              }
+            : {}),
         },
       }),
     );
+    const inset = (from: number, to: number) => Math.max(0, to - from);
     const dict: Record<string, unknown> = {
       Type: "Annot",
       Subtype: "Circle",
       Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
-      C: stroke,
-      IC: fill,
-      Border: borderArray(strokeWidth),
-      RD: rectDifferences(rect, geometryRect),
+      C: cssColorToRgbTriplet(annotation.color),
+      ...(fill ? { IC: fill } : {}),
+      Border: borderArray(ring ? ringPt : 0),
+      RD: [
+        inset(rect.x1, cx - radiusPt),
+        inset(rect.y1, cy - radiusPt),
+        inset(cx + radiusPt, rect.x2),
+        inset(cy + radiusPt, rect.y2),
+      ],
       CA: opacity,
       Contents: pdfTextString(badge),
       NM: pdfString(annotationName(annotation.id)),
@@ -890,7 +912,17 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
     ? cssColorToRgbTriplet(REDACTION_OUTLINE.color, "#FF0000")
     : cssColorToRgbTriplet(annotation.color, isLine ? "#FF0000" : "#FFFF00");
   const opacity = clampOpacity(annotation.opacity);
+  const solid = !annotation.markupKind && annotation.blendMode === "Normal";
+  const paintKey = `${color.join(" ")}:${opacity}`;
+  const covered = (solid && ctx.solidHighlights?.get(paintKey)) || [];
+  if (solid) ctx.solidHighlights?.set(paintKey, [...covered, ...runs]);
   const commands = [
+    // Where Solid highlights of one paint cross, only the first is painted, so it is no darker there.
+    ...covered.flatMap((run) => [
+      `0 0 ${pdfNumberToken(rect.x2 - rect.x1)} ${pdfNumberToken(rect.y2 - rect.y1)} re`,
+      ...run.map((point, index) => `${appearancePoint(point, rect)} ${index === 0 ? "m" : "l"}`),
+      "h W* n",
+    ]),
     `${color.map(pdfNumberToken).join(" ")} ${isLine ? "RG" : "rg"}`,
     ...(isLine ? [`${pdfNumberToken(drawing.lineWidth!)} w`, "1 J", "1 j"] : []),
     ...runs.flatMap((run) => [

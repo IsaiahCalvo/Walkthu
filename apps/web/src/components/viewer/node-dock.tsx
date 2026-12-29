@@ -294,7 +294,7 @@ export function NodeDock({
           onClick={handleMoreClick}
           className="flex min-w-[28px] flex-col items-center justify-center rounded-sm border border-transparent px-1 text-[var(--text-muted)] transition-colors hover:border-[var(--border-2)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
           title={
-            overflowCount > 0 ? `${overflowCount} more categories` : "More categories"
+            overflowCount > 0 ? `${overflowCount} more ${overflowCount === 1 ? "category" : "categories"}` : "More categories"
           }
         >
           <span className="text-[10px] font-semibold leading-none">

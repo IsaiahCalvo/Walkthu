@@ -1,3 +1,4 @@
+import type { NodeLook } from "./node-look";
 import type { TextTurn } from "@/lib/text-markup";
 import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import type { TextFormat } from "@/lib/text-format";
@@ -104,8 +105,8 @@ export type ExportCircle = {
   /** Point-sized circular Node pin. The centre is as the Node is saved: before the page's /Rotate. */
   pinMarker?: {
     center: PctPoint;
-    /** Optional single-character category initial centered inside the circle. */
-    badgeText?: string;
+    /** Its Category's ring, fill, letters and picture, as on the page. */
+    look: NodeLook;
   };
 };
 
