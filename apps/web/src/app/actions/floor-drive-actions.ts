@@ -1,6 +1,7 @@
 "use server";
 
 import { requireUser } from "@/lib/auth";
+import { missingRowReason } from "@/lib/db-error-reason";
 import type { DriveSource } from "@/lib/drive-source";
 import { driveCall, isDriveError } from "@/lib/microsoft-drive";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
@@ -87,14 +88,16 @@ async function readLink(
   supabase: Awaited<ReturnType<typeof createClient>>,
   walkthroughId: string,
   floorId: string,
-): Promise<LinkRow | null> {
-  const { data } = await supabase
+): Promise<{ row: LinkRow } | { row: null; why: FloorDriveFailure }> {
+  const { data, error } = await supabase
     .from("floor_drive_links")
     .select(LINK_COLUMNS)
     .eq("walkthrough_id", walkthroughId)
     .eq("floor_id", floorId)
     .maybeSingle();
-  return (data as LinkRow | null) ?? null;
+  if (data) return { row: data as LinkRow };
+  const why = missingRowReason(error, "This floor has no OneDrive file to save back to.", "Couldn’t check this floor’s OneDrive file. Try again.");
+  return { row: null, why: { ok: false, reason: why } };
 }
 
 /** Remembers the OneDrive file a new floor's plan was opened from. */
@@ -153,8 +156,9 @@ export async function openFloorSaveBackAction(
   const loaded = await forWrite(walkthroughId);
   if (!loaded) return NOT_FOUND;
   const { supabase } = loaded;
-  const row = await readLink(supabase, walkthroughId, floorId);
-  if (!row) return { ok: false, reason: "This floor has no OneDrive file to save back to." };
+  const link = await readLink(supabase, walkthroughId, floorId);
+  if (!link.row) return link.why;
+  const { row } = link;
 
   const replace = (eTag: string | null) =>
     driveCall<{ uploadUrl?: string }>(supabase, "driveReplace", {
@@ -192,8 +196,9 @@ export async function floorSavedBackAction(
 ): Promise<{ ok: true; link: FloorDriveLink } | FloorDriveFailure> {
   const loaded = await forWrite(walkthroughId);
   if (!loaded) return NOT_FOUND;
-  const row = await readLink(loaded.supabase, walkthroughId, floorId);
-  if (!row) return { ok: false, reason: "This floor has no OneDrive file to save back to." };
+  const link = await readLink(loaded.supabase, walkthroughId, floorId);
+  if (!link.row) return link.why;
+  const { row } = link;
   const now = new Date().toISOString();
   const update = {
     e_tag: text(item?.eTag, 300),
@@ -217,8 +222,9 @@ export async function floorDriveSettingsAction(
 ): Promise<{ ok: true; link: FloorDriveLink } | FloorDriveFailure> {
   const loaded = await forWrite(walkthroughId);
   if (!loaded) return NOT_FOUND;
-  const row = await readLink(loaded.supabase, walkthroughId, floorId);
-  if (!row) return { ok: false, reason: "This floor has no OneDrive file to save back to." };
+  const link = await readLink(loaded.supabase, walkthroughId, floorId);
+  if (!link.row) return link.why;
+  const { row } = link;
   const update: { updated_at: string; sync_minutes?: number; sync_off?: boolean } = { updated_at: new Date().toISOString() };
   if (Number.isInteger(settings?.syncMinutes)) update.sync_minutes = clampMinutes(settings.syncMinutes);
   if (typeof settings?.syncOff === "boolean") update.sync_off = settings.syncOff;

@@ -82,8 +82,8 @@ function ToolButton({
 
 /** A press in a value list opened from inside the View card (the grid's unit
  * list sits on the page's body) is the card's own press. */
-export function isValueMenuPress(event: Event): boolean {
-  return event.target instanceof Element && Boolean(event.target.closest(".value-select__menu"));
+export function isValueMenuPress(event: Event | undefined): boolean {
+  return event?.target instanceof Element && Boolean(event.target.closest(".value-select__menu"));
 }
 
 export function PaperButton({ calm = false }: { calm?: boolean }) {

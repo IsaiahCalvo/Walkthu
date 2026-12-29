@@ -1,6 +1,7 @@
 "use server";
 
 import { requireUser } from "@/lib/auth";
+import { dbErrorReason } from "@/lib/db-error-reason";
 import { driveCall, driveHttpError, isDriveError, SAVE_FOLDER } from "@/lib/microsoft-drive";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { nodeListFileName } from "@/lib/node-list-export";
@@ -88,6 +89,12 @@ const publicLink = (row: Pick<LinkRow, "name" | "web_url" | "last_synced_at">): 
 });
 
 // Survey's server words name Survey; this is Walkthru.
+/** Whether there is a workbook could not be read: no code, so a timed sync tries again. */
+const linkUnread = (error: { message?: string }): NodeSheetFailure => ({
+  ok: false,
+  reason: dbErrorReason(error, "Couldn’t check the Excel workbook. Try again."),
+});
+
 function driveFailure(error: { error: string; code?: string }): NodeSheetFailure {
   const reason =
     error.code === "conflict"
@@ -154,11 +161,12 @@ export async function linkNodeSheetAction(walkthroughId: string, destination?: {
   const loaded = await loadForSheet(walkthroughId);
   if (!loaded) return { ok: false, reason: "Walkthrough not found." };
   const { user, supabase, details } = loaded;
-  const { data: existing } = await supabase
+  const { data: existing, error: existingError } = await supabase
     .from("node_sheet_links")
     .select("walkthrough_id")
     .eq("walkthrough_id", walkthroughId)
     .maybeSingle();
+  if (existingError) return linkUnread(existingError);
   if (existing) return { ok: false, reason: "This walkthrough already has a live Excel workbook." };
 
   const app = appSheetRows(details);
@@ -197,11 +205,12 @@ export async function syncNodeSheetAction(walkthroughId: string): Promise<NodeSh
   const loaded = await loadForSheet(walkthroughId);
   if (!loaded) return { ok: false, reason: "Walkthrough not found." };
   const { user, supabase, details } = loaded;
-  const { data: linkData } = await supabase
+  const { data: linkData, error: linkError } = await supabase
     .from("node_sheet_links")
     .select(LINK_COLUMNS)
     .eq("walkthrough_id", walkthroughId)
     .maybeSingle();
+  if (linkError) return linkUnread(linkError);
   const link = linkData as LinkRow | null;
   if (!link) return { ok: false, reason: "This walkthrough has no live Excel workbook." };
 
@@ -347,11 +356,12 @@ export async function syncNodeSheetAction(walkthroughId: string): Promise<NodeSh
 export async function nodeSheetChangedAction(walkthroughId: string): Promise<{ ok: true; changed: boolean } | NodeSheetFailure> {
   await requireUser();
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("node_sheet_links")
     .select("drive_id,item_id,e_tag")
     .eq("walkthrough_id", walkthroughId)
     .maybeSingle();
+  if (error) return linkUnread(error);
   const link = data as Pick<LinkRow, "drive_id" | "item_id" | "e_tag"> | null;
   if (!link) return { ok: false, reason: "This walkthrough has no live Excel workbook.", code: "unlinked" };
   const opened = await driveCall<{ eTag?: string | null }>(supabase, "driveOpen", {

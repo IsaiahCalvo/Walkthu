@@ -5,6 +5,8 @@
 // person's own session (Storage checks they may see it), shrunk to a JPEG
 // the size a printed page needs, and drawn under the Node's notes.
 
+import { openPicture } from "@/lib/heic-photo";
+
 export type ExportNodePhoto = {
   /** JPEG bytes, already shrunk. */
   jpeg: Uint8Array;
@@ -82,20 +84,8 @@ function isHeicPath(path: string) {
 
 /** Draws a photo into a white JPEG no larger than `maxPx` on its long side. */
 export const decodeNodePhoto: NodePhotoDecode = async (blob, storagePath) => {
-  let source: ImageBitmap | HTMLCanvasElement;
-  if (isHeicPath(storagePath) || /image\/hei[cf]/i.test(blob.type)) {
-    const { default: decode } = await import("heic-decode");
-    const decoded = await decode({ buffer: new Uint8Array(await blob.arrayBuffer()) });
-    const canvas = document.createElement("canvas");
-    canvas.width = decoded.width;
-    canvas.height = decoded.height;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Canvas is unavailable.");
-    context.putImageData(new ImageData(new Uint8ClampedArray(decoded.data), decoded.width, decoded.height), 0, 0);
-    source = canvas;
-  } else {
-    source = await createImageBitmap(blob, { imageOrientation: "from-image" });
-  }
+  const heic = isHeicPath(storagePath) || /image\/hei[cf]/i.test(blob.type);
+  const source = await (heic ? openPicture : createImageBitmap)(blob, { imageOrientation: "from-image" });
   try {
     const scale = Math.min(1, NODE_PHOTO_LIMITS.maxPx / Math.max(source.width, source.height, 1));
     const canvas = document.createElement("canvas");
@@ -114,11 +104,7 @@ export const decodeNodePhoto: NodePhotoDecode = async (blob, storagePath) => {
     canvas.height = 0;
     return result;
   } finally {
-    if ("close" in source) source.close();
-    else {
-      source.width = 0;
-      source.height = 0;
-    }
+    source.close();
   }
 };
 

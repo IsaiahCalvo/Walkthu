@@ -30,13 +30,14 @@ const row = {
 };
 
 let link: typeof row | null;
+let readError: { message: string } | null;
 const writes: { op: string; value: unknown }[] = [];
 const invoke = vi.fn();
 
 function table() {
   const builder: Record<string, unknown> = {};
   for (const name of ["select", "eq"]) builder[name] = () => builder;
-  builder.maybeSingle = async () => ({ data: link, error: null });
+  builder.maybeSingle = async () => (readError ? { data: null, error: readError } : { data: link, error: null });
   builder.upsert = async (value: unknown) => {
     writes.push({ op: "upsert", value });
     return { error: null };
@@ -64,6 +65,7 @@ beforeEach(() => {
   invoke.mockReset();
   writes.length = 0;
   link = { ...row };
+  readError = null;
   vi.mocked(requireUser).mockResolvedValue({ id: userId } as never);
   vi.mocked(authorizeWalkthroughAction).mockResolvedValue({ walkthroughId } as never);
   vi.mocked(createClient).mockResolvedValue({ from: () => table(), functions: { invoke } } as never);
@@ -140,4 +142,16 @@ describe("floorSavedBackAction", () => {
     expect(result).toMatchObject({ ok: true, link: { floorId, name: "Level 2 plan.pdf" } });
     expect(writes[0]).toMatchObject({ op: "update", value: { e_tag: "etag-9", c_tag: "ctag-9", last_saved_by: userId } });
   });
+});
+
+// KAL-1054: the database not answering is not "no file".
+it("a link that could not be read says so, never that there is no OneDrive file", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  readError = { message: "timeout" };
+  for (const answer of [await openFloorSaveBackAction(walkthroughId, floorId), await floorSavedBackAction(walkthroughId, floorId, {})]) {
+    expect(answer).toEqual({ ok: false, reason: "Couldn’t check this floor’s OneDrive file. Try again." });
+  }
+  readError = null;
+  link = null;
+  expect(await openFloorSaveBackAction(walkthroughId, floorId)).toEqual({ ok: false, reason: "This floor has no OneDrive file to save back to." });
 });

@@ -4,7 +4,7 @@ import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import { randomUUID } from "node:crypto";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import { requireUser } from "@/lib/auth";
-import { dbErrorReason } from "@/lib/db-error-reason";
+import { dbErrorReason, missingRowReason } from "@/lib/db-error-reason";
 import { resolveR2ReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
 import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
@@ -621,14 +621,14 @@ export async function restoreMediaAction(input: {
   if (!row.deleted_at) return { ok: true };
 
   if (row.node_id) {
-    const { data: node } = await supabase
+    const { data: node, error: nodeError } = await supabase
       .from("nodes")
       .select("id")
       .eq("id", row.node_id)
       .eq("walkthrough_id", access.walkthroughId)
       .is("deleted_at", null)
       .maybeSingle();
-    if (!node) return { ok: false, reason: "The node was deleted." };
+    if (!node) return { ok: false, reason: missingRowReason(nodeError, "The node was deleted.", "Couldn’t bring it back. Try again.") };
   }
 
   const { error } = await supabase

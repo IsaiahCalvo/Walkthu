@@ -61,7 +61,10 @@ export const CONFIG = Object.freeze({
     "src/styles/swatches.css",
     "src/utils/alignMarks.js",
     "src/utils/applyToPages.js",
+    "src/utils/dateWords.js",
     "src/utils/endTypingAfterPress.js",
+    "src/utils/heicPhoto.js",
+    "src/utils/seekableSound.js",
     "src/utils/searchMatchOptions.js",
     "src/utils/searchMatchNavigation.js",
     "src/utils/floatingUiGeometry.js",
@@ -213,6 +216,9 @@ export const CONFIG = Object.freeze({
     // Opens a Visio drawing or a workbook.
     "exceljs",
     "fflate",
+    // Reads iPhone photos (HEIC).
+    "libheif-js/libheif-wasm/libheif.js",
+    "libheif-js/libheif-wasm/libheif.wasm?url",
     "qrcode-generator",
     "react",
     "react-dom",

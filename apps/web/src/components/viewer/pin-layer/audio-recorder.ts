@@ -1,5 +1,7 @@
 "use client";
 
+import { seekableSound } from "@/vendor/survey-viewer/src/utils/seekableSound.js";
+
 export type AudioRecorderHandle = {
   stop: () => Promise<{ blob: Blob; mimeType: string; fileExtension: string; durationMs: number }>;
   cancel: () => void;
@@ -137,7 +139,7 @@ export async function startAudioRecording(): Promise<AudioRecorderHandle> {
       stream.getTracks().forEach((t) => t.stop());
       teardownLevelTap();
       console.log("[audio-recorder] stop:complete", { mimeType: recorder.mimeType });
-      resolve(new Blob(chunks, { type: recorder.mimeType }));
+      resolve(seekableSound(new Blob(chunks, { type: recorder.mimeType })));
     });
   });
 

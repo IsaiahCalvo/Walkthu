@@ -67,14 +67,15 @@ function isSignInRedirect(dest: string): boolean {
   return dest === "/auth" || dest.startsWith("/auth?");
 }
 
-/** An action's sign-in redirect rarely knows the page it was called from. */
+/**
+ * An action's sign-in redirect rarely knows the page it was called from, and
+ * the sign-in page must say why the walk left the screen.
+ */
 function signInRedirectBackHere(dest: string): string {
   const params = new URLSearchParams(dest.split("?")[1] ?? "");
+  if (!params.has("error") && !params.has("notice")) params.set("notice", SIGNED_OUT_MESSAGE);
   const here = `${window.location.pathname}${window.location.search}`;
-  if (params.has("next") || here === "/" || here.startsWith("/auth")) return dest;
-  params.set("next", here);
-  // The sign-in page says why it came up, not only "Welcome back".
-  if (!params.has("error")) params.set("notice", SIGNED_OUT_MESSAGE);
+  if (!params.has("next") && here !== "/" && !here.startsWith("/auth")) params.set("next", here);
   return `/auth?${params}`;
 }
 

@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // web as HEIC goes up as a JPEG, the same as the phone's photos.
 
 const decode = vi.fn();
-vi.mock("heic-decode", () => ({ default: (...args: unknown[]) => decode(...args) }));
+vi.mock("@/vendor/survey-viewer/src/utils/heicPhoto.js", async (load) => ({
+  ...(await load<object>()),
+  decodePicture: (...args: unknown[]) => decode(...args),
+}));
 
 const prepPin = vi.fn();
 const prepWalk = vi.fn();
@@ -24,12 +27,11 @@ import { uploadPinMedia, uploadWalkthroughMedia } from "./pin-media";
 const toBlobQuality: unknown[] = [];
 
 beforeEach(() => {
-  decode.mockResolvedValue({ width: 2, height: 1, data: new Uint8ClampedArray(8) });
+  decode.mockResolvedValue({ width: 2, height: 1, close: () => {} });
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
     () =>
       ({
-        createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
-        putImageData: () => {},
+        drawImage: () => {},
       }) as unknown as CanvasRenderingContext2D,
   );
   vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (
@@ -99,5 +101,23 @@ describe("#991 HEIC Node photos go up as JPEG", () => {
     await uploadPinMedia({ nodeId: "node-1", file: video });
     expect(decode).not.toHaveBeenCalled();
     expect(prepPin).toHaveBeenCalledWith(expect.objectContaining({ kind: "video", fileName: "clip.mov" }));
+  });
+});
+
+describe("a photo whose end is missing", () => {
+  const jpeg = (...end: number[]) =>
+    new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xda, 0, 4, 0, 0, 1, 2, 3, 4, ...end])], "roof.jpg", { type: "image/jpeg" });
+
+  it("is refused in words before anything is sent", async () => {
+    const answer = "“roof.jpg” is not a picture, or the file is damaged.";
+    expect(await uploadPinMedia({ nodeId: "n1", file: jpeg() })).toMatchObject({ ok: false, reason: answer });
+    expect(await uploadWalkthroughMedia({ walkthroughId: "w1", file: jpeg() })).toMatchObject({ ok: false, reason: answer });
+    expect(prepPin).not.toHaveBeenCalled();
+    expect(prepWalk).not.toHaveBeenCalled();
+  });
+
+  it("a whole one goes on to the upload", async () => {
+    await uploadPinMedia({ nodeId: "n1", file: jpeg(0xff, 0xd9) });
+    expect(prepPin).toHaveBeenCalled();
   });
 });

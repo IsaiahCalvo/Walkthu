@@ -1,4 +1,4 @@
-import { heicPhotoToJpeg, isHeicPhoto } from "./heic-photo";
+import { heicPhotoToJpeg, isHeicPhoto, openPicture } from "./heic-photo";
 import { pictureByContent } from "./picture-kind";
 import { UNREADABLE_PICTURE } from "./plan-file-words";
 
@@ -18,7 +18,7 @@ export async function plainPicturePlan(picked: File): Promise<{ file: File } | {
   try {
     if (!webp && !isHeicPhoto(file)) {
       // The page draws a picture this way: one that fails here opens blank.
-      if (PICTURE_NAME.test(file.name) && typeof createImageBitmap === "function") (await createImageBitmap(file)).close();
+      if (PICTURE_NAME.test(file.name) && typeof createImageBitmap === "function") (await openPicture(file)).close();
       return { file };
     }
     return { file: webp ? await webpToPng(file) : await heicPhotoToJpeg(file, PLAN_JPEG_QUALITY) };

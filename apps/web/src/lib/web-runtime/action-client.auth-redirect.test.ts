@@ -78,6 +78,8 @@ it("a session check that failed on a stall keeps the person on their page", asyn
   expect(navigateTo).not.toHaveBeenCalled();
 });
 
+const SAYS_WHY = "notice=Your+sign-in+expired.+Sign+in+again+to+keep+saving.";
+
 it("a real sign-out still goes to sign-in", async () => {
   vi.spyOn(globalThis, "fetch").mockResolvedValue(
     new Response(JSON.stringify({ ok: true, __redirect: "/auth?next=%2Fwalkthroughs%2Fw1" }), {
@@ -91,7 +93,7 @@ it("a real sign-out still goes to sign-in", async () => {
   // was saving until the person is back (#1075).
   await expect(invokeServerAction("app/actions/walkthrough-actions", "saveNode", []))
     .rejects.toMatchObject({ isTransportError: true, status: 401 });
-  expect(assign).toHaveBeenCalledWith("/auth?next=%2Fwalkthroughs%2Fw1");
+  expect(assign).toHaveBeenCalledWith(`/auth?next=%2Fwalkthroughs%2Fw1&${SAYS_WHY}`);
 });
 
 it("a sign-out in the middle of a walk comes back to that walk", async () => {
@@ -106,9 +108,7 @@ it("a sign-out in the middle of a walk comes back to that walk", async () => {
   } as unknown as Location);
 
   await expect(invokeServerAction("app/actions/node-actions", "updateNodeAction", [])).rejects.toThrow("sign-in expired");
-  expect(assign).toHaveBeenCalledWith(
-    `/auth?${new URLSearchParams({ next: "/walkthroughs/w1?page=2", notice: "Your sign-in expired. Sign in again to keep saving." })}`,
-  );
+  expect(assign).toHaveBeenCalledWith(`/auth?${SAYS_WHY}&next=%2Fwalkthroughs%2Fw1%3Fpage%3D2`);
 });
 
 it("tells an outage redirect from a sign-out", () => {
