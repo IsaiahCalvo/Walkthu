@@ -16,6 +16,7 @@ import {
   replaceWalkthroughContent,
 } from "./tab-shell-payload";
 import type { TabId } from "./tab-state";
+import { withLiveContent } from "@/lib/live-walk-content";
 import { gotNoAnswer } from "@/lib/desktop/desktop-app";
 import {
   applyRefreshedAssetUrlsToRegistry,
@@ -583,6 +584,20 @@ export function useWalkthroughViewerRegistry({
       "walkthrough.content.reload",
       (event) => void reloadContent(event.detail?.walkthroughId),
     );
+    const removeContentLive = addWalkthroughEventListener(
+      "walkthrough.content.live",
+      ({ detail: { walkthroughId, ...content } }) => {
+        const cached = window.__walkthroughPayloadRegistry?.get(walkthroughId);
+        if (cached) window.__walkthroughPayloadRegistry?.set(walkthroughId, withLiveContent(cached, content));
+        setViewerRegistry((previous) => {
+          const details = previous.get(walkthroughId);
+          if (!details) return previous;
+          const next = new Map(previous).set(walkthroughId, withLiveContent(details, content));
+          viewerRegistryRef.current = next;
+          return next;
+        });
+      },
+    );
     const removeTemplatesChanged = addWalkthroughEventListener(
       "walkthrough.templates.changed",
       () => {
@@ -620,6 +635,7 @@ export function useWalkthroughViewerRegistry({
       removeNodeType();
       removeNodeTypeCreated();
       removeContentReload();
+      removeContentLive();
       removeTemplatesChanged();
       removeRenamed();
     };

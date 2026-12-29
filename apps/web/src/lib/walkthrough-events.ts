@@ -5,6 +5,7 @@ import type { TextFormat, TextFormatPatch } from "@/lib/text-format";
 import type { TextMarkup } from "@/lib/text-markup";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { UserPreferences } from "@/lib/user-preferences";
+import type { LiveWalkContent } from "@/lib/live-walk-content";
 import type { AnnotationRecord, AudioRangeRecord, NodeRecord, NodeTypeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 
 type WalkthroughNodeStatDeltaPayload = {
@@ -160,6 +161,8 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.payload": WalkthroughDetails;
   /** The server added rows (a page copy); load the walkthrough's content again. */
   "walkthrough.content.reload": { walkthroughId: string };
+  /** Notes, photos and audio other people saved on an open walk. */
+  "walkthrough.content.live": { walkthroughId: string } & LiveWalkContent;
   /**
    * Templates or Categories changed. Open walks loaded their Category list
    * when they opened, so each loads its content again (Walkthu #349).

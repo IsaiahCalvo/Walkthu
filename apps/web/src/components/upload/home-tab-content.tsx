@@ -90,6 +90,7 @@ import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
 import { DialogExitHost } from "@/components/dialog-presence";
 import { OverWalk, useHomeWindowAsked, type HomeWindow } from "@/components/home-over-walk";
+import { useCheckoutReturn } from "./home/use-checkout-return";
 import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -229,6 +230,7 @@ function HomeTab({
   // A plan bought on kalvoe.com, or through Walkthru's checkout (which sends
   // the buyer back here), turns on as soon as Walkthru opens (KAL-856).
   useSuitePlanSync(user.accountPlan !== "developer");
+  useCheckoutReturn(user.accountPlan, (text) => showToast({ text }));
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchState, setSearchState] = useState<{

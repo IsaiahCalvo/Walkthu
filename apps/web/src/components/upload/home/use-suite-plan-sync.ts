@@ -14,7 +14,7 @@ const RETRY_DELAY_MS = 3000;
 const TRIES_AFTER_CHECKOUT = 6;
 
 // Home and Settings can mount together; they share one check at a time.
-let inFlight: Promise<void> | null = null;
+let inFlight: Promise<boolean> | null = null;
 
 // Whether this server sells Walkthru Pro through the Kal Voe checkout, which
 // is what offers a yearly price and the trial. null until the first answer.
@@ -90,9 +90,13 @@ export function useSuitePlanSync(enabled: boolean) {
   useEffect(() => {
     if (!enabled || inFlight) return;
     inFlight = runSuitePlanSync()
-      .then(() => undefined)
       .finally(() => {
         inFlight = null;
       });
   }, [enabled]);
+}
+
+/** The check that is running, if one is: true once it changed the plan. */
+export function runningPlanSync(): Promise<boolean> | null {
+  return inFlight;
 }

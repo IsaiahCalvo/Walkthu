@@ -50,6 +50,7 @@ export function useGlobalWorkspaceNotes({
 }: UseGlobalWorkspaceNotesArgs) {
   const drawerKey = draftKey.drawer(walkthroughId);
   const sourceContent = readDraft(drawerKey) ?? recentText ?? notes?.text ?? null;
+  const noteCountedRef = useRef(!isNotesEmpty(sourceContent));
   const [content, setContent] = useState<string | null>(sourceContent);
   // The saved note arrives after the rail mounts (the walkthrough loads in
   // two steps). Show it when it lands unless the person has typed since;
@@ -57,7 +58,10 @@ export function useGlobalWorkspaceNotes({
   const [syncedSource, setSyncedSource] = useState<string | null>(sourceContent);
   if (sourceContent !== syncedSource) {
     setSyncedSource(sourceContent);
-    if (content === syncedSource) setContent(sourceContent);
+    if (content === syncedSource) {
+      setContent(sourceContent);
+      noteCountedRef.current = !isNotesEmpty(sourceContent);
+    }
   }
   const contentRef = useRef(content);
   contentRef.current = content;
@@ -65,9 +69,6 @@ export function useGlobalWorkspaceNotes({
   noteVersionRef.current = notes?.version;
   const notesLoadedRef = useRef(notesLoaded);
   notesLoadedRef.current = notesLoaded;
-  const noteCountedRef = useRef(
-    !isNotesEmpty(readDraft(drawerKey) ?? recentText ?? notes?.text ?? null),
-  );
   // A conflict's answer takes the place of the waiting save (typed-saves.ts).
   const cancelPendingDebounce = useCallback(() => dropTyped(drawerKey), [drawerKey]);
 

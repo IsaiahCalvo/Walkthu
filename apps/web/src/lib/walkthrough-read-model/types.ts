@@ -321,6 +321,7 @@ export type MediaRecord = {
   createdDuringRecordingStartedAt?: string | null;
   signedUrl?: string | null;
   signedUrlExpiresAt?: string | null;
+  updated_at?: string;
 };
 
 export type NoteRecord = {
