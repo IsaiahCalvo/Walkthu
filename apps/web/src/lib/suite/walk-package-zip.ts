@@ -250,7 +250,7 @@ async function onePagePdf(
 /** Plot opens 150 MB of files at most (its safe-unzip.ts); a little is kept for package.json. */
 const MAX_OPENED_BYTES = 145 * 1024 * 1024;
 
-type Left = { plainNodes: number; noPage: number; plans: number };
+type Left = { plainNodes: number; noPage: number; covered: number; plans: number };
 
 /**
  * Photos, videos and recordings the file goes without (#607): "all" when the

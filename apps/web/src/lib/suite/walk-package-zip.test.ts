@@ -100,7 +100,7 @@ describe("writeWalkPackageZip", () => {
       ["f1:1000001", 1224],
     ]);
     expect(pkg.items).toEqual([expect.objectContaining({ tag: "On copy", pageId: "P03", suiteId: "n1" })]);
-    expect(result.left).toEqual({ plainNodes: 0, noPage: 1, plans: 0 });
+    expect(result.left).toEqual({ plainNodes: 0, noPage: 1, covered: 0, plans: 0 });
     const turned = await PDFDocument.load(await zip.file("pages/P02.pdf")!.async("uint8array"));
     expect(turned.getPage(0).getRotation().angle).toBe(180);
   });

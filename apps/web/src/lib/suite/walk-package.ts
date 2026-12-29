@@ -329,7 +329,7 @@ function packageMarks(input: WalkPackageInput, pageByKey: ReadonlyMap<string, Kv
 export function buildWalkPackage(input: WalkPackageInput): {
   package: KvjobPackage;
   library: KvjobLibraryEntry[];
-  left: { plainNodes: number; noPage: number };
+  left: { plainNodes: number; noPage: number; covered: number };
   /** The parts to cut out of each page's file before it is sent on. */
   redactions: { pageId: string; boxes: MarkupBox[] }[];
 } {
@@ -420,7 +420,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
   return {
     package: pkg,
     library: walkPackageLibrary(items, input.categories),
-    left: { plainNodes, noPage },
+    left: { plainNodes, noPage, covered: marks.covered },
     redactions: [...marks.boxes].map(([pageId, boxes]) => ({ pageId, boxes })),
   };
 }
