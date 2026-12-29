@@ -158,6 +158,9 @@ export function SpaRouterProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener("popstate", sync);
     window.addEventListener(SPA_NAV_EVENT, sync);
     window.addEventListener(REFRESH_EVENT, refresh);
+    // A page that moves on in its own first effect (/settings) did so before
+    // this one could hear it, and stood at "Loading…" for good.
+    sync();
     return () => {
       window.removeEventListener("popstate", sync);
       window.removeEventListener(SPA_NAV_EVENT, sync);

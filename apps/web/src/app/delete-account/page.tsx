@@ -39,7 +39,7 @@ export default function DeleteAccountPage() {
           In <strong>General</strong>, go to the bottom and pick{" "}
           <strong>Delete account</strong>.
         </li>
-        <li>Type your email address, then confirm.</li>
+        <li>Type DELETE, then confirm.</li>
       </ol>
       <p>This can&rsquo;t be undone.</p>
 
