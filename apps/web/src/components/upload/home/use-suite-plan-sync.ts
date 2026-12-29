@@ -21,7 +21,7 @@ let inFlight: Promise<boolean> | null = null;
 // Kept for the page's life, so Settings opens with it already known.
 let suiteCheckout: boolean | null = null;
 
-export type HeldSuitePlan = { status: string; currentPeriodEnd: string | null; cancelAt: string | null };
+export type HeldSuitePlan = { plan?: string; status: string; currentPeriodEnd: string | null; cancelAt: string | null };
 // The plan bought through the Kal Voe checkout, from the last check.
 let heldPlan: HeldSuitePlan | null = null;
 // Whether this person already had a plan or a trial: checkout gives one trial,
@@ -71,14 +71,17 @@ export function suitePlanLine(plan: HeldSuitePlan | null): string | null {
   if (plan.status === "past_due") {
     return "Your last payment failed. Update your card in Manage Billing & Payments.";
   }
+  // Whoever bought the whole Suite reads that name, not "Pro" alone.
+  const suite = plan.plan === "suite";
+  const name = suite ? "Kal Voe Suite" : "Pro";
   if (plan.status === "trialing" && plan.cancelAt) {
-    return `Your Pro trial is canceled. You keep Pro until ${planDay(plan.cancelAt)} and won't be charged.`;
+    return `Your ${name} trial is canceled. You keep ${suite ? "it" : "Pro"} until ${planDay(plan.cancelAt)} and won't be charged.`;
   }
   if (plan.status === "trialing" && plan.currentPeriodEnd) {
-    return `Pro trial. You won't be charged if you cancel before ${planDay(plan.currentPeriodEnd)}.`;
+    return `${name} trial. You won't be charged if you cancel before ${planDay(plan.currentPeriodEnd)}.`;
   }
-  if (plan.cancelAt) return `Pro plan. Ends ${planDay(plan.cancelAt)} and won't renew.`;
-  if (plan.currentPeriodEnd) return `Pro plan. Renews ${planDay(plan.currentPeriodEnd)}.`;
+  if (plan.cancelAt) return `${name} plan. Ends ${planDay(plan.cancelAt)} and won't renew.`;
+  if (plan.currentPeriodEnd) return `${name} plan. Renews ${planDay(plan.currentPeriodEnd)}.`;
   return null;
 }
 
