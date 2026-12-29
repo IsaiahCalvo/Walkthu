@@ -201,6 +201,10 @@ export const CONFIG = Object.freeze({
     "@embedpdf/engines/pdfium-direct-engine",
     "@embedpdf/pdfium/pdfium.wasm?url",
     "pdf-lib",
+    // The letters a PDF's own fonts lack, fetched only when an answer needs them.
+    "@pdf-lib/fontkit",
+    "regenerator-runtime/runtime.js",
+    "bidi-js",
     "qrcode-generator",
     "react",
     "react-dom",

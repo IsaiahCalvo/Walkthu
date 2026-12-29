@@ -316,7 +316,7 @@ export async function bakeAnnotationsIntoPdf(
   enforceSourceNativeAnnotationLimit(pdfDoc);
   // First, so a copied page carries the filled-in fields too.
   if (options.formValues?.length) {
-    (await import("./form-values-export")).writeFormValues(pdfDoc, options.formValues);
+    await (await import("./form-values-export")).writeFormValues(pdfDoc, options.formValues);
   }
   // A place another app marked for redaction goes out as Survey's red outline:
   // its own black box would hide words that the file still holds.

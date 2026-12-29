@@ -53,7 +53,14 @@ describe("form fields in Export PDF", () => {
     const source = await formPdf();
     const rows = [{ assetId: "a", fieldId: spot(source, "name"), fieldName: null, fieldType: null, value: "Łódź → 東京" }];
     const bytes = await bakeAnnotationsIntoPdf(await source.save(), {}, { formValues: rows });
-    expect((await PDFDocument.load(bytes as Uint8Array)).getForm().getTextField("name").getText()).toBe("Łódź → 東京");
+    const saved = await PDFDocument.load(bytes as Uint8Array);
+    const field = saved.getForm().getTextField("name");
+    expect(field.getText()).toBe("Łódź → 東京");
+    // Drawn in fonts that have the letters: a reader told to redraw the fields drops them, and the ticks.
+    expect(saved.getForm().acroForm.dict.get(PDFName.of("NeedAppearances"))).toBeUndefined();
+    const look = saved.context.lookup(field.acroField.getWidgets()[0]!.getAppearances()!.normal as never) as unknown as { dict: PDFDict };
+    const fonts = (look.dict.lookup(PDFName.of("Resources")) as PDFDict).lookup(PDFName.of("Font")) as PDFDict;
+    expect(fonts.keys().length).toBeGreaterThan(2);
   });
 
   it("ticks the box that was picked where several share a name", async () => {

@@ -188,7 +188,7 @@ async function planPages(input: WalkPackageZipInput, notes: string[]): Promise<{
     const typed = (input.formValues ?? []).filter((row) => row.assetId === asset.id);
     if (typed.length && source.kind === "pdf") {
       try {
-        writeFormValues(source.doc, typed);
+        await writeFormValues(source.doc, typed);
       } catch {
         notes.push(`What was typed into the form in "${floor.name}" could not be added. It stays in Walkthru.`);
       }
