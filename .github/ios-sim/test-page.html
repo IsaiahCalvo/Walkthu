@@ -49,7 +49,8 @@
       showCaps();
       window.addEventListener("walkthru-native-shell", ({ detail }) => {
         if (detail.type === "file-result") $("file").textContent = "File: " + (detail.ok ? "handed over" : "failed");
-        if (detail.type === "record-state") $("recording").textContent = "Recording: " + detail.phase;
+        // A failed start says why, and "idle" right after it must not hide that.
+        if (detail.type === "record-state" && !(detail.phase === "idle" && $("recording").textContent.includes("start failed"))) $("recording").textContent = "Recording: " + detail.phase;
         if (detail.type === "record-result") {
           $("recording").textContent = "Recording: " + detail.action + (detail.ok ? " worked" : " failed, " + detail.message);
         }

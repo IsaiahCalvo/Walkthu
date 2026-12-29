@@ -1,4 +1,4 @@
-import { PermissionsAndroid, Platform } from "react-native";
+import { Platform } from "react-native";
 import { AudioModule, setAudioModeAsync } from "expo-audio";
 import { confirm } from "@/components/dialogStore";
 import type { StartActiveRecordingInput } from "./activeAudioCapture";
@@ -22,8 +22,11 @@ export function recordingStartInput(ownerId: string, walkthroughId: string): Sta
     androidApiLevel: Platform.OS === "android" ? Platform.Version : 0,
     requestMicrophonePermission: () => AudioModule.requestRecordingPermissionsAsync(),
     chooseBackgroundRecording,
-    requestNotificationPermission: () =>
-      PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS),
+    // expo-audio's own ask: in Expo Go, React Native's never answers.
+    requestNotificationPermission: async () => {
+      const { granted, canAskAgain } = await AudioModule.requestNotificationPermissionsAsync();
+      return granted ? "granted" : canAskAgain ? "denied" : "never_ask_again";
+    },
     configureAudioMode: ({ allowsBackgroundRecording }) =>
       setAudioModeAsync({
         allowsRecording: true,

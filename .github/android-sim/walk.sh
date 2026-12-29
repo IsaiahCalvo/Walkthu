@@ -23,6 +23,8 @@ adb push .github/ios-sim/plan-page.jpg /sdcard/DCIM/Camera/IMG_0001.jpg 2> /dev/
 for f in "/sdcard/Download/Site plan.pdf" /sdcard/DCIM/Camera/IMG_0001.jpg; do
   adb shell "am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://$f'" > /dev/null
 done
+# The phone's own log from here on: it keeps only the last seconds itself.
+adb logcat -G 8M; adb logcat '*:I' > "$OUT/logcat.txt" 2>&1 &
 adb shell dumpsys webviewupdate | grep -i "current webview" | tee "$OUT/device.txt"
 
 failed=""
@@ -41,5 +43,5 @@ for flow in .github/android-sim/flows/*.yaml; do
   adb exec-out screencap -p > "$d/end.png"
   [ $rc -ne 0 ] && failed="$failed $name"
 done
-adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
+kill %1 2> /dev/null
 if [ -n "$failed" ]; then echo "::error title=Android phone check::Failed:$failed"; exit 1; fi

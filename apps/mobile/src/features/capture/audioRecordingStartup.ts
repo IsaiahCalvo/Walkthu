@@ -17,6 +17,8 @@ type RecordingStartupDependencies = {
   }) => Promise<void>;
   prepareRecorder: () => Promise<void>;
   startRecorder: () => void | Promise<void>;
+  /** Lets go of a recorder that was made ready, so it can be made ready again. */
+  releaseRecorder?: () => Promise<void>;
 };
 
 export type RecordingStartupResult =
@@ -106,13 +108,24 @@ export async function startMasterAudioRecording(
       notificationPermission = "unavailable";
     }
   }
-  const backgroundRecording = notificationPermission === "granted";
-  try {
-    await dependencies.configureAudioMode({
-      allowsBackgroundRecording: backgroundRecording,
-    });
+  let backgroundRecording = notificationPermission === "granted";
+  const startWith = async (allowsBackgroundRecording: boolean) => {
+    await dependencies.configureAudioMode({ allowsBackgroundRecording });
     await dependencies.prepareRecorder();
     await dependencies.startRecorder();
+  };
+  try {
+    try {
+      await startWith(backgroundRecording);
+    } catch (error) {
+      if (dependencies.platform !== "android" || !backgroundRecording) throw error;
+      // An Android phone can refuse the background recorder (Expo Go has none):
+      // record with the app open rather than not at all.
+      await dependencies.releaseRecorder?.();
+      await startWith(false);
+      backgroundRecording = false;
+      notificationPermission = "unavailable";
+    }
   } catch {
     return {
       ok: false,

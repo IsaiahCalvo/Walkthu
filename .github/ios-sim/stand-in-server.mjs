@@ -278,6 +278,14 @@ const switches = {
     must(last.top === first.top, `the page moved: ${JSON.stringify([first, last])}`);
     must(Math.abs(last.gap) <= 1, `a bare band above the bottom bar: ${JSON.stringify(last)}`);
   },
+  // A finger on the emulator's own glass. A test tool's swipe waits for the slow
+  // app between its steps, so its finger rests before it lifts.
+  flick() {
+    const touch = (y, down) => execFileSync("adb", ["emu", "event", "mouse", "600", String(y), "0", String(down)]);
+    touch(1700, 1);
+    for (let y = 1640; y >= 1160; y -= 60) touch(y, 1);
+    touch(1160, 0);
+  },
   // A flick runs on after the finger lifts, and comes to rest.
   "flick-ran-on"() {
     // A slow test phone can hold the finger still before it lifts it, and a
@@ -288,8 +296,11 @@ const switches = {
     must(last.why === "rested" && last.glidePx > 40, `the page didn't run on: ${JSON.stringify({ ...last, path: undefined })}`);
   },
   "end-web-view"() {
-    // [s]: or it ends the shell it runs in, whose own line names it.
-    if (ANDROID) return void phone("pkill -9 -f [s]andboxed_process || true");
+    if (ANDROID) {
+      const pids = phone("ps -A -o PID,NAME").split("\n").filter((line) => line.includes("sandboxed_process")).map((line) => line.trim().split(/\s+/)[0]);
+      if (!pids.length) return log("no web view was running");
+      return void phone(`kill -9 ${pids.join(" ")}`);
+    }
     try {
       execFileSync("pkill", ["-9", "-f", "com.apple.WebKit.WebContent"]);
     } catch (error) {
