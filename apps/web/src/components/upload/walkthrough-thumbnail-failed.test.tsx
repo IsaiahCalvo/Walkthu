@@ -25,3 +25,13 @@ it("shows a plain page when the picture won't load, and tries a new address", ()
   );
   expect(container.querySelector("img")).not.toBeNull();
 });
+
+it("puts the drawn floor plan in the big preview when its picture won't load, never an empty box", () => {
+  const { container } = render(
+    <WalkthroughThumbnail walkthroughId="walk" variant="preview" thumbnail={plan("https://example.test/old.png")} />,
+  );
+  expect(container.querySelector("svg")).toBeNull();
+  fireEvent.error(container.querySelector("img")!);
+  expect(container.querySelector("img")).toBeNull();
+  expect(container.querySelector("[data-blank] svg")).not.toBeNull();
+});
