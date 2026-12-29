@@ -27,7 +27,9 @@ export async function deleteSuiteAccount(
     const { url, publishableKey } = getPublicSupabaseEnv("Account deletion");
     const response = await fetchImpl(new URL("/functions/v1/delete-account", url), {
       method: "POST",
-      redirect: "error",
+      // Not "error": Cloudflare refuses the whole call for it, and nobody could
+      // delete their account. A redirect is not ok, so it reads as refused.
+      redirect: "manual",
       headers: {
         apikey: publishableKey,
         Authorization: `Bearer ${accessToken}`,

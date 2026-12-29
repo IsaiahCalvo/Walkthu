@@ -30,6 +30,8 @@ describe("deleteSuiteAccount", () => {
       method: "POST",
       headers: { apikey: "public-key", Authorization: "Bearer person-token" },
       body: JSON.stringify({ confirmation: "DELETE" }),
+      // Cloudflare throws on "error" before the call goes out (KAL-1017).
+      redirect: "manual",
     });
   });
 
