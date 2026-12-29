@@ -19,7 +19,13 @@ vi.mock("@/lib/env", () => ({
   getPublicSupabaseEnv: () => ({ url: "https://db.example", publishableKey: "key", dbSchema: "walkthru" }),
 }));
 vi.mock("@supabase/supabase-js", () => ({
-  createClient: () => ({ auth: { signInWithPassword: mocks.signInWithPassword, signOut: mocks.checkSignOut } }),
+  createClient: () => ({
+    auth: {
+      signInWithPassword: mocks.signInWithPassword,
+      signOut: mocks.checkSignOut,
+      resetPasswordForEmail: mocks.resetPasswordForEmail,
+    },
+  }),
 }));
 vi.mock("@/utils/supabase/server", () => ({
   createClient: async () => ({
@@ -28,7 +34,6 @@ vi.mock("@/utils/supabase/server", () => ({
       getUser: mocks.getUser,
       getSession: async () => ({ data: { session: { access_token: "person-token" } } }),
       updateUser: mocks.updateUser,
-      resetPasswordForEmail: mocks.resetPasswordForEmail,
     },
   }),
 }));

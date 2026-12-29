@@ -81,7 +81,7 @@ it("counts what can't come across instead of refusing the job (#743)", async () 
 it.each(["../pages/one.pdf", "pages/../one.pdf", "media/one.pdf", "pages//one.pdf"])("refuses a page outside pages/: %s", async (file) => {
   await expect(parseImportKvjob(await job({ "pages/one.pdf": await pdfOf(200) }, {
     pages: [{ pageId: "P1", file, title: "One" }],
-  }))).rejects.toThrow(/Invalid sheet reference/);
+  }))).rejects.toThrow(/job file is damaged/);
 });
 
 it("reads an older package that counts pages across the job (#743)", async () => {

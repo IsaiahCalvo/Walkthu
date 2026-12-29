@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { PHONE_WEB_SHELL_GUEST_PATH, SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { useReadAgainOnReturn } from "@/lib/read-again-on-return";
-import { ServerActionError } from "@/lib/web-runtime/action-client";
+import { authRedirect } from "@/lib/web-runtime/action-client";
 import Link from "@/lib/web-runtime/link";
 import {
   navigateTo,
@@ -45,7 +45,7 @@ import { GuestJoin } from "@/app/guest/guest-join";
 import DeleteAccountPage from "@/app/delete-account/page";
 import NotFound from "@/app/not-found";
 import { acceptOrganizationInviteAction } from "@/app/actions/account-actions";
-import { updatePasswordAction } from "@/app/auth/actions";
+import { openResetLinkAction, updatePasswordAction } from "@/app/auth/actions";
 import type { CurrentUser } from "@/lib/auth";
 import {
   safeNextPath,
@@ -264,6 +264,21 @@ function AuthPageRoute({ oauthProviders }: { oauthProviders?: OAuthProvider[] } 
   const searchParams = useSearchParams();
   const error = searchParams.get("error") ?? undefined;
   const next = safeNextPath(searchParams.get("next") ?? undefined);
+  const [answer, setAnswer] = useState(0);
+  useEffect(() => {
+    // A wrong password or a refused sign-up answers on this same page: change
+    // its address without a fresh load, so what was typed stays.
+    const inPlace = (dest: string) => {
+      if (dest !== "/auth" && !dest.startsWith("/auth?")) return false;
+      navigateTo(dest, { replace: true });
+      setAnswer((count) => count + 1);
+      return true;
+    };
+    authRedirect.inPlace = inPlace;
+    return () => {
+      if (authRedirect.inPlace === inPlace) authRedirect.inPlace = null;
+    };
+  }, []);
   return (
     <main className={AUTH_PAGE}>
       <DeviceCacheReset />
@@ -285,6 +300,7 @@ function AuthPageRoute({ oauthProviders }: { oauthProviders?: OAuthProvider[] } 
           next={next}
           domain={searchParams.get("domain") ?? undefined}
           oauthProviders={oauthProviders}
+          answer={answer}
           // An invite or a shared page needs an account, so only plain sign-in offers it.
           noAccount={
             next === "/" ? (
@@ -303,6 +319,10 @@ function AuthPageRoute({ oauthProviders }: { oauthProviders?: OAuthProvider[] } 
   );
 }
 
+const forgotPage = (error: string) => `/auth?view=forgot&error=${encodeURIComponent(error)}`;
+const RESET_LINK_DEAD = forgotPage("That reset link has expired. Ask for a new one.");
+const RESET_LINK_FAILED = forgotPage("Couldn’t open that reset link. Check your connection, then ask for a new one.");
+
 export function UpdatePasswordRoute({
   user,
   bootstrapped,
@@ -319,18 +339,38 @@ export function UpdatePasswordRoute({
     setSubmitError(null);
   }, [error]);
 
-  useEffect(() => {
-    if (bootstrapped && !user) {
-      navigateTo(
-        `/auth?view=forgot&error=${encodeURIComponent(
-          "That reset link has expired. Ask for a new one.",
-        )}`,
-        { replace: true },
-      );
-    }
-  }, [bootstrapped, user]);
+  // What the reset link brought along, read once: a sign-in, or an error.
+  const [link] = useState(() => new URLSearchParams(window.location.hash.slice(1)));
+  const fromLink = link.has("access_token") || link.has("error");
+  const opened = useRef(false);
 
-  if (!bootstrapped || !user) return <LoadingScreen />;
+  useEffect(() => {
+    if (!fromLink || opened.current) return;
+    opened.current = true;
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    void (async () => {
+      let to = RESET_LINK_DEAD;
+      if (link.has("access_token")) {
+        try {
+          to = (await openResetLinkAction({
+            accessToken: link.get("access_token") ?? "",
+            refreshToken: link.get("refresh_token") ?? "",
+          })).to;
+        } catch (caught) {
+          console.error("[auth] Reset link failed:", caught);
+          to = RESET_LINK_FAILED;
+        }
+      }
+      // A fresh load, so the page reads who is signed in now.
+      window.location.replace(to);
+    })();
+  }, [fromLink, link]);
+
+  useEffect(() => {
+    if (bootstrapped && !user && !fromLink) navigateTo(RESET_LINK_DEAD, { replace: true });
+  }, [bootstrapped, user, fromLink]);
+
+  if (!bootstrapped || !user || fromLink) return <LoadingScreen />;
 
   const displayError = submitError ?? error;
 

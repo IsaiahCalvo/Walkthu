@@ -22,6 +22,8 @@ export function ProjectDetailBody({
   detail,
   failed,
   transfers,
+  sentFiles = "ready",
+  onRetrySent,
   editableWalkIds,
   onRetry,
   selectedDocumentId = null,
@@ -45,6 +47,9 @@ export function ProjectDetailBody({
   detail: ProjectAssets | null;
   failed: boolean;
   transfers: Transfers;
+  /** How the read of the files sent here from the other apps went. */
+  sentFiles?: "loading" | "failed" | "ready";
+  onRetrySent?: () => void;
   editableWalkIds: string[];
   onRetry: () => void;
   query: string;
@@ -83,7 +88,7 @@ export function ProjectDetailBody({
     return [
       ...rows,
       ...sent.filter(({ transferId }) => !listed.has(transferId))
-        .map(({ transferId, title }) => ({ id: transferId, name: title || "Job package", sent: true })),
+        .map(({ transferId, title }) => ({ id: transferId, name: title || "Job file", sent: true })),
     ];
   };
   const survey = appFiles(detail.documents, "survey");
@@ -102,7 +107,7 @@ export function ProjectDetailBody({
     }
   };
   const shared = {
-    project, searching: Boolean(search), importing, importError,
+    project, searching: Boolean(search), importing, importError, sentFiles, onRetrySent,
     onExplain: (reason: string) => toast.show({ text: reason }),
   };
   return (

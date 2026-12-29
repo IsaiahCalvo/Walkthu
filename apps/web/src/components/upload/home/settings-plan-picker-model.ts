@@ -25,10 +25,13 @@ export type PlanTierCardDetails = {
   features: string[];
 };
 
+/** The hours kalvoe.com's pricing page names and the server holds people to. */
+const hours = (count: number) => (count === 1 ? "1 hour" : `${count} hours`);
+
 const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   free: {
     featureLimit: "2 active documents / 1 template",
-    transcription: "Depends on your account",
+    transcription: `${PLAN_CONFIGS.free.cloudTranscriptionMinutes} minutes a month`,
     storage: "2 GB",
     features: [
       "Create documents",
@@ -41,7 +44,7 @@ const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   },
   pro: {
     featureLimit: "Unlimited personal",
-    transcription: "Depends on your account",
+    transcription: `${hours(PRO_CLOUD_TIERS[0].cloudHours)} a month`,
     storage: "100 GB",
     features: [
       "Unlimited documents",
@@ -53,7 +56,7 @@ const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   },
   enterprise: {
     featureLimit: "Unlimited team",
-    transcription: "Depends on your account",
+    transcription: "Billed by use",
     storage: "Scales with team",
     features: [
       "Everything in Pro",
@@ -76,7 +79,7 @@ export function planPickerTitle(view: PlanPickerView): string {
 
 export function planPickerSubtitle(view: PlanPickerView): string {
   return view === "pro"
-    ? "Pick a Pro plan. Cloud transcription and its limits depend on your account."
+    ? "Each Pro plan has everything in Pro. They differ in how much audio is turned into text."
     : view === "enterprise"
       ? "You pay for each seat. AI use is billed on its own."
       : "What each plan includes.";
@@ -131,17 +134,10 @@ export function planTierCardState({
 }
 
 export function proTierFeatures(tier: ProCloudTier): string[] {
-  // Preserve the billing-tier input while interim copy remains entitlement-neutral.
-  void tier;
   return [
-    "Cloud transcription depends on your account",
+    `${hours(tier.cloudHours)} of cloud transcription a month`,
+    `Recordings up to ${hours(tier.maxTranscriptionHours)} each`,
     "Transcripts and summaries",
     "Talking points, action items, and next steps",
   ];
-}
-
-export function proTierDisplayName(tier: ProCloudTier): string {
-  // Preserve the billing-tier input while interim copy remains entitlement-neutral.
-  void tier;
-  return "Pro";
 }

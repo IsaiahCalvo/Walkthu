@@ -117,7 +117,7 @@ async function accountDocuments(source: Source, project?: ProjectEntry | null): 
       });
     }
     entries.push(...packages.filter(({ transferId }) => !linked.has(transferId)).map(({ transferId, title }) => ({
-      id: transferId, name: title || "Job package", projectId: entry.id, projectName: nameOf(entry), transferId,
+      id: transferId, name: title || "Job file", projectId: entry.id, projectName: nameOf(entry), transferId,
     })));
   }
   return entries;
@@ -381,10 +381,10 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
           </button>
         </section>}
       </div>
-      {busy || error ? <footer className="suite-import-feedback">
+      <footer className={`suite-import-feedback${busy || error ? " is-on" : ""}`}>
         {busy ? <p role="status" className="suite-import-progress"><Spinner size={14} />{busyWith === "notebook" ? "Making the notebook paper…" : "Importing into Walkthru…"}</p> : null}
         {error ? <p role="alert" className="suite-import-error">{error}</p> : null}
-      </footer> : null}
+      </footer>
     </dialog>
   );
 }

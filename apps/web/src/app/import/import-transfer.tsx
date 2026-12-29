@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BUTTON, BUTTON_PRIMARY } from "@/components/upload/home/home-control-classes";
 import { PLANS_HREF, isPlanLimit, planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
+import { BadJobFile } from "@/lib/suite/bad-job-file";
 import { SUITE_UUID } from "@/lib/suite/suite-transfer";
+import { failureReason } from "@/vendor/survey-home/failureWords.js";
 
 /** `leftOut`: one sentence when part of the job couldn't come along. */
 type Imported = { id: string; leftOut?: string };
@@ -50,7 +52,7 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
 }) {
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
-  const [error, setError] = useState("");
+  const [failure, setFailure] = useState<{ words: string; hopeless: boolean } | null>(null);
   const [progress, setProgress] = useState("");
   const [done, setDone] = useState<Imported | null>(null);
   const sourceId = transferId || plotJobId;
@@ -67,12 +69,13 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
         if (imported.leftOut) setDone(imported);
         else router.replace(`/walkthroughs/${imported.id}`);
       },
-      (failure) => { if (active) setError(failure instanceof Error ? failure.message : "Could not import the document."); },
+      (error: unknown) => {
+        if (active) setFailure({ words: planLimitWords(failureReason(error)), hopeless: error instanceof BadJobFile });
+      },
     );
     return () => { active = false; };
   }, [attempt, fromPlot, projectId, router, sourceId, userId, valid]);
 
-  const limit = Boolean(error) && isPlanLimit(error);
   const home = <Link href="/" className={BUTTON} data-state-control>Go to Home</Link>;
   if (!valid) {
     // A bad link has nothing to retry: offer the way back (#965).
@@ -85,16 +88,17 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
       </ImportPage>
     );
   }
-  if (error) {
+  if (failure) {
+    const limit = isPlanLimit(failure.words);
     return (
-      <ImportPage title="Could not import the document" words={limit ? planLimitWords(error) : error} alert>
+      <ImportPage title="Could not import the document" words={failure.words} alert>
         {home}
         {/* At the plan's limit, trying again never helps: the plans do. */}
         {limit ? purchaseUiHidden() ? null : (
           <Link href={PLANS_HREF} className={BUTTON_PRIMARY} data-state-control>See plans</Link>
-        ) : (
+        ) : failure.hopeless ? null : (
           <button type="button" className={BUTTON_PRIMARY} onClick={() => {
-            setError("");
+            setFailure(null);
             setAttempt((value) => value + 1);
           }}>Try again</button>
         )}

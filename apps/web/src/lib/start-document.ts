@@ -47,7 +47,8 @@ async function makeDocument(file: File, { userId, projectId, onNote }: StartOpti
       const { importLocalWalkthrough } = await import("@/lib/suite/import-walkthrough");
       return { ok: true, name, walkthroughId: await importLocalWalkthrough(file, userId, projectId, onNote, sayUploading) };
     } catch (error) {
-      return { ok: false, reason: failureWords("Could not import the job package.", error), retry: true };
+      // A damaged file stays damaged.
+      return { ok: false, reason: failureWords("Could not import the job file.", error), retry: !(error instanceof Error && error.name === "BadJobFile") };
     }
   }
 

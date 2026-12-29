@@ -199,7 +199,8 @@ describe("AccountSection Change password (Survey's block, KAL-1001)", () => {
     fireEvent.click(save());
     expect((await screen.findByRole("alert")).textContent).toBe("Current password is incorrect");
     changePasswordAction.mockResolvedValueOnce({ ok: true, emailed: true });
-    fireEvent.click(save());
+    // The reason can show a moment before the button stops saying "Saving…".
+    fireEvent.click(await screen.findByRole("button", { name: "Save changes" }));
     expect((await screen.findByRole("status")).textContent).toBe(
       "Your password has been updated successfully. A confirmation email has been sent.",
     );

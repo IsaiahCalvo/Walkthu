@@ -1,3 +1,4 @@
+import { isAuthPKCECodeVerifierMissingError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { requestOrigin, safeNextPath } from "@/lib/auth-redirect";
 import {
@@ -6,8 +7,10 @@ import {
   companySignInRequiredMessage,
   sessionNeedsCompanySignIn,
 } from "@/lib/company-sign-in";
+import { UPDATE_PASSWORD_PATH } from "@/lib/reset-link";
 import { createClient } from "@/utils/supabase/server";
 
+const EMAIL_CONFIRMED_MESSAGE = "Your email is confirmed. Sign in to go on.";
 const CALLBACK_FAILED_MESSAGE =
   "That sign-in link did not work. It may have expired, so try again.";
 
@@ -64,6 +67,20 @@ export async function GET(request: NextRequest) {
       }
       return NextResponse.redirect(new URL(next, origin));
     }
+    // This browser never asked for a sign-in, so it is the confirmation link of
+    // a sign-up made in another one. A code only comes once the email is confirmed.
+    if (code && next !== UPDATE_PASSWORD_PATH && isAuthPKCECodeVerifierMissingError(error)) {
+      const confirmed = new URL("/auth", origin);
+      confirmed.searchParams.set("notice", EMAIL_CONFIRMED_MESSAGE);
+      if (next !== "/" && !next.startsWith("/auth")) confirmed.searchParams.set("next", next);
+      return NextResponse.redirect(confirmed);
+    }
+  }
+
+  // A reset link carries its sign-in, or why it is dead, after the "#". Only
+  // the page sees that, and the browser takes it along (lib/reset-link.ts).
+  if (next === UPDATE_PASSWORD_PATH && !code && !searchParams.has("error")) {
+    return NextResponse.redirect(new URL(UPDATE_PASSWORD_PATH, origin));
   }
 
   const failed = new URL("/auth", origin);

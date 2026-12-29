@@ -9,6 +9,9 @@ export const SESSION_CHECK_TIMEOUT_MS = 10_000;
 
 export const SIGN_IN_INVALID_CREDENTIALS_MESSAGE =
   "Email or password is incorrect.";
+/** Survey's words (authFlow.js). GoTrue says this only once the password was right. */
+export const EMAIL_NOT_CONFIRMED_MESSAGE =
+  "Confirm your email first: open the link we sent you, then sign in.";
 export const SIGN_IN_TIMEOUT_MESSAGE =
   "Sign-in timed out — please try again.";
 export const SIGN_IN_UNAVAILABLE_MESSAGE =
@@ -159,6 +162,10 @@ export function isSessionRejectedError(error: unknown): boolean {
 export function signInErrorMessage(error: unknown): string {
   if (isAuthTimeoutError(error)) return SIGN_IN_TIMEOUT_MESSAGE;
   if (isAuthTransientServiceError(error)) return SIGN_IN_UNAVAILABLE_MESSAGE;
+  const info = asErrorLike(error);
+  if (info?.code === "email_not_confirmed" || /^email not confirmed$/i.test(String(info?.message ?? ""))) {
+    return EMAIL_NOT_CONFIRMED_MESSAGE;
+  }
   return SIGN_IN_INVALID_CREDENTIALS_MESSAGE;
 }
 

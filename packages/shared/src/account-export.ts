@@ -110,6 +110,17 @@ function uniquePath(taken: Set<string>, path: string) {
 const rows = (value: unknown): Row[] => (Array.isArray(value) ? (value as Row[]) : []);
 
 /**
+ * A Walkthru file's walk and what follows it. A plan and its page pictures sit
+ * at <user>/<walk>/…, a photo or recording at <user>/walkthroughs/<walk>/…
+ */
+function walkFileParts(path: string, walks: Map<string, Row>) {
+  const [, first, ...rest] = path.split("/");
+  if (first === "walkthroughs" && rest.length > 1) return { walkId: rest[0], rest: rest.slice(1) };
+  if (first && walks.has(first) && rest.length) return { walkId: first, rest };
+  return null;
+}
+
+/**
  * Where each stored file goes in the zip: Walkthru's files by walk, Survey's
  * PDFs by project and its media by document, Plot's jobs by project and job
  * name (as Survey's export does).
@@ -122,6 +133,20 @@ export function planExportPaths(manifest: ExportManifest): (ExportFile & { zipPa
   const walks = new Map(rows(manifest.tables?.walkthru?.walkthroughs).map((w) => [String(w.id), w]));
   const plotJobByKey = new Map(rows(manifest.tables?.plot?.jobs).filter((j) => j.file_key).map((j) => [j.file_key, j]));
   const taken = new Set<string>();
+  const walkFolders = new Map<string, string>();
+  const folderNames = new Set<string>();
+  // Two walks may share a name; each keeps a folder of its own.
+  const walkFolder = (id: string) => {
+    let folder = walkFolders.get(id);
+    if (!folder) {
+      const name = safeName(String(walks.get(id)?.name ?? "").replace(/(\.pdf)?[.\s]*$/i, ""), id);
+      folder = name;
+      for (let n = 2; folderNames.has(folder.toLowerCase()); n += 1) folder = `${name} (${n})`;
+      folderNames.add(folder.toLowerCase());
+      walkFolders.set(id, folder);
+    }
+    return folder;
+  };
 
   return manifest.files.map((file) => {
     const plotJob = file.bucket === "plot-files" ? plotJobByKey.get(file.path) : null;
@@ -131,16 +156,10 @@ export function planExportPaths(manifest: ExportManifest): (ExportFile & { zipPa
       return { ...file, zipPath: uniquePath(taken, `Plot jobs/${folder}/${name}`) };
     }
     if (file.bucket === "walkthrough-assets") {
-      // <user>/walkthroughs/<walk>/<kind>/<file>, or <user>/<anything else>.
-      const [, area, walkId, ...rest] = file.path.split("/");
-      if (area === "walkthroughs" && walkId && rest.length) {
-        const walk = walks.get(walkId);
-        const folder = safeName(walk?.name ?? walk?.title, walkId);
-        const leaf = rest.map((part) => safeName(part, "file")).join("/");
-        return { ...file, zipPath: uniquePath(taken, `Walkthru files/${folder}/${leaf}`) };
-      }
-      const after = file.path.split("/").slice(1).map((part) => safeName(part, "file")).join("/");
-      return { ...file, zipPath: uniquePath(taken, `Walkthru files/${after || safeName(file.path, "file")}`) };
+      const walk = walkFileParts(file.path, walks);
+      const parts = walk ? [walkFolder(walk.walkId), ...walk.rest] : file.path.split("/").slice(1);
+      const leaf = parts.map((part) => safeName(part, "file")).join("/") || safeName(file.path, "file");
+      return { ...file, zipPath: uniquePath(taken, `Walkthru files/${leaf}`) };
     }
     const doc = file.bucket === "documents" ? docByPath.get(file.path) : null;
     if (doc) {
@@ -162,13 +181,13 @@ const README = (manifest: ExportManifest) => `Your Kal Voe account data, downloa
 
 data.json          Every record of yours. Your Walkthru walkthroughs, floors
                    and plans, nodes, notes, recordings, transcripts, photos,
-                   markups, templates, share links and your Walkthru profile
-                   are under "walkthru", by table. Your Survey projects,
-                   documents, markups, spaces, survey sessions, issues and
-                   comments, and your account, plan, connected services,
-                   agents and usage are beside it. Your Plot jobs, labels and
-                   opens are under "plot", by table. Sign-in and share-link
-                   tokens are left out.
+                   markups, comments, form answers, history, templates, share
+                   links and your Walkthru profile are under "walkthru", by
+                   table. Your Survey projects, documents, markups, spaces,
+                   survey sessions, issues and comments, and your account,
+                   plan, connected services, agents and usage are beside it.
+                   Your Plot jobs, labels and opens are under "plot", by
+                   table. Sign-in and share-link tokens are left out.
 Walkthru files/    Your plans, photos, audio and other walk files, by walkthrough.
 Survey documents/  Your Survey PDFs, in folders by project.
 Survey media/      Photos, video and audio from Survey markers, by document.

@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { requireUser } from "@/lib/auth";
-import { authCallbackUrl, requestOrigin } from "@/lib/auth-redirect";
+import { requestOrigin } from "@/lib/auth-redirect";
 import { AUTH_REQUEST_TIMEOUT_MS, createTimeoutFetch } from "@/lib/auth-errors";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import {
@@ -15,6 +15,7 @@ import {
   type PasswordChangeInput,
 } from "@/lib/password-change";
 import { passwordMeetsRules } from "@/lib/password-rules";
+import { sendResetLink } from "@/lib/reset-link";
 import { createClient } from "@/utils/supabase/server";
 
 export type PasswordActionResult = { ok: true; emailed?: boolean } | { ok: false; reason: string };
@@ -111,11 +112,7 @@ export async function sendOwnPasswordResetAction(raw?: { captchaToken?: string |
   const user = await requireUser();
   if (!user.email) return { ok: false, reason: "No email on file to send a reset link to." };
   try {
-    const supabase = await createClient({ timeoutMs: AUTH_REQUEST_TIMEOUT_MS });
-    const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
-      ...captchaOf(raw?.captchaToken),
-      redirectTo: authCallbackUrl(requestOrigin(await headers()), "/auth/update-password"),
-    });
+    const { error } = await sendResetLink(user.email, requestOrigin(await headers()), captchaOf(raw?.captchaToken));
     if (error) {
       return {
         ok: false,

@@ -9,6 +9,7 @@ import { audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { uploadAndCreateWalkthrough, uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
 import { createClient } from "@/utils/supabase/client";
+import { BadJobFile, DAMAGED_JOB_FILE } from "./bad-job-file";
 import { MAX_IMPORT_FILE_BYTES, parseImportKvjob, type ImportJob, type ImportMedia, type ImportPage, type ImportPlace } from "./import-kvjob";
 import { parsePlotJob } from "./import-plot-job";
 import { downloadPlotJob } from "./plot-job";
@@ -43,7 +44,7 @@ export async function importPlotWalkthrough(projectId: string, jobId: string, us
 export async function importLocalWalkthrough(blob: Blob, userId: string, projectId?: string, onLeftOut?: OnLeftOut, onProgress?: OnProgress) {
   const job = await parseImportKvjob(blob).catch((error: unknown) => {
     if (error instanceof Error && error.name !== "ZodError" && !(error instanceof SyntaxError)) throw error;
-    throw new Error("The job package has an invalid manifest.");
+    throw new BadJobFile(DAMAGED_JOB_FILE);
   });
   return saveImportedWalkthrough(job, userId, projectId, onLeftOut, onProgress);
 }
@@ -160,7 +161,7 @@ export const importingName = (title: string) => `${title.slice(0, 180)} (importi
 
 async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId?: string, onLeftOut?: OnLeftOut, onProgress?: OnProgress) {
   const tooLarge = job.pages.find(({ file }) => file.size > MAX_IMPORT_FILE_BYTES);
-  if (tooLarge) throw new Error(`${tooLarge.title} is over 50 MB, the most Walkthru can take.`);
+  if (tooLarge) throw new BadJobFile(`${tooLarge.title} is over 50 MB, the most Walkthru can take.`);
   const db = createClient();
   let pagesIn = 0;
   const nextPage = () => {

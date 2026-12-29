@@ -50,6 +50,8 @@ describe("Hide all marks (Nightly suite-match)", () => {
     expect(css).toContain("html[data-marks-hidden] [data-pdf-imported-annotation-layer]");
     expect(css).toMatch(/visibility: hidden !important/);
     expect(css).toContain("html[data-marks-hidden] [data-pin-id]");
+    // The page comments' pins stood on the drawing with everything else gone.
+    expect(css).toContain("html[data-marks-hidden] [data-page-pin-anchor]");
   });
 
   it("blocks Survey's keys, and leaves typing alone", () => {

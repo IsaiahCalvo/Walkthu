@@ -5,6 +5,7 @@ const signUpMock = vi.fn();
 const signOutMock = vi.fn();
 const resetPasswordForEmailMock = vi.fn();
 const updateUserMock = vi.fn();
+const setSessionMock = vi.fn();
 const getUserMock = vi.fn();
 const signInWithOAuthMock = vi.fn();
 const signInWithSSOMock = vi.fn();
@@ -19,9 +20,21 @@ const createClientMock = vi.fn(async () => ({
     signOut: signOutMock,
     resetPasswordForEmail: resetPasswordForEmailMock,
     updateUser: updateUserMock,
+    setSession: setSessionMock,
     getUser: getUserMock,
     signInWithOAuth: signInWithOAuthMock,
   },
+}));
+
+// The reset link's own client: not tied to this browser (lib/reset-link.ts).
+const plainClientMock = vi.fn((..._args: unknown[]) => ({ auth: { resetPasswordForEmail: resetPasswordForEmailMock } }));
+vi.mock("@supabase/supabase-js", async (original) => ({
+  ...(await original<object>()),
+  createClient: (...args: unknown[]) => plainClientMock(...args),
+}));
+vi.mock("@/lib/env", async (original) => ({
+  ...(await original<object>()),
+  getPublicSupabaseEnv: () => ({ url: "https://db.example", publishableKey: "pk", dbSchema: "walkthru" }),
 }));
 
 vi.mock("next/headers", () => ({
@@ -46,6 +59,7 @@ vi.mock("@/utils/supabase/server", () => ({
 }));
 
 import {
+  openResetLinkAction,
   requestPasswordResetAction,
   signInAction,
   signOutAction,
@@ -198,6 +212,26 @@ describe("auth actions", () => {
         "https://walkthu-nightly.vercel.app/auth/callback?next=%2Fauth%2Fupdate-password",
     });
     expect(error.url).toContain("reset%20link");
+    expect(plainClientMock.mock.calls[0]![2]).toMatchObject({ auth: { flowType: "implicit", persistSession: false } });
+  });
+
+  it("opens a reset link in any browser, and holds it to the company's own sign-in", async () => {
+    const link = { accessToken: "a", refreshToken: "r" };
+    setSessionMock.mockResolvedValue({ data: { user: { email: "jane@acme.com" } }, error: null });
+    rpcMock.mockResolvedValue({ data: false, error: null });
+    expect(await openResetLinkAction(link)).toEqual({ ok: true, to: "/auth/update-password" });
+    expect(setSessionMock).toHaveBeenCalledWith({ access_token: "a", refresh_token: "r" });
+
+    rpcMock.mockResolvedValue({ data: true, error: null });
+    const company = await openResetLinkAction(link);
+    expect(company.ok).toBe(false);
+    expect(company.to).toContain("view=company");
+    expect(signOutMock).toHaveBeenCalledWith({ scope: "local" });
+
+    setSessionMock.mockResolvedValue({ data: { user: null }, error: { message: "dead" } });
+    const dead = await openResetLinkAction(link);
+    expect(dead.to).toContain("view=forgot");
+    expect(decodeURIComponent(dead.to)).toContain("That reset link has expired.");
   });
 
   it("retains the walk on the sign-in page without putting the document in the reset email", async () => {

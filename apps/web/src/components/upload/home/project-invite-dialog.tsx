@@ -4,16 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import { DIALOG_FOOT, buttonClass } from "@/components/dialog-look";
 import { Spinner } from "@/components/spinner";
 import { ValueSelect } from "@/components/ui/value-select";
+import { ownEmail } from "@/lib/own-account";
 import { purchaseUiHidden } from "@/lib/purchase-ui";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
-import { mergeRetryResult, summarizeInviteSend, type InviteEntry, type InviteSendItem } from "@/vendor/survey-home/home/inviteSendSummary.js";
+import {
+  badInviteEmailsText, mergeRetryResult, ownInviteEmailText, splitInviteEmails, summarizeInviteSend, type InviteEntry, type InviteSendItem,
+} from "@/vendor/survey-home/home/inviteSendSummary.js";
 import { csvRoleSummary, INVITE_CSV_EXAMPLE, INVITE_NOTE_MAX, parseInviteCsv, type InviteCsvRow } from "@/vendor/survey-home/teamPlus/teamCsv.js";
 import { saveBlob } from "@/components/viewer/export-download";
 import { FIELD, LABEL } from "./home-control-classes";
 import { HomeIcon } from "./home-icons";
 import { TeamDialogCard } from "./team-dialog-card";
 import {
-  createProjectInvite, inviteUrl, parseInviteEmails, resendProjectInvite, type InviteContext, type ProjectInvite, type TeamRole,
+  createProjectInvite, inviteUrl, resendProjectInvite, type InviteContext, type ProjectInvite, type TeamRole,
 } from "./project-invites";
 import { roleWord } from "./project-team";
 
@@ -83,7 +86,8 @@ export function ProjectInviteDialog({ context, canInvite, onChanged, onClose }: 
   }
 
   function showOutcome(entries: InviteEntry[]) {
-    const summary = summarizeInviteSend(entries, { roleLabel: roleWord(emailRole) });
+    // A file's people can have different roles, so no one role is named.
+    const summary = summarizeInviteSend(entries, { roleLabel: csv ? "" : roleWord(emailRole) });
     if (summary.tone === "success") {
       setUnsent(null);
       setSaid({ done: summary.message });
@@ -93,12 +97,20 @@ export function ProjectInviteDialog({ context, canInvite, onChanged, onClose }: 
 
   async function send() {
     if (blocked || busy) return;
-    const people = csv ? csv.rows.map(({ email, role }) => ({ email, role: role.toLowerCase() as TeamRole }))
-      : parseInviteEmails(emails).map((email) => ({ email, role: emailRole }));
+    const typed = splitInviteEmails(emails);
+    if (typed.bad.length) return setSaid({ error: badInviteEmailsText(typed.bad) });
+    // The file's people and the typed ones go out together.
+    const fromFile = (csv?.rows ?? []).map(({ email, role }) => ({ email, role: role.toLowerCase() as TeamRole }));
+    const people = [...fromFile, ...typed.emails.filter((email) => !fromFile.some((row) => row.email === email)).map((email) => ({ email, role: emailRole }))];
     if (!people.length) return setSaid({ error: "Enter at least one valid email." });
     setSaid(null);
     setUnsent(null);
     setBusy("send");
+    const own = ownInviteEmailText(people.map(({ email }) => email), await ownEmail());
+    if (own) {
+      setBusy(null);
+      return setSaid({ error: own });
+    }
     const results = await Promise.all(people.map(({ email, role }) => createProjectInvite(context, role, email, note.trim())));
     if (!open.current) return;
     setBusy(null);
@@ -141,7 +153,9 @@ export function ProjectInviteDialog({ context, canInvite, onChanged, onClose }: 
     );
   }
 
-  const summary = unsent && !blocked ? summarizeInviteSend(unsent, { roleLabel: roleWord(emailRole) }) : null;
+  // With a file, the button counts everyone the press invites.
+  const sendCount = new Set([...(csv?.rows ?? []).map(({ email }) => email), ...splitInviteEmails(emails).emails]).size;
+  const summary = unsent && !blocked ? summarizeInviteSend(unsent, { roleLabel: csv ? "" : roleWord(emailRole) }) : null;
   const copyButton = (item: InviteSendItem) => item.canCopyLink && item.invite ? (
     <button type="button" className={buttonClass("ghost")} disabled={Boolean(busy)} onClick={() => copyUnsent(item)}>
       {copied === item.email ? "Copied" : "Copy link"}
@@ -232,7 +246,7 @@ export function ProjectInviteDialog({ context, canInvite, onChanged, onClose }: 
       <div className={`${DIALOG_FOOT} shrink-0`}>
         <button type="button" className={buttonClass("ghost")} disabled={Boolean(busy)} onClick={onClose}>Cancel</button>
         <button type="button" className={buttonClass("primary")} disabled={Boolean(busy || blocked) || (!emails.trim() && !csv)} aria-busy={busy === "send"} onClick={() => void send()}>
-          {busy === "send" ? <><Spinner size={11} />Sending invite…</> : csv ? `Send ${countLabel(csv.rows.length, "invite")}` : `Send ${roleWord(emailRole)} invite`}
+          {busy === "send" ? <><Spinner size={11} />Sending invite…</> : csv ? `Send ${countLabel(sendCount, "invite")}` : `Send ${roleWord(emailRole)} invite`}
         </button>
       </div>
     </TeamDialogCard>

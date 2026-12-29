@@ -115,7 +115,7 @@ export function HomeSkeleton({ preview: previewWanted = true, onRetry }: { previ
                 <SkeletonBlock w={46} h={9} />
               </Skeleton>
               {/* Filter and Select's 24px boxes, glyph-sized blocks in them. */}
-              <span aria-hidden="true" className="inline-flex items-center gap-2.5" data-testid="home-skeleton-count-buttons">
+              <span aria-hidden="true" className="sk inline-flex items-center gap-2.5" style={wait} data-testid="home-skeleton-count-buttons">
                 <span className="inline-grid h-6 w-6 place-items-center"><SkeletonBlock w={14} h={14} /></span>
                 <span className="inline-grid h-6 w-6 place-items-center"><SkeletonBlock w={16} h={16} /></span>
               </span>
@@ -153,7 +153,9 @@ export function HomeSkeleton({ preview: previewWanted = true, onRetry }: { previ
           </div>
           {preview ? (
             <aside
-              className="box-border flex h-full min-h-0 flex-col overflow-hidden p-[18px] phone:hidden"
+              // Waits with the rows: a grey Preview beside an empty list looked broken.
+              className="sk box-border flex h-full min-h-0 flex-col overflow-hidden p-[18px] phone:hidden"
+              style={wait}
               data-home-pane=""
               data-testid="home-skeleton-preview"
             >

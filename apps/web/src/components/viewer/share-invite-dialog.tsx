@@ -10,12 +10,14 @@ import { DialogScrim } from "@/components/dialog-presence";
 import { Spinner } from "@/components/spinner";
 import { ValueSelect } from "@/components/ui/value-select";
 import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
+import { ownEmail } from "@/lib/own-account";
 import { orUnreachable } from "@/lib/server-reach";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { badInviteEmailsText, ownInviteEmailText, splitInviteEmails } from "@/vendor/survey-home/home/inviteSendSummary.js";
 import { INVITE_MESSAGE_MAX, type WalkthroughInviteRole } from "@/lib/walkthrough-invites";
 import { DialogCloseButton } from "../dialog-close-button";
 import { DIALOG_CARD, DIALOG_FOOT, DIALOG_INPUT, buttonClass } from "../dialog-look";
-import { parseInviteEmails, summarizeInviteSend, type InviteSend } from "./invite-send-summary";
+import { summarizeInviteSend, type InviteSend } from "./invite-send-summary";
 import { makeShareLink } from "./make-share-link";
 import { clampLinkExpiry } from "./share-link-kinds";
 import { SHARE_HEAD, SHARE_KICKER, SHARE_NAME } from "./share-modal-styles";
@@ -110,13 +112,20 @@ export function ShareInviteDialog({
 
   async function send() {
     clear();
-    const list = parseInviteEmails(emails);
-    if (!list.length) {
-      setError("Enter at least one valid email.");
+    const { emails: list, bad } = splitInviteEmails(emails);
+    const wrong = badInviteEmailsText(bad) || (list.length ? "" : "Enter at least one valid email.");
+    if (wrong) {
+      setError(wrong);
       return;
     }
     setSends(null);
     setBusy("send");
+    const own = ownInviteEmailText(list, await ownEmail());
+    if (own) {
+      setBusy(null);
+      setError(own);
+      return;
+    }
     const results = await Promise.all(
       list.map((email) => orUnreachable(inviteToWalkthroughAction({ walkthroughId, email, role, message }))),
     );

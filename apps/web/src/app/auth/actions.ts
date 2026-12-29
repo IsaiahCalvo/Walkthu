@@ -6,6 +6,7 @@ import {
   AUTH_AUX_TIMEOUT_MS,
   AUTH_REQUEST_TIMEOUT_MS,
   isAuthTimeoutError,
+  isAuthTransientServiceError,
   SIGN_IN_INVALID_CREDENTIALS_MESSAGE,
   SIGN_IN_TIMEOUT_MESSAGE,
   signInErrorMessage,
@@ -29,6 +30,7 @@ import {
 import { termsAcceptance } from "@/lib/legal-info";
 import { askToChangePassword } from "@/lib/password-change";
 import { passwordMeetsRules } from "@/lib/password-rules";
+import { sendResetLink, UPDATE_PASSWORD_PATH } from "@/lib/reset-link";
 import {
   SIGN_IN_EMAIL_COOKIE,
   SIGN_IN_EMAIL_PAGE_DATA_COOKIE,
@@ -43,6 +45,9 @@ const SIGN_IN_ERROR_MESSAGE = SIGN_IN_INVALID_CREDENTIALS_MESSAGE;
 // the same for a new and a known email.
 const SIGN_UP_RESULT_MESSAGE =
   "Check your inbox for a confirmation link. Click it to verify your account, then sign in.";
+const CONFIRMATION_SENT_MESSAGE =
+  "If that email is waiting to be confirmed, a new link is on its way. Check your inbox.";
+const CONFIRMATION_FAILED_MESSAGE = "Could not send the email right now. Try again in a minute.";
 const RESET_REQUEST_MESSAGE =
   "If that email has an account, a reset link is on its way. Check your inbox.";
 const OAUTH_FAILED_MESSAGE = "That sign-in option is not available right now.";
@@ -55,7 +60,7 @@ const PASSWORD_REFUSED_MESSAGE =
 const PASSWORD_MISMATCH_MESSAGE = "The two passwords do not match.";
 const PASSWORD_UPDATE_FAILED_MESSAGE =
   "Could not save the new password. Open the reset link again, or pick a different password.";
-const UPDATE_PASSWORD_PATH = "/auth/update-password";
+const RESET_LINK_DEAD_MESSAGE = "That reset link has expired. Ask for a new one.";
 const COMPANY_DOMAIN_MISSING_MESSAGE = "Enter your work email or your company's domain.";
 
 /** Where to go after signing in: a same-site path from the form, else Home. */
@@ -274,6 +279,49 @@ function authErrorCode(error: unknown): unknown {
   return (error as { code?: unknown } | null)?.code;
 }
 
+/** Survey's "Resend confirmation email": the first one can be lost or run out. */
+export async function resendConfirmationAction(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  const next = nextFrom(formData);
+  await rememberSignInEmail(email);
+  if (!EMAIL_PATTERN.test(email)) {
+    redirect(authPage(INVALID_EMAIL_MESSAGE, next));
+  }
+
+  let failure: unknown = null;
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: {
+        ...captchaOptions(formData),
+        emailRedirectTo: authCallbackUrl(
+          requestOrigin(await headers()),
+          next === "/" ? undefined : next,
+        ),
+      },
+    });
+    failure = error;
+  } catch (error) {
+    failure = error;
+  }
+
+  if (authErrorCode(failure) === "captcha_failed") {
+    redirect(authPage(CAPTCHA_FAILED_MESSAGE, next));
+  }
+  // An outage says so; anything else answers the same for every email. "Too
+  // soon after the last one" comes only for a real sign-up, so it stays quiet.
+  if (
+    failure &&
+    authErrorCode(failure) !== "over_email_send_rate_limit" &&
+    isAuthTransientServiceError(failure)
+  ) {
+    redirect(authPage(CONFIRMATION_FAILED_MESSAGE, next));
+  }
+  redirect(authNotice(CONFIRMATION_SENT_MESSAGE, next, "confirm"));
+}
+
 export async function requestPasswordResetAction(formData: FormData) {
   const email = String(
     formData.get("username") ?? formData.get("email") ?? "",
@@ -286,14 +334,7 @@ export async function requestPasswordResetAction(formData: FormData) {
 
   let rejectedCode: unknown;
   try {
-    const supabase = await createClient();
-    const result = await supabase.auth.resetPasswordForEmail(email, {
-      ...captchaOptions(formData),
-      redirectTo: authCallbackUrl(
-        requestOrigin(await headers()),
-        UPDATE_PASSWORD_PATH,
-      ),
-    });
+    const result = await sendResetLink(email, requestOrigin(await headers()), captchaOptions(formData));
     rejectedCode = authErrorCode(result?.error);
   } catch {
     // Same answer whether or not the email has an account, so the form cannot
@@ -305,6 +346,26 @@ export async function requestPasswordResetAction(formData: FormData) {
   }
   // Keep the return path in this tab only, out of the reset email.
   redirect(authNotice(RESET_REQUEST_MESSAGE, next));
+}
+
+/**
+ * A reset link opened in any browser comes back with its sign-in after the "#",
+ * which only the page can read (lib/reset-link.ts). This sets the cookies.
+ */
+export async function openResetLinkAction(link: { accessToken: string; refreshToken: string }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.setSession({
+    access_token: String(link?.accessToken ?? ""),
+    refresh_token: String(link?.refreshToken ?? ""),
+  });
+  if (error) return { ok: false as const, to: authPage(RESET_LINK_DEAD_MESSAGE, "/", "forgot") };
+  // A company that asks for its own sign-in, as the other links are held to.
+  if (await sessionNeedsCompanySignIn(supabase)) {
+    await supabase.auth.signOut({ scope: "local" });
+    const domain = companyDomainFrom(data.user?.email ?? "");
+    return { ok: false as const, to: companySignInPage(domain, companySignInRequiredMessage(domain), "/") };
+  }
+  return { ok: true as const, to: UPDATE_PASSWORD_PATH };
 }
 
 export async function updatePasswordAction(formData: FormData) {

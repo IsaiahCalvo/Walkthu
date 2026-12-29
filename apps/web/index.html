@@ -188,16 +188,16 @@
       src="/rail-paint.js"
       data-app="walkthru"
       data-regions='[
-        {"page":"home","name":"side","at":"[data-testid=home-rail]:not([data-testid=guest-shell] *)","only":true,"foot":".mt-auto","busy":"[data-testid=home-skeleton]"},
+        {"page":"home","name":"side","at":"[data-testid=home-rail]:not([data-testid=guest-shell] *)","only":true,"foot":".mt-auto","live":"[data-account-line]","busy":"[data-testid=home-skeleton]"},
         {"page":"home","name":"tabs","at":"[data-testid=tab-strip]"},
         {"page":"home","name":"head","at":"main[data-home-docs] > header","busy":"[data-testid=home-skeleton]"},
         {"page":"home","name":"list","at":"[data-home-card]","bars":true,"busy":"[data-testid=home-skeleton]"},
-        {"page":"try","name":"side","at":"[data-testid=guest-shell] [data-testid=home-rail]","only":true,"foot":".mt-auto","busy":"[data-testid=home-skeleton]"},
+        {"page":"try","name":"side","at":"[data-testid=guest-shell] [data-testid=home-rail]","only":true,"foot":".mt-auto","live":"[data-account-line]","busy":"[data-testid=home-skeleton]"},
         {"page":"try","name":"tabs","at":"[data-testid=tab-strip]"},
         {"page":"try","name":"head","at":"main[data-home-docs] > header","busy":"[data-testid=home-skeleton]"},
         {"page":"try","name":"list","at":"[data-home-card]","bars":true,"busy":"[data-testid=home-skeleton]"},
         {"page":"walk","name":"tabs","at":"[data-testid=tab-strip]"},
-        {"page":"walk","name":"left","at":"[data-testid=floor-rail]","only":true,"foot":"[data-rail-foot-actions], [data-presence-footer]","skip":".left-rail__panel"},
+        {"page":"walk","name":"left","at":"[data-testid=floor-rail]","only":true,"foot":"[data-rail-foot-actions], [data-presence-footer]","skip":".left-rail__panel","live":"[data-sync-badge]"},
         {"page":"walk","name":"right","at":"[data-testid=global-workspace-panel]","mute":true},
         {"page":"walk","name":"bar","at":"[data-testid=viewer-toolbar]"}
       ]'

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AuthPKCECodeVerifierMissingError } from "@supabase/supabase-js";
 import { NextRequest } from "next/server";
 
 const exchangeCodeForSessionMock = vi.fn();
@@ -125,6 +126,25 @@ describe("auth callback", () => {
       expect(location.pathname).toBe("/auth");
       expect(location.searchParams.get("error")).toContain("did not work");
     }
+  });
+
+  it("says the email is confirmed when the link was opened in another browser", async () => {
+    exchangeCodeForSessionMock.mockResolvedValue({ error: new AuthPKCECodeVerifierMissingError() });
+    const response = await GET(
+      new NextRequest("https://app.example/auth/callback?code=abc&next=%2Finvites%2Fx"),
+    );
+    const location = new URL(response.headers.get("location") ?? "");
+    expect(location.pathname).toBe("/auth");
+    expect(location.searchParams.get("notice")).toBe("Your email is confirmed. Sign in to go on.");
+    expect(location.searchParams.get("next")).toBe("/invites/x");
+    expect(location.searchParams.get("error")).toBeNull();
+  });
+
+  it("hands a reset link on to the page, which reads what stands after the #", async () => {
+    const response = await GET(
+      new NextRequest("https://app.example/auth/callback?next=%2Fauth%2Fupdate-password"),
+    );
+    expect(response.headers.get("location")).toBe("https://app.example/auth/update-password");
   });
 
   it.each([

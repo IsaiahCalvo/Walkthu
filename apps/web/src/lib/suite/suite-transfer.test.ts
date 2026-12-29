@@ -65,7 +65,7 @@ it("downloads without sending the JWT to storage and rejects the wrong project",
   const result = await downloadSuiteTransfer(projectId, transferId);
   expect(await result.blob.text()).toBe("ZIP");
   expect(fetchMock.mock.calls[1]).toEqual([objectUrl, { redirect: "error", cache: "no-store" }]);
-  await expect(downloadSuiteTransfer(projectId, transferId)).rejects.toThrow(/this project/);
+  await expect(downloadSuiteTransfer(projectId, transferId)).rejects.toThrow(/different project or app/);
   expect(fetchMock).toHaveBeenCalledTimes(3);
 });
 
@@ -160,6 +160,6 @@ describe("on a Supabase project other than the hosted suite one (#1012, #1031)",
   it("still names an expired transfer when the function answers 404 with a reason", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json({ error: "no_transfer" }, { status: 404 })));
 
-    await expect(downloadSuiteTransfer(projectId, transferId)).rejects.toThrow("This transfer has expired or was removed.");
+    await expect(downloadSuiteTransfer(projectId, transferId)).rejects.toThrow("This file is no longer here. Ask for it to be sent again.");
   });
 });

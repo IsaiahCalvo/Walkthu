@@ -11,6 +11,7 @@ export function isFractionalDisplay(id: unknown): boolean;
 export function normalizeMeasurePrecision(display: MeasureDisplay, precision: number | null | undefined): number;
 export function typedUnitForDisplay(display: MeasureDisplay): string;
 export function displayForScaleUnit(unit: string): MeasureDisplay;
+export function displayFollowingUnit(display: MeasureDisplay, fromUnit: string, toUnit: string | undefined): MeasureDisplay | null;
 export function customMeasureScale(options: {
   paper: string;
   paperUnit?: PaperUnit;

@@ -96,6 +96,25 @@ describe("engine opening fit", () => {
     vi.unstubAllGlobals();
   });
 
+  it("asks for the remembered zoom again once the engine has laid its pages out, unless you zoomed", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("requestAnimationFrame", (run: () => void) => window.setTimeout(run, 16));
+    for (const [zoomed, asks] of [[false, 2], [true, 1]] as const) {
+      const { hook, engine, magnificationModule } = setup("custom");
+      const scroller = document.createElement("div");
+      Object.assign(engine, { element: scroller });
+      act(() => hook.result.current.onEngineDocumentLoaded());
+      if (zoomed) act(() => hook.result.current.onEngineZoomPhase("gesture-start", "pinch"));
+      const page = document.createElement("div");
+      page.className = "survey-pdfjs-page-div";
+      Object.defineProperty(page, "offsetHeight", { value: 700 });
+      scroller.appendChild(page);
+      act(() => vi.advanceTimersByTime(100));
+      expect(magnificationModule.zoomTo).toHaveBeenCalledTimes(asks);
+    }
+    vi.unstubAllGlobals();
+  });
+
   it("jumps to the remembered page again once the engine has laid its pages out", () => {
     vi.useFakeTimers();
     vi.stubGlobal("requestAnimationFrame", (run: () => void) => window.setTimeout(run, 16));

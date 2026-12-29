@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { BadJobFile } from "@/lib/suite/bad-job-file";
 import { ImportTransfer } from "./import-transfer";
 
 const mocks = vi.hoisted(() => ({ replace: vi.fn(), plot: vi.fn() }));
@@ -48,4 +49,16 @@ it("offers Try again and the way Home when the import fails", async () => {
   expect(await screen.findByRole("link", { name: "Go to Home" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/walkthroughs/walk"));
+});
+
+it("offers no Try again for a file that can never import, and plain words for a lost connection", async () => {
+  mocks.plot.mockRejectedValueOnce(new BadJobFile("This file was sent to Survey. Open the link there."));
+  const view = show("00000000-0000-4000-8000-000000000006");
+  expect(await screen.findByText("This file was sent to Survey. Open the link there.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  view.unmount();
+  mocks.plot.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  show("00000000-0000-4000-8000-000000000007");
+  expect(await screen.findByText("We can’t reach the server. Check your connection and try again.")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
 });

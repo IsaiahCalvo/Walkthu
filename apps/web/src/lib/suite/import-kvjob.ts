@@ -1,3 +1,4 @@
+import { BadJobFile, DAMAGED_JOB_FILE } from "./bad-job-file";
 import JSZip from "jszip";
 import { PDFDocument } from "pdf-lib";
 import { z } from "zod";
@@ -120,8 +121,8 @@ function noteOf(item: z.infer<typeof pin>): string | undefined {
   return parts.filter((part, index) => parts.indexOf(part) === index).join("\n\n") || undefined;
 }
 
-class FileTooLarge extends Error {
-  constructor(name = "A file in this job package") {
+class FileTooLarge extends BadJobFile {
+  constructor(name = "A file in this job file") {
     super(`${name} is over 50 MB, the most Walkthru can take.`);
   }
 }
@@ -181,9 +182,9 @@ const PICTURE = /\.(png|jpe?g|heic)$/i;
 const PICTURE_TYPES: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", heic: "image/heic" };
 
 export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
-  const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+  const zip = await JSZip.loadAsync(await blob.arrayBuffer()).catch(() => { throw new BadJobFile(DAMAGED_JOB_FILE); });
   const entry = zip.file("manifest.json") ?? zip.file("package.json");
-  if (!entry) throw new Error("The job package has no manifest.");
+  if (!entry) throw new BadJobFile(DAMAGED_JOB_FILE);
   const data = manifest.parse(JSON.parse(new TextDecoder().decode(await boundedBytes(entry, 12 * MB))));
   const pages = new Map<string, ImportPage>();
   const sizes = new Map<string, { width: number; height: number }>();
@@ -204,7 +205,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
     const path = sheet.file.split("/");
     if (pages.has(sheet.pageId) || skipped.has(sheet.pageId) || path[0] !== "pages" ||
         path.some((part) => !part || part === "." || part === "..") ||
-        sheet.file.includes("\\")) throw new Error("Invalid sheet reference in the job package.");
+        sheet.file.includes("\\")) throw new BadJobFile(DAMAGED_JOB_FILE);
     const sheetName = sheet.title || sheet.pageId;
     let title = sheet.title.trim() || `Sheet ${pages.size + 1}`;
     const isPdf = /\.pdf$/i.test(sheet.file);
@@ -217,11 +218,11 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
     let pdf = pdfs.get(sheet.file);
     if (!pdf) {
       const entry = readEntry(sheet.file);
-      if (!entry) throw new Error(`Missing ${isPdf ? "PDF" : "picture"} for ${sheetName}.`);
+      if (!entry) throw new BadJobFile(`The page ${sheetName} is missing from this job file. Ask for it to be sent again.`);
       const bytes = await boundedBytes(entry, Math.min(remaining, MAX_IMPORT_FILE_BYTES)).catch((error: unknown) => {
         if (!(error instanceof FileTooLarge)) throw error;
         throw remaining < MAX_IMPORT_FILE_BYTES
-          ? new Error("This job package holds more than 200 MB of pages, the most Walkthru can take.")
+          ? new BadJobFile("This job file holds more than 200 MB of pages, the most Walkthru can take.")
           : new FileTooLarge(sheetName);
       });
       remaining -= bytes.length;
@@ -235,14 +236,14 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
         continue;
       }
       const document = await PDFDocument.load(bytes).catch(() => {
-        throw new Error(`${sheetName} is not a readable PDF.`);
+        throw new BadJobFile(`The page ${sheetName} in this job file can’t be read. Ask for it to be sent again.`);
       });
       pdf = { bytes, document };
       pdfs.set(sheet.file, pdf);
     }
     const pageCount = pdf.document.getPageCount();
     const pageIndex = pageInFile(data.pages, sheet, pageCount);
-    if (pageIndex >= pageCount) throw new Error("A sheet refers to a missing PDF page.");
+    if (pageIndex >= pageCount) throw new BadJobFile(DAMAGED_JOB_FILE);
     let bytes: Uint8Array<ArrayBuffer> = pdf.bytes;
     if (pageCount > 1) {
       // A Survey document can be referenced by several sheets in the manifest.
@@ -262,7 +263,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
       file: new File([bytes], `${title.replace(/[\\/]/g, "_")}.pdf`, { type: "application/pdf" }),
     });
   }
-  if (!pages.size) throw new Error("None of the pages in this job package can be opened in Walkthru.");
+  if (!pages.size) throw new BadJobFile("None of the pages in this job file can be opened in Walkthru.");
 
   // The pieces of a mark the eraser cut go back together, where the first one is.
   const pieces = new Map<string, WalkMarkup[]>();
@@ -300,7 +301,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
   for (const item of [...data.items, ...plain]) {
     if (skipped.has(item.pageId)) continue;
     const sheet = pages.get(item.pageId);
-    if (!sheet) throw new Error("A device refers to a missing sheet.");
+    if (!sheet) throw new BadJobFile(DAMAGED_JOB_FILE);
     sheet.pins.push({
       ...placeOf(item),
       tag: item.tag,

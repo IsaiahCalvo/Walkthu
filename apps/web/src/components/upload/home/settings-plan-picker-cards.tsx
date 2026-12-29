@@ -13,7 +13,6 @@ import {
   planTierCardState,
   planTierFeatures,
   planTierPrice,
-  proTierDisplayName,
   proTierFeatures,
   type PlanPickerView,
   type SuiteOffer,
@@ -177,7 +176,7 @@ export function ProTierCard({
   return (
     <div className={PLAN_CARD} data-current={current || undefined} style={planCardStyle(current, false)}>
       <div className="mb-4 border-b border-[var(--border)] pb-4">
-        <h3 className="mb-1 text-[14px] font-bold">{proTierDisplayName(tier)}</h3>
+        <h3 className="mb-1 text-[14px] font-bold">Pro</h3>
         <PlanPrice amount={amount} period={`/${period}`} />
       </div>
       <FeatureList features={proTierFeatures(tier)} />
@@ -268,8 +267,8 @@ export function EnterpriseCheckoutPanel({
             className="mt-3 max-w-[56ch] text-[12px] leading-[1.45]"
             style={{ color: "var(--text-3)" }}
           >
-            Starts at 3 seats. Stripe handles the seat quantity at checkout;
-            Claude/OpenAI overages are metered separately for Enterprise only.
+            Starts at 3 seats. You pick how many when you pay. Transcription and
+            summaries are billed by use.
           </p>
           {!hasWorkspace ? (
             <label className="mt-4 block">
@@ -287,7 +286,7 @@ export function EnterpriseCheckoutPanel({
                   background: "var(--paper)",
                   color: "var(--ink)",
                 }}
-                placeholder="Calvo Electric"
+                placeholder="Your company"
               />
             </label>
           ) : null}

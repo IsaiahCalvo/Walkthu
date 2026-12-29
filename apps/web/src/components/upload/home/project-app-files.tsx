@@ -28,7 +28,7 @@ const BUTTON = `${buttonClass("ghost")} aria-disabled:cursor-not-allowed aria-di
 export const SURVEY_PDF_ONLY = "This brings the PDF without its Survey marks and comments. To bring marks too, use Send to Walkthru in Survey.";
 
 export function ProjectAppFiles({
-  app, title, files, total, searching = false, project, importing, importError, onImport, onExplain, selectedId = null, nothing,
+  app, title, files, total, searching = false, project, importing, importError, onImport, onExplain, selectedId = null, nothing, sentFiles = "ready", onRetrySent,
 }: {
   app: "Survey" | "Plot";
   title: string;
@@ -46,13 +46,16 @@ export function ProjectAppFiles({
   /** The file a link named (?doc=), in the selected fill. */
   selectedId?: string | null;
   nothing?: string;
+  /** The files sent here from this app are read on their own. */
+  sentFiles?: "loading" | "failed" | "ready";
+  onRetrySent?: () => void;
 }) {
   const plural = title.toLowerCase().replace(app.toLowerCase(), app);
   return (
     <section aria-label={title} className="min-w-0">
       <h3 className={`mb-1 flex h-7 items-center gap-1.5 ${LABEL}`}>
         {title}
-        <span className="font-normal tabular-nums">{files.length}</span>
+        {files.length || sentFiles === "ready" ? <span className="font-normal tabular-nums">{files.length}</span> : null}
       </h3>
       {onImport && project.role !== "viewer" && files.some(({ sent }) => !sent) ? <p className="mb-1 text-[12px] leading-[1.4] text-[var(--ink-soft)]">{SURVEY_PDF_ONLY}</p> : null}
       {files.length ? (
@@ -72,9 +75,15 @@ export function ProjectAppFiles({
             />
           ))}
         </ul>
-      ) : (
+      ) : null}
+      {sentFiles === "failed" ? (
+        <div role="alert" className={`flex min-h-11 items-center gap-3 px-2.5 py-1 ${PAGE_COUNT}`}>
+          <span>Could not load the files sent from {app}.</span>
+          <button type="button" className={BUTTON} onClick={onRetrySent}>Try again</button>
+        </div>
+      ) : files.length ? null : (
         <p className={`flex min-h-11 items-center px-2.5 py-1 ${PAGE_COUNT}`}>
-          {searching && total ? `No ${plural} match your search.` : nothing ?? `No ${plural} in this project yet.`}
+          {sentFiles === "loading" ? null : searching && total ? `No ${plural} match your search.` : nothing ?? `No ${plural} in this project yet.`}
         </p>
       )}
     </section>

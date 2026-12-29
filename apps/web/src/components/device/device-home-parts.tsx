@@ -28,6 +28,7 @@ import type { HomeSection, Walkthrough } from "@/components/upload/home/home-typ
 import { PhoneHeaderRow } from "@/components/upload/home/phone-header";
 import { NewProjectButton } from "@/components/upload/home/projects-panel-parts";
 import { SELECT_ICONS, SelectToggle, type SelectAction } from "@/components/upload/home/select-mode-bar";
+import { afterUndoWindow } from "@/vendor/survey-home/undoWindow.js";
 import { goSignIn, SignInLink } from "./sign-in-link";
 
 /** Survey's cloudDocumentSelectionBlock for a visitor. */
@@ -251,7 +252,7 @@ export function useFirstPagePictures(files: DeviceWalkthrough[] | null) {
  */
 export function useDeleteWithUndo(onDelete: (ids: string[]) => Promise<void> | void, toast: HomeToast) {
   const [goneIds, setGoneIds] = useState<ReadonlySet<string>>(() => new Set());
-  const pending = useRef<{ ids: string[]; timer: number } | null>(null);
+  const pending = useRef<{ ids: string[]; callOff: () => void } | null>(null);
   const deleteRef = useRef(onDelete);
   useEffect(() => {
     deleteRef.current = onDelete;
@@ -261,7 +262,7 @@ export function useDeleteWithUndo(onDelete: (ids: string[]) => Promise<void> | v
     const batch = pending.current;
     if (!batch) return;
     pending.current = null;
-    window.clearTimeout(batch.timer);
+    batch.callOff();
     void deleteRef.current(batch.ids);
   }, []);
   useEffect(() => commit, [commit]);
@@ -269,13 +270,13 @@ export function useDeleteWithUndo(onDelete: (ids: string[]) => Promise<void> | v
   const remove = useCallback((rows: Walkthrough[]) => {
     if (!rows.length) return;
     if (pending.current) {
-      window.clearTimeout(pending.current.timer);
+      pending.current.callOff();
       toast.hide();
     }
     const ids = [...(pending.current?.ids ?? []), ...rows.map((row) => row.id)];
     setGoneIds((gone) => new Set([...gone, ...ids]));
     // A moment past the toast's own time, so its Undo always works.
-    const batch = { ids, timer: window.setTimeout(commit, HOME_UNDO_MANY_TOAST_MS + 400) };
+    const batch = { ids, callOff: afterUndoWindow(commit, HOME_UNDO_MANY_TOAST_MS + 400) };
     pending.current = batch;
     toast.show({
       text: `${ids.length === 1 ? rows[0].name : `${ids.length} files`} deleted from this device`,
@@ -283,7 +284,7 @@ export function useDeleteWithUndo(onDelete: (ids: string[]) => Promise<void> | v
       undo: () => {
         if (pending.current !== batch) return;
         pending.current = null;
-        window.clearTimeout(batch.timer);
+        batch.callOff();
         setGoneIds((gone) => new Set([...gone].filter((id) => !ids.includes(id))));
       },
     });

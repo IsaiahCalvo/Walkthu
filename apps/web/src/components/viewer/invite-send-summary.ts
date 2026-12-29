@@ -40,9 +40,3 @@ export function summarizeInviteSend(sends: readonly InviteSend[], role: string):
     total: sends.length,
   };
 }
-
-/** The addresses typed, split on spaces, commas and semicolons, each once. */
-export function parseInviteEmails(raw: string): string[] {
-  const typed = raw.split(/[\s,;]+/).map((part) => part.trim().toLowerCase());
-  return [...new Set(typed.filter((part) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(part)))];
-}

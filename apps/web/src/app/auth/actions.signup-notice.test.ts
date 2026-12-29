@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const signUpMock = vi.fn();
 const signOutMock = vi.fn();
 const resetPasswordForEmailMock = vi.fn();
+const resendMock = vi.fn();
 const cookieSet = vi.fn();
 
 vi.mock("next/headers", () => ({
@@ -24,11 +25,11 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/utils/supabase/server", () => ({
   createClient: async () => ({
-    auth: { signUp: signUpMock, signOut: signOutMock, resetPasswordForEmail: resetPasswordForEmailMock },
+    auth: { signUp: signUpMock, signOut: signOutMock, resetPasswordForEmail: resetPasswordForEmailMock, resend: resendMock },
   }),
 }));
 
-import { requestPasswordResetAction, signUpAction } from "./actions";
+import { requestPasswordResetAction, resendConfirmationAction, signUpAction } from "./actions";
 import { SIGN_IN_EMAIL_COOKIE } from "@/lib/sign-in-email-cookie";
 
 async function redirectOf(promise: Promise<unknown>): Promise<URL> {
@@ -51,6 +52,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   signUpMock.mockResolvedValue({ data: { session: null }, error: null });
   resetPasswordForEmailMock.mockResolvedValue({ error: null });
+  resendMock.mockResolvedValue({ error: null });
 });
 
 describe("sign-up comes back as a note, not an error", () => {
@@ -80,5 +82,32 @@ describe("sign-up comes back as a note, not an error", () => {
     expect(url.searchParams.get("error")).toBeNull();
     expect(url.searchParams.get("notice")).toMatch(/reset link is on its way/);
     expect(url.searchParams.get("step")).toBeNull();
+  });
+});
+
+describe("the confirmation email can be sent again", () => {
+  it("asks for the sign-up email again and stays on the confirm step", async () => {
+    const url = await redirectOf(resendConfirmationAction(form("new@example.com")));
+    expect(resendMock).toHaveBeenCalledWith(expect.objectContaining({ type: "signup", email: "new@example.com" }));
+    expect(url.searchParams.get("step")).toBe("confirm");
+    expect(url.searchParams.get("error")).toBeNull();
+    expect(url.toString()).not.toContain("example.com");
+  });
+
+  it("answers an unknown email, or one asked for too soon, the same way", async () => {
+    const sent = await redirectOf(resendConfirmationAction(form("a@example.com")));
+    for (const error of [
+      { status: 400, code: "user_not_found" },
+      { status: 429, code: "over_email_send_rate_limit" },
+    ]) {
+      resendMock.mockResolvedValueOnce({ error });
+      expect((await redirectOf(resendConfirmationAction(form("a@example.com")))).toString()).toBe(sent.toString());
+    }
+  });
+
+  it("says so when the sign-in service is down", async () => {
+    resendMock.mockResolvedValueOnce({ error: { name: "AuthRetryableFetchError", status: 503, message: "x" } });
+    const url = await redirectOf(resendConfirmationAction(form("a@example.com")));
+    expect(url.searchParams.get("error")).toMatch(/^Could not send the email/);
   });
 });

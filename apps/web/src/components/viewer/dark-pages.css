@@ -1,0 +1,28 @@
+/*
+ * Dark pages: black marks (dark-pages.ts; Survey's styles/darkPages.css).
+ * Marks keep their real colours on a dark page, but for black: a black mark
+ * on near-black paper could not be seen, so it shows in the soft white the
+ * page's own black ink turns to. Only on screen: the saved mark and exports
+ * stay black.
+ *
+ * Strokes, pen lines and filled line ends (filled shapes with no stroke), a
+ * measurement's words, and words in a box with no fill. A black fill stays
+ * black, so words on it stay readable.
+ */
+@media screen {
+  html[data-dark-pages="on"] :is(svg[data-stroke-layer-page], [data-pdf-imported-annotation-layer])
+    :is([stroke="#000"], [stroke="#000000"], [stroke="black"]):not(mask *, clipPath *) {
+    stroke: #e6e6e6;
+  }
+  html[data-dark-pages="on"] :is(svg[data-stroke-layer-page], [data-pdf-imported-annotation-layer])
+    :is(path[stroke="none"], path:not([stroke]), text:not([stroke])):is([fill="#000"], [fill="#000000"], [fill="black"]):not(
+      [data-cloud-fill], [data-text-frame-cloud-fill], mask *, clipPath *
+    ) {
+    fill: #e6e6e6;
+  }
+  html[data-dark-pages="on"] svg[data-stroke-layer-page]
+    g:not(:has(> [data-text-frame]:not([fill="none"]), > [data-text-frame-cloud-fill]))
+    > foreignObject > [data-mark-font][style*="color: rgb(0, 0, 0)"] {
+    color: #e6e6e6 !important;
+  }
+}

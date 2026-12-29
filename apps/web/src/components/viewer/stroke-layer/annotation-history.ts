@@ -1,7 +1,12 @@
+/**
+ * How much a walk's Undo keeps. A step past `maxCommandBytes` can't be undone,
+ * so the room is wide: at 1 MB, deleting 1,100 lines left an Undo that brought
+ * back 300 of them, and some 30 long pen marks left none at all.
+ */
 export const ANNOTATION_HISTORY_LIMITS = {
   maxCommands: 100,
-  maxCommandBytes: 1024 * 1024,
-  maxHistoryBytes: 4 * 1024 * 1024,
+  maxCommandBytes: 64 * 1024 * 1024,
+  maxHistoryBytes: 64 * 1024 * 1024,
 } as const;
 
 export type AnnotationHistoryCommand<TPayload> = {
@@ -28,7 +33,7 @@ export function pushConfirmedHistory<TPayload>(
   state: AnnotationHistoryState<TPayload>,
   command: AnnotationHistoryCommand<TPayload>,
 ): AnnotationHistoryState<TPayload> {
-  const bytes = jsonBytes(command);
+  const bytes = commandBytes(command);
   if (bytes === null || bytes > ANNOTATION_HISTORY_LIMITS.maxCommandBytes) {
     return state.future.length === 0 ? state : { past: state.past, future: [] };
   }
@@ -103,10 +108,39 @@ export function popHistory<TPayload>(
 export function entryForCommand<TPayload>(
   command: AnnotationHistoryCommand<TPayload>,
 ): AnnotationHistoryEntry<TPayload> | null {
-  const bytes = jsonBytes(command);
+  const bytes = commandBytes(command);
   return bytes === null || bytes > ANNOTATION_HISTORY_LIMITS.maxCommandBytes
     ? null
     : { command, bytes };
+}
+
+/**
+ * A step's size. One made of several saves holds the same parts for undo and
+ * redo and grows a part at a time, so each part is counted and measured once.
+ */
+function commandBytes(command: AnnotationHistoryCommand<unknown>): number | null {
+  const payloads = command.undo === command.redo ? [command.undo] : [command.undo, command.redo];
+  let total = 0;
+  for (const payload of payloads) {
+    const parts = (payload as { parts?: unknown } | null)?.parts;
+    for (const piece of Array.isArray(parts) ? parts : [payload]) {
+      const bytes = measured(piece);
+      if (bytes === null) return null;
+      total += bytes;
+    }
+  }
+  return total;
+}
+
+const measuredBytes = new WeakMap<object, number>();
+
+function measured(value: unknown): number | null {
+  if (typeof value !== "object" || value === null) return jsonBytes(value);
+  const known = measuredBytes.get(value);
+  if (known !== undefined) return known;
+  const bytes = jsonBytes(value);
+  if (bytes !== null) measuredBytes.set(value, bytes);
+  return bytes;
 }
 
 function jsonBytes(value: unknown): number | null {

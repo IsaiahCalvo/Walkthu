@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState, type ReactNode } from "react";
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import {
   requestPasswordResetAction,
+  resendConfirmationAction,
   signInAction,
   signInWithCompanyAction,
   signInWithOAuthAction,
@@ -25,6 +26,7 @@ import {
   AUTH_SUB,
   AUTH_TITLE,
 } from "./auth-look";
+import { EMAIL_NOT_CONFIRMED_MESSAGE } from "@/lib/auth-errors";
 import { AuthSubmitButton } from "./auth-submit-button";
 import { AuthTermsNote } from "./auth-terms-note";
 import { OAuthProviderIcon } from "./oauth-provider-icon";
@@ -64,6 +66,41 @@ function keepOAuthProviderCount(count: number) {
   } catch {
     // Private mode: the next visit reserves the default.
   }
+}
+
+const RESEND_WAIT_SECONDS = 30;
+
+/** The sign-in form's other button: it needs the same email and security check. */
+const signInOrResend = (formData: FormData) =>
+  formData.get("intent") === "resend" ? resendConfirmationAction(formData) : signInAction(formData);
+
+/** "Resend confirmation email", with Survey's 30 seconds between two. */
+function ResendConfirmation({ wait, busy, disabled }: { wait: boolean; busy: boolean; disabled: boolean }) {
+  const [left, setLeft] = useState(wait ? RESEND_WAIT_SECONDS : 0);
+  useEffect(() => {
+    if (!wait) return;
+    const until = Date.now() + RESEND_WAIT_SECONDS * 1000;
+    const timer = window.setInterval(() => {
+      const seconds = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+      setLeft(seconds);
+      if (!seconds) window.clearInterval(timer);
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [wait]);
+  return (
+    <button
+      type="submit"
+      name="intent"
+      value="resend"
+      // It sends no password, so an empty one must not stop it.
+      formNoValidate
+      disabled={disabled || left > 0}
+      aria-busy={busy || undefined}
+      className={`${AUTH_PROVIDER} mt-3 tabular-nums disabled:cursor-not-allowed aria-busy:!cursor-progress ${left > 0 ? "!text-[var(--text-off)]" : ""}`}
+    >
+      {busy ? "Sending…" : left > 0 ? `Resend available in ${left}s` : "Resend confirmation email"}
+    </button>
+  );
 }
 
 /**
@@ -107,6 +144,10 @@ export function AuthForms({
   const Title = dialog ? "h2" : "h1";
   const card = dialog ? undefined : AUTH_CARD;
   const [typedEmail, setTypedEmail] = useState("");
+  // The email typed on one card waits on the next one (Forgot password?,
+  // Create an account, back), as in Survey's dialog.
+  const [keptEmail, setKeptEmail] = useState("");
+  const startEmail = typedEmail || keptEmail;
   const [serverOAuthProviders, setServerOAuthProviders] = useState<OAuthProvider[] | null>(
     bootstrapOAuthProviders ?? null,
   );
@@ -172,16 +213,18 @@ export function AuthForms({
     };
   }, [error, notice, bootstrapOAuthProviders]);
 
+  const pageRef = useRef<HTMLDivElement>(null);
   const nextField = next === "/" ? null : <input type="hidden" name="next" value={next} />;
   const go = (nextView?: AuthView) => ({
     href: authHref(next, nextView),
     // The dialog changes its own card; the page follows the link.
-    onClick: onView
-      ? (event: React.MouseEvent) => {
-          event.preventDefault();
-          onView(nextView);
-        }
-      : undefined,
+    onClick: (event: React.MouseEvent) => {
+      const typed = pageRef.current?.querySelector<HTMLInputElement>("input[type=email]");
+      if (typed) setKeptEmail(typed.value.trim());
+      if (!onView) return;
+      event.preventDefault();
+      onView(nextView);
+    },
   });
   const isCreateView = view === "create";
   const isForgotView = view === "forgot";
@@ -197,7 +240,6 @@ export function AuthForms({
   useEffect(() => {
     if (knownOAuthProviders) keepOAuthProviderCount(knownOAuthProviders.length);
   }, [knownOAuthProviders]);
-  const pageRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // As Survey: a card opens with the cursor in its first empty field. Not on
     // a touch screen, where that throws the keyboard over half the page.
@@ -206,7 +248,7 @@ export function AuthForms({
     if (document.activeElement instanceof HTMLInputElement) return;
     const fields = [...page.querySelectorAll<HTMLInputElement>("input:not([type=hidden], [type=checkbox])")];
     (fields.find((field) => !field.value) ?? fields[0])?.focus();
-  }, [view, typedEmail]);
+  }, [view, startEmail]);
   const displayError = submitError ?? error;
   const errorBox = displayError ? (
     <p role="alert" className={AUTH_ERROR}>
@@ -289,6 +331,7 @@ export function AuthForms({
             type="email"
             required
             autoComplete="email"
+            defaultValue={startEmail}
             placeholder="you@example.com"
             className={AUTH_INPUT}
           />
@@ -348,7 +391,7 @@ export function AuthForms({
                 One free {SUITE_ACCOUNT_NAME} for Survey, Walkthru and Plot
               </p>
               {errorBox}
-              <SignUpFields />
+              <SignUpFields email={startEmail} />
               <TurnstileWidget key={challengeAttempt} />
               <AuthSubmitButton busy={busyWith === "form"} disabled={busy} busyLabel="Creating account…">
                 Create account
@@ -357,7 +400,7 @@ export function AuthForms({
           ) : (
             <form
               onSubmit={handleActionSubmit(
-                signInAction,
+                signInOrResend,
                 "Could not sign in right now. Check your connection and try again.",
                 "Could not sign in right now. The sign-in service is unavailable—please try again in a moment.",
                 true,
@@ -380,8 +423,8 @@ export function AuthForms({
                 type="email"
                 required
                 autoComplete="email"
-                defaultValue={typedEmail}
-                key={typedEmail ? `email-${typedEmail}` : "email-empty"}
+                defaultValue={startEmail}
+                key={startEmail ? `email-${startEmail}` : "email-empty"}
                 placeholder="you@example.com"
                 className={AUTH_INPUT}
               />
@@ -390,6 +433,15 @@ export function AuthForms({
               <AuthSubmitButton busy={busyWith === "form"} disabled={busy} busyLabel="Signing in…">
                 Sign in
               </AuthSubmitButton>
+              {justSignedUp || error === EMAIL_NOT_CONFIRMED_MESSAGE ? (
+                <ResendConfirmation
+                  // Each email sent starts the wait again.
+                  key={`${justSignedUp}-${answer}`}
+                  wait={justSignedUp}
+                  busy={busyWith === "resend"}
+                  disabled={busy}
+                />
+              ) : null}
             </form>
           )}
 

@@ -9,6 +9,7 @@ import { duplicateProject, leaveProject } from "./project-data";
 import { forgetDropProjects } from "./document-drag";
 import { RenameWalkthroughDialog } from "./rename-walkthrough-dialog";
 import { failureReason, failureWords } from "@/vendor/survey-home/failureWords.js";
+import { afterUndoWindow } from "@/vendor/survey-home/undoWindow.js";
 
 /** Survey's own words for what a role may not do. */
 export const PROJECT_OWNER_ONLY = "Only the project owner can do this";
@@ -119,7 +120,7 @@ export function useProjectListActions({
     if (!userId) return;
     hide([entry.id], true);
     const go = () => {
-      clearTimeout(timer);
+      callOff();
       leavingNow.current.delete(entry.id);
       leaveProject(entry.id, userId).then(() => {
         forgetDropProjects();
@@ -129,12 +130,12 @@ export function useProjectListActions({
         showToast({ kind: "error", text: failureWords("Could not save that change", error) });
       });
     };
-    const timer = setTimeout(go, HOME_UNDO_TOAST_MS);
+    const callOff = afterUndoWindow(go, HOME_UNDO_TOAST_MS);
     leavingNow.current.set(entry.id, go);
     showToast({
       text: `You left ${entry.name}`,
       undo: () => {
-        clearTimeout(timer);
+        callOff();
         leavingNow.current.delete(entry.id);
         hide([entry.id], false);
       },
