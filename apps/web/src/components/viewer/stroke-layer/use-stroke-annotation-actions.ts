@@ -167,6 +167,11 @@ export function useStrokeAnnotationActions({
   const activeViewer = useViewerActiveState();
   const ownsActiveViewer =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
+  // Once this walk was on screen, its marks are this viewer's to send, also
+  // behind Home or another tab (marks-shown.ts), until its tab closes.
+  const [takenWalk, setTakenWalk] = useState(ownsActiveViewer ? walkthroughId : null);
+  if (ownsActiveViewer && takenWalk !== walkthroughId) setTakenWalk(walkthroughId);
+  const sendsMarks = takenWalk === walkthroughId;
   const [mutationError, setMutationError] = useState<{
     message: string;
     retryable: boolean;
@@ -560,7 +565,8 @@ export function useStrokeAnnotationActions({
       /** True when the Undo step was made before this save. */
       stepMade?: () => boolean,
     ): Promise<void> => {
-      if (!requireActiveViewer()) return;
+      // A replay is the rest of a save already made, which goes on behind Home.
+      if (!replayTempId && !requireActiveViewer()) return;
       let changes: SavedStrokeMutation[] = [];
       if (typeof wanted !== "function") {
         // Locked marks keep still: they can only be unlocked or reordered.
@@ -1011,6 +1017,18 @@ export function useStrokeAnnotationActions({
         }
       }
     }
+    // Back on this walk: send now what still waits.
+    flushRef.current();
+  }, [
+    addOptimisticAnnotation,
+    markAnnotationDeleted,
+    ownsActiveViewer,
+    restoreAnnotationDeleted,
+    setAnnotationPatch,
+    walkthroughId,
+  ]);
+  useEffect(() => {
+    if (!sendsMarks || isDeviceWalkthrough(walkthroughId)) return;
     let cancelled = false;
     // A retry nobody asked for doesn't repeat "timed out, try again".
     let quiet = false;
@@ -1066,7 +1084,7 @@ export function useStrokeAnnotationActions({
           const real = savedAnnotationToRecord(saved);
           if (deletedPendingRef.current.delete(mark.tempId)) {
             // Deleted here while it was on its way up: delete the saved copy.
-            void commitSavedRef.current([{ annotation: real, stroke: null }], cryptoRandomUuid());
+            void commitSavedRef.current([{ annotation: real, stroke: null }], cryptoRandomUuid(), null, mark.tempId);
             return;
           }
           onRowsSavedRef.current?.([keptRow(real.id, real.revision ?? FIRST_REVISION, real.updated_at, real.stroke)]);
@@ -1127,13 +1145,10 @@ export function useStrokeAnnotationActions({
       stopRetry();
     };
   }, [
-    addOptimisticAnnotation,
-    markAnnotationDeleted,
-    restoreAnnotationDeleted,
     setAnnotationPatch,
-    ownsActiveViewer,
     removeOptimisticAnnotation,
     reconcileCreatedMark,
+    sendsMarks,
     walkthroughId,
   ]);
 

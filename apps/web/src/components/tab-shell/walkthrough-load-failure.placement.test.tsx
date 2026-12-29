@@ -45,4 +45,11 @@ describe("compact load notice placement (#651)", () => {
     await act(async () => {});
     expect(screen.getByTestId("area").contains(screen.getByRole("alert"))).toBe(true);
   });
+
+  it("stands under an open Node card and can be put away (KAL-1017)", () => {
+    render(<div data-popup-portal>{notice}</div>);
+    expect(document.querySelector("[data-load-failure]")?.className).toContain("z-[9]");
+    act(() => screen.getByRole("button", { name: "Close notice" }).click());
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
 });

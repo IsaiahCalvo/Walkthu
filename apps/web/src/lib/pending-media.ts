@@ -196,13 +196,17 @@ export async function renamePendingMediaNode(
   env?: PendingMediaEnv,
 ): Promise<void> {
   try {
-    const rows = await withStore<StoredMedia[]>(env, "readonly", (store) =>
-      store.index("walkthroughId").getAll(walkthroughId),
-    );
-    for (const row of rows) {
-      if (row.nodeId !== fromNodeId) continue;
-      await withStore(env, "readwrite", (store) => store.put({ ...row, nodeId: toNodeId }));
-    }
+    // In one go: one at a time, a sender in between took the first file and
+    // left the rest for its next look (KAL-1017).
+    await withStore<StoredMedia[]>(env, "readwrite", (store) => {
+      const all = store.index("walkthroughId").getAll(walkthroughId);
+      all.addEventListener("success", () => {
+        for (const row of all.result as StoredMedia[]) {
+          if (row.nodeId === fromNodeId) store.put({ ...row, nodeId: toNodeId });
+        }
+      });
+      return all;
+    });
   } catch {
     /* nothing kept */
   }

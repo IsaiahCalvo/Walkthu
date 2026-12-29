@@ -3,7 +3,7 @@
 import "fake-indexeddb/auto";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { countPendingMedia, listPendingMedia } from "@/lib/pending-media";
+import { countPendingMedia, listPendingMedia, renamePendingMediaNode } from "@/lib/pending-media";
 import { uploadPinAudio } from "@/lib/pin-audio";
 import { AudioCarousel } from "./audio-carousel";
 import { uploadOrKeepAudio } from "./audio-upload-or-keep";
@@ -86,6 +86,27 @@ describe("audio put on a Node with no connection (KAL-1017)", () => {
     expect(upload).not.toHaveBeenCalled();
     expect(await flushPendingMedia(walkthroughId, dispatch)).toBe(0);
     expect(await countPendingMedia(walkthroughId)).toBe(1);
+  });
+
+  it("sends a file whose Node was saved during a run right behind it", async () => {
+    const walkthroughId = walk();
+    const dispatch = vi.fn();
+    upload.mockResolvedValueOnce(offline);
+    await uploadOrKeepAudio({ dispatch, walkthroughId, clip: clip(), localId: "l-a" });
+    await uploadOrKeepAudio({ dispatch, walkthroughId, clip: clip("optimistic-9"), localId: "l-b" });
+    let answer = (_: typeof saved) => {};
+    upload.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    upload.mockResolvedValueOnce(saved);
+    const first = flushPendingMedia(walkthroughId, dispatch);
+    await vi.waitFor(() => expect(upload).toHaveBeenCalledTimes(2));
+
+    await renamePendingMediaNode(walkthroughId, "optimistic-9", "node-9");
+    const second = flushPendingMedia(walkthroughId, dispatch);
+    answer(saved);
+    expect(await first).toBe(1);
+    expect(await second).toBe(2);
+    expect(upload).toHaveBeenLastCalledWith(expect.objectContaining({ nodeId: "node-9" }));
+    expect(await countPendingMedia(walkthroughId)).toBe(0);
   });
 
   it("says why a clip can never go up, and keeps nothing", async () => {
