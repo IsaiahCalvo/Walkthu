@@ -60,6 +60,34 @@ describe("Walkthru's photo viewer wears Survey's look (KAL-925)", () => {
     }
   });
 
+  it("asks for a photo that did not come again: Try again, the connection back, and the next opening", () => {
+    const box = (open: boolean) => <MediaLightbox open={open} items={ITEMS} initialIndex={0} onClose={vi.fn()} />;
+    const { rerender } = render(box(true));
+    const image = () => screen.getByTestId("lightbox-image");
+    const fail = () => {
+      const lost = image();
+      fireEvent.error(lost);
+      expect(screen.getByRole("alert")).toHaveTextContent("Couldn’t open this photo. Check your connection and try again.");
+      return lost;
+    };
+    const asked = (lost: HTMLElement) => {
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(image()).not.toBe(lost);
+      expect(image()).toBeVisible();
+    };
+
+    let lost = fail();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    asked(lost);
+    lost = fail();
+    act(() => void window.dispatchEvent(new Event("online")));
+    asked(lost);
+    lost = fail();
+    rerender(box(false));
+    rerender(box(true));
+    asked(lost);
+  });
+
   it("titles the card with the counter and the shared close", () => {
     render(<MediaLightbox open items={ITEMS} initialIndex={1} onClose={vi.fn()} />);
     expect(screen.getByTestId("lightbox-counter")).toHaveTextContent("Photo 2 of 3");

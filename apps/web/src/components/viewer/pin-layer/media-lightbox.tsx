@@ -9,6 +9,7 @@ import { DialogCloseButton } from "@/components/dialog-close-button";
 import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 import { seekByKey } from "../media-seek";
 import { isClickOutsideDialog } from "../share-modal-behavior";
+import { buttonClass } from "@/components/upload/home/home-control-classes";
 import {
   CHECKERBOARD_STYLE,
   LIGHTBOX_BODY_CLASS,
@@ -85,6 +86,20 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
     setFailed(true);
   };
 
+  // A picture that failed is asked for again only under a new key: by Try
+  // again, on the next opening, and when the connection is back.
+  const [tries, setTries] = useState(0);
+  const tryAgain = useCallback(() => {
+    setFailed(false);
+    setTries((n) => n + 1);
+  }, []);
+  const lostPhoto = failed && item?.kind === "photo";
+  useEffect(() => {
+    if (!lostPhoto) return;
+    window.addEventListener("online", tryAgain);
+    return () => window.removeEventListener("online", tryAgain);
+  }, [lostPhoto, tryAgain]);
+
   // Each opening starts at the item that was clicked. While it closes it
   // keeps showing the last item, so the fade-out never swaps the picture.
   const openedAt = open ? initialIndex : null;
@@ -94,6 +109,7 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
     if (openedAt !== null) {
       setIndex(openedAt);
       setRate(1);
+      if (lostPhoto) tryAgain();
     }
   }
 
@@ -287,14 +303,22 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
           )}
 
           {failed || !link ? (
-            <p role="alert" className="pointer-events-none absolute inset-x-14 z-10 text-center text-sm text-[var(--ink)]">
-              {isVideo && link ? "Couldn’t play this video. Press Play to retry."
-                : isImage ? "Photo unavailable." : "Video unavailable."}
-            </p>
+            <div className="pointer-events-none absolute inset-x-14 z-10 grid justify-items-center gap-3 text-center text-sm text-[var(--ink)]">
+              <p role="alert">
+                {!link ? (isImage ? "Photo unavailable." : "Video unavailable.")
+                  : isVideo ? "Couldn’t play this video. Press Play to retry."
+                  : "Couldn’t open this photo. Check your connection and try again."}
+              </p>
+              {link && isImage ? (
+                <button type="button" onClick={tryAgain} className={`${buttonClass("ghost")} pointer-events-auto phone:min-h-11`}>
+                  Try again
+                </button>
+              ) : null}
+            </div>
           ) : null}
           {isImage && (
             <img
-              key={item.id}
+              key={`${item.id} ${tries}`}
               src={link ?? undefined}
               onError={onLinkFailed}
               alt=""
