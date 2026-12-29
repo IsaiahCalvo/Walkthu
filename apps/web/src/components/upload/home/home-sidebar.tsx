@@ -176,7 +176,9 @@ export function EditorialSidebar({
         >
           {icon}
         </span>
-        <span className="min-w-0 flex-1 truncate">{label}</span>
+        {/* The word is never cut for its count: from 100 files on, both are 4px
+            too wide, and the count takes that from the padding, as in Survey. */}
+        <span className={trailing ? "flex-auto whitespace-nowrap" : "min-w-0 flex-1 truncate"}>{label}</span>
         {trailing}
       </button>
     );

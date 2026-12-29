@@ -75,8 +75,45 @@ describe("Node changes made with no connection (KAL-688)", () => {
     expect(listPendingNodeChanges("w1")[0]?.fields).toMatchObject({ title: "C-1" });
     show("visible");
     expect(listPendingNodeChanges("w1")[0]?.fields).toMatchObject({ title: "C-1" });
+    // It goes up once the save before it has its answer.
+    await vi.waitFor(() => expect(answers.length).toBe(2));
     answers.slice(1).forEach((answer) => answer({ ok: true, updatedAt: "now" }));
     await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+  });
+
+  it("never lets an older move without an answer put a Node back (KAL-1048)", async () => {
+    let lose = (_: Error) => {};
+    updateNodeAction.mockImplementationOnce(() => new Promise((_, reject) => { lose = reject; }));
+    const place = { pageIndex: 0, floorId: "f1" };
+    const a = { xPct: 0.1, yPct: 0.1, ...place };
+    const b = { xPct: 0.2, yPct: 0.2, ...place };
+    const c = { xPct: 0.3, yPct: 0.3, ...place };
+    const older = saveNodeChange("w1", "n1", b, a);
+    updateNodeAction.mockResolvedValue({ ok: true, updatedAt: "now" });
+    expect(await saveNodeChange("w1", "n1", c, b)).toMatchObject({ queued: true });
+    // The newer move waits its turn behind the one still on its way.
+    expect(updateNodeAction).toHaveBeenCalledTimes(1);
+    lose(new Error("Failed to fetch"));
+    expect(await older).toMatchObject({ queued: true });
+    await flushPendingNodeChanges("w1");
+    expect(updateNodeAction).toHaveBeenCalledTimes(2);
+    expect(updateNodeAction).toHaveBeenLastCalledWith({ nodeId: "n1", ...c, expected: a });
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+  });
+
+  it("sends a newer move from where the older one landed", async () => {
+    let land = (_: unknown) => {};
+    updateNodeAction.mockImplementationOnce(() => new Promise((resolve) => { land = resolve; }));
+    updateNodeAction.mockResolvedValue({ ok: true, updatedAt: "later" });
+    const older = saveNodeChange("w1", "n1", { xPct: 0.2, yPct: 0.2 }, { xPct: 0.1, yPct: 0.1 });
+    await saveNodeChange("w1", "n1", { xPct: 0.3, yPct: 0.3 }, { xPct: 0.2, yPct: 0.2 });
+    land({ ok: true, updatedAt: "now" });
+    expect(await older).toEqual({ ok: true, updatedAt: "now" });
+    await flushPendingNodeChanges("w1");
+    expect(updateNodeAction).toHaveBeenLastCalledWith({
+      nodeId: "n1", xPct: 0.3, yPct: 0.3, expected: { xPct: 0.2, yPct: 0.2 },
+    });
     expect(listPendingNodeChanges("w1")).toEqual([]);
   });
 

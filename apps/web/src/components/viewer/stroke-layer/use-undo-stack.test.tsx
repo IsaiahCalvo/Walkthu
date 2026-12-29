@@ -90,7 +90,9 @@ describe("useUndoStack", () => {
     expect(apply).toHaveBeenLastCalledWith("redo", authoritative);
   });
 
-  it("serializes replay and ignores commands while inactive", async () => {
+  // KAL-1048: a step saved while an Undo was running was thrown away, so what
+  // it made could never be undone.
+  it("serializes replay and keeps a step made meanwhile", async () => {
     let release!: () => void;
     const apply = vi.fn(
       () =>
@@ -102,15 +104,12 @@ describe("useUndoStack", () => {
       useUndoStack({ walkthroughId: "walk-1", ownsActiveViewer: true, apply }),
     );
     act(() => result.current.commit(command));
+    const newer = { walkthroughId: "walk-1", undo: { revision: 99 }, redo: { revision: 100 } };
     let first!: Promise<void>;
     act(() => {
       first = result.current.undo();
       void result.current.undo();
-      result.current.commit({
-        walkthroughId: "walk-1",
-        undo: { revision: 99 },
-        redo: { revision: 100 },
-      });
+      result.current.commit(newer);
     });
     expect(apply).toHaveBeenCalledTimes(1);
     release();
@@ -120,7 +119,7 @@ describe("useUndoStack", () => {
     act(() => {
       second = result.current.undo();
     });
-    expect(apply).toHaveBeenLastCalledWith("undo", command);
+    expect(apply).toHaveBeenLastCalledWith("undo", newer);
     release();
     await act(() => second);
   });

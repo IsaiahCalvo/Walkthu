@@ -21,7 +21,7 @@ vi.mock("@/lib/row-notes", () => ({
 }));
 vi.mock("./stroke-outbox", () => ({
   hasPendingMarkChangeFor: (_walk: string, id: string) => id === live.waitingChange,
-  isPendingMarkId: (_walk: string, id: string) => id === live.waitingMark,
+  isMarkNotSettled: (_walk: string, id: string) => id === live.waitingMark,
 }));
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({
@@ -145,7 +145,7 @@ it("waits for this person's own save, and reads again when one ran meanwhile", a
 it("keeps what this person did with no connection, and what a slow save left behind", async () => {
   const { shown, hear } = await open();
   live.waitingChange = "a";
-  live.waitingMark = "optimistic-b";
+  live.waitingMark = "b";
   live.answers = [[row("a", 2), row("b"), row("c")]];
   hear(note(["a", 2], ["b", 1], ["c", 1]));
   await wait(100);

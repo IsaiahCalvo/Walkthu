@@ -5,9 +5,12 @@ import type { AnnotationRecord } from "@/lib/walkthroughs";
 import {
   dropPendingMark,
   flushPendingMarks,
+  countMarksToSend,
   isPendingMarkId,
   keepPendingMark,
+  listPendingMarkChanges,
   listPendingMarks,
+  takeOffPendingMark,
   type PendingMark,
 } from "./stroke-outbox";
 
@@ -52,6 +55,52 @@ describe("marks drawn with no connection (KAL-687)", () => {
     expect(isPendingMarkId("w2", "optimistic-1")).toBe(false);
     dropPendingMark("w1", "optimistic-1");
     expect(listPendingMarks("w1")).toEqual([]);
+  });
+
+  it("takes a mark off the server too when its first save may have landed", async () => {
+    keepPendingMark("w1", { ...mark("optimistic-1"), maybeSent: true });
+    takeOffPendingMark("w1", "optimistic-1");
+    expect(listPendingMarks("w1")).toEqual([]);
+    expect(countMarksToSend("w1")).toBe(1);
+
+    const env = {
+      create: vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValue(savedResult("a-1")),
+      onSaved: vi.fn(),
+      onRefused: vi.fn(),
+      onTakenOff: vi.fn(),
+    };
+    await flushPendingMarks("w1", env);
+    expect(countMarksToSend("w1")).toBe(1);
+    await flushPendingMarks("w1", env);
+
+    expect(env.create.mock.calls[1]![0].mutationId).toBe("optimistic-1-mutation");
+    expect(env.onSaved).not.toHaveBeenCalled();
+    expect(env.onTakenOff).toHaveBeenCalledTimes(1);
+    expect(countMarksToSend("w1")).toBe(0);
+    expect(listPendingMarkChanges("w1").map((change) => change.operations)).toEqual([
+      [{ type: "delete", annotationId: "a-1", expectedRevision: 1 }],
+    ]);
+  });
+
+  it("forgets a mark that never went out, and keeps one brought back while its delete was on the way", async () => {
+    keepPendingMark("w1", mark("optimistic-1"));
+    takeOffPendingMark("w1", "optimistic-1");
+    expect(countMarksToSend("w1")).toBe(0);
+
+    const drawn = { ...mark("optimistic-2"), maybeSent: true as const };
+    keepPendingMark("w1", drawn);
+    takeOffPendingMark("w1", "optimistic-2");
+    const onSaved = vi.fn();
+    await flushPendingMarks("w1", {
+      create: vi.fn(async () => {
+        keepPendingMark("w1", drawn);
+        return savedResult("a-2");
+      }),
+      onSaved,
+      onRefused: vi.fn(),
+    });
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(listPendingMarkChanges("w1")).toEqual([]);
   });
 
   it("sends the same ids it was drawn with, then forgets it", async () => {

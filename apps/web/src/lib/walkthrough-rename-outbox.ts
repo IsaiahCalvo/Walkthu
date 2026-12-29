@@ -159,12 +159,24 @@ function queue(input: WalkthroughRenameInput, sent: boolean) {
 }
 
 /**
+ * Renames sent straight to the server with no answer yet. On a dead connection
+ * that takes a while, and the walk may be renamed again meanwhile: the older
+ * name then waits under the newer one, never over it (KAL-1048).
+ */
+const straight = new Map<string, { input: WalkthroughRenameInput; joined: boolean; answered: Promise<unknown> }>();
+
+/**
  * Renames a walk, or keeps the rename on this device when the server can't
  * be reached. A rename kept here answers `{ ok: true, queued: true }`.
  */
 export async function saveWalkthroughRename(
   input: WalkthroughRenameInput,
 ): Promise<SaveWalkthroughRenameResult> {
+  const before = straight.get(input.walkthroughId);
+  if (before && !before.joined) {
+    before.joined = true;
+    queue(before.input, true);
+  }
   if (readRow(input.walkthroughId)) {
     // An older rename still waits: this one joins it, so the older one
     // can never land last.
@@ -173,13 +185,21 @@ export async function saveWalkthroughRename(
     return { ok: true, queued: true };
   }
   const sent = !browserOffline();
-  const result = await renameOrUnreachable(input);
+  const answer = renameOrUnreachable(input);
+  const own = { input, joined: false, answered: answer.catch(() => {}) };
+  straight.set(input.walkthroughId, own);
+  const result = await answer.finally(() => straight.delete(input.walkthroughId));
   if (!isUnreachable(result)) return result;
-  queue(input, sent);
+  if (!own.joined) queue(input, sent);
   return { ok: true, queued: true };
 }
 
 async function sendOne(row: PendingWalkthroughRename): Promise<"kept" | "sent" | "again"> {
+  const before = straight.get(row.walkthroughId);
+  if (before) {
+    await before.answered;
+    return "again";
+  }
   const result = await renameOrUnreachable(row);
   if (isUnreachable(result)) {
     const now = readRow(row.walkthroughId);

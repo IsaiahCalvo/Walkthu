@@ -13,6 +13,7 @@ vi.mock("@/app/actions/node-actions", () => ({
 
 import {
   cancelQueuedDelete,
+  restoreNodeKeepingOffline,
   deleteNodeKeepingOffline,
   flushPendingNodeChanges,
   listPendingNodeChanges,
@@ -243,6 +244,18 @@ describe("Undo while an offline delete is going up", () => {
   });
 
   it("sends nothing more when the Node is deleted again before the Undo goes up", async () => {
+    const { flushing, land } = await deleteOnItsWay();
+    cancelQueuedDelete("w1", "n1");
+    expect(await deleteNodeKeepingOffline("w1", "n1")).toMatchObject({ ok: true, queued: true });
+    land({ ok: true });
+    await flushing;
+
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+    expect(restoreNodeAction).not.toHaveBeenCalled();
+    expect(deleteNodeAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("deletes it again when the Undo went up and its answer was lost", async () => {
     restoreNodeAction.mockImplementation(offline);
     const { flushing, land } = await deleteOnItsWay();
     cancelQueuedDelete("w1", "n1");
@@ -250,12 +263,27 @@ describe("Undo while an offline delete is going up", () => {
     await flushing;
 
     deleteNodeAction.mockReset();
-    expect(await deleteNodeKeepingOffline("w1", "n1")).toMatchObject({ ok: true, queued: true });
+    deleteNodeAction.mockResolvedValue({ ok: true });
     restoreNodeAction.mockReset();
+    expect(await deleteNodeKeepingOffline("w1", "n1")).toMatchObject({ ok: true, queued: true });
     await flushPendingNodeChanges("w1");
 
-    expect(listPendingNodeChanges("w1")).toEqual([]);
+    expect(deleteNodeAction).toHaveBeenCalledWith({ nodeId: "n1" });
     expect(restoreNodeAction).not.toHaveBeenCalled();
-    expect(deleteNodeAction).not.toHaveBeenCalled();
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+  });
+
+  it("keeps the Undo of a saved delete until the server answers", async () => {
+    restoreNodeAction.mockReset();
+    restoreNodeAction.mockImplementation(offline);
+    expect(await restoreNodeKeepingOffline("w1", "n1")).toBe(true);
+    await flushPendingNodeChanges("w1");
+    expect(listPendingNodeChanges("w1")).toEqual([{ nodeId: "n1", fields: {} }]);
+
+    restoreNodeAction.mockResolvedValue({ ok: true, updatedAt: "now" });
+    restoreNodeAction.mockClear();
+    await flushPendingNodeChanges("w1");
+    expect(restoreNodeAction).toHaveBeenCalledTimes(1);
+    expect(listPendingNodeChanges("w1")).toEqual([]);
   });
 });

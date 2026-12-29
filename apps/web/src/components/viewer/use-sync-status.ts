@@ -19,8 +19,8 @@ import { pendingWalkthroughRenameCount } from "@/lib/walkthrough-rename-outbox";
 import { pendingCommentCount } from "./comments/comments-store";
 import { countDrafts } from "./pin-layer/draft-resend";
 import { listPendingNodeChanges } from "./pin-layer/node-change-outbox";
-import { listPendingNodes } from "./pin-layer/node-outbox";
-import { listPendingMarkChanges, listPendingMarks } from "./stroke-layer/stroke-outbox";
+import { countNodesToSend } from "./pin-layer/node-outbox";
+import { countMarksToSend, listPendingMarkChanges } from "./stroke-layer/stroke-outbox";
 
 // Reads the offline outboxes for one walkthrough. They keep their rows in
 // localStorage and IndexedDB, so the count is read again every couple of
@@ -37,9 +37,9 @@ const SAVE_SHOWS_AFTER_MS = 400;
 /** Every change kept on this device that hasn't reached the server yet. */
 export async function countWaitingChanges(walkthroughId: string): Promise<number> {
   const local =
-    listPendingNodes(walkthroughId).length +
+    countNodesToSend(walkthroughId) +
     listPendingNodeChanges(walkthroughId).length +
-    listPendingMarks(walkthroughId).length +
+    countMarksToSend(walkthroughId) +
     listPendingMarkChanges(walkthroughId).length +
     pendingCommentCount(walkthroughId) +
     countDrafts(walkthroughId) +

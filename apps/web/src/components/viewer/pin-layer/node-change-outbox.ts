@@ -10,7 +10,7 @@ import {
 } from "@/app/actions/node-actions";
 import { nodeMovedSince, savedNodeTitle, type NodeBefore, type NodePlace } from "@/lib/node-change-conflict";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
-import { createInFlight } from "@/lib/in-flight";
+import { createInFlight, type Settle } from "@/lib/in-flight";
 import { createLocalRows } from "@/lib/local-rows";
 import { whileSaving } from "@/lib/saves-in-flight";
 import { isUnreachable, orUnreachable, type Unreachable } from "@/lib/server-reach";
@@ -53,6 +53,8 @@ export type PendingNodeChange = {
   deletedAt?: number;
   /** Undo came after the delete had gone up: ask for the Node back. */
   restore?: boolean;
+  /** That ask went out, so it may have landed without its answer. */
+  restoreSent?: boolean;
   /**
    * Spots this device sent and got no answer for. Such a move may still have
    * landed, so finding the Node there is this device's own work, not a move
@@ -170,9 +172,53 @@ const nodeSavesInFlight = createInFlight<{ walkthroughId: string; nodeId: string
   drop: ([first]) => first && dropPendingNodeChange(first.walkthroughId, first.nodeId),
 });
 
+/**
+ * A change sent straight to the server and not answered yet. On a dead
+ * connection that takes half a minute, and a newer change of the same Node may
+ * come meanwhile. The older one then joins the waiting row first, under the
+ * newer, so its late "no answer" can't put the Node back where it was
+ * (KAL-1048), and the row goes up only after it.
+ */
+type Straight = { change: NewNodeChange; settle: Settle; joined: boolean; answered: Promise<unknown> };
+const straight = new Map<string, Straight[]>();
+
+function joinStraight(walkthroughId: string, nodeId: string) {
+  const key = `${walkthroughId}:${nodeId}`;
+  const standIns = nodeSavesInFlight.standIns(key).map(({ change }) => change);
+  for (const sent of straight.get(key) ?? []) {
+    if (sent.joined) continue;
+    sent.joined = true;
+    if (!standIns.includes(sent.change)) addNodeChange(walkthroughId, nodeId, sent.change);
+    sent.settle("kept");
+  }
+}
+
 function trackSave(walkthroughId: string | null | undefined, nodeId: string, change: NewNodeChange) {
+  if (!keepsOffline(walkthroughId)) return { joined: () => false, settle: () => {} };
+  const key = `${walkthroughId}:${nodeId}`;
+  let answer = () => {};
+  const sent: Straight = {
+    change,
+    settle: nodeSavesInFlight.track(key, { walkthroughId, nodeId, change }),
+    joined: false,
+    answered: new Promise<void>((resolve) => { answer = resolve; }),
+  };
+  straight.set(key, [...(straight.get(key) ?? []), sent]);
+  return {
+    joined: () => sent.joined,
+    settle: (how: "kept" | "done") => {
+      const rest = (straight.get(key) ?? []).filter((other) => other !== sent);
+      if (rest.length > 0) straight.set(key, rest);
+      else straight.delete(key);
+      sent.settle(how);
+      answer();
+    },
+  };
+}
+
+function trackDelete(walkthroughId: string | null | undefined, nodeId: string): Settle {
   return keepsOffline(walkthroughId)
-    ? nodeSavesInFlight.track(`${walkthroughId}:${nodeId}`, { walkthroughId, nodeId, change })
+    ? nodeSavesInFlight.track(`${walkthroughId}:${nodeId}`, { walkthroughId, nodeId, change: { deleted: true } })
     : () => {};
 }
 
@@ -188,7 +234,7 @@ function addNodeChange(walkthroughId: string, nodeId: string, change: NewNodeCha
   const rows = changeRows.list(walkthroughId);
   const waiting = rows.find((row) => row.nodeId === nodeId);
   const previous: PendingNodeChange = waiting ?? { nodeId, fields: {} };
-  if (change.deleted && previous.restore) {
+  if (change.deleted && previous.restore && !previous.restoreSent) {
     // The delete is on the server and its Undo hasn't gone up yet: deleting
     // again leaves nothing to send.
     return changeRow(walkthroughId, nodeId, () => null);
@@ -201,14 +247,17 @@ function addNodeChange(walkthroughId: string, nodeId: string, change: NewNodeCha
       ? { ...change.base, ...previous.base }
       : undefined;
   const deleted = previous.deleted || change.deleted;
-  const deletedAt = previous.deletedAt ?? (change.deleted ? Date.now() : undefined);
+  // The ask for the Node back touches its notes and photos too: with no time
+  // on this delete, the server doesn't take that for newer work.
+  const deletedAt = previous.deletedAt ?? (change.deleted && !previous.restoreSent ? Date.now() : undefined);
   const next: PendingNodeChange = {
     nodeId,
     fields: { ...previous.fields, ...(change.fields ?? {}) },
     ...(deleted ? { deleted: true } : {}),
     ...(base ? { base } : {}),
     ...(deleted && deletedAt !== undefined ? { deletedAt } : {}),
-    ...(previous.restore ? { restore: true } : {}),
+    ...(previous.restore && !deleted ? { restore: true } : {}),
+    ...(previous.restoreSent ? { restoreSent: true } : {}),
     ...(previous.sentTo ? { sentTo: previous.sentTo } : {}),
     ...(previous.sentTitles ? { sentTitles: previous.sentTitles } : {}),
   };
@@ -225,6 +274,34 @@ function addNodeChange(walkthroughId: string, nodeId: string, change: NewNodeCha
 const sendingDeletes = new Set<string>();
 
 /**
+ * A move or a Tag that waited when its Node was deleted. The delete goes up
+ * alone, so the server never saw them: Undo brings the Node back as it was
+ * last seen here, not as the server had it (KAL-1048).
+ */
+const goneWithDelete = new Map<string, PendingNodeChange>();
+
+/**
+ * Undo of a delete the server has. The ask waits on this device until it is
+ * answered: with no connection Undo did nothing, and with a lost answer the
+ * Node was back on the server and gone on screen (KAL-1048).
+ */
+export async function restoreNodeKeepingOffline(walkthroughId: string, nodeId: string): Promise<boolean> {
+  const key = `${walkthroughId}:${nodeId}`;
+  const left = goneWithDelete.get(key);
+  goneWithDelete.delete(key);
+  const row: PendingNodeChange = { ...left, nodeId, fields: left?.fields ?? {}, restore: true };
+  if (
+    keepsOffline(walkthroughId) &&
+    changeRows.change(walkthroughId, (rows) => [...rows.filter((other) => other.nodeId !== nodeId), row])
+  ) {
+    if (typeof navigator === "undefined" || navigator.onLine !== false) void flushPendingNodeChanges(walkthroughId);
+    return true;
+  }
+  const result = await counted(walkthroughId, () => restoreNodeAction({ nodeId }));
+  return result.ok;
+}
+
+/**
  * Undo of a queued delete. Before it is sent, the delete is just forgotten.
  * While it is on its way, the Node is asked back once it lands (#612).
  */
@@ -235,7 +312,7 @@ export function cancelQueuedDelete(walkthroughId: string, nodeId: string): boole
     const next = { ...row };
     delete next.deleted;
     delete next.deletedAt;
-    if (sendingDeletes.has(`${walkthroughId}:${nodeId}`)) next.restore = true;
+    if (row.restoreSent || sendingDeletes.has(`${walkthroughId}:${nodeId}`)) next.restore = true;
     return next;
   });
 }
@@ -244,8 +321,13 @@ export function dropPendingNodeChange(walkthroughId: string, nodeId: string) {
   changeRow(walkthroughId, nodeId, () => null);
 }
 
-/** A Node placed offline got its saved id: its waiting changes follow it. */
-export function renamePendingNodeChange(walkthroughId: string, fromId: string, toId: string) {
+/**
+ * A Node placed offline got its saved id: its waiting changes follow it.
+ * `saved` is where the server has it, and its Tag. Without them a later move
+ * was checked against the waiting one, which the server had never seen, and
+ * was taken for a clash with another device (KAL-1048).
+ */
+export function renamePendingNodeChange(walkthroughId: string, fromId: string, toId: string, saved?: NodeBefore) {
   if (!hasPendingNodeChange(walkthroughId, fromId)) return;
   changeRows.change(walkthroughId, (rows) => {
     const from = rows.find((row) => row.nodeId === fromId);
@@ -258,6 +340,7 @@ export function renamePendingNodeChange(walkthroughId: string, fromId: string, t
         nodeId: toId,
         fields: { ...(into?.fields ?? {}), ...from.fields },
         ...(into?.deleted || from.deleted ? { deleted: true } : {}),
+        ...(into?.base || saved ? { base: { ...into?.base, ...saved } } : {}),
         ...(deletedAt !== undefined ? { deletedAt } : {}),
       },
     ];
@@ -295,26 +378,35 @@ export async function saveNodeChange(
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
   if (
     keepsOffline(walkthroughId) &&
-    (offline || isUnsavedNodeId(nodeId) || hasPendingNodeChange(walkthroughId, nodeId))
+    (offline || isUnsavedNodeId(nodeId) || hasPendingNodeChange(walkthroughId, nodeId) || straight.has(`${walkthroughId}:${nodeId}`))
   ) {
+    joinStraight(walkthroughId, nodeId);
     if (queueNodeChange(walkthroughId, nodeId, { fields, base, sentTitles })) {
       if (!offline && !isUnsavedNodeId(nodeId)) void flushPendingNodeChanges(walkthroughId);
       return queued();
     }
   }
   const expected = base?.title === undefined ? {} : { expected: { title: base.title } };
-  const settle = trackSave(walkthroughId, nodeId, { fields, base, sentTitles, sent: fields });
+  const sent = trackSave(walkthroughId, nodeId, { fields, base, sentTitles, sent: fields });
   const result = await counted(walkthroughId, () => updateNodeAction({ nodeId, ...fields, ...expected }));
+  if (sent.joined() && keepsOffline(walkthroughId)) {
+    // A newer change took this one along: say what the server has of it now.
+    if (!isUnreachable(result)) {
+      changeRow(walkthroughId, nodeId, (row) => afterAnswer(row, fields, result.ok));
+    }
+    sent.settle("kept");
+    if (isUnreachable(result)) return queued();
+  }
   if (
     isUnreachable(result) &&
     keepsOffline(walkthroughId) &&
     // The save went out, so it may have landed without its answer.
     queueNodeChange(walkthroughId, nodeId, { fields, base, sentTitles, ...(offline ? {} : { sent: fields }) })
   ) {
-    settle("kept");
+    sent.settle("kept");
     return queued();
   }
-  settle("done");
+  sent.settle("done");
   const renamedTo = "renamedTo" in result ? result.renamedTo : undefined;
   if (renamedTo !== undefined && sentTitles.some((title) => savedNodeTitle(title) === renamedTo)) {
     return saveNodeChange(walkthroughId, nodeId, fields, { ...base, title: renamedTo });
@@ -323,19 +415,33 @@ export async function saveNodeChange(
   return result;
 }
 
+/** A waiting change once the older one it took along got its answer. */
+function afterAnswer(row: PendingNodeChange, fields: NodeChangeFields, saved: boolean): PendingNodeChange {
+  const { title } = fields;
+  if (saved) {
+    return { ...row, base: { ...row.base, ...placeOf(fields), ...(title !== undefined ? { title } : {}) } };
+  }
+  // A refused Tag is told by whoever sent it, once.
+  if (title === undefined || row.fields.title !== title) return row;
+  const rest = { ...row.fields };
+  delete rest.title;
+  return { ...row, fields: rest };
+}
+
 /** Deletes a Node, or keeps the delete on this device until the server can be reached. */
 export async function deleteNodeKeepingOffline(
   walkthroughId: string | null | undefined,
   nodeId: string,
 ): Promise<DeleteNodeResult | QueuedResult> {
   const queued = (): QueuedResult => ({ ok: true, updatedAt: new Date().toISOString(), queued: true });
-  if (keepsOffline(walkthroughId) && hasPendingNodeChange(walkthroughId, nodeId)) {
+  if (keepsOffline(walkthroughId) && (hasPendingNodeChange(walkthroughId, nodeId) || straight.has(`${walkthroughId}:${nodeId}`))) {
+    joinStraight(walkthroughId, nodeId);
     if (queueNodeChange(walkthroughId, nodeId, { deleted: true })) {
       void flushPendingNodeChanges(walkthroughId);
       return queued();
     }
   }
-  const settle = trackSave(walkthroughId, nodeId, { deleted: true });
+  const settle = trackDelete(walkthroughId, nodeId);
   const result = await counted(walkthroughId, () => deleteNodeAction({ nodeId }));
   if (isUnreachable(result) && keepsOffline(walkthroughId) && queueNodeChange(walkthroughId, nodeId, { deleted: true })) {
     settle("kept");
@@ -377,8 +483,14 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
   for (;;) {
     const change = changeRows.list(walkthroughId).find((row) => !isUnsavedNodeId(row.nodeId));
     if (!change) break;
+    const before = straight.get(`${walkthroughId}:${change.nodeId}`);
+    if (before) {
+      await Promise.all(before.map(({ answered }) => answered));
+      continue;
+    }
 
     if (change.restore) {
+      changeRow(walkthroughId, change.nodeId, (row) => ({ ...row, restoreSent: true }));
       const restore = env.restore ?? ((input: { nodeId: string }) => restoreNodeAction(input));
       const restored = await orUnreachable(answerInTime(restore({ nodeId: change.nodeId })));
       if (isUnreachable(restored)) break;
@@ -391,6 +503,7 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
       changeRow(walkthroughId, change.nodeId, (row) => {
         const next = { ...row };
         delete next.restore;
+        delete next.restoreSent;
         return next.deleted || Object.keys(next.fields).length > 0 ? next : null;
       });
       continue;
@@ -466,6 +579,13 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
     dropPendingNodeChange(walkthroughId, change.nodeId);
     if (result.ok) {
       sent += 1;
+      if (change.deleted && Object.keys(change.fields).length > 0) {
+        const left = { ...change };
+        delete left.deleted;
+        delete left.deletedAt;
+        delete left.restoreSent;
+        goneWithDelete.set(key, left);
+      }
       continue;
     }
     if ("movedTo" in result && result.movedTo) {
