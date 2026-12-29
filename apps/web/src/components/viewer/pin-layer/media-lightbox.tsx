@@ -299,7 +299,7 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
               onError={onLinkFailed}
               alt=""
               className={LIGHTBOX_IMAGE_CLASS}
-              style={CHECKERBOARD_STYLE}
+              style={failed || !link ? { display: "none" } : CHECKERBOARD_STYLE}
               data-testid="lightbox-image"
             />
           )}

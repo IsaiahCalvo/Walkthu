@@ -69,3 +69,15 @@ it("a new link leaves a playing recording alone; when the old one dies the newes
   expect(audio().currentTime).toBe(at);
   expect(screen.queryByRole("alert")).toBeNull();
 });
+
+it("a photo no link opens shows an icon, and is tried again when the connection is back", () => {
+  const { container } = render(<RealMediaSlide item={media("gone", "photo", "only")} thumbClass="" safeIndex={0} />);
+  const img = () => container.querySelector("img")!;
+  expect(screen.queryByLabelText("Photo unavailable")).toBeNull();
+  fireEvent.error(img());
+  expect(screen.getByLabelText("Photo unavailable")).toBeTruthy();
+  expect(img().style.display).toBe("none");
+  fireEvent(window, new Event("online"));
+  expect(screen.queryByLabelText("Photo unavailable")).toBeNull();
+  expect(img().style.display).toBe("");
+});

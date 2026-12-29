@@ -5,7 +5,8 @@ import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import { CAROUSEL_THUMB_DELETE_X_CLASS } from "./carousel-styles";
 import type { PendingMediaUpload } from "./pin-state";
-import { dropSteadyMediaLink, steadyMediaLink } from "./steady-media-link";
+import { MissingPicture } from "./missing-picture";
+import { useMediaLink } from "./use-media-link";
 import { WalkthroughSessionBadge } from "./walkthrough-session-badge";
 
 export function RealMediaSlide({
@@ -23,29 +24,30 @@ export function RealMediaSlide({
 }) {
   const isImage = item.kind === "photo";
   const isVideo = item.kind === "video";
-  const [, showNewerLink] = useState(0);
-  const link = steadyMediaLink(item) ?? "";
-  const onLinkFailed = () => {
-    if (dropSteadyMediaLink(item)) showNewerLink((n) => n + 1);
-  };
+  const { link, broken, tries, onError } = useMediaLink(item);
+  const hide = broken ? { display: "none" } : undefined;
 
   const mediaNode = (
     <>
-      {isImage && (
+      {broken ? <MissingPicture video={isVideo} className={thumbClass} /> : null}
+      {isImage && link && (
         <img
-          key={item.id}
+          key={`${item.id}:${tries}`}
           src={link}
-          onError={onLinkFailed}
+          onError={onError}
+          style={hide}
           alt=""
           className={thumbClass}
           loading="eager"
           decoding="async"
         />
       )}
-      {isVideo && (
+      {isVideo && link && (
         <video
+          key={`${item.id}:${tries}`}
           src={link}
-          onError={onLinkFailed}
+          onError={onError}
+          style={hide}
           className={thumbClass}
           muted
           playsInline

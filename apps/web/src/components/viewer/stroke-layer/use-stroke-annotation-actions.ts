@@ -175,7 +175,16 @@ export function useStrokeAnnotationActions({
   const [mutationError, setMutationError] = useState<{
     message: string;
     retryable: boolean;
+    /** News, not trouble: the work is safe on this device. */
+    kept?: true;
   } | null>(null);
+  // Said once for a time with no connection, not again with every mark.
+  const toldKeptRef = useRef(false);
+  const tellKept = useCallback((message: string) => {
+    const told = toldKeptRef.current;
+    setMutationError((now) => (!told ? { message, retryable: false, kept: true } : now?.kept ? now : null));
+    toldKeptRef.current = true;
+  }, []);
   const retryRef = useRef<(() => Promise<void>) | null>(null);
   const localMutationGate = useAnnotationMutationGate();
   const gate = mutationGate ?? localMutationGate;
@@ -417,7 +426,7 @@ export function useStrokeAnnotationActions({
         };
         if (unreachable && !isDeviceWalkthrough(walkthroughId) && keepPendingMark(walkthroughId, kept)) {
           retryRef.current = null;
-          setMutationError({ message: OFFLINE_MARK_NOTE, retryable: false });
+          tellKept(OFFLINE_MARK_NOTE);
           onCreateConfirmed?.(asSavedMark(kept), { historyGroupId: options?.historyGroupId ?? null, offline: true });
           return false;
         }
@@ -468,6 +477,7 @@ export function useStrokeAnnotationActions({
       return saving;
     },
     [
+      tellKept,
       addOptimisticAnnotation,
       removeOptimisticAnnotation,
       reconcileCreatedMark,
@@ -730,7 +740,7 @@ export function useStrokeAnnotationActions({
             }
           }
           retryRef.current = null;
-          setMutationError({ message: OFFLINE_CHANGE_NOTE, retryable: false });
+          tellKept(OFFLINE_CHANGE_NOTE);
           releaseGate();
           const rows = patches.map((patch) => keptRow(patch.annotationId, patch.revision, now, patch.stroke));
           noteOwnRevisions(rows);
@@ -851,6 +861,7 @@ export function useStrokeAnnotationActions({
       return commit();
     },
     [
+      tellKept,
       markAnnotationDeleted,
       gate,
       changeUnsentMarks,
@@ -1114,6 +1125,7 @@ export function useStrokeAnnotationActions({
           const changed = await flushChanges();
           if (cancelled || sent + changed === 0) return;
           if (listPendingMarks(walkthroughId).length > 0 || listPendingMarkChanges(walkthroughId).length > 0) return;
+          toldKeptRef.current = false;
           if (retryRef.current === retryPendingFlush) retryRef.current = null;
           setMutationError((current) =>
             current?.message === OFFLINE_MARK_NOTE ||

@@ -502,6 +502,8 @@ import { createEraserNodeTap, isEraserTap, nodeUnderPoint } from "./eraser-node-
 import { registerBarePageProbe } from "@/lib/dismiss-rules";
 import { usePhoneLayout } from "@/lib/phone-layout";
 
+/** Two sentences to read: longer than one line of news. */
+const KEPT_NEWS_MS = 6_000;
 const TOUCH_TAP_MAX_DURATION_MS = 350;
 const TOUCH_DOUBLE_TAP_MS = 400;
 const TOUCH_DOUBLE_TAP_DISTANCE_PX = 36;
@@ -2156,6 +2158,7 @@ export function StrokeLayer({
   }, [effectiveByPage, handlePartialErase, handleStrokeFinalized, pages, scaleRecords, scaleStep]);
 
   const visibleMutationError = mutationError ?? historyError;
+  const keptNews = Boolean(mutationError?.kept);
 
   // Properties panel (Nightly): typed X / Y / W / H / Turn come back here and
   // save like a drag, as one Undo step.
@@ -2394,8 +2397,16 @@ export function StrokeLayer({
       >
         <div role="status" className={TOAST}>{importedPaste.notice}</div>
       </StackedToast>
-      <StackedToast show={Boolean(visibleMutationError) && activeViewer.isActive}>
-        <div role="status" className={TOAST_ERROR}>
+      {/* Work kept with no connection is news, so it is plain and leaves by
+          itself; it covered an open Node's name and buttons on a phone. */}
+      <StackedToast
+        show={Boolean(visibleMutationError) && activeViewer.isActive}
+        kind={keptNews ? "info" : undefined}
+        ms={KEPT_NEWS_MS}
+        clockKey={visibleMutationError}
+        onDone={dismissMutationError}
+      >
+        <div role="status" className={keptNews ? TOAST : TOAST_ERROR}>
           <span>{visibleMutationError?.message}</span>
           {visibleMutationError?.retryable ? (
             <button
