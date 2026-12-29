@@ -177,6 +177,24 @@ describe("Document access", () => {
     expect(screen.queryByText("Loading people…")).toBeNull();
   });
 
+  it("with no answer, says what didn't load and lets you try each again", async () => {
+    const people = actions.listWalkthroughInvitesAction.getMockImplementation();
+    const links = actions.listShareLinksAction.getMockImplementation();
+    actions.listWalkthroughInvitesAction.mockRejectedValue(new TypeError("Failed to fetch"));
+    actions.listShareLinksAction.mockRejectedValue(new TypeError("Failed to fetch"));
+    render(<ShareModal walkthroughId="w-1" name="Site plan" open onClose={vi.fn()} />);
+    const said = (await screen.findAllByRole("alert")).map((line) => line.textContent);
+    expect(said).toEqual([
+      "Could not load who has access. We can’t reach the server. Check your connection and try again.",
+      "Could not load the guest links. We can’t reach the server. Check your connection and try again.",
+    ]);
+    actions.listWalkthroughInvitesAction.mockImplementation(people!);
+    actions.listShareLinksAction.mockImplementation(links!);
+    for (const button of screen.getAllByRole("button", { name: "Try again" })) fireEvent.click(button);
+    expect(await screen.findByRole("list", { name: "People with access" })).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+  });
+
   it("gives focus to the menu's button when the row that opened it is gone", async () => {
     function Opener() {
       const trigger = useRef<HTMLButtonElement>(null);

@@ -1,14 +1,26 @@
+import { failureReason } from "@/vendor/survey-home/failureWords.js";
+
 /**
  * With no connection a server action rejects ("Failed to fetch") instead of
  * returning a result. Left inside a transition, that rejection reaches the
  * viewer's error screen and closes the walkthrough (KAL-687). Callers turn it
  * into an ordinary refusal so their own "didn't save" branch runs.
  */
-export const UNREACHABLE_REASON = "Couldn't reach the server. Check the connection and try again.";
+const NO_ANSWER = new TypeError("Failed to fetch");
+
+/** The suite's own words for it: offline here, or the server out of reach. */
+export const unreachableReason = () => failureReason(NO_ANSWER);
 
 export type Unreachable = { ok: false; reason: string; unreachable: true };
 
-export const UNREACHABLE: Unreachable = { ok: false, reason: UNREACHABLE_REASON, unreachable: true };
+export const UNREACHABLE: Unreachable = {
+  ok: false,
+  unreachable: true,
+  // Read when it is shown: the phone may have gone offline since.
+  get reason() {
+    return unreachableReason();
+  },
+};
 
 /**
  * No answer at all counts too: when the session has ended, the action client

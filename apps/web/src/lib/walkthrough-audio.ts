@@ -5,6 +5,7 @@ import {
   attachWalkthroughRecordingStoragePathAction,
   createWalkthroughRecordingUploadUrlAction,
 } from "@/app/actions/audio-actions";
+import { unreachableReason } from "@/lib/server-reach";
 import { recordingBitsPerSecond } from "@/lib/recording-quality";
 
 // Web walkthrough-audio capture using the browser MediaRecorder API. The
@@ -60,7 +61,6 @@ export type UploadRecordingResult =
   | { ok: true; storagePath: string; sizeBytes: number; mimeType: string }
   | { ok: false; reason: string; retryable: boolean };
 
-const UNREACHABLE = "Couldn't reach the server.";
 export const DIFFERENT_COPY_ON_SERVER =
   "The walk already has a different copy of this recording. This one stays on this device; save it to keep it.";
 
@@ -102,7 +102,7 @@ export async function uploadWalkthroughRecording(args: {
       sizeBytes: blob.size,
     });
   } catch {
-    return { ok: false, reason: UNREACHABLE, retryable: true };
+    return { ok: false, reason: unreachableReason(), retryable: true };
   }
   if (!prep.ok) {
     // Already attached: an earlier try landed but its reply was lost (#598).
@@ -186,7 +186,7 @@ export async function uploadWalkthroughRecording(args: {
       storagePath: prep.storagePath,
     });
   } catch {
-    return { ok: false, reason: UNREACHABLE, retryable: true };
+    return { ok: false, reason: unreachableReason(), retryable: true };
   }
   if (!finalize.ok) {
     return { ok: false, reason: finalize.reason, retryable: finalize.retryable === true };

@@ -12,7 +12,9 @@ import { ValueSelect } from "@/components/ui/value-select";
 import { isGuestLinkLive, type GuestLinkExpiry } from "@/lib/guest-links";
 import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
 import { LINK_PASSWORD_MAX, LINK_PASSWORD_MIN, typedLinkPassword } from "@/lib/link-password";
-import { orUnreachable } from "@/lib/server-reach";
+import { isUnreachable, orUnreachable } from "@/lib/server-reach";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { LoadFailed } from "./load-failed";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useDefaultLinkExpiry } from "./use-default-link-expiry";
 import { DIALOG_INPUT, buttonClass } from "../dialog-look";
@@ -51,6 +53,8 @@ export function GuestLinksSection({
   const [made, setMade] = useState<{ id: string; url: string; copied: boolean; hasPassword: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
   // The new link shows once, so it never lands out of sight below the fold.
   const madeRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -62,7 +66,10 @@ export function GuestLinksSection({
       orUnreachable(listShareLinksAction({ walkthroughId })),
       editOn ? orUnreachable(listGuestEditLinksAction({ walkthroughId })) : null,
     ]);
-    const failed = !view.ok ? view.reason : edit && !edit.ok ? edit.reason : null;
+    const refused = !view.ok ? view : edit && !edit.ok ? edit : null;
+    const failed = isUnreachable(refused)
+      ? failureWords("Could not load the guest links", refused.reason, { alwaysSay: true })
+      : refused?.reason ?? null;
     const rows = [
       ...(view.ok ? view.active.map(viewLinkRow) : []),
       ...(edit?.ok ? edit.links.filter((link) => isGuestLinkLive(link)).map(editLinkRow) : []),
@@ -75,12 +82,12 @@ export function GuestLinksSection({
     void load().then(({ rows, failed }) => {
       if (gone) return;
       setLinks(rows);
-      setError(failed);
+      setLoadFailed(failed);
     });
     return () => {
       gone = true;
     };
-  }, [load]);
+  }, [load, round]);
 
   const count = links.length;
   useEffect(() => onLiveCount?.(count), [onLiveCount, count]);
@@ -175,6 +182,7 @@ export function GuestLinksSection({
         </div>
       ) : null}
       {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
+      {loadFailed ? <LoadFailed words={loadFailed} onRetry={() => { setLoadFailed(null); setRound((now) => now + 1); }} /> : null}
       {links.length ? (
         <ul className="grid gap-1 phone:gap-4">
           {links.map((link) => (

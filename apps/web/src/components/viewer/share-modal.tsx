@@ -13,7 +13,9 @@ import { ValueSelect } from "@/components/ui/value-select";
 import { HomeRowMenu, RowMoreButton, useRowMenu, type RowMenuAt, type RowMenuItem } from "@/components/upload/home/home-row-menu";
 import { HomeIcon } from "@/components/upload/home/home-icons";
 import { accountFace } from "@/lib/account-face";
-import { orUnreachable } from "@/lib/server-reach";
+import { isUnreachable, orUnreachable } from "@/lib/server-reach";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { LoadFailed } from "./load-failed";
 import {
   inviteRoleLabel,
   inviteStatusDetail,
@@ -83,6 +85,7 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
     };
   }, [returnFocusRef]);
 
+  const [loadFailed, setLoadFailed] = useState<string | null>(null);
   const load = useCallback(
     () => orUnreachable(listWalkthroughInvitesAction({ walkthroughId })),
     [walkthroughId],
@@ -93,7 +96,7 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
     void load().then((result) => {
       if (gone) return;
       if (result.ok) setAccess({ invites: result.invites, owner: result.owner ?? NO_OWNER });
-      else setStatus({ text: result.reason, error: true });
+      else setLoadFailed(isUnreachable(result) ? failureWords("Could not load who has access", result.reason, { alwaysSay: true }) : result.reason);
     });
     return () => {
       gone = true;
@@ -234,7 +237,9 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
                   );
                 })}
               </ul>
-            ) : status?.error ? null : (
+            ) : loadFailed ? (
+              <LoadFailed words={loadFailed} onRetry={() => { setLoadFailed(null); setRound((now) => now + 1); }} />
+            ) : (
               <p role="status" className="px-3 py-5 text-[12px] text-[var(--ink-muted)]">Loading people…</p>
             )}
             <GuestLinksSection key={linksRound} walkthroughId={walkthroughId} onLiveCount={setLinkCount} />

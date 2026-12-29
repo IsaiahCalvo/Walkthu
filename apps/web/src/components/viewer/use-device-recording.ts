@@ -27,6 +27,7 @@ import {
 } from "@/lib/recording-chunk-store";
 import { recordingDevice, type RecordingDevice } from "@/lib/recording-device";
 import { claimRecordingTab, recordingTabBusy } from "@/lib/recording-tab-lock";
+import { unreachableReason } from "@/lib/server-reach";
 import { isWebFeatureOn } from "@/lib/release-channel";
 
 // Offline takes are backed up as they record on both release channels.
@@ -57,7 +58,9 @@ type LiveTake = {
 
 const UNREACHABLE = {
   ok: false as const,
-  reason: "Couldn't reach the server. Check the connection and try again.",
+  get reason() {
+    return unreachableReason();
+  },
   offline: true as const,
 };
 

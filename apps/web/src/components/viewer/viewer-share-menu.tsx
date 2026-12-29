@@ -339,6 +339,8 @@ export function ViewerShareMenu({
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             onClick={(_event) => {
+              // What failed last time is not news the next time it opens.
+              if (!menuOpen) setCsvError(null);
               setMenuOpen((open) => !open);
             }}
             className={`${rail ? PHONE_RAIL_BUTTON : TOP_BAR_BUTTON} relative`}

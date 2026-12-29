@@ -1,5 +1,6 @@
 import "server-only";
 
+import { unreachableReason } from "@/lib/server-reach";
 import { randomUUID } from "node:crypto";
 import { NODE_LOCATION_MAX, normalizeSuiteText } from "@walkthrough/shared";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
@@ -15,7 +16,7 @@ import type { createClient } from "@/utils/supabase/server";
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 type Saved = { ok: true } | { ok: false; reason: string };
 
-const UNREACHABLE: Saved = { ok: false, reason: "Couldn't reach the server." };
+const unreachable = (): Saved => ({ ok: false, reason: unreachableReason() });
 
 export async function saveSheetFields({ supabase, walkthroughId, nodeId, patch }: {
   supabase: Supabase;
@@ -42,7 +43,7 @@ export async function saveSheetFields({ supabase, walkthroughId, nodeId, patch }
     if (error) return { ok: false, reason: dbErrorReason(error, "Couldn't save the node. Try again.") };
     return data ? { ok: true } : { ok: false, reason: "Node not found." };
   } catch {
-    return UNREACHABLE;
+    return unreachable();
   }
 }
 
@@ -69,7 +70,7 @@ export function sheetNoteSaver({ supabase, userId, walkthroughId }: {
         ? { ok: false, reason: "Could not save notes." }
         : { ok: true };
     } catch {
-      return UNREACHABLE;
+      return unreachable();
     }
   };
 }
