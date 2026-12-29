@@ -7,6 +7,7 @@ import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-a
 import { lockedReason } from "@/lib/walkthrough-lock-copy";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { linkProjectWalk, moveProjectWalk, readProjectRoles, unlinkProjectWalk } from "@/lib/suite/project-client";
+import { planLimitWords } from "@/lib/purchase-ui";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { archivedMessage, batchResultMessage, projectChangeMessage } from "./document-selection";
@@ -162,11 +163,16 @@ export function useDocumentActions({
   }, [onChanged, run, showToast]);
 
   const restore = useCallback(async (docs: readonly DocumentRef[]) => {
-    const { done, failed } = await eachOf(docs, async (doc) => (await setDocumentArchived(doc.id, false)).ok);
+    let reason = "";
+    const { done, failed } = await eachOf(docs, async (doc) => {
+      const result = await setDocumentArchived(doc.id, false);
+      if (!result.ok) reason ||= planLimitWords(result.reason ?? "");
+      return result.ok;
+    });
     hide(done.map(({ id }) => id), false);
     onChanged?.();
     showToast(failed
-      ? { kind: "error", text: batchResultMessage(done.length, failed, { past: "restored", verb: "restore" }) }
+      ? { kind: "error", text: reason || batchResultMessage(done.length, failed, { past: "restored", verb: "restore" }) }
       : { text: done.length === 1 ? "Restored" : `Restored ${done.length} documents` });
   }, [hide, onChanged, showToast]);
 

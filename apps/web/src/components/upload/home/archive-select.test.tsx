@@ -52,6 +52,14 @@ describe("Archive", () => {
     expect(screen.queryByText("Loading Archive…", { selector: "p" })).toBeNull();
   });
 
+  it("says the plan's limit when a document can't come back, with the plans beside it", async () => {
+    mocks.setArchived.mockResolvedValue({ ok: false, reason: "Free accounts are limited to 2 active documents. Upgrade to Pro for unlimited documents." });
+    render(<ArchivePanel onRestore={vi.fn()} />);
+    fireEvent.click((await screen.findAllByRole("button", { name: /^Restore/ }))[0]);
+    expect(await screen.findByText(/^Free accounts are limited to 2 active documents/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "See plans" })).toBeTruthy();
+  });
+
   it("says why it is empty, and clears a search that finds nothing", async () => {
     mocks.list.mockResolvedValueOnce([]);
     render(<ArchivePanel onRestore={vi.fn()} />);

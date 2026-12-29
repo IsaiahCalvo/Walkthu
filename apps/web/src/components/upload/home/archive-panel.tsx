@@ -51,7 +51,8 @@ import type { Walkthrough } from "./home-types";
 import { announceDocumentsArchived, announceDocumentsRestored } from "./use-document-actions";
 import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
-import { planLimitWords } from "@/lib/purchase-ui";
+import { isPlanLimit, planLimitWords, PLANS_HREF, purchaseUiHidden } from "@/lib/purchase-ui";
+import { useRouter } from "@/lib/web-runtime/navigation";
 import { matchesSearch } from "@/lib/search-match";
 import { searchedFor } from "@/components/clear-search";
 
@@ -187,6 +188,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
   const lastPointerType = useRef("");
   const { confirm, dialog } = useConfirmDialog();
   const toast = useHomeToast();
+  const router = useRouter();
   const phone = useHomePhone();
 
   useEffect(() => {
@@ -356,7 +358,10 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
             }, () => false)
             : row.kind === "project"
             ? await restoreSuiteProject(row.id).then(() => true, () => false)
-            : (await setDocumentArchived(row.id, false).catch(() => ({ ok: false as const }))).ok;
+            : await setDocumentArchived(row.id, false).then((result) => {
+              if (!result.ok) reason = result.reason ?? reason;
+              return result.ok;
+            }, () => false);
           if (ok) done.push(row);
           else failed += 1;
         }
@@ -374,12 +379,14 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
     }
     if (failed === 0 && done.length === picked.length) exitSelectMode();
     toast.show({
-      kind: failed ? "error" : "ok",
+      kind: failed && !isPlanLimit(reason) ? "error" : "ok",
       undo: !remove && done.length ? () => { void archiveAgain(done); } : undefined,
       many: done.length > 1,
-      text: one && failed && reason
-        // The Free plan's own limit: trying again never works.
-        ? planLimitWords(reason)
+      // The Free plan's own limit: trying again never works.
+      action: failed && isPlanLimit(reason) && !purchaseUiHidden() && !done.length
+        ? { label: "See plans", onClick: () => router.push(PLANS_HREF) } : undefined,
+      text: failed && reason && (one || isPlanLimit(reason))
+        ? `${done.length ? `Restored ${done.length}. ` : ""}${planLimitWords(reason)}`
         : one && !failed
         ? `${remove ? "Deleted" : "Restored"} “${rows[0].name}”`
         : batchResultMessage(done.length, failed, remove
