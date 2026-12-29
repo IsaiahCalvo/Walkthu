@@ -169,7 +169,7 @@ export function AccountMenu({ user: account, renderFace, beside, status, onSetti
           ) : confirmSignOut ? (
             <div className="home-signout-confirm" role="group" aria-label="Sign out of Walkthru?" data-testid="sign-out-confirm">
               <div className="home-signout-confirm__copy">Sign out of Walkthru?</div>
-              <form action={signOutAction} onSubmit={forgetKeptHome} className="home-signout-confirm__buttons">
+              <form action={signOutAction} className="home-signout-confirm__buttons">
                 <button type="button" data-plain-states="" onClick={() => setConfirmSignOut(false)}>Cancel</button>
                 <button type="submit" data-plain-states="" className="is-danger">Sign out</button>
               </form>
@@ -195,17 +195,4 @@ export function AccountMenu({ user: account, renderFace, beside, status, onSetti
       <HelpSupportDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
     </>
   );
-}
-
-/** Signing out takes this device's kept copies of Home with it. */
-function forgetKeptHome() {
-  try {
-    const storage = globalThis.localStorage;
-    for (let i = storage.length - 1; i >= 0; i -= 1) {
-      const key = storage.key(i);
-      if (key?.startsWith("walkthru.home.")) storage.removeItem(key);
-    }
-  } catch {
-    // Storage blocked: nothing kept.
-  }
 }
