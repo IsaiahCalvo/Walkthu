@@ -97,7 +97,7 @@ export function NodeTypePicker({
   });
   const current = currentId ? nodeTypes.find((type) => type.id === currentId) : undefined;
   const swatchColor = current
-    ? (current.color ?? current.fill_color ?? "transparent")
+    ? (current.color ?? current.fill_color ?? "var(--accent)")
     : "transparent";
 
   return (

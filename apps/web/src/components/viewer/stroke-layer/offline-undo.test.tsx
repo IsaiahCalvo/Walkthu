@@ -24,6 +24,8 @@ const server = vi.hoisted(() => ({
   online: false,
   /** The next new mark is saved, but its answer never comes back. */
   loseAnswer: false,
+  /** The connection goes away again after this many changes are answered. */
+  changesLeft: Infinity,
   rows: new Map<string, { revision: number; stroke: unknown; deleted: boolean }>(),
 }));
 
@@ -44,7 +46,7 @@ vi.mock("@/app/actions/annotation-actions", () => ({
     };
   },
   mutateSavedAnnotationsAction: async ({ mutationId, operations }: { mutationId: string; operations: Operation[] }) => {
-    if (!server.online) throw new TypeError("Failed to fetch");
+    if (!server.online || server.changesLeft-- <= 0) throw new TypeError("Failed to fetch");
     const annotations = [];
     for (const { type, annotationId, expectedRevision, stroke } of operations) {
       const row = server.rows.get(annotationId)!;
@@ -67,6 +69,7 @@ function setup() {
   return renderHook(() => {
     const state = useStrokeAnnotationState({}, { walkthroughId });
     const mutationGate = useAnnotationMutationGate();
+    const noteOwn = useRef<ReturnType<typeof useStrokeAnnotationActions>["noteOwnRevisions"]>(() => {});
     const offline = useRef<OfflineReplay | null>(null);
     const undoStack = useUndoStack({
       walkthroughId,
@@ -76,7 +79,10 @@ function setup() {
         ...state,
         walkthroughId,
         offline,
-        onReconcileRows: (rows) => reconcile.current(rows),
+        onReconcileRows: (rows) => {
+          noteOwn.current(rows);
+          reconcile.current(rows);
+        },
       }),
     });
     const reconcile = useRef<(rows: Parameters<typeof syncHistoryCommandRevisions>[1]) => void>(() => {});
@@ -97,6 +103,7 @@ function setup() {
       },
       onOfflineRowsSaved: (rows) => reconcile.current(rows),
     });
+    noteOwn.current = actions.noteOwnRevisions;
     offline.current = { onUnsentMark: actions.replayUnsentMark, sendKept: actions.sendKeptChanges };
     const marks = Object.values(state.effectiveByPage).flat();
     return { actions, marks, undoStack };
@@ -127,6 +134,7 @@ const nothingWaits = () => waitFor(() =>
 beforeEach(() => {
   window.localStorage.clear();
   server.online = false;
+  server.changesLeft = Infinity;
   server.rows.clear();
 });
 afterEach(cleanup);
@@ -216,6 +224,42 @@ it("keeps Undo of a saved mark on the device, and sends each step in order", asy
   await redo(page);
   expect(saved()).toEqual(["#0000ff"]);
   expect(colors(page)).toEqual(["#0000ff"]);
+});
+
+it("undoes a mark while only the first of its two waiting changes has been answered", async () => {
+  server.online = true;
+  const { result: page } = setup();
+  await draw(page, 0.1);
+  const [drawn] = colors(page);
+  server.online = false;
+  await color(page, 0, "#0000ff");
+  await undo(page);
+  server.changesLeft = 1;
+  await goOnline();
+  await waitFor(() => expect(listPendingMarkChanges(walkthroughId)).toHaveLength(1));
+  expect(saved()).toEqual(["#0000ff"]);
+  expect(colors(page)).toEqual([drawn]);
+  await undo(page);
+  expect(page.current.marks).toEqual([]);
+  server.changesLeft = Infinity;
+  await goOnline();
+  await nothingWaits();
+  expect(saved()).toEqual([]);
+});
+
+it("leaves out a mark that an Undo took off while the change of both waited its turn", async () => {
+  server.online = true;
+  const { result: page } = setup();
+  await draw(page, 0.1);
+  await draw(page, 0.5);
+  const [first] = colors(page);
+  const both = page.current.marks.map((annotation) => ({ annotation, stroke: { ...annotation.stroke, color: "#0000ff" } }));
+  await act(() => Promise.all([page.current.undoStack.undo(), page.current.actions.handlePartialErase(both)]));
+  expect(saved()).toEqual(["#0000ff"]);
+  expect(colors(page)).toEqual(["#0000ff"]);
+  await undo(page);
+  expect(saved()).toEqual([first]);
+  expect(colors(page)).toEqual([first]);
 });
 
 it("takes off saved and unsent marks in one go, back in one step", async () => {
