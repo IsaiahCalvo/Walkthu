@@ -73,6 +73,27 @@ it("closes on the first Escape and keeps the words picked", () => {
   expect(window.getSelection()!.toString()).toBe("SHEET ONE");
 });
 
+it("lets the words go on one click on the page, not on the tool bar or after a drag", () => {
+  mount();
+  const page = document.querySelector("[data-pdf-text-selection-layer]")!;
+  const wrap = document.createElement("div");
+  wrap.dataset.surveyPageEngine = "";
+  page.before(wrap);
+  wrap.append(page);
+  const press = (target: Element, by = 0) => {
+    act(() => void fireEvent.pointerDown(target, { button: 0, clientX: 10, clientY: 10 }));
+    act(() => void fireEvent.pointerUp(target, { button: 0, clientX: 10 + by, clientY: 10 }));
+    act(() => void vi.advanceTimersByTime(80));
+  };
+  pick();
+  press(document.body);
+  expect(window.getSelection()!.toString()).toBe("SHEET ONE");
+  press(wrap, 40);
+  expect(window.getSelection()!.toString()).toBe("SHEET ONE");
+  press(wrap);
+  expect(window.getSelection()!.toString()).toBe("");
+});
+
 it("stays away from another walk's words", () => {
   document.querySelector<HTMLElement>("[data-pdf-text-selection-layer]")!.dataset.pdfTextSelectionLayer = "other";
   mount();
