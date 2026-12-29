@@ -60,7 +60,13 @@ export async function POST() {
   if (decision.kind === "none") {
     // An account whose plan Walkthru's own Stripe pays for hears nothing here.
     const suitePlan = current.stripe_subscription_id ? null : walkthruSuitePlan(status);
-    return answer({ ok: true, changed: false, apps: status.apps, suitePlan });
+    return answer({
+      ok: true,
+      changed: false,
+      apps: status.apps,
+      suitePlan,
+      ...(status.hadPlan ? { trialUsed: true } : {}),
+    });
   }
 
   // Supabase can't write "only if unchanged", so Walkthru's own Stripe is

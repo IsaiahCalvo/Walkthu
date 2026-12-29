@@ -20,6 +20,8 @@ export type SuiteCycle = "monthly" | "yearly";
 export type SuiteStatus = {
   apps: string[];
   plans: { plan: string; status: string; currentPeriodEnd: string | null; cancelAt: string | null }[];
+  /** This email holds a plan or held one before, so checkout gives no trial. */
+  hadPlan?: boolean;
 };
 
 export type SuitePlanPatch =
@@ -114,6 +116,7 @@ export async function fetchSuiteStatus(
   return {
     apps: Array.isArray(payload.apps) ? payload.apps.map(String) : [],
     plans: Array.isArray(payload.plans) ? (payload.plans as SuiteStatus["plans"]) : [],
+    ...(payload.hadPlan === true ? { hadPlan: true } : {}),
   };
 }
 

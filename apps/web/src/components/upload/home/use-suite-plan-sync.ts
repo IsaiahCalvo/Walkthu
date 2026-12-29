@@ -24,6 +24,9 @@ let suiteCheckout: boolean | null = null;
 export type HeldSuitePlan = { status: string; currentPeriodEnd: string | null; cancelAt: string | null };
 // The plan bought through the Kal Voe checkout, from the last check.
 let heldPlan: HeldSuitePlan | null = null;
+// Whether this person already had a plan or a trial: checkout gives one trial,
+// so the button must not offer another.
+let trialUsed = false;
 const suiteCheckoutListeners = new Set<() => void>();
 
 function setSuiteCheckout(next: boolean | null) {
@@ -41,6 +44,16 @@ function subscribeSuiteCheckout(listener: () => void) {
 
 export function useSuiteCheckout(): boolean | null {
   return useSyncExternalStore(subscribeSuiteCheckout, () => suiteCheckout, () => null);
+}
+
+export function useTrialUsed(): boolean {
+  return useSyncExternalStore(subscribeSuiteCheckout, () => trialUsed, () => false);
+}
+
+function setTrialUsed(next: boolean) {
+  if (next === trialUsed) return;
+  trialUsed = next;
+  suiteCheckoutListeners.forEach((listener) => listener());
 }
 
 function setHeldPlan(next: HeldSuitePlan | null) {
@@ -75,6 +88,7 @@ export function useSuitePlanLine(): string | null {
 
 export function resetSuitePlanSyncForTests() {
   heldPlan = null;
+  trialUsed = false;
   inFlight = null;
   suiteCheckout = null;
 }
@@ -111,7 +125,10 @@ export async function runSuitePlanSync(deps: SyncDeps = {}): Promise<boolean> {
         changed?: boolean;
         configured?: boolean;
         suitePlan?: HeldSuitePlan | null;
+        trialUsed?: boolean;
       } | null;
+      // Before the button shows, so it never changes its word on screen.
+      if (body?.trialUsed) setTrialUsed(true);
       setSuiteCheckout(body?.configured ?? suiteCheckout ?? false);
       if (body?.suitePlan !== undefined) setHeldPlan(body.suitePlan);
       if (isCancelled() || !body?.changed) continue;
