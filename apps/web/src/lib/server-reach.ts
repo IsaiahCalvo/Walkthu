@@ -25,3 +25,11 @@ export function orUnreachable<T>(call: Promise<T>): Promise<T | Unreachable> {
 export function isUnreachable(value: unknown): value is Unreachable {
   return Boolean(value && typeof value === "object" && (value as { unreachable?: unknown }).unreachable === true);
 }
+
+/**
+ * Whether a send that starts now could get to the server, answered or not.
+ * With no connection at all it can't, so nothing has to be looked for there.
+ */
+export function mayArrive(): boolean {
+  return typeof navigator === "undefined" || navigator.onLine !== false;
+}

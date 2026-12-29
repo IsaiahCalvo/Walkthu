@@ -66,7 +66,7 @@ import type {
 import type { ToolId } from "../viewer-toolbar";
 import { useViewerActiveState } from "../viewer-active-state";
 import type { NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
-import { isUnreachable, orUnreachable } from "@/lib/server-reach";
+import { isUnreachable, mayArrive, orUnreachable } from "@/lib/server-reach";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { BUSY } from "@/lib/one-sender";
 import { createNodeInTurn } from "./send-in-turn";
@@ -520,6 +520,7 @@ function PinOverlayComponent({
         nodeTypeId: selectedNodeTypeId ?? null,
         title: nextNodeTitle,
         ...drop,
+        ...(mayArrive() ? { maybeSent: true } : {}),
       });
     startTransition(() => trackNodeStep(async () => {
       const result = await sendPendingNode(clientId, () =>

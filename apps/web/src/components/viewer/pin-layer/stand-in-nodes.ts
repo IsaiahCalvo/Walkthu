@@ -5,7 +5,7 @@ import {
   queueNodeChange,
   type PendingNodeChange,
 } from "./node-change-outbox";
-import { getPendingNode, keepPendingNode, removePendingNodeRecord, type PendingNode } from "./node-outbox";
+import { getPendingNode, keepPendingNode, takeOffPendingNode, type PendingNode } from "./node-outbox";
 import { noteSavedNode, savedNodeId } from "./saved-node-ids";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
 
@@ -18,13 +18,13 @@ export { noteSavedNode, savedNodeId };
  */
 const setAside = new Map<string, { node?: PendingNode; change?: PendingNodeChange }>();
 
-/** Deletes a Node. One not saved yet is only set aside, never sent. */
+/** Deletes a Node. One not saved yet is only set aside; it goes up only if an earlier send of it may have landed. */
 export async function deleteNodeOrStandIn(walkthroughId: string, nodeId: string): Promise<boolean> {
   const id = savedNodeId(nodeId);
   if (!isUnsavedNodeId(id)) return (await deleteNodeKeepingOffline(walkthroughId, id)).ok;
   setAside.set(id, { node: getPendingNode(walkthroughId, id), change: getPendingNodeChange(walkthroughId, id) });
   dropPendingNodeChange(walkthroughId, id);
-  removePendingNodeRecord(walkthroughId, id);
+  takeOffPendingNode(walkthroughId, id);
   return true;
 }
 

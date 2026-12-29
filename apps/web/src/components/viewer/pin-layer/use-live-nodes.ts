@@ -5,7 +5,7 @@ import { followWalkRows, liveClientOrNull } from "@/lib/live-rows";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { NodeRecord } from "@/lib/walkthroughs";
 import { LIVE_NODE_COLUMNS, liveNodeFromRow, type LiveNodeRow } from "./live-nodes";
-import { listPendingNodes } from "./node-outbox";
+import { clientIdsNotSettled } from "./node-outbox";
 import type { PinLayerAction } from "./pin-state";
 
 /** Shows the Nodes other people place, move, rename or delete on an open walk (#827). */
@@ -53,7 +53,7 @@ export function useLiveNodes({
         // One this page is still placing shows as its stand-in; the save's own
         // answer swaps it. Both at once would draw it twice. Another tab of this
         // browser may be the one placing it, so it is looked at again.
-        const placing = new Set(listPendingNodes(walkthroughId).map((node) => node.clientId));
+        const placing = clientIdsNotSettled(walkthroughId);
         const waiting = rows.filter((row) => row.client_id && placing.has(row.client_id));
         const live = rows.filter((row) => !waiting.includes(row)).map(liveNodeFromRow);
         if (live.length) dispatch({ type: "NODES_READ_LIVE", nodes: live });

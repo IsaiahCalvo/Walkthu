@@ -5,8 +5,8 @@ import { deleteNodeAction, restoreNodeAction, updateNodeAction } from "@/app/act
 import { confirmPlacedNode } from "./confirm-placed-node";
 import { listPendingNodeChanges, saveNodeChange } from "./node-change-outbox";
 import { nodeCreateCommand, nodeUpdateCommand } from "./node-history";
-import { keepPendingNode, listPendingNodes } from "./node-outbox";
-import { takeSetAside } from "./stand-in-nodes";
+import { countNodesToSend, flushPendingNodes, keepPendingNode, listPendingNodes } from "./node-outbox";
+import { deleteNodeOrStandIn, takeSetAside } from "./stand-in-nodes";
 import { replayNodeHistoryCommand } from "./use-node-history";
 
 vi.mock("@/app/actions/node-actions", () => ({
@@ -18,7 +18,7 @@ vi.mock("@/app/actions/node-actions", () => ({
 const WALK = "walk-1";
 const place = { floorId: "floor-1", pageIndex: 0, xPct: 0.2, yPct: 0.2 };
 
-function placeOffline(tempId: string) {
+function placeOffline(tempId: string, maybeSent?: true) {
   keepPendingNode({
     tempId,
     clientId: `client-${tempId}`,
@@ -27,6 +27,7 @@ function placeOffline(tempId: string) {
     nodeTypeId: null,
     title: "Node 1",
     placedAt: "2026-12-22T00:00:00.000Z",
+    ...(maybeSent ? { maybeSent } : {}),
   });
 }
 
@@ -79,5 +80,29 @@ describe("undo of a Node that is not saved yet", () => {
     await replayNodeHistoryCommand("undo", nodeCreateCommand(WALK, "optimistic-c"), vi.fn());
     expect(takeSetAside("optimistic-c")).toBe(true);
     expect(takeSetAside("optimistic-c")).toBe(false);
+  });
+});
+
+describe("deleting a Node whose first save got no answer", () => {
+  it("finds the saved one and deletes it; Undo then brings that one back", async () => {
+    placeOffline("optimistic-lost", true);
+    const step = nodeCreateCommand(WALK, "optimistic-lost");
+    await deleteNodeOrStandIn(WALK, "optimistic-lost");
+    expect(listPendingNodes(WALK)).toEqual([]);
+    expect(countNodesToSend(WALK)).toBe(1);
+
+    const onConfirmed = vi.fn();
+    const node = { id: "node-lost", ...place, title: "Node 1", nodeTypeId: null, updatedAt: "2026-12-22T00:00:01.000Z" };
+    await flushPendingNodes(WALK, {
+      create: vi.fn(async () => ({ ok: true, node }) as never),
+      onConfirmed,
+      onRefused: vi.fn(),
+    });
+
+    expect(onConfirmed).not.toHaveBeenCalled();
+    expect(countNodesToSend(WALK)).toBe(0);
+    expect(listPendingNodeChanges(WALK)).toMatchObject([{ nodeId: "node-lost", deleted: true }]);
+    expect(await replayNodeHistoryCommand("redo", step, vi.fn())).toBe(true);
+    expect(listPendingNodeChanges(WALK).filter((change) => change.deleted)).toEqual([]);
   });
 });
