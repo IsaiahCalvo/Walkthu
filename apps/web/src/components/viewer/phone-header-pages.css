@@ -43,7 +43,12 @@
 }
 
 .phone-header-pages__pill {
+  /* Survey's sizes: the pill keeps room for the whole fraction from the
+     start, so tapping it, or a jump to the last page, never widens it and
+     pushes the row down on a small phone. */
+  --phone-page-input-w: calc(var(--phone-page-digits, 3) * 7.286px + 0.5px);
   position: relative;
+  min-width: max(90px, calc(60px + var(--phone-page-digits, 1) * 16px));
   display: flex;
   align-items: center;
   /* Survey's face (.mobile-pdf-header__page-pill): 28px tall with 8px
@@ -60,10 +65,14 @@
   letter-spacing: -0.01em;
 }
 
+.phone-header-pages__pill[data-long] {
+  min-width: max(112px, calc(2 * var(--phone-page-input-w) + 52px));
+}
+
 /* Tap zone 1: the whole "n / N" fraction opens the page field. */
 .phone-header-pages__frac {
   display: flex;
-  flex: 1;
+  flex: 1 0 auto;
   min-width: 44px;
   align-items: center;
   justify-content: center;
@@ -79,7 +88,10 @@
 }
 
 .phone-header-pages__input {
-  width: 4ch;
+  width: var(--phone-page-input-w);
+  /* Measured in its own face, so every digit and the caret fit. */
+  min-width: calc(var(--phone-page-digits, 3) * 1ch + 2px);
+  flex: none;
   height: 20px;
   padding: 0;
   border: 0;
@@ -91,6 +103,20 @@
 
 .phone-header-pages__input:focus {
   outline: none;
+}
+
+/* A phone raises the field to 16px (app/phone-fields.css) so that the page
+   does not zoom. Drawn back at the pill's 11px, the number you type is the
+   size of the one it replaces and the pill keeps its width: a wider pill
+   pushed the whole header down a row on a small phone (Survey's rule,
+   KAL-1018). */
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .phone-header-pages__input {
+    --phone-page-input-raised-w: calc(var(--phone-page-digits, 3) * 1ch + 2px);
+    width: var(--phone-page-input-raised-w);
+    margin-inline: calc(var(--phone-page-input-raised-w) * -0.15625);
+    transform: scale(0.6875);
+  }
 }
 
 .phone-header-pages__total {

@@ -261,3 +261,12 @@ it("boosts thin lines in the phone View menu", async () => {
   expect(medium.getAttribute("aria-checked")).toBe("true");
   fireEvent.click(screen.getByRole("radio", { name: "Off" }));
 });
+
+describe("the page pill keeps its width while you type (KAL-1018)", () => {
+  it("reserves Survey's room and draws the raised field at the pill's own size", () => {
+    const css = readFileSync(join(process.cwd(), "src/components/viewer/phone-header-pages.css"), "utf8");
+    expect(css).toMatch(/\.phone-header-pages__pill \{[^}]*min-width: max\(90px, calc\(60px \+ var\(--phone-page-digits, 1\) \* 16px\)\);/);
+    // 11 of 16: the field is 16px on a phone, the pill's numbers are 11px.
+    expect(css).toMatch(/margin-inline: calc\(var\(--phone-page-input-raised-w\) \* -0\.15625\);\s*transform: scale\(0\.6875\);/);
+  });
+});

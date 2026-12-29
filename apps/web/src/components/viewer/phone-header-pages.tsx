@@ -100,6 +100,7 @@ function PhoneHeaderPagesBody({
 }: Props) {
   const count = Math.max(pageCount, 1);
   const page = Math.min(Math.max(activePageNumber, 1), count);
+  const digits = String(count).length;
   const [editing, setEditing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   // The menu drops 8px from the bar and back, on the menu times (#653). It
@@ -212,7 +213,12 @@ function PhoneHeaderPagesBody({
         <Chevron direction="back" />
       </button>
 
-      <div className="phone-header-pages__pill" data-open={editing || menuOpen ? "true" : undefined}>
+      <div
+        className="phone-header-pages__pill"
+        data-open={editing || menuOpen ? "true" : undefined}
+        data-long={digits > 3 || undefined}
+        style={{ "--phone-page-digits": digits } as CSSProperties}
+      >
         {editing ? (
           <span className="phone-header-pages__frac">
             <input
@@ -220,7 +226,7 @@ function PhoneHeaderPagesBody({
               className="phone-header-pages__input"
               aria-label="Page number"
               inputMode="numeric"
-              maxLength={4}
+              maxLength={Math.max(digits, 4)}
               defaultValue={String(page)}
               onChange={(event) => {
                 const clean = event.target.value.replace(/\D/g, "");
