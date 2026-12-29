@@ -5,6 +5,7 @@ describe("Document access words", () => {
   it("counts one and many as Survey does", () => {
     expect(accessCountWords(1, 0, 1)).toBe("1 member · 0 pending · 1 share link");
     expect(accessCountWords(3, 2, 0)).toBe("3 members · 2 pending · 0 share links");
+    expect(accessCountWords(3, 0, null)).toBe("3 members · 0 pending");
   });
 
   it("names the owner by what is known", () => {

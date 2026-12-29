@@ -38,7 +38,7 @@ export function GuestLinksSection({
 }: {
   walkthroughId: string;
   /** The dialog's foot counts these. */
-  onLiveCount?: (count: number) => void;
+  onLiveCount?: (count: number | null) => void;
 }) {
   const editOn = useWebFeatureOn("guest-edit-links");
   const needsAccount = useGuestNeedsAccount(editOn);
@@ -89,7 +89,8 @@ export function GuestLinksSection({
     };
   }, [load, round]);
 
-  const count = links.length;
+  // None when they did not load: the foot of the window then leaves them out.
+  const count = loadFailed ? null : links.length;
   useEffect(() => onLiveCount?.(count), [onLiveCount, count]);
 
   async function make() {

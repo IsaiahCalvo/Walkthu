@@ -65,7 +65,7 @@ export function ShareModal(props: Props) {
 function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props) {
   const [access, setAccess] = useState<Access | null>(null);
   const [sort, setSort] = useState<AccessSort>("role");
-  const [linkCount, setLinkCount] = useState(0);
+  const [linkCount, setLinkCount] = useState<number | null>(0);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ text: string; error: boolean } | null>(null);
   const [inviting, setInviting] = useState(false);
