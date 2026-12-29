@@ -11,6 +11,7 @@ import {
   type PageOrderReference,
 } from "@/lib/page-order";
 import { PdfExportError } from "./errors";
+import { shownPageBox } from "./upright-boxes";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 
 /** The page order to apply to one floor's file while exporting it. */
@@ -104,7 +105,7 @@ export async function appendAddedExportPages(
         placed.set(added.pageIndex, { at: pdfDoc.getPageCount() - 1 });
         continue;
       }
-      const { width, height } = source.getSize();
+      const { widthPt: width, heightPt: height } = shownPageBox(source);
       const turned = source.getRotation().angle % 180 !== 0;
       drawPagePaper(pdfDoc.addPage(turned ? [height, width] : [width, height]), added.paper);
       placed.set(added.pageIndex, { at: pdfDoc.getPageCount() - 1 });

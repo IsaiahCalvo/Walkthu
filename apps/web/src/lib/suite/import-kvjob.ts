@@ -4,6 +4,7 @@ import { PDFDocument } from "pdf-lib";
 import { z } from "zod";
 import { NODE_LOCATION_MAX, PAGE_LOCATION_FIELD_MAX, MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import { isValidMeasureScale, scaleFromPaperInches, type MeasureScale } from "@/lib/measure/measure-scale";
+import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
 import { uprightSpot } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 import { importMarkup, strokeFromMarkup } from "./import-marks";
 import { isWalkMarkup, strokeFromWalkMarkup, walkMarkId, type ImportMark, type WalkMarkup } from "./import-walk-marks";
@@ -237,7 +238,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
         });
         continue;
       }
-      const document = await PDFDocument.load(bytes).catch(() => {
+      const document = await PDFDocument.load(bytes).then(uprightPageBoxes).catch(() => {
         throw new BadJobFile(`The page ${sheetName} in this job file can’t be read. Ask for it to be sent again.`);
       });
       pdf = { bytes, document };
@@ -256,7 +257,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
       title = `${title.slice(0, 184)} · Page ${pageIndex + 1}`;
     }
     const sheetPage = pdf.document.getPage(pageIndex);
-    const { width, height } = sheetPage.getCropBox();
+    const { widthPt: width, heightPt: height } = shownPageBox(sheetPage);
     const turn = ((sheetPage.getRotation().angle % 360) + 360) % 360;
     turns.set(sheet.pageId, turn);
     sizes.set(sheet.pageId, turn % 180 ? { width: height, height: width } : { width, height });

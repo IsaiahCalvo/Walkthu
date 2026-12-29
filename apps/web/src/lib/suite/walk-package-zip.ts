@@ -11,6 +11,7 @@ import {
 import type { FormValueRow } from "@/lib/form-values";
 import { writeFormValues } from "@/lib/pdf-export/form-values-export";
 import { drawPagePaper } from "@/lib/pdf-export/page-layout-export";
+import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
 import {
   buildWalkPackage,
   walkPageId,
@@ -118,7 +119,7 @@ async function loadSource(asset: WalkPackageFloorAsset, bytes: Uint8Array): Prom
   if (format === "pdf") {
     try {
       // A locked PDF is refused here: its pages would come out scrambled.
-      return { kind: "pdf", doc: await PDFDocument.load(bytes, { updateMetadata: false }) };
+      return { kind: "pdf", doc: uprightPageBoxes(await PDFDocument.load(bytes, { updateMetadata: false })) };
     } catch {
       return null;
     }
@@ -142,12 +143,12 @@ async function loadSource(asset: WalkPackageFloorAsset, bytes: Uint8Array): Prom
   };
 }
 
-/** The page's size as drawn, before any turn: its crop box, as pdf.js shows it. */
+/** The page's size as drawn, before any turn: as pdf.js shows it. */
 function pageSize(doc: PDFDocument, index: number): { widthPt: number; heightPt: number } | null {
   const page = doc.getPages()[index];
   if (!page) return null;
-  const box = page.getCropBox();
-  return { widthPt: box.width, heightPt: box.height };
+  const { widthPt, heightPt } = shownPageBox(page);
+  return { widthPt, heightPt };
 }
 
 /** The turn saved in the page's own PDF. */
