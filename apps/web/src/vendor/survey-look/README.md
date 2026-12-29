@@ -12,7 +12,11 @@ Survey all load the same file. `apps/web/src/app/globals.css` points
 Walkthru's own names (`--bg-canvas-deep`, `--accent`, `--motion-menu`, …) at
 its `--kv-*` values.
 
-Never edit it here. Change SUITE-RULES and the file in Survey, then copy it:
+`lightInkPictures.js` is a byte-for-byte copy of Survey's
+`src/utils/lightInkPictures.js`: a black signature shows light on Dark pages.
+`darkPages.js` beside it is Walkthru's own: the names of its Dark pages switch.
+
+Never edit a copy here. Change SUITE-RULES and the file in Survey, then copy it:
 
     node scripts/sync-survey-look.mjs ../Survey
 

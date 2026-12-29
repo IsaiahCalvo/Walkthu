@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { applyDarkPages, loadDarkPages, setDarkPages } from "./dark-pages";
 
@@ -24,5 +26,12 @@ describe("dark pages", () => {
     setDarkPages(true);
     expect(loadDarkPages()).toBe(true);
     expect(heard).toBe(true);
+  });
+
+  it("turns the PDF's own form boxes dark with the page", () => {
+    const css = readFileSync(join(process.cwd(), "src/components/viewer/dark-pages.css"), "utf8");
+    expect(css).toMatch(
+      /\[data-form-fields\]\s+:is\(\.textWidgetAnnotation, \.buttonWidgetAnnotation, \.choiceWidgetAnnotation\) \{\s+filter: invert\(0\.9\) hue-rotate\(180deg\);/,
+    );
   });
 });

@@ -68,6 +68,8 @@ export type AudioRangeControlsProps = {
   audioLoaded?: boolean;
   /** Where in the walkthrough's audio this Node was dropped. */
   dropMoment?: DropMoment | null;
+  /** True where it stands under the Node's own Record and Upload. */
+  besideRecord?: boolean;
 };
 
 export function AudioRangeControls({
@@ -77,6 +79,7 @@ export function AudioRangeControls({
   audioRanges,
   audioLoaded = true,
   dropMoment = null,
+  besideRecord = false,
 }: AudioRangeControlsProps) {
   // Local "open range" — held in component state because a range that's open
   // but not yet ended has NO row in audio_ranges yet (we only insert on
@@ -190,6 +193,9 @@ export function AudioRangeControls({
   const emptyWords = readonly
     ? "No walkthrough audio for this node."
     : "Start a walkthrough to attach audio to this node.";
+  // In the pop-up the hint stood under Record and Upload, which work with no
+  // walkthrough, and stayed there while they recorded.
+  const showsEmptyWords = readonly || !besideRecord;
 
   // ── Empty state — no recording at all ───────────────────────────────────
   if (!activeRecording && !latestCompletedRecording && !dropMoment) {
@@ -204,6 +210,7 @@ export function AudioRangeControls({
         </div>
       );
     }
+    if (!showsEmptyWords) return null;
     return (
       <div
         data-testid="audio-range-controls-empty"
@@ -289,7 +296,7 @@ export function AudioRangeControls({
 
       {/* Between walks with no range on this Node, the section said nothing
           under its heading. */}
-      {!recordingId && !dropMoment && !(pinRanges.length > 0 && recordingForRanges) ? (
+      {showsEmptyWords && !recordingId && !dropMoment && !(pinRanges.length > 0 && recordingForRanges) ? (
         <span
           data-testid="audio-range-controls-none"
           className="text-[11px] text-[var(--text-secondary)]"

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { isWebFeatureOn } from "@/lib/release-channel";
+import { DARK_PAGES_EVENT as DARK_PAGES_SHOWN_EVENT } from "@/vendor/survey-look/darkPages.js";
 import "./dark-pages.css";
 
 // Dark pages (Nightly, flag "dark-pages"), as in Survey: the drawing itself
@@ -24,6 +25,7 @@ export function applyDarkPages(on: boolean) {
   if (typeof document === "undefined") return;
   if (on) document.documentElement.dataset.darkPages = "on";
   else delete document.documentElement.dataset.darkPages;
+  window.dispatchEvent(new Event(DARK_PAGES_SHOWN_EVENT));
 }
 
 export function setDarkPages(on: boolean): boolean {

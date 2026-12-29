@@ -35,6 +35,7 @@ import type { ToolId } from "../viewer-toolbar";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { PAGE_COMMENT_CHORD, eventChord } from "../shortcut-remap";
 import { commentFace } from "./comment-face";
+import MenuRows from "@/vendor/survey-viewer/src/components/MenuRows";
 import { copyCommentLink } from "./comment-link";
 import {
   deleteComment,
@@ -470,12 +471,13 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
     });
     if (sure && tell(await deleteComment(walkthroughId, target.id)) && target.id === comment.id) close();
   };
+  // Survey's rows, in Survey's order, with its icons (PagePinsHost.jsx).
   const menu = [
-    mine && canWrite && { label: "Edit", run: () => setEditing(true) },
-    canWrite && { label: comment.resolvedAt ? "Reopen" : "Resolve", run: () => void resolve(!comment.resolvedAt) },
-    { label: "Copy link", run: () => void copyCommentLink(walkthroughId, comment.id) },
-    mine && canWrite && { label: "Delete", danger: true, run: () => void remove(comment) },
-  ].filter((row) => row !== false) as Array<{ label: string; danger?: boolean; run: () => void }>;
+    { label: "Copy link", onClick: () => void copyCommentLink(walkthroughId, comment.id) },
+    canWrite && { label: comment.resolvedAt ? "Reopen" : "Resolve", onClick: () => void resolve(!comment.resolvedAt) },
+    mine && canWrite && { label: "Edit", icon: "edit", onClick: () => setEditing(true) },
+    mine && canWrite && { label: "Delete", danger: true, onClick: () => void remove(comment) },
+  ].filter((row) => row !== false);
 
   return createPortal(
     <>
@@ -515,21 +517,8 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
                 ⋮
               </button>
               {menuOpen ? (
-                <div role="menu" aria-label="Comment" className="pin-card pin-menu" style={{ right: 0, top: "calc(100% + 4px)", width: 150 }}>
-                  {menu.map((row) => (
-                    <button
-                      key={row.label}
-                      type="button"
-                      role="menuitem"
-                      className={row.danger ? "is-danger" : undefined}
-                      onClick={() => {
-                        setMenuOpen(false);
-                        row.run();
-                      }}
-                    >
-                      {row.label}
-                    </button>
-                  ))}
+                <div role="menu" aria-label="Comment" className="hub-menu" style={{ position: "absolute", right: 0, top: "calc(100% + 4px)", minWidth: 150, whiteSpace: "nowrap" }}>
+                  <MenuRows items={menu} tip={tip} tipSide="left" onClose={() => setMenuOpen(false)} />
                 </div>
               ) : null}
             </span>
