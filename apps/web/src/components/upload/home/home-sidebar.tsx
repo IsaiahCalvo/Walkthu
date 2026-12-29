@@ -221,7 +221,7 @@ export function EditorialSidebar({
         </>
       ) : null}
       <p
-        className="mb-4 flex select-none items-center gap-1.5 truncate pl-0 text-[15px] font-bold leading-[21px] tracking-[-0.6px] phone:hidden"
+        className="mb-4 flex shrink-0 select-none items-center gap-1.5 truncate pl-0 text-[15px] font-bold leading-[21px] tracking-[-0.6px] phone:hidden"
         style={{ color: "var(--ink)" }}
       >
         <span
@@ -236,8 +236,10 @@ export function EditorialSidebar({
           row can't be shorter than nothing, so with the fold shut Projects
           sits 4px under Documents, as in Survey; a flex column let the -2px
           through and drew every row below it 2px high. On a phone the rows
-          are hidden and the grid steps aside (display: contents). */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5 phone:contents" data-home-nav-rows="">
+          are hidden and the grid steps aside (display: contents).
+          In a short window (a page zoomed to 200%) these rows scroll, so
+          Archive and your picture at the foot always stay in view. */}
+      <div className="-mx-2.5 -my-0.5 grid min-h-0 auto-rows-max grid-cols-[minmax(0,1fr)] gap-0.5 overflow-y-auto px-2.5 py-0.5 phone:contents" data-home-nav-rows="">
       {/* Documents with its fold (Survey's .nav-docs-row): the row, its All
           files count while folded, the chevron over the row's right end (a
           sibling: a button can't hold a button), then the fold, which glides
@@ -260,7 +262,7 @@ export function EditorialSidebar({
           aria-label={docsNavOpen ? "Hide document filters" : "Show document filters"}
           data-tip=""
           onClick={toggleDocsNav}
-          className="absolute right-[3px] top-1/2 -mt-3 grid size-6 cursor-pointer place-items-center rounded-[4px] text-[var(--ink-muted)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)] phone:hidden"
+          className="touch-hit absolute right-[3px] top-1/2 -mt-3 grid size-6 cursor-pointer place-items-center rounded-[4px] text-[var(--ink-muted)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)] phone:hidden"
         >
           <ChevronIcon open={docsNavOpen} />
         </button>
@@ -338,7 +340,7 @@ export function EditorialSidebar({
       {item("library", "Library", <HomeIcon name="library" size={14} />, null, "phone:hidden")}
       </div>
 
-      <div className="mt-auto phone:ml-auto phone:mt-0">
+      <div className="mt-auto shrink-0 phone:ml-auto phone:mt-0">
         <button type="button" aria-label="Archive" data-active={section === "archive"} aria-current={section === "archive" ? "page" : undefined}
           onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? PICK_ON : RAIL_OFF} phone:hidden`}>
           <span aria-hidden="true" className="inline-flex h-3.5 w-3.5 shrink-0 opacity-90"

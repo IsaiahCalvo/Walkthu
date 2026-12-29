@@ -15,6 +15,7 @@ import { useSelectionMode } from "../selection/selection-mode";
 import { registerAreaSelect } from "../selection/area-select-press";
 import { idsOnPageOf } from "../selection/one-page-pick";
 import { GROUND_TAP_SLOP_PX } from "../selection/use-ground-tap-clears";
+import { nodeBesideTap } from "./nodes-here";
 import { pageMarkAt } from "../blank-page-double-tap";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { PDF_FORM_NOTICE } from "../pdf-imported-annotations";
@@ -335,8 +336,8 @@ function PinOverlayComponent({
   const isMarqueeActive = ownsActiveViewer && marquee !== null;
   const isPanMode = overlayState.activeTool === "pan";
   const suppressNextOverlayClickRef = useRef(false);
-  // Where a press under Pan began: only a tap on bare page drops the pick.
-  const panPress = useRef<{ x: number; y: number; pointer: number } | null>(null);
+  // Where a press on the bare page began: only a tap, not a drag, picks or drops.
+  const groundPress = useRef<{ x: number; y: number; pointer: number } | null>(null);
   const pdfTap = useRef<{ target: Element; x: number; y: number; pointer: number } | null>(null);
   // The PDF form notice stays the shared toast time (3s, paused under the
   // mouse; toast-stack.tsx).
@@ -978,8 +979,8 @@ function PinOverlayComponent({
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
     const tap = pdfTap.current;
     pdfTap.current = null;
-    const pan = panPress.current;
-    panPress.current = null;
+    const press = groundPress.current;
+    groundPress.current = null;
     if (!ownsActiveViewer) return;
     if (e.button !== 0 || (e.pointerType === "touch" && !e.isPrimary)) return;
     if (suppressNextOverlayClickRef.current) {
@@ -1035,9 +1036,14 @@ function PinOverlayComponent({
 
     // Under Pan the mark layer picks on the lift, before this runs. A drag that
     // moved the page keeps the pick, as in Survey, and so does a tap on a mark.
-    if (isPanMode) {
-      if (pan?.pointer !== e.pointerId || Math.hypot(e.clientX - pan.x, e.clientY - pan.y) >= GROUND_TAP_SLOP_PX) return;
-      if (pageMarkAt(e.currentTarget.closest<HTMLElement>("[data-page-key]"), e.clientX, e.clientY, e.pointerType)) return;
+    const page = e.currentTarget.closest<HTMLElement>("[data-page-key]");
+    const tapped = press?.pointer === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) < GROUND_TAP_SLOP_PX;
+    const onMark = tapped && Boolean(pageMarkAt(page, e.clientX, e.clientY, e.pointerType));
+    if (isPanMode && (!tapped || onMark)) return;
+    const beside = tapped && !onMark && nodeBesideTap(page, { x: e.clientX, y: e.clientY }, e.pointerType);
+    if (beside) {
+      beside.click();
+      return;
     }
 
     // D-23 partial: empty-canvas click clears any selection and closes all popups.
@@ -1127,7 +1133,7 @@ function PinOverlayComponent({
         pdfTap.current = null;
         if (!ownsActiveViewer) return;
         if (e.button !== 0) return;
-        if (isPanMode && e.isPrimary) panPress.current = { x: e.clientX, y: e.clientY, pointer: e.pointerId };
+        if (e.isPrimary) groundPress.current = { x: e.clientX, y: e.clientY, pointer: e.pointerId };
         if (selectByFinger && e.pointerType === "touch" && !e.isPrimary) {
           const drag = marqueeDragRef.current;
           if (drag?.pointerType === "touch" && drag.pointerId !== null) {

@@ -11,6 +11,7 @@ export function MaskedToolIcon({
   return (
     <span
       aria-hidden="true"
+      data-mask-icon=""
       className={`block bg-current ${className}`}
       style={{
         mask: toolIconMask(src),
