@@ -63,7 +63,10 @@ export function usePopupNotes({
   const [syncedSource, setSyncedSource] = useState<string | null>(initialContent);
   if (initialContent !== syncedSource) {
     setSyncedSource(initialContent);
-    if (content === syncedSource) setContent(initialContent);
+    if (content === syncedSource) {
+      setContent(initialContent);
+      noteCountedRef.current = hasExistingNotes;
+    }
   }
   const contentRef = useRef(content);
   contentRef.current = content;

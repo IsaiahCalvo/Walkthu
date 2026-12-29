@@ -48,3 +48,12 @@ it("sends to a file's people and the typed ones together, each once", async () =
     ["ana@example.com", "viewer"], ["bo@example.com", "editor"], ["cy@example.com", "editor"],
   ]);
 });
+
+it("on the Free plan, gives the way to a plan beside the words", () => {
+  cleanup();
+  render(<ProjectInviteDialog context={context} canInvite={false} onChanged={() => {}} onClose={() => {}} />);
+  expect(screen.getByRole("alert").textContent).toBe("Free plan accounts cannot create invite links. Upgrade to Pro or higher to share. See plans");
+  const plans = screen.getByRole("link", { name: "See plans" });
+  expect(plans.getAttribute("href")).toBe("/?section=settings&tab=subscription");
+  expect(plans.getAttribute("target")).toBe("_blank");
+});

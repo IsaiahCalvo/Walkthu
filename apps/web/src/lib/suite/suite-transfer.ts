@@ -61,7 +61,7 @@ async function transferRequest<T>(body: Record<string, unknown>): Promise<T> {
     if (reason === "not_signed_in") throw new Error("Sign in to transfer a project file.");
     if (reason === "no_transfer") throw new BadJobFile("This file is no longer here. Ask for it to be sent again.");
     if (response.status === 404) throw new Error("This server can't send files between Kal Voe apps.");
-    throw new Error("The project transfer failed. Try again.");
+    throw new Error("Something went wrong on our side. Try again in a minute.");
   }
   return response.json() as Promise<T>;
 }

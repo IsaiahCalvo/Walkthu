@@ -106,7 +106,7 @@ export function PlanTierCard({
           <button type="button" onClick={onUpgrade} disabled={pending} className={PLAN_PRIMARY}>
             {pending
               ? "Opening…"
-              : !offer
+              : !offer || offer.trialUsed
                 ? "Upgrade to Pro"
                 : offer.cycle === "yearly" ? "Start annual trial" : "Start 7-day trial"}
           </button>

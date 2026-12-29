@@ -20,6 +20,8 @@ export type SuiteCycle = "monthly" | "yearly";
 export type SuiteStatus = {
   apps: string[];
   plans: { plan: string; status: string; currentPeriodEnd: string | null; cancelAt: string | null }[];
+  /** This email holds a plan or held one before, so checkout gives no trial. */
+  hadPlan?: boolean;
 };
 
 export type SuitePlanPatch =
@@ -33,6 +35,11 @@ export function suiteApi(env: Record<string, string | undefined> = process.env) 
 
 export function suiteKeyConfigured(env: Record<string, string | undefined> = process.env) {
   return Boolean(env.KALVOE_SUITE_KEY);
+}
+
+/** The plan that gives this email Walkthru, for Settings to say when it ends or renews. */
+export function walkthruSuitePlan(status: SuiteStatus) {
+  return status.plans.find((held) => held.plan === "walkthru" || held.plan === "suite") ?? null;
 }
 
 /** What to change in a user's app_metadata given the suite's answer. */
@@ -109,6 +116,7 @@ export async function fetchSuiteStatus(
   return {
     apps: Array.isArray(payload.apps) ? payload.apps.map(String) : [],
     plans: Array.isArray(payload.plans) ? (payload.plans as SuiteStatus["plans"]) : [],
+    ...(payload.hadPlan === true ? { hadPlan: true } : {}),
   };
 }
 

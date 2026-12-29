@@ -20,6 +20,7 @@ const FULL: AccountUsage = {
 };
 
 let configured: boolean;
+let trialUsed: boolean;
 const fetchMock = vi.fn();
 const checkouts = () =>
   fetchMock.mock.calls.filter(([url]) => url === "/api/billing/checkout").map(([, init]) => JSON.parse(init.body));
@@ -43,10 +44,11 @@ function show(accountPlan: AccountPlan = "free", billingPlanId: BillingPlanId = 
 
 beforeEach(() => {
   configured = true;
+  trialUsed = false;
   fetchMock.mockReset();
   fetchMock.mockImplementation(async (url: string) => ({
     json: async () =>
-      url === "/api/billing/suite-sync" ? { ok: true, changed: false, configured } : { ok: false, reason: "Stopped here." },
+      url === "/api/billing/suite-sync" ? { ok: true, changed: false, configured, trialUsed } : { ok: false, reason: "Stopped here." },
   }));
   vi.stubGlobal("fetch", fetchMock);
   getUsage.mockReset().mockResolvedValue(FULL);
@@ -91,6 +93,14 @@ describe("Subscription: month, year and trial", () => {
     expect(screen.queryByRole("radiogroup")).toBeNull();
     expect(screen.queryByText(/trial/i)).toBeNull();
     expect(screen.getByRole("button", { name: "Upgrade to Pro" })).toBeTruthy();
+  });
+
+  it("offers no second trial to someone who had one", async () => {
+    trialUsed = true;
+    show();
+    fireEvent.click(await screen.findByRole("radio", { name: /Annual/ }));
+    expect(screen.getByRole("button", { name: "Upgrade to Pro" })).toBeTruthy();
+    expect(screen.queryByText(/trial/i)).toBeNull();
   });
 
   it("says so when billing can't be reached", async () => {

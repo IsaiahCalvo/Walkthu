@@ -392,7 +392,7 @@ export function ProfileMenu({ user: account, onChange, onStorage }: {
             <span className="min-w-0 phone:hidden">
               <span className="block truncate text-[12px] font-semibold leading-[1.15] text-[var(--ink)]">{name}</span>
               <span data-account-line="" className="block truncate text-[11px] leading-[13px] text-[var(--ink-muted)]">{account
-                ? <>{online ? "Synced" : "Offline"} · <span className="capitalize">{account.accountPlan}</span></>
+                ? <>{online ? "Up to date" : "Offline"} · <span className="capitalize">{account.accountPlan}</span></>
                 : "On this device"}</span>
             </span>
           </button>

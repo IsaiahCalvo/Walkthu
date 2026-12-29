@@ -9,8 +9,10 @@ vi.mock("@/utils/supabase/client", () => ({
 import {
   resetSuitePlanSyncForTests,
   runSuitePlanSync,
+  suitePlanLine,
   useSuitePlanSync,
 } from "./use-suite-plan-sync";
+import { useCheckoutReturn } from "./use-checkout-return";
 
 function jsonResponse(body: unknown) {
   return { json: async () => body } as Response;
@@ -19,6 +21,23 @@ function jsonResponse(body: unknown) {
 afterEach(() => {
   resetSuitePlanSyncForTests();
   vi.unstubAllGlobals();
+});
+
+describe("suitePlanLine", () => {
+  const end = "2027-01-05T17:00:00Z";
+  it("says when a trial turns into a charge, and what canceling did", () => {
+    const trial = { status: "trialing", currentPeriodEnd: end, cancelAt: null };
+    expect(suitePlanLine(trial)).toBe("Pro trial. You won't be charged if you cancel before January 5, 2027.");
+    expect(suitePlanLine({ ...trial, cancelAt: end })).toBe(
+      "Your Pro trial is canceled. You keep Pro until January 5, 2027 and won't be charged.",
+    );
+    expect(suitePlanLine({ ...trial, status: "active" })).toBe("Pro plan. Renews January 5, 2027.");
+    expect(suitePlanLine({ ...trial, status: "active", cancelAt: end })).toBe(
+      "Pro plan. Ends January 5, 2027 and won't renew.",
+    );
+    expect(suitePlanLine({ ...trial, status: "past_due" })).toMatch(/payment failed/);
+    expect(suitePlanLine(null)).toBeNull();
+  });
 });
 
 describe("runSuitePlanSync", () => {
@@ -105,5 +124,39 @@ describe("useSuitePlanSync", () => {
     render(<Probe enabled={false} />);
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("useCheckoutReturn", () => {
+  function Home({ plan, say }: { plan: "free" | "pro"; say: (text: string) => void }) {
+    useSuitePlanSync(plan === "free");
+    useCheckoutReturn(plan, say);
+    return null;
+  }
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it("says once that the plan is on and cleans the address", async () => {
+    window.history.replaceState(null, "", "/?billing=success&session_id=cs_1&section=projects");
+    const say = vi.fn();
+    render(<Home plan="pro" say={say} />);
+    expect(say.mock.calls).toEqual([["Your Pro plan is on."]]);
+    expect(window.location.search).toBe("?section=projects");
+  });
+
+  it("says nothing after a checkout the buyer left, and cleans the address", () => {
+    window.history.replaceState(null, "", "/?billing=cancelled");
+    const say = vi.fn();
+    render(<Home plan="free" say={say} />);
+    expect(say).not.toHaveBeenCalled();
+    expect(window.location.search).toBe("");
+  });
+
+  it("keeps the address while the plan is still being checked", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
+    window.history.replaceState(null, "", "/?billing=success");
+    const say = vi.fn();
+    render(<Home plan="free" say={say} />);
+    expect(say).not.toHaveBeenCalled();
+    expect(window.location.search).toBe("?billing=success");
   });
 });

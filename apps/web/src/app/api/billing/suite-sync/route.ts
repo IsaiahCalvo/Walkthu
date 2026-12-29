@@ -5,6 +5,7 @@ import {
   fetchSuiteStatus,
   suiteKeyConfigured,
   suitePlanPatch,
+  walkthruSuitePlan,
 } from "@/lib/kalvoe-suite";
 import { reconcileUserPlan, walkthruStripeStanding } from "@/lib/walkthru-stripe-sync";
 
@@ -57,7 +58,15 @@ export async function POST() {
   const current = (fresh.data.user.app_metadata ?? {}) as Record<string, unknown>;
   const decision = suitePlanPatch(current, status);
   if (decision.kind === "none") {
-    return answer({ ok: true, changed: false, apps: status.apps });
+    // An account whose plan Walkthru's own Stripe pays for hears nothing here.
+    const suitePlan = current.stripe_subscription_id ? null : walkthruSuitePlan(status);
+    return answer({
+      ok: true,
+      changed: false,
+      apps: status.apps,
+      suitePlan,
+      ...(status.hadPlan ? { trialUsed: true } : {}),
+    });
   }
 
   // Supabase can't write "only if unchanged", so Walkthru's own Stripe is

@@ -42,6 +42,7 @@ import {
 } from "./use-pin-layer-selection-events";
 import { usePinLayerSmartDelete } from "./use-pin-layer-smart-delete";
 import { usePendingNodes } from "./use-pending-nodes";
+import { useLiveContent } from "./use-live-content";
 import { useLiveNodes } from "./use-live-nodes";
 import { withLiveNodes } from "./live-nodes";
 import { mapPageLocationFields, pageLocationFieldsFor } from "./page-location-fields";
@@ -200,11 +201,18 @@ export function PinLayer({
   const readonly = useIsReadonly();
   // Signed-in people only: a public link has no account to ask as.
   const { invite } = useViewerMode();
-  useLiveNodes({
+  const live = (!readonly || invite === true) && !isDeviceWalkthrough(walkthroughId);
+  useLiveNodes({ walkthroughId, nodes, dispatch, enabled: live });
+  useLiveContent({
     walkthroughId,
-    nodes,
+    nodeNotes,
+    walkthroughNotes,
+    nodeMedia,
+    nodeAudio,
+    globalMedia,
+    pendingMediaUploads: state.pendingMediaUploads,
     dispatch,
-    enabled: (!readonly || invite === true) && !isDeviceWalkthrough(walkthroughId),
+    enabled: live && notesLoaded,
   });
   const currentNodes = useMemo(() => withLiveNodes(nodes, state.liveNodes), [nodes, state.liveNodes]);
   usePendingNodes({ walkthroughId, dispatch, enabled: !readonly && !isDeviceWalkthrough(walkthroughId) });

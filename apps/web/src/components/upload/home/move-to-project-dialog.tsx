@@ -219,7 +219,7 @@ export function MoveToProjectDialog({
             <p role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">Loading projects…</p>
           ) : shown.length === 0 ? (
             <div role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">
-              {projects.length === 0 ? "No projects to move into." : "No projects match."}
+              {projects.length === 0 ? "No projects to move into. Make one on the Projects page first." : "No projects match."}
               {projects.length ? <ClearSearch query={query} onClear={() => setQuery("")} /> : null}
             </div>
           ) : (

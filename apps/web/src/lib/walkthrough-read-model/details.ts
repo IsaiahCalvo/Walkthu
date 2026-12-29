@@ -96,7 +96,7 @@ function readMediaRows(supabase: SupabaseServerClient, walkthroughId: string) {
     supabase
       .from("media_assets")
       .select(
-        "id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id",
+        "id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id,updated_at",
       )
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
