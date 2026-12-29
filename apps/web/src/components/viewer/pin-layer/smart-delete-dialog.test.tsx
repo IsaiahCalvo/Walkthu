@@ -18,6 +18,12 @@ describe("SmartDeleteDialog", () => {
     expect(screen.getByRole("button", { name: "Delete Node" })).toBeTruthy();
   });
 
+  it("says 'The Node' when the pick holds one Node", () => {
+    render(<SmartDeleteDialog open nodeCount={1} annotationCount={3} withContentCount={1} onClose={vi.fn()} onConfirm={vi.fn()} />);
+    expect(screen.getByText("Delete 1 Node and 3 annotations?")).toBeTruthy();
+    expect(screen.getByText("The Node has notes, media or audio attached.")).toBeTruthy();
+  });
+
   it("says how much a whole pick would delete (#1087)", () => {
     const onConfirm = vi.fn();
     render(

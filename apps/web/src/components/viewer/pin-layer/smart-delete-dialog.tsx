@@ -73,7 +73,9 @@ export function SmartDeleteDialog({
       <div className={CONFIRM_BODY_CLASS}>
         {isSet ? (
           <p>
-            {withContentCount === 1 ? "1 of the Nodes has" : `${withContentCount} of the Nodes have`} notes, media or
+            {nodeCount === 1
+              ? "The Node has"
+              : withContentCount === 1 ? "1 of the Nodes has" : `${withContentCount} of the Nodes have`} notes, media or
             audio attached.
           </p>
         ) : attachedContent.length > 0 ? (
