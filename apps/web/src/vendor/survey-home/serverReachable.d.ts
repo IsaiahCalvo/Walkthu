@@ -11,3 +11,5 @@ export type ServerWatch = {
 export function createServerWatch(options: { check: () => boolean | Promise<boolean>; slowMs?: number; retryMs?: number[] }): ServerWatch;
 /** Survey's own watch: it reads Survey's address, which Walkthru doesn't set. Make one with createServerWatch. */
 export const serverWatch: ServerWatch;
+/** Runs `fn` when the server answers again. Give it Walkthru's own watch. */
+export function onServerBack(fn: () => void, watch?: Pick<ServerWatch, "isGone" | "subscribe">): () => void;

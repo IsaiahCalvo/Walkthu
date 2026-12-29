@@ -1,5 +1,5 @@
 {
-  "surveyCommit": "1b06879e254ad67e8533a3ffc608434d9a766037",
+  "surveyCommit": "50ab3d35bdd823d086c92d72b8cffac258fdff8b",
   "files": {
     "src/home/accountName.js": "be4ac479442a804dd46285ce2a6a4b8dde60889bc71ff4e4e433b706b89347de",
     "src/home/countLabel.js": "ebd727fdd5988f249c9d8266fe58f281261f67147d6435c4cc297bb47d87aec6",
@@ -7,7 +7,9 @@
     "src/home/fileNameDisplay.js": "40b132175314d11f34e578f85690baceaefeccc3a2047188c79609d5fe9bf296",
     "src/home/paperTemplates.js": "8859e25b1a87f3699733aa03271f85864379019efc9be1e4f922cc1b9d6574db",
     "src/utils/failureWords.js": "89b650b6144be37d8cebea6a3aaf582cc0182f24465aece5dd3727abb40226c1",
-    "src/utils/serverReachable.js": "1e06936f400280d373227034ac8f37c0bff97b5ab7c79e72831fe991a8fdd2c3",
+    "src/utils/quickOfflineAuth.js": "b4c354d3111c90280a58bef49260bed548d9b2085b4c1b0b4a2f6ea0fe287c42",
+    "src/utils/serverReachable.js": "77d18d07a9e168c15e9fd05fd8881475de1bd76ce546b51593c44ef6cb4acd06",
+    "src/utils/signedInRequestGuard.js": "5aca34d6e10d46e6c785da7ff64030d7c89e91841a0fe67ef5dd73fac2c57015",
     "src/utils/undoWindow.js": "19d032b4d6b8458533208fd61a205b5d9f6bb19dfdd60edf2c7b5d572b6a296e",
     "src/utils/userColors.js": "8ffe31b58b1d3addebbedfc9bdc0b10b4cde46790ddcfdb84263c0805676f1f6",
     "src/home/accessRows.js": "d0c3c28b7b686b4ee0af8a6e0364fa8c2b37decec348adbc3f556c24f54ca4db",

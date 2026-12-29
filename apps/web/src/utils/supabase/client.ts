@@ -1,8 +1,10 @@
 import { createBrowserClient } from "@supabase/ssr";
 
-import { browserAuthCookies, SHARED_AUTH_KEY, usesSharedAuth } from "@/lib/supabase/kalvoe-shared-auth-storage";
+import { browserAuthCookies, readBrowserAuth, SHARED_AUTH_KEY, usesSharedAuth } from "@/lib/supabase/kalvoe-shared-auth-storage";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { serverWatch } from "@/lib/server-watch";
+import { withQuickOfflineAuth } from "@/vendor/survey-home/quickOfflineAuth.js";
+import { readStoredSession, withSignedInGuard } from "@/vendor/survey-home/signedInRequestGuard.js";
 import { withLeavingKeepalive } from "@/vendor/survey-home/undoWindow.js";
 
 function computeRealtimeReconnectDelayMs(tries: number): number {
@@ -14,18 +16,46 @@ function computeRealtimeReconnectDelayMs(tries: number): number {
   return Math.max(1_000, Math.round(raw * jitter));
 }
 
+// The browser has one client; every call here gets the same one.
+const ready = new WeakSet<object>();
+
 export const createClient = () => {
   const { url, publishableKey, dbSchema } = getPublicSupabaseEnv("Supabase browser client");
 
   const browser = typeof window !== "undefined";
   const shared = browser && usesSharedAuth(url, window.location.hostname);
-  return createBrowserClient(url, publishableKey, {
+  const readSaved = () => readBrowserAuth(url);
+  const guarded = withSignedInGuard(serverWatch.wrap(withLeavingKeepalive((input, init) => fetch(input, init))), {
+    publicKey: publishableKey,
+    readItem: readSaved,
+  });
+  const client = createBrowserClient(url, publishableKey, {
     ...(browser ? { cookies: browserAuthCookies(url) } : {}),
     ...(shared ? { cookieEncoding: "raw", cookieOptions: { name: SHARED_AUTH_KEY } } : {}),
     db: { schema: dbSchema },
     // As Survey's client: a change sent as the page closes still arrives, and a
-    // server that stops answering is known (server-watch.ts).
-    ...(browser ? { global: { fetch: serverWatch.wrap(withLeavingKeepalive((input, init) => fetch(input, init))) } } : {}),
+    // server that stops answering is known (server-watch.ts). A read never goes
+    // out as a stranger's while a sign-in is saved here.
+    ...(browser ? {
+      global: {
+        fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+          try {
+            return await guarded(input, init);
+          } catch (error) {
+            // Someone wants it now: look now, not at the watch's next try.
+            if (serverWatch.isGone()) void serverWatch.ask();
+            throw error;
+          }
+        },
+      },
+    } : {}),
     realtime: { reconnectAfterMs: computeRealtimeReconnectDelayMs },
   });
+  // A sign-in that ran out with no internet doesn't hold the app, and is
+  // renewed as soon as the server is back.
+  if (browser && !ready.has(client)) {
+    ready.add(client);
+    withQuickOfflineAuth(client, { watch: serverWatch, readSaved: () => readStoredSession(readSaved) });
+  }
+  return client;
 };

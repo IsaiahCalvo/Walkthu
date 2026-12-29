@@ -15,6 +15,9 @@ follows the same rules as Survey's and Plot's:
   what failed, why, and what to do (KAL-1003).
 - `serverReachable.js` (Survey `src/utils/`): whether the server answers, not
   just whether the browser says it is online (KAL-1018).
+- `quickOfflineAuth.js`, `signedInRequestGuard.js` (Survey `src/utils/`): a
+  sign-in that ran out with no internet doesn't hold the app, and no read goes
+  out signed out while a sign-in is saved (KAL-1038).
 - `undoWindow.js` (Survey `src/utils/`): a delete that waits for Undo, and is
   still sent when the page closes first (KAL-1018).
 - `userColors.js` (Survey `src/utils/`): each person's chip colour.

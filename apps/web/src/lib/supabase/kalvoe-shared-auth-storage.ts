@@ -301,6 +301,12 @@ export function browserAuthCookies(url: string) {
   };
 }
 
+/** The sign-in this browser keeps, as the JSON Supabase wrote. */
+export function readBrowserAuth(url: string) {
+  const key = usesSharedAuth(url, window.location.hostname) ? SHARED_AUTH_KEY : supabaseAuthKey(url);
+  return rawAuthValue(readLegacyCookie(browserAuthCookies(url).getAll(), key));
+}
+
 export function sharedServerCookies(url: string, host: string, header: string) {
   if (new URL(url).hostname !== SHARED_ISSUER) return null;
   const legacyKey = supabaseAuthKey(url);
