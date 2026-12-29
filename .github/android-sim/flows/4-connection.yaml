@@ -28,17 +28,18 @@ name: 4-connection
 - waitForAnimationToEnd:
     timeout: 15000
 - takeScreenshot: 4-offline-plan
+# A slow phone draws the plan late, and the app waits up to 30 s for it
+# (EnginePlanView.tsx) before its own plan screen takes over.
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 35000
+    optional: true
+- takeScreenshot: 4-offline-plan-drawn
 - tapOn: "All nodes"
 - extendedWaitUntil:
     visible: "CAM-1.*"
     timeout: 20000
 - takeScreenshot: 4-offline-nodes
-# A slow phone draws the plan late: give it time before the signal is back.
-- extendedWaitUntil:
-    visible: "never shown, a plain wait"
-    timeout: 20000
-    optional: true
-- takeScreenshot: 4-offline-plan-drawn
 - runScript:
     file: ../../ios-sim/flows/switch.js
     env:
