@@ -117,9 +117,12 @@ describe("a PDF's form fields on the page", () => {
   it("lets go of the caret when the plan is pressed", async () => {
     open();
     const name = await screen.findByLabelText("name");
-    name.focus();
-    fireEvent.pointerDown(document.body);
-    expect(document.activeElement).not.toBe(name);
+    // The page starts to listen just after its fields show.
+    await waitFor(() => {
+      name.focus();
+      fireEvent.pointerDown(document.body);
+      expect(document.activeElement).not.toBe(name);
+    });
   });
 
   it("only shows them to people invited to look", async () => {
