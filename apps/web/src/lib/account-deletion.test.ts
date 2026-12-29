@@ -43,6 +43,14 @@ describe("deleteSuiteAccount", () => {
     });
   });
 
+  it("passes on that the only owner of a company must hand it on first", async () => {
+    const reason = "You're the only owner of a company. Make someone else an owner, or cancel its plan and delete it, then delete your account. Nothing was deleted.";
+    await expect(deleteSuiteAccount("person-token", answer(409, { error: reason }))).resolves.toEqual({
+      ok: false,
+      reason,
+    });
+  });
+
   it("never says deleted unless the server did", async () => {
     const failed = { ok: false, reason: "Couldn’t delete account. Try again or contact support." };
     await expect(deleteSuiteAccount("t", answer(200, {}))).resolves.toEqual(failed);

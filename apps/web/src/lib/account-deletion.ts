@@ -42,8 +42,8 @@ export async function deleteSuiteAccount(
       | null;
     if (response.ok && body?.deleted === true) return { ok: true };
     console.error("[account-deletion] refused", { status: response.status });
-    // 503 means nothing was removed yet, and says why in words for the person.
-    const reason = response.status === 503 && typeof body?.error === "string" ? body.error : FAILURE_REASON;
+    // 503, and 409 for the only owner of a company, mean nothing was removed yet, and say why in words for the person.
+    const reason = (response.status === 503 || response.status === 409) && typeof body?.error === "string" ? body.error : FAILURE_REASON;
     return { ok: false, reason };
   } catch (error) {
     console.error("[account-deletion] failed", {
