@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream } from "pdf-lib";
 import { assembleFloorExportAnnotations, type FloorExportAnnotationRecord } from "./assemble-floor-export";
+import { cloudCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
 import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
 
 const walkthroughId = "00000000-0000-4000-8000-000000000010";
@@ -56,6 +57,25 @@ describe("clouds and line endings in exported PDFs", () => {
     // Crowns bulge past the corners, so the box is wider than the 400 pt shape.
     const rect = dict.lookup(PDFName.of("Rect"), PDFArray).asArray().map((n) => Number(n.toString()));
     expect(rect[2]! - rect[0]!).toBeGreaterThan(400);
+  });
+
+  it("bulges an open cloud line to the side it shows on screen", async () => {
+    const line = [{ xPct: 0.1, yPct: 0.5 }, { xPct: 0.35, yPct: 0.5 }, { xPct: 0.6, yPct: 0.5 }];
+    const crowns = cloudCommands("polyline", line.map((p) => ({ x: p.xPct * 1000, y: p.yPct * 500 })), 2, 2, 1)!;
+    const shown = sampleCloudCommands(crowns).flat().map((p) => p.y - 250);
+    const above = Math.max(...shown.map((y) => -y)) > Math.max(...shown);
+    const { dict } = await exportOne({
+      points: line,
+      geometry: { type: "centerline", segments: [line] },
+      color: "#c42747",
+      opacity: 1,
+      widthPx: 2,
+      lineStyle: "cloud",
+      shape: { kind: "polyline" },
+    });
+    const rect = dict.lookup(PDFName.of("Rect"), PDFArray).asArray().map((n) => Number(n.toString()));
+    // PDF y runs up: above on screen is above 250 here.
+    expect(rect[3]! - 250 > 250 - rect[1]!).toBe(above);
   });
 
   it("draws a line's endings and keeps them in the ink list", async () => {

@@ -2,6 +2,7 @@ import { boxTurnOf } from "@/lib/text-markup";
 import { canonicalGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import {
   cloudCommands,
+  cloudRing,
   DEFAULT_CLOUD_INTENSITY,
   isCloudStroke,
   sampleCloudCommands,
@@ -121,7 +122,7 @@ export function cloudSelectionFrame(
   if (!ring || ring.length < 2 || !(pageWidth > 0) || !(pageHeight > 0)) return null;
   const commands = cloudCommands(
     stroke.shape.kind,
-    ring.map((point) => ({ x: point.xPct * pageWidth, y: point.yPct * pageHeight })),
+    cloudRing(ring, stroke.shape).map((point) => ({ x: point.xPct * pageWidth, y: point.yPct * pageHeight })),
     stroke.shape.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY,
     stroke.widthPx,
     unitScale,

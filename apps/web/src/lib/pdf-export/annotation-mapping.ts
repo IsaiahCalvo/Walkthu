@@ -1,3 +1,4 @@
+import { cloudRing } from "@/lib/markup-geometry/cloud";
 import { textTurnOf } from "@/lib/text-markup";
 import { isClosedShape } from "@/lib/line-dash";
 // Map Walkthrough's stored annotation shapes into the normalized
@@ -109,7 +110,7 @@ function mapShape(
     rawLineStyle === "cloud" &&
     (shapeKind === "rect" || shapeKind === "ellipse" || shapeKind === "polygon" || shapeKind === "polyline")
   ) {
-    const ring = toPctPoints(source.stroke.geometry.segments[0] ?? []);
+    const ring = cloudRing(toPctPoints(source.stroke.geometry.segments[0] ?? []), shape);
     if (ring.length >= 2) {
       return [{
         type: "ink",
