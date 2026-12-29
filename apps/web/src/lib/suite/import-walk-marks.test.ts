@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { normalizeAnnotationStroke, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { withCalloutLeader } from "@/components/viewer/stroke-layer/callout-leader";
 import { walkMarkups } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
-import { isWalkMarkup, strokeFromWalkMarkup, type ImportMark } from "./import-walk-marks";
+import { isWalkMarkup, strokeFromWalkMarkup, type ImportMark, type WalkMarkup } from "./import-walk-marks";
 
 const FLOOR = "ef771eb2-8c8a-47d5-a84e-5a3e25403dae";
 const at = (xPct: number, yPct: number) => ({ xPct, yPct });
@@ -30,7 +30,7 @@ function again(given: CanonicalAnnotationStroke, kind = "pen", turn = 0): Import
   });
   const read = JSON.parse(JSON.stringify(pieces));
   expect(read.every(isWalkMarkup)).toBe(true);
-  return strokeFromWalkMarkup(read, { turnOf: () => turn, floorOf: () => FLOOR });
+  return strokeFromWalkMarkup(read, { turnOf: () => turn, floorOf: () => FLOOR, sizeOf: () => ({ width: 1000, height: 800 }), sourceApp: "walkthru" });
 }
 
 const cases: [string, CanonicalAnnotationStroke, "pen" | "highlighter"][] = [
@@ -83,5 +83,69 @@ describe("a Walkthru mark keeps its look through a job file", () => {
       ];
       expect(near(box(back.points))).toEqual(near(box(given.points)));
     }
+  });
+});
+
+/** A mark as Survey writes it (surveyMarkup.js): rings left open, pictures with no colour. */
+function fromSurvey(mark: Record<string, unknown>) {
+  const read = { kind: "markup", id: "s1", pageId: "P1", color: "#12ab34", points: [{ x: 0.2, y: 0.2 }], style: {}, ...mark };
+  expect(isWalkMarkup(read)).toBe(true);
+  return strokeFromWalkMarkup([read as unknown as WalkMarkup], {
+    turnOf: () => 0, floorOf: () => FLOOR, sizeOf: () => ({ width: 600, height: 400 }), sourceApp: "survey",
+  })?.stroke;
+}
+const open = [{ x: 0.2, y: 0.2 }, { x: 0.6, y: 0.2 }, { x: 0.6, y: 0.5 }, { x: 0.2, y: 0.5 }];
+// The same box turned 30 degrees on a page of 600 by 400.
+const turned = [{ x: 0.2, y: 0.2 }, { x: 0.373205, y: 0.35 }, { x: 0.323205, y: 0.479904 }, { x: 0.15, y: 0.329904 }];
+const scale = { unit: "ft", label: "1/4\" = 1'", display: "ftin", precision: 4, ptPerUnit: 18 };
+
+describe("a mark out of Survey's job file", () => {
+  it("keeps an area's measurement and fill, though its last corner is left out", () => {
+    const area = fromSurvey({ shape: "polygon", points: open, measure: { kind: "area", scale }, style: { fill: "#ffcc00", fillOpacity: 0.3 } });
+    expect(area).toMatchObject({ measure: { kind: "area" }, shape: { kind: "polygon", fillColor: "#ffcc00" } });
+    expect(area?.points).toHaveLength(5);
+    expect(fromSurvey({ shape: "polygon", points: open, measure: { kind: "area", scale }, style: { fill: "#ffcc00", hatch: "grid" } }))
+      .toMatchObject({ measure: { kind: "area" }, shape: { fillColor: "#ffcc00" } });
+  });
+
+  it("keeps a picture, a signature and an audio note, turned as they were", () => {
+    const image = { src: PNG, width: 40, height: 20 };
+    expect(fromSurvey({ shape: "image", color: undefined, points: open, image })).toMatchObject({ image, color: "#000000" });
+    expect(fromSurvey({ shape: "image", color: undefined, points: turned, image })?.rotationDeg).toBeCloseTo(30, 0);
+    expect(fromSurvey({ shape: "text", text: "Pull box", box: turned, style: { fontSize: 12 } })?.rotationDeg).toBeCloseTo(30, 0);
+  });
+
+  it("keeps a group, and the look of the marks in it", () => {
+    expect(fromSurvey({ shape: "rectangle", points: open, groupId: `grp-${FLOOR}`, style: { dash: "dashed", width: 3 } }))
+      .toMatchObject({ groupId: FLOOR, lineStyle: "dashed", widthPx: 4 });
+    expect(fromSurvey({ shape: "rectangle", points: open, groupId: "old", style: { dash: "dashed" } })).toMatchObject({ lineStyle: "dashed" });
+  });
+
+  it("keeps underlined words set to blend evenly", () => {
+    for (const shape of ["underline", "strikeout", "squiggly"]) {
+      expect(fromSurvey({ shape, text: "STAIR", points: open, boxes: [{ x: 0.2, y: 0.2, width: 0.4, height: 0.3 }], style: { opacity: 0.5, blend: "uniform" } }))
+        .toMatchObject({ opacity: 0.5, textMarkup: { kind: shape } });
+    }
+  });
+
+  it("keeps the measurement of an arrow, the bend of a bent line, and small or huge print", () => {
+    const line = [{ x: 0.1, y: 0.1 }, { x: 0.6, y: 0.1 }];
+    expect(fromSurvey({ shape: "arrow", points: line, measure: { kind: "length", scale }, style: { endHead: "openCircle" } }))
+      .toMatchObject({ measure: { kind: "length" }, shape: { kind: "line" } });
+    const bent = fromSurvey({ shape: "line", points: line, measure: { kind: "length", scale }, style: { dash: "dashed", midpoint: { x: 0.3, y: 0.2 } } });
+    expect(bent).toMatchObject({ lineStyle: "dashed", shape: { midpoint: { xPct: 0.3, yPct: 0.2 } } });
+    expect(bent?.measure).toBeUndefined();
+    expect(fromSurvey({ shape: "text", text: "A", box: open, style: { fontSize: 3 } })?.text?.fontSizePx).toBe(6);
+  });
+
+  it("makes a sticky note its little square, with the words as its note", () => {
+    expect(fromSurvey({ shape: "text", text: "Ask the owner", color: "#000000", box: open, style: { fontSize: 12, sticky: "#ffd43b" } }))
+      .toMatchObject({ note: "Ask the owner", shape: { kind: "rect", fillColor: "#ffd43b", fillOpacity: 1 } });
+  });
+
+  it("sets a callout's words in the middle, as Survey draws them", () => {
+    const callout = { shape: "callout", text: "Door 12", points: [{ x: 0.1, y: 0.8 }, { x: 0.15, y: 0.4 }, { x: 0.2, y: 0.2 }], box: open };
+    expect(fromSurvey({ ...callout, style: { fontSize: 12, padding: 6 } })?.text?.format?.verticalAlign).toBe("middle");
+    expect(fromSurvey({ ...callout, style: { fontSize: 12, padding: 6, valign: "top" } })?.text?.format?.verticalAlign).toBe("top");
   });
 });

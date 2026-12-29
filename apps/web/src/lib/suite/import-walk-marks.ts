@@ -1,5 +1,6 @@
-import { normalizeAnnotationStroke, type AnnotationPoint, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+import { ANNOTATION_MUTATION_LIMITS, normalizeAnnotationStroke, type AnnotationPoint, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { LINK_FILL } from "@/lib/link-marks";
+import { cleanMarkWords } from "@/lib/mark-words";
 import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import type { LinkRect, MarkCounter } from "@/lib/survey-tool-marks";
 import type { TextFormat } from "@/lib/text-format";
@@ -40,9 +41,11 @@ type Look = {
   borderOpacity?: number;
   borderWidth?: number;
   stamp?: boolean;
+  /** Survey's sticky note: the colour of its little square. */
+  sticky?: string;
 };
 
-/** A mark as Walkthru writes it in a job file (walkMarkup.js, `walkMarkups`). */
+/** A mark as Walkthru writes it in a job file (walkMarkup.js, `walkMarkups`), and Survey (surveyMarkup.js). */
 export type WalkMarkup = {
   id: string;
   pageId: string;
@@ -91,16 +94,33 @@ const only = <T extends object>(fields: T): T =>
   Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined && value !== null)) as T;
 const px = (pt: number) => Math.round((pt / 0.75) * 1000) / 1000;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
+/** Survey leaves the last corner of a box or a polygon out; Walkthru saves the ring closed. */
+const closed = (points: AnnotationPoint[]) => {
+  const [first, last] = [points[0]!, points[points.length - 1]!];
+  return points.length < 3 || (first.xPct === last.xPct && first.yPct === last.yPct) ? points : [...points, first];
+};
+/** Survey names a group `grp-` and an id. */
+const groupOf = (id: string | undefined) =>
+  id?.match(/^(?:grp-)?([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i)?.[1];
+
+type Where = {
+  /** The turn saved in a page's PDF. */
+  turnOf: (pageId: string) => number;
+  /** The id a page a link goes to will have. */
+  floorOf: (pageId: string) => string | undefined;
+  /** A page's size as it shows. */
+  sizeOf: (pageId: string) => { width: number; height: number } | undefined;
+  sourceApp?: string;
+};
 
 /**
  * One Walkthru mark from the pieces that stand for it in a job file: what
- * `walkMarkups` wrote, read back, so a walk opened again looks as it did.
- * `turnOf` is the turn saved in a page's PDF; `floorOf` the id a page a link
- * goes to will have. Null when it is no mark Walkthru can save.
+ * `walkMarkups` wrote, read back, so a walk opened again looks as it did, or
+ * what Survey wrote. Null when it is no mark Walkthru can save.
  */
 export function strokeFromWalkMarkup(
   pieces: readonly WalkMarkup[],
-  { turnOf, floorOf }: { turnOf: (pageId: string) => number; floorOf: (pageId: string) => string | undefined },
+  { turnOf, floorOf, sizeOf, sourceApp }: Where,
 ): ImportMark | null {
   const [mark] = pieces;
   if (!mark) return null;
@@ -120,14 +140,23 @@ export function strokeFromWalkMarkup(
     const ring = spots.slice(0, 4).map(at);
     return [...ring, ring[0]!];
   };
+  // Survey gives a turned box of words or a turned picture as its corners alone.
+  const turnOfBox = ([from, to]: AnnotationPoint[]) => {
+    const size = sizeOf(mark.pageId);
+    if (mark.rotationDeg !== undefined || !size || !from || !to) return mark.rotationDeg;
+    const degrees = Math.atan2((to.yPct - from.yPct) * size.height, (to.xPct - from.xPct) * size.width) * 180 / Math.PI;
+    const turned = Math.round(((degrees + 360) % 360) * 100) / 100;
+    return turned > 0.05 && turned < 359.95 ? turned : undefined;
+  };
 
   const base = only({
-    color: mark.color ?? "",
+    // A picture has no colour of its own.
+    color: mark.color ?? "#000000",
     opacity: look.opacity ?? 1,
-    widthPx: look.width ? px(look.width) : 1,
+    widthPx: look.width ? Math.min(px(look.width), ANNOTATION_MUTATION_LIMITS.maxWidthPx) : 1,
     subject: mark.subject,
     note: mark.note,
-    groupId: mark.groupId,
+    groupId: groupOf(mark.groupId),
     locked: mark.locked,
     rotationDeg: mark.rotationDeg,
   });
@@ -146,6 +175,11 @@ export function strokeFromWalkMarkup(
     spline: look.splineStep ? { step: look.splineStep } : undefined,
   });
 
+  /** Survey's sticky note is a small square whose words show when it is picked, as a mark's note does here. */
+  const stickyNote = (color: string) => mark.box ? drawn([ringOf(mark.box)], {
+    shape: { kind: "rect", fillColor: color, fillOpacity: 1 }, note: mark.note ?? (cleanMarkWords({ note: mark.text ?? "" }).note || undefined),
+  }) : null;
+
   const words = (): CanonicalAnnotationStroke | null => {
     if (!mark.text || !mark.box || !look.fontSize) return null;
     const callout = mark.shape === "callout";
@@ -155,7 +189,9 @@ export function strokeFromWalkMarkup(
     const ownBorder = !callout || look.padding === 6;
     const format = only<TextFormat>({
       bold: look.bold, italic: look.italic, underline: look.underline, strike: look.strike,
-      fontFamily: look.fontFamily, textAlign: look.align, verticalAlign: look.valign,
+      fontFamily: look.fontFamily, textAlign: look.align,
+      // Survey sets a callout's words in the middle unless told otherwise, Walkthru at the top.
+      verticalAlign: look.valign ?? (callout && sourceApp === "survey" ? "middle" : undefined),
       fillColor: plainFill ? undefined : look.fill ?? (callout ? "transparent" : undefined),
       fillOpacity: plainFill || look.fill === undefined || look.fillOpacity === 1 ? undefined : look.fillOpacity,
       borderColor: ownBorder ? look.border : undefined,
@@ -176,7 +212,8 @@ export function strokeFromWalkMarkup(
         }]] : [];
     return drawn([box, ...leader], {
       widthPx: look.stamp && look.borderWidth ? px(look.borderWidth) : 1,
-      text: only({ kind, value: mark.text, fontSizePx: px(look.fontSize), format: Object.keys(format).length ? format : undefined }),
+      rotationDeg: callout ? mark.rotationDeg : turnOfBox(box),
+      text: only({ kind, value: mark.text.slice(0, ANNOTATION_MUTATION_LIMITS.maxTextLength), fontSizePx: Math.min(200, Math.max(6, px(look.fontSize))), format: Object.keys(format).length ? format : undefined }),
     });
   };
 
@@ -185,7 +222,7 @@ export function strokeFromWalkMarkup(
     switch (mark.shape) {
       case "text":
       case "callout":
-        return words();
+        return look.sticky ? stickyNote(look.sticky) : words();
       case "highlight":
       case "underline":
       case "strikeout":
@@ -204,11 +241,13 @@ export function strokeFromWalkMarkup(
         const box = [[left, top], [right, top], [right, bottom], [left, bottom], [left, top]].map(([xPct, yPct]) => ({ xPct: xPct!, yPct: yPct! }));
         return drawn([box], {
           rotationDeg: turn || undefined,
-          textMarkup: only({ kind: mark.shape as SavedTextMarkupKind, text: mark.text ?? "", quads, overlapMode: look.blend }),
+          textMarkup: only({ kind: mark.shape as SavedTextMarkupKind, text: mark.text ?? "", quads, overlapMode: mark.shape === "highlight" ? look.blend : undefined }),
         });
       }
-      case "image":
-        return drawn([ringOf(mark.points)], { shape: { kind: "rect" }, image: mark.image, audio: mark.audio });
+      case "image": {
+        const box = ringOf(mark.points);
+        return drawn([box], { rotationDeg: turnOfBox(box), shape: { kind: "rect" }, image: mark.image, audio: mark.audio });
+      }
       case "link": {
         const { link } = mark;
         const floorId = link && link.kind !== "url" ? floorOf(link.pageId) : undefined;
@@ -245,12 +284,20 @@ export function strokeFromWalkMarkup(
     const name = cloud ? mark.outline ?? "rectangle" : mark.shape;
     const kind = (name === "rectangle" ? "rect" : name) as Shape["kind"];
     // An arrow with no ending of its own is one with its head taken off.
-    return drawn([points], { shape: shapeLook(kind), lineStyle: cloud ? "cloud" : look.dash, measure: mark.measure });
+    return drawn([kind === "rect" || kind === "polygon" || kind === "ellipse" ? closed(points) : points], { shape: shapeLook(kind), lineStyle: cloud ? "cloud" : look.dash, measure: mark.measure });
   };
 
   const stroke = build();
-  const checked = stroke && normalizeAnnotationStroke(stroke);
-  if (!checked?.ok) return null;
+  const save = (each: CanonicalAnnotationStroke) => {
+    const checked = normalizeAnnotationStroke(each);
+    return checked.ok ? checked.value : null;
+  };
+  // Survey also measures a hatched area, an arrow and a bent line. Here the area and
+  // the arrow keep the measurement, the line its bend.
+  const { hatch: _hatch, startArrowheadStyle: _start, arrowheadStyle: _end, ...plain } = stroke?.shape ?? { kind: "line" as const };
+  const measured = stroke?.measure && { ...stroke, shape: { ...plain, kind: plain.kind === "arrow" ? "line" as const : plain.kind } };
+  const kept = stroke && (save(stroke) ?? (measured && save(measured)) ?? save({ ...stroke, measure: undefined }));
+  if (!kept) return null;
   const onWords = ["highlight", "underline", "strikeout", "squiggly"].includes(mark.shape);
-  return { kind: look.highlighter || onWords ? "highlighter" : "pen", stroke: checked.value };
+  return { kind: look.highlighter || onWords ? "highlighter" : "pen", stroke: kept };
 }
