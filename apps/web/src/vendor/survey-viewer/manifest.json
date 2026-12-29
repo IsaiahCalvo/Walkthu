@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "a187656ecacb57abe31e5a7e84af39d3b7df97be",
+  "surveyCommit": "f2f22bfe59178631254765fdfc65a64c0584f00c",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
