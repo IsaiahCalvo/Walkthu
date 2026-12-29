@@ -6,6 +6,7 @@ import "./app/project-page.css";
 import { SpaApp } from "./SpaApp";
 import { installInputKindTracker } from "./lib/input-kind";
 import { restoreHomePage } from "./lib/last-home-page";
+import { installLiftMove } from "./lib/lift-move";
 import { installStrayFileDropGuard } from "./vendor/survey-viewer/src/utils/fileDrop.js";
 import { redirectLegacySpa } from "./lib/legacy-domain-redirect";
 import { adoptNativeShellSession, inNativeShell } from "./lib/native-shell-session";
@@ -23,6 +24,7 @@ function render() {
 }
 
 if (!redirectLegacySpa(window)) {
+  installLiftMove();
   installInputKindTracker();
   installStrayFileDropGuard(window);
   restoreHomePage(window);
