@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "a631a06d59ddb31d31badcd6e0a89d096fe66c65",
+  "surveyCommit": "cf5c2258063bbb3a86b2ffe0a269388e05932780",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -220,7 +220,7 @@
     "src/markLibrary/markLibraryModel.js": "ac8e6da0fa4dc0e24bcdb0b5876a14ffc199c32f38ec61a3d89e6f9d6e802fc6",
     "src/markLibrary/markLibraryPlacement.js": "bcd75baff04145d4e70f760ece604fd230ed15fd43f1ee0e996083142df6a537",
     "src/markLibrary/markLibraryStore.js": "c52f03427c824160ababfc88e1b99817d3b489aa38265e6c2d17c481f1ca1a4c",
-    "src/markLibrary/markLibraryThumbnail.js": "f72521125f6f9b3c45f4df1a346f83eb8f6e3d87bd7a9e315e0f4f9fe3e8cabc",
+    "src/markLibrary/markLibraryThumbnail.js": "b6661dbc5f60a715bf6adcd48be424746bbab0e059f384130ddca6aae6b4ce16",
     "src/markLibrary/reviewStamps.js": "601a9c93744661cd7f6a17bcf27456cc7705bae28facf7cd1b6897383f879796",
     "src/mobile/keyboardViewport.js": "e73b7dbe451ede30efd7395ffe95e6a8e577d442936e5b526bec936a8ff27ef8",
     "src/mobile/sheetMotionMath.js": "9325cb56ec4a9403a1f8bc1e605629ab3fcd4a6dd17f171b6f5dbd5b8e76845d",
