@@ -260,10 +260,14 @@ export function useStrokeAnnotationActions({
   // Revisions this viewer's own changes have moved on ("id:old" to new), so an
   // edit that waited is not taken for one that lost to somebody else's.
   const ownRevisionsRef = useRef(new Map<string, number>());
+  // Marks taken off here, by the revision that did it (an Undo of a new mark).
+  const takenOffAtRef = useRef(new Map<string, number>());
   const noteOwnRevisions = useCallback(
-    (rows: ReadonlyArray<{ id: string; revision: number }>) => {
+    (rows: ReadonlyArray<{ id: string; revision: number; deletedAt?: string | null }>) => {
       for (const row of rows) {
         ownRevisionsRef.current.set(`${row.id}:${row.revision - 1}`, row.revision);
+        if (row.deletedAt) takenOffAtRef.current.set(row.id, row.revision);
+        else takenOffAtRef.current.delete(row.id);
       }
     },
     [],
@@ -735,7 +739,11 @@ export function useStrokeAnnotationActions({
         if (typeof wanted === "function" && changes.length === 0) changes = wanted();
         // While this waited, its marks may have been saved for the first time or
         // moved on by the change before it.
-        let settled = asSavedNow(changes);
+        // One taken off while this waited is left out: the server would refuse the
+        // rest with it, and an Undo of this would show it again.
+        let settled = asSavedNow(changes).filter(
+          ({ annotation }) => (annotation.revision ?? Infinity) > (takenOffAtRef.current.get(annotation.id) ?? 0),
+        );
         // Drawn offline and never sent: changed on this device alone. With saved
         // marks in the same go, one Undo takes both back.
         if (settled.some((change) => isPendingMarkId(walkthroughId, change.annotation.id))) {
@@ -1117,10 +1125,17 @@ export function useStrokeAnnotationActions({
         mutate: (input) => throwIfNoAnswer(mutateSavedAnnotationsAction(input)),
         onSaved: (change, rows) => {
           if (cancelled) return;
-          onRowsSavedRef.current?.(rows as AnnotationMutationRow[]);
+          // A mark with a later change still in line already carries that
+          // change and the revision it will end at. This older answer must not
+          // set it back, or the next Undo is sent with a stale revision and refused.
+          const waiting = new Set(
+            listPendingMarkChanges(walkthroughId).flatMap((next) => next.patches.map((patch) => patch.annotationId)),
+          );
+          noteOwnRevisions(rows);
+          onRowsSavedRef.current?.((rows as AnnotationMutationRow[]).filter((row) => !waiting.has(row.id)));
           change.patches.forEach((patch, index) => {
             const row = rows[index];
-            if (patch.stroke && row?.stroke) {
+            if (patch.stroke && row?.stroke && !waiting.has(patch.annotationId)) {
               setAnnotationPatch(patch.annotationId, {
                 stroke: row.stroke as AnnotationRecord["stroke"],
                 revision: row.revision,
@@ -1232,6 +1247,7 @@ export function useStrokeAnnotationActions({
     addOptimisticAnnotation,
     setAnnotationPatch,
     markAnnotationDeleted,
+    noteOwnRevisions,
     removeOptimisticAnnotation,
     reconcileCreatedMark,
     sendsMarks,
