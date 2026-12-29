@@ -256,6 +256,7 @@ import { useLiveStrokeState } from "./use-live-stroke-state";
 import { useAnnotationHistoryActions } from "./use-annotation-history-actions";
 import {
   historyCommandForCreate,
+  joinCreateCommands,
   historyCommandForSavedMutation,
   syncHistoryCommandRevisions,
   type AnnotationHistoryMutationCommand,
@@ -266,6 +267,7 @@ import { advancePartialErase, type PartialErase } from "./partial-erase";
 import { useAnnotationMutationGate } from "./use-annotation-mutation-gate";
 import {
   cryptoRandomUuid,
+  newMarkSaveBatch,
   useStrokeAnnotationActions,
   type SavedStrokeMutation,
 } from "./use-stroke-annotation-actions";
@@ -860,7 +862,10 @@ export function StrokeLayer({
     (annotation: AnnotationRecord, meta?: { historyGroupId?: string | null }) => {
       const command = historyCommandForCreate(annotation);
       if (command) {
-        commitViewerHistory("annotation", command, { groupId: meta?.historyGroupId ?? null });
+        commitViewerHistory("annotation", command, {
+          groupId: meta?.historyGroupId ?? null,
+          join: (before) => joinCreateCommands(before as AnnotationHistoryMutationCommand, command),
+        });
       }
     },
     [commitViewerHistory],
@@ -1293,6 +1298,7 @@ export function StrokeLayer({
         const historyGroupId = withStep ?? (copies.length > 1 ? crypto.randomUUID() : null);
         const shown: string[] = [];
         const saves: Array<Promise<boolean>> = [];
+        const batch = copies.length > 1 ? newMarkSaveBatch() : undefined;
         // Copies of a group form a new group of their own.
         const made = regroupedCopies(copies, () => crypto.randomUUID());
         for (const mark of made) {
@@ -1312,7 +1318,7 @@ export function StrokeLayer({
                 locked: undefined,
               } as AnnotationStroke,
             },
-            { historyGroupId, onShown: (id) => shown.push(id) },
+            { historyGroupId, batch, onShown: (id) => shown.push(id) },
           ));
         }
         settleTool(made);
@@ -2126,17 +2132,16 @@ export function StrokeLayer({
     void (async () => {
       if (line) void handleStrokeFinalized(line, { historyGroupId: groupId });
       if (changes.length > 0) await handlePartialErase(changes, groupId);
-      for (let at = 0; at < bare.length; at += 4) {
-        await Promise.all(
-          bare.slice(at, at + 4).map(({ pageKey, floorId, pageIndex }) => {
-            const stroke = pageScaleStroke(scale);
-            return handleStrokeFinalized(
-              { pageKey, floorId, pageIndex, kind: "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke },
-              { historyGroupId: groupId },
-            );
-          }),
-        );
-      }
+      const batch = newMarkSaveBatch();
+      await Promise.all(
+        bare.map(({ pageKey, floorId, pageIndex }) => {
+          const stroke = pageScaleStroke(scale);
+          return handleStrokeFinalized(
+            { pageKey, floorId, pageIndex, kind: "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke },
+            { historyGroupId: groupId, batch },
+          );
+        }),
+      );
     })();
   }, [effectiveByPage, handlePartialErase, handleStrokeFinalized, pages, scaleRecords, scaleStep]);
 
@@ -2202,13 +2207,14 @@ export function StrokeLayer({
     (marks: ReadonlyArray<{ pageKey: string; stroke: AnnotationStroke }>, pick: boolean, stepId?: string) => {
       const historyGroupId = stepId ?? (marks.length > 1 ? crypto.randomUUID() : null);
       const shown: string[] = [];
+      const batch = marks.length > 1 ? newMarkSaveBatch() : undefined;
       const saves = marks.flatMap(({ pageKey, stroke }) => {
         const page = pages.find((entry) => entry.pageKey === pageKey);
         if (!page) return [];
         return [
           handleStrokeFinalized(
             { ...page, kind: stroke.textMarkup ? "highlighter" : "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke },
-            { historyGroupId, onShown: (id) => shown.push(id) },
+            { historyGroupId, batch, onShown: (id) => shown.push(id) },
           ),
         ];
       });

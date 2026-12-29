@@ -83,7 +83,13 @@ export type ViewerHistoryApi = {
   commit: (
     kind: ViewerHistoryKind,
     command: AnnotationHistoryCommand<unknown>,
-    options?: { groupId?: string | null },
+    options?: {
+      groupId?: string | null;
+      /** Joins this command with the one before it in the same step, or gives null to keep them apart. */
+      join?: (
+        before: AnnotationHistoryCommand<unknown>,
+      ) => AnnotationHistoryCommand<unknown> | null;
+    },
   ) => void;
   /**
    * Runs a save and commits the step it resolves with. Steps land in the order
@@ -235,9 +241,13 @@ export function ViewerHistoryProvider({
           merge: groupId
             ? (top) => {
                 if (top.undo.groupId !== groupId) return null;
+                const last = top.undo.parts.at(-1);
+                const joined = last?.kind === kind ? options?.join?.(last.command) : null;
                 const merged: ViewerHistoryStep = {
                   groupId,
-                  parts: [...top.undo.parts, part],
+                  parts: joined
+                    ? [...top.undo.parts.slice(0, -1), { kind, command: joined }]
+                    : [...top.undo.parts, part],
                 };
                 return {
                   walkthroughId: top.walkthroughId,

@@ -12,13 +12,14 @@ import {
   throwIfNoAnswer,
 } from "@/lib/device-walkthrough/annotation-saves";
 import {
-  ANNOTATION_MUTATION_LIMITS,
   isValidAnnotationRevision,
   lockedChangeAllowed,
   type AnnotationMutationOperation,
   type AnnotationMutationRow,
 } from "@/lib/annotation-mutation";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { createMarkSaveBatch, type MarkSaveBatch } from "./mark-save-batch";
+import { addSaveSize, fitsOneSave, markSaveSize, type SaveSize } from "./save-size";
 import { useViewerActiveState } from "../viewer-active-state";
 import type { StrokeStyleState } from "./stroke-style-store";
 import {
@@ -62,21 +63,19 @@ export type SavedStrokeMutation = {
   stroke: AnnotationStroke | null;
 };
 
-/** Splits a change to many marks into saves the server takes in one go. */
+/** Splits a change to many marks into saves the server takes in one go, the Undo of each too. */
 export function saveBatches(changes: SavedStrokeMutation[]): SavedStrokeMutation[][] {
-  // Room left for the ids and the outline the save adds.
-  const maxChars = ANNOTATION_MUTATION_LIMITS.maxJsonBytes / 2;
   const batches: SavedStrokeMutation[][] = [];
-  let chars = 0;
+  let size: SaveSize | null = null;
   for (const change of changes) {
-    const size = change.stroke ? JSON.stringify(change.stroke).length : 0;
-    const batch = batches.at(-1);
-    if (batch && batch.length < ANNOTATION_MUTATION_LIMITS.maxOperations && chars + size <= maxChars) {
-      batch.push(change);
-      chars += size;
+    const own = markSaveSize(change.stroke, change.annotation.stroke as AnnotationStroke | null);
+    const together: SaveSize = size ? addSaveSize(size, own) : own;
+    if (size && fitsOneSave(together)) {
+      batches.at(-1)!.push(change);
+      size = together;
     } else {
       batches.push([change]);
-      chars = size;
+      size = own;
     }
   }
   return batches;
@@ -91,6 +90,13 @@ export function withLayer(payload: AnnotationStroke, layerId: string | null): An
   const { layerId: _previous, ...rest } = payload;
   return layerId === DEFAULT_LAYER_ID ? rest : { ...rest, layerId };
 }
+
+/** For marks made in one go: pass the same one with each of them. */
+export const newMarkSaveBatch = () =>
+  createMarkSaveBatch({
+    saveOne: (input) => throwIfNoAnswer(createAnnotationAction(input)),
+    saveMany: (input) => throwIfNoAnswer(mutateSavedAnnotationsAction(input)),
+  });
 
 /** The server's words when this person can't change the walk (any more). */
 const NO_LONGER_ALLOWED = /unavailable|locked/i;
@@ -293,6 +299,8 @@ export function useStrokeAnnotationActions({
       stroke: LiveStroke,
       options?: {
         historyGroupId?: string | null;
+        /** Saves this mark along with the others made in the same go. */
+        batch?: MarkSaveBatch;
         /** Told the mark's id as soon as it is on the page, before it is saved. */
         onShown?: (tempId: string) => void;
       },
@@ -331,6 +339,7 @@ export function useStrokeAnnotationActions({
         };
         addOptimisticAnnotation(optimisticRecord);
         unsavedMarksRef.current.set(tempId, { tempId, input, record: optimisticRecord });
+        options?.batch?.add(input);
         beginSave();
         const turn = gate.takeTurn();
         if (turn) await turn;
@@ -341,7 +350,9 @@ export function useStrokeAnnotationActions({
         };
         let unreachable = false;
         try {
-          const response = await throwIfNoAnswer(createAnnotationAction(input));
+          const response = await (options?.batch
+            ? options.batch.send(input)
+            : throwIfNoAnswer(createAnnotationAction(input)));
           result =
             response && typeof response === "object" && "ok" in response
               ? response
