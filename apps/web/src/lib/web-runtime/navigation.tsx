@@ -1,6 +1,9 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { RouterContext, type RouterContextValue, type RouterLocation } from "./router-context";
+
+export type { RouterLocation };
 
 export class RedirectSignal extends Error {
   readonly url: string;
@@ -59,19 +62,6 @@ export function notFound(): never {
   throw new NotFoundSignal();
 }
 
-export type RouterLocation = {
-  pathname: string;
-  search: string;
-  hash: string;
-  refreshNonce: number;
-};
-
-type RouterContextValue = {
-  location: RouterLocation;
-  navigate: (href: string, options?: { replace?: boolean }) => void;
-  refresh: () => void;
-};
-
 export const SPA_NAV_EVENT = "walkthru:spa-navigate";
 const REFRESH_EVENT = "walkthru:spa-refresh";
 
@@ -127,8 +117,6 @@ export function triggerRouterRefresh() {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new CustomEvent(REFRESH_EVENT));
 }
-
-const RouterContext = createContext<RouterContextValue | null>(null);
 
 export function SpaRouterProvider({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useState<RouterLocation>(() => readWindowLocation());
