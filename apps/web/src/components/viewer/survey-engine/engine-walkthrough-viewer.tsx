@@ -8,6 +8,7 @@
 // the sharp deep-zoom tile, with Survey's numbers. Loaded only when the flag
 // is on, so the Stable bundle never carries the engine or its pdf.js.
 
+import { useLeaveFieldForPlan } from "../leave-field-for-plan";
 import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
 import "../viewer-room.css";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch } from "react";
@@ -177,6 +178,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   const { pageLocations, rememberPageLocation } = usePageLocations(initialData.pageLocations);
   const playbackSeekRef = useRef<((nodeId: string) => void) | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  useLeaveFieldForPlan(viewportRef);
   const engineRef = useRef<SurveyEngineHandle | null>(null);
 
   const canEditPages = mode === "edit" && isActive;

@@ -61,6 +61,7 @@ export const CONFIG = Object.freeze({
     "src/styles/swatches.css",
     "src/utils/alignMarks.js",
     "src/utils/applyToPages.js",
+    "src/utils/endTypingAfterPress.js",
     "src/utils/searchMatchOptions.js",
     "src/utils/searchMatchNavigation.js",
     "src/utils/floatingUiGeometry.js",
