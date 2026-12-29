@@ -36,12 +36,13 @@ export function parsePageList(text: string, numPages: number): { pages: number[]
 
 /**
  * The file's name, without ".pdf". A copy with marks is "X-annotated", so it
- * can't land on top of the person's own file; one with no marks is "X". A
+ * can't land on top of the person's own file; one with no marks is "X", also
+ * when marks were asked for and there are none (`unmarked`, as Survey). A
  * pick of pages adds them, as Survey does: "X-annotated-p3", "X-p2-7".
  */
-export function exportBaseName(name: string, choice?: PdfExportChoice): string {
+export function exportBaseName(name: string, choice?: PdfExportChoice, unmarked = false): string {
   const base = name.trim().replace(/\.pdf$/i, "") || "document";
-  const marks = choice?.marks === "plain" ? "" : "-annotated";
+  const marks = unmarked || choice?.marks === "plain" ? "" : "-annotated";
   const pages = choice?.pages;
   const range = pages?.length
     ? pages.length === 1 ? `-p${pages[0]}` : `-p${pages[0]}-${pages[pages.length - 1]}`

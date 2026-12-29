@@ -21,3 +21,8 @@ export function saveStatus(input: { busy: boolean; error: string | null; pullFai
   if ((pendingUploads ?? 0) > 0) return { state: "saving" as SaveState, word: "Saving...", sentence: `${pendingUploads} uploads are waiting to send.` };
   return { state: "ok" as SaveState, word: "Up to date", sentence: "Everything on this device is saved." };
 }
+
+/** "nodes", "nodes and marks", "nodes, marks and photos". */
+export function wordList(words: readonly string[]): string {
+  return words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+}

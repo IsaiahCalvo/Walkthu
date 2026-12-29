@@ -1,0 +1,19 @@
+# Each walk starts on the test page, whatever the one before it left behind.
+appId: host.exp.exponent
+---
+- runScript:
+    file: ../../../ios-sim/flows/switch.js
+    env:
+      SWITCH: pages-up
+- runScript:
+    file: ../../../ios-sim/flows/switch.js
+    env:
+      SWITCH: online
+- runFlow:
+    when:
+      notVisible: "Open the walk"
+    commands:
+      - runFlow:
+          file: reopen.yaml
+          env:
+            SEEN: "Open the walk"

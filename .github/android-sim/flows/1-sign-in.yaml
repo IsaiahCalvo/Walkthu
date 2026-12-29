@@ -1,0 +1,91 @@
+# The phone app opens in Expo Go with no account: Home over the files on the
+# phone. Its Sign in opens the phone's own screen; once signed in the web
+# screens get that session, also after the app is closed and opened again.
+appId: host.exp.exponent
+name: 1-sign-in
+---
+- openLink: exp://127.0.0.1:8081
+- extendedWaitUntil:
+    visible: "New / Import|Continue|Allow|Wait"
+    timeout: 120000
+# A slow phone says so about its own home screen; that box is not the app's.
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: "Wait"
+- tapOn:
+    text: "Allow"
+    optional: true
+- tapOn:
+    text: "Continue"
+    optional: true
+# Expo Go's own menu opens by itself on a new phone.
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Toggle performance monitor"
+    commands:
+      - back
+- extendedWaitUntil:
+    visible: "New / Import"
+    timeout: 60000
+- takeScreenshot: 1-no-account
+# In Light the phone's own clock turns dark with the app.
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: look-light
+- runFlow:
+    file: parts/reopen.yaml
+    env:
+      SEEN: "New / Import"
+- takeScreenshot: 1-light
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: look-system
+- runFlow:
+    file: parts/reopen.yaml
+    env:
+      SEEN: "New / Import"
+- takeScreenshot: 1-match-system-light-phone
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: look-dark
+- runFlow:
+    file: parts/reopen.yaml
+    env:
+      SEEN: "New / Import"
+- takeScreenshot: 1-dark-again
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 30000
+- takeScreenshot: 1-welcome
+# The phone's own Back closes it again, and the app stays.
+- pressKey: back
+- extendedWaitUntil:
+    visible: "New / Import"
+    timeout: 15000
+- assertNotVisible: "Welcome back"
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 30000
+- tapOn: "you@example.com"
+- inputText: "ios-sim@example.com"
+- takeScreenshot: 1-email-keyboard
+- pressKey: Enter
+- inputText: "stand-in"
+- takeScreenshot: 1-password-keyboard
+- pressKey: Enter
+- extendedWaitUntil:
+    notVisible: "Welcome back"
+    timeout: 60000
+- takeScreenshot: 1-signed-in
+- runFlow: parts/home.yaml
+- assertVisible: "Shell: signed in true, files true, recording true"
+- takeScreenshot: 1-web-screens

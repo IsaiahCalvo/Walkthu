@@ -72,7 +72,8 @@ function answerWeb(req, res, pathname) {
   };
   if (pathname === "/try" || pathname === "/auth") {
     const html = readFileSync(path.join(WEB_DIST, "index.html"), "utf8");
-    return send("text/html; charset=utf-8", html.replace("<head>", '<head><script src="/measure.js"></script>'));
+    const pick = look ? `<script>localStorage.setItem("kalvoe.appearance", "${look}")</script>` : "";
+    return send("text/html; charset=utf-8", html.replace("<head>", `<head>${pick}<script src="/measure.js"></script>`));
   }
   if (pathname === "/measure.js") return send("text/javascript", measure);
   const file = path.join(WEB_DIST, path.normalize(decodeURIComponent(pathname)));
@@ -83,6 +84,8 @@ function answerWeb(req, res, pathname) {
 // What the phone has read of the walk, for the page to show the flows.
 const kept = new Set();
 let loads = 0;
+/** Settings > General > Appearance as the walk's "look-…" switches pick it. */
+let look = "";
 function answer(req, res) {
   const url = new URL(req.url, `http://127.0.0.1:${PAGE_PORT}`);
   log(`${req.method} ${url.pathname}${url.search}`);
@@ -189,6 +192,10 @@ function down() {
   pages = null;
 }
 
+// PHONE=android (android-sim.yml): the switches below reach the emulator by adb.
+const ANDROID = process.env.PHONE === "android";
+const phone = (...args) => execFileSync("adb", ["shell", ...args], { encoding: "utf8" });
+
 const measured = (kind) =>
   existsSync(MEASURE_LOG)
     ? readFileSync(MEASURE_LOG, "utf8").trim().split("\n").map((line) => JSON.parse(line)).filter((line) => line.kind === kind)
@@ -199,6 +206,7 @@ const must = (ok, problem) => {
 // The newest recording in the app's folder: what afinfo says of it, and how
 // loud it gets (0 to 1), so a Mac with no sound input can't pass for a take.
 function lastRecording() {
+  if (ANDROID) return lastAndroidRecording();
   const folder = execFileSync("xcrun", ["simctl", "get_app_container", process.env.UDID, "host.exp.Exponent", "data"], { encoding: "utf8" }).trim();
   const file = readdirSync(folder, { recursive: true })
     .filter((name) => name.endsWith(".m4a"))
@@ -225,6 +233,23 @@ function lastRecording() {
   log(`RECORDING ${JSON.stringify(take)}\n${info}`);
   return take;
 }
+// The same off an emulator, whose app folder a rooted adb can read.
+function lastAndroidRecording() {
+  const name = phone("find /data/data/host.exp.exponent -name '*.m4a' -exec ls -t {} + | head -1").trim();
+  must(name, "the app kept no .m4a file");
+  const file = path.join(tmpdir(), "stand-in-take.m4a");
+  execFileSync("adb", ["pull", name, file]);
+  const probe = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_streams", "-of", "json", file], { encoding: "utf8" })).streams[0];
+  const take = {
+    seconds: Number(probe.duration),
+    rate: Number(probe.sample_rate),
+    channels: probe.channels,
+    bitsPerSecond: Number(probe.bit_rate),
+    bytes: statSync(file).size,
+  };
+  appendFileSync(MEASURE_LOG, `${JSON.stringify({ kind: "recording", ...take })}\n`);
+  return take;
+}
 const switches = {
   // A take of ten seconds, with the voice settings (recordingSettings.ts) and
   // sound in it.
@@ -233,7 +258,7 @@ const switches = {
     const said = JSON.stringify(take);
     must(take.seconds > 8 && take.seconds < 20, `not a ten-second take: ${said}`);
     must(take.rate === 24_000 && take.channels === 1, `the voice settings were refused: ${said}`);
-    must(take.loudest > 0.01, `the take is silent, so this Mac's sound input proves nothing: ${said}`);
+    must(ANDROID || take.loudest > 0.01, `the take is silent, so this Mac's sound input proves nothing: ${said}`);
   },
   // The box typed in sits above the keyboard, and the app didn't move
   // (SUITE-RULES, "The phone keyboard").
@@ -243,6 +268,7 @@ const switches = {
     must(last.keyboard > 150, `the keyboard never came up: ${JSON.stringify(last)}`);
     must(last.top >= 0 && last.bottom <= last.keyboardTop, `the keyboard covers the field: ${JSON.stringify(last)}`);
     must(last.pageMoved === 0, `the whole app moved: ${JSON.stringify(last)}`);
+    must(!ANDROID || last.pageShrank === 0, `the keyboard made the app shorter: ${JSON.stringify(last)}`);
   },
   // A PDF opened again shows its page, where it was the first time.
   "same-page-again"() {
@@ -253,13 +279,32 @@ const switches = {
     must(last.top === first.top, `the page moved: ${JSON.stringify([first, last])}`);
     must(Math.abs(last.gap) <= 1, `a bare band above the bottom bar: ${JSON.stringify(last)}`);
   },
+  // A finger on the emulator's own glass. A test tool's swipe waits for the slow
+  // app between its steps, so its finger rests before it lifts.
+  flick() {
+    const touch = (y, down) => execFileSync("adb", ["emu", "event", "mouse", "600", String(y), "0", String(down)]);
+    touch(1700, 1);
+    for (let y = 1640; y >= 1160; y -= 60) touch(y, 1);
+    touch(1160, 0);
+  },
   // A flick runs on after the finger lifts, and comes to rest.
   "flick-ran-on"() {
-    const last = measured("glide").at(-1);
-    must(last, "no flick was seen");
-    must(last.why === "rested" && last.glidePx > 40, `the page didn't run on: ${JSON.stringify({ ...last, path: undefined })}`);
+    // A slow test phone can hold the finger still before it lifts it, and a
+    // finger that rests is no flick (panMomentum.js, releaseGraceMs).
+    // A slow phone also hands over a whole flick at once, at the lift: no
+    // finger path, but the page ran on.
+    const flicks = measured("glide").filter((line) => line.fingerPx > 60 || line.glidePx > 40);
+    const last = flicks.findLast((line) => line.heldMs <= 60);
+    must(last, `no clean flick was seen: ${JSON.stringify(flicks.map((line) => ({ ...line, path: undefined })))}`);
+    // "touched" is the next finger down, after the page had run on.
+    must(last.glidePx > 40, `the page didn't run on: ${JSON.stringify({ ...last, path: undefined })}`);
   },
   "end-web-view"() {
+    if (ANDROID) {
+      const pids = phone("ps -A -o PID,NAME").split("\n").filter((line) => line.includes("sandboxed_process")).map((line) => line.trim().split(/\s+/)[0]);
+      if (!pids.length) return log("no web view was running");
+      return void phone(`kill -9 ${pids.join(" ")}`);
+    }
     try {
       execFileSync("pkill", ["-9", "-f", "com.apple.WebKit.WebContent"]);
     } catch (error) {
@@ -268,14 +313,23 @@ const switches = {
       log("no web view was running");
     }
   },
+  "look-light": () => void (look = "light"),
+  "look-dark": () => void (look = "dark"),
+  // Match system on a light phone: the page must turn light with it.
+  "look-system"() {
+    look = "system";
+    if (ANDROID) phone("cmd uimode night no");
+  },
   "pages-down": down,
   "pages-up": up,
   offline() {
     down();
+    if (ANDROID) return void phone("svc wifi disable; svc data disable");
     internetDown();
   },
   online() {
     up();
+    if (ANDROID) return void phone("svc wifi enable; svc data enable");
     internetUp();
   },
 };

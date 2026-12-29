@@ -11,6 +11,7 @@ const fs = vi.hoisted(() => ({
   writeAsStringAsync: vi.fn(async () => {}),
   deleteAsync: vi.fn(async () => {}),
   StorageAccessFramework: {
+    getUriForDirectoryInRoot: (name: string) => `content://root/${name}`,
     requestDirectoryPermissionsAsync: vi.fn(),
     createFileAsync: vi.fn(),
     writeAsStringAsync: vi.fn(async () => {}),
@@ -93,6 +94,8 @@ it("on Android asks for a folder first and writes the ZIP there", async () => {
   const result = await runDownloadMyData(vi.fn(), { now });
 
   expect(result).toEqual({ parts: 1, fileCount: 1, failures: [] });
+  // Android refuses the phone's top folder, where the picker starts by itself.
+  expect(fs.StorageAccessFramework.requestDirectoryPermissionsAsync).toHaveBeenCalledWith("content://root/Documents");
   expect(fs.StorageAccessFramework.requestDirectoryPermissionsAsync.mock.invocationCallOrder[0])
     .toBeLessThan(db.invoke.mock.invocationCallOrder[0]!);
   expect(fs.StorageAccessFramework.createFileAsync).toHaveBeenCalledWith("content://picked", "Walkthru data 2026-12-17", "application/zip");

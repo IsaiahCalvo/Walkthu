@@ -21,10 +21,15 @@ function words(why: FloorOpenFailure): string {
       return "Type its password to open it. The file keeps its password.";
     case "offline":
       return "This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.";
+    // Survey's utils/pdfServerTrouble.js.
+    case "unreached":
+      return "We can’t reach the server. Check your connection and try again.";
+    case "server":
+      return "The problem is on our side, not yours. Try again in a minute.";
     case "missing":
       return "Walkthru can’t find this file. It may have been deleted, or you may no longer have access to it.";
     default:
-      return "The file couldn’t be parsed. It may be corrupted or not a valid PDF.";
+      return "Walkthru can’t read that PDF. It may be damaged. Open it in a PDF viewer, save it again, and try that copy.";
   }
 }
 
@@ -74,7 +79,9 @@ export function PdfOpenFailure({
       className={
         corner
           ? "absolute right-3 top-12 z-50 w-[320px] max-w-[calc(100%-24px)]"
-          : "absolute inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[var(--bg-canvas-deep)] p-6"
+          : // In the middle, but clear of the pinned tools at the foot; a screen
+            // too short for the card (a phone held sideways) scrolls.
+            "absolute inset-0 z-50 grid grid-rows-[minmax(12px,1fr)_auto_minmax(24px,1fr)] justify-items-center overflow-y-auto bg-[var(--bg-canvas-deep)] px-6 phone:grid-rows-[minmax(12px,1fr)_auto_minmax(68px,1fr)]"
       }
     >
       <form
@@ -85,12 +92,12 @@ export function PdfOpenFailure({
           setRetyped(false);
           onRetry(failed.floorId, locked ? password : undefined);
         }}
-        className={`${locked || corner ? "w-full" : ""} max-w-[480px] rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-center shadow-[var(--shadow-float)] ${
+        className={`${corner ? "" : "row-start-2"} ${locked || corner ? "w-full" : ""} max-w-[480px] rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-center shadow-[var(--shadow-float)] ${
           corner ? "p-4" : "p-8 phone:p-5"
         }`}
       >
         {corner ? null : (
-          <svg aria-hidden="true" viewBox="0 0 24 24" width={48} height={48} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4 text-[var(--text-secondary)]">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width={48} height={48} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4 text-[var(--text-secondary)] [@media(max-height:480px)]:hidden">
             <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
             <path d="M14 2v5h5" />
           </svg>

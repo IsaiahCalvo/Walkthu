@@ -1,0 +1,20 @@
+# A PDF the page sends is saved in the folder the person picks. The phone's
+# own picker opens in Documents, which Android lets an app use.
+appId: host.exp.exponent
+name: 2-files
+---
+- runFlow: parts/home.yaml
+- tapOn: "Save the PDF"
+- extendedWaitUntil:
+    visible: "(?i)use this folder"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 2-pick-a-folder
+- assertNotVisible: "(?i)can.t use this folder"
+- tapOn: "(?i)use this folder"
+- tapOn: "(?i)allow"
+- extendedWaitUntil:
+    visible: "File: handed over"
+    timeout: 20000
+- takeScreenshot: 2-after

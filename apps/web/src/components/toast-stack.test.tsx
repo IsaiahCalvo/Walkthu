@@ -44,6 +44,23 @@ describe("viewer toast stack (KAL-865)", () => {
     expect(rows[0].parentElement!.hasAttribute("data-toast-stack")).toBe(true);
   });
 
+  it("stands a toast with an Undo at a phone's foot, apart from the others (KAL-1018)", () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    render(
+      <>
+        <Toast show words="Saved" />
+        <StackedToast show undo>
+          <div role="status">Deleted page 2</div>
+        </StackedToast>
+      </>,
+    );
+    const host = (words: string) => screen.getByText(words).closest("[data-toast-stack]")!;
+    expect(host("Saved").hasAttribute("data-toast-foot")).toBe(false);
+    expect(host("Deleted page 2").hasAttribute("data-toast-foot")).toBe(true);
+    // Clear of an open sheet's bottom row, as Survey's (UndoToast.css).
+    expect(globals).toMatch(/:has\(\.phone-sheet:not\(\.is-collapsed\)\) \[data-toast-stack\]\[data-toast-foot\] \{\s*bottom: calc\(var\(--phone-dock-bar\) \+ 80px\);/);
+  });
+
   it("keeps a leaving toast's last words on screen, inert, for the toast exit time", () => {
     const { rerender } = render(<Toast show words="Couldn't save" />);
     const card = screen.getByRole("status");

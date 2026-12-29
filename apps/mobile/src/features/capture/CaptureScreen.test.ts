@@ -131,7 +131,7 @@ describe("master audio recording startup", () => {
       ok: true,
       backgroundRecording: false,
       notice:
-        "Background recording is off. Keep Walkthrough open until you stop recording.",
+        "Background recording is off. Keep Walkthru open until you stop recording.",
     });
     expect(notificationRequests).toBe(0);
     expect(configuredBackgroundRecording).toBe(false);
@@ -160,7 +160,7 @@ describe("master audio recording startup", () => {
       ok: true,
       backgroundRecording: false,
       notice:
-        "Background recording is off. Keep Walkthrough open until you stop recording.",
+        "Background recording is off. Keep Walkthru open until you stop recording.",
     });
     expect(configuredBackgroundRecording).toBe(false);
     expect(started).toBe(true);
@@ -186,7 +186,7 @@ describe("master audio recording startup", () => {
       ok: true,
       backgroundRecording: false,
       notice:
-        "Notifications are blocked. Keep Walkthrough open while recording, or enable notifications in system settings for background recording.",
+        "Notifications are blocked. Keep Walkthru open while recording, or enable notifications in system settings for background recording.",
     });
     expect(configuredBackgroundRecording).toBe(false);
   });
@@ -280,6 +280,42 @@ describe("master audio recording startup", () => {
     });
   });
 
+  it("records with the app open when an Android phone refuses the background recorder", async () => {
+    const steps: string[] = [];
+    const refuse = (platform: "android" | "ios", failAlways = false) =>
+      startMasterAudioRecording({
+        platform,
+        androidApiLevel: 36,
+        requestMicrophonePermission: async () => ({ granted: true }),
+        chooseBackgroundRecording,
+        requestNotificationPermission: async () => "granted",
+        configureAudioMode: async ({ allowsBackgroundRecording }) => {
+          steps.push(allowsBackgroundRecording ? "background" : "open");
+        },
+        prepareRecorder: async () => {
+          if (failAlways || steps.at(-1) === "background") throw new Error("Failed to start the recording service");
+        },
+        startRecorder: () => void steps.push("started"),
+        releaseRecorder: async () => void steps.push("released"),
+      });
+
+    expect(await refuse("android")).toEqual({
+      ok: true,
+      backgroundRecording: false,
+      notice:
+        "Background recording could not be enabled. Keep Walkthru open until you stop recording.",
+    });
+    expect(steps).toEqual(["background", "released", "open", "started"]);
+    const failed = {
+      ok: false,
+      alert: "Recording could not start. Check microphone access and try again.",
+    };
+    expect(await refuse("android", true)).toEqual(failed);
+    steps.length = 0;
+    expect(await refuse("ios")).toEqual(failed);
+    expect(steps).toEqual(["background"]);
+  });
+
   it("uses foreground-only recording when notification access cannot be checked", async () => {
     let configuredBackgroundRecording: boolean | null = null;
 
@@ -302,7 +338,7 @@ describe("master audio recording startup", () => {
       ok: true,
       backgroundRecording: false,
       notice:
-        "Background recording could not be enabled. Keep Walkthrough open until you stop recording.",
+        "Background recording could not be enabled. Keep Walkthru open until you stop recording.",
     });
     expect(configuredBackgroundRecording).toBe(false);
   });

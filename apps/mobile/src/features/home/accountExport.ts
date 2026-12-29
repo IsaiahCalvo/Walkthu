@@ -58,7 +58,9 @@ function folderSaver(directoryUri: string): ZipSaver {
  */
 export async function prepareZipSaver(): Promise<ZipSaver | null> {
   if (Platform.OS === "android") {
-    const picked = await files.StorageAccessFramework.requestDirectoryPermissionsAsync();
+    // Starts in Documents: Android refuses the phone's top folder and Download.
+    const saf = files.StorageAccessFramework;
+    const picked = await saf.requestDirectoryPermissionsAsync(saf.getUriForDirectoryInRoot("Documents"));
     return picked.granted ? folderSaver(picked.directoryUri) : null;
   }
   if (!files.cacheDirectory) throw new Error("Your data couldn’t be saved on this device.");

@@ -167,7 +167,7 @@ function HomeToastRow({
   const link = entry.undo ? { label: "Undo", onClick: entry.undo } : entry.action;
   const clickCloses = !entry.undo;
   return (
-    <StackedToast show={!entry.closing}>
+    <StackedToast show={!entry.closing} undo={Boolean(entry.undo)}>
       <div
         role={entry.kind === "error" ? "alert" : "status"}
         data-testid="home-toast"

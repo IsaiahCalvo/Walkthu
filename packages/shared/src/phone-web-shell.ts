@@ -37,6 +37,10 @@
 // own sign-in when the page asks ("sign-in"), then opens the page again,
 // signed in, at the address the page named.
 //
+// Keyboard: the web engine on many Android phones does not tell the page that
+// the keyboard is up, so native says how much of the page it covers
+// ("keyboard"). The page keeps its size and moves what holds the field.
+//
 // Messages are one JSON string each: { v: 1, type: "...", ... }. Each side
 // drops a type it doesn't know.
 
@@ -78,6 +82,8 @@ export type PhoneWebShellCaps = {
 
 export type WebToShellMessage =
   | { v: 1; type: "ready" }
+  /** The caps global was not there when the page began: native sets it again. */
+  | { v: 1; type: "caps" }
   | { v: 1; type: "session"; session: ShellSessionTokens }
   | { v: 1; type: "signed-out" }
   | { v: 1; type: "open-external"; url: string }
@@ -85,7 +91,11 @@ export type WebToShellMessage =
   | ShellFileChunk
   | { v: 1; type: "open-auth"; id: string; url: string }
   /** next is the page to open once signed in; null for Home. */
-  | { v: 1; type: "sign-in"; next: string | null };
+  | { v: 1; type: "sign-in"; next: string | null }
+  /** Settings > General > Appearance: the phone's clock and own sheets follow it. */
+  | { v: 1; type: "appearance"; appearance: ShellAppearance };
+
+export type ShellAppearance = "light" | "dark" | "system";
 
 /** One piece of a file for native to save. Pieces come in order, from index 0. */
 export type ShellFileChunk = {
@@ -132,7 +142,9 @@ export type ShellToWebMessage =
     }
   | { v: 1; type: "file-result"; id: string; ok: boolean }
   /** url is the address the sheet closed on; null when the person closed it. */
-  | { v: 1; type: "auth-result"; id: string; url: string | null };
+  | { v: 1; type: "auth-result"; id: string; url: string | null }
+  /** The keyboard covers this many points of the page's foot; 0 when it is down. */
+  | { v: 1; type: "keyboard"; height: number };
 
 const RECORDING_PHASES: readonly NativeRecordingPhase[] = ["idle", "starting", "recording", "stopping"];
 
@@ -173,6 +185,7 @@ export function parseWebToShell(raw: unknown): WebToShellMessage | null {
   if (m.v !== PHONE_WEB_SHELL_VERSION) return null;
   switch (m.type) {
     case "ready":
+    case "caps":
     case "signed-out":
       return { v: 1, type: m.type };
     case "session":
@@ -210,6 +223,10 @@ export function parseWebToShell(raw: unknown): WebToShellMessage | null {
         : null;
     case "sign-in":
       return { v: 1, type: "sign-in", next: isOwnPath(m.next) ? m.next : null };
+    case "appearance":
+      return m.appearance === "light" || m.appearance === "dark" || m.appearance === "system"
+        ? { v: 1, type: "appearance", appearance: m.appearance }
+        : null;
     default:
       return null;
   }
@@ -249,6 +266,10 @@ export function parseShellToWeb(raw: unknown): ShellToWebMessage | null {
     if (!isId(m.id)) return null;
     return { v: 1, type: "auth-result", id: m.id, url: typeof m.url === "string" && m.url ? m.url : null };
   }
+  if (m.type === "keyboard") {
+    if (typeof m.height !== "number" || !Number.isFinite(m.height)) return null;
+    return { v: 1, type: "keyboard", height: Math.max(0, m.height) };
+  }
   return null;
 }
 
@@ -285,7 +306,9 @@ export function phoneWebShellUrl(appUrl: string, path = "/"): string {
 
 /**
  * The script native runs before the page's own code: it sets the caps
- * global. JSON is safe inside a script here because JSON.stringify escapes
+ * global. An iPhone always keeps that order. Android starts it as the page
+ * begins, and on a busy phone the page's code can win, so a page with no caps
+ * asks for them ("caps") and native runs this again. JSON is safe inside a script here because JSON.stringify escapes
  * quotes and the only `<` that could close the tag is escaped below.
  */
 export function phoneWebShellBootScript(caps: PhoneWebShellCaps): string {

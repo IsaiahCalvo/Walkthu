@@ -15,8 +15,11 @@ import {
   findPageThumbnailParts,
   hashString,
   pageThumbnailSignature,
+  paintLivePageMarks,
   serializeStrokeLayer,
 } from "./live-thumbnail-capture";
+import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
+import { publishPagePdfMarks, type PagePdfMarks } from "./pdf-marks-picture";
 import { homeCardPage } from "./use-live-thumbnail-capture";
 
 function floor(id: string, level: number, assetId = `${id}-asset`): FloorRecord {
@@ -330,6 +333,29 @@ describe("findPageThumbnailParts under Survey's page engine (KAL-953)", () => {
     expect(pageThumbnailSignature("asset", parts)).not.toBe(
       pageThumbnailSignature("asset", { ...parts, tintsSvg: null }),
     );
+    pageDiv.remove();
+  });
+
+  it("leaves a form's fields to the copied picture, which has the answers (KAL-1018)", async () => {
+    const { pageDiv } = enginePage("eng:3", false);
+    const mark = (id: string, subtype: string) => {
+      const canvas = document.createElement("canvas");
+      return { canvas, mark: { id, subtype, left: 0, top: 0, width: 10, height: 10, rotation: 0, style: {} } as unknown as PdfImportedAnnotation };
+    };
+    const drawn = [mark("9R", "Widget"), mark("7R", "Text")];
+    const back = publishPagePdfMarks("eng:3", "fixed", {
+      marks: drawn.map((one) => one.mark),
+      appearances: new Map(drawn.map((one) => [one.mark.id, { canvas: one.canvas }])) as unknown as PagePdfMarks["appearances"],
+      width: 1066,
+      height: 800,
+    });
+    const drawImage = vi.fn();
+    const ctx = new Proxy({ canvas: { width: 1066, height: 800 }, drawImage } as Record<string, unknown>, {
+      get: (target, key: string) => (key in target ? target[key] : () => undefined),
+    });
+    await paintLivePageMarks(ctx as unknown as CanvasRenderingContext2D, "eng:3");
+    expect(drawImage.mock.calls.map(([picture]) => picture)).toEqual([drawn[1]!.canvas]);
+    back();
     pageDiv.remove();
   });
 

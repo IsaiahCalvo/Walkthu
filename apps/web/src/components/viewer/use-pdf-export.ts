@@ -382,6 +382,8 @@ export function usePdfExport({
     let at: ExportJob | null = null;
     let several = false;
     let makerNames: Promise<MakerNames> | null = null;
+    // Anything of the person's on any of the plans, for the file's name.
+    let marked = redactions.length > 0;
     // Set once the server can't be reached: the rest comes from this device too.
     let device: DeviceWalk | null = null;
 
@@ -506,6 +508,7 @@ export function usePdfExport({
       assertCombinedPdfExportSnapshotBounds(annotationsByPage, importedEdits);
       const formValues = await formValuesForExport(walkthroughId, target.assetId);
       if (runRef.current !== run || signal.aborted) return null;
+      marked ||= Object.keys(annotationsByPage).length > 0 || importedEdits.length > 0 || Boolean(walkNote) || formValues.length > 0;
       const sourceUrl =
         deviceSource?.sourceUrl ??
         (sharedLink ? sharedPlanUrl(sharedLink, target.assetId) : null) ??
@@ -535,7 +538,7 @@ export function usePdfExport({
         },
         ...(walkNote ? { walkNote } : {}),
         ...(formValues.length ? { formValues } : {}),
-        fileName: exportBaseName(fileName, choice),
+        fileName: exportBaseName(fileName, choice, !marked),
         signal,
       };
     };
@@ -604,7 +607,7 @@ export function usePdfExport({
           ]);
           const blob = new Blob([(await joinPlanPdfs(parts, signal)) as BlobPart], { type: "application/pdf" });
           if (runRef.current !== run || signal.aborted) return;
-          built = { blob, fileName: exportModule.exportFileName(exportBaseName(fileName, choice)) };
+          built = { blob, fileName: exportModule.exportFileName(exportBaseName(fileName, choice, !marked)) };
           if (mode === "download") exportModule.triggerBrowserDownload(blob, built.fileName);
           if (mode === "print") exportModule.printPdfBlob(blob, built.fileName);
         });

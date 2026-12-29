@@ -416,10 +416,18 @@ async function paintMarks(ctx: CanvasRenderingContext2D, parts: PageThumbnailPar
   }
 }
 
-/** Paints a page's marks and Nodes over its picture, which fills the canvas as the viewer turns it. */
+/**
+ * Paints a page's marks and Nodes over its picture, which fills the canvas as
+ * the viewer turns it. The picture has the form fields as they are filled in
+ * now; the ones held here are the file's own and would cover them (KAL-1018).
+ */
 export async function paintLivePageMarks(ctx: CanvasRenderingContext2D, pageKey: string) {
-  const parts = findPageThumbnailParts(pageKey);
-  if (!parts) return;
+  const found = findPageThumbnailParts(pageKey);
+  if (!found) return;
+  const fixed = found.pdfMarks?.fixed;
+  const parts = fixed
+    ? { ...found, pdfMarks: { ...found.pdfMarks, fixed: { ...fixed, marks: fixed.marks.filter((mark) => !/^widget$/i.test(mark.subtype)) } } }
+    : found;
   const { width, height } = ctx.canvas;
   const quarter = isQuarterTurn(parts.rotation ?? 0);
   ctx.save();

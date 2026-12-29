@@ -60,22 +60,31 @@
 
   const round = (value) => Math.round(value * 10) / 10;
   const typing = "input:not([type=file]):not([type=range]):not([type=checkbox]), textarea, [contenteditable]:not([contenteditable=false])";
+  // An older Android web engine says nothing of the keyboard: the phone app
+  // tells the page how much of it is covered.
+  let tallest = 0;
   const field = (el, when) => {
     if (!el.isConnected || document.activeElement !== el) return;
     const box = el.getBoundingClientRect();
     const view = visualViewport;
+    const told = parseFloat(document.documentElement.style.getPropertyValue("--phone-keyboard-inset")) || 0;
+    const keyboardTop = Math.min(view.height, innerHeight - told);
     report("field", {
       when,
       label: el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.tagName,
       top: round(box.top - view.offsetTop),
       bottom: round(box.bottom - view.offsetTop),
-      keyboardTop: round(view.height),
-      keyboard: round(innerHeight - view.height),
+      keyboardTop: round(keyboardTop),
+      keyboard: round(tallest - keyboardTop),
+      told,
+      seen: round(view.height),
+      pageShrank: tallest - innerHeight,
       pageMoved: round(view.offsetTop + scrollY),
     });
   };
   addEventListener("focusin", ({ target }) => {
     if (!target.matches?.(typing)) return;
+    tallest = Math.max(tallest, innerHeight);
     for (const ms of [100, 300, 1200, 5000]) setTimeout(() => field(target, ms), ms);
   });
 
@@ -88,6 +97,8 @@
     const pages = surface.querySelector("[data-pdfjs-content]");
     const samples = [];
     let lifted = 0;
+    let moved = 0;
+    let held = 0;
     let quiet = 0;
     let frame = 0;
     const end = (why) => {
@@ -103,6 +114,7 @@
         fingerPx: round(Math.hypot(samples[Math.max(0, at)]?.[1] - samples[0][1], samples[Math.max(0, at)]?.[2] - samples[0][2])),
         glidePx: last ? round(Math.hypot(last[1] - after[0][1], last[2] - after[0][2])) : 0,
         glideMs: last ? round(last[0] - lifted) : 0,
+        heldMs: round(held),
         worstFrameMs: round(Math.max(0, ...after.slice(1).map((s, i) => s[0] - after[i][0]))),
         path: after.filter((_, i) => i % 4 === 0).slice(0, 60).map((s) => [round(s[0] - lifted), round(s[1]), round(s[2])]),
       });
@@ -116,10 +128,11 @@
       if ((lifted && quiet > 20) || samples.length > 600) return end("rested");
       frame = requestAnimationFrame(tick);
     };
-    glide = { stop: end, lift: () => { lifted = performance.now(); quiet = 0; } };
+    glide = { stop: end, move: (at) => { moved = at; }, lift: (at) => { held = at - moved; lifted = performance.now(); quiet = 0; } };
     frame = requestAnimationFrame(tick);
   }, { capture: true, passive: true });
-  addEventListener("touchend", (event) => { if (!event.touches.length) glide?.lift(); }, { capture: true, passive: true });
+  addEventListener("touchmove", (event) => glide?.move(event.timeStamp), { capture: true, passive: true });
+  addEventListener("touchend", (event) => { if (!event.touches.length) glide?.lift(event.timeStamp); }, { capture: true, passive: true });
 
   let seen = "";
   setInterval(() => {

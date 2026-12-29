@@ -4,9 +4,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const updateNodeAction = vi.fn();
 const deleteNodeAction = vi.fn();
+const restoreNodeAction = vi.fn();
 vi.mock("@/app/actions/node-actions", () => ({
   updateNodeAction: (...args: unknown[]) => updateNodeAction(...args),
   deleteNodeAction: (...args: unknown[]) => deleteNodeAction(...args),
+  restoreNodeAction: (...args: unknown[]) => restoreNodeAction(...args),
 }));
 
 import {
@@ -24,6 +26,7 @@ describe("Node changes made with no connection (KAL-688)", () => {
   afterEach(() => {
     window.localStorage.clear();
     vi.clearAllMocks();
+    vi.restoreAllMocks();
   });
 
   it("saves straight away when the server answers", async () => {
@@ -118,6 +121,7 @@ describe("Node changes made with no connection (KAL-688)", () => {
   });
 
   it("keeps an offline delete; undo before it is sent just forgets it", async () => {
+    vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(false);
     deleteNodeAction.mockImplementation(offline);
     expect(await deleteNodeKeepingOffline("w1", "n1")).toMatchObject({ ok: true, queued: true });
     expect(listPendingNodeChanges("w1")).toEqual([{ nodeId: "n1", fields: {}, deleted: true }]);
@@ -125,6 +129,37 @@ describe("Node changes made with no connection (KAL-688)", () => {
     deleteNodeAction.mockReset();
     await flushPendingNodeChanges("w1");
     expect(deleteNodeAction).not.toHaveBeenCalled();
+    expect(restoreNodeAction).not.toHaveBeenCalled();
+  });
+
+  // The server had deleted it: Undo showed the Node, and it was gone the next
+  // time the walk was opened (KAL-1018).
+  it("asks for the Node back when the delete went out and its answer was lost", async () => {
+    deleteNodeAction.mockImplementation(offline);
+    restoreNodeAction.mockResolvedValue({ ok: true, updatedAt: "now" });
+    await deleteNodeKeepingOffline("w1", "n1");
+    expect(cancelQueuedDelete("w1", "n1")).toBe(true);
+    await vi.waitFor(() => expect(restoreNodeAction).toHaveBeenCalledWith({ nodeId: "n1" }));
+    await vi.waitFor(() => expect(listPendingNodeChanges("w1")).toEqual([]));
+    expect(deleteNodeAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks again until it hears back, and a second delete still goes up", async () => {
+    deleteNodeAction.mockImplementation(offline);
+    restoreNodeAction.mockImplementation(offline);
+    await deleteNodeKeepingOffline("w1", "n1");
+    expect(await flushPendingNodeChanges("w1")).toBe(0);
+    expect(cancelQueuedDelete("w1", "n1")).toBe(true);
+    await vi.waitFor(() => expect(restoreNodeAction).toHaveBeenCalled());
+    await flushPendingNodeChanges("w1");
+    expect(listPendingNodeChanges("w1")).toEqual([{ nodeId: "n1", fields: {} }]);
+
+    // Deleted once more: whichever of the two landed, the Node ends deleted.
+    deleteNodeAction.mockReset();
+    deleteNodeAction.mockResolvedValue({ ok: true });
+    await deleteNodeKeepingOffline("w1", "n1");
+    await vi.waitFor(() => expect(listPendingNodeChanges("w1")).toEqual([]));
+    expect(deleteNodeAction).toHaveBeenCalledTimes(1);
   });
 
   it("holds changes to a Node placed offline until it has its saved id", async () => {

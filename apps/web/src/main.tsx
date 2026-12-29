@@ -9,7 +9,7 @@ import { restoreHomePage } from "./lib/last-home-page";
 import { installLiftMove } from "./lib/lift-move";
 import { installStrayFileDropGuard } from "./vendor/survey-viewer/src/utils/fileDrop.js";
 import { redirectLegacySpa } from "./lib/legacy-domain-redirect";
-import { adoptNativeShellSession, inNativeShell } from "./lib/native-shell-session";
+import { adoptNativeShellSession, inNativeShell, lateNativeShell } from "./lib/native-shell-session";
 import { installNativeShellWindow } from "./lib/native-shell-window";
 
 function render() {
@@ -23,21 +23,24 @@ function render() {
   }
 }
 
+function renderInNativeShell() {
+  installNativeShellWindow(window);
+  // Inside Walkthru's phone app (KAL-966): take native's session before
+  // the first data request, which reads the sign-in cookie.
+  void import("./utils/supabase/client")
+    .then(({ createClient }) => adoptNativeShellSession(createClient().auth))
+    .catch((error) => console.warn("[native-shell] session hand-off failed", error))
+    .finally(render);
+}
+
 if (!redirectLegacySpa(window)) {
   installLiftMove();
   installInputKindTracker();
   installStrayFileDropGuard(window);
   restoreHomePage(window);
 
-  if (inNativeShell(window)) {
-    installNativeShellWindow(window);
-    // Inside Walkthru's phone app (KAL-966): take native's session before
-    // the first data request, which reads the sign-in cookie.
-    void import("./utils/supabase/client")
-      .then(({ createClient }) => adoptNativeShellSession(createClient().auth))
-      .catch((error) => console.warn("[native-shell] session hand-off failed", error))
-      .finally(render);
-  } else {
-    render();
-  }
+  const late = lateNativeShell(window);
+  if (late) void late.then((shell) => (shell ? renderInNativeShell() : render()));
+  else if (inNativeShell(window)) renderInNativeShell();
+  else render();
 }

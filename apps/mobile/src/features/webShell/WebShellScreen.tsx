@@ -4,7 +4,8 @@
 // and then lets the page own it (packages/shared phone-web-shell.ts).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, AppState, BackHandler, Linking, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, AppState, BackHandler, Keyboard, Linking, Platform, Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import NetInfo from "@react-native-community/netinfo";
 import * as ExpoLinking from "expo-linking";
@@ -19,7 +20,7 @@ import {
 } from "@walkthrough/shared";
 import { supabase } from "@/lib/supabase";
 import { signOutNow } from "@/features/auth/accountActions";
-import { makeStyles } from "@/appearance";
+import { makeStyles, useTheme } from "@/appearance";
 import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
 import { masterAudioCaptureFailureCopy } from "@/features/capture/masterAudioCapture";
 import { recordingStartInput } from "@/features/capture/recordingStartInput";
@@ -29,6 +30,8 @@ import { webShellAppUrl } from "./webShellAppUrl";
 import { createWebShellRecordingBridge } from "./webShellRecording";
 import { phoneIsOffline } from "./shellOffline";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
+import { useOrphanedTake } from "@/features/capture/useOrphanedTake";
+import { createKeyboardHold, engineReportScript, engineVersionFrom, roomRoundPage, typingFrom, typingReportScript } from "./androidRoom";
 import { emptyPageReloadScript } from "./emptyPageReload";
 import { createShellFileSaver } from "./shellFiles";
 import { createOfflineKeeper } from "./shellOfflineKeeper";
@@ -55,6 +58,9 @@ async function openOutside(url: string, appUrl: string) {
 /** The last link that opened a page, so signing in again doesn't replay it. */
 let openedLink: string | null = null;
 
+/** Android's web engine, once a page has told it: the next start knows at once. */
+let knownEngine: number | null = null;
+
 export function WebShellScreen({
   session,
   startPath,
@@ -80,6 +86,30 @@ export function WebShellScreen({
   const [failure, setFailure] = useState<"connection" | "crash" | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
+  const { setAppearance } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [engine, setEngine] = useState(knownEngine);
+  const recordingBar = useOrphanedTake();
+  const [heldHeight, setHeldHeight] = useState<number | null>(null);
+  const keyboardHold = useRef(createKeyboardHold({ keyboardUp: () => Keyboard.isVisible(), onChange: setHeldHeight })).current;
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    // The height comes without the bottom bar the keyboard stands on.
+    const tell = (height: number) =>
+      webRef.current?.injectJavaScript(phoneWebShellEventScript({ v: 1, type: "keyboard", height }));
+    const subs = [
+      Keyboard.addListener("keyboardDidShow", (event) => tell(event.endCoordinates.height)),
+      Keyboard.addListener("keyboardDidHide", () => {
+        tell(0);
+        keyboardHold.keyboardHidden();
+      }),
+    ];
+    return () => {
+      subs.forEach((sub) => sub.remove());
+      keyboardHold.dispose();
+    };
+  }, [keyboardHold]);
+
   // The page the person is on, to come back to when the web view starts again.
   const currentUrl = useRef("");
   const homePath = session ? "/" : PHONE_WEB_SHELL_GUEST_PATH;
@@ -92,9 +122,9 @@ export function WebShellScreen({
   latestSession.current = session;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const source = useMemo(() => ({ uri: phoneWebShellUrl(appUrl, path.current) }), [appUrl, reloadKey]);
-  const bootScript = useMemo(() => {
+  const capsScript = useCallback(() => {
     const s = latestSession.current;
-    return phoneWebShellBootScript({
+    const boot = phoneWebShellBootScript({
       v: 1,
       session: s && { accessToken: s.access_token, refreshToken: s.refresh_token, userId: s.user.id },
       // A take belongs to an account.
@@ -103,8 +133,10 @@ export function WebShellScreen({
       authReturnTo: AUTH_RETURN_TO,
       signIn: s === null,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reloadKey]);
+    return Platform.OS === "android" ? `${engineReportScript}${typingReportScript}${boot}` : boot;
+  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const bootScript = useMemo(capsScript, [reloadKey]);
 
   const start = useCallback(() => {
     currentUrl.current = "";
@@ -268,9 +300,25 @@ export function WebShellScreen({
   }, []);
 
   const onMessage = useCallback((event: WebViewMessageEvent) => {
+    const version = engineVersionFrom(event.nativeEvent.data);
+    if (version !== null) {
+      knownEngine = version;
+      setEngine(version);
+      return;
+    }
+    const typing = typingFrom(event.nativeEvent.data);
+    if (typing !== null) {
+      keyboardHold.typing(typing);
+      return;
+    }
     const message = parseWebToShell(event.nativeEvent.data);
     if (!message) return;
     if (recording?.handle(message)) return;
+    // Android: the page's own code began before the boot script had run.
+    if (message.type === "caps") {
+      webRef.current?.injectJavaScript(capsScript());
+      return;
+    }
     if (message.type === "ready") {
       pageReady.current = true;
       loadDone();
@@ -287,6 +335,8 @@ export function WebShellScreen({
       });
     } else if (message.type === "signed-out") {
       if (userId !== null) void signOutNow();
+    } else if (message.type === "appearance") {
+      setAppearance(message.appearance);
     } else if (message.type === "sign-in") {
       onSignIn?.(message.next);
     } else if (message.type === "open-external") {
@@ -300,7 +350,7 @@ export function WebShellScreen({
         .then((result) => answer(result.type === "success" ? result.url : null))
         .catch(() => answer(null));
     }
-  }, [appUrl, keeper, loadDone, onSignIn, recording, saver, userId]);
+  }, [appUrl, capsScript, keeper, keyboardHold, loadDone, onSignIn, recording, saver, setAppearance, userId]);
 
   if (failure) {
     return (
@@ -328,80 +378,91 @@ export function WebShellScreen({
   }
 
   return (
-    <WebView<object>
-      key={reloadKey}
-      ref={webRef}
-      testID="phone-web-shell"
-      source={source}
-      style={styles.web}
-      containerStyle={styles.web}
-      injectedJavaScriptBeforeContentLoaded={bootScript}
-      onMessage={onMessage}
-      onLoadStart={() => {
-        pageReady.current = false;
-        watchLoad();
-      }}
-      onLoadProgress={(event) => {
-        if (event.nativeEvent.progress < 1) watchLoad();
-        else loadDone();
-      }}
-      onLoad={() => {
-        failedTries.current = 0;
-      }}
-      // An empty answer (seen as a new web build went live) is not a load
-      // error: check the app is there, and reload if it is not.
-      onLoadEnd={() => {
-        loadDone();
-        webRef.current?.injectJavaScript(emptyPageReloadScript);
-      }}
-      onNavigationStateChange={(nav: { canGoBack: boolean; url: string }) => {
-        canGoBack.current = nav.canGoBack;
-        currentUrl.current = nav.url;
-        path.current = shellPathOf(nav.url, appUrl) ?? path.current;
-        keeper?.pathChanged(path.current);
-      }}
-      onError={loadFailed}
-      onHttpError={(event) => {
-        // The site is down or restarting; a missing page still shows itself.
-        if (event.nativeEvent.statusCode >= 500 && shellPathOf(event.nativeEvent.url, appUrl)) loadFailed();
-      }}
-      onContentProcessDidTerminate={processEnded}
-      onRenderProcessGone={processEnded}
-      // Another site opens over the app, never in its place.
-      onShouldStartLoadWithRequest={(request) => {
-        if (shellMayLoad(request, currentUrl.current, appUrl)) return true;
-        void openOutside(request.url, appUrl);
-        return false;
-      }}
-      onOpenWindow={(event) => {
-        const url = event.nativeEvent.targetUrl;
-        if (/^https?:/.test(url)) void openOutside(url, appUrl);
-      }}
-      startInLoadingState
-      renderLoading={() => (
-        <View style={styles.center}>
-          <ActivityIndicator />
-        </View>
-      )}
-      // The web app draws under the notch and home bar itself
-      // (viewport-fit=cover and env(safe-area-inset-*)).
-      contentInsetAdjustmentBehavior="never"
-      automaticallyAdjustContentInsets={false}
-      bounces={false}
-      overScrollMode="never"
-      allowsBackForwardNavigationGestures
-      allowsInlineMediaPlayback
-      mediaPlaybackRequiresUserAction={false}
-      // Web recordings and photos ask once, as Walkthru's own app.
-      mediaCapturePermissionGrantType="grant"
-      allowsLinkPreview={false}
-      setSupportMultipleWindows={false}
-      pullToRefreshEnabled={false}
-      textInteractionEnabled
-      // Nightly only: Safari's Web Inspector can open the web screens on a
-      // test phone or the simulator (off by default since iOS 16.4).
-      webviewDebuggingEnabled={mobileReleaseChannel() === "nightly"}
-    />
+    <View style={[styles.web, roomRoundPage(engine, insets, recordingBar)]}>
+      <View
+        style={heldHeight === null ? styles.web : { height: heldHeight }}
+        onLayout={
+          Platform.OS === "android"
+            ? ({ nativeEvent: { layout } }) => keyboardHold.laidOut(layout.width, layout.height)
+            : undefined
+        }
+      >
+        <WebView<object>
+          key={reloadKey}
+          ref={webRef}
+          testID="phone-web-shell"
+          source={source}
+          style={styles.web}
+          containerStyle={styles.web}
+          injectedJavaScriptBeforeContentLoaded={bootScript}
+          onMessage={onMessage}
+          onLoadStart={() => {
+            pageReady.current = false;
+            watchLoad();
+          }}
+          onLoadProgress={(event) => {
+            if (event.nativeEvent.progress < 1) watchLoad();
+            else loadDone();
+          }}
+          onLoad={() => {
+            failedTries.current = 0;
+          }}
+          // An empty answer (seen as a new web build went live) is not a load
+          // error: check the app is there, and reload if it is not.
+          onLoadEnd={() => {
+            loadDone();
+            webRef.current?.injectJavaScript(emptyPageReloadScript);
+          }}
+          onNavigationStateChange={(nav: { canGoBack: boolean; url: string }) => {
+            canGoBack.current = nav.canGoBack;
+            currentUrl.current = nav.url;
+            path.current = shellPathOf(nav.url, appUrl) ?? path.current;
+            keeper?.pathChanged(path.current);
+          }}
+          onError={loadFailed}
+          onHttpError={(event) => {
+            // The site is down or restarting; a missing page still shows itself.
+            if (event.nativeEvent.statusCode >= 500 && shellPathOf(event.nativeEvent.url, appUrl)) loadFailed();
+          }}
+          onContentProcessDidTerminate={processEnded}
+          onRenderProcessGone={processEnded}
+          // Another site opens over the app, never in its place.
+          onShouldStartLoadWithRequest={(request) => {
+            if (shellMayLoad(request, currentUrl.current, appUrl)) return true;
+            void openOutside(request.url, appUrl);
+            return false;
+          }}
+          onOpenWindow={(event) => {
+            const url = event.nativeEvent.targetUrl;
+            if (/^https?:/.test(url)) void openOutside(url, appUrl);
+          }}
+          startInLoadingState
+          renderLoading={() => (
+            <View style={styles.center}>
+              <ActivityIndicator />
+            </View>
+          )}
+          // The web app draws under the notch and home bar itself
+          // (viewport-fit=cover and env(safe-area-inset-*)).
+          contentInsetAdjustmentBehavior="never"
+          automaticallyAdjustContentInsets={false}
+          bounces={false}
+          overScrollMode="never"
+          allowsBackForwardNavigationGestures
+          allowsInlineMediaPlayback
+          mediaPlaybackRequiresUserAction={false}
+          // Web recordings and photos ask once, as Walkthru's own app.
+          mediaCapturePermissionGrantType="grant"
+          allowsLinkPreview={false}
+          setSupportMultipleWindows={false}
+          pullToRefreshEnabled={false}
+          textInteractionEnabled
+          // Nightly only: Safari's Web Inspector can open the web screens on a
+          // test phone or the simulator (off by default since iOS 16.4).
+          webviewDebuggingEnabled={mobileReleaseChannel() === "nightly"}
+        />
+      </View>
+    </View>
   );
 }
 

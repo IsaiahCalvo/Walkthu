@@ -89,6 +89,19 @@ describe("phone web shell bridge", () => {
     });
   });
 
+  it("reads the page's Light, Dark or Match system", () => {
+    const pick = (appearance: unknown) => parseWebToShell({ v: 1, type: "appearance", appearance });
+    for (const appearance of ["light", "dark", "system"]) {
+      expect(pick(appearance)).toEqual({ v: 1, type: "appearance", appearance });
+    }
+    expect(pick("blue")).toBeNull();
+  });
+
+  it("reads a page's ask for the caps it began without", () => {
+    expect(parseWebToShell('{"v":1,"type":"caps"}')).toEqual({ v: 1, type: "caps" });
+    expect(parseWebToShell('{"v":2,"type":"caps"}')).toBeNull();
+  });
+
   it("reads file pieces and sign-in requests, and native's answers to them", () => {
     const chunk = { v: 1, type: "file-chunk", id: "f1", index: 0, last: true, name: "Plan.pdf", mime: "application/pdf", data: "JVBE" };
     expect(parseWebToShell(JSON.stringify(chunk))).toEqual(chunk);
@@ -103,6 +116,9 @@ describe("phone web shell bridge", () => {
     expect(parseShellToWeb({ v: 1, type: "file-result", id: "f1", ok: true })).toEqual({ v: 1, type: "file-result", id: "f1", ok: true });
     expect(parseShellToWeb({ v: 1, type: "auth-result", id: "a1" })).toEqual({ v: 1, type: "auth-result", id: "a1", url: null });
     expect(parseShellToWeb({ v: 1, type: "auth-result" })).toBeNull();
+    expect(parseShellToWeb({ v: 1, type: "keyboard", height: 312.4 })).toEqual({ v: 1, type: "keyboard", height: 312.4 });
+    expect(parseShellToWeb({ v: 1, type: "keyboard", height: -3 })).toEqual({ v: 1, type: "keyboard", height: 0 });
+    expect(parseShellToWeb({ v: 1, type: "keyboard" })).toBeNull();
   });
 
   it("reads the page's Start and Stop, and native's recorder news", () => {

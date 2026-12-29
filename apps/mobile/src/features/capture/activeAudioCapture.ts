@@ -224,6 +224,10 @@ export function createActiveAudioCaptureController(
               recorderStarted = true;
               await recorder.record();
             },
+            releaseRecorder: async () => {
+              recorderStarted = false;
+              await releasePreparedRecorder();
+            },
           });
           if (flight.cancelled && !recorderStarted) {
             await releasePreparedRecorder();

@@ -244,8 +244,11 @@ describe("Undo while an offline delete is going up", () => {
   });
 
   it("sends nothing more when the Node is deleted again before the Undo goes up", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
     const { flushing, land } = await deleteOnItsWay();
     cancelQueuedDelete("w1", "n1");
+    // The second delete carries its own, later time.
+    vi.setSystemTime(Date.now() + 1500);
     expect(await deleteNodeKeepingOffline("w1", "n1")).toMatchObject({ ok: true, queued: true });
     land({ ok: true });
     await flushing;

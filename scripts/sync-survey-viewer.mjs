@@ -68,6 +68,7 @@ export const CONFIG = Object.freeze({
     "src/sidebar/MarkupsPanel.css",
     "src/utils/selectModes.js",
     "src/utils/pageFarDraws.js",
+    "src/utils/pdfFormPaint.js",
     "src/services/pageThumbStore.js",
     "src/utils/viewerMotion.js",
     "src/mobile/sheetMotionMath.js",

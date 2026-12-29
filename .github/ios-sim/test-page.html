@@ -32,17 +32,25 @@
       <a href="https://example.com/">Follow an outside link</a>
     </div>
     <script>
-      const caps = window.__walkthruNativeShell;
       const $ = (id) => document.getElementById(id);
       const send = (message) => window.ReactNativeWebView.postMessage(JSON.stringify({ v: 1, ...message }));
       const showPath = () => ($("path").textContent = "Page: " + location.pathname);
       showPath();
-      $("caps").textContent = caps
-        ? "Shell: signed in " + Boolean(caps.session) + ", files " + caps.files + ", recording " + caps.recording
-        : "Shell: missing";
+      // As the web app does (lateNativeShell): Android can start this page's code
+      // before the phone app's own script has run.
+      const showCaps = () => {
+        const caps = window.__walkthruNativeShell;
+        $("caps").textContent = caps
+          ? "Shell: signed in " + Boolean(caps.session) + ", files " + caps.files + ", recording " + caps.recording
+          : "Shell: missing";
+        if (!caps) setTimeout(showCaps, 25);
+      };
+      if (!window.__walkthruNativeShell && window.ReactNativeWebView) send({ type: "caps" });
+      showCaps();
       window.addEventListener("walkthru-native-shell", ({ detail }) => {
         if (detail.type === "file-result") $("file").textContent = "File: " + (detail.ok ? "handed over" : "failed");
-        if (detail.type === "record-state") $("recording").textContent = "Recording: " + detail.phase;
+        // A failed start says why, and "idle" right after it must not hide that.
+        if (detail.type === "record-state" && !(detail.phase === "idle" && $("recording").textContent.includes("start failed"))) $("recording").textContent = "Recording: " + detail.phase;
         if (detail.type === "record-result") {
           $("recording").textContent = "Recording: " + detail.action + (detail.ok ? " worked" : " failed, " + detail.message);
         }
@@ -79,7 +87,7 @@
         send({
           type: "open-auth",
           id: "auth-" + Date.now(),
-          url: "https://127.0.0.1:4175/stand-in-google?back=" + encodeURIComponent(caps.authReturnTo),
+          url: "https://127.0.0.1:4175/stand-in-google?back=" + encodeURIComponent(window.__walkthruNativeShell.authReturnTo),
         });
       $("outside").onclick = () => send({ type: "open-external", url: "https://example.com/" });
       // What native has saved of the walk behind this page.

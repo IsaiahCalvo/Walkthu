@@ -195,8 +195,10 @@ export function DrawingCanvasView({
       applyStrokeAt(ctx, ...spot(e));
     }
 
-    function up() {
+    function up(e: PointerEvent) {
       if (!drawing) return;
+      // A quick stroke on a slow phone lifts well past its last move.
+      if (e.type === "pointerup") move(e);
       drawing = false;
       before = null;
       strokeCountRef.current += 1;

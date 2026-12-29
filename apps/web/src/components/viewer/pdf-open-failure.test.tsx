@@ -16,6 +16,10 @@ describe("a PDF that does not open (KAL-1001)", () => {
     expect(floorOpenFailure(named("PasswordException"), false)).toBe("locked");
     expect(floorOpenFailure(named("PasswordException"), true)).toBe("wrong-password");
     expect(floorOpenFailure(named("ResponseException", { status: 404 }), false)).toBe("missing");
+    expect(floorOpenFailure(named("ResponseException", { status: 503 }), false)).toBe("server");
+    expect(floorOpenFailure(new TypeError("Failed to fetch"), false)).toBe("unreached");
+    expect(floorOpenFailure(new TypeError("Load failed"), false)).toBe("unreached");
+    expect(floorOpenFailure(new Error("Something else"), false)).toBe("broken");
   });
 
   it("asks for a locked file's password once, not from every copy", async () => {

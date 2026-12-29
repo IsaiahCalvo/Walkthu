@@ -4547,6 +4547,33 @@ function PageStrokeOverlay({
     ],
   );
 
+  // A pen or highlighter line takes the spot of every move, and of the lift:
+  // a quick line on a slow phone lifts well past its last move.
+  const addFreehandSamples = useCallback(
+    (event: PointerEvent, stroke: LiveStroke, point: StrokePoint) => {
+      const samples = pointerSamples(event);
+      if (onStrokePoints) {
+        const edge = rulerEdgeRef.current;
+        const sampled = sampleStrokePoints(
+          samples,
+          (x, y) => {
+            const at = edge ? projectOntoEdge(edge, x, y) : { x, y };
+            return clientToPercent(at.x, at.y);
+          },
+          stroke.points.at(-1),
+          pageRect.w,
+          pageRect.h,
+          Boolean(stroke.penSamples),
+        );
+        onStrokePoints(sampled.points, event.pointerId, sampled.penSamples);
+      } else {
+        onStrokePoint(point, event.pointerId, stroke.penSamples ? livePenSample(event) : undefined);
+      }
+      return samples;
+    },
+    [clientToPercent, onStrokePoint, onStrokePoints, pageRect.w, pageRect.h],
+  );
+
   const handlePointerMove = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
       const activeTouchTap = activeTouchTapRef.current;
@@ -4885,24 +4912,7 @@ function PageStrokeOverlay({
         onStrokePoint(snapsNow ? snapPoint(activeLiveStroke.points[0] ?? null, point, e) : point, e.pointerId);
         return;
       }
-      const samples = pointerSamples(e.nativeEvent);
-      if (onStrokePoints) {
-        const edge = rulerEdgeRef.current;
-        const sampled = sampleStrokePoints(
-          samples,
-          (x, y) => {
-            const at = edge ? projectOntoEdge(edge, x, y) : { x, y };
-            return clientToPercent(at.x, at.y);
-          },
-          activeLiveStroke.points.at(-1),
-          pageRect.w,
-          pageRect.h,
-          Boolean(activeLiveStroke.penSamples),
-        );
-        onStrokePoints(sampled.points, e.pointerId, sampled.penSamples);
-      } else {
-        onStrokePoint(point, e.pointerId, activeLiveStroke.penSamples ? livePenSample(e.nativeEvent) : undefined);
-      }
+      const samples = addFreehandSamples(e.nativeEvent, activeLiveStroke, point);
       pointCounterRef.current += 1;
       if (pointCounterRef.current % POINT_LOG_EVERY_N === 0) {
         console.log("[draw:canvas:stroke-point]", {
@@ -4943,6 +4953,7 @@ function PageStrokeOverlay({
       }
     },
     [
+      addFreehandSamples,
       annotations,
       snapPoint,
       snapsNow,
@@ -5334,6 +5345,8 @@ function PageStrokeOverlay({
         });
         return;
       }
+      const lifted = eventToStrokePercent(e);
+      if (lifted) addFreehandSamples(e.nativeEvent, activeLiveStroke, lifted);
       if (activeLiveStroke.kind === "pen" && (activeLiveStroke.penType === "pro" || activeLiveStroke.penType === "calligraphy")) {
         onStrokeEnd(e.pointerId, (rawStroke) => {
           if (rawStroke.points.length === 0) return null;
@@ -5360,6 +5373,8 @@ function PageStrokeOverlay({
       );
     },
     [
+      addFreehandSamples,
+      eventToStrokePercent,
       onChangeSelection,
       applyDrawPress,
       showDrawSnap,

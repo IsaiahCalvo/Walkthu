@@ -1,0 +1,125 @@
+name: Android phone check
+
+# Runs the phone app in Expo Go on a Pixel emulator, on GitHub's free Linux
+# machines: signing in, handing a file to the share sheet, picking a PDF and a
+# photo from the phone, recording, a lost connection, and the real web app's
+# taps, flick and keyboard (KAL-1018). The same stand-in server as the iPhone
+# check (ios-sim.yml), so no account, token or live database is used.
+#
+# To run it: add the label `android-sim` to a pull request (again on each push
+# while the label is on), or Actions > Android phone check > Run workflow.
+#
+# Results: the run's artifact holds a screenshot per step and logs.
+on:
+  pull_request:
+    types: [labeled, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-sim-${{ github.event.pull_request.number || github.ref }}
+  # A label for another check must not stop this one.
+  cancel-in-progress: ${{ github.event.action != 'labeled' || github.event.label.name == 'android-sim' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  EXPO_GO_VERSION: "58.0.7"
+  EXPO_PUBLIC_RELEASE_CHANNEL: nightly
+  EXPO_PUBLIC_APP_URL: http://127.0.0.1:4173
+  EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:4173
+  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
+  WALKTHRU_EXPO_GO: "1"
+  EXPO_NO_METRO_LAZY: "1"
+  EXPO_NO_TELEMETRY: "1"
+  MAESTRO_CLI_NO_ANALYTICS: "1"
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: "120000"
+
+jobs:
+  emulator:
+    name: Web screens on an Android phone (Android ${{ matrix.api == 35 && '15' || '16' }})
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'android-sim') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'android-sim'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Android 15 comes with a web engine that does not tell the page about
+        # the clock, the bottom bar or the keyboard; Android 16 with a newer one.
+        api: [35, 36]
+    env:
+      OUT: ${{ github.workspace }}/android-sim-out
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install
+        run: |
+          mkdir -p "$OUT"
+          command -v ffprobe > /dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          npm ci --no-audit --no-fund
+          curl -fsSL https://get.maestro.mobile.dev | bash > "$OUT/maestro-install.log" 2>&1
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          curl -fsSL -o "$RUNNER_TEMP/expo-go.apk" "https://github.com/expo/expo-go-releases/releases/download/Expo-Go-$EXPO_GO_VERSION/Expo-Go-$EXPO_GO_VERSION.apk"
+
+      - name: Start the stand-in server and the app's bundler
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:4173
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
+          NEXT_PUBLIC_SUPABASE_DB_SCHEMA: walkthru
+          NEXT_PUBLIC_RELEASE_CHANNEL: nightly
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:4173
+        run: |
+          (cd apps/web && npx vite build --outDir "$RUNNER_TEMP/web" --emptyOutDir > "$OUT/web-build.log" 2>&1)
+          PHONE=android WEB_DIST="$RUNNER_TEMP/web" MEASURE_LOG="$OUT/measure.jsonl" STAND_IN_LOG="$OUT/stand-in.log" \
+            nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.out" 2>&1 &
+          node scripts/pack-phone-plan.mjs --build
+          cd apps/mobile
+          # As in ios-sim.yml: with a project id the bundler tries to sign what it sends.
+          jq 'del(.expo.extra.eas.projectId)' app.json > app.tmp && mv app.tmp app.json
+          CI=1 nohup npx expo start --go --offline --no-dev --minify --port 8082 > "$OUT/metro.log" 2>&1 &
+          nohup node ../../.github/ios-sim/bundler-cache.mjs > "$OUT/bundler-cache.log" 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8081/status && break; sleep 2; done
+          bundle=$(curl -fsS -H 'expo-platform: android' -H 'accept: application/expo+json,application/json' http://127.0.0.1:8081/ | jq -r .launchAsset.url)
+          curl -fsS -o /dev/null -w 'bundle %{size_download} bytes in %{time_total}s\n' "$bundle"
+
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Walk the phone app
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          # With Google's parts, for Chrome: a sign-in or an outside page opens in it.
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash .github/android-sim/walk.sh
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-sim-${{ matrix.api }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.OUT }}
+          retention-days: 7

@@ -4,6 +4,7 @@ import { exportBaseName, parsePageList } from "./export-choice";
 describe("Export PDF's choices (KAL-1001)", () => {
   it("names a file with marks X-annotated, one with none X, and a pick of pages after its pages", () => {
     expect(exportBaseName("Level 2")).toBe("Level 2-annotated");
+    expect(exportBaseName("Level 2.pdf", undefined, true)).toBe("Level 2");
     expect(exportBaseName("Level 2.pdf", { marks: "plain", pages: null })).toBe("Level 2");
     expect(exportBaseName("Level 2", { marks: "annotated", pages: [3] })).toBe("Level 2-annotated-p3");
     expect(exportBaseName("Level 2", { marks: "plain", pages: [2, 3, 7] })).toBe("Level 2-p2-7");
