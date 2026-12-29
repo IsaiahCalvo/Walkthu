@@ -39,7 +39,7 @@ vi.mock("@/utils/supabase/client", () => ({
       for (const step of ["select", "eq", "in", "gt", "is", "order", "range"]) {
         query[step] = (column: string, value?: unknown) => {
           if (step === "in") asked.push(`in ${column} ${String(value)}`);
-          if (step === "gt") asked.push(`gt ${column}`);
+          if (step === "gt") asked.push(`gt ${column}`, String(value));
           return query;
         };
       }
@@ -77,10 +77,11 @@ afterEach(() => {
 const empty = {};
 async function open(enabled = true) {
   const own = new Set<string>();
+  const again = { current: (_ids: readonly string[]) => {} };
   const view = renderHook(() => {
     const state = useStrokeAnnotationState(empty, { walkthroughId: "w1", lazyLoad: true });
     const gate = useAnnotationMutationGate();
-    useLiveMarks({
+    again.current = useLiveMarks({
       walkthroughId: "w1", gate, enabled, onRead: state.takeLiveMarks,
       isShown: (id, revision) => own.has(`${id}:${revision}`) || (state.shownRevision(id) ?? 0) >= revision,
     });
@@ -89,7 +90,7 @@ async function open(enabled = true) {
   act(() => view.result.current.loadPageAnnotations({ floorId: "f1", pageIndex: 0, pageKey: "f1:0" }));
   await wait(0);
   const shown = () => (view.result.current.effectiveByPage["f1:0"] ?? []).map((m: AnnotationRecord) => `${m.id}:${m.stroke.color}`);
-  return { ...view, own, shown, hear: (message: Note) => act(() => (live.heard as Heard).onNote(message)) };
+  return { ...view, own, shown, again, hear: (message: Note) => act(() => (live.heard as Heard).onNote(message)) };
 }
 
 it("shows a mark someone else draws, changes, deletes and brings back", async () => {
@@ -169,4 +170,39 @@ it("puts a newer mark over this screen's own older change, never an older one", 
 it("stays quiet with no account", async () => {
   await open(false);
   expect(live.heard).toBeNull();
+});
+
+it("shows what is saved for a mark whose offline change was refused, at the same revision too", async () => {
+  const { shown, hear, result, again } = await open();
+  live.answers = [[row("a"), row("b")]];
+  hear(note(["a", 1], ["b", 1]));
+  await wait(100);
+  // Kept offline here as revision 2: one changed, one deleted. Someone else's revision 2 is saved.
+  act(() => {
+    const mine = { ...result.current.effectiveByPage["f1:0"][0].stroke, color: "mine" };
+    result.current.setAnnotationPatch("a", { stroke: mine as never, revision: 2, updated_at: "2026-12-28T21:00:02Z" });
+    result.current.markAnnotationDeleted("b");
+  });
+  expect(shown()).toEqual(["a:mine"]);
+  live.answers = [[row("a", 2), row("b", 2)]];
+  act(() => again.current(["a", "b"]));
+  await wait(100);
+  expect(shown()).toEqual(["a:v2", "b:v2"]);
+});
+
+it("still looks for marks saved before the one it read again on its own", async () => {
+  vi.setSystemTime("2026-12-28T20:59:00Z");
+  const { shown, hear, again } = await open();
+  live.answers = [[row("a", 2)]];
+  hear(note(["a", 2]));
+  await wait(100);
+  // Back online: its refused change is read before it can hear again.
+  live.answers = [[row("a", 6)]];
+  act(() => again.current(["a"]));
+  await wait(100);
+  live.answers = [[row("missed", 4), row("a", 6)]];
+  act(() => (live.heard as Heard).onJoined());
+  await wait(100);
+  expect(live.asked.at(-1)).toBe("annotations gt updated_at 2026-12-28T21:00:02Z");
+  expect(shown()).toEqual(["a:v6", "missed:v4"]);
 });

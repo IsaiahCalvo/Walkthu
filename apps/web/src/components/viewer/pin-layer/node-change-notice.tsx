@@ -100,6 +100,7 @@ export function noticeFor(
   if (refusal?.movedTo) {
     const theirs = refusal.movedTo;
     dispatch({ type: "NODE_POSITION_OPTIMISTIC", pinId: nodeId, xPct: theirs.xPct, yPct: theirs.yPct });
+    dispatch({ type: "NODE_CHANGE_SETTLED", nodeId, fields: theirs, updatedAt: null });
     const { pageIndex, xPct, yPct, floorId } = change.fields;
     if (typeof xPct !== "number" || typeof yPct !== "number") return { text: reason, trouble: false };
     return {
@@ -122,6 +123,7 @@ export function noticeFor(
   }
   if (refusal?.renamedTo !== undefined) {
     dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: refusal.renamedTo });
+    dispatch({ type: "NODE_CHANGE_SETTLED", nodeId, fields: { title: refusal.renamedTo }, updatedAt: null });
     const mine = change.fields.title;
     if (mine === undefined) return { text: reason, trouble: false };
     return {

@@ -78,6 +78,7 @@ type LiveState = Pick<
   | "optimisticPositions"
   | "optimisticTitles"
   | "optimisticNodeTypeIds"
+  | "settledChanges"
   | "openPopupIds"
   | "selectedPinId"
   | "selectedPinIds"
@@ -90,9 +91,58 @@ type LiveState = Pick<
 const sameSpot = (a: number, b: number) => Math.abs(a - b) < 0.00002;
 
 /**
+ * When the database took this person's last spot, Tag and Category of a Node,
+ * in ms. A row from then on is right even when it says something else: the
+ * next person changed it before this screen read it.
+ */
+export type SettledChange = { spot?: number; title?: number; type?: number };
+
+/** Notes that this person's change is in the database; `updatedAt` null: it was refused. */
+export function settleNodeChange<S extends LiveState>(
+  state: S,
+  nodeId: string,
+  fields: { xPct?: number; yPct?: number; title?: string; nodeTypeId?: string | null },
+  updatedAt: string | null,
+): S {
+  const at = updatedAt === null ? 0 : Date.parse(updatedAt) || 0;
+  const spot = state.optimisticPositions.get(nodeId);
+  const { xPct, yPct, title, nodeTypeId } = fields;
+  const settled: SettledChange = {
+    ...(spot && xPct !== undefined && yPct !== undefined && sameSpot(spot.xPct, xPct) && sameSpot(spot.yPct, yPct)
+      ? { spot: at } : {}),
+    ...(title !== undefined && state.optimisticTitles.get(nodeId)?.trim() === title.trim() ? { title: at } : {}),
+    ...(nodeTypeId !== undefined && state.optimisticNodeTypeIds.has(nodeId) &&
+      (state.optimisticNodeTypeIds.get(nodeId) ?? null) === nodeTypeId ? { type: at } : {}),
+  };
+  if (Object.keys(settled).length === 0) return state;
+  const settledChanges = new Map(state.settledChanges);
+  settledChanges.set(nodeId, { ...settledChanges.get(nodeId), ...settled });
+  const next = { ...state, settledChanges };
+  // The row may have been read before the save's own answer came.
+  const row = at > 0 ? state.liveNodes.get(nodeId) : undefined;
+  return row ? applyLiveNodes(next, [row]) : next;
+}
+
+/** A newer change of this person covers the row again. */
+export function unsettleNodeChange(
+  settled: ReadonlyMap<string, SettledChange>,
+  nodeId: string,
+  field: keyof SettledChange,
+): ReadonlyMap<string, SettledChange> {
+  const now = settled.get(nodeId);
+  if (now?.[field] === undefined) return settled;
+  const rest = { ...now };
+  delete rest[field];
+  const next = new Map(settled);
+  next.set(nodeId, rest);
+  return next;
+}
+
+/**
  * Takes in rows read from the database. This person's own change covers the
  * row until the database has it: only then does the cover come off, so an
- * older answer never pulls a Node back, and the next person's change shows.
+ * older answer never pulls a Node back, and the next person's change shows,
+ * also when it came before this screen had read the row.
  */
 export function applyLiveNodes<S extends LiveState>(state: S, rows: readonly LiveNode[]): S {
   const liveNodes = new Map(state.liveNodes);
@@ -117,10 +167,13 @@ export function applyLiveNodes<S extends LiveState>(state: S, rows: readonly Liv
       gone.add(node.id);
       continue;
     }
+    const settled = state.settledChanges.get(node.id);
+    const readAt = Date.parse(node.updated_at);
+    const isIn = (at: number | undefined) => at !== undefined && readAt >= at;
     const spot = positions.get(node.id);
-    if (spot && sameSpot(spot.xPct, node.xPct) && sameSpot(spot.yPct, node.yPct)) positions.delete(node.id);
-    if (titles.get(node.id)?.trim() === node.title.trim()) titles.delete(node.id);
-    if (types.has(node.id) && (types.get(node.id) ?? null) === (node.nodeTypeId ?? null)) types.delete(node.id);
+    if (spot && (isIn(settled?.spot) || (sameSpot(spot.xPct, node.xPct) && sameSpot(spot.yPct, node.yPct)))) positions.delete(node.id);
+    if (isIn(settled?.title) || titles.get(node.id)?.trim() === node.title.trim()) titles.delete(node.id);
+    if (isIn(settled?.type) || (types.has(node.id) && (types.get(node.id) ?? null) === (node.nodeTypeId ?? null))) types.delete(node.id);
   }
   if (!changed) return state;
   const keep = (id: string | null) => (id !== null && gone.has(id) ? null : id);

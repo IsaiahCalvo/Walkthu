@@ -9,6 +9,7 @@ import {
   historyCommandForCreate,
   historyCommandForSavedMutation,
   syncHistoryCommandRevisions,
+  withoutMarks,
   type AnnotationHistoryMutationCommand,
 } from "./annotation-history-mutation";
 import { listPendingMarkChanges, listPendingMarks } from "./stroke-outbox";
@@ -47,10 +48,13 @@ vi.mock("@/app/actions/annotation-actions", () => ({
   },
   mutateSavedAnnotationsAction: async ({ mutationId, operations }: { mutationId: string; operations: Operation[] }) => {
     if (!server.online || server.changesLeft-- <= 0) throw new TypeError("Failed to fetch");
+    // All of a change goes in, or none of it.
+    if (operations.some(({ annotationId, expectedRevision }) => server.rows.get(annotationId)!.revision !== expectedRevision)) {
+      return { ok: false, reason: "Annotation changed. Refresh and try again." };
+    }
     const annotations = [];
-    for (const { type, annotationId, expectedRevision, stroke } of operations) {
+    for (const { type, annotationId, stroke } of operations) {
       const row = server.rows.get(annotationId)!;
-      if (row.revision !== expectedRevision) return { ok: false, reason: "Annotation changed. Refresh and try again." };
       row.revision += 1;
       row.deleted = type === "delete";
       if (stroke) row.stroke = stroke;
@@ -64,6 +68,8 @@ vi.mock("@/app/actions/annotation-actions", () => ({
 }));
 
 const walkthroughId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+
+const changedElsewhere = vi.fn();
 
 function setup() {
   return renderHook(() => {
@@ -79,6 +85,7 @@ function setup() {
         ...state,
         walkthroughId,
         offline,
+        onChangedElsewhere: (ids) => changedElsewhere(ids),
         onReconcileRows: (rows) => {
           noteOwn.current(rows);
           reconcile.current(rows);
@@ -102,6 +109,12 @@ function setup() {
         if (command) undoStack.commit(command, { ignoreMutationGate: meta?.offline });
       },
       onOfflineRowsSaved: (rows) => reconcile.current(rows),
+      onChangedElsewhere: (ids, meta) => {
+        changedElsewhere(ids);
+        if (meta?.offline) {
+          undoStack.reconcile((command) => withoutMarks(command as AnnotationHistoryMutationCommand, new Set(ids)));
+        }
+      },
     });
     noteOwn.current = actions.noteOwnRevisions;
     offline.current = { onUnsentMark: actions.replayUnsentMark, sendKept: actions.sendKeptChanges };
@@ -136,6 +149,7 @@ beforeEach(() => {
   server.online = false;
   server.changesLeft = Infinity;
   server.rows.clear();
+  changedElsewhere.mockClear();
 });
 afterEach(cleanup);
 
@@ -277,4 +291,61 @@ it("takes off saved and unsent marks in one go, back in one step", async () => {
   await goOnline();
   await nothingWaits();
   expect(saved()).toHaveLength(2);
+});
+
+/** Someone else recolours a saved mark while this screen has no connection. */
+const elsewhere = (id: string, value: string) => {
+  const row = server.rows.get(id)!;
+  server.rows.set(id, { ...row, revision: row.revision + 1, stroke: { ...(row.stroke as AnnotationStroke), color: value } });
+};
+
+it("never undoes someone else's change after its own offline change was refused", async () => {
+  const page = setup().result;
+  server.online = true;
+  await draw(page, 0.1);
+  await waitFor(() => expect(server.rows.size).toBe(1));
+  const [id] = server.rows.keys();
+  server.online = false;
+  await color(page, 0, "#00aa00");
+  expect(page.current.undoStack.canUndo).toBe(true);
+  elsewhere(id!, "#0000bb");
+  await goOnline();
+  await nothingWaits();
+  expect(changedElsewhere).toHaveBeenCalledWith([id]);
+  // The refused change was to be revision 2, which is the other person's now.
+  expect(page.current.undoStack.canUndo).toBe(false);
+  await undo(page);
+  expect(saved()).toEqual(["#0000bb"]);
+});
+
+it("lets an Undo that someone else's change has ended go, so the steps before it still work", async () => {
+  const page = setup().result;
+  server.online = true;
+  await draw(page, 0.1);
+  await waitFor(() => expect(server.rows.size).toBe(1));
+  await draw(page, 0.4);
+  await waitFor(() => expect(server.rows.size).toBe(2));
+  await color(page, 1, "#00aa00");
+  const last = [...server.rows.keys()][1]!;
+  elsewhere(last, "#0000bb");
+  await undo(page);
+  expect(changedElsewhere).toHaveBeenCalledWith([last]);
+  await undo(page);
+  await undo(page);
+  expect(saved()).toEqual(["#0000bb"]);
+});
+
+it("keeps an offline change of many marks for all but the one someone else changed", async () => {
+  const page = setup().result;
+  server.online = true;
+  for (const x of [0.1, 0.2, 0.3, 0.4, 0.5]) await draw(page, x);
+  await waitFor(() => expect(server.rows.size).toBe(5));
+  server.online = false;
+  await act(() => page.current.actions.handleDeleteAnnotations(page.current.marks, null));
+  const third = [...server.rows.keys()][2]!;
+  elsewhere(third, "#0000bb");
+  await goOnline();
+  await nothingWaits();
+  expect(saved()).toEqual(["#0000bb"]);
+  expect(changedElsewhere.mock.calls).toEqual([[[third]]]);
 });

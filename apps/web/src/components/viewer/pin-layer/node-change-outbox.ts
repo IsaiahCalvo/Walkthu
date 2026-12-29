@@ -14,7 +14,7 @@ import { createInFlight, type Settle } from "@/lib/in-flight";
 import { createLocalRows } from "@/lib/local-rows";
 import { whileSaving } from "@/lib/saves-in-flight";
 import { isUnreachable, orUnreachable, type Unreachable } from "@/lib/server-reach";
-import { announceNewerWork, announceNodeChangeRefused } from "./node-change-refusals";
+import { announceNewerWork, announceNodeChangeRefused, announceNodeChangeSaved } from "./node-change-refusals";
 import { answerInTime, inLine } from "./send-in-turn";
 import { savedNodeId } from "./saved-node-ids";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
@@ -411,7 +411,10 @@ export async function saveNodeChange(
   if (renamedTo !== undefined && sentTitles.some((title) => savedNodeTitle(title) === renamedTo)) {
     return saveNodeChange(walkthroughId, nodeId, fields, { ...base, title: renamedTo });
   }
-  if (walkthroughId && !isUnreachable(result)) announceNewerWork(walkthroughId, { nodeId, fields }, result);
+  if (walkthroughId && !isUnreachable(result)) {
+    announceNewerWork(walkthroughId, { nodeId, fields }, result);
+    if (result.ok) announceNodeChangeSaved({ walkthroughId, nodeId, fields, updatedAt: result.updatedAt });
+  }
   return result;
 }
 
@@ -579,6 +582,11 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
     dropPendingNodeChange(walkthroughId, change.nodeId);
     if (result.ok) {
       sent += 1;
+      if (!change.deleted && "updatedAt" in result) {
+        announceNodeChangeSaved({
+          walkthroughId, nodeId: change.nodeId, fields: change.fields, updatedAt: result.updatedAt,
+        });
+      }
       if (change.deleted && Object.keys(change.fields).length > 0) {
         const left = { ...change };
         delete left.deleted;

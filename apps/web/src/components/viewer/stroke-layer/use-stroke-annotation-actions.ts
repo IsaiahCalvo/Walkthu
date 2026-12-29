@@ -167,6 +167,7 @@ export function useStrokeAnnotationActions({
   onCreateConfirmed,
   onSavedMutationConfirmed,
   onOfflineRowsSaved,
+  onChangedElsewhere,
   newMarkLayerIdRef,
 }: {
   walkthroughId: string;
@@ -196,6 +197,8 @@ export function useStrokeAnnotationActions({
   ) => void;
   /** Marks and edits kept offline have arrived: their steps are made already. */
   onOfflineRowsSaved?: (rows: AnnotationMutationRow[]) => void;
+  /** Someone else changed these marks first: what is saved must be shown. */
+  onChangedElsewhere?: (annotationIds: string[], meta?: { offline?: boolean }) => void;
   /** Layers (Nightly): the layer new marks go on; null leaves marks unlayered. */
   newMarkLayerIdRef?: { readonly current: string | null };
 }) {
@@ -272,6 +275,13 @@ export function useStrokeAnnotationActions({
     },
     [],
   );
+  /** A change that never went in: its revisions are someone else's now. */
+  const forgetOwnRevisions = useCallback((patches: ReadonlyArray<{ annotationId: string; revision: number }>) => {
+    for (const { annotationId, revision } of patches) {
+      ownRevisionsRef.current.delete(`${annotationId}:${revision - 1}`);
+      if (takenOffAtRef.current.get(annotationId) === revision) takenOffAtRef.current.delete(annotationId);
+    }
+  }, []);
   const isOwnRevision = useCallback(
     (annotationId: string, revision: number) => ownRevisionsRef.current.has(`${annotationId}:${revision - 1}`),
     [],
@@ -926,6 +936,7 @@ export function useStrokeAnnotationActions({
         const timedOut = /timed out/i.test(reason);
         const refused = NO_LONGER_ALLOWED.test(reason);
         if (refused) askAccessNow();
+        if (stale || refused) onChangedElsewhere?.(preparedChanges.map((change) => change.annotation.id));
         if (stale || refused) retryRef.current = null;
         else keepForRetry(preparedChanges.map((change) => change.annotation.id), commit);
         setMutationError({
@@ -952,6 +963,7 @@ export function useStrokeAnnotationActions({
       markAnnotationDeleted,
       gate,
       changeUnsentMarks,
+      onChangedElsewhere,
       onOfflineRowsSaved,
       onSavedMutationConfirmed,
       requireActiveViewer,
@@ -1075,6 +1087,10 @@ export function useStrokeAnnotationActions({
   useEffect(() => {
     commitSavedRef.current = commitSavedStrokeMutation;
   }, [commitSavedStrokeMutation]);
+  const onRefusedRef = useRef(onChangedElsewhere);
+  useEffect(() => {
+    onRefusedRef.current = onChangedElsewhere;
+  }, [onChangedElsewhere]);
   const onRowsSavedRef = useRef(onOfflineRowsSaved);
   useEffect(() => {
     onRowsSavedRef.current = onOfflineRowsSaved;
@@ -1157,6 +1173,8 @@ export function useStrokeAnnotationActions({
         onRefused: (change, reason) => {
           console.warn("[draw:canvas:pending-change-refused]", { mutationId: change.mutationId, reason });
           if (cancelled) return;
+          forgetOwnRevisions(change.patches);
+          onRefusedRef.current?.(change.patches.map((patch) => patch.annotationId), { offline: true });
           retryRef.current = null;
           setMutationError({
             message: "A change made with no connection wasn’t saved, because someone else changed that annotation first.",
@@ -1247,6 +1265,7 @@ export function useStrokeAnnotationActions({
     addOptimisticAnnotation,
     setAnnotationPatch,
     markAnnotationDeleted,
+    forgetOwnRevisions,
     noteOwnRevisions,
     removeOptimisticAnnotation,
     reconcileCreatedMark,

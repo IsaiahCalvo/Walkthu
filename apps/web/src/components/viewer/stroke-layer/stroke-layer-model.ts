@@ -142,6 +142,25 @@ export function enumerateStrokeLayerPages(
 }
 
 // Merge server-fetched annotations + optimistic adds, minus tombstones.
+const isUnsaved = (mark: AnnotationRecord) => mark.id.startsWith("optimistic-");
+
+/**
+ * A page's marks in the order the server gives them, the later one on top, so
+ * two people see the same mark over the other. A mark not saved yet is on top.
+ * Marks saved in one go keep the order they came in.
+ */
+function inSavedOrder(marks: AnnotationRecord[]): AnnotationRecord[] {
+  // The server's own times are all written one way, so they compare as text.
+  const later = (a: AnnotationRecord, b: AnnotationRecord) => {
+    if (isUnsaved(a) || isUnsaved(b)) return Number(isUnsaved(a)) - Number(isUnsaved(b));
+    if (!a.createdAt || !b.createdAt || a.createdAt === b.createdAt) return 0;
+    return a.createdAt > b.createdAt ? 1 : -1;
+  };
+  return marks.every((mark, index) => index === 0 || later(marks[index - 1]!, mark) <= 0)
+    ? marks
+    : [...marks].sort(later);
+}
+
 export function mergeEffectiveAnnotations(
   annotationsByPage: Record<string, AnnotationRecord[]>,
   optimisticAdded: ReadonlyMap<string, AnnotationRecord>,
@@ -165,6 +184,7 @@ export function mergeEffectiveAnnotations(
       return patch ? { ...annotation, ...patch } : annotation;
     });
   }
+  const grown = new Set<string>();
   for (const a of optimisticAdded.values()) {
     if (optimisticDeleted.has(a.id)) continue;
     const pageKey = annotationPageKey(a);
@@ -172,8 +192,10 @@ export function mergeEffectiveAnnotations(
     if (!pageAnnotations.some((existing) => existing.id === a.id)) {
       const patch = optimisticUpdated.get(a.id);
       pageAnnotations.push(patch ? { ...a, ...patch } : a);
+      grown.add(pageKey);
     }
   }
+  for (const pageKey of grown) merged[pageKey] = inSavedOrder(merged[pageKey]!);
   return merged;
 }
 
@@ -199,7 +221,7 @@ export function mergeLiveMarks(
     const list = next[pageKey] ?? [];
     const index = list.findIndex(({ id }) => id === mark.id);
     if (index >= 0 && (list[index]!.revision ?? 0) >= (mark.revision ?? 0)) continue;
-    next = { ...next, [pageKey]: index < 0 ? [...list, mark] : list.map((old) => (old.id === mark.id ? mark : old)) };
+    next = { ...next, [pageKey]: index < 0 ? inSavedOrder([...list, mark]) : list.map((old) => (old.id === mark.id ? mark : old)) };
   }
   return next;
 }

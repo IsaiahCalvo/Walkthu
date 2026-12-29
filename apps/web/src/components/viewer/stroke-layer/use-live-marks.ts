@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { followWalkRows, liveClientOrNull } from "@/lib/live-rows";
 import { mapAnnotationsByPage, type RawAnnotation } from "@/lib/walkthrough-read-model/details-mappers";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
@@ -15,7 +15,12 @@ const CLOCK_SLACK_MS = 5 * 60_000;
 
 type LiveMarkRow = RawAnnotation & { deleted_at: string | null };
 /** A mark as the database has it now; `record` is null once it is deleted. */
-export type LiveMark = { id: string; record: AnnotationRecord | null };
+export type LiveMark = {
+  id: string;
+  record: AnnotationRecord | null;
+  /** The server refused what this screen shows of it: this row is right, whatever its revision. */
+  settles?: boolean;
+};
 
 const liveMark = (row: LiveMarkRow): LiveMark => ({
   id: row.id,
@@ -29,6 +34,10 @@ const liveMark = (row: LiveMarkRow): LiveMark => ({
  * This person's own saves come first: while one is on its way or in line, what
  * was read waits and is read again after it, so an older answer never lands on
  * top of a newer edit.
+ *
+ * Answers with a way to read marks again whose offline change was refused:
+ * someone else's change to them may carry the very revision this screen gave
+ * its own.
  */
 export function useLiveMarks({
   walkthroughId,
@@ -43,11 +52,14 @@ export function useLiveMarks({
   isShown: (id: string, revision: number) => boolean;
   onRead: (marks: LiveMark[]) => void;
   enabled: boolean;
-}) {
+}): (ids: readonly string[]) => void {
   const latest = useRef({ isShown, onRead });
   useEffect(() => {
     latest.current = { isShown, onRead };
   }, [isShown, onRead]);
+
+  const refused = useRef(new Set<string>());
+  const readAgainRef = useRef<((ids: readonly string[]) => void) | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
@@ -71,12 +83,21 @@ export function useLiveMarks({
         latest.current.onRead(rows
           .filter(({ id }) =>
             !hasPendingMarkChangeFor(walkthroughId, id) && !isMarkNotSettled(walkthroughId, id))
-          .map(liveMark));
+          .map((row) => (refused.current.delete(row.id) ? { ...liveMark(row), settles: true } : liveMark(row))));
+      },
+      again: (read) => {
+        readAgainRef.current = read;
       },
     });
     return () => {
       stopCounting?.();
       stopFollowing();
+      readAgainRef.current = null;
     };
   }, [enabled, gate, walkthroughId]);
+
+  return useCallback((ids) => {
+    for (const id of ids) refused.current.add(id);
+    readAgainRef.current?.(ids);
+  }, []);
 }
