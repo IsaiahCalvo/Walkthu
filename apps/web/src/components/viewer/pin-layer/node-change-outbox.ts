@@ -10,6 +10,7 @@ import {
 } from "@/app/actions/node-actions";
 import { nodeMovedSince, savedNodeTitle, type NodeBefore, type NodePlace } from "@/lib/node-change-conflict";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import { createInFlight } from "@/lib/in-flight";
 import { createLocalRows } from "@/lib/local-rows";
 import { whileSaving } from "@/lib/saves-in-flight";
 import { isUnreachable, orUnreachable, type Unreachable } from "@/lib/server-reach";
@@ -154,19 +155,36 @@ export function hasPendingNodeChange(walkthroughId: string, nodeId: string) {
   return changeRows.list(walkthroughId).some((row) => row.nodeId === nodeId);
 }
 
+type NewNodeChange = {
+  fields?: NodeChangeFields;
+  deleted?: boolean;
+  base?: NodeBefore;
+  /** What a send without an answer may already have saved. */
+  sent?: NodeChangeFields;
+  sentTitles?: string[];
+};
+
+/** Saves with no answer yet, kept here while the page is put away. */
+const nodeSavesInFlight = createInFlight<{ walkthroughId: string; nodeId: string; change: NewNodeChange }>({
+  keep: (items) => items.forEach(({ walkthroughId, nodeId, change }) => addNodeChange(walkthroughId, nodeId, change)),
+  drop: ([first]) => first && dropPendingNodeChange(first.walkthroughId, first.nodeId),
+});
+
+function trackSave(walkthroughId: string | null | undefined, nodeId: string, change: NewNodeChange) {
+  return keepsOffline(walkthroughId)
+    ? nodeSavesInFlight.track(`${walkthroughId}:${nodeId}`, { walkthroughId, nodeId, change })
+    : () => {};
+}
+
 /** Adds a change to the Node's waiting save. False when this device can't keep it. */
-export function queueNodeChange(
-  walkthroughId: string,
-  nodeId: string,
-  change: {
-    fields?: NodeChangeFields;
-    deleted?: boolean;
-    base?: NodeBefore;
-    /** What a send without an answer may already have saved. */
-    sent?: NodeChangeFields;
-    sentTitles?: string[];
-  },
-): boolean {
+export function queueNodeChange(walkthroughId: string, nodeId: string, change: NewNodeChange): boolean {
+  // This change waits for real, so an answer to an earlier save must not take
+  // the row off this device.
+  nodeSavesInFlight.ownRow(`${walkthroughId}:${nodeId}`);
+  return addNodeChange(walkthroughId, nodeId, change);
+}
+
+function addNodeChange(walkthroughId: string, nodeId: string, change: NewNodeChange): boolean {
   const rows = changeRows.list(walkthroughId);
   const waiting = rows.find((row) => row.nodeId === nodeId);
   const previous: PendingNodeChange = waiting ?? { nodeId, fields: {} };
@@ -285,6 +303,7 @@ export async function saveNodeChange(
     }
   }
   const expected = base?.title === undefined ? {} : { expected: { title: base.title } };
+  const settle = trackSave(walkthroughId, nodeId, { fields, base, sentTitles, sent: fields });
   const result = await counted(walkthroughId, () => updateNodeAction({ nodeId, ...fields, ...expected }));
   if (
     isUnreachable(result) &&
@@ -292,8 +311,10 @@ export async function saveNodeChange(
     // The save went out, so it may have landed without its answer.
     queueNodeChange(walkthroughId, nodeId, { fields, base, sentTitles, ...(offline ? {} : { sent: fields }) })
   ) {
+    settle("kept");
     return queued();
   }
+  settle("done");
   const renamedTo = "renamedTo" in result ? result.renamedTo : undefined;
   if (renamedTo !== undefined && sentTitles.some((title) => savedNodeTitle(title) === renamedTo)) {
     return saveNodeChange(walkthroughId, nodeId, fields, { ...base, title: renamedTo });
@@ -314,10 +335,13 @@ export async function deleteNodeKeepingOffline(
       return queued();
     }
   }
+  const settle = trackSave(walkthroughId, nodeId, { deleted: true });
   const result = await counted(walkthroughId, () => deleteNodeAction({ nodeId }));
   if (isUnreachable(result) && keepsOffline(walkthroughId) && queueNodeChange(walkthroughId, nodeId, { deleted: true })) {
+    settle("kept");
     return queued();
   }
+  settle("done");
   return result;
 }
 

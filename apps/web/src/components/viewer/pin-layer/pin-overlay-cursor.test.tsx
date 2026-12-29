@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { areaSelectRunning } from "@/vendor/survey-viewer/src/utils/areaSelectHold.js";
 import {
   cleanup,
   fireEvent,
@@ -423,11 +424,14 @@ describe("PinOverlay cursor", () => {
     drag(20, 90);
     expect(box().getAttribute("stroke")).toBe("rgba(0, 100, 255, 0.8)");
     expect(box().getAttribute("stroke-dasharray")).toBeNull();
+    // The page view asks this first, or Space pans and the box is lost.
+    expect(areaSelectRunning()).toBe(true);
     fireEvent.keyDown(window, { key: " ", code: "Space" });
     expect(box().getAttribute("stroke")).toBe("rgba(0, 200, 100, 0.8)");
     fireEvent.keyDown(window, { key: " ", code: "Space" });
     expect(box().getAttribute("stroke")).toBe("rgba(0, 100, 255, 0.8)");
     fireEvent.pointerUp(overlay, { button: 0, pointerId: 1, clientX: 90, clientY: 80 });
+    expect(areaSelectRunning()).toBe(false);
     // Right to left: green and dashed, anything touched.
     drag(90, 20);
     expect(box().getAttribute("stroke")).toBe("rgba(0, 200, 100, 0.8)");

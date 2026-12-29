@@ -1,5 +1,6 @@
 "use client";
 
+import { createInFlight } from "@/lib/in-flight";
 import { indexKeys } from "@/lib/index-keys";
 import { announceLocalRowAdded } from "@/lib/local-rows";
 
@@ -211,3 +212,12 @@ export async function renamePendingMediaNode(
     /* nothing kept */
   }
 }
+
+/**
+ * Files going up for the first time, by local id: kept here while the page is
+ * put away, so a photo isn't gone when a phone ends the app mid-upload.
+ */
+export const uploadsInFlight = createInFlight<Omit<PendingMedia, "savedAt">>({
+  keep: ([media]) => media && keepPendingMedia(media),
+  drop: ([media]) => media && dropPendingMedia(media.localId),
+});

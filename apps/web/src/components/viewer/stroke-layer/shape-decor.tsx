@@ -6,6 +6,7 @@ import {
   cloudCommands,
   cloudFillCommands,
   cloudPathData,
+  cloudRing,
   isCloudStroke,
 } from "@/lib/markup-geometry/cloud";
 import { segmentsToSvgPath } from "./stroke-path";
@@ -50,7 +51,7 @@ function buildCloudSvgPath(
   if (!ring || pageWidth <= 0 || pageHeight <= 0) return null;
   const commands = cloudCommands(
     stroke.shape.kind,
-    ring.map((point) => ({ x: point.xPct * pageWidth, y: point.yPct * pageHeight })),
+    cloudRing(ring, stroke.shape).map((point) => ({ x: point.xPct * pageWidth, y: point.yPct * pageHeight })),
     stroke.shape.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY,
     stroke.widthPx,
     unitScale,

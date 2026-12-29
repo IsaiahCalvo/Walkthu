@@ -27,6 +27,17 @@ export function isCloudStroke(
   );
 }
 
+/**
+ * The points a cloud's crowns run along. A curved polyline keeps its curve as
+ * many short steps, and a crown on each step is too small to see, so the
+ * crowns run from corner to corner, as in Survey.
+ */
+export function cloudRing<T>(points: readonly T[], shape: { kind?: string; spline?: { step: number } } | null | undefined): T[] {
+  const step = shape?.kind === "polyline" ? shape.spline?.step ?? 0 : 0;
+  if (!Number.isInteger(step) || step < 2 || points.length < step + 1 || (points.length - 1) % step !== 0) return points.slice();
+  return points.filter((_, index) => index % step === 0);
+}
+
 function bounds(points: CloudPoint[]) {
   const xs = points.map((point) => point.x);
   const ys = points.map((point) => point.y);

@@ -53,6 +53,33 @@ describe("Node changes made with no connection (KAL-688)", () => {
     expect(listPendingNodeChanges("w1")).toEqual([]);
   });
 
+  // A phone can end a hidden app while its saves hang on a dead connection (KAL-1017).
+  it("keeps a move still on its way while the page is hidden, and what joins it for good", async () => {
+    const show = (state: "hidden" | "visible") => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, value: state });
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+    const answers: Array<(value: unknown) => void> = [];
+    updateNodeAction.mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
+    const move = saveNodeChange("w1", "n1", { xPct: 0.3, yPct: 0.4 });
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+    show("hidden");
+    expect(listPendingNodeChanges("w1")).toEqual([{ nodeId: "n1", fields: { xPct: 0.3, yPct: 0.4 } }]);
+    show("visible");
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+    show("hidden");
+    // Typed just before the page went: it joins the row, which then waits for real.
+    await saveNodeChange("w1", "n1", { title: "C-1" });
+    answers[0]!({ ok: true, updatedAt: "now" });
+    await move;
+    expect(listPendingNodeChanges("w1")[0]?.fields).toMatchObject({ title: "C-1" });
+    show("visible");
+    expect(listPendingNodeChanges("w1")[0]?.fields).toMatchObject({ title: "C-1" });
+    answers.slice(1).forEach((answer) => answer({ ok: true, updatedAt: "now" }));
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+  });
+
   it("keeps an offline delete; undo before it is sent just forgets it", async () => {
     deleteNodeAction.mockImplementation(offline);
     expect(await deleteNodeKeepingOffline("w1", "n1")).toMatchObject({ ok: true, queued: true });

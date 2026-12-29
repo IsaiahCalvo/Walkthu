@@ -239,6 +239,10 @@ function arrowheadCommands(
 
 /** Heads are worked out with y pointing down; a PDF page's y points up. */
 const flipped = (point: { x: number; y: number }) => ({ x: point.x, y: -point.y });
+/** Crowns are worked out on the page as it shows (y down), so an open cloud
+ * bulges to the same side in the PDF as on screen; then they are flipped back. */
+const flippedCloud = (commands: CloudCommand[] | null) =>
+  commands?.map(([verb, ...values]) => [verb, ...values.map((value, i) => (i % 2 ? -value : value))] as CloudCommand) ?? null;
 const flippedHead = (part: ArrowheadPart): ArrowheadPart =>
   part.type === "circle" ? { ...part, cy: -part.cy } : { ...part, points: part.points.map(flipped) };
 
@@ -314,13 +318,13 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   // A cloud replaces its corner path with Survey's crowns, sized in points.
   const cloud =
     annotation.cloud && pdfPaths[0]
-      ? cloudCommands(
+      ? flippedCloud(cloudCommands(
           annotation.cloud.kind,
-          pdfPaths[0],
+          pdfPaths[0].map(flipped),
           annotation.cloud.intensity,
           strokeWidth,
           1,
-        )
+        ))
       : null;
   const heads =
     annotation.arrowheads && pdfPaths[0]
@@ -333,13 +337,13 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
       : [];
   const cloudFill =
     annotation.cloud?.fill && pdfPaths[0]
-      ? cloudFillCommands(
+      ? flippedCloud(cloudFillCommands(
           annotation.cloud.kind,
-          pdfPaths[0],
+          pdfPaths[0].map(flipped),
           annotation.cloud.intensity,
           strokeWidth,
           1,
-        )
+        ))
       : null;
   const shaftPaths =
     annotation.arrowheads && pdfPaths[0]

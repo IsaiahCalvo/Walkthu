@@ -506,12 +506,18 @@ function ServerThumbnail({
   // portrait sliver beside the name.
   return (
     <Frame variant={variant} aspect={variant === "fill" ? 4 / 3 : SHEET_ASPECT} loaded={false} blank>
-      {variant === "row" ? null : (
-        <span className="flex h-full w-full items-center justify-center" style={{ color: "rgba(20, 20, 20, 0.28)" }}>
-          <FloorPlanThumb kind={kindForId(walkthroughId)} className="h-[82%] w-[72%]" />
-        </span>
-      )}
+      <NoPicture variant={variant} walkthroughId={walkthroughId} />
     </Frame>
+  );
+}
+
+/** What stands in for a picture that isn't there or didn't load. */
+function NoPicture({ variant, walkthroughId }: { variant: ThumbnailVariant; walkthroughId: string }) {
+  if (variant === "row") return null;
+  return (
+    <span className="flex h-full w-full items-center justify-center" style={{ color: "rgba(20, 20, 20, 0.28)" }}>
+      <FloorPlanThumb kind={kindForId(walkthroughId)} className="h-[82%] w-[72%]" />
+    </span>
   );
 }
 
@@ -534,6 +540,8 @@ function PdfThumbnail({
   const stamp = stampOf(url);
   // Match the server render first, then show the kept picture.
   const [picture, setPicture] = useState<Picture | null>(null);
+  // The file whose picture could not be drawn (no connection, a lost file).
+  const [failedStamp, setFailedStamp] = useState<string | null>(null);
   const near = useNearViewport(hostRef, priority);
   const remembered = useRememberedAspect(walkthroughId);
 
@@ -583,6 +591,7 @@ function PdfThumbnail({
         }
         const made = await request.promise;
         if (made) show(made);
+        else if (!cancelled && !kept) setFailedStamp(stamp);
       })();
     });
 
@@ -595,6 +604,13 @@ function PdfThumbnail({
   const aspect = picture
     ? drawnAspect(picture.width, picture.height, rotation)
     : knownAspect ?? remembered ?? DEFAULT_ASPECT;
+  if (!picture && failedStamp === stamp) {
+    return (
+      <Frame variant={variant} aspect={aspect} loaded={false} blank hostRef={hostRef}>
+        <NoPicture variant={variant} walkthroughId={walkthroughId} />
+      </Frame>
+    );
+  }
   return (
     <Frame variant={variant} aspect={aspect} loaded={Boolean(picture)} rotation={rotation} hostRef={hostRef}>
       {picture ? (
@@ -636,7 +652,11 @@ function ImageThumbnail({
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const aspect = knownAspect ?? natural ?? remembered ?? DEFAULT_ASPECT;
   if (failedUrl === url) {
-    return <Frame variant={variant} aspect={aspect} loaded={false} blank hostRef={hostRef} />;
+    return (
+      <Frame variant={variant} aspect={aspect} loaded={false} blank hostRef={hostRef}>
+        <NoPicture variant={variant} walkthroughId={walkthroughId} />
+      </Frame>
+    );
   }
   return (
     <Frame variant={variant} aspect={aspect} loaded={loaded} rotation={rotation} hostRef={hostRef}>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARROWHEAD_STYLES, normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import { arrowheadParts, calloutHeadParts, calloutHeadSize, pathArrowheads, shaftBetweenHeads } from "./arrowheads";
-import { cloudCommands, cloudPathData, isCloudStroke, sampleCloudCommands } from "./cloud";
+import { cloudCommands, cloudPathData, cloudRing, isCloudStroke, sampleCloudCommands } from "./cloud";
 
 const square = [
   { x: 0, y: 0 },
@@ -12,6 +12,18 @@ const square = [
 ];
 
 describe("clouds", () => {
+  it("draws a curved line's cloud from corner to corner, not a tiny crown on each step of the curve", () => {
+    const dense = Array.from({ length: 25 }, (_, i) => ({ x: i * 8, y: i < 12 ? i * 4 : 96 - i * 4 }));
+    const curved = { kind: "polyline", spline: { step: 12 } };
+    expect(cloudRing(dense, curved)).toEqual([dense[0], dense[12], dense[24]]);
+    const crowns = (points: { x: number; y: number }[]) =>
+      cloudCommands("polyline", points, 2, 2, 1)!.filter((command) => command[0] === "C").length;
+    expect(crowns(cloudRing(dense, curved))).toBeLessThan(crowns(dense));
+    // Points that don't fit the step, and shapes with no curve, stay as they are.
+    expect(cloudRing(dense.slice(1), curved)).toHaveLength(24);
+    expect(cloudRing(dense, { kind: "polygon" })).toHaveLength(25);
+  });
+
   it("draws Survey crowns around each closed shape and along a polyline", () => {
     for (const kind of ["rect", "ellipse", "polygon"] as const) {
       const commands = cloudCommands(kind, square, 2, 2, 1)!;

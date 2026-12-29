@@ -52,6 +52,7 @@ import {
   type MarqueeRect,
   type MarqueeSelectable,
 } from "./marquee-selection";
+import { holdAreaSelect } from "@/vendor/survey-viewer/src/utils/areaSelectHold.js";
 import { createNodeAction } from "@/app/actions/node-actions";
 import { nodeCreateCommand } from "./node-history";
 import { useTrackNodeStep } from "./use-node-history";
@@ -352,6 +353,14 @@ function PinOverlayComponent({
       page.contains(el) && el.matches(".annotationLayer .linkAnnotation a, .annotationLayer :is(input, textarea, select):disabled"));
   }
   const disarmPlacedNodeTapRef = useRef<(() => void) | null>(null);
+
+  // While a box or lasso is drawn Space is its own; the page view would pan.
+  useEffect(() => {
+    if (!isMarqueeActive) return;
+    const token = {};
+    holdAreaSelect(token, true);
+    return () => holdAreaSelect(token, false);
+  }, [isMarqueeActive]);
 
   useEffect(() => () => disarmPlacedNodeTapRef.current?.(), []);
 
