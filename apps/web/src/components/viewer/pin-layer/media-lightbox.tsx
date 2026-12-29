@@ -1,5 +1,6 @@
 "use client";
 import { useBackLayer } from "@/lib/back-layer";
+import { useTabKeptIn } from "@/lib/dialog-focus";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import { Pause, Play } from "lucide";
@@ -114,6 +115,7 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
 
   // showModal, and a close that fades out first (SUITE-RULES Motion).
   useNativeDialogPresence(dialogRef, open);
+  const keepTab = useTabKeptIn(dialogRef);
 
   // Rewind the video when navigating to another item or opening again.
   // Closing only pauses it: it stays on its frame while the card fades out.
@@ -263,6 +265,7 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
     <dialog
       ref={dialogRef}
       data-testid="media-lightbox"
+      onKeyDown={keepTab}
       aria-label={title}
       onClose={close}
       onCancel={(e) => {

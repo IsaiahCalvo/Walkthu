@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { DIALOG_HEAD, DIALOG_NATIVE, DIALOG_TITLE } from "@/components/dialog-look";
 import { createClient } from "@/utils/supabase/client";
+import { useTabKeptIn } from "@/lib/dialog-focus";
 import { GoogleDriveSaveError, googleDriveToken, listGooglePdfs, openGooglePdf, signInCode, type GoogleDriveToken, type GooglePdf } from "@/lib/google-drive";
 import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microsoft-drive";
 import { openSignInTab } from "@/lib/sign-in-tab";
@@ -77,6 +78,7 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const keepTab = useTabKeptIn(dialog);
   const picker = useRef<Picker | null>(null);
   const consent = useRef<Window | null>(null);
   const session = useRef<AbortController | null>(null);
@@ -230,7 +232,7 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
         {connected ? "Google Drive" : "Connect Google Drive"}
       </button>
       {open && createPortal(
-        <dialog ref={dialog} aria-labelledby="google-drive-heading" className={`${DIALOG_NATIVE} w-[480px] max-h-[85dvh] overflow-hidden`}
+        <dialog ref={dialog} aria-labelledby="google-drive-heading" className={`${DIALOG_NATIVE} w-[480px] max-h-[85dvh] overflow-hidden`} onKeyDown={keepTab}
           onCancel={(event) => { event.preventDefault(); event.stopPropagation(); close(); }}>
           <header className={DIALOG_HEAD}>
             <h2 id="google-drive-heading" className={DIALOG_TITLE}>Google Drive</h2>

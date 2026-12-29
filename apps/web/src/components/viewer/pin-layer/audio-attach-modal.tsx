@@ -1,5 +1,6 @@
 "use client";
 import { useBackLayer } from "@/lib/back-layer";
+import { useTabKeptIn } from "@/lib/dialog-focus";
 import { useEffect, useRef, useState, useTransition, type Dispatch } from "react";
 import {
   AUDIO_MODAL_CLASS,
@@ -169,6 +170,7 @@ export function AudioAttachModal({
 
   // showModal, and a close that fades out on the dialog exit time.
   useNativeDialogPresence(dialogRef, open);
+  const keepTab = useTabKeptIn(dialogRef);
 
   // Recording elapsed-time ticker (250ms interval).
   useEffect(() => {
@@ -314,6 +316,7 @@ export function AudioAttachModal({
     <dialog
       ref={dialogRef}
       data-testid="audio-attach-modal"
+      onKeyDown={keepTab}
       onClose={handleClose}
       onCancel={(e) => {
         // Escape key fires onCancel — prevent native close so we can clean up first.
