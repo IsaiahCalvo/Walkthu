@@ -23,7 +23,7 @@ const NOT_ALLOWED = "Only a project owner can change or remove people.";
 
 const db = () => createClient().schema("public");
 
-export const inviteUrl = (invite: { token: string }) => `${APP_ORIGIN}/invite/${encodeURIComponent(invite.token)}`;
+export const inviteUrl = (invite: { token: string }) => `${APP_ORIGIN}/invite/${encodeURIComponent(invite.token)}?app=walkthru`;
 
 function newToken(): string {
   return [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -56,8 +56,10 @@ async function emailInvite(token: string, context: InviteContext, message = ""):
     const { data, error } = await withDeadline(createClient().functions.invoke("send-invite-email", {
       body: {
         token,
-        displayName: context.projectName ? `the project "${context.projectName}"` : "a project",
-        inviterName: context.inviterName || "A Survey user",
+        // The email says Walkthru, and its link opens the project here.
+        app: "walkthru",
+        displayName: context.projectName || "a project",
+        inviterName: context.inviterName || "A Walkthru user",
         ...(message ? { message } : {}),
       },
       signal: abort.signal,

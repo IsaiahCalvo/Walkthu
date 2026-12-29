@@ -33,7 +33,7 @@ import { HomeIcon } from "./home-icons";
 import { ManageTeamDialog, type HomeAccount } from "./manage-team-dialog";
 import { ProjectSettingsDialog } from "./project-settings-dialog";
 import { APP_NAMES, SendProjectDialog, sendWalkTo, type SendApp } from "./project-send";
-import { PLAN_LIMIT_MS, countOwnedProjects, projectLimitReason, readProjectWalks } from "./project-data";
+import { PLAN_LIMIT_MS, projectLimitFor, readProjectWalks } from "./project-data";
 import { useProjectTeams } from "./project-people";
 import { ProjectTeamColumn } from "./project-team";
 import { ProjectTabs, type ProjectTab } from "./project-tabs";
@@ -331,8 +331,8 @@ function ProjectsPanelBody({
   });
   /** True when the plan has no room for one more project, and says so. */
   async function atProjectLimit(): Promise<boolean> {
-    if (accountPlan !== "free" || !userId) return false;
-    const reason = projectLimitReason(accountPlan, await countOwnedProjects(userId).catch(() => null));
+    if (!userId) return false;
+    const reason = await projectLimitFor(accountPlan, userId);
     if (reason) limitToast(reason);
     return Boolean(reason);
   }

@@ -85,7 +85,7 @@ import { importSource, type ImportSource } from "./home/import-source";
 import { NewDocumentDialog } from "./home/new-document-dialog";
 import { NewDocumentPicker } from "./home/new-document-picker";
 import { NewProjectDialog } from "./home/new-project-dialog";
-import { countOwnedProjects, projectLimitReason } from "./home/project-data";
+import { projectLimitFor } from "./home/project-data";
 import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
@@ -1105,7 +1105,7 @@ function HomeTab({
         }}
         onNewDocument={() => setMaking("document")}
         onNewProject={() => void (async () => {
-          const reason = user.accountPlan === "free" ? projectLimitReason(user.accountPlan, await countOwnedProjects(user.id).catch(() => null)) : null;
+          const reason = await projectLimitFor(user.accountPlan, user.id);
           if (reason) reportPlanLimit(reason);
           else setMaking("project");
         })()}

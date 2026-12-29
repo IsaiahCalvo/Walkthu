@@ -17,6 +17,7 @@ import {
   emailTeamChange, inviteUrl, listProjectInvites, removeMember, resendProjectInvite, revokeProjectInvite, setMemberRole,
   type InviteContext, type ProjectInvite, type TeamRole,
 } from "./project-invites";
+import { paysInAnotherApp } from "./project-data";
 import { ProjectInviteDialog } from "./project-invite-dialog";
 import { readProjectTeams, teamMemberName, type TeamMember } from "./project-people";
 import { MemberFace, roleWord } from "./project-team";
@@ -65,6 +66,13 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
   const [picks, setPicks] = useState<ReadonlySet<string>>(new Set());
   const [sort, setSort] = useState<{ key: SortKey; up: boolean } | null>(null);
   const [inviting, setInviting] = useState(openInvite);
+  const [paysElsewhere, setPaysElsewhere] = useState(false);
+  useEffect(() => {
+    if (plan !== "free") return undefined;
+    let live = true;
+    void paysInAnotherApp(user.id).then((pays) => { if (live) setPaysElsewhere(pays); }, () => undefined);
+    return () => { live = false; };
+  }, [plan, user.id]);
   const { menu, open: openMenu, close: closeMenu } = useRowMenu<MenuRow>();
   const reload = useCallback(() => setAttempt((value) => value + 1), []);
 
@@ -369,7 +377,7 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
         onClose={closeMenu}
         onExplain={(reason) => setSaid({ error: reason })}
       />
-      {inviting ? <ProjectInviteDialog context={context} canInvite={plan !== "free"} onChanged={reload} onClose={() => setInviting(false)} /> : null}
+      {inviting ? <ProjectInviteDialog context={context} canInvite={plan !== "free" || paysElsewhere} onChanged={reload} onClose={() => setInviting(false)} /> : null}
     </>
   );
 }

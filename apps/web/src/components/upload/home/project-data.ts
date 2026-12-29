@@ -34,6 +34,23 @@ export async function countOwnedProjects(userId: string): Promise<number | null>
   return error ? null : count ?? 0;
 }
 
+/** True for someone on Walkthru Free who pays for Survey or has a company
+ * seat. Projects are shared by the three apps, and the database lets them make
+ * any number and invite people, so Walkthru must not tell them to upgrade
+ * first (KAL-1046). Walkthru's own tools stay Free. */
+export async function paysInAnotherApp(userId: string): Promise<boolean> {
+  const { data, error } = await db().rpc("get_project_limit", { p_user_id: userId });
+  return !error && typeof data === "number" && data > FREE_PROJECTS;
+}
+
+/** The words when this person can't make one more project, or null. Nothing
+ * that couldn't be read holds them back: the database checks again. */
+export async function projectLimitFor(plan: AccountPlan | undefined, userId: string): Promise<string | null> {
+  if (plan !== "free") return null;
+  const reason = projectLimitReason(plan, await countOwnedProjects(userId).catch(() => null));
+  return reason && await paysInAnotherApp(userId).catch(() => false) ? null : reason;
+}
+
 /** This person's company, or null. Fails when it can't be read. */
 export async function readMyCompany(): Promise<{ id: string; name: string; my_role?: string } | null> {
   const { data, error } = await db().rpc("get_my_organization");

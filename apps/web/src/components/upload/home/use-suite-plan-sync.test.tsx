@@ -37,6 +37,13 @@ describe("suitePlanLine", () => {
     );
     expect(suitePlanLine({ ...trial, status: "past_due" })).toMatch(/payment failed/);
     expect(suitePlanLine(null)).toBeNull();
+    expect(suitePlanLine({ ...trial, plan: "walkthru" })).toMatch(/^Pro trial/);
+    expect(suitePlanLine({ ...trial, plan: "suite" })).toBe(
+      "Kal Voe Suite trial. You won't be charged if you cancel before January 5, 2027.",
+    );
+    expect(suitePlanLine({ ...trial, plan: "suite", cancelAt: end })).toBe(
+      "Your Kal Voe Suite trial is canceled. You keep it until January 5, 2027 and won't be charged.",
+    );
   });
 });
 
