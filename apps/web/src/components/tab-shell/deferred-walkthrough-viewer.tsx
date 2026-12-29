@@ -76,7 +76,13 @@ export function DeferredWalkthroughViewer(props: Props) {
       const enginePage = root?.querySelector<HTMLElement>(
         "[data-viewer-content] .survey-pdfjs-page-div[data-raster-shown]",
       );
+      // No page will come: the card that says why (or asks for the password)
+      // must not wait behind a picture that looks like an open drawing.
+      const failure = root?.querySelector(
+        "[data-viewer-content] [data-testid=pdf-open-failure]:not([data-corner])",
+      );
       if (
+        failure ||
         (preview?.complete &&
           preview.naturalWidth > 0 &&
           hasVisibleBox(preview)) ||

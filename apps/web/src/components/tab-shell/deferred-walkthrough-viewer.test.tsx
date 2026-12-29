@@ -16,10 +16,20 @@ vi.mock("next/dynamic", () => ({
     function MockViewer({
       isActive,
       engineDrawn,
+      openFailure,
     }: {
       isActive?: boolean;
       engineDrawn?: boolean;
+      openFailure?: "whole" | "corner";
     }) {
+      if (openFailure) {
+        return (
+          <div
+            data-testid="pdf-open-failure"
+            data-corner={openFailure === "corner" ? "" : undefined}
+          />
+        );
+      }
       if (engineDrawn) {
         return (
           <div
@@ -63,6 +73,25 @@ describe("DeferredWalkthroughViewer preview handoff", () => {
 
     view.rerender(<DeferredWalkthroughViewer {...props} isActive />);
 
+    await waitFor(() =>
+      expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull(),
+    );
+  });
+
+  it("gives way to the card that says the PDF did not open", async () => {
+    const props = deferredProps(false);
+    const view = render(<DeferredWalkthroughViewer {...props} />);
+    const failing = (openFailure: "whole" | "corner") =>
+      view.rerender(
+        <DeferredWalkthroughViewer {...props} {...({ openFailure } as object)} />,
+      );
+
+    // One file of several: the pages that did open are still on their way.
+    failing("corner");
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(screen.getByTestId("pdf-first-page-preview")).toBeTruthy();
+
+    failing("whole");
     await waitFor(() =>
       expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull(),
     );
