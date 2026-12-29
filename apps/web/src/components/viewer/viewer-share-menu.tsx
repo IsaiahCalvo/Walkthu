@@ -37,6 +37,7 @@ import "./phone-rail.css";
 import { useScrollEdges } from "./scroll-more-hint";
 import { FilePdfRowIcon, ListRowIcon, SHARE_MENU_ROW, ShareMenuSeparator, ShareRowIcon, SpreadsheetRowIcon } from "./share-menu-icons";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
+import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 
 type Props = {
   walkthroughId: string;
@@ -100,8 +101,8 @@ export function ViewerShareMenu({
       showToast(`Exported ${filename}`, "success");
       if (notSent) showToast(notSent, "warn");
       setMenuOpen(false);
-    } catch {
-      setCsvError("Could not export the node list. Try again.");
+    } catch (caught) {
+      setCsvError(unplannedFailureWords("Could not export the node list", caught));
     } finally {
       csvPending.current = false;
       setPendingFormat(null);

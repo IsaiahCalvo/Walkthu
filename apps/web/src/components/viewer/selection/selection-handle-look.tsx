@@ -207,6 +207,14 @@ function hitPadVars(
   };
 }
 
+/**
+ * A grabber's cursor, also as a variable: with Pan the page's hand is forced on
+ * everything over it, and markup-chrome.css puts the grabber's own back.
+ */
+function ownCursor(cursor: string | undefined): CSSProperties {
+  return { cursor, ["--handle-cursor" as string]: cursor };
+}
+
 export function cornerHandleStyle(
   point: Point,
   rawScale: number,
@@ -230,7 +238,7 @@ export function cornerHandleStyle(
     borderRadius: "999px",
     background: HANDLE_FILL,
     boxShadow: look?.suite ? PICK_SHADOW(scale) : `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
-    cursor,
+    ...ownCursor(cursor),
     touchAction: "none",
     zIndex: 66,
     ...((look?.suite
@@ -260,7 +268,7 @@ export function pointHandleStyle(
     borderRadius: "999px",
     background: HANDLE_FILL,
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
-    cursor,
+    ...ownCursor(cursor),
     touchAction: "none",
     zIndex: 66,
     ...((look?.suite
@@ -289,7 +297,7 @@ export function secondaryHandleStyle(
     borderRadius: "999px",
     background: HANDLE_FILL,
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
-    cursor,
+    ...ownCursor(cursor),
     touchAction: "none",
     zIndex: 66,
     // Survey sizes the bend handle's pad like a line end's (floor 11px).
@@ -322,7 +330,7 @@ export function addVertexHandleStyle(
     borderRadius: "999px",
     background: HANDLE_FILL,
     color: HANDLE_RING,
-    cursor: "crosshair",
+    ...ownCursor("crosshair"),
     touchAction: "none",
     zIndex: 66,
     // Survey: the "+" catches presses on a disc as big as a corner's pad.
@@ -400,7 +408,7 @@ export function edgeHandleStyle(
     borderRadius: (shortPx / 2) * scale,
     background: HANDLE_FILL,
     boxShadow: look?.suite ? PICK_SHADOW(scale) : `0 ${2 * scale}px ${4 * scale}px rgba(0,0,0,0.15)`,
-    cursor: cursor ?? (axis === "h" ? "ns-resize" : "ew-resize"),
+    ...ownCursor(cursor ?? (axis === "h" ? "ns-resize" : "ew-resize")),
     touchAction: "none",
     zIndex: 66,
     // Survey: an edge pill shares the corners' square pad.
@@ -434,7 +442,7 @@ export function rotateHandleStyle(
     background: HANDLE_FILL,
     color: "#000000",
     boxShadow: look?.suite ? PICK_ROTATE_SHADOW(scale) : `0 ${2 * scale}px ${5 * scale}px rgba(0,0,0,0.1)`,
-    cursor: ROTATE_HANDLE_CURSOR,
+    ...ownCursor(ROTATE_HANDLE_CURSOR),
     touchAction: "none",
     zIndex: 66,
     // The glyph is 70% of the circle, as Survey draws it.

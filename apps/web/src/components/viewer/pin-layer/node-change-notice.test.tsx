@@ -90,7 +90,7 @@ describe("NodeChangeNotice", () => {
       reason: "This Node's Tag was changed on another device, so yours wasn't saved.",
       refusal: { renamedTo: "Theirs" },
     });
-    expect(dispatch).toHaveBeenLastCalledWith({ type: "NODE_TITLE_OPTIMISTIC", pinId: "n1", title: "Theirs" });
+    expect(dispatch).toHaveBeenCalledWith({ type: "NODE_TITLE_OPTIMISTIC", pinId: "n1", title: "Theirs" });
     fireEvent.click(screen.getByRole("button", { name: "Use my Tag" }));
     expect(dispatch).toHaveBeenLastCalledWith({ type: "NODE_TITLE_OPTIMISTIC", pinId: "n1", title: "Mine" });
     expect(outbox.saveNodeChange).toHaveBeenCalledWith("w1", "n1", { title: "Mine" });

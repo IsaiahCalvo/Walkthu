@@ -30,7 +30,7 @@ it.each(["Export Excel (.xlsx)", "Export node list (.csv)"])("guards both format
   await act(async () => {});
   expect(request).toHaveBeenCalledOnce();
   await act(async () => resolve(new Response(null, { status: 500 })));
-  expect(screen.getByRole("alert").textContent).toContain("Try again");
+  expect(screen.getByRole("alert").textContent).toMatch(/try again/i);
   for (const row of rows) {
     expect(row.getAttribute("aria-disabled")).toBe("false");
     expect(row.hasAttribute("href")).toBe(true);

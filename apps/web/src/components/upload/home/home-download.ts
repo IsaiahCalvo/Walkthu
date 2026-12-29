@@ -1,6 +1,7 @@
 "use client";
 
 import { fileNameFrom, saveBlob } from "@/components/viewer/export-download";
+import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 
 /**
  * Home's Download (KAL-907 round 4): a walkthrough's plan file, the PDF (or
@@ -29,6 +30,7 @@ export async function downloadWalkthroughs(
     notify?.({ text, replaces: HOME_DOWNLOAD_TOAST, ...rest });
   let done = 0;
   let failed = 0;
+  let lastFailure: unknown;
   let pdfs = 0;
   for (const [index, doc] of docs.entries()) {
     const name = doc.name.replace(/\.pdf$/i, "");
@@ -42,14 +44,15 @@ export async function downloadWalkthroughs(
       done += 1;
       // A walk made from a picture downloads that picture.
       if (!NOT_A_PDF.test(fileName)) pdfs += 1;
-    } catch {
+    } catch (caught) {
       failed += 1;
+      lastFailure = caught;
     }
   }
   if (failed) {
     say(docs.length === 1
-      ? `Couldn’t download ${docs[0].name}. Try again.`
-      : `Couldn’t download ${failed} of ${docs.length} documents. Try again.`, { kind: "error" });
+      ? unplannedFailureWords(`Couldn’t download ${docs[0].name}`, lastFailure)
+      : unplannedFailureWords(`Couldn’t download ${failed} of ${docs.length} documents`, lastFailure), { kind: "error" });
   } else if (docs.length) {
     const what = pdfs === done ? "PDF" : "file";
     say(done === 1 ? `Downloaded the ${what}` : `Downloaded ${done} ${what}s`);

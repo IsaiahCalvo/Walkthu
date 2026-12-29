@@ -45,6 +45,7 @@ vi.mock("@/utils/supabase/client", () => ({
 import { applyLiveNodes, liveNodeFromRow, withLiveNodes, type LiveNodeRow } from "./live-nodes";
 import { mergeEffectiveNodes } from "./pin-layer-model";
 import { INITIAL_PIN_STATE, pinReducer, type PinLayerState } from "./pin-state";
+import { announceNodeChangeRefused, announceNodeChangeSaved } from "./node-change-refusals";
 import { useLiveNodes } from "./use-live-nodes";
 
 const row = (id: string, over: Partial<LiveNodeRow> = {}): LiveNodeRow => ({
@@ -83,6 +84,24 @@ it("keeps this person's own change until the database has it, then lets the next
   expect(shown(state)).toEqual(["a:Theirs"]);
   // An answer that was on its way longer changes nothing.
   expect(applyLiveNodes(state, [liveNodeFromRow(row("a", { title: "Old" }))])).toBe(state);
+});
+
+it("shows the next person's change when this screen never read its own in between", () => {
+  const move = { xPct: 0.7, yPct: 0.8 };
+  const mine = pinReducer(INITIAL_PIN_STATE, { type: "NODE_POSITION_OPTIMISTIC", pinId: "a", ...move });
+  const settle = (state: PinLayerState, updatedAt: string | null) =>
+    pinReducer(state, { type: "NODE_CHANGE_SETTLED", nodeId: "a", fields: move, updatedAt });
+  const theirs = row("a", { x_pct: "0.33000", updated_at: "2026-12-24T06:00:21Z" });
+  const isMine = (state: PinLayerState) => state.optimisticPositions.has("a");
+  // The save's answer before the row, and the row before the answer.
+  expect(isMine(read(settle(mine, "2026-12-24T06:00:20Z"), theirs))).toBe(false);
+  expect(isMine(settle(read(mine, theirs), "2026-12-24T06:00:20Z"))).toBe(false);
+  // A row from before the save stays covered, and so does one under a newer move.
+  expect(isMine(read(settle(mine, "2026-12-24T06:00:20Z"), row("a")))).toBe(true);
+  const again = pinReducer(settle(mine, "2026-12-24T06:00:20Z"), { type: "NODE_POSITION_OPTIMISTIC", pinId: "a", xPct: 0.9, yPct: 0.9 });
+  expect(isMine(read(again, theirs))).toBe(true);
+  // Refused: the spot the server named gives way to the next row, whatever it says.
+  expect(isMine(read(settle(mine, null), row("a")))).toBe(false);
 });
 
 beforeEach(() => {
@@ -140,4 +159,18 @@ it("doesn't draw a Node twice while this page is still placing it", async () => 
   live.placing = [];
   await wait(1_600);
   expect(dispatch).toHaveBeenCalledOnce();
+});
+
+it("hears that its own change is saved, and reads a Node again when one was refused", async () => {
+  const { dispatch, heard } = mount();
+  heard().onJoined();
+  await wait(100);
+  announceNodeChangeSaved({ walkthroughId: "w1", nodeId: "a", fields: { title: "Mine" }, updatedAt: "2026-12-24T06:00:20Z" });
+  announceNodeChangeSaved({ walkthroughId: "other", nodeId: "a", fields: {}, updatedAt: "2026-12-24T06:00:20Z" });
+  expect(dispatch.mock.calls).toEqual([
+    [{ type: "NODE_CHANGE_SETTLED", nodeId: "a", fields: { title: "Mine" }, updatedAt: "2026-12-24T06:00:20Z" }],
+  ]);
+  announceNodeChangeRefused({ walkthroughId: "w1", change: { nodeId: "a", fields: {} }, reason: "Moved" });
+  await wait(100);
+  expect(live.asked.at(-1)).toBe("in id a");
 });

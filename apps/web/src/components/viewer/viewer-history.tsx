@@ -107,7 +107,7 @@ export type ViewerHistoryApi = {
     kind: ViewerHistoryKind,
     mapCommand: (
       command: AnnotationHistoryCommand<unknown>,
-    ) => AnnotationHistoryCommand<unknown>,
+    ) => AnnotationHistoryCommand<unknown> | null,
   ) => void;
   register: (
     kind: ViewerHistoryKind,
@@ -139,7 +139,7 @@ export async function replayViewerHistoryStep(
   direction: "undo" | "redo",
   step: ViewerHistoryStep,
   handlers: ReadonlyMap<ViewerHistoryKind, ViewerHistoryHandler>,
-): Promise<{ ok: true; step: ViewerHistoryStep } | { ok: false }> {
+): Promise<{ ok: true; step: ViewerHistoryStep } | { ok: false; gone?: true }> {
   const order = step.parts.map((_, index) => index);
   if (direction === "undo") order.reverse();
   const renewed = [...step.parts];
@@ -167,7 +167,7 @@ export async function replayViewerHistoryStep(
           // The failure message from the first handler already shows.
         }
       }
-      return { ok: false };
+      return result.gone ? { ok: false, gone: true } : { ok: false };
     }
     if (result.command) renewed[index] = { ...part, command: result.command };
     done.push(index);
@@ -204,7 +204,7 @@ export function ViewerHistoryProvider({
         command.undo,
         handlersRef.current,
       );
-      if (!result.ok) return { ok: false };
+      if (!result.ok) return result;
       announcePlanEdit(command.walkthroughId, result.step.parts.map((part) => part.kind));
       return {
         ok: true,
@@ -306,14 +306,15 @@ export function ViewerHistoryProvider({
     (kind, mapCommand) => {
       reconcileStack((stepCommand) => {
         let changed = false;
-        const nextParts = stepCommand.undo.parts.map((part) => {
-          if (part.kind !== kind) return part;
+        const nextParts = stepCommand.undo.parts.flatMap((part) => {
+          if (part.kind !== kind) return [part];
           const mapped = mapCommand(part.command);
-          if (mapped === part.command) return part;
+          if (mapped === part.command) return [part];
           changed = true;
-          return { ...part, command: mapped };
+          return mapped ? [{ ...part, command: mapped }] : [];
         });
         if (!changed) return stepCommand;
+        if (nextParts.length === 0) return null;
         const nextStep: ViewerHistoryStep = {
           ...stepCommand.undo,
           parts: nextParts,

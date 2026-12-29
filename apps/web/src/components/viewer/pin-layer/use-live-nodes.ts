@@ -5,6 +5,7 @@ import { followWalkRows, liveClientOrNull } from "@/lib/live-rows";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { NodeRecord } from "@/lib/walkthroughs";
 import { LIVE_NODE_COLUMNS, liveNodeFromRow, type LiveNodeRow } from "./live-nodes";
+import { onNodeChangeRefused, onNodeChangeSaved } from "./node-change-refusals";
 import { clientIdsNotSettled } from "./node-outbox";
 import type { PinLayerAction } from "./pin-state";
 
@@ -33,11 +34,28 @@ export function useLiveNodes({
     [dispatch, walkthroughId],
   );
 
+  // This person's own changes cover a Node until the database has them. The
+  // next person may move it before this screen has read that, so the save's
+  // answer says from when on the row is right.
+  const readAgainRef = useRef<((ids: readonly string[]) => void) | null>(null);
+  useEffect(() => {
+    const stopSaved = onNodeChangeSaved(({ walkthroughId: walk, nodeId, fields, updatedAt }) => {
+      if (walk === walkthroughId) dispatch({ type: "NODE_CHANGE_SETTLED", nodeId, fields, updatedAt });
+    });
+    const stopRefused = onNodeChangeRefused(({ walkthroughId: walk, change }) => {
+      if (walk === walkthroughId) readAgainRef.current?.([change.nodeId]);
+    });
+    return () => {
+      stopSaved();
+      stopRefused();
+    };
+  }, [dispatch, walkthroughId]);
+
   useEffect(() => {
     if (!enabled) return;
     const client = liveClientOrNull();
     if (!client) return;
-    return followWalkRows<LiveNodeRow>({
+    const stop = followWalkRows<LiveNodeRow>({
       client,
       walkthroughId,
       table: "nodes",
@@ -59,6 +77,13 @@ export function useLiveNodes({
         if (live.length) dispatch({ type: "NODES_READ_LIVE", nodes: live });
         return waiting.map(({ id }) => id);
       },
+      again: (read) => {
+        readAgainRef.current = read;
+      },
     });
+    return () => {
+      stop();
+      readAgainRef.current = null;
+    };
   }, [dispatch, enabled, walkthroughId]);
 }

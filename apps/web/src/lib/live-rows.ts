@@ -36,6 +36,7 @@ export function followWalkRows<Row extends { id: string; updated_at: string }>({
   alreadyHere,
   quietSince,
   take,
+  again,
 }: {
   client: SupabaseClient;
   walkthroughId: string;
@@ -53,6 +54,8 @@ export function followWalkRows<Row extends { id: string; updated_at: string }>({
   quietSince?: () => number | null;
   /** Puts the rows on screen. Answers with the ids it can't take yet. */
   take: (rows: Row[]) => Iterable<string> | void;
+  /** Given the way to have rows read again, note or no note. */
+  again?: (read: (ids: readonly string[]) => void) => void;
 }): () => void {
   let stopped = false;
   let stopNotes: (() => void) | null = null;
@@ -63,6 +66,14 @@ export function followWalkRows<Row extends { id: string; updated_at: string }>({
   let failures = 0;
   let waits = 0;
   const changed = new Map<string, RowNote["rows"][number]>();
+  // Read for another reason than a note just heard, maybe before this screen
+  // can hear again: a row changed a moment before one of these may be missed
+  // still, so the next catch-up must not start from it.
+  const unheard = new Set<string>();
+  const ask = (id: string) => {
+    changed.set(id, { id });
+    unheard.add(id);
+  };
 
   const from = () => {
     const here = since();
@@ -76,13 +87,13 @@ export function followWalkRows<Row extends { id: string; updated_at: string }>({
     }, wait);
   };
 
-  const hand = (rows: Row[]) => {
-    for (const row of rows) if (!newest || Date.parse(row.updated_at) > Date.parse(newest)) newest = row.updated_at;
+  const hand = (rows: Row[], skip?: ReadonlySet<string>) => {
+    for (const row of rows) if (!skip?.has(row.id) && (!newest || Date.parse(row.updated_at) > Date.parse(newest))) newest = row.updated_at;
     const waiting = new Set(rows.length ? take(rows) ?? [] : []);
     // They may clear up on their own: look again, but not for ever.
     waits = waiting.size ? waits + 1 : 0;
     if (waiting.size && waits <= RETRIES) {
-      for (const id of waiting) changed.set(id, { id });
+      for (const id of waiting) ask(id);
       readSoon(RETRY_MS);
     }
   };
@@ -98,6 +109,14 @@ export function followWalkRows<Row extends { id: string; updated_at: string }>({
     const all = catchUp;
     if (stopped || (!all && batch.length === 0)) return;
     catchUp = false;
+    const asked = new Set(batch.map(([id]) => id).filter((id) => unheard.delete(id)));
+    const putBack = () => {
+      for (const [id, row] of batch) {
+        if (!changed.has(id)) changed.set(id, row);
+        if (asked.has(id)) unheard.add(id);
+      }
+      catchUp ||= all;
+    };
     for (const [id] of batch) changed.delete(id);
     try {
       const start = from();
@@ -109,26 +128,33 @@ export function followWalkRows<Row extends { id: string; updated_at: string }>({
       ]);
       if (stopped) return;
       if (quietSince?.() !== quiet) {
-        for (const [id, row] of batch) if (!changed.has(id)) changed.set(id, row);
-        catchUp ||= all;
+        putBack();
         readSoon(OWN_SAVE_MS);
         return;
       }
-      for (const { data, error } of answers) {
+      answers.forEach(({ data, error }, index) => {
         if (error) throw error;
-        hand((data ?? []) as unknown as Row[]);
-      }
+        hand((data ?? []) as unknown as Row[], batch.length && index === 0 ? asked : undefined);
+      });
       failures = 0;
       if (changed.size && waits === 0) readSoon();
     } catch {
       if (stopped) return;
       // A lost connection reads everything it missed when it is back.
-      for (const [id, row] of batch) if (!changed.has(id)) changed.set(id, row);
-      catchUp ||= all;
+      putBack();
+      // Whatever it heard of is read after the break in the connection now.
+      for (const [id] of batch) unheard.add(id);
       failures += 1;
       if (failures <= RETRIES) readSoon(RETRY_MS * failures);
     }
   };
+
+  again?.((ids) => {
+    if (stopped) return;
+    for (const id of ids) ask(id);
+    failures = 0;
+    readSoon();
+  });
 
   const attach = () => {
     stopNotes ??= listenToRowNotes(client, {

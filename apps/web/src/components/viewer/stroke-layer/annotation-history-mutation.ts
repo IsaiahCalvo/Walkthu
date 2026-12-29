@@ -240,6 +240,18 @@ export function syncHistoryCommandRevisions(
   return { ...command, undo: nextUndo, redo: nextRedo };
 }
 
+/** The step without marks that someone else changed since. Null when none is left. */
+export function withoutMarks(
+  command: AnnotationHistoryMutationCommand,
+  ids: ReadonlySet<string>,
+): AnnotationHistoryMutationCommand | null {
+  const others = ({ changes }: AnnotationHistoryPayload) =>
+    changes.filter(({ operation }) => !ids.has(operation.annotationId));
+  const undo = others(command.undo);
+  if (undo.length === command.undo.changes.length) return command;
+  return undo.length === 0 ? null : { ...command, undo: payload(undo), redo: payload(others(command.redo)) };
+}
+
 export function recordForRow(
   fallback: AnnotationRecord,
   row: AnnotationMutationRow,

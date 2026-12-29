@@ -18,7 +18,8 @@ import {
 
 export type HistoryReplayResult<TPayload> =
   | { ok: true; command: AnnotationHistoryCommand<TPayload> | null }
-  | { ok: false };
+  /** `gone`: what it would change is no longer as it left it, so it can never run. */
+  | { ok: false; gone?: true };
 
 export function useUndoStack<TPayload>({
   walkthroughId,
@@ -226,7 +227,7 @@ export function useUndoStack<TPayload>({
     (
       mapCommand: (
         command: AnnotationHistoryCommand<TPayload>,
-      ) => AnnotationHistoryCommand<TPayload>,
+      ) => AnnotationHistoryCommand<TPayload> | null,
     ) => {
       if (
         scopeKey === null ||
@@ -241,15 +242,19 @@ export function useUndoStack<TPayload>({
       const mapEntries = (
         entries: readonly (typeof current.past)[number][],
       ) =>
-        entries.map((entry) => {
+        entries.flatMap((entry) => {
           const mapped = mapCommand(entry.command);
+          if (!mapped) {
+            changed = true;
+            return [];
+          }
           if (mapped === entry.command || mapped.walkthroughId !== scopeKey) {
-            return entry;
+            return [entry];
           }
           const nextEntry = entryForCommand(mapped);
-          if (!nextEntry) return entry;
+          if (!nextEntry) return [entry];
           changed = true;
-          return nextEntry;
+          return [nextEntry];
         });
       const nextPast = mapEntries(current.past);
       const nextFuture = mapEntries(current.future);
@@ -311,7 +316,7 @@ export function useUndoStack<TPayload>({
             : current,
           replayScopeEpoch,
         );
-      } else {
+      } else if (!result.gone) {
         replaceHistory(
           direction === "undo"
             ? replaceTopPast(current, popped.entry)

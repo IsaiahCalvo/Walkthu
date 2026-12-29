@@ -66,6 +66,7 @@ export function useAnnotationHistoryActions({
   onFailure,
   onSuccess,
   onReconcileRows,
+  onChangedElsewhere,
   offline,
 }: {
   walkthroughId: string;
@@ -75,6 +76,8 @@ export function useAnnotationHistoryActions({
   onFailure?: (reason: string) => void;
   onSuccess?: () => void;
   onReconcileRows?: (rows: readonly AnnotationMutationRow[]) => void;
+  /** Someone else changed one of these marks: what is saved must be shown. */
+  onChangedElsewhere?: (annotationIds: string[]) => void;
   offline?: { readonly current: OfflineReplay | null };
 }) {
   const applyOptimistic = useCallback(
@@ -153,6 +156,11 @@ export function useAnnotationHistoryActions({
       if (!saved) {
         for (const change of changes) rollback(change);
         onFailure?.(reason);
+        // It would be refused every time, and hold up the steps before it.
+        if (/changed/i.test(reason)) {
+          onChangedElsewhere?.(changes.map((change) => change.annotation.id));
+          return { ok: false, gone: true } as const;
+        }
         return { ok: false } as const;
       }
 
@@ -178,6 +186,7 @@ export function useAnnotationHistoryActions({
       applyOptimistic,
       markAnnotationDeleted,
       offline,
+      onChangedElsewhere,
       onFailure,
       onReconcileRows,
       onSuccess,
