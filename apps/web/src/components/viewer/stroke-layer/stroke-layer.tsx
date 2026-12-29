@@ -253,7 +253,7 @@ import {
   type LiveStroke,
 } from "./stroke-layer-model";
 import { useLiveStrokeState } from "./use-live-stroke-state";
-import { useAnnotationHistoryActions } from "./use-annotation-history-actions";
+import { useAnnotationHistoryActions, type OfflineReplay } from "./use-annotation-history-actions";
 import {
   historyCommandForCreate,
   joinCreateCommands,
@@ -269,6 +269,7 @@ import {
   cryptoRandomUuid,
   newMarkSaveBatch,
   useStrokeAnnotationActions,
+  type StrokeStepMeta,
   type SavedStrokeMutation,
 } from "./use-stroke-annotation-actions";
 import { useLiveMarks } from "./use-live-marks";
@@ -823,6 +824,7 @@ export function StrokeLayer({
     },
     [reconcileViewerHistory],
   );
+  const offlineReplayRef = useRef<OfflineReplay | null>(null);
   const applyHistory = useAnnotationHistoryActions({
     walkthroughId,
     setAnnotationPatch,
@@ -831,6 +833,7 @@ export function StrokeLayer({
     onFailure: reportHistoryFailure,
     onSuccess: clearHistoryError,
     onReconcileRows: reconcileAnnotationHistoryRows,
+    offline: offlineReplayRef,
   });
   useEffect(() => {
     if (!ownsActiveViewer) return;
@@ -859,12 +862,13 @@ export function StrokeLayer({
     walkthroughId,
   ]);
   const recordCreateHistory = useCallback(
-    (annotation: AnnotationRecord, meta?: { historyGroupId?: string | null }) => {
+    (annotation: AnnotationRecord, meta?: StrokeStepMeta) => {
       const command = historyCommandForCreate(annotation);
       if (command) {
         commitViewerHistory("annotation", command, {
           groupId: meta?.historyGroupId ?? null,
           join: (before) => joinCreateCommands(before as AnnotationHistoryMutationCommand, command),
+          offline: meta?.offline,
         });
       }
     },
@@ -872,7 +876,7 @@ export function StrokeLayer({
   );
   // A mark drawn on a hidden layer would vanish as it lands: show the layer.
   const recordCreateConfirmed = useCallback(
-    (annotation: AnnotationRecord, meta?: { historyGroupId?: string | null }) => {
+    (annotation: AnnotationRecord, meta?: StrokeStepMeta) => {
       clearHistoryError();
       recordCreateHistory(annotation, meta);
       if (!layersOn) return;
@@ -887,7 +891,7 @@ export function StrokeLayer({
     (
       changes: SavedStrokeMutation[],
       rows: AnnotationMutationRow[],
-      meta?: { historyGroupId?: string | null },
+      meta?: StrokeStepMeta,
     ) => {
       clearHistoryError();
       reconcileAnnotationHistoryRows(rows);
@@ -899,6 +903,7 @@ export function StrokeLayer({
       if (command) {
         commitViewerHistory("annotation", command, {
           groupId: meta?.historyGroupId ?? null,
+          offline: meta?.offline,
         });
       }
     },
@@ -919,6 +924,8 @@ export function StrokeLayer({
     mutationBusy,
     noteOwnRevisions,
     isOwnRevision,
+    replayUnsentMark,
+    sendKeptChanges,
   } = useStrokeAnnotationActions({
     walkthroughId,
     addOptimisticAnnotation,
@@ -931,6 +938,7 @@ export function StrokeLayer({
     mutationGate,
     onCreateConfirmed: recordCreateConfirmed,
     onSavedMutationConfirmed: recordSavedMutationHistory,
+    onOfflineRowsSaved: reconcileAnnotationHistoryRows,
     newMarkLayerIdRef,
   });
 
@@ -949,11 +957,13 @@ export function StrokeLayer({
   useEffect(() => {
     discardMutationRetryRef.current = discardMutationRetry;
     noteOwnRevisionsRef.current = noteOwnRevisions;
+    offlineReplayRef.current = { onUnsentMark: replayUnsentMark, sendKept: sendKeptChanges };
     return () => {
+      offlineReplayRef.current = null;
       discardMutationRetryRef.current = () => {};
       noteOwnRevisionsRef.current = () => {};
     };
-  }, [discardMutationRetry, noteOwnRevisions]);
+  }, [discardMutationRetry, noteOwnRevisions, replayUnsentMark, sendKeptChanges]);
 
   const { reportBusy: reportHistoryBusy } = viewerHistory;
   useEffect(() => {
