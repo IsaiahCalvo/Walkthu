@@ -8,11 +8,9 @@ This is the repo-owned summary of
 | Plan | Price | Included limits |
 | --- | --- | --- |
 | Free | $0 | 2 active walkthroughs, 1 template, 2 GB storage, 60 cloud transcription minutes/month, 30 minutes max per transcription |
-| Pro 50 | $9.99/month | 50 cloud transcription hours/month, 2 hours max per transcription |
-| Pro 75 | $14.99/month | 75 cloud transcription hours/month, 2.5 hours max per transcription |
-| Pro 100 | $19.99/month | 100 cloud transcription hours/month, 3 hours max per transcription |
-| Pro 150 | $24.99/month | 150 cloud transcription hours/month, 3 hours max per transcription |
-| Enterprise | $20/user/month | Minimum 3 seats, contract/unlimited cloud transcription, dynamic AI metered separately |
+| Pro | $12/month or $120/year | 20 cloud transcription hours/month, 2 hours max per transcription, 50 GB |
+| Kal Voe Suite | $24/person/month or $240/year | Everything in Pro, 100 GB |
+| Enterprise | $30/person/month or $300/year | Minimum 3 people, 20 cloud transcription hours/month each, 100 GB a person, set up by hand |
 | Developer | Internal only | Paid gates unlocked without Stripe |
 
 Free includes a small cloud allowance. Explicit offline mode is local-only and

@@ -11,7 +11,7 @@ import {
   storagePathForFloorUpload,
 } from "@/lib/floor-assets";
 import { createClient } from "@/utils/supabase/server";
-import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
+import { planConfigFor, type AccountPlan, type BillingPlanId } from "@/lib/account-plan";
 import {
   assertWalkthroughStorageAvailable,
 } from "@/lib/storage-quota";
@@ -268,6 +268,7 @@ export async function createSignedUploadUrlAction(
   const storageQuota = await assertWalkthroughStorageAvailable({
     supabase,
     plan: user.accountPlan,
+    billingPlanId: user.billingPlanId,
     additionalBytes: input.fileSize + (preview?.fileSize ?? 0),
   });
   if (!storageQuota.ok) return { ok: false, reason: storageQuota.reason };
@@ -601,6 +602,7 @@ export async function createExistingFloorUploadUrlAction(
   const storageQuota = await assertWalkthroughStorageAvailable({
     supabase,
     plan: user.accountPlan,
+    billingPlanId: user.billingPlanId,
     additionalBytes: input.fileSize + (preview?.fileSize ?? 0),
   });
   if (!storageQuota.ok) return { ok: false, reason: storageQuota.reason };
@@ -850,6 +852,7 @@ async function registerUploadedFloorAsset(
     supabase,
     storagePath: assetRow.storage_path,
     plan: user.accountPlan,
+    billingPlanId: user.billingPlanId,
   });
   const { actualUpload, storagePath } = uploadValidation;
   if (!actualUpload.ok) {
@@ -1036,6 +1039,7 @@ async function validateFloorAssetUploadWithFallback(input: {
   supabase: Awaited<ReturnType<typeof createClient>>;
   storagePath: string;
   plan: AccountPlan;
+  billingPlanId?: BillingPlanId;
 }): Promise<{
   actualUpload: Awaited<ReturnType<typeof validateUploadedWalkthroughObject>>;
   storagePath: string;
@@ -1045,6 +1049,7 @@ async function validateFloorAssetUploadWithFallback(input: {
     storagePath: input.storagePath,
     maxBytes: MAX_UPLOAD_BYTES,
     plan: input.plan,
+    billingPlanId: input.billingPlanId,
     rejectSvg: true,
     allowedMimeTypes: ALLOWED_FLOOR_ASSET_MIME,
   });
@@ -1060,6 +1065,7 @@ async function validateFloorAssetUploadWithFallback(input: {
     storagePath: decodedPath,
     maxBytes: MAX_UPLOAD_BYTES,
     plan: input.plan,
+    billingPlanId: input.billingPlanId,
     rejectSvg: true,
     allowedMimeTypes: ALLOWED_FLOOR_ASSET_MIME,
   });

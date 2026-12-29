@@ -279,6 +279,7 @@ export async function duplicateWalkthroughAction(input: {
     const quota = await assertWalkthroughStorageAvailable({
       supabase,
       plan: user.accountPlan,
+      billingPlanId: user.billingPlanId,
       additionalBytes: bytes,
     });
     if (!quota.ok) {

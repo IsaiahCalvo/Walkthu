@@ -132,6 +132,7 @@ export async function uploadRecording(actor: AgentActor, input: ToolInput<"walkt
   const upload = {
     ...identity, storagePath: audioUploadStoragePath(identity), clientId: recordingId,
     fileSizeBytes: file.size, version: 1, durationMs: input.durationMs, personalPlan: actor.accountPlan,
+    personalBillingPlanId: actor.billingPlanId,
     startedAt: new Date(now - input.durationMs).toISOString(), endedAt: new Date(now).toISOString(),
   };
   const authorization = await authorizeMobileAudioUpload(upload, createSupabaseAudioUploadAuthorizationBoundary({ admin }));

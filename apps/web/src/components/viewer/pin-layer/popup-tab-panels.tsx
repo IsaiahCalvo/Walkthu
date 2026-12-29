@@ -179,6 +179,7 @@ export function PopupAudioTabPanel({
         audioRanges={audioRanges}
         audioLoaded={audioLoaded}
         dropMoment={dropMoment}
+        besideRecord
       />
     </section>
   );

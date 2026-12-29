@@ -1,22 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { PRO_CLOUD_TIERS } from "@/lib/account-plan";
 import {
-  planPickerSubtitle,
-  planPickerTitle,
   planTierCardState,
   planTierFeatures,
-  proTierFeatures,
+  planTierPrice,
 } from "./settings-plan-picker-model";
 
 describe("settings plan picker model", () => {
-  it("labels each picker view", () => {
-    expect(planPickerTitle("tiers")).toBe("Plans");
-    expect(planPickerSubtitle("pro")).toBe(
-      "Each Pro plan has everything in Pro. They differ in how much audio is turned into text.",
-    );
-    expect(planPickerTitle("enterprise")).toBe("Enterprise seats");
-  });
-
   it("names the same limits as the pricing page on every plan", () => {
     expect(planTierFeatures("free")).toEqual([
       "Limits: 2 active documents / 1 template",
@@ -31,8 +20,8 @@ describe("settings plan picker model", () => {
     ]);
     expect(planTierFeatures("pro")).toEqual([
       "Limits: Unlimited personal",
-      "Transcription: 50 hours a month",
-      "Storage: 100 GB",
+      "Transcription: 20 hours a month",
+      "Storage: 50 GB",
       "Unlimited documents",
       "Templates + node styles",
       "Transcript + summary",
@@ -41,8 +30,8 @@ describe("settings plan picker model", () => {
     ]);
     expect(planTierFeatures("enterprise")).toEqual([
       "Limits: Unlimited team",
-      "Transcription: Billed by use",
-      "Storage: Scales with team",
+      "Transcription: 20 hours a month each",
+      "Storage: 100 GB a person",
       "Everything in Pro",
       "Team workspace",
       "Collaboration + roles",
@@ -80,12 +69,13 @@ describe("settings plan picker model", () => {
     });
   });
 
-  it("tells the Pro plans apart by the hours each one buys", () => {
-    expect(PRO_CLOUD_TIERS.map((tier) => proTierFeatures(tier).slice(0, 2))).toEqual([
-      ["50 hours of cloud transcription a month", "Recordings up to 2 hours each"],
-      ["75 hours of cloud transcription a month", "Recordings up to 2.5 hours each"],
-      ["100 hours of cloud transcription a month", "Recordings up to 3 hours each"],
-      ["150 hours of cloud transcription a month", "Recordings up to 3 hours each"],
-    ]);
+  it("names the prices kalvoe.com sells", () => {
+    expect(planTierPrice("pro")).toEqual({ amount: "$12", period: "/month" });
+    expect(planTierPrice("pro", { cycle: "yearly" })).toMatchObject({ amount: "$120", period: "/year" });
+    expect(planTierPrice("enterprise")).toEqual({
+      amount: "$30",
+      period: "/person/mo",
+      note: "Or $25 a month, paid yearly. At least 3 people.",
+    });
   });
 });

@@ -5,6 +5,7 @@ export type BillingPlanId =
   | "pro_75"
   | "pro_100"
   | "pro_150"
+  | "pro_suite"
   | "enterprise"
   | "developer";
 
@@ -37,6 +38,7 @@ const BILLING_PLAN_IDS = new Set<BillingPlanId>([
   "pro_75",
   "pro_100",
   "pro_150",
+  "pro_suite",
   "enterprise",
   "developer",
 ]);
@@ -108,15 +110,17 @@ export type ProCloudTier = {
   maxTranscriptionHours: number;
 };
 
+/** The first one is Walkthru Pro, the only one sold (KAL-856, KAL-1047): the
+ * same plan and price as kalvoe.com. Its id keeps the old name because saved
+ * accounts and the checkout use it. The others are no longer sold; they stay
+ * so an account that has one keeps what it paid for. */
 export const PRO_CLOUD_TIERS: ProCloudTier[] = [
   {
     id: "pro_50",
-    name: "Pro 50",
-    // Walkthru Pro on its own (KAL-856): sold through the Kal Voe suite
-    // checkout, the same plan kalvoe.com sells.
+    name: "Pro",
     priceLabel: "$12/month",
     monthlyPriceCents: 1200,
-    cloudHours: 50,
+    cloudHours: 20,
     maxTranscriptionHours: 2,
   },
   {
@@ -173,12 +177,12 @@ export const PLAN_CONFIGS: Record<AccountPlan, PlanConfig> = {
   pro: {
     id: "pro",
     name: "Pro",
-    priceLabel: "$12-$24.99/month",
+    priceLabel: "$12/month",
     audience: "",
     activeWalkthroughLimit: null,
     templateLimit: null,
-    cloudTranscriptionMinutes: 3000,
-    storageGb: 100,
+    cloudTranscriptionMinutes: 20 * 60,
+    storageGb: 50,
     dynamicAiUsageBilling: false,
     features: [
       "Unlimited documents",
@@ -195,14 +199,15 @@ export const PLAN_CONFIGS: Record<AccountPlan, PlanConfig> = {
   enterprise: {
     id: "enterprise",
     name: "Enterprise",
-    priceLabel: "$20/user/month",
-    audience: "Minimum 3 users",
+    priceLabel: "$30/person/month",
+    audience: "Or $25 a month, paid yearly. At least 3 people.",
     minimumSeats: 3,
     activeWalkthroughLimit: null,
     templateLimit: null,
-    cloudTranscriptionMinutes: null,
-    storageGb: null,
-    dynamicAiUsageBilling: true,
+    // For each person, as kalvoe.com says (KAL-1047).
+    cloudTranscriptionMinutes: 20 * 60,
+    storageGb: 100,
+    dynamicAiUsageBilling: false,
     features: [
       "Everything in Pro",
       "Team workspace",
@@ -212,7 +217,6 @@ export const PLAN_CONFIGS: Record<AccountPlan, PlanConfig> = {
       "Audit logs",
       "Custom branding",
       "Priority support",
-      "Dynamic AI usage billed by contract",
       "Future CRM and project management integrations",
     ],
   },
@@ -237,6 +241,19 @@ export function planConfigFor(plan: AccountPlan): PlanConfig {
   return PLAN_CONFIGS[plan];
 }
 
+/** What kalvoe.com promises with the Kal Voe Suite, over Walkthru Pro's own. */
+const SUITE_STORAGE_GB = 100;
+
+/** How much a person can store, or null for no limit. The Suite is Pro here,
+ * with more storage. */
+export function storageGbFor(
+  plan: AccountPlan,
+  billingPlanId?: BillingPlanId,
+): number | null {
+  if (plan === "pro" && billingPlanId === "pro_suite") return SUITE_STORAGE_GB;
+  return PLAN_CONFIGS[plan].storageGb;
+}
+
 export function cloudTranscriptionLimitSeconds(plan: AccountPlan): number | null {
   return cloudTranscriptionLimitSecondsForBillingPlan(
     plan === "pro" ? "pro_50" : plan,
@@ -247,7 +264,9 @@ export function cloudTranscriptionLimitSecondsForBillingPlan(
   billingPlanId: BillingPlanId,
 ): number | null {
   if (billingPlanId === "developer") return null;
-  if (billingPlanId === "enterprise") return null;
+  if (billingPlanId === "enterprise") {
+    return PLAN_CONFIGS.enterprise.cloudTranscriptionMinutes! * 60;
+  }
   if (billingPlanId.startsWith("pro_")) {
     return proCloudTierFor(billingPlanId).cloudHours * 60 * 60;
   }
@@ -255,11 +274,14 @@ export function cloudTranscriptionLimitSecondsForBillingPlan(
   return 0;
 }
 
+/** One recording, the longest any plan has allowed. */
+const ENTERPRISE_MAX_TRANSCRIPTION_SECONDS = 3 * 60 * 60;
+
 export function maxCloudTranscriptionSecondsForBillingPlan(
   billingPlanId: BillingPlanId,
 ): number | null {
   if (billingPlanId === "developer") return null;
-  if (billingPlanId === "enterprise") return null;
+  if (billingPlanId === "enterprise") return ENTERPRISE_MAX_TRANSCRIPTION_SECONDS;
   if (billingPlanId.startsWith("pro_")) {
     return proCloudTierFor(billingPlanId).maxTranscriptionHours * 60 * 60;
   }
@@ -275,12 +297,13 @@ export function includedCloudTranscriptionCountForBillingPlan(
 }
 
 export function usesDynamicAiUsageBilling(plan: AccountPlan): boolean {
-  return plan === "enterprise";
+  return PLAN_CONFIGS[plan].dynamicAiUsageBilling;
 }
 
 export function labelForBillingPlan(id: BillingPlanId): string {
   if (id === "developer") return "Developer";
   if (id === "enterprise") return "Enterprise";
+  if (id === "pro_suite") return "Kal Voe Suite";
   if (id.startsWith("pro_")) return proCloudTierFor(id).name;
   return "Free";
 }

@@ -95,6 +95,7 @@ export async function createSignedUploadUrlForPinMediaAction(
   const storageQuota = await assertWalkthroughStorageAvailable({
     supabase,
     plan: user.accountPlan,
+    billingPlanId: user.billingPlanId,
     additionalBytes: input.fileSize,
   });
   if (!storageQuota.ok) {
@@ -219,6 +220,7 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
   const storageQuota = await assertWalkthroughStorageAvailable({
     supabase,
     plan: user.accountPlan,
+    billingPlanId: user.billingPlanId,
     additionalBytes: input.fileSize,
   });
   if (!storageQuota.ok) {
@@ -333,6 +335,7 @@ async function validateMediaAssetUpload(input: {
   supabase: MediaActionSupabase;
   userId: string;
   accountPlan: Parameters<typeof validateUploadedWalkthroughObject>[0]["plan"];
+  billingPlanId?: Parameters<typeof validateUploadedWalkthroughObject>[0]["billingPlanId"];
   mediaAssetId: string;
   nodeId?: string | null;
   requireGlobal?: boolean;
@@ -387,6 +390,7 @@ async function validateMediaAssetUpload(input: {
     storagePath: row.storage_path,
     maxBytes: MAX_UPLOAD_BYTES,
     plan: input.accountPlan,
+    billingPlanId: input.billingPlanId,
     rejectSvg: row.kind === "photo",
     allowedMimeTypes,
   });
@@ -438,6 +442,7 @@ export async function attachMediaAction(
     supabase,
     userId: user.id,
     accountPlan: user.accountPlan,
+    billingPlanId: user.billingPlanId,
     mediaAssetId: input.mediaAssetId,
     nodeId: input.nodeId,
   });
@@ -474,6 +479,7 @@ export async function finalizeWalkthroughMediaAction(
     supabase,
     userId: user.id,
     accountPlan: user.accountPlan,
+    billingPlanId: user.billingPlanId,
     mediaAssetId: input.mediaAssetId,
     requireGlobal: true,
   });
