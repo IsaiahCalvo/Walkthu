@@ -58,7 +58,7 @@ describe("Export node list (.csv) (#657)", () => {
     render(<ViewerShareMenu walkthroughId="walk" title="Plan" floors={[]} activeFloorId={null} />);
     const link = open();
     fireEvent.click(link);
-    expect((await screen.findByRole("alert")).textContent).toContain("Try again");
+    expect((await screen.findByRole("alert")).textContent).toMatch(/try again/i);
     expect(saveBlob).not.toHaveBeenCalled();
     fireEvent.click(link);
     await waitFor(() => expect(saveBlob).toHaveBeenCalledTimes(1));

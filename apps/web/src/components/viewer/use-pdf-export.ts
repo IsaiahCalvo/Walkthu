@@ -53,6 +53,7 @@ import type { FloorExportNodeRecord } from "@/lib/pdf-export/node-snapshot";
 import type { NodePhotoClient } from "@/lib/node-photo-export";
 import type { RedactionBoxes } from "@/lib/pdf-export/redacted-copy";
 import type { WalkNoteClient } from "@/lib/walk-note";
+import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 
 export type PdfExportStatus = "idle" | "working" | "success" | "error";
 
@@ -633,7 +634,7 @@ export function usePdfExport({
       if (mode === "redact") throw caught;
       console.error("[pdf-export] Export failed:", caught);
       fail(
-        named(caught instanceof PdfExportError ? caught.message : "Could not export this PDF. Try again."),
+        named(caught instanceof PdfExportError ? caught.message : unplannedFailureWords("Could not export this PDF", caught)),
       );
       return null;
     } finally {

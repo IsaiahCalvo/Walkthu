@@ -34,6 +34,7 @@ import { DriveViews, placeInView, type DriveView } from "./drive-views";
 import { MicrosoftCodeBox } from "./microsoft-code-box";
 import { MicrosoftConnectStep } from "./microsoft-connect-step";
 import { ClearSearch } from "@/components/clear-search";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 /** A folder in OneDrive, SharePoint or Teams, and the name it shows. */
 export type DrivePlaceChoice = { folder: string; title: string };
@@ -227,7 +228,7 @@ export function OneDriveSaveDialog({
         file = await makeFile(format);
       } catch (caught) {
         if (!controller.signal.aborted) {
-          setView({ kind: "error", error: caught instanceof Error ? caught.message : "Could not make the file. Try again." });
+          setView({ kind: "error", error: failureWords("Could not make the file. Try again.", caught) });
         }
         return;
       }
