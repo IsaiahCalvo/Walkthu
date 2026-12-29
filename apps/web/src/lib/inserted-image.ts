@@ -141,8 +141,11 @@ async function decode(file: Blob): Promise<{ source: CanvasImageSource; width: n
     try {
       const bitmap = await createImageBitmap(file);
       return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
-    } catch {
-      // Fall back to <img>.
+    } catch (error) {
+      // An <img> reads an SVG, which createImageBitmap can't. It also "reads" a
+      // photo that is cut short, and leaves the rest white: Home refuses that
+      // photo, so a page does too.
+      if (!/svg/i.test(file.type || "")) throw error;
     }
   }
   const url = URL.createObjectURL(file);

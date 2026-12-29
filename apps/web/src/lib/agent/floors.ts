@@ -9,7 +9,7 @@ import { isOwnedPackageStoragePath } from "@/lib/suite/walk-package-load";
 import { jpegDimensions } from "@/lib/pdf-preview-validation";
 import { MAX_PDF_PREVIEW_EDGE_PX, validatePdfPreviewUpload } from "@/lib/pdf-preview-upload";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { mimeMatchesBytes } from "@/lib/uploaded-object-validation";
+import { FILE_HEAD_BYTES, mimeMatchesBytes } from "@/lib/uploaded-object-validation";
 import { AgentError, type AgentActor } from "./auth";
 import { checkDatabaseError, data, writableWalk, type FloorRow } from "./data";
 import { MAX_AGENT_PLAN_BYTES, MAX_AGENT_PREVIEW_BYTES, type ToolInput } from "./tools";
@@ -121,7 +121,7 @@ export async function addFloor(
   if (file.size > MAX_AGENT_PLAN_BYTES) throw new AgentError(413, "Floor plans can be at most 10 MiB.");
   const mimeType = file.type.toLowerCase();
   if (!planTypes.has(mimeType)) throw new AgentError(415, "Upload a PDF, PNG, JPEG or WebP floor plan.");
-  if (!mimeMatchesBytes(mimeType, new Uint8Array(await file.slice(0, 64).arrayBuffer()))) {
+  if (!mimeMatchesBytes(mimeType, new Uint8Array(await file.slice(0, FILE_HEAD_BYTES).arrayBuffer()))) {
     throw new AgentError(400, "The floor plan content does not match its file type.");
   }
   // Format follows the validated MIME type. The original name remains display metadata.

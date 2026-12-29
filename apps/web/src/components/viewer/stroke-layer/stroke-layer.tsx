@@ -426,6 +426,7 @@ import {
   requestInsertImage,
   type InsertImageRequest,
 } from "@/lib/inserted-image";
+import { UNREADABLE_PICTURE } from "@/lib/plan-file-words";
 import type { PageTextData } from "../floor-rail-pdf";
 import {
   DimensionMark,
@@ -2015,7 +2016,7 @@ export function StrokeLayer({
       void imageFileToStrokeImage(detail.file)
         .catch(() => null)
         .then((image) => {
-          if (!image) setHistoryError({ message: "Could not read that image.", retryable: false });
+          if (!image) setHistoryError({ message: UNREADABLE_PICTURE, retryable: false });
           else if (detail.aim) holdImage(image);
           else if (spot) placeHeldMark({ kind: "image", image }, spot);
         });
