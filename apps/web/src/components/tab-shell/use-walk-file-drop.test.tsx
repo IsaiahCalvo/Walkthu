@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { FileDropOverlay } from "@/components/upload/home/file-drop-overlay";
@@ -54,4 +55,24 @@ it("takes nothing while no walk is on screen", () => {
   render(<Walk enabled={false} />);
   fireEvent.drop(screen.getByTestId("walk"), files("a.pdf"));
   expect(mocks.start).not.toHaveBeenCalled();
+});
+
+it("shows its card over a page, where a portal sits in the box of another portal", () => {
+  function Page() {
+    const [outer, setOuter] = useState<HTMLElement | null>(null);
+    const [inner, setInner] = useState<HTMLElement | null>(null);
+    return <>
+      <div ref={setOuter} />
+      {outer && createPortal(<div ref={setInner} />, outer)}
+      {inner && createPortal(<div data-testid="marks" />, inner)}
+    </>;
+  }
+  function Shell() {
+    const area = useRef<HTMLDivElement>(null);
+    const { dropProps, overlay } = useWalkFileDrop({ userId: "u", enabled: true, areaRef: area });
+    return <div {...dropProps}><div ref={area}><Page /></div><FileDropOverlay overlay={overlay} /></div>;
+  }
+  render(<Shell />);
+  fireEvent.dragOver(screen.getByTestId("marks"), files("a.pdf"));
+  expect(screen.getByTestId("file-drop-overlay")).toHaveTextContent("Drop files to open");
 });
