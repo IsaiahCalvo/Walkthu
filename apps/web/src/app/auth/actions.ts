@@ -30,6 +30,7 @@ import {
 import { termsAcceptance } from "@/lib/legal-info";
 import { askToChangePassword } from "@/lib/password-change";
 import { passwordMeetsRules } from "@/lib/password-rules";
+import { sendResetLink, UPDATE_PASSWORD_PATH } from "@/lib/reset-link";
 import {
   SIGN_IN_EMAIL_COOKIE,
   SIGN_IN_EMAIL_PAGE_DATA_COOKIE,
@@ -59,7 +60,7 @@ const PASSWORD_REFUSED_MESSAGE =
 const PASSWORD_MISMATCH_MESSAGE = "The two passwords do not match.";
 const PASSWORD_UPDATE_FAILED_MESSAGE =
   "Could not save the new password. Open the reset link again, or pick a different password.";
-const UPDATE_PASSWORD_PATH = "/auth/update-password";
+const RESET_LINK_DEAD_MESSAGE = "That reset link has expired. Ask for a new one.";
 const COMPANY_DOMAIN_MISSING_MESSAGE = "Enter your work email or your company's domain.";
 
 /** Where to go after signing in: a same-site path from the form, else Home. */
@@ -333,14 +334,7 @@ export async function requestPasswordResetAction(formData: FormData) {
 
   let rejectedCode: unknown;
   try {
-    const supabase = await createClient();
-    const result = await supabase.auth.resetPasswordForEmail(email, {
-      ...captchaOptions(formData),
-      redirectTo: authCallbackUrl(
-        requestOrigin(await headers()),
-        UPDATE_PASSWORD_PATH,
-      ),
-    });
+    const result = await sendResetLink(email, requestOrigin(await headers()), captchaOptions(formData));
     rejectedCode = authErrorCode(result?.error);
   } catch {
     // Same answer whether or not the email has an account, so the form cannot
@@ -352,6 +346,26 @@ export async function requestPasswordResetAction(formData: FormData) {
   }
   // Keep the return path in this tab only, out of the reset email.
   redirect(authNotice(RESET_REQUEST_MESSAGE, next));
+}
+
+/**
+ * A reset link opened in any browser comes back with its sign-in after the "#",
+ * which only the page can read (lib/reset-link.ts). This sets the cookies.
+ */
+export async function openResetLinkAction(link: { accessToken: string; refreshToken: string }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.setSession({
+    access_token: String(link?.accessToken ?? ""),
+    refresh_token: String(link?.refreshToken ?? ""),
+  });
+  if (error) return { ok: false as const, to: authPage(RESET_LINK_DEAD_MESSAGE, "/", "forgot") };
+  // A company that asks for its own sign-in, as the other links are held to.
+  if (await sessionNeedsCompanySignIn(supabase)) {
+    await supabase.auth.signOut({ scope: "local" });
+    const domain = companyDomainFrom(data.user?.email ?? "");
+    return { ok: false as const, to: companySignInPage(domain, companySignInRequiredMessage(domain), "/") };
+  }
+  return { ok: true as const, to: UPDATE_PASSWORD_PATH };
 }
 
 export async function updatePasswordAction(formData: FormData) {
