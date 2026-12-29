@@ -25,6 +25,8 @@ export type AudioPlayRequest = { recordingId: string; ms: number; untilMs?: numb
 
 export type GlobalWorkspaceAudioTabProps = GlobalWorkspaceAudioTabState & {
   /** Play this recording from here, once it is the one shown. */
+  /** One made with no connection is listed above, so it isn't nothing. */
+  hasWaitingRecording?: boolean;
   playRequest?: AudioPlayRequest | null;
   onPlayRequestStarted?: () => void;
 };
@@ -85,6 +87,7 @@ export function GlobalWorkspaceAudioTab({
   onStartTranscriptEdit,
   onTranscriptCuesChange,
   onTranscriptViewChange,
+  hasWaitingRecording = false,
   playRequest = null,
   onPlayRequestStarted,
 }: GlobalWorkspaceAudioTabProps) {
@@ -110,7 +113,7 @@ export function GlobalWorkspaceAudioTab({
   if (nothingYet) {
     return (
       <div className="flex flex-col gap-3 p-3">
-        <PanelEmptyLine>No audio for this walkthrough yet.</PanelEmptyLine>
+        {hasWaitingRecording ? null : <PanelEmptyLine>No audio for this walkthrough yet.</PanelEmptyLine>}
         <GlobalWorkspaceDeletedRecordings
           deletedRecordings={deletedRecordings}
           restoringRecordingId={restoringRecordingId}

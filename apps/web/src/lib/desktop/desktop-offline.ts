@@ -1,16 +1,18 @@
 import { getSignedReadUrlForRecordingAction } from "@/app/actions/audio-actions";
 import { retryWaitingChanges } from "@/components/viewer/use-sync-status";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { DESKTOP_SAVED_EVENT, desktopHooks, isDesktopApp } from "./desktop-app";
+import { keepComments } from "@/components/viewer/comments/comments-store";
+import { DESKTOP_SAVED_EVENT, desktopHooks, isDesktopApp, type KeptComments } from "./desktop-app";
+import { readKeptAccount } from "./kept-account";
 import { callOffActions, desktopAction, type SavedDetail } from "./kept-actions";
-import { tellWorker } from "./kept-store";
+import { commentsKey, keepJson, openKept, readKeptJson, tellWorker } from "./kept-store";
 import { createHomeSender } from "@/lib/send-from-home";
 import { createKeptWalks, type KeptWalks, type WalkPart } from "./kept-walks";
 import { isViewerOpen } from "./marks-shown";
 import { isNewWalk, setNewWalks } from "./new-walk-list";
 import { setKeptCopies } from "./offline-copies";
 import { createNewWalks, type NewWalks } from "./new-walks";
-import { countUnsent, sendWaiting } from "./send-waiting";
+import { countUnsent, readComments, sendWaiting } from "./send-waiting";
 import { serverAnswers } from "./server-answers";
 
 // Runs the offline side for the signed-in account: keeps walks on this
@@ -38,6 +40,8 @@ export type DesktopOfflineEnv = {
   count: (walkthroughId: string) => Promise<number>;
   send: (walkthroughId: string) => Promise<number>;
   isOpen: (walkthroughId: string) => boolean;
+  /** Reads the comments of a walk, which keeps them. */
+  comments: (walkthroughId: string) => Promise<void>;
   /** Sends the work of walks that aren't kept here (send-from-home.ts). */
   others: Pick<ReturnType<typeof createHomeSender>, "look" | "stop">;
   /** Keep every walk that is opened: the desktop app does, a browser doesn't. */
@@ -47,6 +51,11 @@ export type DesktopOfflineEnv = {
 async function recordingLink(recordingId: string): Promise<string | null> {
   const answer = await getSignedReadUrlForRecordingAction({ recordingId });
   return answer?.ok ? answer.signedReadUrl : null;
+}
+
+function ownPerson(id: string) {
+  const user = readKeptAccount<{ user: { id: string; displayName?: string | null; email?: string | null } | null }>()?.user;
+  return { id, name: user?.displayName || null, email: user?.email ?? null };
 }
 
 type Refresh = { parts: Set<WalkPart>; firstAt: number; timer: number };
@@ -60,6 +69,7 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
     count: countUnsent,
     send: sendWaiting,
     isOpen: isViewerOpen,
+    comments: readComments,
     others: createHomeSender(userId),
     keepsOpened: isDesktopApp(),
     ...given,
@@ -77,6 +87,17 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
   }
   /** How much of each walk waited at the last look. */
   const unsent = new Map<string, number>();
+  desktopHooks.comments = {
+    async keep(id, comments) {
+      if (stopped || !(await isKept(id))) return;
+      await keepJson(await openKept(), commentsKey(id), comments);
+    },
+    async read(id) {
+      // Nobody else can have been there, and the server has no list to give.
+      if (isNewWalk(id)) return { owner: userId, comments: [], people: [ownPerson(userId)] };
+      return readKeptJson<KeptComments>(await openKept(), commentsKey(id));
+    },
+  };
   desktopHooks.copies = {
     async keep(id) {
       const since = Date.now();
@@ -86,6 +107,7 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
       // Marked only once it is whole, so a try that was cut off never says
       // the walk is available.
       if (whole) {
+        await env.comments(id);
         await kept.upToDate(id);
         await kept.pin(id);
       } else if (!env.keepsOpened) await kept.drop(id);
@@ -171,6 +193,8 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
       if (known) await new Promise((resolve) => window.setTimeout(resolve, 2 * KEEP_AFTER_MS));
       if (stopped) return;
       readAt.set(id, Date.now());
+      // Read before the walk was noted as kept, most likely.
+      await keepComments(id);
       const whole = await kept.keep(id, since, () => stopped);
       if (whole && !refreshes.has(id)) await kept.upToDate(id);
     } catch (error) {
@@ -332,6 +356,7 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
       delete desktopHooks.startWalk;
       delete desktopHooks.dropNewWalk;
       delete desktopHooks.copies;
+      delete desktopHooks.comments;
       setNewWalks([]);
       window.clearTimeout(showTimer);
       window.clearTimeout(firstLook);

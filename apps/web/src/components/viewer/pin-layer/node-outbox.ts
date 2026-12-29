@@ -41,6 +41,8 @@ export type PendingNode = {
   /** This device's own recording when it was dropped, and how far into it. */
   recordingId?: string;
   recordingOffsetMs?: number;
+  /** A job file made with no connection names it by its client id: that is its shared id from now on. */
+  sharedIdIsOut?: true;
 };
 
 export type ConfirmedNode = Extract<CreateNodeResult, { ok: true }>["node"];
@@ -70,6 +72,11 @@ export function keepPendingNode(node: PendingNode): boolean {
     ...rows.filter((row) => row.tempId !== node.tempId),
     node,
   ]);
+}
+
+/** A job file with these Nodes left this device: see `sharedIdIsOut`. */
+export function keepSharedIdsOfPendingNodes(walkthroughId: string) {
+  nodeRows.change(walkthroughId, (rows) => rows.map((row) => ({ ...row, sharedIdIsOut: true })));
 }
 
 /** Oldest first, the order they were placed in. */
@@ -140,6 +147,7 @@ export function createInputFor(node: PendingNode): CreateNodeInput {
     yPct: node.yPct,
     nodeTypeId: node.nodeTypeId,
     clientId: node.clientId,
+    ...(node.sharedIdIsOut ? { sharedIdIsOut: true } : {}),
     ...nodeDropFields(node),
   };
 }

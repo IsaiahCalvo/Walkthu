@@ -31,6 +31,7 @@ import { GlobalWorkspaceAudioTab, type AudioPlayRequest } from "./global-workspa
 import { GlobalWorkspaceMediaTab } from "./global-workspace-media-tab";
 import { GlobalWorkspaceMeetingNotesTab } from "./global-workspace-meeting-notes-tab";
 import { GlobalWorkspacePendingRecordings } from "./global-workspace-pending-recordings";
+import { usePendingRecordings } from "./use-pending-recordings";
 import type { NodeMediaListProps } from "./node-media-list";
 import { useGlobalWorkspaceAudio } from "./use-global-workspace-audio";
 import { useGlobalWorkspaceNotes } from "./use-global-workspace-notes";
@@ -114,6 +115,7 @@ export function GlobalWorkspacePanel({
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("notes");
   const [playRequest, setPlayRequest] = useState<AudioPlayRequest | null>(null);
+  const waitingRecordings = usePendingRecordings(walkthroughId);
   const activeAudioWorkspaceTab =
     open && (activeTab === "audio" || activeTab === "actions") ? activeTab : null;
   const audioWorkspace = useGlobalWorkspaceAudio({
@@ -286,6 +288,7 @@ export function GlobalWorkspacePanel({
             </div>
             <GlobalWorkspaceAudioTab
               {...audioWorkspace.audioTab}
+              hasWaitingRecording={waitingRecordings.length > 0}
               playRequest={playRequest}
               onPlayRequestStarted={() => setPlayRequest(null)}
             />

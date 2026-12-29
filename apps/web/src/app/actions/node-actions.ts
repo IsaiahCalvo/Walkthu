@@ -39,6 +39,12 @@ export type CreateNodeInput = {
    * first send made instead of making a second one.
    */
   clientId?: string;
+  /**
+   * A job file made before this Node reached the server names it by its client
+   * id. That id becomes its shared id, so Plot and Survey know it as the same
+   * device when the walk is sent again.
+   */
+  sharedIdIsOut?: boolean;
 } & NodeDrop;
 export type CreateNodeResult =
   | {
@@ -95,6 +101,7 @@ function nodeSuiteFields(row: NodeSuiteRow | null | undefined): NodeSuiteFields 
 }
 
 const CLIENT_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
+const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /**
  * The Node an earlier send made for this client id. One deleted since is a
@@ -208,7 +215,9 @@ export async function createNodeAction(
       p_y_pct: input.yPct,
       p_node_type_id: nodeTypeId,
     });
-  let { data, error } = await create(input.nodeTypeId ?? null);
+  // The database gives a Node with a Category its shared id at once, for good.
+  const sharedId = input.sharedIdIsOut && clientId && UUID_PATTERN.test(clientId) ? clientId : null;
+  let { data, error } = await create(sharedId ? null : input.nodeTypeId ?? null);
   // The database function takes only the placer's own Categories, or the
   // Company's. Someone else's was checked above, so the Node is made without
   // it and gets it right after: a refusal here would take the Node off the
@@ -225,10 +234,13 @@ export async function createNodeAction(
     return { ok: false, reason: dbErrorReason(error, NODE_SAVE_FAILED) };
   }
   const row = Array.isArray(data) ? data[0] : data;
-  if (categoryAfter) {
+  if (categoryAfter || sharedId) {
     const { data: withCategory } = await supabase
       .from("nodes")
-      .update({ node_type_id: input.nodeTypeId })
+      .update({
+        ...(input.nodeTypeId ? { node_type_id: input.nodeTypeId } : {}),
+        ...(sharedId ? { suite_device_id: sharedId } : {}),
+      })
       .eq("id", row.id)
       .eq("walkthrough_id", access.walkthroughId)
       .select("node_type_id,updated_at")

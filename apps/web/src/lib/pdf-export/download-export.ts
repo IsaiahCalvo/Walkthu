@@ -434,8 +434,14 @@ export function printPdfBlob(blob: Blob, fileName = "Walkthru.pdf"): () => void 
     "position:fixed;left:-10000px;top:0;width:800px;height:600px;border:0;";
   frame.onload = () => {
     try {
+      const before = document.activeElement;
       frame.contentWindow?.focus();
       frame.contentWindow?.print();
+      // Left in the frame, every key pressed after printing went to a page
+      // nobody sees, so no shortcut worked until a button was clicked.
+      window.focus();
+      frame.blur();
+      if (before instanceof HTMLElement && before !== frame) before.focus({ preventScroll: true });
       window.setTimeout(cleanup, PRINT_FRAME_LEASE_MS);
     } catch {
       frame.remove();

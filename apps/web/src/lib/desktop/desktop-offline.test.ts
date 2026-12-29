@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./send-waiting", () => ({ countUnsent: vi.fn(), sendWaiting: vi.fn() }));
+vi.mock("./send-waiting", () => ({ countUnsent: vi.fn(), readComments: vi.fn(), sendWaiting: vi.fn() }));
 vi.mock("@/app/actions/audio-actions", () => ({ getSignedReadUrlForRecordingAction: vi.fn() }));
 
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
@@ -51,6 +51,7 @@ function setUp(keepsOpened = true) {
     count: async (id: string) => unsent[id] ?? 0,
     send: vi.fn(async (id: string) => (unsent[id] = 0)),
     isOpen: () => true,
+    comments: vi.fn(async () => {}),
     others: { look: vi.fn(async () => {}), stop: vi.fn() },
     keepsOpened,
   };
@@ -224,12 +225,13 @@ describe("the desktop app's offline side", () => {
   });
 
   it("in a browser keeps only the walks made available offline (KAL-1001)", async () => {
-    const { offline, kept, walks } = setUp(false);
+    const { offline, env, kept, walks } = setUp(false);
     offline.show("w1");
     await wait(10_000);
     expect(kept.opened).not.toHaveBeenCalled();
     expect(await desktopHooks.copies!.keep("w1")).toBe(true);
     expect(kept.pin).toHaveBeenCalledWith("w1");
+    expect(env.comments).toHaveBeenCalledWith("w1");
     expect(walks.w1).toMatchObject({ pinned: true });
     expect(walks.w1.behind).toBeUndefined();
   });

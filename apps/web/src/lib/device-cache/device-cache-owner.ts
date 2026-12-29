@@ -9,9 +9,8 @@ let resolverOverride: OwnerResolver | null = null;
 async function readSignedInUserId(): Promise<string | null> {
   // Reads the session the browser already holds; no network round trip.
   // This only scopes the cache. The server's signed link is the access check.
-  const { createClient } = await import("@/utils/supabase/client");
-  const { data } = await createClient().auth.getSession();
-  return data.session?.user?.id ?? null;
+  const { ownUserId } = await import("@/lib/own-account");
+  return ownUserId();
 }
 
 /**

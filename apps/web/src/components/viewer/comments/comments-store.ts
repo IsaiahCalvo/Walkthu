@@ -22,6 +22,10 @@ import {
   importedCommentSubtype,
 } from "@/lib/annotation-comments";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { desktopHooks } from "@/lib/desktop/desktop-app";
+import { serverReached, subscribeServerReached } from "@/lib/server-watch";
+import { isNewWalk } from "@/lib/desktop/new-walk-list";
+import { readKeptAccount } from "@/lib/desktop/kept-account";
 
 // After Survey's useMarkComments. Other screens'
 // comments arrive live. A new comment shows at once; with no connection it
@@ -66,6 +70,8 @@ type Entry = {
   loadId: number;
   account: Account | null;
   stopAuth?: () => void;
+  /** The last read got no answer: read again once the server is there. */
+  missed?: boolean;
 };
 
 type Client = ReturnType<typeof createClient>;
@@ -128,8 +134,32 @@ function entryFor(walkthroughId: string): Entry {
 
 function update(walkthroughId: string, change: (snapshot: CommentsSnapshot) => CommentsSnapshot) {
   const entry = entryFor(walkthroughId);
+  const { comments, people } = entry.snapshot;
   entry.snapshot = change(entry.snapshot);
+  if (entry.snapshot.comments !== comments || entry.snapshot.people !== people) keepSoon(walkthroughId);
   for (const listener of listeners.get(walkthroughId) ?? []) listener();
+}
+
+const KEEP_AFTER_MS = 1_000;
+const keepTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+function keepSoon(walkthroughId: string) {
+  if (!desktopHooks.comments) return;
+  clearTimeout(keepTimers.get(walkthroughId));
+  keepTimers.set(walkthroughId, setTimeout(() => {
+    keepTimers.delete(walkthroughId);
+    void keepComments(walkthroughId);
+  }, KEEP_AFTER_MS));
+}
+
+/** With no internet a kept walk shows the comments the server last sent. */
+export async function keepComments(walkthroughId: string) {
+  const { snapshot } = entryFor(walkthroughId);
+  if (snapshot.status !== "ready" || !snapshot.userId) return;
+  const { comments, people, keepsPins, userId } = snapshot;
+  // One still to be sent waits in its own list.
+  const sent = comments.filter((comment) => !comment.pending);
+  await desktopHooks.comments?.keep(walkthroughId, { owner: userId, comments: sent, people, keepsPins }).catch(() => {});
 }
 
 function applyComment(walkthroughId: string, comment: AnnotationComment) {
@@ -166,6 +196,9 @@ function isRefusal(error: { code?: string } | null | undefined): boolean {
   return typeof error?.code === "string" && /^(42|22|23|P0)/.test(error.code);
 }
 
+/** The sign-in can't be renewed for want of a connection: not a sign-out. */
+const isOutOfReach = (error: unknown) => (error as { name?: string } | null | undefined)?.name === "AuthRetryableFetchError";
+
 type Identity = { id: string; token?: string };
 const accountChanged = "Check your signed-in account and try again.";
 
@@ -173,9 +206,13 @@ const accountChanged = "Check your signed-in account and try again.";
 // PostgREST otherwise consults the current session asynchronously and can
 // pick up a different account between building the request and sending it.
 async function verifiedIdentity(onSession?: (id: string) => void): Promise<Identity | null> {
+  // With no connection a token that ran out is renewed over and over, for half
+  // a minute, before anything answers.
+  if (!serverReached()) throw new TypeError("Failed to fetch");
   const { auth } = getClient();
   const session = typeof auth.getSession === "function" ? await auth.getSession() : null;
   const current = session?.data.session;
+  if (!current && isOutOfReach(session?.error)) throw session!.error;
   if (session && (!current?.access_token || !current.user?.id)) return null;
   if (current) onSession?.(current.user.id);
   const { data, error } = await auth.getUser(current?.access_token);
@@ -206,6 +243,8 @@ function active(walkthroughId: string, account: Account) {
 
 async function sendOutbox(walkthroughId: string, account: Account): Promise<string | null> {
   if (account.sending || !active(walkthroughId, account)) return null;
+  // The server would refuse a comment on a walk it doesn't have yet.
+  if (isNewWalk(walkthroughId)) return null;
   account.sending = true;
   let refused: string | null = null;
   const mine = (row: Outgoing) => ownedBy(row, walkthroughId, account.id);
@@ -261,13 +300,43 @@ function clearAccount(walkthroughId: string, entry: Entry) {
   update(walkthroughId, () => ({ ...EMPTY, status: "loading" }));
 }
 
+/**
+ * No answer: a walk kept on this computer still shows its comments and takes
+ * new ones. They are sent only once the server has said who is signed in.
+ */
+async function showKept(walkthroughId: string, entry: Entry, signedIn: string | null, current: () => boolean) {
+  const userId = signedIn ?? readKeptAccount()?.user?.id;
+  if (!userId || !desktopHooks.comments) return;
+  const kept = await desktopHooks.comments.read(walkthroughId).catch(() => null);
+  if (!current() || !kept || (kept.owner && kept.owner !== userId)) return;
+  if (entry.account && entry.account.id !== userId) return;
+  if (!entry.account) openAccount(walkthroughId, entry, userId);
+  const waiting = readOutbox(walkthroughId).filter((item) => ownedBy(item, walkthroughId, userId)).map(pendingComment);
+  update(walkthroughId, () => ({
+    status: "ready",
+    comments: [...kept.comments, ...waiting].reduce(mergeComment, [] as AnnotationComment[]),
+    people: kept.people,
+    userId,
+    keepsPins: kept.keepsPins,
+  }));
+}
+
+function openAccount(walkthroughId: string, entry: Entry, userId: string) {
+  const account: Account = { id: userId, sending: false, stopLive: () => undefined, askedFor: new Set() };
+  entry.account = account;
+  account.stopLive = subscribeLive(walkthroughId, account);
+}
+
 async function load(walkthroughId: string, entry: Entry) {
   const loadId = ++entry.loadId;
+  entry.missed = false;
   const current = () => entries.get(walkthroughId) === entry && entry.loadId === loadId;
   const supabase = getClient();
   if (!entry.account) update(walkthroughId, () => ({ ...EMPTY, status: "loading" }));
+  let signedIn: string | null = null;
   try {
     const identity = await verifiedIdentity(id => {
+      signedIn = id;
       // Cached session data can invalidate the old identity, but it cannot
       // grant access to drafts until the server verifies the token.
       if (current() && entry.account && entry.account.id !== id) clearAccount(walkthroughId, entry);
@@ -281,12 +350,10 @@ async function load(walkthroughId: string, entry: Entry) {
     const userId = identity.id;
     if (entry.account?.id !== userId) {
       entry.account?.stopLive();
-      const account: Account = { id: userId, sending: false, stopLive: () => undefined, askedFor: new Set() };
-      entry.account = account;
       update(walkthroughId, () => ({ ...EMPTY, userId, status: "loading" }));
-      account.stopLive = subscribeLive(walkthroughId, account);
+      openAccount(walkthroughId, entry, userId);
     }
-    const account = entry.account;
+    const account = entry.account!;
     const [list, who] = await Promise.all([
       readCuePages((start, end) =>
         asUser(supabase.from("annotation_comments").select(COMMENT_COLUMNS)
@@ -312,7 +379,9 @@ async function load(walkthroughId: string, entry: Entry) {
     }));
     await sendOutbox(walkthroughId, account);
   } catch {
-    if (current()) update(walkthroughId, (s) => ({ ...s, status: s.comments.length ? "ready" : "error" }));
+    if (current()) entry.missed = true;
+    if (current() && entry.snapshot.status === "loading") await showKept(walkthroughId, entry, signedIn, current);
+    if (current()) update(walkthroughId, (s) => (s.status === "ready" ? s : { ...s, status: s.comments.length ? "ready" : "error" }));
   }
 }
 
@@ -439,7 +508,10 @@ export function startComments(walkthroughId: string) {
   entry.started = true;
   const { auth } = getClient();
   if (typeof auth.onAuthStateChange === "function") {
-    const { data } = auth.onAuthStateChange((_event, session) => {
+    const { data } = auth.onAuthStateChange((event, session) => {
+      // Said with no session too when the token couldn't be renewed for want of
+      // a connection. Who is signed in is for load() to find out.
+      if (event === "INITIAL_SESSION" && !session) return;
       if (entries.get(walkthroughId) !== entry || (session && session.user.id === entry.account?.id)) return;
       entry.loadId++;
       clearAccount(walkthroughId, entry);
@@ -474,6 +546,13 @@ if (typeof window !== "undefined") {
       void load(walkthroughId, entry);
     }
   });
+  // A Wi-Fi with no internet that comes good says nothing of its own.
+  subscribeServerReached(() => {
+    if (!serverReached()) return;
+    for (const [walkthroughId, entry] of entries) {
+      if (entry.started && entry.missed) void load(walkthroughId, entry);
+    }
+  });
   // A comment whose send failed while the browser stayed online (#1002).
   retryWhileOnline(() => {
     for (const [walkthroughId, entry] of entries) {
@@ -494,10 +573,14 @@ export async function postComment(input: Omit<Outgoing, "id" | "createdAt" | "ow
   const item: Outgoing = { ...input, ownerId: account.id, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
   const hasSession = typeof auth.getSession === "function";
   let owner: string | undefined;
-  if (hasSession) {
+  if (!serverReached()) {
+    owner = account.id;
+    applyComment(input.walkthroughId, pendingComment(item));
+  } else if (hasSession) {
     const result = await auth.getSession().catch(() => null);
     const session = result?.data.session;
-    owner = session?.access_token ? session.user?.id : undefined;
+    // An hour with no connection ends the token, not the sign-in.
+    owner = isOutOfReach(result?.error) ? account.id : session?.access_token ? session.user?.id : undefined;
   } else {
     // A getUser-only client may take a round trip. Preview locally but
     // never persist a row under a stale identity while that check runs.
@@ -519,7 +602,12 @@ export async function postComment(input: Omit<Outgoing, "id" | "createdAt" | "ow
 async function callRow(walkthroughId: string, fn: string, args: Record<string, unknown>, fallback: string) {
   const account = entries.get(walkthroughId)?.account;
   if (!account) return accountChanged;
-  const identity = await verifiedIdentity().catch(() => null);
+  let identity: Identity | null;
+  try {
+    identity = await verifiedIdentity();
+  } catch (error) {
+    return failureWords(fallback, error);
+  }
   if (identity?.id !== account.id || !active(walkthroughId, account)) return accountChanged;
   const { data, error } = await asUser(getClient().rpc(fn, args), identity);
   if (!active(walkthroughId, account)) return accountChanged;

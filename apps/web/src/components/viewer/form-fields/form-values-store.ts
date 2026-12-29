@@ -6,6 +6,7 @@ import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { readDeviceWalkthrough, updateDeviceWalkthrough } from "@/lib/device-walkthrough/store";
 import { announceLocalRowAdded, createLocalRows } from "@/lib/local-rows";
 import { retryWhileOnline } from "@/lib/retry-while-online";
+import { serverReached } from "@/lib/server-watch";
 import { listenToRowNotes } from "@/lib/row-notes";
 import { createClient } from "@/utils/supabase/client";
 import { isFormValueRow, mergeFormValues, formValueKey, type FormValueRow } from "@/lib/form-values";
@@ -187,7 +188,9 @@ function read(walkthroughId: string): Promise<void> {
           const file = await readDeviceWalkthrough(walkthroughId);
           if (file) keepSaved(walkthroughId, keyed(file.formValues ?? []));
           entry.ready = file !== null;
-        } else if (!isNewWalk(walkthroughId)) {
+        } else if (!isNewWalk(walkthroughId) && serverReached()) {
+          // Asked with no connection, it is tried for seven seconds first, and
+          // an export waits for it.
           const rows = await fetchFormValues(walkthroughId);
           // A save landed meanwhile: these may be older than what it wrote.
           if (entry.saves !== saves) {
