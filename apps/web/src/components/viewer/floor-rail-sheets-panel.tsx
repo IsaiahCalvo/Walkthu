@@ -485,6 +485,10 @@ export function SheetsPanel({
 }) {
   const isPhone = usePhoneWidth();
   const tip = useTooltip();
+  // The cards are made the first time the panel shows, and stay from then on:
+  // a set of 1,500 pages must not be drawn for a list nobody has opened.
+  const [everShown, setEverShown] = useState(isActive);
+  if (isActive && !everShown) setEverShown(true);
   // The page being carried, and every page that comes with it.
   const [drag, setDrag] = useState<{ key: string; carried: string[] } | null>(null);
   useDragCursor(drag !== null);
@@ -1001,7 +1005,7 @@ export function SheetsPanel({
             data-phone-pages={isPhone ? "" : undefined}
             className="flex flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar"
           >
-            {shownEntries.map((entry, slot) => {
+            {(everShown ? shownEntries : []).map((entry, slot) => {
               const isOpen = entry.key === activePageKey;
               const isPicked = isPhone ? isOpen : picked.includes(entry.key);
               // The number this slot shows: a dropped page has its new one at once.
