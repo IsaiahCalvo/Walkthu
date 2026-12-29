@@ -9,7 +9,7 @@ export type VisiblePlan = Extract<AccountPlan, "free" | "pro" | "enterprise">;
 export type BillingCycle = "monthly" | "yearly";
 /** Pro bought through the Kal Voe checkout: one price a month or a year, with
  * the trial. null where this server can't sell it that way. */
-export type SuiteOffer = { cycle: BillingCycle } | null;
+export type SuiteOffer = { cycle: BillingCycle; trialUsed?: boolean } | null;
 
 // Walkthru Pro for a year, the price kalvoe.com sells (KAL-856): two months free.
 const PRO_YEAR = { amount: "$120", was: "$144", save: "Save $24" };

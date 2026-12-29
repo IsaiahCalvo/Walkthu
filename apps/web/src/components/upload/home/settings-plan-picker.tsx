@@ -33,6 +33,7 @@ export function PlanPickerSection({
   pending,
   cycle = "monthly",
   suiteCheckout = false,
+  trialUsed = false,
   onCycleChange,
   onUpgrade,
 }: {
@@ -42,11 +43,13 @@ export function PlanPickerSection({
   /** Whether Pro is sold by the month or the year with the trial; null while
    * the server hasn't said, when the period row's place is kept empty. */
   suiteCheckout?: boolean | null;
+  /** This person already had a plan or a trial, so checkout gives no other. */
+  trialUsed?: boolean;
   onCycleChange?: (cycle: BillingCycle) => void;
   onUpgrade: () => void;
 }) {
   const free = accountPlan === "free";
-  const offer: SuiteOffer = free && suiteCheckout ? { cycle } : null;
+  const offer: SuiteOffer = free && suiteCheckout ? { cycle, trialUsed } : null;
 
   return (
     <SettingsBlock title="Plans" quietTitle showTopBorder={false}>

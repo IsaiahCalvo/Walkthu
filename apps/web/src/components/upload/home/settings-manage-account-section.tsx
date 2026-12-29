@@ -9,7 +9,7 @@ import { purchaseUiHidden } from "@/lib/purchase-ui";
 import type { SettingsUser } from "./home-types";
 import { PlanPickerSection, type BillingCycle } from "./settings-plan-picker";
 import { UsagePanel } from "./settings-usage-panel";
-import { useSuiteCheckout, useSuitePlanSync } from "./use-suite-plan-sync";
+import { useSuiteCheckout, useSuitePlanLine, useSuitePlanSync, useTrialUsed } from "./use-suite-plan-sync";
 
 /** The plan by name, for the phone app (Survey's native-plan-status card). */
 function PlanName({ plan, company }: { plan: AccountPlan; company?: string }) {
@@ -75,6 +75,8 @@ export function ManageAccountSection({
   // when Walkthru opens.
   useSuitePlanSync(!isDeveloper);
   const suiteCheckout = useSuiteCheckout();
+  const trialUsed = useTrialUsed();
+  const planLine = useSuitePlanLine();
 
   async function openBillingEndpoint(endpoint: "checkout" | "portal") {
     setError(null);
@@ -140,6 +142,8 @@ export function ManageAccountSection({
         <p className="mb-[14px] text-[12px] text-[var(--text-3)]">
           Developer account. Every paid feature works, with nothing to pay.
         </p>
+      ) : planLine && user.accountPlan === "pro" && !workspace && !hidesBuying ? (
+        <p className="mb-[14px] text-[12px] text-[var(--text-3)]">{planLine}</p>
       ) : null}
 
       {canManageBilling && !hidesBuying ? (
@@ -162,6 +166,7 @@ export function ManageAccountSection({
         pending={pending}
         cycle={cycle}
         suiteCheckout={suiteCheckout}
+        trialUsed={trialUsed}
         onCycleChange={setCycle}
         onUpgrade={() => openBillingEndpoint("checkout")}
       />}

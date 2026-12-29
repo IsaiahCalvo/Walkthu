@@ -62,6 +62,7 @@ import {
   type WalkthroughRenameRefusal,
 } from "@/lib/walkthrough-rename-outbox";
 import { rememberWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
+import { sampleDrawing } from "@/components/device/device-files";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
@@ -90,6 +91,7 @@ import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
 import { DialogExitHost } from "@/components/dialog-presence";
 import { OverWalk, useHomeWindowAsked, type HomeWindow } from "@/components/home-over-walk";
+import { useCheckoutReturn } from "./home/use-checkout-return";
 import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -229,6 +231,7 @@ function HomeTab({
   // A plan bought on kalvoe.com, or through Walkthru's checkout (which sends
   // the buyer back here), turns on as soon as Walkthru opens (KAL-856).
   useSuitePlanSync(user.accountPlan !== "developer");
+  useCheckoutReturn(user.accountPlan, (text) => showToast({ text }));
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchState, setSearchState] = useState<{
@@ -668,6 +671,21 @@ function HomeTab({
       return await runUpload(file, projectId, wanted, oneOfMany);
     } finally {
       setUploading(false);
+    }
+  }
+
+  // The empty page's sample goes up like any other file, so its marks and
+  // photos are kept.
+  const [sampleBusy, setSampleBusy] = useState(false);
+  async function trySample() {
+    if (sampleBusy || uploading) return;
+    setSampleBusy(true);
+    try {
+      const file = await sampleDrawing();
+      if (file) await handleUpload(file);
+      else showToast({ kind: "error", text: "Couldn’t open the sample drawing. Check your connection and try again." });
+    } finally {
+      setSampleBusy(false);
     }
   }
 
@@ -1219,6 +1237,7 @@ function HomeTab({
             });
           }}
           uploading={uploading}
+          sample={{ busy: sampleBusy, open: () => void trySample() }}
         />
       </div>
       {tabsNav ? <PhoneHomeTabs section={shownSection} onChange={selectHomeSection} /> : null}

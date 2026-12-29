@@ -164,6 +164,9 @@ export type PinLayerAction =
   // popup unmount + reopen retains in-session edits.
   | { type: "NODE_NOTES_OPTIMISTIC"; pinId: string; text: string }
   | { type: "WALKTHROUGH_NOTES_OPTIMISTIC"; text: string }
+  // The saved note was read again after someone else's edit (pinId null: the
+  // walk's own note), so it shows in place of what was last typed here.
+  | { type: "NOTE_READ_LIVE"; pinId: string | null }
   // Bug fix: client-side optimistic add of a newly-created node so the
   // server-side revalidatePath route restream can be skipped (which was
   // causing all pins to visually shift on first place + mouse move).
@@ -480,6 +483,13 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     }
     case "WALKTHROUGH_NOTES_OPTIMISTIC":
       return { ...state, recentWalkthroughNoteText: action.text };
+    case "NOTE_READ_LIVE": {
+      if (action.pinId === null) return { ...state, recentWalkthroughNoteText: null };
+      if (!state.recentNoteText.has(action.pinId)) return state;
+      const next = new Map(state.recentNoteText);
+      next.delete(action.pinId);
+      return { ...state, recentNoteText: next };
+    }
     case "OPTIMISTIC_NODE_ADDED": {
       const next = new Map(state.optimisticNodes);
       next.set(action.node.id, action.node);

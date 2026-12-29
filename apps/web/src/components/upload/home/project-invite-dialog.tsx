@@ -5,7 +5,7 @@ import { DIALOG_FOOT, buttonClass } from "@/components/dialog-look";
 import { Spinner } from "@/components/spinner";
 import { ValueSelect } from "@/components/ui/value-select";
 import { ownEmail } from "@/lib/own-account";
-import { purchaseUiHidden } from "@/lib/purchase-ui";
+import { PLANS_HREF, purchaseUiHidden } from "@/lib/purchase-ui";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import {
   badInviteEmailsText, mergeRetryResult, ownInviteEmailText, splitInviteEmails, summarizeInviteSend, type InviteEntry, type InviteSendItem,
@@ -79,7 +79,7 @@ export function ProjectInviteDialog({ context, canInvite, onChanged, onClose }: 
     try {
       await navigator.clipboard.writeText(inviteUrl(made.invite));
       setCopied("link");
-      setSaid({ done: `Link copied. Anyone with it can join as ${roleWord(linkRole)}.` });
+      setSaid({ done: `Link copied. The first person to open it joins as ${roleWord(linkRole)}.` });
     } catch {
       setSaid({ error: "Invite link created, but Walkthru could not copy it. Select the link and copy it yourself." });
     }
@@ -176,7 +176,7 @@ export function ProjectInviteDialog({ context, canInvite, onChanged, onClose }: 
               {busy === "link" ? <Spinner size={11} /> : copied === "link" ? "Copied" : "Copy link"}
             </button>
           </div>
-          <p className={NOTE}>Anyone with this invite link can join as {roleWord(linkRole)}.{freeNote(linkRole)}</p>
+          <p className={NOTE}>The first person to open this link joins as {roleWord(linkRole)}. Copy a new link for each person.{freeNote(linkRole)}</p>
         </section>
         <section>
           <h3 className={`mb-2 ${LABEL}`}>Invite by email</h3>
@@ -223,7 +223,13 @@ export function ProjectInviteDialog({ context, canInvite, onChanged, onClose }: 
             </div>
           ) : null}
         </section>
-        {blocked || said?.error ? <p role="alert" className={`${BOX} ${TONE.danger}`}>{blocked ?? said?.error}</p> : null}
+        {blocked || said?.error ? (
+          <p role="alert" className={`${BOX} ${TONE.danger}`}>
+            {blocked ?? said?.error}
+            {/* In a new tab, so what is typed here stays. */}
+            {blocked && !purchaseUiHidden() ? <>{" "}<a href={PLANS_HREF} target="_blank" className="rounded-[4px] underline underline-offset-2">See plans</a></> : null}
+          </p>
+        ) : null}
         {summary?.tone ? (
           <div role="status" className={`flex flex-col gap-2 ${BOX} ${TONE[summary.tone]}`}>
             <p>{summary.message}</p>

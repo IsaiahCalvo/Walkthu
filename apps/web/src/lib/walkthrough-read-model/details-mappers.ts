@@ -37,6 +37,7 @@ export type RawMedia = {
   captured_at_ms: number;
   storage_path: string;
   created_during_recording_id: string | null;
+  updated_at?: string;
 };
 
 export type RawNote = {
@@ -154,6 +155,7 @@ export async function mapMedia(
         node_id: m.node_id,
         captured_at_ms: m.captured_at_ms,
         storage_path: m.storage_path,
+        ...(m.updated_at ? { updated_at: m.updated_at } : {}),
         created_during_recording_id: m.created_during_recording_id,
         createdDuringRecordingStartedAt: m.created_during_recording_id
           ? recordingStartedAtById.get(m.created_during_recording_id) ?? null

@@ -52,6 +52,7 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
 }) {
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
+  const [plansOpen, setPlansOpen] = useState(false);
   const [failure, setFailure] = useState<{ words: string; hopeless: boolean } | null>(null);
   const [progress, setProgress] = useState("");
   const [done, setDone] = useState<Imported | null>(null);
@@ -91,14 +92,17 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
   if (failure) {
     const limit = isPlanLimit(failure.words);
     return (
-      <ImportPage title="Could not import the document" words={failure.words} alert>
+      <ImportPage title="Could not import the document" words={limit && plansOpen ? "Nothing was added yet. Once you have a plan, press Try again." : failure.words} alert>
         {home}
-        {/* At the plan's limit, trying again never helps: the plans do. */}
-        {limit ? purchaseUiHidden() ? null : (
-          <Link href={PLANS_HREF} className={BUTTON_PRIMARY} data-state-control>See plans</Link>
+        {/* At the plan's limit, trying again never helps: the plans do. They
+            open in a new tab, so this job is still here to try once one is on. */}
+        {limit && !plansOpen ? purchaseUiHidden() ? null : (
+          <Link href={PLANS_HREF} target="_blank" className={BUTTON_PRIMARY} data-state-control
+            onClick={() => setPlansOpen(true)}>See plans</Link>
         ) : failure.hopeless ? null : (
           <button type="button" className={BUTTON_PRIMARY} onClick={() => {
             setFailure(null);
+            setPlansOpen(false);
             setAttempt((value) => value + 1);
           }}>Try again</button>
         )}

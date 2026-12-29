@@ -43,6 +43,17 @@ it("at the plan's limit shows the plans and the way Home, not Try again", async 
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 });
 
+it("keeps the job while the plans are open in a new tab, then tries again", async () => {
+  mocks.plot.mockRejectedValueOnce(new Error("Free accounts are limited to 2 active documents. Upgrade to Pro for unlimited documents.")).mockResolvedValue("walk");
+  show("00000000-0000-4000-8000-000000000009");
+  const plans = await screen.findByRole("link", { name: "See plans" });
+  expect(plans.getAttribute("target")).toBe("_blank");
+  fireEvent.click(plans);
+  expect(screen.getByText("Nothing was added yet. Once you have a plan, press Try again.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
+});
+
 it("offers Try again and the way Home when the import fails", async () => {
   mocks.plot.mockRejectedValueOnce(new Error("Could not name the first sheet.")).mockResolvedValue("walk");
   show("00000000-0000-4000-8000-000000000005");

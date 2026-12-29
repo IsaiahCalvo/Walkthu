@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
     const session = await stripe.billingPortal.sessions.create({
       customer: organization.stripe_customer_id,
-      return_url: `${appUrl}/?section=settings&billing=portal`,
+      return_url: `${appUrl}/?section=settings&tab=subscription&billing=portal`,
     });
     return NextResponse.json({ ok: true, url: session.url });
   }
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
   if (!customer) {
     // A Walkthru Pro or Suite plan bought through Kal Voe (KAL-856) is billed
     // on the suite's Stripe account, so its billing page comes from there.
-    const suiteUrl = await suitePortalUrl(user.email, `${appUrl}/?section=settings`).catch(
+    const suiteUrl = await suitePortalUrl(user.email, `${appUrl}/?section=settings&tab=subscription`).catch(
       () => null,
     );
     if (suiteUrl) return NextResponse.json({ ok: true, url: suiteUrl });
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
 
   const session = await stripe.billingPortal.sessions.create({
     customer: customer.id,
-    return_url: `${appUrl}/?billing=portal`,
+    return_url: `${appUrl}/?section=settings&tab=subscription&billing=portal`,
   });
 
   return NextResponse.json({ ok: true, url: session.url });

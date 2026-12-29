@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     const url = await startSuiteCheckout({
       email: user.email,
       cycle: body.cycle === "yearly" ? "yearly" : "monthly",
-      returnUrl: `${getAppUrl()}/?section=settings`,
+      returnUrl: `${getAppUrl()}/?section=settings&tab=subscription`,
     });
     return NextResponse.json({ ok: true, url });
   } catch (cause) {
