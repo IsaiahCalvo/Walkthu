@@ -240,6 +240,9 @@ if (!app.requestSingleInstanceLock()) {
       clearTimeout(writing);
       writing = setTimeout(() => void cookies.flushStore().catch(() => {}), 300);
     });
+    // The same for what the page keeps in localStorage, where work done with no internet waits to be sent.
+    // Chromium writes that 5 to 60 seconds late; with nothing new this does nothing.
+    setInterval(() => session.defaultSession.flushStorageData(), 2000);
     const allowed = new Set(["media", "clipboard-read", "clipboard-sanitized-write", "fullscreen", "fileSystem", "geolocation", "storage-access", "persistent-storage", "window-management"]);
     session.defaultSession.setPermissionRequestHandler(async (contents, permission, done, details) => {
       const url = details.requestingUrl || contents?.getURL() || "";

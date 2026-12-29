@@ -154,6 +154,8 @@ export type PendingMarkPatch = {
   /** The stroke after the change, or null for a delete. */
   stroke: AnnotationRecord["stroke"] | null;
   revision: number;
+  /** The whole mark, when this change brings back one the server has deleted. */
+  restored?: AnnotationRecord;
 };
 
 export type PendingMarkChange = {

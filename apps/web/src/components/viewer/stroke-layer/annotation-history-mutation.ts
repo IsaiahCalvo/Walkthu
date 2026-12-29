@@ -7,6 +7,7 @@ import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import { isValidAnnotationRevision } from "@/lib/annotation-mutation";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import type { AnnotationHistoryCommand } from "./annotation-history";
+import { canonicalGeometry } from "./geometry-eraser";
 import { addSaveSize, fitsOneSave, markSaveSize } from "./save-size";
 
 export type ReplayOperation = Exclude<
@@ -251,6 +252,26 @@ export function recordForRow(
     stroke,
     revision: row.revision,
     updated_at: row.updatedAt,
+  };
+}
+
+/**
+ * The row the server will answer with for a mark kept on this device: a saved
+ * one always carries its outline or line, and a deleted one no stroke.
+ */
+export function keptRow(
+  id: string,
+  revision: number,
+  updatedAt: string,
+  stroke: AnnotationRecord["stroke"] | null,
+): AnnotationMutationRow {
+  const geometry = stroke && canonicalGeometry(stroke);
+  return {
+    id,
+    revision,
+    updatedAt,
+    deletedAt: stroke ? null : updatedAt,
+    ...(stroke && geometry ? { stroke: { ...stroke, geometry } } : {}),
   };
 }
 
