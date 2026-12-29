@@ -101,6 +101,8 @@ describe("Subscription: month, year and trial", () => {
     expect((await screen.findByRole("alert")).textContent).toMatch(/^Couldn’t open billing\. We can’t reach the server/);
     // A broken answer is ours, never "check your connection".
     fetchMock.mockResolvedValue(new Response("<html>", { status: 500 }));
+    // The words show a moment before the button can be pressed again.
+    await waitFor(() => expect((start as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(start);
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/on our side, not yours/));
   });

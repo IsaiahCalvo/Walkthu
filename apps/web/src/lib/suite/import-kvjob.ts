@@ -270,7 +270,10 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
   for (const each of data.annotations) {
     if (isWalkMarkup(each)) pieces.set(walkMarkId(each), [...(pieces.get(walkMarkId(each)) ?? []), each]);
   }
-  const whole = { turnOf: (pageId: string) => turns.get(pageId) ?? 0, floorOf: (pageId: string) => pages.get(pageId)?.id };
+  const whole = {
+    turnOf: (pageId: string) => turns.get(pageId) ?? 0, floorOf: (pageId: string) => pages.get(pageId)?.id,
+    sizeOf: (pageId: string) => sizes.get(pageId), sourceApp: data.sourceApp,
+  };
 
   const plain: z.infer<typeof pin>[] = [];
   for (const annotation of data.annotations) {

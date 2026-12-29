@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PDFArray, PDFDict, PDFHexString, PDFDocument, PDFName, type PDFRef, StandardFonts, degrees } from "pdf-lib";
+import { PDFArray, PDFDict, PDFHexString, PDFDocument, PDFName, PDFRawStream, type PDFRef, StandardFonts, degrees } from "pdf-lib";
 import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
 import type { ExportAnnotationsByPage } from "./export-annotation";
 
@@ -49,6 +49,27 @@ describe("page order in exported PDFs", () => {
     expect(doc.context.lookup(bravo.ref)).toBeUndefined();
     for (const ref of contentRefs(1)) expect(doc.context.lookup(ref)).toBeUndefined();
     for (const ref of contentRefs(2)) expect(doc.context.lookup(ref)).toBeDefined();
+  });
+
+  it("leaves out a deleted page's scan, and keeps the others' (KAL-1017)", async () => {
+    const doc = await PDFDocument.create();
+    const pixel = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    for (let index = 0; index < 3; index += 1) {
+      const scan = await doc.embedPng(pixel);
+      doc.addPage([300, 200]).drawImage(scan, { x: 0, y: 0, width: 300, height: 200 });
+    }
+    const source = await doc.save();
+    const { bytes } = (await bakeAnnotationsIntoPdf(source, {}, {
+      returnAudit: true,
+      pageLayout: {
+        floorId,
+        assetId,
+        order: [0, 1, 2].map((pageIndex) => ({ floorId, assetId, pageIndex, ...(pageIndex === 1 ? { hidden: true } : {}) })),
+      },
+    })) as BakeResult;
+    const scans = async (pdf: Uint8Array) => (await PDFDocument.load(pdf)).context.enumerateIndirectObjects().filter(([, object]) =>
+      object instanceof PDFRawStream && object.dict.get(PDFName.of("Subtype")) === PDFName.of("Image")).length;
+    expect(await scans(bytes)).toBe(((await scans(source)) / 3) * 2);
   });
 
   it("takes out the bookmarks and links that open a left-out page (KAL-1017)", async () => {
