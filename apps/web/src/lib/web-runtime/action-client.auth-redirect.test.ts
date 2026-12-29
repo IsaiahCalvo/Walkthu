@@ -106,7 +106,9 @@ it("a sign-out in the middle of a walk comes back to that walk", async () => {
   } as unknown as Location);
 
   await expect(invokeServerAction("app/actions/node-actions", "updateNodeAction", [])).rejects.toThrow("sign-in expired");
-  expect(assign).toHaveBeenCalledWith("/auth?next=%2Fwalkthroughs%2Fw1%3Fpage%3D2");
+  expect(assign).toHaveBeenCalledWith(
+    `/auth?${new URLSearchParams({ next: "/walkthroughs/w1?page=2", notice: "Your sign-in expired. Sign in again to keep saving." })}`,
+  );
 });
 
 it("tells an outage redirect from a sign-out", () => {

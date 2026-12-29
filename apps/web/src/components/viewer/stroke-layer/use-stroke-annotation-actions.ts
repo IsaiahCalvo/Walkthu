@@ -1,5 +1,6 @@
 "use client";
 
+import { tellWorkRefused } from "@/lib/refused-work";
 import { WALKTHROUGH_LOCKED } from "@/lib/walkthrough-lock-copy";
 import { askAccessNow } from "@/lib/use-access-watch";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
@@ -1231,7 +1232,9 @@ export function useStrokeAnnotationActions({
         },
         onRefused: (change, reason) => {
           console.warn("[draw:canvas:pending-change-refused]", { mutationId: change.mutationId, reason });
-          if (!cancelled) changeRefused(change, true);
+          const barred = NO_LONGER_ALLOWED.test(reason);
+          if (barred) tellWorkRefused(reason);
+          if (!cancelled) changeRefused(change, !barred);
         },
       });
     const markTakenOff = (mark: PendingMark, saved: SavedMark) => {
@@ -1290,6 +1293,7 @@ export function useStrokeAnnotationActions({
         },
         onRefused: (mark, reason) => {
           console.warn("[draw:canvas:pending-mark-refused]", { tempId: mark.tempId, reason });
+          tellWorkRefused(reason);
           if (!cancelled) markRefused(mark);
         },
       })

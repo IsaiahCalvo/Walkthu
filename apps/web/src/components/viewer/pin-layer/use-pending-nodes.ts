@@ -1,5 +1,6 @@
 import { useEffect, type Dispatch } from "react";
 import { createNodeAction } from "@/app/actions/node-actions";
+import { tellWorkRefused } from "@/lib/refused-work";
 import { isDesktopApp } from "@/lib/desktop/desktop-app";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { confirmPlacedNode, confirmTakenOffNode } from "./confirm-placed-node";
@@ -90,6 +91,7 @@ export function usePendingNodes({
       },
       onRefused: (pending, reason) => {
         console.warn("[pending-nodes] refused", { tempId: pending.tempId, reason });
+        tellWorkRefused(reason);
         if (cancelled) return;
         dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: pending.tempId });
         dispatchWalkthroughEvent("walkthrough.node.createFailed", {

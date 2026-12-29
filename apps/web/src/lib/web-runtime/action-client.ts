@@ -73,6 +73,8 @@ function signInRedirectBackHere(dest: string): string {
   const here = `${window.location.pathname}${window.location.search}`;
   if (params.has("next") || here === "/" || here.startsWith("/auth")) return dest;
   params.set("next", here);
+  // The sign-in page says why it came up, not only "Welcome back".
+  if (!params.has("error")) params.set("notice", SIGNED_OUT_MESSAGE);
   return `/auth?${params}`;
 }
 
