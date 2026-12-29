@@ -1,6 +1,7 @@
 import "server-only";
 
 import { planConfigFor } from "@/lib/account-plan";
+import { withLibraryLinks } from "@/lib/library-link";
 import { duplicateCategoryNameReason, normalizeCategoryName } from "@/lib/template-name-validation";
 import { AgentError, type AgentActor } from "./auth";
 import {
@@ -92,13 +93,18 @@ export async function upsertCategory(actor: AgentActor, input: ToolInput<"walkth
     glyph: input.icon === "" ? null : input.icon,
     agent_fields: input.fields, agent_defaults: input.defaults,
   });
+  // A new name, or a new Category, is tied to My library as the app itself does.
+  const renamed = !existing.some((item) => item.id === input.categoryId && item.name === input.name);
+  const [{ library_entry_id: entryId }] = renamed
+    ? await withLibraryLinks(actor.db, [{ name: input.name }], actor.userId) : [{ library_entry_id: undefined }];
+  const link = entryId ? { library_entry_id: entryId } : {};
   const result = input.categoryId
-    ? await actor.db.from("node_types").update(patch).eq("id", input.categoryId)
+    ? await actor.db.from("node_types").update({ ...patch, ...link }).eq("id", input.categoryId)
       .eq("owner_id", actor.userId).eq("template_id", row.id)
       .filter("organization_id", row.organization_id === null ? "is" : "eq", row.organization_id)
       .is("walkthrough_id", null).is("deleted_at", null).select(CATEGORY_COLUMNS).maybeSingle<CategoryRow>()
     : await actor.db.from("node_types").insert({
-      ...patch, owner_id: actor.userId, organization_id: row.organization_id,
+      ...patch, ...link, owner_id: actor.userId, organization_id: row.organization_id,
       template_id: row.id, client_id: crypto.randomUUID(), sort_order: (existing[0]?.sort_order ?? -1) + 1,
     }).select(CATEGORY_COLUMNS).single<CategoryRow>();
   return { category: category(found(data(result), "Category")) };
