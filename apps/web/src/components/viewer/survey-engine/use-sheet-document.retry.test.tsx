@@ -80,3 +80,25 @@ it("opens a file by itself when the internet is back, with a new reader", async 
   expect(answers.asked).toEqual(["a-asset", "b-asset"]);
   expect(started.map((one) => one.destroyed)).toEqual([true, false]);
 });
+
+it("says why a picture did not open, and opens it on the next try", async () => {
+  const pictures = [{ ...floors[0]!, floor_assets: [{ ...floors[0]!.floor_assets![0]!, format: "png" }] }] as FloorRecord[];
+  const image = { width: 4, height: 3, close() {} };
+  const get = vi.fn<() => Promise<Response>>(async () => new Response("", { status: 503 }));
+  const draw = vi.fn(async () => image);
+  vi.stubGlobal("fetch", get);
+  vi.stubGlobal("createImageBitmap", draw);
+  const { result } = renderHook(() => useSheetDocument({ floors: pictures, engine, layout, onPagesLoaded: () => {} }));
+  await waitFor(() => expect(result.current.failures).toEqual({ a: "server" }));
+
+  get.mockResolvedValue(new Response("half a picture"));
+  draw.mockRejectedValueOnce(new DOMException("The source image could not be decoded.", "InvalidStateError"));
+  act(() => result.current.retry("a"));
+  await waitFor(() => expect(result.current.failures).toEqual({ a: "broken" }));
+
+  get.mockResolvedValue(new Response("a picture"));
+  act(() => result.current.retry("a"));
+  await waitFor(() => expect(result.current.states).toEqual({ a: "open" }));
+  expect(result.current.failures).toEqual({});
+  vi.unstubAllGlobals();
+});

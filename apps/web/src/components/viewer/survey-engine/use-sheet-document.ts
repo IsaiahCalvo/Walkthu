@@ -59,7 +59,7 @@ type FloorFile =
 
 export type FloorOpenState = "opening" | "open" | "failed";
 
-/** Why a PDF did not open: Survey's kinds (PDFViewer.jsx pdfLoadError). */
+/** Why a file did not open: Survey's kinds (PDFViewer.jsx pdfLoadError). */
 export type FloorOpenFailure = "locked" | "wrong-password" | "offline" | "unreached" | "server" | "missing" | "broken";
 
 // Safari says "Load failed" where Chrome says "Failed to fetch". pdf.js's own
@@ -109,7 +109,7 @@ function fileIdentity(file: FloorFile) {
 
 async function decodeImage(file: FloorFile): Promise<SheetImage> {
   const response = await fetch(file.signedUrl);
-  if (!response.ok) throw new Error(`Image ${response.status}`);
+  if (!response.ok) throw Object.assign(new Error(`Image ${response.status}`), { status: response.status });
   if (file.asset.format === "heic") {
     const { default: decode } = await import("heic-decode");
     const decoded = await decode({ buffer: new Uint8Array(await response.arrayBuffer()) });
@@ -203,9 +203,9 @@ export function useSheetDocument({
 }): {
   document: SheetDocument | null;
   states: Readonly<Record<string, FloorOpenState>>;
-  /** Each PDF that did not open, and why. */
+  /** Each file that did not open, and why. */
   failures: Readonly<Record<string, FloorOpenFailure>>;
-  /** Opens a failed PDF again, with the password typed for it if there is one. */
+  /** Opens a failed file again, with the password typed for it if there is one. */
   retry: (floorId: string, password?: string) => void;
 } {
   const files = useMemo(() => floorFiles(floors), [floors]);
@@ -274,10 +274,13 @@ export function useSheetDocument({
           (image) => {
             if (cancelled) return;
             setImages((prev) => new Map(prev).set(file.floorId, image));
+            setFailures((prev) => dropKey(prev, file.floorId));
             setStates((prev) => ({ ...prev, [file.floorId]: "open" }));
           },
-          () => {
-            if (!cancelled) setStates((prev) => ({ ...prev, [file.floorId]: "failed" }));
+          (error: unknown) => {
+            if (cancelled) return;
+            setFailures((prev) => ({ ...prev, [file.floorId]: floorOpenFailure(error, false) }));
+            setStates((prev) => ({ ...prev, [file.floorId]: "failed" }));
           },
         );
         continue;
@@ -402,8 +405,7 @@ export function useSheetDocument({
   const document = useMemo(() => {
     if (!specs) return null;
     // Wait for every file the pages need, so the engine lays out once. A
-    // floor that failed to open is left out (its rail row says so); a photo
-    // that failed shows as a blank sheet so its Nodes keep their page.
+    // floor that failed to open is left out, and a card says why.
     for (const spec of specs) {
       const ready = spec.kind === "image" ? images.has(spec.floorId) : docs.has(spec.floorId);
       if (!ready && states[spec.floorId] !== "failed") return null;

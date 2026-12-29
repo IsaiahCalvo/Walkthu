@@ -38,6 +38,17 @@ describe("a plan is stored in a kind every app can draw", () => {
     expect(await plainPicturePlan(new File(["x"], "a.heic"))).toEqual({ error: UNREADABLE_PICTURE });
   });
 
+  it("refuses a picture the page could only show as a blank sheet", async () => {
+    vi.stubGlobal("createImageBitmap", vi.fn(async () => { throw new DOMException("The source image could not be decoded.", "InvalidStateError"); }));
+    expect(await plainPicturePlan(new File(["x"], "half.jpg", { type: "image/jpeg" }))).toEqual({ error: UNREADABLE_PICTURE });
+  });
+
+  it("goes by what is in the file: a JPEG called .HEIC stays a JPEG", async () => {
+    const made = await plainPicturePlan(new File([Uint8Array.from([0xff, 0xd8, 0xff, 0xe0])], "IMG_1.HEIC", { type: "image/heic" }));
+    expect("file" in made && [made.file.name, made.file.type]).toEqual(["IMG_1.jpg", "image/jpeg"]);
+    expect(heicPhotoToJpeg).not.toHaveBeenCalled();
+  });
+
   it("leaves every other file, and an empty one, as it is", async () => {
     for (const file of [new File(["x"], "a.pdf"), new File(["x"], "a.jpg"), new File([], "a.heic")]) {
       expect(await plainPicturePlan(file)).toEqual({ file });

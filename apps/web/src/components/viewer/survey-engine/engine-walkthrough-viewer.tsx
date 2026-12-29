@@ -261,7 +261,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     // A walk of one file goes by the walk's name, with the file's ending.
     let fileName = initialData.floors.length > 1 ? asset?.original_filename || floor.name : name;
     if (fileName && asset?.format === "pdf" && !/\.pdf$/i.test(fileName)) fileName += ".pdf";
-    return { floorId: floor.id, name: fileName || "this document", why: failures[floor.id]! };
+    return { floorId: floor.id, name: fileName || "this document", why: failures[floor.id]!, picture: Boolean(asset && asset.format !== "pdf") };
   }, [failures, initialData.floors, name]);
   const nothingOpened = failedPdf !== null && openFloors.length === 0;
   useEffect(() => (sheet ? registerOpenSheet(sheet) : undefined), [sheet]);
