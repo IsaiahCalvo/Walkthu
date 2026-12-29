@@ -10,6 +10,7 @@ import type { MediaRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 import type { FloorExportAnnotationRecord } from "./assemble-floor-export";
 import { PdfExportError } from "./errors";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
+import { nodeLook } from "./node-look";
 import { normalizeColor, type FloorExportNodeRecord } from "./node-snapshot";
 
 export type SharedLinkData = Pick<
@@ -48,10 +49,12 @@ export function sharedLinkExportSource(
   const importedEdits = Object.values(data.importedPdfAnnotationEditsByAssetPage ?? {}).flat()
     .filter((edit) => edit.floorId === target.floorId && edit.assetId === target.assetId);
   const types = new Map(data.nodeTypes.map((type) => [type.id, type]));
+  const looks = new Map(data.nodeTypes.map((type) => [type.id, nodeLook(type)]));
   const nodes = data.nodes
     .filter((node) => node.floor_id === target.floorId)
     .map((node): FloorExportNodeRecord => {
       const type = node.nodeTypeId ? types.get(node.nodeTypeId) : undefined;
+      const look = type && looks.get(type.id);
       const note = noteToPlainText(data.nodeNotes[node.id]);
       return {
         id: node.id,
@@ -63,6 +66,7 @@ export function sharedLinkExportSource(
         yPct: node.yPct,
         categoryName: type?.name ?? null,
         color: normalizeColor(type?.color ?? null, type?.fill_color ?? null),
+        ...(look ? { look } : {}),
         building: node.building ?? null,
         wing: node.wing ?? null,
         floorLabel: node.floorLabel ?? null,

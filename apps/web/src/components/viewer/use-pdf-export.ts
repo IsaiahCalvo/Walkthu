@@ -494,6 +494,9 @@ export function usePdfExport({
       const strokeAnnotationsByPage = mode === "redact"
         ? (await import("@/lib/pdf-export/redacted-copy")).withOnlyTheseRedactions(allStrokesByPage, redactions)
         : allStrokesByPage;
+      if (nodes.some((node) => node.look?.picture)) {
+        await (await import("@/lib/pdf-export/node-look")).loadNodePictures(nodes, signal);
+      }
       const nodeAnnotationsByPage = mapFloorNodesToExportAnnotations(nodes, target.floorId, names);
       const annotationsByPage = mergeExportAnnotationsByPage(
         strokeAnnotationsByPage,

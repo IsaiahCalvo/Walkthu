@@ -133,6 +133,7 @@ export function unicodePinBadgeImage(
   badge: string,
   boxPt: number,
   fontPt: number,
+  ink = "#ffffff",
 ): PDFRef | null {
   if (typeof OffscreenCanvas === "undefined") return null;
   const scale = Math.min(4, 512 / Math.max(1, boxPt));
@@ -144,7 +145,7 @@ export function unicodePinBadgeImage(
   paint.font = `bold ${fontPt}px ${NODE_EXPORT_FONT_FAMILY}`;
   paint.textAlign = "center";
   paint.textBaseline = "middle";
-  paint.fillStyle = "#ffffff";
+  paint.fillStyle = ink;
   paint.fillText(badge, boxPt / 2, boxPt / 2);
   return registerCanvasImage(doc, paint, sizePx, sizePx);
 }

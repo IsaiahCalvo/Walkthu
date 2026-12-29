@@ -246,6 +246,16 @@ async function embedImages(
 ): Promise<Map<string, PDFRef>> {
   const refs = new Map<string, PDFRef>();
   for (const annotation of annotations) {
+    if (annotation.type === "circle") {
+      // A Category's picture goes in once, for all its Nodes. A bad one leaves them their letters.
+      const src = annotation.pinMarker?.look.picture?.src;
+      const icon = src && !refs.has(src) ? imageBytes(src) : null;
+      if (src && icon) {
+        const embedded = await (icon.kind === "png" ? pdfDoc.embedPng(icon.bytes) : pdfDoc.embedJpg(icon.bytes)).catch(() => null);
+        if (embedded) refs.set(src, embedded.ref);
+      }
+      continue;
+    }
     if (annotation.type !== "image") continue;
     const picture = imageBytes(annotation.src);
     if (!picture) throw new UnsupportedPdfExportError("An image annotation could not be read.");
