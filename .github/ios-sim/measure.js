@@ -60,6 +60,8 @@
 
   const round = (value) => Math.round(value * 10) / 10;
   const typing = "input:not([type=file]):not([type=range]):not([type=checkbox]), textarea, [contenteditable]:not([contenteditable=false])";
+  // An older Android phone makes the page shorter for the keyboard instead.
+  let tallest = 0;
   const field = (el, when) => {
     if (!el.isConnected || document.activeElement !== el) return;
     const box = el.getBoundingClientRect();
@@ -70,12 +72,13 @@
       top: round(box.top - view.offsetTop),
       bottom: round(box.bottom - view.offsetTop),
       keyboardTop: round(view.height),
-      keyboard: round(innerHeight - view.height),
+      keyboard: round(tallest - view.height),
       pageMoved: round(view.offsetTop + scrollY),
     });
   };
   addEventListener("focusin", ({ target }) => {
     if (!target.matches?.(typing)) return;
+    tallest = Math.max(tallest, innerHeight);
     for (const ms of [100, 300, 1200, 5000]) setTimeout(() => field(target, ms), ms);
   });
 

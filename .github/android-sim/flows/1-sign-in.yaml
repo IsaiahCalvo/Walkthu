@@ -6,8 +6,14 @@ name: 1-sign-in
 ---
 - openLink: exp://127.0.0.1:8081
 - extendedWaitUntil:
-    visible: "New / Import|Continue|Allow"
+    visible: "New / Import|Continue|Allow|Wait"
     timeout: 120000
+# A slow phone says so about its own home screen; that box is not the app's.
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: "Wait"
 - tapOn:
     text: "Allow"
     optional: true

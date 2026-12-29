@@ -20,7 +20,8 @@ permissions:
 
 concurrency:
   group: android-sim-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # A label for another check must not stop this one.
+  cancel-in-progress: ${{ github.event.action != 'labeled' || github.event.label.name == 'android-sim' }}
 
 defaults:
   run:
@@ -41,13 +42,19 @@ env:
 
 jobs:
   emulator:
-    name: Web screens on an Android phone
+    name: Web screens on an Android phone (Android ${{ matrix.api == 35 && '15' || '16' }})
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (contains(github.event.pull_request.labels.*.name, 'android-sim') &&
        (github.event.action != 'labeled' || github.event.label.name == 'android-sim'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Android 15 comes with a web engine that does not tell the page about
+        # the clock, the bottom bar or the keyboard; Android 16 with a newer one.
+        api: [35, 36]
     env:
       OUT: ${{ github.workspace }}/android-sim-out
     steps:
@@ -100,7 +107,7 @@ jobs:
       - name: Walk the phone app
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           # With Google's parts, for Chrome: a sign-in or an outside page opens in it.
           target: google_apis
           arch: x86_64
@@ -113,6 +120,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: android-sim-${{ github.run_id }}-${{ github.run_attempt }}
+          name: android-sim-${{ matrix.api }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.OUT }}
           retention-days: 7
