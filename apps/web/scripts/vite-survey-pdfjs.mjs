@@ -6,7 +6,9 @@
 //     leaves JPEG 2000 / JBIG2 images (scanned drawings) off the page;
 //   - puts a Promise.withResolvers polyfill in front of pdf.js and its
 //     worker: 6.4's legacy build dropped it, and Chrome before 119 (older
-//     Android system WebViews) has none, so every PDF failed to open there.
+//     Android system WebViews) has none, so every PDF failed to open there;
+//   - and an ArrayBuffer.transferToFixedLength one, without which words are
+//     missing before Chrome 114.
 // react-pdf's pdf.js (5.4, `pdfjs-dist-v5`) keeps its own public/ assets.
 import fs from "node:fs";
 import path from "node:path";
@@ -32,6 +34,27 @@ export const PROMISE_WITH_RESOLVERS_POLYFILL = `if (typeof Promise.withResolvers
 }
 `;
 
+// Every page's words go to the page through ArrayBuffer.transferToFixedLength
+// (Chrome 114, Safari 17.4), and pdf.js has no stand-in for it. Without it the
+// worker gives up on the page at the first font and says nothing: the page
+// opens with its words, and all that is drawn after them, missing. A copy is
+// enough here, as pdf.js drops the old buffer. KAL-978, 2026-12-29.
+export const TRANSFER_TO_FIXED_LENGTH_POLYFILL = `if (typeof ArrayBuffer.prototype.transferToFixedLength !== 'function') {
+  Object.defineProperty(ArrayBuffer.prototype, 'transferToFixedLength', {
+    configurable: true,
+    writable: true,
+    value: function transferToFixedLength(newLength) {
+      const length = newLength === undefined ? this.byteLength : Number(newLength);
+      const copy = new Uint8Array(length);
+      copy.set(new Uint8Array(this, 0, Math.min(length, this.byteLength)));
+      return copy.buffer;
+    },
+  });
+}
+`;
+
+export const PDFJS_POLYFILLS = PROMISE_WITH_RESOLVERS_POLYFILL + TRANSFER_TO_FIXED_LENGTH_POLYFILL;
+
 const PDFJS_MODULE = /[\\/](legacy[\\/])?build[\\/]pdf(\.worker)?(\.min)?\.mjs$/;
 const PDFJS_WORKER_ASSET = /(^|\/)pdf\.worker(\.min)?-[^/]*\.m?js$/;
 const toPosix = (file) => file.split(path.sep).join("/");
@@ -41,7 +64,7 @@ export function surveyPdfjsRoot(fromDir) {
   return path.dirname(require.resolve("pdfjs-dist/package.json", { paths: [fromDir] }));
 }
 
-/** Only the 6.4 copy: react-pdf's 5.4 still ships its own polyfills. */
+/** Only the 6.4 copy: 5.4's legacy build has its own (reactPdfLegacyPlugin). */
 export function surveyPdfjsPolyfillPlugin(fromDir) {
   const pkgDir = surveyPdfjsRoot(fromDir);
   const root = `${toPosix(pkgDir)}/`;
@@ -52,15 +75,15 @@ export function surveyPdfjsPolyfillPlugin(fromDir) {
     transform(code, id) {
       const file = toPosix(id.split("?")[0]);
       if (!file.startsWith(root) || !PDFJS_MODULE.test(file)) return null;
-      return { code: PROMISE_WITH_RESOLVERS_POLYFILL + code, map: null };
+      return { code: PDFJS_POLYFILLS + code, map: null };
     },
     generateBundle(_options, bundle) {
       for (const file of Object.values(bundle)) {
         if (file.type !== "asset" || !PDFJS_WORKER_ASSET.test(file.fileName)) continue;
         const source = typeof file.source === "string" ? file.source : Buffer.from(file.source).toString("utf8");
         // The worker emitted for 6.4 names its version; react-pdf's 5.4 is left as it is.
-        if (!source.includes(versionMark) || source.startsWith(PROMISE_WITH_RESOLVERS_POLYFILL)) continue;
-        file.source = PROMISE_WITH_RESOLVERS_POLYFILL + source;
+        if (!source.includes(versionMark) || source.startsWith(PDFJS_POLYFILLS)) continue;
+        file.source = PDFJS_POLYFILLS + source;
       }
     },
   };
@@ -91,4 +114,25 @@ export function surveyPdfjsAssetFoldersPlugin(fromDir) {
 
 export function surveyPdfjsPlugins(fromDir) {
   return [surveyPdfjsAssetFoldersPlugin(fromDir), surveyPdfjsPolyfillPlugin(fromDir)];
+}
+
+/**
+ * react-pdf imports pdf.js 5.4's plain build, which throws before Chrome 126
+ * and Safari 18 (URL.parse, Promise.withResolvers). The legacy build is the
+ * same engine with stand-ins for those. Its worker is picked the same way in
+ * src/lib/pdfjs-assets.ts (KAL-978).
+ */
+export function reactPdfLegacyPlugin(fromDir) {
+  const reactPdfRoot = path.dirname(require.resolve("react-pdf/package.json", { paths: [fromDir] }));
+  const pdfjsRoot = path.dirname(require.resolve("pdfjs-dist/package.json", { paths: [reactPdfRoot] }));
+  const importerRoot = `${toPosix(reactPdfRoot)}/`;
+  const legacy = path.join(pdfjsRoot, "legacy/build/pdf.mjs");
+  return {
+    name: "react-pdf-legacy-pdfjs",
+    enforce: "pre",
+    resolveId(source, importer) {
+      if (source !== "pdfjs-dist" || !importer) return null;
+      return toPosix(importer.split("?")[0]).startsWith(importerRoot) ? legacy : null;
+    },
+  };
 }
