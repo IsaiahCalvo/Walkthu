@@ -582,8 +582,11 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
       continue;
     }
     const now = changeRows.list(walkthroughId).find((row) => row.nodeId === change.nodeId);
+    // Undone and deleted again while the first delete was on its way: that one
+    // landed, so there is nothing more to send, whatever the time on the row.
+    const stillDeleted = result.ok && change.deleted && now?.deleted;
     // Something joined while this one was on its way: send again with it.
-    if (now && JSON.stringify(now) !== JSON.stringify(change)) {
+    if (now && !stillDeleted && JSON.stringify(now) !== JSON.stringify(change)) {
       // What just landed is what the next send starts from.
       if (result.ok && !change.deleted && change.base) {
         const { title } = change.fields;
@@ -597,8 +600,9 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
     dropPendingNodeChange(walkthroughId, change.nodeId);
     if (result.ok) {
       sent += 1;
-      if (change.deleted && Object.keys(change.fields).length > 0) {
-        const left = { ...change };
+      const gone = now ?? change;
+      if (change.deleted && Object.keys(gone.fields).length > 0) {
+        const left = { ...gone };
         delete left.deleted;
         delete left.deletedAt;
         delete left.deleteSent;
