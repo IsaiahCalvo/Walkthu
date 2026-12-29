@@ -45,6 +45,15 @@ name: 1-sign-in
 - runScript:
     file: ../../ios-sim/flows/switch.js
     env:
+      SWITCH: look-system
+- runFlow:
+    file: parts/reopen.yaml
+    env:
+      SEEN: "New / Import"
+- takeScreenshot: 1-match-system-light-phone
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
       SWITCH: look-dark
 - runFlow:
     file: parts/reopen.yaml

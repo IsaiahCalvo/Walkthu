@@ -59,7 +59,10 @@ type FloorFile =
 export type FloorOpenState = "opening" | "open" | "failed";
 
 /** Why a PDF did not open: Survey's kinds (PDFViewer.jsx pdfLoadError). */
-export type FloorOpenFailure = "locked" | "wrong-password" | "offline" | "missing" | "broken";
+export type FloorOpenFailure = "locked" | "wrong-password" | "offline" | "unreached" | "server" | "missing" | "broken";
+
+// Safari says "Load failed" where Chrome says "Failed to fetch".
+const UNREACHED = /failed to fetch|load failed|network/i;
 
 export function floorOpenFailure(error: unknown, typedPassword: boolean): FloorOpenFailure {
   if (isPdfPasswordError(error)) return typedPassword ? "wrong-password" : "locked";
@@ -68,6 +71,9 @@ export function floorOpenFailure(error: unknown, typedPassword: boolean): FloorO
   if (name === "InvalidPDFException" || name === "FormatError") return "broken";
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
   if (status === 404 || status === 410 || name === "MissingPDFException") return "missing";
+  // A file that could not be fetched is not a broken file.
+  if (status) return "server";
+  if (status === 0 || UNREACHED.test((error as Error | undefined)?.message ?? "")) return "unreached";
   return "broken";
 }
 

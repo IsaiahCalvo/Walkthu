@@ -21,10 +21,15 @@ function words(why: FloorOpenFailure): string {
       return "Type its password to open it. The file keeps its password.";
     case "offline":
       return "This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.";
+    // Survey's utils/pdfServerTrouble.js.
+    case "unreached":
+      return "We can’t reach the server. Check your connection and try again.";
+    case "server":
+      return "The problem is on our side, not yours. Try again in a minute.";
     case "missing":
       return "Walkthru can’t find this file. It may have been deleted, or you may no longer have access to it.";
     default:
-      return "The file couldn’t be parsed. It may be corrupted or not a valid PDF.";
+      return "Walkthru can’t read that PDF. It may be damaged. Open it in a PDF viewer, save it again, and try that copy.";
   }
 }
 

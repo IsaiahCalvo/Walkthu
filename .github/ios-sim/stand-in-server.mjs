@@ -296,6 +296,11 @@ const switches = {
   },
   "look-light": () => void (look = "light"),
   "look-dark": () => void (look = "dark"),
+  // Match system on a light phone: the page must turn light with it.
+  "look-system"() {
+    look = "system";
+    if (ANDROID) phone("cmd uimode night no");
+  },
   "pages-down": down,
   "pages-up": up,
   offline() {

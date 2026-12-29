@@ -3,7 +3,8 @@
 // they are written to the phone's cache as they come, then on iPhone the share
 // sheet opens (Save to Files, Print, Mail). React Native's Android share sheet
 // takes text only, so on Android the person picks a folder, as
-// features/home/accountExport.ts does.
+// features/home/accountExport.ts does. The picker starts in Documents: Android
+// refuses the phone's top folder and Download.
 import { Platform, Share } from "react-native";
 import * as files from "expo-file-system/legacy";
 import type { ShellFileChunk } from "@walkthrough/shared";
@@ -43,7 +44,7 @@ export const phoneFileStore: ShellFileStore = {
       return;
     }
     const saf = files.StorageAccessFramework;
-    const picked = await saf.requestDirectoryPermissionsAsync();
+    const picked = await saf.requestDirectoryPermissionsAsync(saf.getUriForDirectoryInRoot("Documents"));
     if (!picked.granted) return;
     const target = await saf.createFileAsync(picked.directoryUri, name.replace(/\.[a-z0-9]{1,8}$/i, ""), mime);
     const data = await files.readAsStringAsync(uri, { encoding: files.EncodingType.Base64 });

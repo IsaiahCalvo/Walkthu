@@ -100,6 +100,8 @@ name: 1-sign-in
       - eraseText
       - inputText: "ios-sim@example.com"
 - assertVisible: "ios-sim@example.com"
+# The clock is still white with the keyboard up, after the change from Light.
+- takeScreenshot: 1-typed
 - pressKey: Enter
 - inputText: "stand-in"
 - pressKey: Enter
