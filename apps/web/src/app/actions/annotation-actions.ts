@@ -214,7 +214,33 @@ export async function createAnnotationAction(
     return { ok: false, reason: "Save failed." };
   }
   const result = await executeAnnotationMutation(supabase, mutation.value);
-  if (!result.ok) return result;
+  if (!result.ok) {
+    // Sent before, with others in one go, and the answer got lost: it is saved.
+    const { data: before } =
+      input.annotationId && result.reason === "Invalid annotation mutation."
+        ? await supabase
+            .from("annotations")
+            .select("id,stroke,version,updated_at")
+            .eq("id", annotationId)
+            .eq("walkthrough_id", access.walkthroughId)
+            .is("deleted_at", null)
+            .maybeSingle()
+        : { data: null };
+    if (!before || !isValidAnnotationRevision(before.version)) return result;
+    return {
+      ok: true,
+      annotation: {
+        id: before.id,
+        walkthroughId: mutation.value.walkthroughId,
+        floorId: createOperation.floorId,
+        pageIndex: createOperation.pageIndex,
+        kind: createOperation.kind,
+        stroke: before.stroke as AnnotationStroke,
+        revision: before.version,
+        updatedAt: before.updated_at,
+      },
+    };
+  }
   const annotation = result.annotations[0];
   if (!annotation?.stroke) return { ok: false, reason: "Save failed." };
 

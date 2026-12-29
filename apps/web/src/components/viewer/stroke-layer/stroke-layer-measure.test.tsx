@@ -282,12 +282,24 @@ describe("StrokeLayer measure tools", () => {
         kind: "pen", stroke: input.stroke, revision: 1, updatedAt: "2026-12-23T00:00:00.000Z",
       },
     }));
+    // Several pages save in one go.
+    mutateSavedAnnotationsAction.mockImplementation(async ({ mutationId, operations }) => ({
+      ok: true,
+      mutationId,
+      annotations: operations.map(({ annotationId, stroke }: { annotationId: string; stroke: unknown }) => ({
+        id: annotationId, revision: 1, updatedAt: "2026-12-23T00:00:00.000Z", deletedAt: null, stroke,
+      })),
+    }));
+    const sent = () => [
+      ...createAnnotationAction.mock.calls.map(([input]) => input),
+      ...mutateSavedAnnotationsAction.mock.calls.flatMap(([input]) => input.operations),
+    ];
     await renderLayer("measure-length", [], 3);
     fireEvent(window, new CustomEvent(MEASURE_SET_SCALE_EVENT));
     fireEvent.click(screen.getByRole("radio", { name: "All 3 pages" }));
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(saved.length));
-    const inputs = createAnnotationAction.mock.calls.map(([input]) => input);
+    await waitFor(() => expect(sent()).toHaveLength(saved.length));
+    const inputs = sent();
     expect(inputs.map((input) => input.pageIndex)).toEqual(saved);
     expect(inputs.every((input) => input.stroke.pageScale.ptPerUnit === quarter.ptPerUnit)).toBe(true);
     const note = screen.queryByText(/The scale is set on this page only/);

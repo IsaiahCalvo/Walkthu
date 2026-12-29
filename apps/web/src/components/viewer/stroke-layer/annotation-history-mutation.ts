@@ -7,6 +7,7 @@ import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import { isValidAnnotationRevision } from "@/lib/annotation-mutation";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import type { AnnotationHistoryCommand } from "./annotation-history";
+import { addSaveSize, fitsOneSave, markSaveSize } from "./save-size";
 
 export type ReplayOperation = Exclude<
   AnnotationMutationOperation,
@@ -58,6 +59,30 @@ export function historyCommandForCreate(
         },
       },
     ]),
+  };
+}
+
+/**
+ * Two steps of new marks as one, so taking back a big paste sends 50 marks at
+ * a time. Null when the server would not take them together.
+ */
+export function joinCreateCommands(
+  first: AnnotationHistoryMutationCommand,
+  second: AnnotationHistoryMutationCommand,
+): AnnotationHistoryMutationCommand | null {
+  const isCreate = ({ undo, redo }: AnnotationHistoryMutationCommand) =>
+    undo.changes.every(({ operation }) => operation.type === "delete") &&
+    redo.changes.every(({ operation }) => operation.type === "restore");
+  if (first.walkthroughId !== second.walkthroughId || !isCreate(first) || !isCreate(second)) return null;
+  const redo = [...first.redo.changes, ...second.redo.changes];
+  const size = redo
+    .map(({ annotation }) => markSaveSize(annotation.stroke as AnnotationStroke))
+    .reduce(addSaveSize);
+  if (!fitsOneSave(size)) return null;
+  return {
+    walkthroughId: first.walkthroughId,
+    undo: payload([...first.undo.changes, ...second.undo.changes]),
+    redo: payload(redo),
   };
 }
 
