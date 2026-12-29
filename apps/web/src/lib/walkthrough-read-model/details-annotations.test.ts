@@ -103,7 +103,7 @@ describe("walkthrough detail annotations", () => {
     },
   );
 
-  it("returns an empty list and logs when the page query fails", async () => {
+  it("logs and fails when the page query fails, never an empty page", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const { supabase } = mockSupabase({
       rows: null,
@@ -117,7 +117,7 @@ describe("walkthrough detail annotations", () => {
         floorId: "floor-1",
         pageIndex: 0,
       }),
-    ).resolves.toEqual([]);
+    ).rejects.toThrow("Could not read the annotations.");
 
     expect(consoleError).toHaveBeenCalledWith(
       "[annotations:page]",

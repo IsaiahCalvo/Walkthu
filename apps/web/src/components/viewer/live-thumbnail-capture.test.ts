@@ -76,7 +76,12 @@ describe("serializeStrokeLayer", () => {
     expect(out).not.toContain("data-stroke-hit-segment");
   });
 
-  it("turns saved text boxes into SVG text and drops open editors", () => {
+  it("turns saved text boxes into SVG text, line by line, and drops open editors", () => {
+    // jsdom lays nothing out: letters 6 px wide, a line of 15 px after each break.
+    Range.prototype.getClientRects = function (this: Range) {
+      const before = this.startContainer.textContent!.slice(0, this.startOffset).split("\n");
+      return [new DOMRect(before.at(-1)!.length * 6 + 4, before.length * 15 - 15, 6, 15)] as unknown as DOMRectList;
+    };
     const svg = strokeSvg(
       '<foreignObject x="10" y="20" width="100" height="40"><div style="font-size: 12px; color: blue;">Door\nhere</div></foreignObject>' +
         '<foreignObject x="0" y="0" width="10" height="10"><textarea>draft</textarea></foreignObject>',
@@ -87,6 +92,8 @@ describe("serializeStrokeLayer", () => {
     expect(out).toContain("<tspan");
     expect(out).toContain("Door");
     expect(out).toContain("here");
+    expect(out.match(/<tspan x="14"/g)).toHaveLength(2);
+    expect(document.querySelector("body > .viewer-editorial")).toBeNull();
   });
 
   it("returns an empty string when nothing is drawn", () => {
@@ -136,6 +143,13 @@ describe("pageThumbnailSignature", () => {
     const signs = [{}, { left: 30 }, { style: { stroke: "#0000ff" } }, { hidden: true }].map(sign);
     expect(new Set(signs).size).toBe(4);
     expect(sign({})).toBe(signs[0]);
+  });
+
+  it("knows a Node by its Category's picture, not by the signed address of the day", () => {
+    const signed = (day: string) =>
+      pageThumbnailSignature("asset", { strokesSvg: null, pins: [{ ...pin, picture: `https://files/cam.png?day=${day}` }] });
+    expect(signed("1")).toBe(signed("2"));
+    expect(signed("1")).not.toBe(pageThumbnailSignature("asset", { strokesSvg: null, pins: [pin] }));
   });
 
   it("hashes deterministically", () => {
@@ -302,6 +316,20 @@ describe("findPageThumbnailParts under Survey's page engine (KAL-953)", () => {
   it("draws from the engine's page canvas for an upright page", () => {
     const { pageDiv, canvas } = enginePage("eng:0", false);
     expect(findPageThumbnailParts("eng:0")?.base).toBe(canvas);
+    pageDiv.remove();
+  });
+
+  it("takes the highlights, which the page keeps in a box of their own", () => {
+    const { pageDiv } = enginePage("eng:2", false);
+    const tint = document.createElement("div");
+    tint.dataset.pageTint = "eng:2";
+    tint.appendChild(strokeSvg('<path d="M0 5 L90 5" stroke="#ffeb3b"></path>'));
+    pageDiv.appendChild(tint);
+    const parts = findPageThumbnailParts("eng:2")!;
+    expect(parts.tintsSvg).toContain("M0 5 L90 5");
+    expect(pageThumbnailSignature("asset", parts)).not.toBe(
+      pageThumbnailSignature("asset", { ...parts, tintsSvg: null }),
+    );
     pageDiv.remove();
   });
 

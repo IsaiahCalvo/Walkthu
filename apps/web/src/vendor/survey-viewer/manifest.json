@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "9740a6df9a495382e208b971e551c4e6fa4e9f1e",
+  "surveyCommit": "f1e8ae1477beeaecc22099ea12561898242a87e6",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -357,7 +357,7 @@
     "src/utils/measure/drawReadout.js": "e4f516aad67432b51832b57162728d3a792410cd7a1861f2d7e699822aabe932",
     "src/utils/measure/measureFormat.js": "6986a4820ddaab700200d0c2098d4939ca717663f331573fce16085c75d97c02",
     "src/utils/measure/measureKeys.js": "fe42621f89f65a918949c69cd52d5fff8df51962a02e6fe112a1663e526b31a6",
-    "src/utils/measure/measureScale.js": "c3e0c1ae2dfbf0c9d85172a8d320b687e44d13154173dad43d439f41b9903946",
+    "src/utils/measure/measureScale.js": "c2a670229da0fd9e05f5b3ad3f5d1e5b9bffd1001bef7422fb0eac5ac6dca801",
     "src/utils/measure/realLength.js": "ac68c7682d560272aed8e9e55cc0fa71acd1637ffe5a3b428f9811d3155655f0",
     "src/utils/measure/segmentCaptions.js": "6c65da2fdc151614c42ede4b6c0a8a09e7430d015633dca5de66e5e98fee1df2",
     "src/utils/menuItems.js": "12dbd644f1b02a023bded695becc99ed23e4a90a13324168a90e43ba2d70e656",

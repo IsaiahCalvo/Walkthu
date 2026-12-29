@@ -53,6 +53,8 @@ export async function loadAnnotationsByPage({
       walkthroughId,
       ...pgrErrorFields(annotationsErr),
     });
+    // An empty answer would show a page as if nothing were drawn on it.
+    throw new Error("Could not read the annotations.");
   }
 
   return mapAnnotationsByPage(annotationRows);
@@ -90,6 +92,8 @@ export async function loadAnnotationsForPage({
       pageIndex,
       ...pgrErrorFields(annotationsErr),
     });
+    // An empty answer would show a page as if nothing were drawn on it.
+    throw new Error("Could not read the annotations.");
   }
 
   return mapAnnotationsByPage(annotationRows)[annotationPageKey(floorId, pageIndex)] ?? [];

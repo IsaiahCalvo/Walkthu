@@ -162,6 +162,39 @@ describe("useStrokeAnnotationState", () => {
     }
   });
 
+  it("says so when a page's marks never come, and Try again reads them", async () => {
+    vi.useFakeTimers();
+    const shown: { id: string; message: string; action: { label: string; onClick: () => void } }[] = [];
+    const dismissed: string[] = [];
+    const onToast = (event: Event) => shown.push((event as CustomEvent).detail);
+    const onDismiss = (event: Event) => dismissed.push((event as CustomEvent).detail.id);
+    window.addEventListener("app-toast", onToast);
+    window.addEventListener("app-toast-dismiss", onDismiss);
+    try {
+      const fetchMock = vi.fn(async () => new Response("{}", { status: 500 }));
+      vi.stubGlobal("fetch", fetchMock);
+      render(<HookHarness />);
+      fireEvent.click(screen.getByRole("button", { name: "Load page" }));
+      await act(() => vi.advanceTimersByTimeAsync(4_000));
+      expect(shown).toHaveLength(0);
+      await act(() => vi.advanceTimersByTimeAsync(1_000));
+      expect(shown).toHaveLength(1);
+      expect(shown[0]!.message).toBe(
+        "Couldn’t load the annotations on a page. The problem is on our side, not yours. Try again in a minute.",
+      );
+
+      fetchMock.mockImplementation(async () =>
+        new Response(JSON.stringify({ annotations: [annotationRecord({ id: "server-1" })] }), { status: 200 }));
+      await act(async () => shown[0]!.action.onClick());
+      expect(screen.getByTestId("ids").textContent).toBe("server-1");
+      expect(dismissed).toEqual([shown[0]!.id]);
+    } finally {
+      window.removeEventListener("app-toast", onToast);
+      window.removeEventListener("app-toast-dismiss", onDismiss);
+      vi.useRealTimers();
+    }
+  });
+
   it("loads every sheet at once and skips those sheets' own fetch", async () => {
     const fetchMock = vi.fn(async (url: string) =>
       url.endsWith("/annotations/all")
