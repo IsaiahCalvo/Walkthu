@@ -49,7 +49,7 @@ vi.mock("./pin-layer/use-global-workspace-audio", () => ({
 vi.mock("./pin-layer/use-global-workspace-notes", () => ({
   useGlobalWorkspaceNotes: () => ({ content: null, handleNotesChange: () => {}, conflict: null }),
 }));
-vi.mock("./pin-layer/deferred-tiptap-editor", () => ({ DeferredTipTapEditor: () => null }));
+vi.mock("./pin-layer/deferred-tiptap-editor", () => ({ DeferredTipTapEditor: () => null, loadNotesEditor: async () => {} }));
 vi.mock("./pin-layer/global-workspace-media-tab", () => ({ GlobalWorkspaceMediaTab: () => <p>Media tab</p> }));
 vi.mock("./pin-layer/global-workspace-audio-tab", () => ({ GlobalWorkspaceAudioTab: () => null }));
 vi.mock("./pin-layer/global-workspace-meeting-notes-tab", () => ({ GlobalWorkspaceMeetingNotesTab: () => null }));

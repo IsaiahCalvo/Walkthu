@@ -32,7 +32,7 @@ vi.mock("@/app/actions/transcript-actions", () => ({
 vi.mock("./use-global-workspace-notes", () => ({
   useGlobalWorkspaceNotes: () => ({ content: null, handleNotesChange: () => {}, conflict: null }),
 }));
-vi.mock("./deferred-tiptap-editor", () => ({ DeferredTipTapEditor: () => null }));
+vi.mock("./deferred-tiptap-editor", () => ({ DeferredTipTapEditor: () => null, loadNotesEditor: async () => {} }));
 vi.mock("./global-workspace-pending-recordings", () => ({ GlobalWorkspacePendingRecordings: () => null }));
 
 function take(id: string, startedAt: string, endedAt: string | null): AudioRecordingRecord {

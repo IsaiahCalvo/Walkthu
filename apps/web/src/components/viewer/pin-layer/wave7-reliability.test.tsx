@@ -22,6 +22,7 @@ vi.mock("./draft-resend", () => ({
 
 vi.mock("@/lib/pending-media", () => ({
   listPendingMedia: vi.fn(async () => []),
+  hearMediaGone: () => () => {},
 }));
 
 vi.mock("./media-upload-or-keep", () => ({
