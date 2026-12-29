@@ -1,5 +1,6 @@
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
+import { categoryPictureFailed, useCategoryPicture } from "@/lib/category-picture";
 import { useDragCursor } from "@/lib/drag-motion";
 import { getNodeDockGlyphText } from "./node-dock-model";
 
@@ -93,7 +94,7 @@ export function DockTile({
   ringColor,
   fillColor,
   textColor,
-  iconUrl,
+  iconUrl: pictureUrl,
   iconMode,
   iconOffsetX,
   iconOffsetY,
@@ -109,6 +110,7 @@ export function DockTile({
   onPointerCancel,
 }: DockTileProps) {
   useDragCursor(dragging);
+  const iconUrl = useCategoryPicture(pictureUrl);
   const isFullbleed = iconMode === "fullbleed" && Boolean(iconUrl);
   const offX = iconOffsetX ?? 0;
   const offY = iconOffsetY ?? 0;
@@ -183,6 +185,7 @@ export function DockTile({
         {iconUrl ? (
           <img
             src={iconUrl}
+            onError={() => categoryPictureFailed(iconUrl)}
             alt=""
             className={
               isFullbleed

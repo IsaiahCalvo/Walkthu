@@ -32,6 +32,7 @@ import {
 } from "./pin-coords";
 import type { PinLayerAction } from "./pin-state";
 import { saveNodeMove } from "./save-node-move";
+import { categoryPictureFailed, useCategoryPicture } from "@/lib/category-picture";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "../viewer-active-state";
 import { useIsReadonly } from "../viewer-mode";
@@ -408,8 +409,9 @@ export function Pin({
     viewRotation ? ` rotate(${-viewRotation}deg)` : ""
   }`;
 
+  const pictureUrl = useCategoryPicture(nodeType?.iconSignedUrl);
   const isFullbleed =
-    nodeType?.icon_mode === "fullbleed" && Boolean(nodeType?.iconSignedUrl);
+    nodeType?.icon_mode === "fullbleed" && Boolean(pictureUrl);
   const iconOffX = nodeType?.icon_offset_x ?? 0;
   const iconOffY = nodeType?.icon_offset_y ?? 0;
   const iconScale = nodeType?.icon_scale ?? 1;
@@ -512,10 +514,11 @@ export function Pin({
           style={{ boxShadow: ringBoxShadow }}
         />
       ) : null}
-      {nodeType?.iconSignedUrl ? (
+      {nodeType && pictureUrl ? (
         isFullbleed ? (
           <img
-            src={nodeType.iconSignedUrl}
+            src={pictureUrl}
+              onError={() => categoryPictureFailed(pictureUrl)}
             alt=""
             className="h-full w-full object-contain"
             style={{ transform: iconTransform, transformOrigin: "center center" }}
@@ -524,7 +527,8 @@ export function Pin({
         ) : (
           <span className="absolute inset-0 overflow-hidden rounded-full">
             <img
-              src={nodeType.iconSignedUrl}
+              src={pictureUrl}
+              onError={() => categoryPictureFailed(pictureUrl)}
               alt=""
               className="h-full w-full rounded-full object-cover"
               style={{ transform: iconTransform, transformOrigin: "center center" }}

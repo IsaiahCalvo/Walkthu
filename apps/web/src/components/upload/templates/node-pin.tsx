@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { categoryPictureFailed, useCategoryPicture } from "@/lib/category-picture";
 import {
   DEFAULT_FILL,
   DEFAULT_RING,
@@ -47,7 +48,7 @@ export function NodePin({
   const resolved = resolveNodeGlyph({
     name: type.name,
     glyph: type.glyph,
-    iconSignedUrl: type.iconUrl,
+    iconSignedUrl: useCategoryPicture(type.iconUrl),
   });
   const isFullbleed = type.iconMode === "fullbleed" && resolved.kind === "icon";
   const offX = type.iconOffsetX ?? 0;
@@ -68,6 +69,7 @@ export function NodePin({
       >
         <img
           src={resolved.url}
+          onError={() => categoryPictureFailed(resolved.url)}
           alt=""
           className="h-full w-full object-contain"
           style={{ transform: iconTransform, transformOrigin: "center center" }}
@@ -104,6 +106,7 @@ export function NodePin({
       {resolved.kind === "icon" ? (
         <img
           src={resolved.url}
+          onError={() => categoryPictureFailed(resolved.url)}
           alt=""
           className="h-full w-full object-cover"
           style={{ transform: iconTransform, transformOrigin: "center center" }}

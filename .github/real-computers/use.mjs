@@ -54,7 +54,15 @@ async function playwrightHands(page, close, reopen) {
     drag: async (points) => {
       await page.mouse.move(...points[0]);
       await page.mouse.down();
-      for (const point of points.slice(1)) await page.mouse.move(...point, { steps: 6 });
+      // A hand's speed: 6 stops on each stretch, a frame apart.
+      let from = points[0];
+      for (const point of points.slice(1)) {
+        for (let i = 1; i <= 6; i += 1) {
+          await page.mouse.move(from[0] + ((point[0] - from[0]) * i) / 6, from[1] + ((point[1] - from[1]) * i) / 6);
+          await wait(17);
+        }
+        from = point;
+      }
       await page.mouse.up();
     },
     click: (x, y) => page.mouse.click(x, y),
@@ -129,6 +137,22 @@ async function openSafari() {
     },
     reload: () => call("POST", `${at}/refresh`, {}),
     shot: async (name) => writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await call("GET", `${at}/screenshot`), "base64")),
+    // What the page says about itself, for a screen that stays empty.
+    why: async (when) => {
+      const answer = await call("POST", `${at}/execute/async`, { args: [], script: `
+        const done = arguments[arguments.length - 1];
+        const said = { state: document.visibilityState, focus: document.hasFocus(), size: [innerWidth, innerHeight], words: document.body.innerText.replace(/\\s+/g, " ").slice(0, 200) };
+        const at = document.elementsFromPoint(innerWidth / 2, innerHeight / 2).slice(0, 8);
+        said.middle = at.map((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return [e.tagName, (e.id || e.getAttribute("data-testid") || String(e.className)).slice(0, 60), "opacity " + c.opacity, c.visibility, [r.x, r.y, r.width, r.height].map(Math.round).join()].join(" "); });
+        said.moving = document.getAnimations().map((a) => [a.animationName || a.transitionProperty, a.playState, a.currentTime].join(" ")).slice(0, 12);
+        let frames = 0; const count = () => { frames += 1; requestAnimationFrame(count); }; requestAnimationFrame(count);
+        const scripts = [...document.querySelectorAll("script[type=module][src]")].map((e) => e.src);
+        Promise.allSettled(scripts.map((src) => import(src))).then((all) => {
+          said.scripts = all.map((one, i) => scripts[i].split("/").pop() + " " + (one.status === "fulfilled" ? "ran" : String(one.reason)));
+          setTimeout(() => { said.frames = frames; done(said); }, 1000);
+        });` }).catch((error) => String(error));
+      console.log(`  ${when}: ${JSON.stringify(answer, null, 1)}`);
+    },
     close: async () => { await call("DELETE", at).catch(() => {}); driver.kill(); },
   };
 }
@@ -195,9 +219,11 @@ try {
   await wait(1000);
   await h.shot("1-first-screen");
   screen("1-first-screen");
+  if (h.why) await h.why("first screen");
   await press("Continue without an account");
   await h.file('input[type="file"]', PLAN);
   await opened("a drawing opens, and its page is painted");
+  if (h.why) await h.why("after the file");
   await wait(1500);
   await h.shot("2-drawing");
 
