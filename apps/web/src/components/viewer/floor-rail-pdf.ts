@@ -1,5 +1,6 @@
 import { turnToward, type TextTurn } from "@/lib/text-markup";
 import { pdfjsFontOptions, pdfWorkerUrl } from "@/lib/pdfjs-assets";
+import { askAgainForPdfReader } from "@/lib/pdf-reader";
 import { pdfPasswordFor } from "@/lib/pdf-passwords";
 import { loadCachedPdfBytesWithin } from "@/lib/device-cache/pdf-byte-cache";
 import type { SearchRectangle, SheetEntry } from "./floor-rail-model";
@@ -273,8 +274,13 @@ function getPdfjs(): Promise<PdfjsModule> {
   if (!pdfjsPromise) {
     pdfjsPromise = import("react-pdf").then((mod) => {
       mod.pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+      askAgainForPdfReader(mod.pdfjs);
       pdfjsResolved = mod.pdfjs;
       return mod.pdfjs;
+    });
+    // Not loaded now (no internet) is no reason never to ask again.
+    pdfjsPromise.catch(() => {
+      pdfjsPromise = null;
     });
   }
   return pdfjsPromise;

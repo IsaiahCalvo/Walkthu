@@ -1,4 +1,5 @@
 import { pdfjsFontOptions, pdfWorkerUrl } from "@/lib/pdfjs-assets";
+import { askAgainForPdfReader } from "@/lib/pdf-reader";
 type PdfDocumentTask = {
   promise: Promise<unknown>;
   destroy: () => void;
@@ -25,6 +26,7 @@ export async function renderPdfThumbnail(
 ) {
   const { pdfjs } = await import("react-pdf");
   pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+  askAgainForPdfReader(pdfjs);
   const task = pdfjs.getDocument({ ...pdfjsFontOptions, url });
   onTask(task);
   const pdf = (await task.promise) as PdfDocumentProxyLike;

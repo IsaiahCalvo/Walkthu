@@ -1,4 +1,5 @@
 import { pdfjsFontOptions, pdfWorkerUrl } from "@/lib/pdfjs-assets";
+import { askAgainForPdfReader } from "@/lib/pdf-reader";
 export type PdfFirstPagePreview = {
   blob: Blob;
   width: number;
@@ -19,6 +20,7 @@ export async function createPdfFirstPagePreview(
   // react-pdf sets its own default ("pdf.worker.mjs"), which this app does
   // not serve, so `||=` never took effect and pdf.js fell back to a fake worker.
   pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+  askAgainForPdfReader(pdfjs);
   const bytes = new Uint8Array(await file.arrayBuffer());
   const loadingTask = pdfjs.getDocument({ ...pdfjsFontOptions, data: bytes });
   const document = await loadingTask.promise;

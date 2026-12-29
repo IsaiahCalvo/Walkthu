@@ -5,6 +5,7 @@ import { looksLikePdf } from "@/lib/device-cache/pdf-byte-cache";
 import { newDeviceWalkthrough, type DeviceWalkthrough } from "@/lib/device-walkthrough/model";
 import { DEVICE_WALKTHROUGH_MAX_BYTES, addDeviceWalkthrough } from "@/lib/device-walkthrough/store";
 import { pdfWorkerUrl, pdfjsFontOptions } from "@/lib/pdfjs-assets";
+import { askAgainForPdfReader } from "@/lib/pdf-reader";
 
 const MAX_MB = Math.round(DEVICE_WALKTHROUGH_MAX_BYTES / (1024 * 1024));
 export const EMPTY_FILE = "This file is empty.";
@@ -39,6 +40,7 @@ async function pdfRefusal(bytes: ArrayBuffer): Promise<string | null> {
   try {
     const { pdfjs } = await import("react-pdf");
     pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+    askAgainForPdfReader(pdfjs);
     // pdf.js hands the bytes to its worker, so it gets a copy.
     const task = pdfjs.getDocument({ ...pdfjsFontOptions, data: new Uint8Array(bytes.slice(0)) });
     try {

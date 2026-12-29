@@ -19,6 +19,8 @@ describe("a PDF that does not open (KAL-1001)", () => {
     expect(floorOpenFailure(named("ResponseException", { status: 503 }), false)).toBe("server");
     expect(floorOpenFailure(new TypeError("Failed to fetch"), false)).toBe("unreached");
     expect(floorOpenFailure(new TypeError("Load failed"), false)).toBe("unreached");
+    // Firefox and Safari, when pdf.js's own reader did not load (KAL-1048).
+    expect(floorOpenFailure(new Error('Setting up fake worker failed: "Importing a module script failed.".'), false)).toBe("unreached");
     expect(floorOpenFailure(new Error("Something else"), false)).toBe("broken");
   });
 

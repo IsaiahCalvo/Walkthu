@@ -1,3 +1,4 @@
+import { askAgainForPdfReader } from "./pdf-reader";
 import PowerPoint from "pptxgenjs";
 
 export { PPTX_FILE_TYPE as PPTX_CONTENT_TYPE } from "./walk-file-formats";
@@ -142,6 +143,7 @@ export async function renderPowerPointPlan(pdf: Blob, title: string): Promise<Pl
   const { pdfjs } = await import("react-pdf");
   const { pdfjsFontOptions, pdfWorkerUrl } = await import("./pdfjs-assets");
   pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+  askAgainForPdfReader(pdfjs);
   const task = pdfjs.getDocument({ ...pdfjsFontOptions, data: new Uint8Array(await pdf.arrayBuffer()) });
   try {
     const source = await task.promise;

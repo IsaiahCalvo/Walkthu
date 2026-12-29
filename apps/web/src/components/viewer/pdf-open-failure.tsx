@@ -20,7 +20,7 @@ function words(why: FloorOpenFailure): string {
     case "wrong-password":
       return "Type its password to open it. The file keeps its password.";
     case "offline":
-      return "This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.";
+      return "This document isn’t kept on this device, so it needs a connection to open. It opens by itself when you’re back online.";
     // Survey's utils/pdfServerTrouble.js.
     case "unreached":
       return "We can’t reach the server. Check your connection and try again.";
