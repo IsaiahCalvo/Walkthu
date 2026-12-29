@@ -2067,6 +2067,14 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 [role="dialog"][aria-labelledby="settings-dialog-title"] {
   height: min(760px, 90vh);
 }
+/* The open left panel's room, written on the boxes that use it and on nothing
+   inside them (components/viewer/left-panel-room.ts). */
+@property --left-panel-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* Phone: the full-screen page clears the notch and the home bar itself, its
    24px close gets a 44px pad for a finger, and the sections are Survey's
    48px strip under a hairline: every name on one line, the strip scrolling

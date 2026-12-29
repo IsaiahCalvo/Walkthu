@@ -1,10 +1,11 @@
 "use client";
 
 import { publishPhoneDockWorkspace, readPhoneDockHub, usePhoneDockShown } from "../phone-dock-store";
-import { useEffect, useLayoutEffect, useState, type Dispatch, type ReactElement } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type ReactElement } from "react";
 import { createPortal } from "react-dom";
+import { BeforeCommit } from "../before-commit";
 import { viewerScopeForId } from "../viewer-scope";
-import { beginPanelGlide } from "@/lib/panel-glide";
+import { beginPanelGlide, type PanelGlide } from "@/lib/panel-glide";
 import { usePhoneWidth } from "../use-phone-width";
 import { usePanelsOverlay } from "@/lib/phone-layout";
 import type {
@@ -177,22 +178,28 @@ export function GlobalWorkspacePanel({
   // dragged narrow): the strip keeps its room and the open panel covers the
   // drawing, as on a phone, so the drawing column never drops to nothing.
   const overlay = usePanelsOverlay();
+  const width = isPhone ? "0px" : open && !overlay ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH;
+  const glideRef = useRef<PanelGlide | null>(null);
+  const measureBefore = () => {
+    glideRef.current = beginPanelGlide(viewerScopeForId(portalRootId));
+  };
   useLayoutEffect(() => {
+    const measured = glideRef.current;
+    glideRef.current = null;
     const scope = viewerScopeForId(portalRootId);
     if (!scope) return;
-    const width = isPhone ? "0px" : open && !overlay ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH;
     if (scope.style.getPropertyValue("--notes-rail-width") === width) return;
     // The first write matches the viewer's own default (viewer-room.css),
     // so there is nothing to glide from on mount.
     const glide = scope.style.getPropertyValue("--notes-rail-width")
-      ? beginPanelGlide(scope)
+      ? (measured ?? beginPanelGlide(scope))
       : null;
     scope.style.setProperty(
       "--notes-rail-width",
       width,
     );
     glide?.play();
-  }, [open, isPhone, overlay, portalRootId]);
+  }, [width, portalRootId]);
   // Cleared only when the rail goes: clearing it between two widths would
   // hide the old width from the glide above.
   useLayoutEffect(() => {
@@ -323,7 +330,10 @@ export function GlobalWorkspacePanel({
 
   if (!portalTarget) return null;
   return createPortal(
-    rail,
+    <>
+      <BeforeCommit change={width} read={measureBefore} />
+      {rail}
+    </>,
     portalTarget,
   );
 }

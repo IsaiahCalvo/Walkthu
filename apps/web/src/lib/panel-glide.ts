@@ -624,7 +624,11 @@ export function beginPanelGlide(scope: HTMLElement | null | undefined): PanelGli
   };
 }
 
+/** A gap past this holds the glide back. */
 const STALL_MS = 50;
+/** The first frames carry the biggest steps, and the panel is put up in them: one missed frame is enough. */
+const FIRST_STALL_MS = 25;
+const FIRST_FRAMES = 2;
 const FRAME_MS = 1000 / 60;
 const guarded = new Set<number>();
 
@@ -642,11 +646,13 @@ export function keepGlideThroughStalls(startedAt: number) {
   guarded.add(startedAt);
   let start = startedAt;
   let last = startedAt;
+  let seen = 0;
   const look = () => {
     const now = Number(document.timeline.currentTime);
     const late = now - last - FRAME_MS;
     last = now;
-    if (late > STALL_MS - FRAME_MS) {
+    seen += 1;
+    if (late > (seen <= FIRST_FRAMES ? FIRST_STALL_MS : STALL_MS) - FRAME_MS) {
       for (const anim of document.getAnimations()) {
         if (anim.startTime != null && Math.abs(Number(anim.startTime) - start) < 0.5) anim.startTime = start + late;
       }
@@ -658,9 +664,17 @@ export function keepGlideThroughStalls(startedAt: number) {
   requestAnimationFrame(look);
 }
 
-/** Makes `change` (a panel opening or closing) in one glide. */
-export function glidePanelChange(scope: HTMLElement | null | undefined, change: () => void) {
-  const glide = beginPanelGlide(scope);
+/**
+ * Makes `change` (a panel opening or closing) in one glide. `measured` is the
+ * glide begun before React wrote anything (components/viewer/before-commit.tsx),
+ * which costs nothing; without it the page is measured here.
+ */
+export function glidePanelChange(
+  scope: HTMLElement | null | undefined,
+  change: () => void,
+  measured?: PanelGlide | null,
+) {
+  const glide = measured ?? beginPanelGlide(scope);
   change();
   glide?.play();
 }
