@@ -89,6 +89,8 @@ export type ViewerHistoryApi = {
       join?: (
         before: AnnotationHistoryCommand<unknown>,
       ) => AnnotationHistoryCommand<unknown> | null;
+      /** Kept on this device with no connection: it does not wait for a save. */
+      offline?: boolean;
     },
   ) => void;
   /**
@@ -237,7 +239,7 @@ export function ViewerHistoryProvider({
       commitStep(
         { walkthroughId: command.walkthroughId, undo: step, redo: step },
         {
-          ignoreMutationGate: kind !== "annotation",
+          ignoreMutationGate: kind !== "annotation" || options?.offline === true,
           merge: groupId
             ? (top) => {
                 if (top.undo.groupId !== groupId) return null;

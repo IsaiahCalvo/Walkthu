@@ -2,13 +2,61 @@
 
 import { useCallback } from "react";
 import type { AnnotationMutationRow } from "@/lib/annotation-mutation";
-import { mutateSavedAnnotationsAction } from "@/lib/device-walkthrough/annotation-saves";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import { mutateSavedAnnotationsAction, throwIfNoAnswer } from "@/lib/device-walkthrough/annotation-saves";
 import type { OptimisticAnnotationPatch } from "./stroke-layer-model";
 import {
+  keptRow,
   recordForRow,
   renewHistoryCommand,
+  type AnnotationHistoryChange,
   type AnnotationHistoryMutationCommand,
+  type ReplayOperation,
 } from "./annotation-history-mutation";
+import { hasPendingMarkChangeFor, keepPendingMarkChange } from "./stroke-outbox";
+import { isOfflineNetworkError } from "./use-stroke-annotation-actions";
+
+/** Where an Undo or Redo goes when the server can't be reached. */
+export type OfflineReplay = {
+  /** Replays the step on a mark that was never sent. Null when it is not one. */
+  onUnsentMark: (operation: ReplayOperation) => AnnotationMutationRow | null;
+  /** Sends what waits, if the server is there. */
+  sendKept: () => void;
+};
+
+/**
+ * Keeps a replayed step on this device, behind the edits already waiting there.
+ * Answers with the rows the server will give it, or null with no room left.
+ */
+function keepReplay(
+  walkthroughId: string,
+  mutationId: string,
+  changes: readonly AnnotationHistoryChange[],
+): AnnotationMutationRow[] | null {
+  if (isDeviceWalkthrough(walkthroughId)) return null;
+  const updatedAt = new Date().toISOString();
+  const rows = changes.map(({ annotation, operation }) =>
+    keptRow(
+      operation.annotationId,
+      operation.expectedRevision + 1,
+      updatedAt,
+      operation.type === "update" ? operation.stroke : operation.type === "restore" ? annotation.stroke : null,
+    ),
+  );
+  const kept = keepPendingMarkChange(walkthroughId, {
+    mutationId,
+    operations: changes.map(({ operation }) => operation),
+    patches: rows.map((row, index) => ({
+      annotationId: row.id,
+      stroke: row.stroke ?? null,
+      revision: row.revision,
+      ...(changes[index]!.operation.type === "restore"
+        ? { restored: { ...changes[index]!.annotation, revision: row.revision } }
+        : {}),
+    })),
+  });
+  return kept ? rows : null;
+}
 
 export function useAnnotationHistoryActions({
   walkthroughId,
@@ -18,6 +66,7 @@ export function useAnnotationHistoryActions({
   onFailure,
   onSuccess,
   onReconcileRows,
+  offline,
 }: {
   walkthroughId: string;
   setAnnotationPatch: (annotationId: string, patch: OptimisticAnnotationPatch) => void;
@@ -26,6 +75,7 @@ export function useAnnotationHistoryActions({
   onFailure?: (reason: string) => void;
   onSuccess?: () => void;
   onReconcileRows?: (rows: readonly AnnotationMutationRow[]) => void;
+  offline?: { readonly current: OfflineReplay | null };
 }) {
   const applyOptimistic = useCallback(
     (change: AnnotationHistoryMutationCommand["undo"]["changes"][number]) => {
@@ -67,39 +117,51 @@ export function useAnnotationHistoryActions({
     ) => {
       if (command.walkthroughId !== walkthroughId) return { ok: false } as const;
       const payload = command[direction];
-      for (const change of payload.changes) applyOptimistic(change);
-
-      let result: Awaited<ReturnType<typeof mutateSavedAnnotationsAction>> | null =
-        null;
-      try {
-        result = await mutateSavedAnnotationsAction({
-          walkthroughId,
-          mutationId: payload.mutationId,
-          operations: payload.changes.map((change) => change.operation),
-        });
-      } catch {
-        result = { ok: false, reason: "Connection interrupted." };
+      // A mark drawn offline and not sent yet changes on this device alone.
+      const unsent = new Map<string, AnnotationMutationRow>();
+      for (const { operation } of payload.changes) {
+        const row = offline?.current?.onUnsentMark(operation);
+        if (row) unsent.set(row.id, row);
       }
-      if (
-        !result ||
-        !result.ok ||
-        !Array.isArray(result.annotations) ||
-        result.annotations.length !== payload.changes.length
-      ) {
-        for (const change of payload.changes) rollback(change);
-        onFailure?.(
-          result && !result.ok && typeof result.reason === "string"
-            ? result.reason
-            : "Save failed.",
-        );
+      const changes = payload.changes.filter(({ operation }) => !unsent.has(operation.annotationId));
+      for (const change of changes) applyOptimistic(change);
+
+      let saved: readonly AnnotationMutationRow[] | null = changes.length === 0 ? [] : null;
+      let reason = "Save failed.";
+      if (offline && changes.some(({ operation }) => hasPendingMarkChangeFor(walkthroughId, operation.annotationId))) {
+        saved = keepReplay(walkthroughId, payload.mutationId, changes);
+        if (saved) offline.current?.sendKept();
+      }
+      if (!saved) {
+        try {
+          const answer = mutateSavedAnnotationsAction({
+            walkthroughId,
+            mutationId: payload.mutationId,
+            operations: changes.map((change) => change.operation),
+          });
+          const result = await (offline ? throwIfNoAnswer(answer) : answer);
+          if (result?.ok && Array.isArray(result.annotations) && result.annotations.length === changes.length) {
+            saved = result.annotations;
+          } else if (result && !result.ok && typeof result.reason === "string") {
+            reason = result.reason;
+          }
+        } catch (error) {
+          reason = "Connection interrupted.";
+          if (offline && isOfflineNetworkError(error)) saved = keepReplay(walkthroughId, payload.mutationId, changes);
+        }
+      }
+      if (!saved) {
+        for (const change of changes) rollback(change);
+        onFailure?.(reason);
         return { ok: false } as const;
       }
 
-      const renewed = renewHistoryCommand(command, direction, result.annotations);
-      for (let index = 0; index < payload.changes.length; index += 1) {
-        const change = payload.changes[index]!;
-        const row = result.annotations[index]!;
-        const record = recordForRow(change.annotation, row);
+      // Rows come back in the order of the changes that were sent.
+      const sent = saved.values();
+      const rows = payload.changes.map(({ operation }) => unsent.get(operation.annotationId) ?? sent.next().value!);
+      const renewed = renewHistoryCommand(command, direction, rows);
+      for (const [index, change] of changes.entries()) {
+        const record = recordForRow(change.annotation, saved[index]!);
         if (!record) continue;
         if (change.operation.type === "delete") {
           markAnnotationDeleted(record.id);
@@ -108,13 +170,14 @@ export function useAnnotationHistoryActions({
           setAnnotationPatch(record.id, confirmedPatch(record));
         }
       }
-      onReconcileRows?.(result.annotations);
+      onReconcileRows?.(rows);
       onSuccess?.();
       return { ok: true, command: renewed } as const;
     },
     [
       applyOptimistic,
       markAnnotationDeleted,
+      offline,
       onFailure,
       onReconcileRows,
       onSuccess,

@@ -18,6 +18,7 @@ import {
   type AnnotationMutationRow,
 } from "@/lib/annotation-mutation";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { keptRow, type ReplayOperation } from "./annotation-history-mutation";
 import { createMarkSaveBatch, type MarkSaveBatch } from "./mark-save-batch";
 import { addSaveSize, fitsOneSave, markSaveSize, type SaveSize } from "./save-size";
 import { useViewerActiveState } from "../viewer-active-state";
@@ -51,6 +52,8 @@ import {
 
 const OFFLINE_MARK_NOTE =
   "No connection. The mark is kept on this device and saves when the connection is back.";
+const OFFLINE_CHANGE_NOTE =
+  "No connection. The change is kept on this device and saves when the connection is back.";
 const PENDING_MARK_TIMEOUT_NOTE = "Saving that annotation timed out. Try again.";
 const PENDING_CHANGE_TIMEOUT_NOTE = "Saving that annotation change timed out. Try again.";
 import {
@@ -91,6 +94,20 @@ export function withLayer(payload: AnnotationStroke, layerId: string | null): An
   return layerId === DEFAULT_LAYER_ID ? rest : { ...rest, layerId };
 }
 
+export type StrokeStepMeta = {
+  historyGroupId?: string | null;
+  /** Kept on this device, not saved yet: the step does not wait for a save. */
+  offline?: boolean;
+};
+
+/** The server saves a new mark as its first version. */
+const FIRST_REVISION = 1;
+
+/** A mark drawn offline under the id and version it will have once saved. */
+function asSavedMark(mark: PendingMark): AnnotationRecord {
+  return { ...mark.record, id: mark.input.annotationId, revision: FIRST_REVISION };
+}
+
 /** For marks made in one go: pass the same one with each of them. */
 export const newMarkSaveBatch = () =>
   createMarkSaveBatch({
@@ -114,6 +131,7 @@ export function useStrokeAnnotationActions({
   mutationGate,
   onCreateConfirmed,
   onSavedMutationConfirmed,
+  onOfflineRowsSaved,
   newMarkLayerIdRef,
 }: {
   walkthroughId: string;
@@ -134,13 +152,15 @@ export function useStrokeAnnotationActions({
   mutationGate?: AnnotationMutationGate;
   onCreateConfirmed?: (
     annotation: AnnotationRecord,
-    meta?: { historyGroupId?: string | null },
+    meta?: StrokeStepMeta,
   ) => void;
   onSavedMutationConfirmed?: (
     changes: SavedStrokeMutation[],
     rows: AnnotationMutationRow[],
-    meta?: { historyGroupId?: string | null },
+    meta?: StrokeStepMeta,
   ) => void;
+  /** Marks and edits kept offline have arrived: their steps are made already. */
+  onOfflineRowsSaved?: (rows: AnnotationMutationRow[]) => void;
   /** Layers (Nightly): the layer new marks go on; null leaves marks unlayered. */
   newMarkLayerIdRef?: { readonly current: string | null };
 }) {
@@ -159,8 +179,13 @@ export function useStrokeAnnotationActions({
   const remappedMarksRef = useRef(new Map<string, AnnotationRecord>());
   const replayQueuesRef = useRef(new Map<string, {
     pending: AnnotationStroke | null;
+    /** Its Undo step was made when it was drawn offline. */
+    stepMade?: boolean;
   }>());
   const deletedPendingRef = useRef(new Set<string>());
+  // Marks drawn offline and taken off again before they were sent, by the id
+  // they would have had: Undo and Redo put them back.
+  const takenOffRef = useRef(new Map<string, PendingMark>());
   const flushRef = useRef<() => void>(() => {});
   // Saves run one at a time, in the order they were made. A mark or an edit
   // made while another one saves shows at once and waits its turn here.
@@ -234,15 +259,17 @@ export function useStrokeAnnotationActions({
     tempId: string,
     real: AnnotationRecord,
     stroke: AnnotationStroke,
+    stepMade = false,
   ) => {
     const existing = replayQueuesRef.current.get(real.id);
     if (existing) {
       existing.pending = stroke;
+      existing.stepMade = stepMade;
       setAnnotationPatch(real.id, { ...confirmedPatch(real), stroke });
       return;
     }
 
-    const queue: { pending: AnnotationStroke | null } = { pending: stroke };
+    const queue: { pending: AnnotationStroke | null; stepMade?: boolean } = { pending: stroke, stepMade };
     replayQueuesRef.current.set(real.id, queue);
     try {
       while (queue.pending) {
@@ -253,7 +280,7 @@ export function useStrokeAnnotationActions({
             queue.pending = null;
             return edit ? [{ annotation: latest, stroke: edit }] : [];
           },
-          cryptoRandomUuid(), null, tempId,
+          cryptoRandomUuid(), null, tempId, () => queue.stepMade === true,
         );
       }
     } finally {
@@ -262,7 +289,7 @@ export function useStrokeAnnotationActions({
   }, [setAnnotationPatch]);
 
   const reconcileCreatedMark = useCallback(
-    (tempId: string, real: AnnotationRecord, storedEdit?: AnnotationStroke) => {
+    (tempId: string, real: AnnotationRecord, storedEdit?: AnnotationStroke, stepMade = false) => {
       remappedMarksRef.current.set(tempId, real);
       const edited = pendingEditsRef.current.get(tempId) ?? storedEdit;
       pendingEditsRef.current.delete(tempId);
@@ -282,7 +309,7 @@ export function useStrokeAnnotationActions({
       }
       if (edited) {
         replaceOptimisticAnnotation(tempId, real, edited);
-        void queueRemappedEdit(tempId, real, edited);
+        void queueRemappedEdit(tempId, real, edited, stepMade);
       } else {
         replaceOptimisticAnnotation(tempId, real);
       }
@@ -378,17 +405,15 @@ export function useStrokeAnnotationActions({
 
         // Offline (KAL-687): keep the mark on the page and send it when the
         // connection is back. A file kept only on this device never gets here.
-        if (
-          unreachable &&
-          !isDeviceWalkthrough(walkthroughId) &&
-          keepPendingMark(walkthroughId, {
-            tempId, input,
-            record: { ...optimisticRecord, stroke: pendingEditsRef.current.get(tempId) ?? payload },
-            editedStroke: pendingEditsRef.current.get(tempId),
-          })
-        ) {
+        const kept: PendingMark = {
+          tempId, input,
+          record: { ...optimisticRecord, stroke: pendingEditsRef.current.get(tempId) ?? payload },
+          editedStroke: pendingEditsRef.current.get(tempId),
+        };
+        if (unreachable && !isDeviceWalkthrough(walkthroughId) && keepPendingMark(walkthroughId, kept)) {
           retryRef.current = null;
           setMutationError({ message: OFFLINE_MARK_NOTE, retryable: false });
+          onCreateConfirmed?.(asSavedMark(kept), { historyGroupId: options?.historyGroupId ?? null, offline: true });
           return false;
         }
 
@@ -453,6 +478,78 @@ export function useStrokeAnnotationActions({
     ],
   );
 
+  /**
+   * Edits (or takes off, with no stroke) a mark drawn offline that has not been
+   * sent. Answers with the row it stands for, or null when it is not waiting.
+   */
+  const changeUnsentMark = useCallback(
+    (tempId: string, stroke: AnnotationStroke | null): AnnotationMutationRow | null => {
+      const pending = listPendingMarks(walkthroughId).find((mark) => mark.tempId === tempId);
+      if (!pending) return null;
+      const id = pending.input.annotationId;
+      const updatedAt = new Date().toISOString();
+      if (!stroke) {
+        takenOffRef.current.set(id, pending);
+        dropPendingMark(walkthroughId, tempId);
+        deletedPendingRef.current.add(tempId);
+        pendingEditsRef.current.delete(tempId);
+        removeOptimisticAnnotation(tempId);
+        return keptRow(id, FIRST_REVISION, updatedAt, null);
+      }
+      const record = { ...pending.record, stroke };
+      if (!keepPendingMark(walkthroughId, { ...pending, record, editedStroke: stroke })) return null;
+      pendingEditsRef.current.set(tempId, stroke);
+      addOptimisticAnnotation(record);
+      return keptRow(id, FIRST_REVISION, updatedAt, stroke);
+    },
+    [addOptimisticAnnotation, removeOptimisticAnnotation, walkthroughId],
+  );
+
+  /** Changes marks that wait to be sent, as one Undo step. Answers with the rest. */
+  const changeUnsentMarks = useCallback(
+    (changes: SavedStrokeMutation[], historyGroupId: string | null): SavedStrokeMutation[] => {
+      const rest: SavedStrokeMutation[] = [];
+      const done: SavedStrokeMutation[] = [];
+      const rows: AnnotationMutationRow[] = [];
+      for (const change of changes) {
+        const row = lockedChangeAllowed(change.annotation.stroke, change.stroke)
+          ? changeUnsentMark(change.annotation.id, change.stroke)
+          : null;
+        if (!row) {
+          rest.push(change);
+          continue;
+        }
+        done.push({
+          annotation: { ...change.annotation, id: row.id, revision: FIRST_REVISION },
+          stroke: change.stroke,
+        });
+        rows.push(row);
+      }
+      if (done.length > 0) onSavedMutationConfirmed?.(done, rows, { historyGroupId, offline: true });
+      return rest;
+    },
+    [changeUnsentMark, onSavedMutationConfirmed],
+  );
+
+  /** One mark's part of an Undo or Redo, when that mark was never sent. */
+  const replayUnsentMark = useCallback(
+    (operation: ReplayOperation): AnnotationMutationRow | null => {
+      const id = operation.annotationId;
+      if (operation.type !== "restore") {
+        return changeUnsentMark(`optimistic-${id}`, operation.type === "update" ? operation.stroke : null);
+      }
+      const mark = takenOffRef.current.get(id);
+      if (!mark || !keepPendingMark(walkthroughId, mark)) return null;
+      takenOffRef.current.delete(id);
+      deletedPendingRef.current.delete(mark.tempId);
+      if (mark.editedStroke) pendingEditsRef.current.set(mark.tempId, mark.editedStroke);
+      addOptimisticAnnotation(mark.record);
+      flushRef.current();
+      return keptRow(id, FIRST_REVISION, mark.record.updated_at, mark.record.stroke);
+    },
+    [addOptimisticAnnotation, changeUnsentMark, walkthroughId],
+  );
+
   const commitSavedStrokeMutation = useCallback(
     async (
       /** What to save, or a function that says so once it is this one's turn. */
@@ -460,6 +557,8 @@ export function useStrokeAnnotationActions({
       mutationId: string,
       historyGroupId: string | null = null,
       replayTempId?: string,
+      /** True when the Undo step was made before this save. */
+      stepMade?: () => boolean,
     ): Promise<void> => {
       if (!requireActiveViewer()) return;
       let changes: SavedStrokeMutation[] = [];
@@ -549,15 +648,13 @@ export function useStrokeAnnotationActions({
             ? change
             : { ...change, annotation: { ...change.annotation, id, revision } };
         });
-        if (waited) {
-          // Drawn offline and deleted before it was ever sent: just take it off.
-          settled = settled.filter(({ annotation, stroke }) => {
-            if (stroke || !isPendingMarkId(walkthroughId, annotation.id)) return true;
-            dropPendingMark(walkthroughId, annotation.id);
-            deletedPendingRef.current.add(annotation.id);
-            removeOptimisticAnnotation(annotation.id);
-            return false;
-          });
+        // Drawn offline and never sent: changed on this device alone. With saved
+        // marks in the same go, one Undo takes both back.
+        if (settled.some((change) => isPendingMarkId(walkthroughId, change.annotation.id))) {
+          const groupId = historyGroupId ?? cryptoRandomUuid();
+          const rest = changeUnsentMarks(settled, groupId);
+          if (rest.length > 0) historyGroupId = groupId;
+          settled = rest;
         }
         if (settled.length === 0) return;
         const refuse = (message: string) => {
@@ -566,7 +663,7 @@ export function useStrokeAnnotationActions({
           setMutationError({ message, retryable: false });
         };
         if (settled.some((change) => isPendingMarkId(walkthroughId, change.annotation.id))) {
-          refuse("This mark is still waiting to be saved. Edit it once the connection is back.");
+          refuse("There is no room left on this device to keep that change.");
           return;
         }
         const preparedChanges: SavedStrokeMutation[] = [];
@@ -627,7 +724,12 @@ export function useStrokeAnnotationActions({
             }
           }
           retryRef.current = null;
-          setMutationError({ message: OFFLINE_MARK_NOTE, retryable: false });
+          setMutationError({ message: OFFLINE_CHANGE_NOTE, retryable: false });
+          releaseGate();
+          const rows = patches.map((patch) => keptRow(patch.annotationId, patch.revision, now, patch.stroke));
+          noteOwnRevisions(rows);
+          if (stepMade?.()) onOfflineRowsSaved?.(rows);
+          else onSavedMutationConfirmed?.(preparedChanges, rows, { historyGroupId, offline: true });
           return true;
         };
 
@@ -653,7 +755,6 @@ export function useStrokeAnnotationActions({
           // queues behind it so they reach the server in order.
           if (preparedChanges.some((change) => hasPendingMarkChangeFor(walkthroughId, change.annotation.id))) {
             if (keepForLater()) {
-              releaseGate();
               flushRef.current();
               return;
             }
@@ -711,9 +812,8 @@ export function useStrokeAnnotationActions({
             (failed) => !preparedChanges.some((change) => failed.ids.includes(change.annotation.id)),
           );
           clearSaveError();
-          onSavedMutationConfirmed?.(preparedChanges, result.annotations, {
-            historyGroupId,
-          });
+          if (stepMade?.()) onOfflineRowsSaved?.(result.annotations);
+          else onSavedMutationConfirmed?.(preparedChanges, result.annotations, { historyGroupId });
           return;
         }
 
@@ -747,9 +847,10 @@ export function useStrokeAnnotationActions({
     [
       markAnnotationDeleted,
       gate,
+      changeUnsentMarks,
+      onOfflineRowsSaved,
       onSavedMutationConfirmed,
       requireActiveViewer,
-      removeOptimisticAnnotation,
       restoreAnnotationDeleted,
       setAnnotationPatch,
       walkthroughId,
@@ -776,44 +877,27 @@ export function useStrokeAnnotationActions({
     });
   }, [commitSavedStrokeMutation, ownsActiveViewer, walkthroughId]);
 
-  /** Marks drawn offline and not saved yet are simply taken off this device. */
-  const dropUnsavedMarks = useCallback(
-    (annotations: AnnotationRecord[]) => {
-      const saved: AnnotationRecord[] = [];
-      for (const annotation of annotations) {
-        if (isPendingMarkId(walkthroughId, annotation.id)) {
-          dropPendingMark(walkthroughId, annotation.id);
-          deletedPendingRef.current.add(annotation.id);
-          removeOptimisticAnnotation(annotation.id);
-        } else {
-          saved.push(annotation);
-        }
-      }
-      return saved;
-    },
-    [removeOptimisticAnnotation, walkthroughId],
-  );
-
   const handleEraseAnnotation = useCallback(
     async (annotation: AnnotationRecord) => {
-      if (dropUnsavedMarks([annotation]).length === 0) return;
       await commitSavedStrokeMutation(
         [{ annotation, stroke: null }],
         cryptoRandomUuid(),
       );
     },
-    [commitSavedStrokeMutation, dropUnsavedMarks],
+    [commitSavedStrokeMutation],
   );
 
   const handleDeleteAnnotations = useCallback(
     async (annotations: AnnotationRecord[], historyGroupId: string | null) => {
-      const saved = dropUnsavedMarks(annotations);
+      const step = historyGroupId ?? cryptoRandomUuid();
+      const all = annotations.map((annotation) => ({ annotation, stroke: null }));
+      const saved = changeUnsentMarks(all, step);
       if (saved.length === 0) return;
-      const batches = saveBatches(saved.map((annotation) => ({ annotation, stroke: null })));
-      const groupId = historyGroupId ?? (batches.length > 1 ? cryptoRandomUuid() : null);
+      const batches = saveBatches(saved);
+      const groupId = historyGroupId ?? (batches.length > 1 || saved.length < all.length ? step : null);
       await Promise.all(batches.map((batch) => commitSavedStrokeMutation(batch, cryptoRandomUuid(), groupId)));
     },
-    [commitSavedStrokeMutation, dropUnsavedMarks],
+    [changeUnsentMarks, commitSavedStrokeMutation],
   );
 
   const handleStrokeUpdated = useCallback(
@@ -830,11 +914,9 @@ export function useStrokeAnnotationActions({
         stroke = { ...stroke, geometry };
         const real = remappedMarksRef.current.get(annotation.id);
         if (!real) {
+          if (changeUnsentMarks([{ annotation, stroke }], null).length === 0) return;
           pendingEditsRef.current.set(annotation.id, stroke);
-          const record = { ...annotation, stroke };
-          addOptimisticAnnotation(record);
-          const pending = listPendingMarks(walkthroughId).find((mark) => mark.tempId === annotation.id);
-          if (pending) keepPendingMark(walkthroughId, { ...pending, record, editedStroke: stroke });
+          addOptimisticAnnotation({ ...annotation, stroke });
           return;
         }
         await queueRemappedEdit(annotation.id, real, stroke);
@@ -846,12 +928,13 @@ export function useStrokeAnnotationActions({
         const geometry = canonicalGeometry(stroke);
         if (!geometry) return;
         queue.pending = { ...stroke, geometry };
+        queue.stepMade = false;
         setAnnotationPatch(annotation.id, { ...confirmedPatch(annotation), stroke: queue.pending });
         return;
       }
       await commitSavedStrokeMutation([{ annotation, stroke }], cryptoRandomUuid());
     },
-    [addOptimisticAnnotation, commitSavedStrokeMutation, newestQueuedEdit, queueRemappedEdit, requireActiveViewer, setAnnotationPatch, walkthroughId],
+    [addOptimisticAnnotation, changeUnsentMarks, commitSavedStrokeMutation, newestQueuedEdit, queueRemappedEdit, requireActiveViewer, setAnnotationPatch],
   );
 
   const handlePartialErase = useCallback(
@@ -905,6 +988,10 @@ export function useStrokeAnnotationActions({
   useEffect(() => {
     commitSavedRef.current = commitSavedStrokeMutation;
   }, [commitSavedStrokeMutation]);
+  const onRowsSavedRef = useRef(onOfflineRowsSaved);
+  useEffect(() => {
+    onRowsSavedRef.current = onOfflineRowsSaved;
+  }, [onOfflineRowsSaved]);
   useEffect(() => {
     if (!ownsActiveViewer || isDeviceWalkthrough(walkthroughId)) return;
     noteMarksShown(walkthroughId);
@@ -916,6 +1003,8 @@ export function useStrokeAnnotationActions({
     for (const change of listPendingMarkChanges(walkthroughId)) {
       for (const patch of change.patches) {
         if (patch.stroke) {
+          if (patch.restored) addOptimisticAnnotation(patch.restored);
+          restoreAnnotationDeleted(patch.annotationId);
           setAnnotationPatch(patch.annotationId, { stroke: patch.stroke, revision: patch.revision, updated_at: reopenedAt });
         } else {
           markAnnotationDeleted(patch.annotationId);
@@ -936,6 +1025,7 @@ export function useStrokeAnnotationActions({
         mutate: (input) => throwIfNoAnswer(mutateSavedAnnotationsAction(input)),
         onSaved: (change, rows) => {
           if (cancelled) return;
+          onRowsSavedRef.current?.(rows as AnnotationMutationRow[]);
           change.patches.forEach((patch, index) => {
             const row = rows[index];
             if (patch.stroke && row?.stroke) {
@@ -979,7 +1069,8 @@ export function useStrokeAnnotationActions({
             void commitSavedRef.current([{ annotation: real, stroke: null }], cryptoRandomUuid());
             return;
           }
-          reconcileCreatedMark(mark.tempId, real, mark.editedStroke);
+          onRowsSavedRef.current?.([keptRow(real.id, real.revision ?? FIRST_REVISION, real.updated_at, real.stroke)]);
+          reconcileCreatedMark(mark.tempId, real, mark.editedStroke, true);
         },
         onRetryableFailure: (mark, reason) => {
           markTimedOut = true;
@@ -1008,6 +1099,7 @@ export function useStrokeAnnotationActions({
           if (retryRef.current === retryPendingFlush) retryRef.current = null;
           setMutationError((current) =>
             current?.message === OFFLINE_MARK_NOTE ||
+            current?.message === OFFLINE_CHANGE_NOTE ||
             current?.message === PENDING_MARK_TIMEOUT_NOTE ||
             current?.message === PENDING_CHANGE_TIMEOUT_NOTE
               ? null
@@ -1037,6 +1129,7 @@ export function useStrokeAnnotationActions({
   }, [
     addOptimisticAnnotation,
     markAnnotationDeleted,
+    restoreAnnotationDeleted,
     setAnnotationPatch,
     ownsActiveViewer,
     removeOptimisticAnnotation,
@@ -1058,6 +1151,8 @@ export function useStrokeAnnotationActions({
     mutationBusy,
     noteOwnRevisions,
     isOwnRevision,
+    replayUnsentMark,
+    sendKeptChanges: useCallback(() => flushRef.current(), []),
   };
 }
 
@@ -1079,7 +1174,7 @@ function errorMessage(error: unknown): string {
   return typeof error === "string" ? error : "";
 }
 
-function isOfflineNetworkError(error: unknown): boolean {
+export function isOfflineNetworkError(error: unknown): boolean {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return true;
   }
