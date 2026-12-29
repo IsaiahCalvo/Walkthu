@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { NODE_LOCATION_MAX, formatSuiteLocation } from "@walkthrough/shared";
 import { saveNodeChange } from "./node-change-outbox";
-import { currentLocation, rememberSavedLocation } from "./node-location-overrides";
+import { currentLocation, rememberSavedLocation, subscribeLocations } from "./node-location-overrides";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { NodeRecord } from "@/lib/walkthroughs";
 import { useIsReadonly } from "../viewer-mode";
@@ -24,9 +24,16 @@ export type NodeSuiteRowProps = {
  */
 export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
   const fromList = node.location ?? "";
-  const [saved] = useState(() => currentLocation(walkthroughId, node.id, fromList));
-  const [value, setValue] = useState(saved);
-  const [lastSaved, setLastSaved] = useState(saved);
+  const read = () => currentLocation(walkthroughId, node.id, fromList);
+  const known = useSyncExternalStore(subscribeLocations, read, read);
+  const [value, setValue] = useState(known);
+  const [lastSaved, setLastSaved] = useState(known);
+  // Changed in the Node's other card or panel, or by someone else: show it,
+  // unless something is being typed here.
+  if (known !== lastSaved) {
+    setLastSaved(known);
+    if (value === lastSaved) setValue(known);
+  }
   const [error, setError] = useState<string | null>(null);
   // Escape drops the edit: the blur it causes runs before the put-back value
   // lands, so it must not save what was typed (#972).
@@ -46,16 +53,18 @@ export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
     }
     const next = value.trim();
     if (next === lastSaved.trim()) return;
+    // Before the answer comes back: a press on Notes or Expand menu takes this
+    // field away and draws a new one, which must show what was just typed.
+    rememberSavedLocation(walkthroughId, node.id, fromList, next);
     startTransition(async () => {
       const result = await saveNodeChange(walkthroughId, node.id, { location: next });
       if (!result.ok) {
+        rememberSavedLocation(walkthroughId, node.id, fromList, lastSaved);
         setError(result.reason);
         setValue(lastSaved);
         return;
       }
       setError(null);
-      setLastSaved(next);
-      rememberSavedLocation(walkthroughId, node.id, fromList, next);
       dispatchWalkthroughEvent("walkthrough.node.updated", {
         walkthroughId,
         nodeId: node.id,
