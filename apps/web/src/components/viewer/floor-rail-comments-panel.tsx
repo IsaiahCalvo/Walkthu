@@ -32,6 +32,7 @@ import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import "@/vendor/survey-viewer/src/sidebar/CommentsPanel.css";
 import "./survey-panels.css";
 import { useSidePanelActionsHost } from "./side-panel-head";
+import { setMarksHidden } from "./marks-hidden";
 import type { SheetEntry } from "./floor-rail-model";
 import { copyText } from "./make-share-link";
 import { buildMarkupRows, importedMarkKind, markupIcon, type MarkupRow } from "./markups/markups-model";
@@ -501,6 +502,8 @@ export function CommentsPanel({
   };
   const showThread = (thread: CommentThread) => {
     setActiveThreadId(thread.id);
+    // Asked for by name: its mark or its pin is never one you cannot see.
+    if (thread.root.importedMark || thread.annotationId || thread.root.pin) setMarksHidden(false);
     if (thread.root.importedMark && onOpenImportedComment) {
       onOpenImportedComment({ floorId: thread.floorId, pageIndex: thread.pageIndex, importedMark: thread.root.importedMark });
       return;

@@ -2,6 +2,7 @@
 
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { ANNOTATION_HISTORY_LIMITS } from "./annotation-history";
 import { useUndoStack } from "./use-undo-stack";
 
 const command = {
@@ -151,7 +152,7 @@ describe("useUndoStack", () => {
       ok: true,
       command: {
         walkthroughId: "walk-1",
-        undo: { value: "x".repeat(1_100_000) },
+        undo: { value: "x".repeat(ANNOTATION_HISTORY_LIMITS.maxCommandBytes) },
         redo: null,
       },
     });

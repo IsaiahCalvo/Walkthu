@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { isWebFeatureOn } from "@/lib/release-channel";
+import "./dark-pages.css";
 
 // Dark pages (Nightly, flag "dark-pages"), as in Survey: the drawing itself
 // shows light on dark. Only the page pictures are inverted (globals.css);
-// nodes, annotations and every overlay keep their real colours.
+// nodes, annotations and every overlay keep their real colours, but for black
+// marks, which show in soft white on screen (dark-pages.css).
 
 const STORAGE_KEY = "walkthrough.darkPages";
 const DARK_PAGES_EVENT = "walkthrough:dark-pages";

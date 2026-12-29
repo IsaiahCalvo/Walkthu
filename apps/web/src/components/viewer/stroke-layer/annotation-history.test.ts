@@ -62,6 +62,24 @@ describe("annotation history", () => {
     ).toEqual({ past: [], future: [] });
   });
 
+  it("keeps one step for a delete of 1,100 marks, saved 50 at a time", () => {
+    const mark = "x".repeat(1_700);
+    let parts: { marks: string[] }[] = [];
+    let state = emptyAnnotationHistory<{ parts: { marks: string[] }[] }>();
+    for (let save = 0; save < 22; save += 1) {
+      parts = [...parts, { marks: Array.from({ length: 50 }, () => mark) }];
+      const step = { parts };
+      state = pushConfirmedHistory(
+        { past: state.past.slice(0, -1), future: [] },
+        { walkthroughId: "walk-1", undo: step, redo: step },
+      );
+    }
+    expect(state.past).toHaveLength(1);
+    expect(state.past[0]!.command.undo.parts).toHaveLength(22);
+    // The same parts stand for undo and redo: counted once.
+    expect(state.past[0]!.bytes).toBeLessThan(22 * 50 * 1_720);
+  });
+
   it("pops undo and redo from deterministic ends", () => {
     const command = { walkthroughId: "walk-1", undo: 1, redo: 2 };
     const state = pushConfirmedHistory(emptyAnnotationHistory<number>(), command);
@@ -72,7 +90,7 @@ describe("annotation history", () => {
   });
 
   it("enforces the byte budget across past and future", () => {
-    const bytes = 500_000;
+    const bytes = ANNOTATION_HISTORY_LIMITS.maxHistoryBytes / 8;
     const entries = Array.from({ length: 9 }, (_, index) => ({
       bytes,
       command: { walkthroughId: "walk-1", undo: index, redo: index },
