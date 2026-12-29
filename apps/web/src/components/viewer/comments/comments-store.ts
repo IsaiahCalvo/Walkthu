@@ -363,7 +363,10 @@ async function load(walkthroughId: string, entry: Entry) {
     ]);
     if (!current()) return;
     if (list.error) throw list.error;
-    const people = mapPeopleRows(who.data);
+    // Names that did not come: the ones known stay, and all are read again with
+    // the server back. Without them everyone read "Former member".
+    if (who.error) entry.missed = true;
+    const people = who.error ? entry.snapshot.people : mapPeopleRows(who.data);
     const listed = list.data as unknown as Array<Record<string, unknown>>;
     const loaded = listed.map(mapCommentRow);
     const waiting = readOutbox(walkthroughId)

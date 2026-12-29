@@ -77,6 +77,21 @@ describe("marks drawn with no connection (KAL-687)", () => {
     expect(listPendingMarks("w1")).toHaveLength(2);
   });
 
+  it("tries again when it was asked while the lost try was still out", async () => {
+    keepPendingMark("w1", mark("optimistic-1"));
+    let lose = (_: Error) => {};
+    const create = vi.fn()
+      .mockImplementationOnce(() => new Promise((_, reject) => { lose = reject; }))
+      .mockResolvedValue(savedResult("a-1"));
+    const env = { create, onSaved: vi.fn(), onRefused: vi.fn() };
+    const first = flushPendingMarks("w1", env);
+    await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    void flushPendingMarks("w1", env); // the connection is back
+    lose(new TypeError("Failed to fetch"));
+    expect(await first).toBe(1);
+    expect(listPendingMarks("w1")).toEqual([]);
+  });
+
   it("drops a refused mark and goes on", async () => {
     keepPendingMark("w1", mark("optimistic-1"));
     keepPendingMark("w1", mark("optimistic-2"));

@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { MediaRecord, NodeRecord } from "@/lib/walkthroughs";
-import { dropSteadyMediaLink, steadyMediaLink } from "./steady-media-link";
+import { MissingPicture } from "./missing-picture";
+import { useMediaLink } from "./use-media-link";
 
 const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
@@ -56,19 +57,17 @@ export function NodeMediaList({ nodes, nodeMedia, onShowNode }: NodeMediaListPro
 const SHOT_CLASS = "h-full w-full object-cover";
 
 function Shot({ item }: { item: MediaRecord }) {
-  const [, showNewerLink] = useState(0);
-  const link = steadyMediaLink(item);
-  const onError = () => {
-    if (dropSteadyMediaLink(item)) showNewerLink((n) => n + 1);
-  };
+  const { link, broken, tries, onError } = useMediaLink(item);
+  const hide = broken ? { display: "none" } : undefined;
   return (
     <span className="relative block aspect-square overflow-hidden rounded-[4px] bg-[var(--surface-section)]">
+      {broken ? <MissingPicture video={item.kind === "video"} className="h-full w-full" /> : null}
       {!link ? null : item.kind === "video" ? (
-        <video src={link} onError={onError} className={SHOT_CLASS} muted playsInline preload="metadata" />
+        <video key={tries} src={link} onError={onError} style={hide} className={SHOT_CLASS} muted playsInline preload="metadata" />
       ) : (
-        <img src={link} onError={onError} alt="" className={SHOT_CLASS} loading="lazy" decoding="async" />
+        <img key={tries} src={link} onError={onError} style={hide} alt="" className={SHOT_CLASS} loading="lazy" decoding="async" />
       )}
-      {item.kind === "video" ? (
+      {item.kind === "video" && !broken ? (
         <span className="absolute inset-0 grid place-items-center text-white">
           {/* The dark circle keeps the triangle in sight on a bright frame. */}
           <span className="grid h-8 w-8 place-items-center rounded-full bg-black/60">

@@ -179,7 +179,7 @@ describe("buildWalkPackage", () => {
     });
     // A plain node and a node whose Category is gone stay in Walkthru; a node
     // on a deleted page has no page to go on.
-    expect(left).toEqual({ plainNodes: 2, noPage: 1 });
+    expect(left).toEqual({ plainNodes: 2, noPage: 1, covered: 0 });
   });
 
   it("sends a node named as an IT closet, with no Category, as a closet on its page", () => {

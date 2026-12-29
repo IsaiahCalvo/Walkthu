@@ -1,3 +1,4 @@
+import { addCounts, oneRunAtATime } from "@/lib/one-run";
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { asOnlySender, BUSY } from "@/lib/one-sender";
@@ -162,17 +163,15 @@ export async function listPendingGlobalMedia(walkthroughId: string): Promise<Pen
   return (await listPendingMedia(walkthroughId)).filter((media) => media.nodeId === null);
 }
 
-const running = new Map<string, Promise<number>>();
+const oneRun = oneRunAtATime(addCounts);
 
 /** Uploads every walkthrough-wide file waiting on this device. Resolves with how many went up. */
 export function flushPendingGlobalMedia(
   walkthroughId: string,
   env: GlobalMediaEnv = DEFAULT_ENV,
 ): Promise<number> {
-  const current = running.get(walkthroughId);
-  if (current) return current;
   // One tab at a time, or the same photo goes up twice.
-  const run = asOnlySender(`global-media:${walkthroughId}`, async () => {
+  return oneRun(walkthroughId, () => asOnlySender(`global-media:${walkthroughId}`, async () => {
     let sent = 0;
     for (const media of await listPendingGlobalMedia(walkthroughId)) {
       if (media.kind === "audio") continue; // Audio belongs to a Node.
@@ -191,8 +190,5 @@ export function flushPendingGlobalMedia(
     }
     return sent;
   })
-    .then((sent) => (sent === BUSY ? 0 : sent))
-    .finally(() => running.delete(walkthroughId));
-  running.set(walkthroughId, run);
-  return run;
+    .then((sent) => (sent === BUSY ? 0 : sent)));
 }

@@ -4,7 +4,7 @@ import type { MarkupBox } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 import { KVJOB_MEDIA_LEFT_OUT_HEADER, mediaLeftOutWarning } from "./kvjob-media-left-out";
 import { KVJOB_NODES_LEFT_OUT_HEADER, nodesLeftOutWarning } from "./kvjob-nodes-left-out";
 import { KVJOB_PLANS_LEFT_OUT_HEADER, plansLeftOutWarning } from "./kvjob-plans-left-out";
-import { KVJOB_REDACTIONS_HEADER, REDACTIONS_PARAM } from "./kvjob-redactions";
+import { KVJOB_MARKS_LEFT_OUT_HEADER, KVJOB_REDACTIONS_HEADER, marksLeftOutWarning, REDACTIONS_PARAM } from "./kvjob-redactions";
 
 const ZIP = "application/zip";
 
@@ -28,6 +28,7 @@ export async function fetchJobFile(walkthroughId: string): Promise<{ blob: Blob;
     left: [
       plansLeftOutWarning(response.headers.get(KVJOB_PLANS_LEFT_OUT_HEADER)),
       nodesLeftOutWarning(response.headers.get(KVJOB_NODES_LEFT_OUT_HEADER)),
+      marksLeftOutWarning(response.headers.get(KVJOB_MARKS_LEFT_OUT_HEADER)),
       mediaLeftOutWarning(response.headers.get(KVJOB_MEDIA_LEFT_OUT_HEADER)),
     ].filter(Boolean).join(" "),
   };

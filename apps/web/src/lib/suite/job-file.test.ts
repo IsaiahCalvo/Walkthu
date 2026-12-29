@@ -10,6 +10,7 @@ import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { cutRedactions } from "@/vendor/survey-viewer/src/utils/cutRedactions.js";
 import { parseImportKvjob } from "./import-kvjob";
 import { cutJobFile } from "./job-file";
+import { marksLeftOutWarning } from "./kvjob-redactions";
 import { writeWalkPackageZip, type WalkPackageZipInput } from "./walk-package-zip";
 
 // A walk's drawn marks and redactions in its job file (KAL-1000). The pages
@@ -84,6 +85,8 @@ async function open(bytes: Uint8Array) {
 it("cuts what a redaction hides out of the page before the file goes out", async () => {
   const listed = await writeWalkPackageZip({ ...(await walk()), listRedactions: true });
   expect(listed.toCut).toBe(1);
+  expect(listed.left.covered).toBe(1);
+  expect(marksLeftOutWarning(String(listed.left.covered))).toBe("1 mark is under a redaction, so it was left out of the job file.");
   expect((await open(listed.bytes)).pkg.redactions).toEqual([{ file: "pages/P01.pdf", boxes: [expect.any(Object)] }]);
 
   const { pkg, page } = await open(await cutJobFile(listed.bytes, cut));

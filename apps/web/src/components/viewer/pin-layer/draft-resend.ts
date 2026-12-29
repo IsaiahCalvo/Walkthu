@@ -84,6 +84,8 @@ export function countDrafts(walkthroughId: string): number {
 }
 
 const running = new Map<string, Promise<number>>();
+/** Asked again while one was out: every draft goes once more after it. */
+const askedAgain = new Set<string>();
 
 /** Notes the server refused as they are now; they wait for the user. */
 const refusedNotes = new Map<string, string>();
@@ -129,14 +131,24 @@ export function resendDrafts(
   actions: ResendActions = DEFAULT_ACTIONS,
 ): Promise<number> {
   const current = running.get(walkthroughId);
-  if (current) return current;
+  if (current) {
+    askedAgain.add(walkthroughId);
+    return current;
+  }
   return startResend(walkthroughId, actions, draftKeysFor(walkthroughId));
 }
 
 function startResend(walkthroughId: string, actions: ResendActions, keys: string[]): Promise<number> {
-  const run = resendOnce(walkthroughId, actions, keys).finally(() => {
-    running.delete(walkthroughId);
-  });
+  const run = (async () => {
+    try {
+      let sent = await resendOnce(walkthroughId, actions, keys);
+      while (askedAgain.delete(walkthroughId)) sent += await resendOnce(walkthroughId, actions, draftKeysFor(walkthroughId));
+      return sent;
+    } finally {
+      askedAgain.delete(walkthroughId);
+      running.delete(walkthroughId);
+    }
+  })();
   running.set(walkthroughId, run);
   return run;
 }
