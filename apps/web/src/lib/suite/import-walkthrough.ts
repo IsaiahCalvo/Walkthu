@@ -4,6 +4,7 @@ import { pageScaleStroke } from "@/components/viewer/stroke-layer/measure-tool";
 import { upsertNodeNotesAction, upsertWalkthroughNotesAction } from "@/app/actions/node-actions";
 import { deleteWalkthroughsAction, renameWalkthroughAction } from "@/app/actions/walkthrough-management-actions";
 import { ANNOTATION_MUTATION_LIMITS, type AnnotationMutationOperation, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+import { withLibraryLinks } from "@/lib/library-link";
 import { plainTextToTipTapDoc } from "@/lib/note-content";
 import { audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
 import { uploadPinMedia } from "@/lib/pin-media";
@@ -206,6 +207,10 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
     }
 
     const categories = new Map<string, string>();
+    // Tied to My library, as a Category made by hand is, so Survey and Plot match it by its library id.
+    const names = [...new Set(job.pages.flatMap((page) => page.pins.map((pin) => pin.categoryName?.trim() ?? "")))].filter(Boolean);
+    const linked = new Map((await withLibraryLinks(db, names.map((name) => ({ name })), userId))
+      .map((row) => [row.name, row.library_entry_id]));
     // A Category with no color draws its Nodes with no circle, so each gets one, as a new Category does.
     const drawn: { color: string }[] = [];
     for (const [index, page] of job.pages.entries()) {
@@ -221,6 +226,7 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
           const { error } = await db.from("node_types").insert({
             id, owner_id: userId, walkthrough_id: walkthroughId, client_id: id, name: category,
             color, fill_color: look?.fillColor ?? DEFAULT_FILL, text_color: look?.textColor ?? null, glyph: look?.glyph ?? null,
+            ...(linked.get(category) ? { library_entry_id: linked.get(category) } : {}),
           });
           if (error) throw new Error("Could not create an imported node category.");
           categories.set(category, id);

@@ -9,10 +9,16 @@ import { writeWalkPackageZip } from "./walk-package-zip";
 
 const mocks = vi.hoisted(() => ({
   insert: vi.fn(), first: vi.fn(), next: vi.fn(), remove: vi.fn(),
-  media: vi.fn(), audio: vi.fn(), note: vi.fn(), walkNote: vi.fn(), marks: vi.fn(), rename: vi.fn(),
+  library: vi.fn(), media: vi.fn(), audio: vi.fn(), note: vi.fn(), walkNote: vi.fn(), marks: vi.fn(), rename: vi.fn(),
 }));
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({
+    schema: () => ({ from: () => {
+      const found: Record<string, unknown> = { insert: async () => ({ error: null }) };
+      for (const step of ["select", "eq", "is"]) found[step] = () => found;
+      found.then = (done: (value: unknown) => void) => done(mocks.library());
+      return found;
+    } }),
     from: (table: string) => ({
       insert: (rows: unknown) => mocks.insert(table, rows),
       update: () => ({ eq: async () => ({ error: null }) }),
@@ -36,6 +42,7 @@ const rowsOf = (table: string) => mocks.insert.mock.calls.filter(([name]) => nam
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.insert.mockResolvedValue({ error: null });
+  mocks.library.mockReturnValue({ data: [], error: null });
   mocks.first.mockResolvedValue({ ok: true, walkthroughId: WALK, floorId: FLOOR });
   mocks.next.mockImplementation(async ({ levelIndex }) => ({ ok: true, floorId: `floor-${levelIndex}` }));
   mocks.remove.mockResolvedValue({ ok: true });
@@ -75,6 +82,18 @@ async function walkPackage() {
   });
   return new Blob([zip as Uint8Array<ArrayBuffer>]);
 }
+
+it("ties each imported Category to My library, so Survey matches it by its library id (KAL-1017)", async () => {
+  mocks.library.mockReturnValue({ data: [{ id: "my-camera", name: "Camera" }], error: null });
+  await importLocalWalkthrough(await walkPackage(), "user");
+  expect(rowsOf("node_types")).toMatchObject([{ name: "Camera", library_entry_id: "my-camera" }]);
+});
+
+it("still imports when the library can't be read", async () => {
+  mocks.library.mockReturnValue({ data: null, error: { message: "no" } });
+  await expect(importLocalWalkthrough(await walkPackage(), "user")).resolves.toBe(WALK);
+  expect(rowsOf("node_types")[0]).not.toHaveProperty("library_entry_id");
+});
 
 it("reads a walk's own job file back with every field (#743, #798)", async () => {
   const said = vi.fn();
