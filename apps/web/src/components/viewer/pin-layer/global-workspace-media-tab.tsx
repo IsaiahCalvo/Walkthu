@@ -2,6 +2,7 @@
 
 import { PanelEmptyLine } from "./panel-empty-line";
 import { MediaFileInput } from "./media-file-input";
+import { useMediaDrop } from "./use-media-drop";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { dropPendingMedia, hearMediaGone } from "@/lib/pending-media";
@@ -177,9 +178,15 @@ export function GlobalWorkspaceMediaTab({
     uploadMediaFile(localId, entry.file, entry.kind);
   }
 
+  const mediaDrop = useMediaDrop({
+    inputRef: mediaInputRef,
+    enabled: !isReadonly,
+    label: "Drop to add to this walk",
+  });
+
   return (
     <>
-      <div className="flex flex-col gap-3 p-3">
+      <div {...mediaDrop.dropProps} className="relative flex min-h-full flex-col gap-3 p-3">
         {isReadonly ? null : (
           <>
             <button
@@ -228,6 +235,7 @@ export function GlobalWorkspaceMediaTab({
           <PanelEmptyLine>No photos or videos for the whole walkthrough yet.</PanelEmptyLine>
         )}
         {onNodes ? <NodeMediaList {...onNodes} /> : null}
+        {mediaDrop.veil}
       </div>
       <MediaLightbox
         open={mediaLightboxIndex !== null}

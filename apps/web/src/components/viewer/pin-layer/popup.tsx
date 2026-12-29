@@ -2,6 +2,8 @@
 import { useBackLayer } from "@/lib/back-layer";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { MediaFileInput } from "./media-file-input";
+import { useMediaDrop } from "./use-media-drop";
+import { useIsReadonly } from "../viewer-mode";
 import { useCallback, useEffect, useMemo, useState, type Dispatch } from "react";
 import {
   FloatingPortal,
@@ -307,10 +309,19 @@ export function Popup({
     setActiveTab(next);
   }
 
+  const readonly = useIsReadonly();
+  const mediaDrop = useMediaDrop({
+    inputRef: fileInputRef,
+    enabled: !readonly,
+    label: "Drop to add",
+    onDropped: () => selectPopupTab("media"),
+  });
+
   return (
     <FloatingPortal root={portalRoot}>
       <div
         ref={setCardRef}
+        {...mediaDrop.dropProps}
         style={{
           ...floatingStyles,
           transform: `${floatingStyles.transform ?? ""} scale(${popupScale})`.trim(),
@@ -508,6 +519,7 @@ export function Popup({
           aria-hidden
         />
 
+        {mediaDrop.veil}
         <FloatingArrow
           ref={setArrowElement}
           context={context}
