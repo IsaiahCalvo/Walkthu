@@ -105,15 +105,16 @@ const KEYS = { Meta: "\uE03D", Control: "\uE009", Shift: "\uE008", Alt: "\uE00A"
 
 async function openSafari() {
   const port = 4777;
-  const driver = spawn("safaridriver", ["-p", String(port)], { stdio: "inherit" });
+  const linux = process.platform === "linux";
+  const driver = linux ? spawn("WebKitWebDriver", [`--port=${port}`, "--host=127.0.0.1"], { stdio: "inherit" }) : spawn("safaridriver", ["-p", String(port)], { stdio: "inherit" });
   await wait(2000);
   const call = async (method, where, body) => {
-    const answer = await fetch(`http://localhost:${port}${where}`, { method, headers: { "content-type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    const answer = await fetch(`http://127.0.0.1:${port}${where}`, { method, headers: { "content-type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
     const { value } = await answer.json();
     if (value?.error) throw new Error(`${where}: ${value.error} ${value.message}`);
     return value;
   };
-  const { sessionId, capabilities } = await call("POST", "/session", { capabilities: { alwaysMatch: { browserName: "safari" } } });
+  const { sessionId, capabilities } = await call("POST", "/session", { capabilities: { alwaysMatch: linux ? { "webkitgtk:browserOptions": { binary: process.env.MINI_BROWSER, args: ["--automation"] } } : { browserName: "safari" } } });
   console.log(`Safari ${capabilities.browserVersion}`);
   const at = `/session/${sessionId}`;
   await call("POST", `${at}/window/rect`, { x: 0, y: 25, width: 1280, height: 900 }).catch((error) => console.log(String(error)));

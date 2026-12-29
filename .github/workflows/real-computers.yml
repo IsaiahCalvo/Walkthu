@@ -45,6 +45,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Why Safari is empty (temporary)
+        if: runner.os == 'macOS'
+        run: |
+          sudo safaridriver --enable
+          node ../.github/real-computers/safari-why.mjs || true
       - run: npm ci --no-audit --no-fund
       - run: node copy-site.mjs
       - run: npm run pack

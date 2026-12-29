@@ -2,7 +2,7 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import { categoryPictureFailed, useCategoryPicture } from "@/lib/category-picture";
 import { useDragCursor } from "@/lib/drag-motion";
-import { getNodeDockGlyphText } from "./node-dock-model";
+import { DEFAULT_FILL, DEFAULT_RING, getNodeDockGlyphText } from "./node-dock-model";
 
 type DockTileProps = {
   label: string;
@@ -91,9 +91,9 @@ export function NodeDockCategoryTile({
 export function DockTile({
   label,
   nodeId,
-  ringColor,
-  fillColor,
-  textColor,
+  ringColor: ownRing,
+  fillColor: ownFill,
+  textColor: ownText,
   iconUrl: pictureUrl,
   iconMode,
   iconOffsetX,
@@ -111,6 +111,12 @@ export function DockTile({
 }: DockTileProps) {
   useDragCursor(dragging);
   const iconUrl = useCategoryPicture(pictureUrl);
+  // A picture alone, with no colours, falls back to the default ring and fill
+  // when the picture can't be loaded, as on the plan.
+  const pictureOnly = Boolean(pictureUrl) && !iconUrl && !ownRing && !ownFill;
+  const ringColor = pictureOnly ? DEFAULT_RING : ownRing;
+  const fillColor = pictureOnly ? DEFAULT_FILL : ownFill;
+  const textColor = pictureOnly ? null : ownText;
   const isFullbleed = iconMode === "fullbleed" && Boolean(iconUrl);
   const offX = iconOffsetX ?? 0;
   const offY = iconOffsetY ?? 0;

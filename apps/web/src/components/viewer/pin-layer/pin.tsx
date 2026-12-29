@@ -425,8 +425,11 @@ export function Pin({
   // transparent" (set via the templates editor's clear-color buttons) —
   // no border / no fill. Only fall back to defaults if the field is
   // genuinely missing (e.g. a row predating the templates editor).
-  const ringTransparent = nodeType?.color === null;
-  const fillTransparent = nodeType?.fill_color === null;
+  // A Category that is only a picture has no colours of its own: without the
+  // picture its letters take the default ring and fill, or it can't be seen.
+  const pictureOnly = Boolean(nodeType?.iconSignedUrl) && !pictureUrl && !nodeType?.color && !nodeType?.fill_color;
+  const ringTransparent = !pictureOnly && nodeType?.color === null;
+  const fillTransparent = !pictureOnly && nodeType?.fill_color === null;
   const bodyBoxShadow = isFullbleed || ringTransparent
     ? "none"
     : "0 2px 8px rgba(0,0,0,0.3)";
@@ -541,7 +544,7 @@ export function Pin({
           aria-hidden="true"
           className="flex h-full w-full select-none items-center justify-center font-mono font-bold leading-none"
           style={(() => {
-            const computedTextColor =
+            const computedTextColor = pictureOnly ? "#000000" :
               nodeType.text_color ??
               (fillTransparent
                 ? nodeType.color
