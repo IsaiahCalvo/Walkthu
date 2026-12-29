@@ -165,6 +165,16 @@
   }
 }
 
+/* A finger presses a panel header's icon anywhere in the header's height, as
+   Survey's touchTargets.css. */
+@media (any-pointer: coarse) {
+  .survey-panel-head .section-icon-btn::after {
+    content: "";
+    position: absolute;
+    inset: -8px -1px;
+  }
+}
+
 /* A panel header's icons: the glyph grows on hover, tightens on press. */
 .section-icon-btn > svg { transition: scale 120ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {

@@ -105,6 +105,27 @@ describe("writeWalkPackageZip", () => {
     expect(turned.getPage(0).getRotation().angle).toBe(180);
   });
 
+  it("makes a blank page the shape its neighbour shows: turned, and cut", async () => {
+    const doc = await PDFDocument.load(await twoPagePdf());
+    doc.getPage(0).setCropBox(100, 50, 400, 300);
+    const bytes = await doc.save();
+    const base = await input();
+    const { zip, pkg } = await open((await writeWalkPackageZip({
+      ...base,
+      download: async (path) => (path === "w/a.pdf" ? bytes : base.download(path)),
+      pageOrder: [
+        { floorId: "f1", assetId: ASSET_A, pageIndex: 0 },
+        { floorId: "f1", assetId: ASSET_A, pageIndex: 1_000_001, sourcePageIndex: 0, blank: true },
+        { floorId: "f1", assetId: ASSET_A, pageIndex: 1 },
+        { floorId: "f1", assetId: ASSET_A, pageIndex: 1_000_002, sourcePageIndex: 1, blank: true },
+      ],
+    })).bytes);
+    const pages = pkg.pages as { file: string; widthPt: number; heightPt: number }[];
+    expect(pages.slice(0, 4).map(({ widthPt, heightPt }) => [widthPt, heightPt])).toEqual([[400, 300], [400, 300], [792, 612], [612, 792]]);
+    const blank = await PDFDocument.load(await zip.file(pages[3]!.file)!.async("uint8array"));
+    expect(blank.getPage(0).getSize()).toEqual({ width: 612, height: 792 });
+  });
+
   it("leaves marks on a hidden layer out and says how many, but keeps a hidden redaction", async () => {
     const point = (xPct: number, yPct: number) => ({ xPct, yPct });
     const line = [point(0.1, 0.1), point(0.4, 0.4)];

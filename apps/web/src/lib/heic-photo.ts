@@ -1,5 +1,7 @@
 "use client";
 
+import { pictureByContent } from "./picture-kind";
+
 // A Node photo is read by the web app, the phone, Plot and Survey. Chrome,
 // Edge, Firefox and Plot can't draw HEIC, so an iPhone HEIC photo is turned
 // into a JPEG before it is uploaded (#991). The phone already does this with
@@ -43,14 +45,35 @@ export async function heicPhotoToJpeg(file: File, quality = JPEG_QUALITY): Promi
   return new File([blob], jpegNameFor(file.name), { type: "image/jpeg" });
 }
 
-// Returns a file every app can draw. A HEIC that fails to decode is sent as
-// it is, so the upload itself still works.
-export async function drawablePhoto(file: File): Promise<File> {
-  if (!isHeicPhoto(file)) return file;
+async function bmpToJpeg(file: File): Promise<File> {
+  const picture = await createImageBitmap(file);
   try {
-    return await heicPhotoToJpeg(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = picture.width;
+    canvas.height = picture.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas 2D context unavailable.");
+    ctx.drawImage(picture, 0, 0);
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((made) => (made ? resolve(made) : reject(new Error("toBlob failed"))), "image/jpeg", 0.85),
+    );
+    return new File([blob], file.name.replace(/\.[^.]*$/, ".jpg"), { type: "image/jpeg" });
+  } finally {
+    picture.close();
+  }
+}
+
+// Returns a file every app can draw, going by what is in it and not by its
+// name. One that fails to decode is sent as it is: the server answers for it.
+// A BMP, which no store takes, goes up as a JPEG, as in Survey.
+export async function drawablePhoto(picked: File): Promise<File> {
+  const file = await pictureByContent(picked);
+  const bmp = file.type === "image/bmp";
+  if (!bmp && !isHeicPhoto(file)) return file;
+  try {
+    return await (bmp ? bmpToJpeg(file) : heicPhotoToJpeg(file));
   } catch (error) {
-    console.warn("[pin-media] heic:decode-failed", error);
+    console.warn("[pin-media] photo:decode-failed", error);
     return file;
   }
 }

@@ -1,4 +1,5 @@
 "use client";
+import { useTabKeptIn } from "@/lib/dialog-focus";
 import { useEffect, useRef } from "react";
 import {
   CONFIRM_DIALOG_CLASS,
@@ -40,6 +41,7 @@ export function SmartDeleteDialog({
   onConfirm,
 }: SmartDeleteDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const keepTab = useTabKeptIn(dialogRef);
   const displayName = nodeTitle?.trim() || "Untitled node";
   const isSet = nodeCount + annotationCount > 1;
   const setName = annotationCount > 0
@@ -59,6 +61,7 @@ export function SmartDeleteDialog({
     <dialog
       ref={dialogRef}
       data-testid="smart-delete-dialog"
+      onKeyDown={keepTab}
       onClose={onClose}
       onCancel={(e) => {
         e.preventDefault();

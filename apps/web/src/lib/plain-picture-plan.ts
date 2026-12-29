@@ -1,18 +1,26 @@
 import { heicPhotoToJpeg, isHeicPhoto } from "./heic-photo";
+import { pictureByContent } from "./picture-kind";
 import { UNREADABLE_PICTURE } from "./plan-file-words";
 
 /** Higher than a Node photo's: people zoom in on a plan. */
 const PLAN_JPEG_QUALITY = 0.92;
+const PICTURE_NAME = /\.(png|jpe?g|heic|heif|webp)$/i;
 
 /**
  * A picked plan, in a kind every app can draw. A HEIC photo is stored as a
  * JPEG and a WebP picture as a PNG: Plot, Survey and the PDF writers can't
  * read either, so the page and its Nodes went missing when the walk was sent.
  */
-export async function plainPicturePlan(file: File): Promise<{ file: File } | { error: string }> {
+export async function plainPicturePlan(picked: File): Promise<{ file: File } | { error: string }> {
+  const file = PICTURE_NAME.test(picked.name) ? await pictureByContent(picked) : picked;
   const webp = /\.webp$/i.test(file.name);
-  if (!file.size || !(webp || isHeicPhoto(file))) return { file };
+  if (!file.size) return { file };
   try {
+    if (!webp && !isHeicPhoto(file)) {
+      // The page draws a picture this way: one that fails here opens blank.
+      if (PICTURE_NAME.test(file.name) && typeof createImageBitmap === "function") (await createImageBitmap(file)).close();
+      return { file };
+    }
     return { file: webp ? await webpToPng(file) : await heicPhotoToJpeg(file, PLAN_JPEG_QUALITY) };
   } catch (error) {
     console.warn("[plan-picture] could not be read", error);

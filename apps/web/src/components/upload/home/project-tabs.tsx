@@ -11,7 +11,7 @@ const TABS: readonly { key: ProjectTab; label: string }[] = [
 ];
 
 const TAB =
-  "-mb-px inline-flex h-8 cursor-pointer items-center rounded-t-[6px] border-b-2 px-3 text-[12px] font-semibold outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--focus)] phone:h-10 phone:text-[14px]";
+  "-mb-px inline-flex h-8 cursor-pointer items-center rounded-t-[6px] border-b-2 px-3 text-[12px] font-semibold focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--focus)] phone:h-10 phone:text-[14px]";
 
 /** Survey's tabs on a project (projectItems.css .project-items-tabs), with
  * the ones Walkthru has. The left and right arrows move between them. */

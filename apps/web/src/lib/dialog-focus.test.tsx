@@ -8,7 +8,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useRef, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPortal } from "react-dom";
-import { useDialogFocus, useModalTrap } from "./dialog-focus";
+import { useDialogFocus, useModalTrap, useTabKeptIn } from "./dialog-focus";
 import { useLightPopover } from "./dismiss-rules";
 import { tabStops } from "./menu-keyboard";
 import { ZoomFitMenu } from "@/components/viewer/zoom-fit-menu";
@@ -214,5 +214,25 @@ describe("a modal trap and a list portaled out of the dialog (KAL-945)", () => {
     const onPage = fireEvent.keyDown(document.body, { key: "Tab" });
     expect(onPage).toBe(false);
     expect(document.activeElement).toBe(screen.getByText("Pick a project"));
+  });
+});
+
+describe("useTabKeptIn", () => {
+  function Photo() {
+    const ref = useRef<HTMLDivElement>(null);
+    return (
+      <div ref={ref} role="dialog" aria-label="Photo 1 of 1" onKeyDown={useTabKeptIn(ref)}>
+        <button type="button">Close media viewer</button>
+      </div>
+    );
+  }
+
+  it("keeps Tab on the only button of a window", () => {
+    render(<Photo />);
+    const close = screen.getByText("Close media viewer");
+    close.focus();
+    expect(fireEvent.keyDown(close, { key: "Tab" })).toBe(false);
+    expect(fireEvent.keyDown(close, { key: "Tab", shiftKey: true })).toBe(false);
+    expect(document.activeElement).toBe(close);
   });
 });

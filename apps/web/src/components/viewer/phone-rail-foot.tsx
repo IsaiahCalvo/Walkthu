@@ -213,6 +213,7 @@ export function PhoneMoreMenu({ walkthroughId, title }: { walkthroughId: string;
             {/* Survey's shapes glyph, as its phone More draws this row. */}
             <span
               aria-hidden="true"
+              data-mask-icon=""
               className="block h-4 w-4 shrink-0 bg-current"
               style={{
                 mask: toolIconMask("/survey-icons/tools/shapes-group.svg"),

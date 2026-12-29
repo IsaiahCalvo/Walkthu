@@ -11,6 +11,7 @@ import {
 import type { FormValueRow } from "@/lib/form-values";
 import { writeFormValues } from "@/lib/pdf-export/form-values-export";
 import { drawPagePaper } from "@/lib/pdf-export/page-layout-export";
+import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
 import {
   buildWalkPackage,
   walkPageId,
@@ -118,7 +119,7 @@ async function loadSource(asset: WalkPackageFloorAsset, bytes: Uint8Array): Prom
   if (format === "pdf") {
     try {
       // A locked PDF is refused here: its pages would come out scrambled.
-      return { kind: "pdf", doc: await PDFDocument.load(bytes, { updateMetadata: false }) };
+      return { kind: "pdf", doc: uprightPageBoxes(await PDFDocument.load(bytes, { updateMetadata: false })) };
     } catch {
       return null;
     }
@@ -142,17 +143,22 @@ async function loadSource(asset: WalkPackageFloorAsset, bytes: Uint8Array): Prom
   };
 }
 
-/** The page's size as drawn, before any turn: its crop box, as pdf.js shows it. */
+/** The page's size as drawn, before any turn: as pdf.js shows it. */
 function pageSize(doc: PDFDocument, index: number): { widthPt: number; heightPt: number } | null {
   const page = doc.getPages()[index];
   if (!page) return null;
-  const box = page.getCropBox();
-  return { widthPt: box.width, heightPt: box.height };
+  const { widthPt, heightPt } = shownPageBox(page);
+  return { widthPt, heightPt };
 }
 
-/** The turn saved in the page's own PDF. */
+/** The turn saved in the page's own PDF. A blank page has none. */
 function ownTurn(page: PlannedPage): number {
-  if (page.blank || page.source.kind !== "pdf") return 0;
+  return page.blank ? 0 : turnOf(page);
+}
+
+/** The turn saved in the file page it shows, or takes its size from. */
+function turnOf(page: PlannedPage): number {
+  if (page.source.kind !== "pdf") return 0;
   return ((((page.source.doc.getPages()[page.sourceIndex]?.getRotation().angle ?? 0) % 360) + 360) % 360);
 }
 
@@ -223,7 +229,9 @@ function sizeOf(page: PlannedPage): { widthPt: number; heightPt: number } {
     page.source.kind === "raw"
       ? { widthPt: page.source.widthPt, heightPt: page.source.heightPt }
       : pageSize(page.source.doc, page.sourceIndex);
-  return size && size.widthPt > 0 && size.heightPt > 0 ? size : LETTER;
+  if (!size || !(size.widthPt > 0 && size.heightPt > 0)) return LETTER;
+  // A blank page is as its source shows, and has no turn of its own.
+  return page.blank && turnOf(page) % 180 !== 0 ? { widthPt: size.heightPt, heightPt: size.widthPt } : size;
 }
 
 /** One page as its own PDF, turned the way the walk shows it. A blank page has no source. */

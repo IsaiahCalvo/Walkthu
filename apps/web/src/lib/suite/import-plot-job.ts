@@ -7,6 +7,7 @@ import {
 } from "./import-kvjob";
 import { strokeFromMarkup, type ImportMarkup } from "./import-marks";
 import { SUITE_UUID } from "./suite-transfer";
+import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
 import { uprightSpot } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 
 const underlay = z.object({
@@ -104,7 +105,7 @@ async function underlayPdf(source: z.infer<typeof underlay>, files: Record<strin
   const encoded = plotFileText(source.bytesBase64, files);
   const plan = await PDFDocument.create();
   if (source.kind === "pdf") {
-    const pdf = opened.get(encoded) ?? PDFDocument.load(decode(encoded));
+    const pdf = opened.get(encoded) ?? PDFDocument.load(decode(encoded)).then(uprightPageBoxes);
     opened.set(encoded, pdf);
     const [page] = await plan.copyPages(await pdf, [source.page - 1]);
     plan.addPage(page);
@@ -131,7 +132,7 @@ async function underlayPdf(source: z.infer<typeof underlay>, files: Record<strin
     page.drawImage(image);
   }
   const page = plan.getPage(0);
-  const { width, height } = page.getCropBox();
+  const { widthPt: width, heightPt: height } = shownPageBox(page);
   const turn = ((page.getRotation().angle % 360) + 360) % 360;
   return { bytes: await plan.save(), size: turn % 180 ? { width: height, height: width } : { width, height }, turn };
 }

@@ -46,4 +46,9 @@ describe("pickImageToInsert", () => {
     window.removeEventListener(INSERT_IMAGE_EVENT, onInsert);
     expect(onInsert).toHaveBeenCalledTimes(1);
   });
+
+  it("offers an iPhone's HEIC in the picker, as Survey does", () => {
+    pickImageToInsert("walk-1");
+    expect(document.body.querySelector<HTMLInputElement>('input[type="file"]')!.accept).toMatch(/image\/heic.*\.heic/);
+  });
 });

@@ -3,10 +3,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Spinner } from "@/components/spinner";
 import { FIELD, buttonClass } from "@/components/upload/home/home-control-classes";
+import { UNREADABLE_PICTURE } from "@/lib/plan-file-words";
 import { useWalkFrame } from "./phone-walk-frame";
 import type { FloorOpenFailure } from "./survey-engine/use-sheet-document";
 
-export type FailedPdf = { floorId: string; name: string; why: FloorOpenFailure };
+export type FailedPdf = { floorId: string; name: string; why: FloorOpenFailure; picture?: boolean };
 
 // Survey's two buttons on this card: 13px words, 10px and 18px of room.
 const PRIMARY =
@@ -14,7 +15,7 @@ const PRIMARY =
 const SECOND =
   "cursor-pointer rounded-md border border-[var(--edge)] px-[18px] py-[9px] text-[13px] font-medium text-[var(--text-secondary)] transition-shadow duration-[var(--motion-state)] hover:shadow-[inset_0_0_0_100px_var(--state-hover)] active:shadow-[inset_0_0_0_100px_var(--state-pressed)] active:duration-0 phone:min-h-11";
 
-function words(why: FloorOpenFailure): string {
+function words({ why, picture }: FailedPdf): string {
   switch (why) {
     case "locked":
     case "wrong-password":
@@ -29,12 +30,13 @@ function words(why: FloorOpenFailure): string {
     case "missing":
       return "Walkthru can’t find this file. It may have been deleted, or you may no longer have access to it.";
     default:
+      if (picture) return UNREADABLE_PICTURE;
       return "Walkthru can’t read that PDF. It may be damaged. Open it in a PDF viewer, save it again, and try that copy.";
   }
 }
 
 /**
- * A PDF that did not open: Survey's card, words and two buttons (its
+ * A PDF or a picture that did not open: Survey's card, words and two buttons (its
  * PDFViewer.jsx pdfLoadError), with a box for the password of a locked file
  * (its LockedPdfForm.jsx): a wrong one stays typed under a red line.
  * When other files of the walk did open, it stands in the corner instead, so
@@ -103,10 +105,10 @@ export function PdfOpenFailure({
           </svg>
         )}
         <h2 className={`font-medium text-[var(--text-secondary)] ${corner ? "text-[14px]" : "text-[18px]"}`}>
-          {offline ? "You’re offline" : locked ? "This PDF is locked" : "Couldn’t open this PDF"}
+          {offline ? "You’re offline" : locked ? "This PDF is locked" : failed.picture ? "Couldn’t open this picture" : "Couldn’t open this PDF"}
         </h2>
         <p className="mt-2 break-words text-[13px] text-[var(--text-muted)]">{failed.name}</p>
-        <p id={textId} className="mt-2 text-[13px] leading-[1.5] text-[var(--text-muted)]">{words(failed.why)}</p>
+        <p id={textId} className="mt-2 text-[13px] leading-[1.5] text-[var(--text-muted)]">{words(failed)}</p>
         {locked ? (
           <>
             <input

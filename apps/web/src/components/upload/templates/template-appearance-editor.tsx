@@ -281,6 +281,8 @@ export function TemplateAppearanceEditor({
                 className="hidden"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
+                  // Cleared, or the browser says nothing when the same file is picked again.
+                  event.target.value = "";
                   if (file) onUploadIcon(file);
                 }}
               />

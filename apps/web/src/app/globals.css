@@ -2,6 +2,8 @@
 /* The suite's one colour and motion file, a byte-for-byte copy of Survey's
    (KAL-966, scripts/sync-survey-look.mjs). The names below point at it. */
 @import "../vendor/survey-look/suite-tokens.css";
+/* Windows contrast themes, copied the same way. */
+@import "../vendor/survey-look/contrastTheme.css";
 
 /* The suite's one phone rule (lib/phone-layout.ts, Survey's layoutMode): the
    screen's short side under 600 px. `phone:` and `desk:` follow the screen,
@@ -1860,6 +1862,9 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
    rows alike, and a narrow list beside the Preview drops Size, then Project
    (both stay in the Preview). */
 .home-ledger-scroll { container-type: inline-size; }
+/* A row reached with Shift+Tab stops under the 33px header that stays on top,
+   not behind it, as in Survey. */
+.home-ledger-scroll { scroll-padding-top: 36px; }
 .home-ledger-grid {
   display: grid;
   align-items: center;

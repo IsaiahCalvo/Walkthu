@@ -78,6 +78,15 @@ export function useDialogFocus(dialogRef: RefObject<HTMLElement | null>, active 
     };
   }, [active, dialogRef]);
 
+  return useTabKeptIn(dialogRef);
+}
+
+/**
+ * Only the Tab part of `useDialogFocus`, for a native dialog that hands focus
+ * back itself (`useNativeDialogPresence`). Left to the browser, Tab went out of
+ * a photo opened full size and never came back in.
+ */
+export function useTabKeptIn(dialogRef: RefObject<HTMLElement | null>) {
   return useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
       if (event.key !== "Tab" || event.defaultPrevented) return;

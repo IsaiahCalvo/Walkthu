@@ -13,10 +13,8 @@ import { imageBytes } from "@/lib/inserted-image";
 import { textMarkupSubtype } from "@/lib/text-markup";
 import { writeAndAttach, type AdapterContext } from "./adapters";
 import {
-  displayedPageBox,
   displaySizeForPage,
   normalizePageRotation,
-  type MediaBoxSize,
   type PageRotation,
   type PctPoint,
 } from "./coordinate-space";
@@ -24,6 +22,7 @@ import type {
   ExportAnnotation,
   ExportAnnotationsByPage,
 } from "./export-annotation";
+import { shownPageBox, uprightPageBoxes } from "./upright-boxes";
 import { pdfDate } from "./mark-made";
 import { createNodeLabelLayout } from "./node-label-layout";
 import { stripSourceMarks } from "./strip-source-marks";
@@ -87,7 +86,7 @@ async function loadPdfDocument(
 ): Promise<PDFDocument> {
   const { PDFDocument, EncryptedPDFError } = await import("pdf-lib");
   try {
-    return await PDFDocument.load(pdfBytes, { updateMetadata: false });
+    return uprightPageBoxes(await PDFDocument.load(pdfBytes, { updateMetadata: false }));
   } catch (error) {
     // pdf-lib 1.17.1's ES5 Error subclass can lose instanceof identity in its
     // CommonJS build, so compare its exact exported error message as fallback.
@@ -113,11 +112,7 @@ function pointCount(annotation: ExportAnnotation): number {
   return 4;
 }
 
-export function pageBoxSize(page: PDFPage): MediaBoxSize {
-  // pdf-lib exposes the raw boxes separately. pdf.js renders their positive
-  // intersection and falls back to MediaBox for an empty intersection.
-  return displayedPageBox(page.getMediaBox(), page.getCropBox());
-}
+export const pageBoxSize = shownPageBox;
 
 export function pageRotation(page: PDFPage): PageRotation {
   // pdf-lib's getRotation() returns a { angle } degrees object.
