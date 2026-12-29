@@ -1,4 +1,5 @@
 import { pdfjsFontOptions, pdfWorkerUrl } from "@/lib/pdfjs-assets";
+import { askAgainForPdfReader } from "@/lib/pdf-reader";
 import { walkthroughStoragePath } from "@walkthrough/shared";
 import { createClient } from "@/utils/supabase/client";
 import { encodePdfPreviewCanvas } from "./pdf-first-page-preview";
@@ -82,6 +83,7 @@ export async function savePdfPageRasters(
   if (!file) return 0;
   const { pdfjs } = await import("react-pdf");
   pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+  askAgainForPdfReader(pdfjs);
   const document = await pdfjs.getDocument({
     ...pdfjsFontOptions,
     data: new Uint8Array(await file.arrayBuffer()),

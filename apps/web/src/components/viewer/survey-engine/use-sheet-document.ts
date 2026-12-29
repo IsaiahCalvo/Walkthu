@@ -12,6 +12,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { forgetPdfPassword, isPdfPasswordError, pdfPasswordFor, rememberPdfPassword } from "@/lib/pdf-passwords";
+import { askAgainForPdfReader } from "@/lib/pdf-reader";
 import type { FloorAssetRecord, FloorRecord } from "@/lib/walkthroughs";
 import { resolveActiveFloorAsset } from "../floor-rail-model";
 import type { AddedPage } from "../page-order-display";
@@ -61,8 +62,10 @@ export type FloorOpenState = "opening" | "open" | "failed";
 /** Why a PDF did not open: Survey's kinds (PDFViewer.jsx pdfLoadError). */
 export type FloorOpenFailure = "locked" | "wrong-password" | "offline" | "unreached" | "server" | "missing" | "broken";
 
-// Safari says "Load failed" where Chrome says "Failed to fetch".
-const UNREACHED = /failed to fetch|load failed|network/i;
+// Safari says "Load failed" where Chrome says "Failed to fetch". pdf.js's own
+// reader that did not load says nothing about the file.
+const UNREACHED = /failed to fetch|load failed|network|fake worker/i;
+const NO_READER = /fake worker/i;
 
 export function floorOpenFailure(error: unknown, typedPassword: boolean): FloorOpenFailure {
   if (isPdfPasswordError(error)) return typedPassword ? "wrong-password" : "locked";
@@ -227,6 +230,7 @@ export function useSheetDocument({
     if (!current.pdfjs.PDFWorker) return null;
     if (workerRef.current?.engine !== current) {
       workerRef.current?.worker.destroy();
+      askAgainForPdfReader(current.pdfjs);
       workerRef.current = { engine: current, worker: new current.pdfjs.PDFWorker({ name: "walkthru-survey-engine" }) };
     }
     return workerRef.current.worker;
@@ -306,6 +310,11 @@ export function useSheetDocument({
           onPagesLoadedRef.current(file.floorId, doc.numPages);
         },
         (error: unknown) => {
+          // A worker with no reader stays without one: the next try starts its own.
+          if (workerRef.current?.worker === worker && NO_READER.test(String((error as Error | undefined)?.message))) {
+            workerRef.current?.worker.destroy();
+            workerRef.current = null;
+          }
           if (cancelled) return;
           const why = floorOpenFailure(error, password !== undefined);
           // A wrong password is not tried again on the next open.
@@ -349,6 +358,16 @@ export function useSheetDocument({
     }
     setAttempt((value) => value + 1);
   }, []);
+  // As Survey: a file that got lost on the way opens by itself once the
+  // connection is back.
+  useEffect(() => {
+    const back = () => {
+      const lost = filesRef.current.find((file) => lostOnTheWay(failuresRef.current[file.floorId]));
+      if (lost) retry(lost.floorId);
+    };
+    window.addEventListener("online", back);
+    return () => window.removeEventListener("online", back);
+  }, [retry]);
 
   useEffect(() => {
     const open = openRef.current;

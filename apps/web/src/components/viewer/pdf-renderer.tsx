@@ -1,6 +1,7 @@
 "use client";
 
 import { pdfjsFontOptions, pdfWorkerUrl } from "@/lib/pdfjs-assets";
+import { askAgainForPdfReader } from "@/lib/pdf-reader";
 import {
   useCallback,
   useEffect,
@@ -56,6 +57,7 @@ import { publishRailPageShapes } from "./rail-page-shapes";
 // CRITICAL — public/-hosted path NOT bundler-resolved; sidesteps the Turbopack
 // worker bug (https://github.com/wojtekmaj/react-pdf/issues/1856).
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+askAgainForPdfReader(pdfjs);
 
 /** Pages each side of the screen that get a preview made in idle time. */
 const PREVIEW_FILL_RADIUS = 12;

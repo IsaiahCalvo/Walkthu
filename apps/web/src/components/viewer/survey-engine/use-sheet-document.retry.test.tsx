@@ -55,3 +55,28 @@ it("tries every file the server did not hand over with one press, and leaves a b
   act(() => result.current.retry("c"));
   await waitFor(() => expect(result.current.failures).toEqual({}));
 });
+
+it("opens a file by itself when the internet is back, with a new reader", async () => {
+  const started: { destroyed: boolean }[] = [];
+  class PDFWorker {
+    destroyed = false;
+    constructor() {
+      started.push(this);
+    }
+    destroy() {
+      this.destroyed = true;
+    }
+  }
+  const withWorker = { pdfjs: { getDocument: vi.fn(), GlobalWorkerOptions: { workerSrc: "" }, PDFWorker }, assetOptions: () => ({}) } as never;
+  const noReader = () => Promise.reject(new Error('Setting up fake worker failed: "Failed to fetch".'));
+  answers.byAsset = new Map([["a-asset", noReader], ["b-asset", noReader], ["c-asset", notAPdf]]);
+  const { result } = renderHook(() => useSheetDocument({ floors, engine: withWorker, layout, onPagesLoaded: () => {} }));
+  await waitFor(() => expect(result.current.failures).toEqual({ a: "unreached", b: "unreached", c: "broken" }));
+
+  answers.asked = [];
+  answers.byAsset = new Map([["a-asset", opens], ["b-asset", opens], ["c-asset", opens]]);
+  act(() => void window.dispatchEvent(new Event("online")));
+  await waitFor(() => expect(result.current.states).toEqual({ a: "open", b: "open", c: "failed" }));
+  expect(answers.asked).toEqual(["a-asset", "b-asset"]);
+  expect(started.map((one) => one.destroyed)).toEqual([true, false]);
+});
