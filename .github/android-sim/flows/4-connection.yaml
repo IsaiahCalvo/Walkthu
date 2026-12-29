@@ -33,6 +33,12 @@ name: 4-connection
     visible: "CAM-1.*"
     timeout: 20000
 - takeScreenshot: 4-offline-nodes
+# A slow phone draws the plan late: give it time before the signal is back.
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 20000
+    optional: true
+- takeScreenshot: 4-offline-plan-drawn
 - runScript:
     file: ../../ios-sim/flows/switch.js
     env:

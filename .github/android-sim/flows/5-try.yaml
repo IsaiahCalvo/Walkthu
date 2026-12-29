@@ -65,21 +65,22 @@ name: 5-try
       - tapOn: "Draw"
 - tapOn: "Pen"
 - swipe:
-    start: 25%,45%
-    end: 85%,45%
+    start: 25%,62%
+    end: 85%,62%
     duration: 400
 - takeScreenshot: 5-line
+# The flick ends on the last page: the line and the eraser both stay on it.
 - tapOn: "Eraser"
 - swipe:
-    start: 55%,35%
-    end: 55%,58%
+    start: 55%,54%
+    end: 55%,70%
     duration: 200
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 5-erased
 - tapOn: "Text"
 - tapOn:
-    point: 55%,72%
+    point: 55%,80%
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 5-keyboard-up

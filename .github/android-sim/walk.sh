@@ -6,6 +6,10 @@ adb root > /dev/null; adb wait-for-device
 # A slow phone's own "isn't responding" box must not cover the app. Android
 # reads this setting again only when the screen's settings change.
 adb shell settings put global hide_error_dialogs 1
+# The test phone counts as having a stylus: Android then covers the app with its
+# own "Try out your stylus" card, once, in place of the keyboard.
+adb shell settings put secure stylus_handwriting_enabled 0
+adb shell settings put secure show_ime_with_hard_keyboard 1
 adb shell cmd uimode night no > /dev/null; adb shell cmd uimode night yes > /dev/null
 # The phone reaches the machine's servers at its own 127.0.0.1.
 adb reverse tcp:4173 tcp:4173

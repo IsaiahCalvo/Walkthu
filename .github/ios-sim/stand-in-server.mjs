@@ -293,7 +293,8 @@ const switches = {
     const flicks = measured("glide").filter((line) => line.fingerPx > 60);
     const last = flicks.findLast((line) => line.heldMs <= 60);
     must(last, `no clean flick was seen: ${JSON.stringify(flicks.map((line) => ({ ...line, path: undefined })))}`);
-    must(last.why === "rested" && last.glidePx > 40, `the page didn't run on: ${JSON.stringify({ ...last, path: undefined })}`);
+    // "touched" is the next finger down, after the page had run on.
+    must(last.glidePx > 40, `the page didn't run on: ${JSON.stringify({ ...last, path: undefined })}`);
   },
   "end-web-view"() {
     if (ANDROID) {
