@@ -2,9 +2,9 @@ import { useEffect, type Dispatch } from "react";
 import { createNodeAction } from "@/app/actions/node-actions";
 import { isDesktopApp } from "@/lib/desktop/desktop-app";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { confirmPlacedNode } from "./confirm-placed-node";
+import { confirmPlacedNode, confirmTakenOffNode } from "./confirm-placed-node";
 import { resendDrafts, resendStuckNotes } from "./draft-resend";
-import { flushPendingNodes, listPendingNodes, pendingNodeGoneInOtherTab } from "./node-outbox";
+import { countNodesToSend, flushPendingNodes, listPendingNodes, pendingNodeGoneInOtherTab } from "./node-outbox";
 import { flushPendingNodeChanges, listPendingNodeChanges } from "./node-change-outbox";
 import { countPendingMedia, listPendingMedia } from "@/lib/pending-media";
 import { countPendingRecordings, requestPendingRecordingsRetry } from "@/lib/pending-recordings";
@@ -93,6 +93,9 @@ export function usePendingNodes({
         if (cancelled) return;
         confirmPlacedNode({ dispatch, walkthroughId, tempId: pending.tempId, node });
       },
+      onTakenOff: (pending, node) => {
+        if (!cancelled) confirmTakenOffNode({ dispatch, walkthroughId, tempId: pending.tempId, node });
+      },
       onRefused: (pending, reason) => {
         console.warn("[pending-nodes] refused", { tempId: pending.tempId, reason });
         if (cancelled) return;
@@ -118,7 +121,7 @@ export function usePendingNodes({
       // Kept on this computer: the desktop app sends it after the next start.
       if (isDesktopApp()) return;
       if (
-        listPendingNodes(walkthroughId).length === 0 &&
+        countNodesToSend(walkthroughId) === 0 &&
         listPendingNodeChanges(walkthroughId).length === 0
       ) {
         return;
@@ -137,7 +140,7 @@ export function usePendingNodes({
       if (document.visibilityState === "hidden") return;
       if (typeof navigator !== "undefined" && navigator.onLine === false) return;
       void (async () => {
-        if (listPendingNodes(walkthroughId).length > 0 || listPendingNodeChanges(walkthroughId).length > 0) {
+        if (countNodesToSend(walkthroughId) > 0 || listPendingNodeChanges(walkthroughId).length > 0) {
           const saved = await flushPendingNodes(walkthroughId, nodeEnv);
           // What was typed into a Node goes up once it has its saved id.
           if (saved > 0) await resendDrafts(walkthroughId);

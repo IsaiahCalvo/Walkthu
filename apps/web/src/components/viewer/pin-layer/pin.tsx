@@ -32,6 +32,7 @@ import {
 } from "./pin-coords";
 import type { PinLayerAction } from "./pin-state";
 import { saveNodeMove } from "./save-node-move";
+import { categoryPictureFailed, useCategoryPicture } from "@/lib/category-picture";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "../viewer-active-state";
 import { useIsReadonly } from "../viewer-mode";
@@ -408,8 +409,9 @@ export function Pin({
     viewRotation ? ` rotate(${-viewRotation}deg)` : ""
   }`;
 
+  const pictureUrl = useCategoryPicture(nodeType?.iconSignedUrl);
   const isFullbleed =
-    nodeType?.icon_mode === "fullbleed" && Boolean(nodeType?.iconSignedUrl);
+    nodeType?.icon_mode === "fullbleed" && Boolean(pictureUrl);
   const iconOffX = nodeType?.icon_offset_x ?? 0;
   const iconOffY = nodeType?.icon_offset_y ?? 0;
   const iconScale = nodeType?.icon_scale ?? 1;
@@ -423,8 +425,11 @@ export function Pin({
   // transparent" (set via the templates editor's clear-color buttons) —
   // no border / no fill. Only fall back to defaults if the field is
   // genuinely missing (e.g. a row predating the templates editor).
-  const ringTransparent = nodeType?.color === null;
-  const fillTransparent = nodeType?.fill_color === null;
+  // A Category that is only a picture has no colours of its own: without the
+  // picture its letters take the default ring and fill, or it can't be seen.
+  const pictureOnly = Boolean(nodeType?.iconSignedUrl) && !pictureUrl && !nodeType?.color && !nodeType?.fill_color;
+  const ringTransparent = !pictureOnly && nodeType?.color === null;
+  const fillTransparent = !pictureOnly && nodeType?.fill_color === null;
   const bodyBoxShadow = isFullbleed || ringTransparent
     ? "none"
     : "0 2px 8px rgba(0,0,0,0.3)";
@@ -512,10 +517,11 @@ export function Pin({
           style={{ boxShadow: ringBoxShadow }}
         />
       ) : null}
-      {nodeType?.iconSignedUrl ? (
+      {nodeType && pictureUrl ? (
         isFullbleed ? (
           <img
-            src={nodeType.iconSignedUrl}
+            src={pictureUrl}
+              onError={() => categoryPictureFailed(pictureUrl)}
             alt=""
             className="h-full w-full object-contain"
             style={{ transform: iconTransform, transformOrigin: "center center" }}
@@ -524,7 +530,8 @@ export function Pin({
         ) : (
           <span className="absolute inset-0 overflow-hidden rounded-full">
             <img
-              src={nodeType.iconSignedUrl}
+              src={pictureUrl}
+              onError={() => categoryPictureFailed(pictureUrl)}
               alt=""
               className="h-full w-full rounded-full object-cover"
               style={{ transform: iconTransform, transformOrigin: "center center" }}
@@ -537,7 +544,7 @@ export function Pin({
           aria-hidden="true"
           className="flex h-full w-full select-none items-center justify-center font-mono font-bold leading-none"
           style={(() => {
-            const computedTextColor =
+            const computedTextColor = pictureOnly ? "#000000" :
               nodeType.text_color ??
               (fillTransparent
                 ? nodeType.color

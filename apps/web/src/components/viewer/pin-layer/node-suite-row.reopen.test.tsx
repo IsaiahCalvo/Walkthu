@@ -57,6 +57,29 @@ describe("Node card Location after an edit and reopen", () => {
     expect(input().value).toBe("Corridor");
   });
 
+  it("shows what was typed when the card changes shape before the save has an answer", async () => {
+    let answer = (_: unknown) => {};
+    save.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    const first = render(<NodeSuiteRow walkthroughId="w-waiting" node={NODE} />);
+    await typeAndLeave("Corridor 6");
+    first.unmount();
+
+    render(<NodeSuiteRow walkthroughId="w-waiting" node={NODE} />);
+    expect(input().value).toBe("Corridor 6");
+    // A refusal puts the old words back there too.
+    await act(async () => { answer({ ok: false, reason: "Node not found." }); });
+    expect(input().value).toBe("Corridor");
+  });
+
+  it("shows someone else's new Location, but never over what is being typed", async () => {
+    const { rerender } = render(<NodeSuiteRow walkthroughId="w-other" node={NODE} />);
+    rerender(<NodeSuiteRow walkthroughId="w-other" node={{ ...NODE, location: "Lobby" }} />);
+    expect(input().value).toBe("Lobby");
+    fireEvent.change(input(), { target: { value: "Lobby desk" } });
+    rerender(<NodeSuiteRow walkthroughId="w-other" node={{ ...NODE, location: "Stair" }} />);
+    expect(input().value).toBe("Lobby desk");
+  });
+
   it("follows the Node list once it has a newer Location", async () => {
     save.mockResolvedValue({ ok: true });
     const first = render(<NodeSuiteRow walkthroughId="w-newer" node={NODE} />);

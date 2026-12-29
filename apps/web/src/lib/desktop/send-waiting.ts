@@ -13,7 +13,7 @@ import {
   flushPendingMarks,
   keepPendingMark,
   keepPendingMarkChange,
-  listPendingMarks,
+  countMarksToSend,
 } from "@/components/viewer/stroke-layer/stroke-outbox";
 import { countWaitingChanges } from "@/components/viewer/use-sync-status";
 import {
@@ -93,7 +93,7 @@ async function sendMarks(walkthroughId: string) {
     },
     onRefused: (mark, reason) => console.warn("[desktop] a waiting mark was refused", mark.tempId, reason),
   });
-  if (listPendingMarks(walkthroughId).length > 0 || areMarksShown(walkthroughId)) return;
+  if (countMarksToSend(walkthroughId) > 0 || areMarksShown(walkthroughId)) return;
   await flushPendingMarkChanges(walkthroughId, {
     mutate: (input) => throwIfNoAnswer(mutateSavedAnnotationsAction(input as Parameters<typeof mutateSavedAnnotationsAction>[0])),
     onSaved: nothing,

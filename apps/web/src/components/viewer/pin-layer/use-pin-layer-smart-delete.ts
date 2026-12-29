@@ -114,7 +114,7 @@ export function usePinLayerSmartDelete({
         const detail = event.detail;
         const realId = detail?.nodeId;
         if (!detail?.tempId || !realId || detail.walkthroughId !== walkthroughId) return;
-        if (!takeSetAside(detail.tempId)) return;
+        if (!takeSetAside(walkthroughId, detail.tempId, realId)) return;
         dispatch({ type: "NODE_DELETED", nodeId: realId });
         void deleteNodeOrStandIn(walkthroughId, realId);
       }),

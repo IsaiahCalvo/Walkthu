@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, type Dispatch } from "react";
-import { restoreNodeAction } from "@/app/actions/node-actions";
-import { cancelQueuedDelete, saveNodeChange } from "./node-change-outbox";
+import { cancelQueuedDelete, restoreNodeKeepingOffline, saveNodeChange } from "./node-change-outbox";
 import type { NodePlace } from "@/lib/node-change-conflict";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { useIsReadonly } from "../viewer-mode";
@@ -75,7 +74,7 @@ export async function saveNodeHistoryOp(
     const nodeId = savedNodeId(op.nodeId);
     if (op.type === "restore") {
       if (bringBackStandIn(walkthroughId, nodeId) || cancelQueuedDelete(walkthroughId, nodeId)) return true;
-      return (await restoreNodeAction({ nodeId })).ok;
+      return await restoreNodeKeepingOffline(walkthroughId, nodeId);
     }
     return (await saveNodeChange(walkthroughId, nodeId, op.fields, base)).ok;
   } catch {

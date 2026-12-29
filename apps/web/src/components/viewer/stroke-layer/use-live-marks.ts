@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { followWalkRows, liveClientOrNull } from "@/lib/live-rows";
 import { mapAnnotationsByPage, type RawAnnotation } from "@/lib/walkthrough-read-model/details-mappers";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
-import { hasPendingMarkChangeFor, isPendingMarkId } from "./stroke-outbox";
+import { hasPendingMarkChangeFor, isMarkNotSettled } from "./stroke-outbox";
 import type { AnnotationMutationGate } from "./use-annotation-mutation-gate";
 
 const LIVE_MARK_COLUMNS =
@@ -70,7 +70,7 @@ export function useLiveMarks({
         // this device, is still to be sent: that one shows.
         latest.current.onRead(rows
           .filter(({ id }) =>
-            !hasPendingMarkChangeFor(walkthroughId, id) && !isPendingMarkId(walkthroughId, `optimistic-${id}`))
+            !hasPendingMarkChangeFor(walkthroughId, id) && !isMarkNotSettled(walkthroughId, id))
           .map(liveMark));
       },
     });
