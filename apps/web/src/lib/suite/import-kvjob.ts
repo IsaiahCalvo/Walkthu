@@ -1,4 +1,4 @@
-import { BadJobFile, DAMAGED_JOB_FILE } from "./bad-job-file";
+import { BadJobFile, DAMAGED_JOB_FILE, NEWER_JOB_FILE } from "./bad-job-file";
 import JSZip from "jszip";
 import { PDFDocument } from "pdf-lib";
 import { z } from "zod";
@@ -185,7 +185,9 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
   const zip = await JSZip.loadAsync(await blob.arrayBuffer()).catch(() => { throw new BadJobFile(DAMAGED_JOB_FILE); });
   const entry = zip.file("manifest.json") ?? zip.file("package.json");
   if (!entry) throw new BadJobFile(DAMAGED_JOB_FILE);
-  const data = manifest.parse(JSON.parse(new TextDecoder().decode(await boundedBytes(entry, 12 * MB))));
+  const json = JSON.parse(new TextDecoder().decode(await boundedBytes(entry, 12 * MB)));
+  if (json?.format === "kalvoe.job" && json.version > 1) throw new BadJobFile(NEWER_JOB_FILE);
+  const data = manifest.parse(json);
   const pages = new Map<string, ImportPage>();
   const sizes = new Map<string, { width: number; height: number }>();
   // A job file counts from the page with no turn, as Walkthru saves a Node. A

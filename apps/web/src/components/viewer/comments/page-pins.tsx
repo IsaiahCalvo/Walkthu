@@ -464,7 +464,7 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
   const remove = async (target: AnnotationComment) => {
     const sure = await confirm({
       title: "Delete this comment?",
-      message: "It is removed for everyone. Replies stay.",
+      message: target.id === comment.id && replies.length ? "It is removed for everyone. Replies stay." : "It is removed for everyone.",
       confirmLabel: "Delete",
       danger: true,
     });

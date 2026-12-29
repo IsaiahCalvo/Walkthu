@@ -187,6 +187,41 @@ describe("usePopupAudioUpload", () => {
     expect(revokeObjectURLMock).toHaveBeenCalledWith("blob:audio-1");
   });
 
+  it("saves what was said when the pop-up closes (KAL-1017)", async () => {
+    const recorder = makeRecorder();
+    startAudioRecordingMock.mockResolvedValue(recorder);
+    uploadPinAudioMock.mockResolvedValue({ ok: false, reason: "Audio is over 50 MB.", code: "refused" } as unknown as Awaited<ReturnType<typeof uploadPinAudio>>);
+    const toasts: { message: string; action?: { label: string; onClick: () => void } }[] = [];
+    const hear = (event: Event) => toasts.push((event as CustomEvent).detail);
+    window.addEventListener("app-toast", hear);
+    const { unmount } = render(<AudioHarness dispatch={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Record" }));
+    await waitFor(() => expect(startAudioRecordingMock).toHaveBeenCalled());
+    await Promise.resolve();
+    unmount();
+    await waitFor(() => expect(toasts).toHaveLength(1));
+    expect(recorder.cancel).not.toHaveBeenCalled();
+    expect(uploadPinAudioMock).toHaveBeenCalledWith(expect.objectContaining({ nodeId: "node-1", durationMs: 1500 }));
+    expect(toasts[0].message).toBe("Recording not saved. Audio is over 50 MB.");
+
+    uploadPinAudioMock.mockResolvedValue({ ok: true, audioId: "audio-1", createdDuringRecordingId: null, createdDuringRecordingStartedAt: null });
+    getSignedReadUrlMock.mockResolvedValue({ ok: true, signedReadUrl: "https://example.com/voice.mp3" });
+    toasts[0].action?.onClick();
+    await waitFor(() => expect(toasts.at(-1)?.message).toBe("Recording saved on the Node"));
+    window.removeEventListener("app-toast", hear);
+  });
+
+  it("lets the microphone go when the pop-up closed before recording began", async () => {
+    const recorder = makeRecorder();
+    let start = (_: AudioRecorderHandle) => {};
+    startAudioRecordingMock.mockReturnValue(new Promise((resolve) => { start = resolve; }));
+    const { unmount } = render(<AudioHarness dispatch={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Record" }));
+    unmount();
+    start(recorder);
+    await waitFor(() => expect(recorder.cancel).toHaveBeenCalled());
+  });
+
   it("records audio, pauses and resumes, then uploads the stopped recording", async () => {
     const dispatch = vi.fn<(action: PinLayerAction) => void>();
     const recorder = makeRecorder();

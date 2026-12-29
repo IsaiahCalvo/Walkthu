@@ -63,7 +63,7 @@ export async function buildPowerPoint(
   // The walk's own note comes before the Nodes, as in the PDF (KAL-960).
   const noteLines = walkNote.trim() ? textLines(walkNote.trim()) : [];
   for (let start = 0; start < noteLines.length; start += WALK_NOTE_LINES) {
-    heading(start === 0 ? `${title} — Walk notes` : `${title} — Walk notes, continued`)
+    heading(start === 0 ? `${title}: Walk notes` : `${title}: Walk notes, continued`)
       .addText(xmlText(noteLines.slice(start, start + WALK_NOTE_LINES).join("\n")),
         { x: 0.5, y: 1, w: 12.33, h: 6, fontSize: 12, valign: "top" });
   }
@@ -78,7 +78,7 @@ export async function buildPowerPoint(
     for (let first = true; first || lines.length; first = false) {
       const least = 0.33 + Math.min(lines.length, 3) * NOTE_LINE;
       if (!slide || y + least > SLIDE_BOTTOM) {
-        slide = heading(`${title} — Node summary`);
+        slide = heading(`${title}: Node summary`);
         y = 1;
       }
       const here = lines.splice(0, Math.max(1, Math.floor((SLIDE_BOTTOM - y - 0.33) / NOTE_LINE)));
@@ -97,9 +97,9 @@ export async function buildPowerPoint(
     const shown = node.id ? photos.get(node.id) ?? [] : [];
     const missing = node.id ? photosLeftOut.get(node.id) ?? 0 : 0;
     if (shown.length === 0 && missing === 0) continue;
-    let slide = heading(`${node.name} — Photos`);
+    let slide = heading(`${node.name}: Photos`);
     for (let start = 0; start < shown.length; start += PHOTOS_PER_SLIDE) {
-      if (start > 0) slide = heading(`${node.name}, continued — Photos`);
+      if (start > 0) slide = heading(`${node.name}, continued: Photos`);
       const here = shown.slice(start, start + PHOTOS_PER_SLIDE);
       const last = start + PHOTOS_PER_SLIDE >= shown.length;
       const columns = here.length === 1 ? 1 : 2;

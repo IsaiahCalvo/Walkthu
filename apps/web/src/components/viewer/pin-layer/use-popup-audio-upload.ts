@@ -8,7 +8,7 @@ import {
   RECORD_FAILED_COPY,
 } from "./audio-attach-modal";
 import { startAudioRecording, type AudioRecorderHandle } from "./audio-recorder";
-import { uploadOrKeepAudio, type AudioClip } from "./audio-upload-or-keep";
+import { keepClosedRecording, offerRecordingAgain, uploadOrKeepAudio, type AudioClip } from "./audio-upload-or-keep";
 import type { PinLayerAction } from "./pin-state";
 
 export type PendingPopupAudioPreview = {
@@ -39,10 +39,25 @@ export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopu
     useState<PendingPopupAudioPreview | null>(null);
   const [audioUploading, startAudioUpload] = useTransition();
 
+  /** The last recording that didn't save, and why. */
+  const unsavedRef = useRef<{ clip: AudioClip; reason: string } | null>(null);
+  const closedRef = useRef(false);
+  const saveTo = useRef({ dispatch, walkthroughId, nodeId });
   useEffect(() => {
+    saveTo.current = { dispatch, walkthroughId, nodeId };
+  }, [dispatch, nodeId, walkthroughId]);
+
+  // Closing the pop-up keeps what was said.
+  useEffect(() => {
+    closedRef.current = false;
     return () => {
-      if (audioRecorderRef.current) audioRecorderRef.current.cancel();
+      closedRef.current = true;
+      const to = saveTo.current;
+      const recorder = audioRecorderRef.current;
       audioRecorderRef.current = null;
+      if (recorder) void keepClosedRecording(recorder, to);
+      const unsaved = unsavedRef.current;
+      if (unsaved) offerRecordingAgain({ dispatch: to.dispatch, walkthroughId: to.walkthroughId, clip: unsaved.clip }, unsaved.reason);
     };
   }, []);
 
@@ -114,8 +129,13 @@ export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopu
     setPendingAudioPreview((prev) => (prev ? { ...prev, status, mediaId } : prev));
   }
 
-  async function upload(clip: AudioClip) {
+  async function upload(clip: AudioClip, recorded = false) {
+    unsavedRef.current = null;
     const outcome = await uploadOrKeepAudio({ dispatch, walkthroughId, clip });
+    if (recorded && outcome.state === "failed") {
+      if (closedRef.current) return offerRecordingAgain({ dispatch, walkthroughId, clip }, outcome.reason);
+      unsavedRef.current = { clip, reason: outcome.reason };
+    }
     if (outcome.state === "kept") {
       // The Node's own list shows it from here, waiting to upload.
       clearPendingAudioPreview();
@@ -132,7 +152,10 @@ export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopu
   async function startRecording() {
     setAudioError(null);
     try {
-      audioRecorderRef.current = await startAudioRecording();
+      const recorder = await startAudioRecording();
+      // Closed while the browser asked about the microphone: let it go.
+      if (closedRef.current) return recorder.cancel();
+      audioRecorderRef.current = recorder;
       setAudioElapsedMs(0);
       setAudioMicLevel(0);
       setAudioPaused(false);
@@ -162,8 +185,8 @@ export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopu
   async function stopRecording() {
     const recorder = audioRecorderRef.current;
     if (!recorder) return;
-    const { blob, mimeType, fileExtension, durationMs } = await recorder.stop();
     audioRecorderRef.current = null;
+    const { blob, mimeType, fileExtension, durationMs } = await recorder.stop();
     setAudioRecording(false);
     setAudioPaused(false);
     setAudioMicLevel(0);
@@ -171,7 +194,7 @@ export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopu
     const fileName = `recording-${capturedAtMs}.${fileExtension}`;
     showPendingAudioPreview(blob, fileName);
     startAudioUpload(() =>
-      upload({ nodeId, blob, fileName, fileType: mimeType, durationMs, capturedAtMs }),
+      upload({ nodeId, blob, fileName, fileType: mimeType, durationMs, capturedAtMs }, true),
     );
   }
 

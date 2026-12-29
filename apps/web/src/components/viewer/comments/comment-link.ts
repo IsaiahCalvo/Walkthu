@@ -12,3 +12,11 @@ export async function copyCommentLink(walkthroughId: string, commentId: string) 
     showToast("Could not copy the link");
   }
 }
+
+/** Takes the comment out of the address once it was shown, so it doesn't pull the person back when the panel is made again. */
+export function forgetCommentLink() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("comment")) return;
+  url.searchParams.delete("comment");
+  window.history.replaceState(window.history.state, "", url);
+}

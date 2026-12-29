@@ -39,7 +39,7 @@ import { buildMarkupRows, importedMarkKind, markupIcon, type MarkupRow } from ".
 import { useMarkupsSnapshot } from "./markups/markups-store";
 import { usePhoneWidth } from "./use-phone-width";
 import { commentFace } from "./comments/comment-face";
-import { copyCommentLink } from "./comments/comment-link";
+import { copyCommentLink, forgetCommentLink } from "./comments/comment-link";
 import { placePageComment } from "./comments/page-comment-tool";
 import { resolvedWords } from "./comments/page-pins";
 import { setPagePins } from "./comments/page-pins-store";
@@ -231,7 +231,7 @@ function CommentItem({ comment, people, peopleById, mine, canWrite, onReply, onR
   const remove = async () => {
     const sure = await confirm({
       title: "Delete this comment?",
-      message: "It is removed for everyone. Replies stay.",
+      message: comment.threadId ? "It is removed for everyone." : "It is removed for everyone. Replies stay.",
       confirmLabel: "Delete",
       danger: true,
     });
@@ -433,11 +433,24 @@ export function CommentsPanel({
     const thread = threads.find((t) => inThread(t, linkedId));
     if (!thread) return;
     linkDone.current = true;
+    forgetCommentLink();
     queueMicrotask(() => {
       onRequestShow();
       showInList(thread, linkedId);
     });
   }, [linkedId, onRequestShow, showInList, status, threads]);
+  // A link to a comment that is gone says so, once the server's list has had
+  // time to take the place of the copy kept here.
+  useEffect(() => {
+    if (!linkedId || status !== "ready" || sheetByKey.size === 0) return;
+    const timer = window.setTimeout(() => {
+      if (linkDone.current || !navigator.onLine) return;
+      linkDone.current = true;
+      forgetCommentLink();
+      showToast("That comment isn’t in this document any more.", "info");
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [linkedId, sheetByKey, status, threads]);
 
   // A mark that already has a thread opens that thread (reply box ready)
   // instead of a second one; the request waits for the list.
