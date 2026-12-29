@@ -18,7 +18,7 @@ vi.mock("@/lib/row-notes", () => ({
     return () => { live.stops += 1; };
   },
 }));
-vi.mock("./node-outbox", () => ({ listPendingNodes: () => live.placing }));
+vi.mock("./node-outbox", () => ({ clientIdsNotSettled: () => new Set(live.placing.map(({ clientId }) => clientId)) }));
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({
     channel: () => ({}),

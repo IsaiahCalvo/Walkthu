@@ -63,6 +63,21 @@ describe("walk rename outbox (#1029)", () => {
     expect(mockAnnounce).toHaveBeenLastCalledWith(walk, "P27-OFF-WALK");
   });
 
+  it("puts an older rename that fails late under the newer one (KAL-1048)", async () => {
+    let lose = (_: Error) => {};
+    mockRename.mockImplementationOnce(() => new Promise((_, reject) => { lose = reject; }));
+    mockRename.mockResolvedValue({ ok: true, updatedAt: "2026-12-29T00:00:00Z" });
+    const older = saveWalkthroughRename({ walkthroughId: walk, name: "Second", expectedName: "First" });
+    await expect(saveWalkthroughRename({ walkthroughId: walk, name: "Third", expectedName: "Second" }))
+      .resolves.toEqual({ ok: true, queued: true });
+    lose(new TypeError("Failed to fetch"));
+    await expect(older).resolves.toEqual({ ok: true, queued: true });
+    await flushPendingWalkthroughRenames();
+    expect(mockRename).toHaveBeenCalledTimes(2);
+    expect(mockRename).toHaveBeenLastCalledWith({ walkthroughId: walk, name: "Third", expectedName: "First" });
+    expect(pendingWalkthroughRenameCount(walk)).toBe(0);
+  });
+
   it("keeps the rename when the request fails to reach the server", async () => {
     mockRename.mockRejectedValueOnce(new TypeError("Failed to fetch"));
 

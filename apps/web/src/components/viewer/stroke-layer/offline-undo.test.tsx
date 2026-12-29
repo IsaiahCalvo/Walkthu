@@ -22,13 +22,22 @@ type Operation = { type: "update" | "delete" | "restore"; annotationId: string; 
 /** The server: one row per mark, and a change must name the revision it saw. */
 const server = vi.hoisted(() => ({
   online: false,
+  /** The next new mark is saved, but its answer never comes back. */
+  loseAnswer: false,
   rows: new Map<string, { revision: number; stroke: unknown; deleted: boolean }>(),
 }));
 
 vi.mock("@/app/actions/annotation-actions", () => ({
   createAnnotationAction: async (input: { annotationId: string; stroke: unknown }) => {
     if (!server.online) throw new TypeError("Failed to fetch");
-    server.rows.set(input.annotationId, { revision: 1, stroke: input.stroke, deleted: false });
+    // The server takes a new mark once, however often it arrives.
+    if (!server.rows.has(input.annotationId)) {
+      server.rows.set(input.annotationId, { revision: 1, stroke: input.stroke, deleted: false });
+    }
+    if (server.loseAnswer) {
+      server.loseAnswer = false;
+      throw new TypeError("Failed to fetch");
+    }
     return {
       ok: true,
       annotation: { ...input, id: input.annotationId, revision: 1, updatedAt: "2026-12-29T00:00:01.000Z" },
@@ -157,14 +166,33 @@ it("undoes work done with no connection after it is sent", async () => {
 });
 
 it("brings back a mark taken off with no connection, once the connection is back", async () => {
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
   const { result: page } = setup();
   await draw(page, 0.1);
   await undo(page);
+  vi.restoreAllMocks();
   await goOnline();
   expect(server.rows.size).toBe(0);
   await redo(page);
   await nothingWaits();
   expect(saved()).toHaveLength(1);
+});
+
+it("takes a mark off the server when its first save landed but the answer was lost", async () => {
+  server.online = true;
+  server.loseAnswer = true;
+  const { result: page } = setup();
+  await draw(page, 0.1);
+  expect(saved()).toHaveLength(1);
+  await undo(page);
+  expect(page.current.marks).toEqual([]);
+  await goOnline();
+  await nothingWaits();
+  expect(saved()).toEqual([]);
+  await redo(page);
+  await nothingWaits();
+  expect(saved()).toHaveLength(1);
+  expect(page.current.marks).toHaveLength(1);
 });
 
 it("keeps Undo of a saved mark on the device, and sends each step in order", async () => {

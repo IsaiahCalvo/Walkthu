@@ -1,7 +1,7 @@
 import type { CreateAnnotationInput, CreateAnnotationResult } from "@/app/actions/annotation-actions";
 import { createInFlight } from "@/lib/in-flight";
 import { createLocalRows } from "@/lib/local-rows";
-import { isUnreachable, orUnreachable } from "@/lib/server-reach";
+import { isUnreachable, mayArrive, orUnreachable } from "@/lib/server-reach";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 
 /**
@@ -22,6 +22,10 @@ export type PendingMark = {
   input: CreateAnnotationInput & { annotationId: string; mutationId: string };
   record: AnnotationRecord;
   editedStroke?: AnnotationRecord["stroke"];
+  /** A send went out and got no answer: the server may have this mark. */
+  maybeSent?: true;
+  /** Deleted here after such a send: it is found on the server and deleted there. */
+  takenOff?: true;
 };
 
 const markRows = createLocalRows<PendingMark>({
@@ -49,7 +53,27 @@ export function keepPendingMark(walkthroughId: string, mark: PendingMark): boole
 }
 
 export function listPendingMarks(walkthroughId: string): PendingMark[] {
-  return markRows.list(walkthroughId);
+  return markRows.list(walkthroughId).filter((row) => !row.takenOff);
+}
+
+/** How many new marks the server still has to hear about, those taken off too. */
+export function countMarksToSend(walkthroughId: string): number {
+  return markRows.list(walkthroughId).length;
+}
+
+/** Marks deleted here that the server may still have. */
+export function listTakenOffMarks(walkthroughId: string): PendingMark[] {
+  return markRows.list(walkthroughId).filter((row) => row.takenOff);
+}
+
+/**
+ * Deletes a mark that waits here. One whose send may have landed stays as a
+ * note to take it off the server too, or it came back on the next open.
+ */
+export function takeOffPendingMark(walkthroughId: string, tempId: string) {
+  markRows.change(walkthroughId, (rows) =>
+    rows.flatMap((row) => (row.tempId !== tempId ? [row] : row.maybeSent ? [{ ...row, takenOff: true as const }] : [])),
+  );
 }
 
 export function dropPendingMark(walkthroughId: string, tempId: string) {
@@ -57,7 +81,12 @@ export function dropPendingMark(walkthroughId: string, tempId: string) {
 }
 
 export function isPendingMarkId(walkthroughId: string, annotationId: string) {
-  return markRows.list(walkthroughId).some((row) => row.tempId === annotationId);
+  return listPendingMarks(walkthroughId).some((row) => row.tempId === annotationId);
+}
+
+/** True while a new mark still has to go up or come off: a live answer must not show it. */
+export function isMarkNotSettled(walkthroughId: string, annotationId: string) {
+  return markRows.list(walkthroughId).some((row) => row.input.annotationId === annotationId);
 }
 
 /**
@@ -93,6 +122,8 @@ export type FlushMarksEnv = {
   onSaved: (mark: PendingMark, saved: SavedMark) => void;
   onRefused: (mark: PendingMark, reason: string) => void;
   onRetryableFailure?: (mark: PendingMark, reason: string) => void;
+  /** Deleted here before its save was answered; its delete goes up next. */
+  onTakenOff?: (mark: PendingMark, saved: SavedMark) => void;
 };
 
 const running = new Map<string, Promise<number>>();
@@ -137,15 +168,36 @@ async function flushOnce(
   while (true) {
     const rows = markRows.list(walkthroughId);
     // One still on its way from this page is only kept in case it closes.
-    const mark = rows.find((row) => !marksInFlight.has(row.tempId));
-    if (!mark) return { sent, stopped: rows.length > 0 };
-    if (handled.has(mark.tempId)) return { sent, stopped: true };
-    handled.add(mark.tempId);
-    const result = await orUnreachable(env.create(mark.input));
+    const next = rows.find((row) => !marksInFlight.has(row.tempId));
+    if (!next) return { sent, stopped: rows.length > 0 };
+    if (handled.has(next.tempId)) return { sent, stopped: true };
+    handled.add(next.tempId);
+    if (mayArrive() && !next.maybeSent) {
+      markRows.change(walkthroughId, (all) =>
+        all.map((row) => (row.tempId === next.tempId ? { ...row, maybeSent: true as const } : row)),
+      );
+    }
+    const result = await orUnreachable(env.create(next.input));
+    // Deleted, or brought back, while this was out.
+    const mark = markRows.list(walkthroughId).find((row) => row.tempId === next.tempId) ?? next;
     if (isUnreachable(result)) return { sent, stopped: true };
     if (!result.ok && isRetryableMarkSaveReason(result.reason)) {
       env.onRetryableFailure?.(mark, result.reason);
       return { sent, stopped: true };
+    }
+    if (mark.takenOff) {
+      if (result.ok) {
+        const { id, revision } = result.annotation;
+        keepPendingMarkChange(walkthroughId, {
+          mutationId: crypto.randomUUID(),
+          operations: [{ type: "delete", annotationId: id, expectedRevision: revision }],
+          patches: [{ annotationId: id, stroke: null, revision: revision + 1 }],
+        });
+        env.onTakenOff?.(mark, result.annotation);
+        sent += 1;
+      }
+      dropPendingMark(walkthroughId, mark.tempId);
+      continue;
     }
     dropPendingMark(walkthroughId, mark.tempId);
     if (result.ok) {

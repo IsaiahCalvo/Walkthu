@@ -3,8 +3,9 @@ import type { CreateNodeInput, CreateNodeResult } from "@/app/actions/node-actio
 import type { NodeDrop } from "@/lib/node-drop";
 import { createLocalRows } from "@/lib/local-rows";
 import { asOnlySender } from "@/lib/one-sender";
-import { isUnreachable, orUnreachable } from "@/lib/server-reach";
-import { dropPendingNodeChange } from "./node-change-outbox";
+import { isUnreachable, mayArrive, orUnreachable } from "@/lib/server-reach";
+import { dropPendingNodeChange, queueNodeChange } from "./node-change-outbox";
+import { noteSavedNode } from "./saved-node-ids";
 import { createNodeInTurn } from "./send-in-turn";
 import {
   clearDraft,
@@ -44,6 +45,10 @@ export type PendingNode = {
   recordingOffsetMs?: number;
   /** A job file made with no connection names it by its client id: that is its shared id from now on. */
   sharedIdIsOut?: true;
+  /** A send went out and got no answer: the server may have this Node. */
+  maybeSent?: true;
+  /** Deleted here after such a send: it is found on the server and deleted there. */
+  takenOff?: true;
 };
 
 export type ConfirmedNode = Extract<CreateNodeResult, { ok: true }>["node"];
@@ -82,7 +87,27 @@ export function keepSharedIdsOfPendingNodes(walkthroughId: string) {
 
 /** Oldest first, the order they were placed in. */
 export function listPendingNodes(walkthroughId: string): PendingNode[] {
-  return nodeRows.list(walkthroughId);
+  return nodeRows.list(walkthroughId).filter((row) => !row.takenOff);
+}
+
+/** The client ids this device still has to send or take off: a live answer must not show them. */
+export function clientIdsNotSettled(walkthroughId: string): Set<string> {
+  return new Set(nodeRows.list(walkthroughId).map((row) => row.clientId));
+}
+
+/** How many Nodes the server still has to hear about, those taken off too. */
+export function countNodesToSend(walkthroughId: string): number {
+  return nodeRows.list(walkthroughId).length;
+}
+
+/**
+ * Deletes a Node that waits here. One whose send may have landed stays as a
+ * note to take it off the server too, or it came back on the next open.
+ */
+export function takeOffPendingNode(walkthroughId: string, tempId: string) {
+  nodeRows.change(walkthroughId, (rows) =>
+    rows.flatMap((row) => (row.tempId !== tempId ? [row] : row.maybeSent ? [{ ...row, takenOff: true as const }] : [])),
+  );
 }
 
 /** The Node another tab just sent or deleted, from its storage event. */
@@ -100,11 +125,11 @@ export function dropPendingNode(walkthroughId: string, tempId: string) {
 }
 
 export function getPendingNode(walkthroughId: string, tempId: string): PendingNode | undefined {
-  return nodeRows.list(walkthroughId).find((row) => row.tempId === tempId);
+  return listPendingNodes(walkthroughId).find((row) => row.tempId === tempId);
 }
 
-export function isPendingNodeId(walkthroughId: string, nodeId: string) {
-  return nodeRows.list(walkthroughId).some((row) => row.tempId === nodeId);
+function nodeRow(walkthroughId: string, tempId: string): PendingNode | undefined {
+  return nodeRows.list(walkthroughId).find((row) => row.tempId === tempId);
 }
 
 /** Moves what was typed into a pending Node over to its saved id. */
@@ -157,6 +182,8 @@ export type FlushNodesEnv = {
   create: (input: CreateNodeInput) => Promise<CreateNodeResult>;
   onConfirmed: (pending: PendingNode, node: ConfirmedNode) => void;
   onRefused: (pending: PendingNode, reason: string) => void;
+  /** Deleted here before its save was answered; its delete goes up next. */
+  onTakenOff?: (pending: PendingNode, node: ConfirmedNode) => void;
 };
 
 const oneRun = oneRunAtATime(addCounts);
@@ -179,11 +206,26 @@ async function flushOnce(walkthroughId: string, env: FlushNodesEnv): Promise<num
   for (const pending of nodeRows.list(walkthroughId)) {
     const outcome = await sendPendingNode(pending.clientId, async () => {
       // Deleted on this device, or sent by another tab, since the run started.
-      if (!isPendingNodeId(walkthroughId, pending.tempId)) return "gone" as const;
+      if (!nodeRow(walkthroughId, pending.tempId)) return "gone" as const;
+      if (mayArrive()) {
+        nodeRows.change(walkthroughId, (rows) =>
+          rows.map((row) => (row.tempId === pending.tempId ? { ...row, maybeSent: true as const } : row)),
+        );
+      }
       const result = await orUnreachable(
         createNodeInTurn(walkthroughId, () => env.create(createInputFor(pending))),
       );
       if (isUnreachable(result)) return "unreachable" as const;
+      if (nodeRow(walkthroughId, pending.tempId)?.takenOff) {
+        if (result.ok) {
+          // Undo finds the saved Node from here on.
+          noteSavedNode(pending.tempId, result.node.id);
+          env.onTakenOff?.(pending, result.node);
+          queueNodeChange(walkthroughId, result.node.id, { deleted: true });
+        }
+        dropPendingNode(walkthroughId, pending.tempId);
+        return "sent" as const;
+      }
       // Deleted while the send was in flight: the caller's created-event
       // handler deletes the saved copy.
       if (result.ok) {

@@ -83,7 +83,8 @@ export function usePageRasterBackfill({
             { pageCountHint: target.pageCount },
           ).catch(() => 0);
         }
-      })();
+        // With no connection the code for this can't load; the next open tries again.
+      })().catch(() => undefined);
     }, WAIT_MS);
     return () => {
       live = false;

@@ -5767,6 +5767,22 @@ function PageStrokeOverlay({
     window.addEventListener("pointerdown", onOutsidePointerDown, true);
     return () => window.removeEventListener("pointerdown", onOutsidePointerDown, true);
   }, [textEditAnnotationId]);
+  // Voice control, VoiceOver and switches click with no press before it (detail
+  // 0), so neither box above closed: Undo then took the box away, new words and
+  // all. The words are saved first, and the click does its work after (KAL-1048).
+  useEffect(() => {
+    if (!textTypingOpen) return;
+    const onPresslessClick = (event: MouseEvent) => {
+      if (event.detail !== 0 || !(event.target instanceof Element)) return;
+      const { target } = event;
+      if (textEditInputRef.current?.contains(target) || textDraftBoxRef.current?.contains(target)) return;
+      if (target.closest(TEXT_STYLE_CONTROLS)) return;
+      if (textDraftRef.current) commitTextDraftRef.current();
+      commitTextEditRef.current();
+    };
+    window.addEventListener("click", onPresslessClick, true);
+    return () => window.removeEventListener("click", onPresslessClick, true);
+  }, [textTypingOpen]);
 
   const savedEdited = textEdit
     ? annotations.find((candidate) => candidate.id === textEdit.annotationId) ?? null

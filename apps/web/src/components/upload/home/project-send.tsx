@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/dialog-look";
 import { Spinner } from "@/components/spinner";
 import { fetchJobFile } from "@/lib/suite/job-file";
+import { makeProjectJobFile } from "@/lib/suite/project-job-file";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
 import { suiteTransferUrl, uploadSuiteTransfer } from "@/lib/suite/suite-transfer";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
@@ -15,20 +16,39 @@ import { readProjectWalks } from "./project-data";
 export type SendApp = "survey" | "plot";
 export const APP_NAMES: Record<SendApp, string> = { survey: "Survey", plot: "Plot" };
 
+async function makeOne(walkId: string) {
+  const { blob, notSent, left } = await fetchJobFile(walkId);
+  return { blob, warning: [notSent, left].filter(Boolean).join(" ") };
+}
+
+/** Sends one of a project's Walkthru documents to another app and opens it there. */
+export function sendWalkTo(app: SendApp, projectId: string, walk: Pick<ProjectAsset, "id" | "name">, toast: (toast: HomeToastInput) => void) {
+  return sendJob(app, projectId, walk, () => makeOne(walk.id), toast);
+}
+
+/** Every document in the project as one job, as Survey's project page sends it. */
+function sendWholeProject(app: SendApp, project: Pick<ProjectEntry, "id" | "name">, toast: (toast: HomeToastInput) => void) {
+  return sendJob(app, project.id, project, () => makeProjectJobFile(project, makeOne), toast);
+}
+
 /**
- * Sends one of a project's Walkthru documents to another app and opens it
- * there. Call it in the click: the tab is opened first, so the browser lets
- * it through. Answers false when it could not be sent.
+ * Call it in the click: the tab is opened first, so the browser lets it
+ * through. Answers false when it could not be sent.
  */
-export async function sendWalkTo(app: SendApp, projectId: string, walk: Pick<ProjectAsset, "id" | "name">, toast: (toast: HomeToastInput) => void): Promise<boolean> {
+async function sendJob(
+  app: SendApp,
+  projectId: string,
+  source: { id: string; name: string },
+  make: () => Promise<{ blob: Blob; warning: string }>,
+  toast: (toast: HomeToastInput) => void,
+): Promise<boolean> {
   const tab = window.open("about:blank", "_blank");
   if (tab) tab.opener = null;
   const name = APP_NAMES[app];
   try {
-    const { blob, notSent, ...file } = await fetchJobFile(walk.id);
-    const left = [notSent, file.left].filter(Boolean).join(" ");
+    const { blob, warning: left } = await make();
     const transfer = await uploadSuiteTransfer({
-      projectId, targetApp: app, sourceId: walk.id, title: walk.name.trim().slice(0, 200) || "Walkthrough", blob,
+      projectId, targetApp: app, sourceId: source.id, title: source.name.trim().slice(0, 200) || "Walkthrough", blob,
     });
     const url = suiteTransferUrl(app, projectId, transfer);
     if (tab && !tab.closed) {
@@ -48,7 +68,9 @@ export async function sendWalkTo(app: SendApp, projectId: string, walk: Pick<Pro
   }
 }
 
-/** Which of a project's documents to send, when it holds more than one. */
+const WHOLE = "whole";
+
+/** What to send, when a project holds more than one document: all of it, or one. */
 export function SendProjectDialog({ project, app, toast, onClose }: {
   project: ProjectEntry;
   app: SendApp;
@@ -63,16 +85,18 @@ export function SendProjectDialog({ project, app, toast, onClose }: {
   useEffect(() => {
     let live = true;
     readProjectWalks(project.id).then(
-      (found) => { if (live) { setWalks(found); setFailed(null); setPicked((was) => was ?? found[0]?.id ?? null); } },
+      (found) => { if (live) { setWalks(found); setFailed(null); setPicked((was) => was ?? (found.length > 1 ? WHOLE : found[0]?.id ?? null)); } },
       (error: unknown) => { if (live) setFailed(failureWords("Could not load this project’s files.", error)); },
     );
     return () => { live = false; };
   }, [project.id, attempt]);
   const walk = walks?.find(({ id }) => id === picked);
+  const whole = picked === WHOLE;
+  const choices = walks && walks.length > 1 ? [{ id: WHOLE, name: "The whole project" }, ...walks] : walks ?? [];
   const send = async () => {
-    if (!walk || busy) return;
+    if ((!walk && !whole) || busy) return;
     setBusy(true);
-    if (await sendWalkTo(app, project.id, walk, toast)) onClose();
+    if (await (walk ? sendWalkTo(app, project.id, walk, toast) : sendWholeProject(app, project, toast))) onClose();
     else setBusy(false);
   };
   return (
@@ -86,8 +110,8 @@ export function SendProjectDialog({ project, app, toast, onClose }: {
       footer={
         <>
           <button type="button" className={buttonClass("ghost")} disabled={busy} onClick={onClose}>Cancel</button>
-          <button type="submit" className={buttonClass("primary")} disabled={busy || !walk} aria-busy={busy || undefined}>
-            {busy ? <Spinner size={11} /> : null}{busy ? "Sending…" : "Send document"}
+          <button type="submit" className={buttonClass("primary")} disabled={busy || (!walk && !whole)} aria-busy={busy || undefined}>
+            {busy ? <Spinner size={11} /> : null}{busy ? "Sending…" : "Send"}
           </button>
         </>
       }
@@ -99,8 +123,8 @@ export function SendProjectDialog({ project, app, toast, onClose }: {
         </div>
       ) : !walks ? <PlaceholderRows count={3} rowClass="flex h-9 items-center" label="Loading files…" /> : (
         <fieldset className="grid gap-0.5" disabled={busy}>
-          <legend className="sr-only">Document to send</legend>
-          {walks.length ? walks.map(({ id, name }) => (
+          <legend className="sr-only">What to send</legend>
+          {choices.length ? choices.map(({ id, name }) => (
             <label key={id} className={`flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[6px] px-2 text-[13px] pointer-coarse:min-h-11 ${id === picked ? "bg-[var(--bg-elev-3)]" : "hover:bg-[var(--bg-elev-2)]"}`}>
               <input type="radio" name="send-document" className="accent-[var(--accent)]" checked={id === picked} onChange={() => setPicked(id)} />
               <span className="min-w-0 flex-1 truncate" data-tip={name}>{name}</span>

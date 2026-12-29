@@ -53,6 +53,22 @@ describe("template edits with no connection", () => {
     expect(listPendingTemplateEdits()).toEqual([]);
   });
 
+  it("puts an older edit that fails late under the newer one (KAL-1048)", async () => {
+    let lose = (_: Error) => {};
+    const updateCategory = vi.fn(async () => ({ ok: true as const }));
+    updateCategory.mockImplementationOnce(() => new Promise((_, reject) => { lose = reject; }));
+    const up = env({ updateCategory });
+    const older = saveTemplateEdit({ kind: "category", id: "c1", fields: { name: "Old", color: "#111111" } }, up);
+    expect(await saveTemplateEdit({ kind: "category", id: "c1", fields: { name: "New" } }, up)).toEqual({ ok: true, queued: true });
+    expect(updateCategory).toHaveBeenCalledTimes(1);
+    lose(new TypeError("Failed to fetch"));
+    expect(await older).toEqual({ ok: true, queued: true });
+    await flushPendingTemplateEdits(up);
+    expect(updateCategory).toHaveBeenCalledTimes(2);
+    expect(updateCategory).toHaveBeenLastCalledWith({ nodeTypeId: "c1", name: "New", color: "#111111" });
+    expect(listPendingTemplateEdits()).toEqual([]);
+  });
+
   it("stops while the server still can't be reached, and drops a refusal", async () => {
     await saveTemplateEdit({ kind: "order", id: "t1", nodeTypeIds: ["b", "a"] }, env({ reorder: offline }));
     await saveTemplateEdit({ kind: "template", id: "t2", name: "Lobby" }, env({ updateTemplate: offline }));

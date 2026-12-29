@@ -36,20 +36,23 @@ import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { noteMarksShown } from "@/lib/desktop/marks-shown";
 import { retryWhileOnline } from "@/lib/retry-while-online";
 import { beginSaveInFlight, endSaveInFlight } from "@/lib/saves-in-flight";
+import { mayArrive } from "@/lib/server-reach";
 import { ServerActionError } from "@/lib/web-runtime/action-client";
 import type { Settle } from "@/lib/in-flight";
 import {
-  dropPendingMark,
   flushPendingMarkChanges,
   flushPendingMarks,
   hasPendingMarkChangeFor,
   isPendingMarkId,
   keepPendingMark,
   keepPendingMarkChange,
+  countMarksToSend,
   listPendingMarkChanges,
   listPendingMarks,
+  listTakenOffMarks,
   markChangesInFlight,
   marksInFlight,
+  takeOffPendingMark,
   type PendingMark,
   type PendingMarkChange,
 } from "./stroke-outbox";
@@ -369,8 +372,9 @@ export function useStrokeAnnotationActions({
         tempId,
         mark: () => {
           const inLine = newestQueuedEdit(tempId);
-          // Deleted while it was still on its way: nothing to keep.
-          if (inLine && !inLine.stroke) return null;
+          // Deleted while it was still on its way.
+          // The server may have it by then, so its delete is kept.
+          if (inLine && !inLine.stroke) return { ...mark, takenOff: true };
           const editedStroke = inLine?.stroke ?? pendingEditsRef.current.get(tempId);
           return editedStroke ? { ...mark, editedStroke } : mark;
         },
@@ -428,7 +432,8 @@ export function useStrokeAnnotationActions({
         };
         addOptimisticAnnotation(optimisticRecord);
         // Kept on this device if the page is put away before the answer.
-        const settle = keepWhileSending(tempId, { tempId, input, record: optimisticRecord });
+        const sentWhileOnline = mayArrive() ? ({ maybeSent: true } as const) : {};
+        const settle = keepWhileSending(tempId, { tempId, input, record: optimisticRecord, ...sentWhileOnline });
         options?.batch?.add(input);
         beginSave();
         const turn = gate.takeTurn();
@@ -469,6 +474,7 @@ export function useStrokeAnnotationActions({
           tempId, input,
           record: { ...optimisticRecord, stroke: pendingEditsRef.current.get(tempId) ?? payload },
           editedStroke: pendingEditsRef.current.get(tempId),
+          ...sentWhileOnline,
         };
         if (unreachable && !isDeviceWalkthrough(walkthroughId) && keepPendingMark(walkthroughId, kept)) {
           retryRef.current = null;
@@ -552,7 +558,7 @@ export function useStrokeAnnotationActions({
       const updatedAt = new Date().toISOString();
       if (!stroke) {
         takenOffRef.current.set(id, pending);
-        dropPendingMark(walkthroughId, tempId);
+        takeOffPendingMark(walkthroughId, tempId);
         deletedPendingRef.current.add(tempId);
         pendingEditsRef.current.delete(tempId);
         removeOptimisticAnnotation(tempId);
@@ -1072,6 +1078,7 @@ export function useStrokeAnnotationActions({
       addOptimisticAnnotation(mark.record);
       if (mark.editedStroke) pendingEditsRef.current.set(mark.tempId, mark.editedStroke);
     }
+    for (const mark of listTakenOffMarks(walkthroughId)) markAnnotationDeleted(mark.input.annotationId);
     const reopenedAt = new Date().toISOString();
     for (const change of listPendingMarkChanges(walkthroughId)) {
       for (const patch of change.patches) {
@@ -1157,6 +1164,15 @@ export function useStrokeAnnotationActions({
           onRowsSavedRef.current?.([keptRow(real.id, real.revision ?? FIRST_REVISION, real.updated_at, real.stroke)]);
           reconcileCreatedMark(mark.tempId, real, mark.editedStroke, true);
         },
+        onTakenOff: (mark, saved) => {
+          if (cancelled) return;
+          // From here on Undo brings the saved one back.
+          takenOffRef.current.delete(saved.id);
+          deletedPendingRef.current.delete(mark.tempId);
+          markAnnotationDeleted(saved.id);
+          addOptimisticAnnotation(savedAnnotationToRecord(saved));
+          onRowsSavedRef.current?.([keptRow(saved.id, saved.revision + 1, saved.updatedAt, null)]);
+        },
         onRetryableFailure: (mark, reason) => {
           markTimedOut = true;
           console.warn("[draw:canvas:pending-mark-timed-out]", { tempId: mark.tempId, reason });
@@ -1177,10 +1193,10 @@ export function useStrokeAnnotationActions({
         },
       })
         .then(async (sent) => {
-          if (cancelled || markTimedOut || listPendingMarks(walkthroughId).length > 0) return;
+          if (cancelled || markTimedOut || countMarksToSend(walkthroughId) > 0) return;
           const changed = await flushChanges();
           if (cancelled || sent + changed === 0) return;
-          if (listPendingMarks(walkthroughId).length > 0 || listPendingMarkChanges(walkthroughId).length > 0) return;
+          if (countMarksToSend(walkthroughId) > 0 || listPendingMarkChanges(walkthroughId).length > 0) return;
           toldKeptRef.current = false;
           if (retryRef.current === retryPendingFlush) retryRef.current = null;
           setMutationError((current) =>
@@ -1202,7 +1218,7 @@ export function useStrokeAnnotationActions({
     triggerFlush();
     window.addEventListener("online", triggerFlush);
     const stopRetry = retryWhileOnline(() => {
-      if (listPendingMarks(walkthroughId).length + listPendingMarkChanges(walkthroughId).length === 0) return;
+      if (countMarksToSend(walkthroughId) + listPendingMarkChanges(walkthroughId).length === 0) return;
       quiet = true;
       void flush();
     });
@@ -1213,7 +1229,9 @@ export function useStrokeAnnotationActions({
       stopRetry();
     };
   }, [
+    addOptimisticAnnotation,
     setAnnotationPatch,
+    markAnnotationDeleted,
     removeOptimisticAnnotation,
     reconcileCreatedMark,
     sendsMarks,

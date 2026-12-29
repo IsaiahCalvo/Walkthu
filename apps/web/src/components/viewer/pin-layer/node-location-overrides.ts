@@ -10,6 +10,13 @@ import { savedNodeId } from "./saved-node-ids";
  * someone else's change), the list wins.
  */
 const overrides = new Map<string, { base: string; saved: string }>();
+const listeners = new Set<() => void>();
+
+/** Tells every open card and panel of a Node when its Location changes. */
+export function subscribeLocations(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
 
 function key(walkthroughId: string, nodeId: string) {
   return `${walkthroughId}:${savedNodeId(nodeId)}`;
@@ -22,6 +29,7 @@ export function rememberSavedLocation(
   saved: string,
 ) {
   overrides.set(key(walkthroughId, nodeId), { base, saved });
+  for (const listener of listeners) listener();
 }
 
 /** A Node placed on this device got its saved id: its Location follows it. */
