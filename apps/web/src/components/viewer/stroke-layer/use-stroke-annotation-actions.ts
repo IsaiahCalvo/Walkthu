@@ -43,6 +43,8 @@ import {
   flushPendingMarkChanges,
   flushPendingMarks,
   hasPendingMarkChangeFor,
+  hearSentMarks,
+  isMadeHere,
   isPendingMarkId,
   keepPendingMark,
   keepPendingMarkChange,
@@ -52,15 +54,19 @@ import {
   listTakenOffMarks,
   markChangesInFlight,
   marksInFlight,
+  noteMadeHere,
   takeOffPendingMark,
   type PendingMark,
   type PendingMarkChange,
+  type SavedMark,
 } from "./stroke-outbox";
 
 const OFFLINE_MARK_NOTE =
   "No connection. The mark is kept on this device and saves when the connection is back.";
 const OFFLINE_CHANGE_NOTE =
   "No connection. The change is kept on this device and saves when the connection is back.";
+/** By then this tab reads what another one took off this device. */
+const OTHER_TAB_WROTE_MS = 300;
 const PENDING_MARK_TIMEOUT_NOTE = "Saving that annotation timed out. Try again.";
 const PENDING_CHANGE_TIMEOUT_NOTE = "Saving that annotation change timed out. Try again.";
 import {
@@ -376,6 +382,22 @@ export function useStrokeAnnotationActions({
       }
     },
     [markAnnotationDeleted, queueRemappedEdit, replaceOptimisticAnnotation],
+  );
+
+  /**
+   * The saved mark takes its stand-in's place here, and nothing more is sent
+   * for it: `edit`, its later edit, waits in line on this device.
+   */
+  const showCreatedMark = useCallback(
+    (tempId: string, real: AnnotationRecord, edit?: PendingMarkChange) => {
+      const [patch] = edit?.patches ?? [];
+      const edited = patch?.stroke ? { stroke: patch.stroke, revision: patch.revision, updated_at: real.updated_at } : null;
+      remappedMarksRef.current.set(tempId, { ...real, ...edited });
+      pendingEditsRef.current.delete(tempId);
+      replaceOptimisticAnnotation(tempId, real);
+      if (edited) setAnnotationPatch(real.id, edited);
+    },
+    [replaceOptimisticAnnotation, setAnnotationPatch],
   );
 
   const keepWhileSending = useCallback(
@@ -1136,29 +1158,61 @@ export function useStrokeAnnotationActions({
       setMutationError(null);
       await flush();
     };
+    // Read as the database has them now. While they waited, this page left out
+    // what it heard about them.
+    const readAgain = (ids: string[]) => onRefusedRef.current?.(ids);
+    const clearKeptNotes = () => {
+      if (cancelled || countMarksToSend(walkthroughId) > 0 || listPendingMarkChanges(walkthroughId).length > 0) return;
+      toldKeptRef.current = false;
+      if (retryRef.current === retryPendingFlush) retryRef.current = null;
+      setMutationError((current) =>
+        current?.message === OFFLINE_MARK_NOTE ||
+        current?.message === OFFLINE_CHANGE_NOTE ||
+        current?.message === PENDING_MARK_TIMEOUT_NOTE ||
+        current?.message === PENDING_CHANGE_TIMEOUT_NOTE
+          ? null
+          : current,
+      );
+    };
+    const changeSaved = (change: PendingMarkChange, rows: ReadonlyArray<Pick<AnnotationMutationRow, "id" | "revision" | "updatedAt"> & { stroke?: unknown }>) => {
+      // A mark with a later change still in line already carries that
+      // change and the revision it will end at. This older answer must not
+      // set it back, or the next Undo is sent with a stale revision and refused.
+      const waiting = new Set(
+        listPendingMarkChanges(walkthroughId).flatMap((next) => next.patches.map((patch) => patch.annotationId)),
+      );
+      noteOwnRevisions(rows);
+      onRowsSavedRef.current?.((rows as AnnotationMutationRow[]).filter((row) => !waiting.has(row.id)));
+      change.patches.forEach((patch, index) => {
+        const row = rows[index];
+        if (patch.stroke && row?.stroke && !waiting.has(patch.annotationId)) {
+          setAnnotationPatch(patch.annotationId, {
+            stroke: row.stroke as AnnotationRecord["stroke"],
+            revision: row.revision,
+            updated_at: row.updatedAt,
+          });
+        }
+      });
+    };
+    const changeRefused = (change: PendingMarkChange, tell: boolean) => {
+      forgetOwnRevisions(change.patches);
+      onRefusedRef.current?.(change.patches.map((patch) => patch.annotationId), { offline: true });
+      if (!tell) return;
+      retryRef.current = null;
+      setMutationError({
+        message: "A change made with no connection wasn’t saved, because someone else changed that annotation first.",
+        retryable: false,
+      });
+    };
     const flushChanges = () =>
       flushPendingMarkChanges(walkthroughId, {
         mutate: (input) => throwIfNoAnswer(mutateSavedAnnotationsAction(input)),
         onSaved: (change, rows) => {
           if (cancelled) return;
-          // A mark with a later change still in line already carries that
-          // change and the revision it will end at. This older answer must not
-          // set it back, or the next Undo is sent with a stale revision and refused.
-          const waiting = new Set(
-            listPendingMarkChanges(walkthroughId).flatMap((next) => next.patches.map((patch) => patch.annotationId)),
-          );
-          noteOwnRevisions(rows);
-          onRowsSavedRef.current?.((rows as AnnotationMutationRow[]).filter((row) => !waiting.has(row.id)));
-          change.patches.forEach((patch, index) => {
-            const row = rows[index];
-            if (patch.stroke && row?.stroke && !waiting.has(patch.annotationId)) {
-              setAnnotationPatch(patch.annotationId, {
-                stroke: row.stroke as AnnotationRecord["stroke"],
-                revision: row.revision,
-                updated_at: row.updatedAt,
-              });
-            }
-          });
+          if (isMadeHere(change.mutationId)) changeSaved(change, rows);
+          // Made in another tab: Undo here leaves it alone, as it does with
+          // another person's.
+          else readAgain(change.patches.map((patch) => patch.annotationId));
         },
         onRetryableFailure: (change, reason) => {
           console.warn("[draw:canvas:pending-change-timed-out]", { mutationId: change.mutationId, reason });
@@ -1172,16 +1226,21 @@ export function useStrokeAnnotationActions({
         },
         onRefused: (change, reason) => {
           console.warn("[draw:canvas:pending-change-refused]", { mutationId: change.mutationId, reason });
-          if (cancelled) return;
-          forgetOwnRevisions(change.patches);
-          onRefusedRef.current?.(change.patches.map((patch) => patch.annotationId), { offline: true });
-          retryRef.current = null;
-          setMutationError({
-            message: "A change made with no connection wasn’t saved, because someone else changed that annotation first.",
-            retryable: false,
-          });
+          if (!cancelled) changeRefused(change, true);
         },
       });
+    const markTakenOff = (mark: PendingMark, saved: SavedMark) => {
+      // From here on Undo brings the saved one back.
+      takenOffRef.current.delete(saved.id);
+      deletedPendingRef.current.delete(mark.tempId);
+      markAnnotationDeleted(saved.id);
+      addOptimisticAnnotation(savedAnnotationToRecord(saved));
+      onRowsSavedRef.current?.([keptRow(saved.id, saved.revision + 1, saved.updatedAt, null)]);
+    };
+    const markRefused = (mark: PendingMark) => {
+      pendingEditsRef.current.delete(mark.tempId);
+      removeOptimisticAnnotation(mark.tempId);
+    };
     const flush = (): Promise<void> => {
       let markTimedOut = false;
       return flushPendingMarks(walkthroughId, {
@@ -1194,17 +1253,24 @@ export function useStrokeAnnotationActions({
             void commitSavedRef.current([{ annotation: real, stroke: null }], cryptoRandomUuid(), null, mark.tempId);
             return;
           }
+          if (!isMadeHere(mark.tempId)) {
+            // Another tab may still show this one, and only one may send its edit.
+            const revision = saved.revision + 1;
+            const edit = mark.editedStroke && {
+              mutationId: cryptoRandomUuid(),
+              operations: [{ type: "update", annotationId: saved.id, expectedRevision: saved.revision, stroke: mark.editedStroke }],
+              patches: [{ annotationId: saved.id, stroke: mark.editedStroke, revision }],
+            };
+            if (!edit || keepPendingMarkChange(walkthroughId, edit)) {
+              showCreatedMark(mark.tempId, real, edit);
+              return edit;
+            }
+          }
           onRowsSavedRef.current?.([keptRow(real.id, real.revision ?? FIRST_REVISION, real.updated_at, real.stroke)]);
           reconcileCreatedMark(mark.tempId, real, mark.editedStroke, true);
         },
         onTakenOff: (mark, saved) => {
-          if (cancelled) return;
-          // From here on Undo brings the saved one back.
-          takenOffRef.current.delete(saved.id);
-          deletedPendingRef.current.delete(mark.tempId);
-          markAnnotationDeleted(saved.id);
-          addOptimisticAnnotation(savedAnnotationToRecord(saved));
-          onRowsSavedRef.current?.([keptRow(saved.id, saved.revision + 1, saved.updatedAt, null)]);
+          if (!cancelled) markTakenOff(mark, saved);
         },
         onRetryableFailure: (mark, reason) => {
           markTimedOut = true;
@@ -1219,30 +1285,51 @@ export function useStrokeAnnotationActions({
         },
         onRefused: (mark, reason) => {
           console.warn("[draw:canvas:pending-mark-refused]", { tempId: mark.tempId, reason });
-          if (!cancelled) {
-            pendingEditsRef.current.delete(mark.tempId);
-            removeOptimisticAnnotation(mark.tempId);
-          }
+          if (!cancelled) markRefused(mark);
         },
       })
         .then(async (sent) => {
           if (cancelled || markTimedOut || countMarksToSend(walkthroughId) > 0) return;
           const changed = await flushChanges();
-          if (cancelled || sent + changed === 0) return;
-          if (countMarksToSend(walkthroughId) > 0 || listPendingMarkChanges(walkthroughId).length > 0) return;
-          toldKeptRef.current = false;
-          if (retryRef.current === retryPendingFlush) retryRef.current = null;
-          setMutationError((current) =>
-            current?.message === OFFLINE_MARK_NOTE ||
-            current?.message === OFFLINE_CHANGE_NOTE ||
-            current?.message === PENDING_MARK_TIMEOUT_NOTE ||
-            current?.message === PENDING_CHANGE_TIMEOUT_NOTE
-              ? null
-              : current,
-          );
+          if (sent + changed > 0) clearKeptNotes();
         })
         .catch(() => undefined);
     };
+    // The same walk in another tab of this browser may be the one that sends
+    // what was made here.
+    const stopHearing = hearSentMarks(walkthroughId, (sent) => {
+      if (sent.what === "change-saved" || sent.what === "change-refused") {
+        const { change } = sent;
+        const mine = isMadeHere(change.mutationId);
+        // Its own answer is still on its way to this page.
+        if (markChangesInFlight.standIns(walkthroughId).some(({ mutationId }) => mutationId === change.mutationId)) return;
+        if (sent.what === "change-refused") changeRefused(change, mine);
+        else {
+          if (mine) changeSaved(change, sent.rows);
+          readAgain(change.patches.map((patch) => patch.annotationId));
+        }
+      } else {
+        const { mark } = sent;
+        if (marksInFlight.has(mark.tempId) || remappedMarksRef.current.has(mark.tempId)) return;
+        if (sent.what === "mark-refused") markRefused(mark);
+        else if (sent.what === "mark-taken-off") markTakenOff(mark, sent.saved);
+        else {
+          const real = savedAnnotationToRecord(sent.saved);
+          if (deletedPendingRef.current.delete(mark.tempId)) {
+            void commitSavedRef.current([{ annotation: real, stroke: null }], cryptoRandomUuid(), null, mark.tempId);
+            return;
+          }
+          onRowsSavedRef.current?.([keptRow(real.id, real.revision ?? FIRST_REVISION, real.updated_at, real.stroke)]);
+          if (queuedEditsRef.current.get(mark.tempId)?.length) reconcileCreatedMark(mark.tempId, real);
+          else {
+            if (sent.edit) noteMadeHere(sent.edit.mutationId);
+            showCreatedMark(mark.tempId, real, sent.edit);
+          }
+          if (!sent.edit) readAgain([real.id]);
+        }
+      }
+      window.setTimeout(clearKeptNotes, OTHER_TAB_WROTE_MS);
+    });
     const triggerFlush = () => {
       quiet = false;
       void flush();
@@ -1257,6 +1344,7 @@ export function useStrokeAnnotationActions({
     });
     return () => {
       cancelled = true;
+      stopHearing();
       flushRef.current = () => {};
       window.removeEventListener("online", triggerFlush);
       stopRetry();
@@ -1270,6 +1358,7 @@ export function useStrokeAnnotationActions({
     removeOptimisticAnnotation,
     reconcileCreatedMark,
     sendsMarks,
+    showCreatedMark,
     walkthroughId,
   ]);
 

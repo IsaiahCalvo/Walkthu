@@ -26,6 +26,8 @@ export type LocalRows<T> = {
   change: (scope: string, next: (rows: T[]) => T[]) => boolean;
   /** The row's id when `key` is one of this walk's rows, for a storage event. */
   idFromKey: (scope: string, key: string | null) => string | null;
+  /** What another tab just did to one of this walk's rows; null for any other storage event. */
+  fromOtherTab: (scope: string, event: StorageEvent) => { id: string; before: T | null; now: T | null } | null;
 };
 
 export function announceLocalRowAdded() {
@@ -87,9 +89,22 @@ export function createLocalRows<T>({
     }
   }
 
+  const parseKept = (text: string | null): T | null => {
+    try {
+      const { row } = (JSON.parse(text ?? "null") ?? {}) as Partial<Kept<unknown>>;
+      return isRow(row) ? row : null;
+    } catch {
+      return null;
+    }
+  };
+
   return {
     list: (scope) => read(scope).map(({ row }) => row),
     idFromKey: (scope, key) => (key?.startsWith(rowPrefix(scope)) ? key.slice(rowPrefix(scope).length) : null),
+    fromOtherTab(scope, event) {
+      const id = this.idFromKey(scope, event.key);
+      return id === null ? null : { id, before: parseKept(event.oldValue), now: parseKept(event.newValue) };
+    },
     change(scope, next) {
       if (typeof window === "undefined") return false;
       try {

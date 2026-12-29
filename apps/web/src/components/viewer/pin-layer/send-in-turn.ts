@@ -28,7 +28,7 @@ export function createNodeInTurn<T>(walkthroughId: string, send: () => Promise<T
 export async function inLine<T>(line: string, turn: () => Promise<T>): Promise<T> {
   const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
   if (typeof locks?.request === "function") return await locks.request(line, turn);
-  const next = (lastTurn.get(line) ?? Promise.resolve()).then(turn, turn);
+  const next = lastTurn.get(line)?.then(turn, turn) ?? turn();
   lastTurn.set(line, next);
   const forget = () => {
     if (lastTurn.get(line) === next) lastTurn.delete(line);

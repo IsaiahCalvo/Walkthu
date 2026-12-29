@@ -149,6 +149,11 @@ export function listPendingNodeChanges(walkthroughId: string): PendingNodeChange
   }));
 }
 
+/** What another tab just did to a Node's waiting change; null for any other storage event. */
+export function nodeChangeInOtherTab(walkthroughId: string, event: StorageEvent) {
+  return changeRows.fromOtherTab(walkthroughId, event);
+}
+
 export function getPendingNodeChange(walkthroughId: string, nodeId: string): PendingNodeChange | undefined {
   return changeRows.list(walkthroughId).find((row) => row.nodeId === nodeId);
 }

@@ -4,13 +4,20 @@ import { isDesktopApp } from "@/lib/desktop/desktop-app";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { confirmPlacedNode, confirmTakenOffNode } from "./confirm-placed-node";
 import { resendDrafts, resendStuckNotes } from "./draft-resend";
-import { countNodesToSend, flushPendingNodes, listPendingNodes, pendingNodeGoneInOtherTab } from "./node-outbox";
+import {
+  countNodesToSend,
+  flushPendingNodes,
+  hearSentNodes,
+  listPendingNodes,
+  pendingNodeGoneInOtherTab,
+} from "./node-outbox";
 import { flushPendingNodeChanges, listPendingNodeChanges } from "./node-change-outbox";
 import { countPendingMedia, listPendingMedia } from "@/lib/pending-media";
 import { countPendingRecordings, requestPendingRecordingsRetry } from "@/lib/pending-recordings";
 import { flushPendingGlobalMedia } from "./global-media-outbox";
 import { flushPendingMedia } from "./media-upload-or-keep";
 import type { PinLayerAction } from "./pin-state";
+import { showWaitingChange } from "./show-waiting-change";
 
 export const PENDING_NODE_RETRY_MS = 20_000;
 /** Photos, videos and recordings are big: each failed try doubles the wait, up to this. */
@@ -51,22 +58,7 @@ export function usePendingNodes({
     }
 
     // Moves, Category changes and deletes made offline (KAL-688).
-    for (const change of listPendingNodeChanges(walkthroughId)) {
-      if (change.deleted) {
-        dispatch({ type: "NODE_DELETED", nodeId: change.nodeId });
-        continue;
-      }
-      const { xPct, yPct, nodeTypeId, title } = change.fields;
-      if (typeof xPct === "number" && typeof yPct === "number") {
-        dispatch({ type: "NODE_POSITION_OPTIMISTIC", pinId: change.nodeId, xPct, yPct });
-      }
-      if (nodeTypeId !== undefined) {
-        dispatch({ type: "NODE_TYPE_OPTIMISTIC", pinId: change.nodeId, nodeTypeId });
-      }
-      if (typeof title === "string") {
-        dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: change.nodeId, title });
-      }
-    }
+    for (const change of listPendingNodeChanges(walkthroughId)) showWaitingChange(dispatch, change);
 
     // Photos, videos and audio added offline (KAL-688) show again, marked waiting.
     void listPendingMedia(walkthroughId).then((rows) => {
@@ -171,6 +163,8 @@ export function usePendingNodes({
       await flushPendingMedia(walkthroughId, dispatch);
       await flushPendingGlobalMedia(walkthroughId);
     };
+    // Another tab sent a Node placed here: Undo in this one needs its saved id.
+    const stopHearing = hearSentNodes(walkthroughId, nodeEnv);
     // Another tab sent or deleted a Node this one shows as waiting: the saved
     // one comes in from the server, so the stand-in goes.
     const onOtherTab = (event: StorageEvent) => {
@@ -186,6 +180,7 @@ export function usePendingNodes({
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => {
       cancelled = true;
+      stopHearing();
       window.clearInterval(retryTimer);
       window.removeEventListener("online", flush);
       window.removeEventListener("focus", retry);
