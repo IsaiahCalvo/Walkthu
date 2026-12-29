@@ -112,14 +112,14 @@ it("lets go of an address whose file is gone, and says so", async () => {
   expect(screen.getByText("No documents yet")).toBeTruthy();
 });
 
-it("skips what is not a PDF and opens the one that is", async () => {
+it("skips what is not a plan and opens the one that is", async () => {
   render(<GuestHome />);
   const drop = await screen.findByTestId("dropzone");
   const files = [new File(["x"], "notes.docx"), pdf("Lobby.pdf")];
   await act(async () => {
     fireEvent.drop(drop, { dataTransfer: { types: ["Files"], files } });
   });
-  expect(await screen.findByText("Only PDFs can be added. “notes.docx” was skipped.")).toBeTruthy();
+  expect(await screen.findByText("Only PDFs, photos and Visio drawings can be added. “notes.docx” was skipped.")).toBeTruthy();
   await waitFor(() => expect(screen.getByTestId("viewer").textContent).toBe("Lobby"));
 });
 

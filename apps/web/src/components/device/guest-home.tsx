@@ -47,7 +47,7 @@ import {
 import { webReleaseChannel } from "@/lib/release-channel";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
-import { isPdfPick, keepPickedPdf, sampleDrawing, skippedFilesText } from "./device-files";
+import { isPlanPick, keepPickedPdf, planAsPdf, sampleDrawing, skippedFilesText } from "./device-files";
 import {
   DeviceFilesNotice,
   DeviceSection,
@@ -330,22 +330,23 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
   const busyRef = useRef(false);
   const addFiles = useCallback(async (picked: File[]) => {
     if (busyRef.current) return;
-    const skipped = skippedFilesText(picked.filter((file) => !isPdfPick(file)));
+    const skipped = skippedFilesText(picked.filter((file) => !isPlanPick(file)));
     if (skipped) showToast({ kind: "warn", text: skipped });
-    const pdfs = picked.filter(isPdfPick);
-    if (!pdfs.length) return;
+    const plans = picked.filter(isPlanPick);
+    if (!plans.length) return;
     busyRef.current = true;
     setBusy(true);
     try {
-      for (const pdf of pdfs) {
-        const kept = await keepPickedPdf(pdf);
+      for (const plan of plans) {
+        const pdf = await planAsPdf(plan);
+        const kept = "error" in pdf ? { ok: false as const, reason: pdf.error } : await keepPickedPdf(pdf.file);
         if (!kept.ok) {
-          showToast({ kind: "error", text: pdfs.length > 1 ? `“${pdf.name}” was not added. ${kept.reason}` : kept.reason });
+          showToast({ kind: "error", text: plans.length > 1 ? `“${plan.name}” was not added. ${kept.reason}` : kept.reason });
           continue;
         }
         await refreshFiles();
         // One picked file opens; several stay in the list.
-        if (pdfs.length === 1) openFile(kept.file.id, kept.file.name);
+        if (plans.length === 1) openFile(kept.file.id, kept.file.name);
       }
     } finally {
       busyRef.current = false;

@@ -1,5 +1,6 @@
 import { heicPhotoToJpeg, isHeicPhoto, openPicture } from "./heic-photo";
 import { pictureByContent } from "./picture-kind";
+import { photoWithoutLocation } from "./photo-location";
 import { UNREADABLE_PICTURE } from "./plan-file-words";
 
 /** Higher than a Node photo's: people zoom in on a plan. */
@@ -19,7 +20,8 @@ export async function plainPicturePlan(picked: File): Promise<{ file: File } | {
     if (!webp && !isHeicPhoto(file)) {
       // The page draws a picture this way: one that fails here opens blank.
       if (PICTURE_NAME.test(file.name) && typeof createImageBitmap === "function") (await openPicture(file)).close();
-      return { file };
+      // Where the photo was taken is the person's, not the plan's: it went on into exports and share links.
+      return { file: PICTURE_NAME.test(file.name) ? await photoWithoutLocation(file) : file };
     }
     return { file: webp ? await webpToPng(file) : await heicPhotoToJpeg(file, PLAN_JPEG_QUALITY) };
   } catch (error) {

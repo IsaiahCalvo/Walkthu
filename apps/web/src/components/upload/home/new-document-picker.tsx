@@ -18,6 +18,7 @@ import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
 import type { ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers, SUITE_UUID } from "@/lib/suite/suite-transfer";
 import { Spinner } from "@/components/spinner";
+import { DEVICE_PLAN_ACCEPT } from "@/components/device/device-files";
 import { BUTTON, PAGE_COUNT } from "./home-control-classes";
 import type { ImportSource } from "./import-source";
 import { GoogleDrivePicker } from "./google-drive-picker";
@@ -28,7 +29,7 @@ import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 const OneDrivePicker = lateWindow(() => import("../onedrive-picker").then((module) => module.OneDrivePicker), "Couldn’t open OneDrive");
 
-export const DOCUMENT_FILE_ACCEPT = ".pdf,.vsdx,.xlsx,.xlsm,.kvjob,.jpg,.jpeg,.png,.heic,.heif";
+export const DOCUMENT_FILE_ACCEPT = ".pdf,.vsdx,.xlsx,.xlsm,.kvjob,.jpg,.jpeg,.png,.webp,.heic,.heif";
 
 type Source = "survey" | "plot";
 type Entry = { id: string; name: string; projectId?: string; projectName?: string; path?: string; transferId?: string; openUrl?: string; hasCloudFile?: boolean; canImport?: boolean };
@@ -364,7 +365,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
         </section>}
         {!storageOnly && (!initialSource || initialSource === "file") && <section aria-label="From this device">
           <h3>From this device</h3>
-          <input ref={fileInput} aria-label="Choose file" type="file" accept={guest ? "application/pdf,.pdf" : DOCUMENT_FILE_ACCEPT} className="sr-only" tabIndex={-1} disabled={busy}
+          <input ref={fileInput} aria-label="Choose file" type="file" accept={guest ? DEVICE_PLAN_ACCEPT : DOCUMENT_FILE_ACCEPT} className="sr-only" tabIndex={-1} disabled={busy}
             onChange={(event) => { const files = event.target.files; pickFiles(files); event.target.value = ""; }} />
           <button type="button" className="suite-import-drop" data-dragging={dragDepth > 0 ? "true" : "false"} disabled={busy}
             aria-describedby="new-document-file-formats"
@@ -376,7 +377,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
             <HomeIcon name="upload" size={19} />
             <span>
               <strong>Choose a file</strong><span className="suite-import-drop-hint"> or drop it here</span>
-              <small id="new-document-file-formats">{guest ? "PDF" : "PDF, Visio, Excel, Kal Voe job (.kvjob), or photo"}</small>
+              <small id="new-document-file-formats">{guest ? "PDF, Visio, or photo" : "PDF, Visio, Excel, Kal Voe job (.kvjob), or photo"}</small>
             </span>
           </button>
         </section>}

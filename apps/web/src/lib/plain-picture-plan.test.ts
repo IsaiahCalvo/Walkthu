@@ -49,6 +49,19 @@ describe("a plan is stored in a kind every app can draw", () => {
     expect(heicPhotoToJpeg).not.toHaveBeenCalled();
   });
 
+  // KAL-1016: the place went on into every export and share link of the walk.
+  it("takes out where a photo was taken before it is a plan", async () => {
+    const exif = "Exif\0\0II*\0\x08\0\0\0\x01\0\x25\x88\x04\0\x01\0\0\0\x1a\0\0\0\0\0\0\0\x01\0\x01\0\x02\0\x02\0\0\0N\0\0\0\0\0\0\0";
+    const text = `\xff\xd8\xff\xe1\0${String.fromCharCode(exif.length + 2)}${exif}\xff\xda\0\x02\xff\xd9`;
+    const photo = new File([Uint8Array.from(text, (letter) => letter.charCodeAt(0))], "site.jpg", { type: "image/jpeg" });
+    const made = await plainPicturePlan(photo);
+    if ("error" in made) throw new Error(made.error);
+    const out = String.fromCharCode(...new Uint8Array(await made.file.arrayBuffer()));
+    expect(made.file.name).toBe("site.jpg");
+    expect(text).toContain("N\0\0\0");
+    expect(out).not.toContain("N\0\0\0");
+  });
+
   it("leaves every other file, and an empty one, as it is", async () => {
     for (const file of [new File(["x"], "a.pdf"), new File(["x"], "a.jpg"), new File([], "a.heic")]) {
       expect(await plainPicturePlan(file)).toEqual({ file });

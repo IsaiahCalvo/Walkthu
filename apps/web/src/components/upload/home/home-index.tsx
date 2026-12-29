@@ -78,7 +78,7 @@ import { LOCKED_NO_RENAME, LOCK_OWNER_ONLY, lockedReason } from "@/lib/walkthrou
 const OneDrivePicker = lateWindow(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), "Couldn’t open OneDrive");
 
 export const PLAN_FILE_ACCEPT =
-  ".vsdx,.pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/heic,image/heif";
+  ".vsdx,.pdf,.jpg,.jpeg,.webp,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/webp,image/heic,image/heif";
 
 /** Documents with no account (KAL-1001): the same page over the files kept on
  * this device, with what needs an account saying so (device/guest-home.tsx). */
