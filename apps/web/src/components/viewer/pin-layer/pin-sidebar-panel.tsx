@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { PanelRightIcon } from "@/components/ui/action-icons";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { MediaFileInput } from "./media-file-input";
+import { useMediaDrop } from "./use-media-drop";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ChangeEvent, Dispatch, KeyboardEvent, ReactNode, RefObject } from "react";
 import { canGlide } from "@/lib/layout-glide";
@@ -113,6 +114,7 @@ export function PinSidebarPanel({
   onNotesChange,
 }: PinSidebarPanelProps) {
   const readonly = useIsReadonly();
+  const mediaDrop = useMediaDrop({ inputRef: fileInputRef, enabled: open && !readonly, label: "Drop to add to this Node" });
   const { audio: waitingAudio, media: waitingMedia } = splitPendingUploads(pendingMediaUploads);
   const showInner = open && node !== null;
   const nodeId = node?.id ?? null;
@@ -356,6 +358,7 @@ export function PinSidebarPanel({
     <>
     <aside
       ref={asideRef}
+      {...mediaDrop.dropProps}
       tabIndex={-1}
       data-testid="pin-sidebar"
       data-open={open}
@@ -385,6 +388,7 @@ export function PinSidebarPanel({
           {body}
         </div>
       )}
+      {mediaDrop.veil}
       {lightbox}
     </aside>
     </>

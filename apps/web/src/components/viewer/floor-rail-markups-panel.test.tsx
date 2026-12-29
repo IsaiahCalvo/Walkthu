@@ -9,6 +9,8 @@ const { comments } = vi.hoisted(() => ({
   comments: { people: [] as Array<{ id: string; name: string; email: null }>, userId: null as string | null },
 }));
 vi.mock("./comments/comments-store", () => ({ useAuthorNames: () => comments }));
+const saveBlob = vi.hoisted(() => vi.fn());
+vi.mock("./export-download", () => ({ saveBlob }));
 import { MarkupsPanel } from "./floor-rail-markups-panel";
 import {
   publishMarkups,
@@ -162,6 +164,16 @@ describe("MarkupsPanel", () => {
     view.unmount();
     show();
     expect(heads()).toEqual(["Ana1", "You2"]);
+  });
+
+  it("saves a list that Excel reads as UTF-8", async () => {
+    registerMarkupsLoader("w", async () => {});
+    render(<MarkupsPanel walkthroughId="w" entries={[sheet("floor-1:0", 1)]} isActive onOpenMarkup={vi.fn()} />);
+    act(() => publishMarkups("w", { "floor-1:0": [mark("m1", { note: "Déplacer la caméra" })] }, new Set()));
+    fireEvent.click(screen.getByRole("button", { name: "Save this list as CSV" }));
+    const [blob, name] = saveBlob.mock.calls[0] as [Blob, string];
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    expect([name, ...bytes.slice(0, 3)]).toEqual(["annotations.csv", 0xef, 0xbb, 0xbf]);
   });
 
   it("says when some pages didn't load, and loads them on Try again", async () => {

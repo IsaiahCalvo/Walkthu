@@ -206,7 +206,8 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
         access: "Invited", added: day(invite.created_at ?? null),
       }] : []),
     ];
-    saveBlob(new Blob([teamCsv(rows)], { type: "text/csv" }), teamCsvFileName(project.name));
+    // As Survey: the byte-order mark makes Excel read accents right.
+    saveBlob(new Blob([`\uFEFF${teamCsv(rows)}`], { type: "text/csv" }), teamCsvFileName(project.name));
   }
 
   function menuItems(row: MenuRow | undefined): RowMenuItem[] {

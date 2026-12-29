@@ -13,6 +13,7 @@ import {
 import { StackedToast } from "@/components/toast-stack";
 import { TOAST, TOAST_ACTION, TOAST_ERROR, TOAST_WARN } from "@/components/toast-look";
 import { MOTION_MS, TOAST_DURATION_MS } from "@/lib/motion";
+import { showToast as showOnAnyScreen } from "@/vendor/survey-viewer/src/utils/toast.js";
 
 export type HomeToastInput = {
   text: string;
@@ -100,12 +101,48 @@ export function HomeToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * What a job of Home has to say once Home itself was taken down: a walk that
+ * opens takes its place, and the second of three dropped files could fail
+ * with no word. The app's own toasts say it over the walk.
+ */
+function sayWithoutHome({ text, kind = "ok", undo, action, replaces, many, duration }: HomeToastInput) {
+  showOnAnyScreen(text, kind === "ok" ? "info" : kind, {
+    action: undo ? { label: "Undo", onClick: undo, id: text } : action && { ...action, id: text },
+    duration: homeToastMs({ kind, undo, many, duration }),
+    id: replaces,
+  });
+}
+
 function useHomeToastStack(active: boolean): HomeToast {
   const [entries, setEntries] = useState<Entry[]>([]);
   const seq = useRef(0);
+  const up = useRef(true);
+  const shown = useRef(entries);
+  useEffect(() => {
+    shown.current = entries;
+  }, [entries]);
+  useEffect(() => {
+    up.current = true;
+    return () => {
+      up.current = false;
+      // Trouble said just before a walk opened stays to be read. An Undo goes
+      // with the list it belongs to.
+      for (const entry of shown.current) {
+        if (!entry.closing && !entry.undo && (entry.kind === "error" || entry.kind === "warn")) sayWithoutHome(entry);
+      }
+    };
+  }, []);
   const show = useCallback((next: HomeToastInput) => {
+    if (!up.current) {
+      sayWithoutHome(next);
+      return;
+    }
     seq.current += 1;
     const id = seq.current;
+    // At once, not when it is drawn: a walk that opens right after can take
+    // Home down before that.
+    shown.current = [...shown.current, { ...next, id, closing: false }];
     setEntries((prev) => {
       // The same words are never on screen twice (Survey's toastQueue.js).
       // With a link, they may stand for another file, so both stay.

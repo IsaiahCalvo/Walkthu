@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { useMemo, useRef, type DragEvent, type RefObject } from "react";
 import { homeList, sayUploading, startDocument, waitingWords } from "@/lib/start-document";
 import { PLAN_LIMIT_MS } from "@/components/upload/home/project-data";
 import { isPlanLimit, planLimitWords, PLANS_HREF, purchaseUiHidden } from "@/lib/purchase-ui";
@@ -7,6 +7,33 @@ import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import useFileDropZone from "@/vendor/survey-viewer/src/hooks/useFileDropZone.js";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast.js";
+
+type DropProps = ReturnType<typeof useFileDropZone>["dropProps"];
+
+/**
+ * Over a page React hands one drag event to the shell twice, because the
+ * page's marks are drawn by portals inside the box of another portal. The drop
+ * zone took the second time for a claim by something on the page, and its card
+ * never showed there.
+ */
+function useHeardOnce({ onDragEnter, onDragOver, onDragLeave, onDrop }: DropProps): DropProps {
+  const heard = useRef<Event | null>(null);
+  return useMemo(() => {
+    const once = (handler: DropProps["onDrop"]) =>
+      handler &&
+      ((event: DragEvent<HTMLElement>) => {
+        if (heard.current === event.nativeEvent) return;
+        heard.current = event.nativeEvent;
+        handler(event);
+      });
+    return {
+      onDragEnter: once(onDragEnter),
+      onDragOver: once(onDragOver),
+      onDragLeave: once(onDragLeave),
+      onDrop: once(onDrop),
+    };
+  }, [onDragEnter, onDragOver, onDragLeave, onDrop]);
+}
 
 /**
  * Files from the computer dropped on an open walk open as walks of their own,
@@ -59,7 +86,7 @@ export function useWalkFileDrop({
     onDropFiles: (files) => void openFiles(files),
   });
   return {
-    dropProps,
+    dropProps: useHeardOnce(dropProps),
     overlay: overlay && { ...overlay, label: "Drop files to open" },
   };
 }

@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "98a8099d698481f6d376c98eba3fe5ffc99188d6",
+  "surveyCommit": "701607754431825132f1180ff860e9ad33a5432a",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -37,6 +37,7 @@
     "src/styles/swatches.css",
     "src/utils/alignMarks.js",
     "src/utils/applyToPages.js",
+    "src/utils/endTypingAfterPress.js",
     "src/utils/searchMatchOptions.js",
     "src/utils/searchMatchNavigation.js",
     "src/utils/floatingUiGeometry.js",
@@ -311,6 +312,7 @@
     "src/utils/drawSnap.js": "11bf4b08264bb4c45470d5765e3ea517effb5aaa72cdbfbde6419a0ebf0a759f",
     "src/utils/drawboardKeys.js": "6acba7e2f27c3964729af5f88a94374ea70b628d6c564a3cb34ae2c0c5da428b",
     "src/utils/elasticEdges.js": "0a6e1ba7d441cd1a767e2346ff0676abe0e0c90a319c709369bb6000757dc6f7",
+    "src/utils/endTypingAfterPress.js": "05a01cf5ba881121cafe290446fdb010bb1edea0e86654120c38c3e9bf030829",
     "src/utils/eraserLook.js": "b4a5bc8a519615f03c3e16afee010abb6f69bae4129cd99ff53b2b2fd1d2c1e8",
     "src/utils/excel/excel-cell-words.ts": "2c4bddd192bd42e0be20b68089825b5a9f4891e899c95507a71b0475225c7529",
     "src/utils/excel/excel-pages.ts": "3a7630897a2f751af978c0e7207311bf1d517ba512e776a5d6b41ca62d7039e0",

@@ -1,5 +1,6 @@
 "use client";
 
+import { saveBlob } from "./export-download";
 import { ClearSearch } from "@/components/clear-search";
 import { useEffect, useMemo, useState } from "react";
 import type { SheetEntry } from "./floor-rail-model";
@@ -157,15 +158,8 @@ export function MarkupsPanel({
       const account = id === OWN_AUTHOR ? userId : id;
       return people.some((person) => person.id === account) ? authorLabel(account, null, people) : labelFor(id);
     };
-    const blob = new Blob([markupRowsToCsv(shown, csvAuthor)], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "annotations.csv";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    // The byte-order mark makes Excel read the names and notes as UTF-8.
+    saveBlob(new Blob([`\uFEFF${markupRowsToCsv(shown, csvAuthor)}`], { type: "text/csv;charset=utf-8" }), "annotations.csv");
   };
 
   const loading = snapshot.status === "loading" || snapshot.status === "idle";
