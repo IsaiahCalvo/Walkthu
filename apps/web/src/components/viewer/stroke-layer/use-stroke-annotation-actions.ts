@@ -1117,10 +1117,17 @@ export function useStrokeAnnotationActions({
         mutate: (input) => throwIfNoAnswer(mutateSavedAnnotationsAction(input)),
         onSaved: (change, rows) => {
           if (cancelled) return;
-          onRowsSavedRef.current?.(rows as AnnotationMutationRow[]);
+          // A mark with a later change still in line already carries that
+          // change and the revision it will end at. This older answer must not
+          // set it back, or the next Undo is sent with a stale revision and refused.
+          const waiting = new Set(
+            listPendingMarkChanges(walkthroughId).flatMap((next) => next.patches.map((patch) => patch.annotationId)),
+          );
+          noteOwnRevisions(rows);
+          onRowsSavedRef.current?.((rows as AnnotationMutationRow[]).filter((row) => !waiting.has(row.id)));
           change.patches.forEach((patch, index) => {
             const row = rows[index];
-            if (patch.stroke && row?.stroke) {
+            if (patch.stroke && row?.stroke && !waiting.has(patch.annotationId)) {
               setAnnotationPatch(patch.annotationId, {
                 stroke: row.stroke as AnnotationRecord["stroke"],
                 revision: row.revision,
@@ -1232,6 +1239,7 @@ export function useStrokeAnnotationActions({
     addOptimisticAnnotation,
     setAnnotationPatch,
     markAnnotationDeleted,
+    noteOwnRevisions,
     removeOptimisticAnnotation,
     reconcileCreatedMark,
     sendsMarks,
