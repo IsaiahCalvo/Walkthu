@@ -90,7 +90,10 @@ type RevealWindow = Pick<Window, "innerHeight" | "getComputedStyle"> & {
 };
 
 /** Bottom of the part of the window the keyboard leaves visible, in CSS px. */
-export function visibleBottomPx(win: RevealWindow, nativeInset = 0): number {
+export function visibleBottomPx(
+  win: RevealWindow,
+  nativeInset = typeof document !== "undefined" ? phoneKeyboardInset() : 0,
+): number {
   const vv = win.visualViewport;
   const fromViewport = vv && vv.height > 0 ? vv.offsetTop + vv.height : win.innerHeight;
   return Math.min(win.innerHeight, fromViewport, win.innerHeight - Math.max(0, nativeInset));
@@ -140,9 +143,7 @@ export function revealAboveKeyboard(
   const win = options.win ?? (typeof window !== "undefined" ? window : null);
   if (!win) return 0;
   const margin = options.marginPx ?? 16;
-  const nativeInset =
-    options.nativeInset ?? (typeof document !== "undefined" ? phoneKeyboardInset(document.documentElement) : 0);
-  const bottom = visibleBottomPx(win, nativeInset);
+  const bottom = visibleBottomPx(win, options.nativeInset);
   const room = field.closest<HTMLElement>(`[${KEYBOARD_ROOM_ATTR}]`);
   if (!(bottom < win.innerHeight - 1)) {
     // The keyboard is down: lower the room again.

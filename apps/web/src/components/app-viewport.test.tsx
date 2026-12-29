@@ -82,6 +82,51 @@ describe("AppViewport", () => {
     expect(document.documentElement.hasAttribute("data-keyboard-open")).toBe(false);
   });
 
+  describe("told by the phone app how much the keyboard covers (Android)", () => {
+    const root = document.documentElement;
+    const read = (name: string) => root.style.getPropertyValue(name);
+    const tell = (height: number) =>
+      act(() => { window.dispatchEvent(new CustomEvent("walkthru-native-shell", { detail: { v: 1, type: "keyboard", height } })); });
+    beforeEach(() => { vi.stubGlobal("innerHeight", 839); viewport.height = 839; });
+
+    it("keeps the shell's height and gives sheets the strip above the keys", () => {
+      const placed = vi.fn();
+      viewport.addEventListener("resize", placed);
+      render(<AppViewport><input aria-label="Name" /></AppViewport>);
+      screen.getByLabelText("Name").focus();
+      tell(312);
+      expect(value("height")).toBe("527px");
+      expect(read("--app-shell-height")).toBe("839px");
+      expect(read("--keyboard-inset")).toBe("312px");
+      expect(read("--phone-keyboard-inset")).toBe("312px");
+      expect(root.getAttribute("data-keyboard-open")).toBe("true");
+      expect(placed).toHaveBeenCalled();
+      tell(0);
+      expect(value("height")).toBe("839px");
+      expect(read("--phone-keyboard-inset")).toBe("");
+      expect(root.hasAttribute("data-keyboard-open")).toBe(false);
+    });
+
+    it("never takes the keyboard off twice where the web engine knows it too", () => {
+      render(<AppViewport><input aria-label="Name" /></AppViewport>);
+      screen.getByLabelText("Name").focus();
+      viewport.height = 527; viewport.dispatchEvent(new Event("resize")); paint();
+      tell(296);
+      expect(value("height")).toBe("527px");
+      expect(read("--app-shell-height")).toBe("839px");
+    });
+
+    it("never takes it off twice where the phone made the page shorter itself", () => {
+      render(<AppViewport><input aria-label="Name" /></AppViewport>);
+      screen.getByLabelText("Name").focus();
+      vi.stubGlobal("innerHeight", 527); viewport.height = 527;
+      window.dispatchEvent(new Event("resize")); paint();
+      tell(312);
+      expect(value("height")).toBe("527px");
+      expect(read("--phone-keyboard-inset")).toBe("");
+    });
+  });
+
   it("measures the keyboard from the layout and visible heights", () => {
     expect(measureKeyboardInset({ innerHeight: 844, visualViewport: { height: 508, offsetTop: 0, scale: 1 } })).toBe(336);
     expect(measureKeyboardInset({ innerHeight: 844, visualViewport: { height: 800, offsetTop: 0, scale: 1 } })).toBe(0);

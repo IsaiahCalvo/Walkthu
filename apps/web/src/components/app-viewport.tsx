@@ -1,8 +1,10 @@
 "use client";
 
 import { useLayoutEffect, type ReactNode } from "react";
+import { PHONE_WEB_SHELL_EVENT, parseShellToWeb } from "@walkthrough/shared";
+import { PHONE_KEYBOARD_INSET_VAR } from "@/lib/phone-foot-inset";
 import { releaseKeyboardRoom, revealFocusedField } from "@/lib/keyboard-reveal";
-import { installFocusWithoutPan, isAppleTouchWebKit, startKeyboardClock } from "@/vendor/survey-viewer/src/mobile/keyboardViewport";
+import { installFocusWithoutPan, isAppleTouchWebKit, isKeyboardEditable, startKeyboardClock } from "@/vendor/survey-viewer/src/mobile/keyboardViewport";
 
 const properties = ["--app-viewport-width", "--app-viewport-height", "--app-viewport-left", "--app-viewport-top", "--app-shell-height", "--keyboard-inset"] as const;
 
@@ -34,6 +36,12 @@ export function AppViewport({ children }: { children: ReactNode }) {
     const previousKeyboard = root.getAttribute(KEYBOARD_OPEN_ATTR);
     let frame: number | null = null;
     let keyboardWas = 0;
+    // The keyboard's height from the phone app (Android), and the page's own
+    // height with no field in use. A phone that made the page shorter for the
+    // keyboard has taken that much off already.
+    let nativeKeyboard = 0;
+    let nativeToldUs = false;
+    let restHeight = window.innerHeight;
 
     const measure = () => {
       frame = null;
@@ -41,7 +49,13 @@ export function AppViewport({ children }: { children: ReactNode }) {
       // visualViewport.scale; Safari chrome and the keyboard change its size.
       if (viewport && Math.abs(viewport.scale - 1) > .01) return;
       const width = viewport?.width ?? window.innerWidth;
-      const height = viewport?.height ?? window.innerHeight;
+      const seen = viewport?.height ?? window.innerHeight;
+      if (nativeKeyboard === 0 && !isKeyboardEditable(document.activeElement)) restHeight = window.innerHeight;
+      const covered = nativeKeyboard - Math.max(0, restHeight - window.innerHeight);
+      const native = covered >= KEYBOARD_MIN_INSET_PX ? Math.round(covered) : 0;
+      if (native > 0) root.style.setProperty(PHONE_KEYBOARD_INSET_VAR, `${native}px`);
+      else if (nativeToldUs) root.style.removeProperty(PHONE_KEYBOARD_INSET_VAR);
+      const height = native > 0 ? Math.min(seen, window.innerHeight - native) : seen;
       if (![width, height].every(value => Number.isFinite(value) && value > 0)) return;
       // The keyboard slides OVER the app (Apple's rule, Survey's
       // keyboardViewport.js): the shell keeps its height, so the bars stay put
@@ -50,7 +64,7 @@ export function AppViewport({ children }: { children: ReactNode }) {
       // keyboard through --app-viewport-height. Shrinking the shell to the
       // strip above the keys refitted the plan and lost the text box being
       // typed (KAL-970).
-      const keyboard = measureKeyboardInset(window);
+      const keyboard = Math.max(measureKeyboardInset(window), native);
       const values = [width, height, Math.max(0, viewport?.offsetLeft ?? 0), Math.max(0, viewport?.offsetTop ?? 0), height + keyboard, keyboard];
       properties.forEach((name, index) => root.style.setProperty(name, `${values[index]}px`));
       if (keyboard > 0) root.setAttribute(KEYBOARD_OPEN_ATTR, "true");
@@ -76,6 +90,16 @@ export function AppViewport({ children }: { children: ReactNode }) {
       if (frame === null) frame = window.requestAnimationFrame(measure);
     };
 
+    const onNative = (event: Event) => {
+      const message = parseShellToWeb((event as CustomEvent).detail);
+      if (message?.type !== "keyboard") return;
+      nativeToldUs = true;
+      nativeKeyboard = message.height;
+      measure();
+      // Sheets and pop-ups place themselves again on this event.
+      viewport?.dispatchEvent(new Event("resize"));
+    };
+
     // iPhone and iPad only (SUITE-RULES, The phone keyboard, step 5): a tap
     // on a field, or our own focus() on one, focuses it without WebKit's own
     // scroll, or WebKit pans the whole app, bars and all, to centre the field
@@ -92,9 +116,12 @@ export function AppViewport({ children }: { children: ReactNode }) {
     window.addEventListener("orientationchange", schedule);
     window.addEventListener("pageshow", schedule);
     document.addEventListener("focusin", onFocusIn);
+    window.addEventListener(PHONE_WEB_SHELL_EVENT, onNative);
     return () => {
       focusTakeover?.dispose();
       document.removeEventListener("focusin", onFocusIn);
+      window.removeEventListener(PHONE_WEB_SHELL_EVENT, onNative);
+      if (nativeToldUs) root.style.removeProperty(PHONE_KEYBOARD_INSET_VAR);
       if (frame !== null) window.cancelAnimationFrame(frame);
       viewport?.removeEventListener("resize", schedule);
       viewport?.removeEventListener("scroll", schedule);

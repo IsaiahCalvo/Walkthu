@@ -16,17 +16,16 @@ describe("room round the page on an Android phone", () => {
     expect(engineVersionFrom('{"v":1,"type":"ready"}')).toBeNull();
   });
 
-  it("leaves the clock, the bottom bar and the keyboard free under an older engine", () => {
-    expect(roomRoundPage(139, insets, 0)).toEqual({ paddingTop: 24, paddingRight: 0, paddingBottom: 16, paddingLeft: 0 });
-    expect(roomRoundPage(124, insets, 300)?.paddingBottom).toBe(316);
+  it("leaves the clock and the bottom bar free under an older engine", () => {
+    expect(roomRoundPage(139, insets)).toEqual({ paddingTop: 24, paddingRight: 0, paddingBottom: 16, paddingLeft: 0 });
   });
 
   it("leaves the clock's room once, under a bar that has left it already", () => {
-    expect(roomRoundPage(124, insets, 0, true)).toEqual({ paddingTop: 0, paddingRight: 0, paddingBottom: 16, paddingLeft: 0 });
+    expect(roomRoundPage(124, insets, true)).toEqual({ paddingTop: 0, paddingRight: 0, paddingBottom: 16, paddingLeft: 0 });
   });
 
   it("leaves it to the page where the page knows, and before the engine is known", () => {
-    expect(roomRoundPage(140, insets, 300)).toBeNull();
-    expect(roomRoundPage(null, insets, 0)).toBeNull();
+    expect(roomRoundPage(140, insets)).toBeNull();
+    expect(roomRoundPage(null, insets)).toBeNull();
   });
 });

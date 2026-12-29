@@ -1,7 +1,8 @@
 // Android draws the app under the clock and the bottom bar. From version 140
 // its web engine tells the page how much room those take, as an iPhone does
-// (env(safe-area-inset-*)); an older one says 0, and does not tell the page
-// about the keyboard either. On those phones this screen leaves the room.
+// (env(safe-area-inset-*)); an older one says 0. On those phones this screen
+// leaves the room. It never leaves room for the keyboard, which slides over
+// the page: the page hears its height ("keyboard") and moves only the field.
 
 const FIRST_ENGINE_THAT_TELLS = 140;
 const PREFIX = "walkthru-engine:";
@@ -22,13 +23,12 @@ type Room = { top: number; right: number; bottom: number; left: number };
  * What the shell leaves free round the page: nothing where the page knows, and
  * nothing at the top under a bar that has left the clock's room itself.
  */
-export function roomRoundPage(engine: number | null, insets: Room, keyboard: number, underBar = false) {
+export function roomRoundPage(engine: number | null, insets: Room, underBar = false) {
   if (engine === null || engine >= FIRST_ENGINE_THAT_TELLS) return null;
   return {
     paddingTop: underBar ? 0 : insets.top,
     paddingRight: insets.right,
-    // The keyboard's height comes without the bottom bar it stands on.
-    paddingBottom: insets.bottom + keyboard,
+    paddingBottom: insets.bottom,
     paddingLeft: insets.left,
   };
 }

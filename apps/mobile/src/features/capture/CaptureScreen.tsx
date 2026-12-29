@@ -31,7 +31,7 @@ import { useBatchSelection } from "./BatchSelection";
 import { MarkTextSheet } from "./MarkTextSheet";
 import { MarkList } from "./MarkList";
 import { sameStroke } from "./markSelection";
-import { saveStatus } from "./captureSyncStatus";
+import { saveStatus, wordList } from "./captureSyncStatus";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from "react";
@@ -1895,7 +1895,7 @@ export function CaptureScreen({
                 style={({ pressed }) => [styles.pageNumber, pressed && styles.pressed]}
               >
                 {/* Survey: the ordinal in text-1, "/ N" a step down in text-2. */}
-                <Text numberOfLines={1} style={styles.pageText}>{pageCount ? pagePillParts(viewPosition, pageCount).current : "0"}
+                <Text numberOfLines={1} style={[styles.pageText, styles.pageTextMiddle]}>{pageCount ? pagePillParts(viewPosition, pageCount).current : "0"}
                   <Text style={styles.pageTotalInline}> / {pageCount ? pagePillParts(viewPosition, pageCount).total : "0"}</Text></Text>
               </Pressable>
             )}
@@ -2268,7 +2268,7 @@ export function CaptureScreen({
             disabled={syncBusy || dirtyAdjustment} onPress={() => void runSync()}
             style={styles.syncRetry}>
             <Text style={styles.noticeText}>
-              {syncError ?? `Couldn’t refresh ${pullFailures.join(" or ")}. Showing saved data.`} · {syncBusy ? "Syncing…" : "Retry"}
+              {syncError ?? `Couldn’t refresh ${wordList(pullFailures)}. Showing saved data.`} · {syncBusy ? "Syncing…" : "Retry"}
             </Text>
           </Pressable>
         ) : null}
@@ -2967,6 +2967,8 @@ const useStyles = makeStyles((colors) => ({
   pageField: { alignSelf: "stretch", padding: 0, textAlign: "right" },
   pageFieldRow: { flex: 1, alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 3 },
   pageTotal: { flex: 1, fontFamily: fonts.semibold, fontSize: 11, color: colors.inkSoft, fontVariant: ["tabular-nums"] },
+  // Its own height, so the pill centres it; Android's extra font room goes.
+  pageTextMiddle: { flex: 0, includeFontPadding: false },
   pageTotalInline: { color: colors.inkSoft },
   // Survey's chevron owns a 44pt zone at the pill's right end, the hairline at its left.
   pageChevron: { width: 44, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
@@ -3064,9 +3066,10 @@ const useStyles = makeStyles((colors) => ({
   // Survey's rail foot has no line over it, and its last chip stands 18pt
   // above the dock's line.
   railFoot: { alignItems: "center", gap: VIEWER.railGap, paddingTop: 7, paddingBottom: 18 },
+  // Beside the tool rail, never over it: your picture sits at the rail's foot.
   notice: {
     position: "absolute",
-    left: 0,
+    left: VIEWER.railWidth,
     right: 0,
     bottom: 0,
     paddingHorizontal: 14,

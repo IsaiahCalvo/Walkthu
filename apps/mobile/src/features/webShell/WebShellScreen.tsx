@@ -89,13 +89,15 @@ export function WebShellScreen({
   const { setAppearance } = useTheme();
   const insets = useSafeAreaInsets();
   const [engine, setEngine] = useState(knownEngine);
-  const [keyboard, setKeyboard] = useState(0);
   const recordingBar = useOrphanedTake();
   useEffect(() => {
     if (Platform.OS !== "android") return;
+    // The height comes without the bottom bar the keyboard stands on.
+    const tell = (height: number) =>
+      webRef.current?.injectJavaScript(phoneWebShellEventScript({ v: 1, type: "keyboard", height }));
     const subs = [
-      Keyboard.addListener("keyboardDidShow", (event) => setKeyboard(event.endCoordinates.height)),
-      Keyboard.addListener("keyboardDidHide", () => setKeyboard(0)),
+      Keyboard.addListener("keyboardDidShow", (event) => tell(event.endCoordinates.height)),
+      Keyboard.addListener("keyboardDidHide", () => tell(0)),
     ];
     return () => subs.forEach((sub) => sub.remove());
   }, []);
@@ -363,7 +365,7 @@ export function WebShellScreen({
   }
 
   return (
-    <View style={[styles.web, roomRoundPage(engine, insets, keyboard, recordingBar)]}>
+    <View style={[styles.web, roomRoundPage(engine, insets, recordingBar)]}>
       <WebView<object>
         key={reloadKey}
         ref={webRef}

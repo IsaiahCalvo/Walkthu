@@ -60,19 +60,25 @@
 
   const round = (value) => Math.round(value * 10) / 10;
   const typing = "input:not([type=file]):not([type=range]):not([type=checkbox]), textarea, [contenteditable]:not([contenteditable=false])";
-  // An older Android phone makes the page shorter for the keyboard instead.
+  // An older Android web engine says nothing of the keyboard: the phone app
+  // tells the page how much of it is covered.
   let tallest = 0;
   const field = (el, when) => {
     if (!el.isConnected || document.activeElement !== el) return;
     const box = el.getBoundingClientRect();
     const view = visualViewport;
+    const told = parseFloat(document.documentElement.style.getPropertyValue("--phone-keyboard-inset")) || 0;
+    const keyboardTop = Math.min(view.height, innerHeight - told);
     report("field", {
       when,
       label: el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.tagName,
       top: round(box.top - view.offsetTop),
       bottom: round(box.bottom - view.offsetTop),
-      keyboardTop: round(view.height),
-      keyboard: round(tallest - view.height),
+      keyboardTop: round(keyboardTop),
+      keyboard: round(tallest - keyboardTop),
+      told,
+      seen: round(view.height),
+      pageShrank: tallest - innerHeight,
       pageMoved: round(view.offsetTop + scrollY),
     });
   };

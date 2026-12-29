@@ -37,6 +37,10 @@
 // own sign-in when the page asks ("sign-in"), then opens the page again,
 // signed in, at the address the page named.
 //
+// Keyboard: the web engine on many Android phones does not tell the page that
+// the keyboard is up, so native says how much of the page it covers
+// ("keyboard"). The page keeps its size and moves what holds the field.
+//
 // Messages are one JSON string each: { v: 1, type: "...", ... }. Each side
 // drops a type it doesn't know.
 
@@ -138,7 +142,9 @@ export type ShellToWebMessage =
     }
   | { v: 1; type: "file-result"; id: string; ok: boolean }
   /** url is the address the sheet closed on; null when the person closed it. */
-  | { v: 1; type: "auth-result"; id: string; url: string | null };
+  | { v: 1; type: "auth-result"; id: string; url: string | null }
+  /** The keyboard covers this many points of the page's foot; 0 when it is down. */
+  | { v: 1; type: "keyboard"; height: number };
 
 const RECORDING_PHASES: readonly NativeRecordingPhase[] = ["idle", "starting", "recording", "stopping"];
 
@@ -259,6 +265,10 @@ export function parseShellToWeb(raw: unknown): ShellToWebMessage | null {
   if (m.type === "auth-result") {
     if (!isId(m.id)) return null;
     return { v: 1, type: "auth-result", id: m.id, url: typeof m.url === "string" && m.url ? m.url : null };
+  }
+  if (m.type === "keyboard") {
+    if (typeof m.height !== "number" || !Number.isFinite(m.height)) return null;
+    return { v: 1, type: "keyboard", height: Math.max(0, m.height) };
   }
   return null;
 }

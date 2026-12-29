@@ -268,6 +268,7 @@ const switches = {
     must(last.keyboard > 150, `the keyboard never came up: ${JSON.stringify(last)}`);
     must(last.top >= 0 && last.bottom <= last.keyboardTop, `the keyboard covers the field: ${JSON.stringify(last)}`);
     must(last.pageMoved === 0, `the whole app moved: ${JSON.stringify(last)}`);
+    must(!ANDROID || last.pageShrank === 0, `the keyboard made the app shorter: ${JSON.stringify(last)}`);
   },
   // A PDF opened again shows its page, where it was the first time.
   "same-page-again"() {
@@ -290,7 +291,9 @@ const switches = {
   "flick-ran-on"() {
     // A slow test phone can hold the finger still before it lifts it, and a
     // finger that rests is no flick (panMomentum.js, releaseGraceMs).
-    const flicks = measured("glide").filter((line) => line.fingerPx > 60);
+    // A slow phone also hands over a whole flick at once, at the lift: no
+    // finger path, but the page ran on.
+    const flicks = measured("glide").filter((line) => line.fingerPx > 60 || line.glidePx > 40);
     const last = flicks.findLast((line) => line.heldMs <= 60);
     must(last, `no clean flick was seen: ${JSON.stringify(flicks.map((line) => ({ ...line, path: undefined })))}`);
     // "touched" is the next finger down, after the page had run on.

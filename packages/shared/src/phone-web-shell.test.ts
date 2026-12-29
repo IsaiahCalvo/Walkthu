@@ -116,6 +116,9 @@ describe("phone web shell bridge", () => {
     expect(parseShellToWeb({ v: 1, type: "file-result", id: "f1", ok: true })).toEqual({ v: 1, type: "file-result", id: "f1", ok: true });
     expect(parseShellToWeb({ v: 1, type: "auth-result", id: "a1" })).toEqual({ v: 1, type: "auth-result", id: "a1", url: null });
     expect(parseShellToWeb({ v: 1, type: "auth-result" })).toBeNull();
+    expect(parseShellToWeb({ v: 1, type: "keyboard", height: 312.4 })).toEqual({ v: 1, type: "keyboard", height: 312.4 });
+    expect(parseShellToWeb({ v: 1, type: "keyboard", height: -3 })).toEqual({ v: 1, type: "keyboard", height: 0 });
+    expect(parseShellToWeb({ v: 1, type: "keyboard" })).toBeNull();
   });
 
   it("reads the page's Start and Stop, and native's recorder news", () => {
