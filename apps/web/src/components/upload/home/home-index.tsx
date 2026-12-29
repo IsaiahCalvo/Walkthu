@@ -1,7 +1,7 @@
 "use client";
 
 import { useBackLayer } from "@/lib/back-layer";
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import { lateWindow } from "@/components/late-window";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
@@ -21,7 +21,7 @@ import {
 } from "./home-filter-model";
 import { fmtLongDate, relativeTime } from "./home-formatters";
 import { useHomeGlide } from "./use-home-glide";
-import { WalkthroughCard } from "./walkthrough-card";
+import { HomeRow, type RowHands } from "./home-row";
 import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
 import { DocumentListControl } from "./document-list-control";
 import { HomeSearchField } from "./home-search-field";
@@ -43,12 +43,11 @@ import {
 import { deleteModeFor, deleteReasonFor, useDocumentsBulk } from "./documents-bulk";
 import { useDocumentLock } from "./use-document-lock";
 import { useOfflineCopy } from "./use-offline-copy";
-import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage, type RowDrag } from "./document-drag";
+import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage } from "./document-drag";
 import { HomeRowMenu, type RowMenuAt, type RowMenuItem } from "./home-row-menu";
 import { SelectModeBar, SelectToggle, type SelectAction } from "./select-mode-bar";
 import { FileDropVeil } from "./file-drop-veil";
 import { SelectionPane } from "./selection-pane";
-import { SwipeActionsRow } from "./swipe-actions-row";
 import {
   BUTTON,
   PAGE_CARD,
@@ -524,8 +523,6 @@ export function HomeIndex({
   );
   const selectActions = (docs: Walkthrough[]) =>
     device ? device.selectActions(docs) : bulk.selectActions(docs, { onDuplicated: () => setSelection(new Set()) });
-  // Files on this device have nothing on the server to fetch ahead.
-  const openIntent = (w: Walkthrough) => (selectMode || device ? undefined : () => warmWalkthroughOpen(w.id));
   const onToggleAll = () => setSelection(toggleAll(selectedIds, visibleIds));
 
   // A phone lists rows only, as Survey's phone does; the grid is a wider pick.
@@ -590,38 +587,63 @@ export function HomeIndex({
   // moves with Select mode or a swipe instead.
   const [draggingIds, setDraggingIds] = useState<ReadonlySet<string>>(() => new Set());
   const canDrag = !phone && !selectMode && Boolean(onWalkthroughAction);
-  const rowDrag = (w: Walkthrough): RowDrag | undefined => canDrag ? {
+  const onRowDragStart = (w: Walkthrough, event: DragEvent<HTMLElement>) => {
+    const multi = selectedIds.has(w.id) && selectedDocs.length > 1;
+    const docs = multi ? selectedDocs : [w];
+    if (!multi) {
+      anchorRef.current = w.id;
+      setSelection(new Set([w.id]));
+      setPreviewId(w.id);
+    }
+    const ids = docs.map(({ id }) => id);
+    try {
+      event.dataTransfer.effectAllowed = "move";
+      // Only Home's own type: a drop on a text field can't paste names.
+      event.dataTransfer.setData(DOCUMENT_DRAG_TYPE, JSON.stringify(ids));
+      const image = makeDragImage(docs.map(({ name }) => name));
+      if (image) {
+        event.dataTransfer.setDragImage(image, 16, 16);
+        requestAnimationFrame(() => image.remove());
+      }
+    } catch {
+      // A script-made DataTransfer may refuse some calls.
+    }
+    setCardMenu(null);
+    setDraggingIds(new Set(ids));
+    documentDrag.start({ ids, drop: (project) => bulk.moveToProject(docs, project) });
+  };
+  const hands = useRef<RowHands>(null!);
+  useLayoutEffect(() => {
+    hands.current = {
+      click: (w, event) => onCardClick(w)(event),
+      check: (w, event) => onCheck(w)(event),
+      open: (w) => onOpenWalkthrough(w.id, w.name),
+      warm: (w) => warmWalkthroughOpen(w.id),
+      menu: (w, at) => openCardMenu?.(w.id)(at),
+      labels: (w, anchor, opener) => openLabels([w], anchor, opener),
+      dragStart: onRowDragStart,
+      dragEnd: () => {
+        setDraggingIds(new Set());
+        documentDrag.end();
+      },
+      explain: bulk.explain,
+    };
+  });
+  const rowOf = (w: Walkthrough) => ({
+    w,
+    hands,
+    updatedAtReferenceTimeMs,
+    labels: labels.of(w.id),
+    selectMode,
+    selected: selectedIds.has(w.id),
+    picked: w.id === pickedId,
+    hasMenu: openCardMenu !== null,
+    hasCheck: false,
+    // Files on this device have nothing on the server to fetch ahead.
+    warms: !selectMode && !device,
+    drags: canDrag,
     dragging: draggingIds.has(w.id),
-    onDragStart: (event) => {
-      const multi = selectedIds.has(w.id) && selectedDocs.length > 1;
-      const docs = multi ? selectedDocs : [w];
-      if (!multi) {
-        anchorRef.current = w.id;
-        setSelection(new Set([w.id]));
-        setPreviewId(w.id);
-      }
-      const ids = docs.map(({ id }) => id);
-      try {
-        event.dataTransfer.effectAllowed = "move";
-        // Only Home's own type: a drop on a text field can't paste names.
-        event.dataTransfer.setData(DOCUMENT_DRAG_TYPE, JSON.stringify(ids));
-        const image = makeDragImage(docs.map(({ name }) => name));
-        if (image) {
-          event.dataTransfer.setDragImage(image, 16, 16);
-          requestAnimationFrame(() => image.remove());
-        }
-      } catch {
-        // A script-made DataTransfer may refuse some calls.
-      }
-      setCardMenu(null);
-      setDraggingIds(new Set(ids));
-      documentDrag.start({ ids, drop: (project) => bulk.moveToProject(docs, project) });
-    },
-    onDragEnd: () => {
-      setDraggingIds(new Set());
-      documentDrag.end();
-    },
-  } : undefined;
+  });
   useEffect(() => () => documentDrag.end(), []);
 
   // A right-click on one of several picked rows acts on all of them, as
@@ -880,59 +902,30 @@ export function HomeIndex({
           ) : shownLayout === "grid" ? (
             <div className="home-tiles" data-home-tiles="">
               {filtered.map((w) => (
-                <WalkthroughCard
+                <HomeRow
                   key={w.id}
-                  w={w}
-                  updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
+                  {...rowOf(w)}
                   layout="grid"
-                  labels={labels.of(w.id)}
                   meta={tileMeta(w)}
-                  selectMode={selectMode}
-                  selected={selectedIds.has(w.id)}
-                  picked={w.id === pickedId}
-                  onOpenMenu={openCardMenu?.(w.id)}
-                  drag={rowDrag(w)}
-                  onClick={onCardClick(w)}
-                  onOpen={() => onOpenWalkthrough(w.id, w.name)}
-                  onOpenIntent={openIntent(w)}
                 />
               ))}
             </div>
           ) : (
             <div className="grid" data-home-list="">
               {filtered.map((w) => (
-                <SwipeActionsRow
+                <HomeRow
                   key={w.id}
-                  // A phone card slides right for Share and left for Delete,
-                  // as Survey's does (KAL-932, KAL-907 round 5).
-                  disabled={!phone || selectMode || !onWalkthroughAction}
-                  lead="share"
-                  actions={bulk.swipeActions(w)}
-                  onExplain={bulk.explain}
-                >
-                  <WalkthroughCard
-                    w={w}
-                    updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
-                    layout="list"
-                    density={rowDensity}
-                    columns={ledgerColumns}
-                    labels={labels.of(w.id)}
-                    onLabels={(rect, opener) => openLabels([w], rect, opener)}
-                    nowMs={updatedAtReferenceTimeMs}
-                    sortKey={sort.key}
-                    nameSiblings={phone ? listedNames : undefined}
-                    offline={offline.stateOf(w.id) === "kept"}
-                    selectMode={selectMode}
-                    selected={selectedIds.has(w.id)}
-                    picked={w.id === pickedId}
-                    onCheck={bulkPicked ? onCheck(w) : undefined}
-                    onOpenMenu={openCardMenu?.(w.id)}
-                    drag={rowDrag(w)}
-                    onClick={onCardClick(w)}
-                    onOpen={() => onOpenWalkthrough(w.id, w.name)}
-                    onOpenIntent={openIntent(w)}
-                  />
-                </SwipeActionsRow>
+                  {...rowOf(w)}
+                  layout="list"
+                  density={rowDensity}
+                  columns={ledgerColumns}
+                  nowMs={updatedAtReferenceTimeMs}
+                  sortKey={sort.key}
+                  nameSiblings={phone ? listedNames : undefined}
+                  offline={offline.stateOf(w.id) === "kept"}
+                  hasCheck={bulkPicked}
+                  swipe={phone && !selectMode && onWalkthroughAction ? bulk.swipeActions(w) : undefined}
+                />
               ))}
             </div>
           )}

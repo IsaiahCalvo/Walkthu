@@ -7,6 +7,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { HoldStill } from "@/components/hold-still";
 import { useAuthDialog } from "@/components/auth/auth-dialog";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { DialogExitHost } from "@/components/dialog-presence";
@@ -583,7 +584,7 @@ function GuestPages({
         style={{ display: listSection === "home" ? "flex" : "none" }}
         aria-hidden={listSection === "home" ? undefined : true}
       >
-        <HomeIndex
+        <HoldStill hidden={listSection !== "home"}><HomeIndex
           device={device}
           initialUpdatedAtReferenceTimeMs={openedAt}
           labels={NO_LABELS}
@@ -609,7 +610,7 @@ function GuestPages({
           onUpload={(file) => void onAddFiles([file])}
           onUploadMany={(many) => void onAddFiles(many)}
           uploading={busy}
-        />
+        /></HoldStill>
       </div>
       {settingsShown ? (
         <OverWalk on={overWalk}>

@@ -4,8 +4,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { createPortal } from "react-dom";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { usePhoneWidth } from "../use-phone-width";
+import { BeforeCommit } from "../before-commit";
 import { viewerScopeForId } from "../viewer-scope";
-import { glidePanelChange } from "@/lib/panel-glide";
+import { beginPanelGlide, glidePanelChange, type PanelGlide } from "@/lib/panel-glide";
 import { createImageUploadHandler } from "./tiptap-image-upload";
 import { PinSidebarPanel } from "./pin-sidebar-panel";
 import {
@@ -443,16 +444,22 @@ export function PinSidebar({
   // inherits it. On a phone the sidebar covers the drawing rather than
   // pushing it.
   const isPhone = usePhoneWidth();
+  const width = open && !isPhone ? "380px" : "";
+  const glideRef = useRef<PanelGlide | null>(null);
+  const measureBefore = () => {
+    glideRef.current = beginPanelGlide(viewerScopeForId(portalRootId));
+  };
   useLayoutEffect(() => {
+    const measured = glideRef.current;
+    glideRef.current = null;
     const scope = viewerScopeForId(portalRootId);
     if (!scope) return;
-    const width = open && !isPhone ? "380px" : "";
     if (scope.style.getPropertyValue("--pin-sidebar-width") === width) return;
     glidePanelChange(scope, () => {
       if (width) scope.style.setProperty("--pin-sidebar-width", width);
       else scope.style.removeProperty("--pin-sidebar-width");
-    });
-  }, [open, isPhone, portalRootId]);
+    }, measured);
+  }, [width, portalRootId]);
   // Cleared only when the sidebar goes: clearing it between two widths
   // would hide the old width from the glide above.
   useLayoutEffect(() => {
@@ -464,6 +471,8 @@ export function PinSidebar({
 
   if (!portalTarget) return null;
   return createPortal(
+    <>
+    <BeforeCommit change={width} read={measureBefore} />
     <PinSidebarPanel
       open={open}
       node={node}
@@ -510,7 +519,8 @@ export function PinSidebar({
       onCloseLightbox={() => setLightboxIndex(null)}
       onDeleteMedia={handleMediaDeleted}
       onNotesChange={handleNotesChange}
-    />,
+    />
+    </>,
     portalTarget,
   );
 }

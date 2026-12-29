@@ -13,9 +13,10 @@ import { registerViewerSideOccluder } from "@/vendor/survey-viewer";
 import { prefersReducedMotion } from "@/lib/motion";
 import { keepGlideThroughStalls } from "@/lib/panel-glide";
 import "../side-panel-slide.css";
+import { LEFT_PANEL_ROOM_ATTR, takeLeftPanelRoom } from "../left-panel-room";
 import { viewerScopeFor } from "../viewer-scope";
 
-/** The open left panel's width, written by the rail (floor-rail.tsx). */
+/** The open left panel's width, written by the rail (left-panel-room.ts). */
 const LEFT = "var(--left-panel-width, 0px)";
 /** What the right side takes past the closed strip: Notes, the Node panel, Properties. */
 const RIGHT =
@@ -37,7 +38,13 @@ export function EngineSideRoom() {
     const right = rightRef.current;
     const slider = left?.firstElementChild as HTMLElement | null;
     if (!left || !right || !slider) return;
-    const releases = [registerViewerSideOccluder(left), registerViewerSideOccluder(right)];
+    const scope = viewerScopeFor(left);
+    const releases = [
+      // The engine's own box, around this one, runs on under the panel.
+      takeLeftPanelRoom(scope, left.parentElement ? [left.parentElement, left] : [left]),
+      registerViewerSideOccluder(left),
+      registerViewerSideOccluder(right),
+    ];
     const boxes: Record<Side, { box: HTMLElement; slides: HTMLElement; width: number | null }> = {
       left: { box: left, slides: slider, width: null },
       right: { box: right, slides: right, width: null },
@@ -72,10 +79,9 @@ export function EngineSideRoom() {
     };
     readAll();
 
-    // The rails write their widths as style on the viewer's own root.
-    const scope = viewerScopeFor(left);
+    // The rails write their widths on the viewer's own root.
     const observer = typeof MutationObserver === "function" && scope ? new MutationObserver(readAll) : null;
-    if (scope) observer?.observe(scope, { attributes: true, attributeFilter: ["style"] });
+    if (scope) observer?.observe(scope, { attributes: true, attributeFilter: ["style", LEFT_PANEL_ROOM_ATTR] });
     return () => {
       observer?.disconnect();
       releases.forEach((release) => release());
