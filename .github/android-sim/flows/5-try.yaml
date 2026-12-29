@@ -1,0 +1,96 @@
+# The real web app in the phone app's web view: a PDF opened again still shows,
+# the menus open, a flick runs on, a line is drawn and erased, and the keyboard
+# never covers a text box low on the page.
+appId: host.exp.exponent
+name: 5-try
+---
+- runFlow: parts/home.yaml
+- tapOn: "Open the real web app"
+- extendedWaitUntil:
+    visible: "Pan"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 5-open
+- tapOn: "Back to documents"
+- extendedWaitUntil:
+    visible: "Stand-in plan.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 5-home
+- tapOn: "Stand-in plan.*"
+- extendedWaitUntil:
+    visible: "Pan"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: same-page-again
+- tapOn: "Share or export"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 5-share-menu
+- tapOn:
+    point: 80%,35%
+- tapOn: "More document options"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 5-more-menu
+- tapOn:
+    point: 80%,35%
+- tapOn: "Pan"
+- swipe:
+    start: 60%,70%
+    end: 60%,45%
+    duration: 120
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: flick-ran-on
+- tapOn: "Draw"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      notVisible: "Pen"
+    commands:
+      - tapOn: "Draw"
+- tapOn: "Pen"
+- swipe:
+    start: 25%,45%
+    end: 85%,45%
+    duration: 400
+- takeScreenshot: 5-line
+- tapOn: "Eraser"
+- swipe:
+    start: 55%,35%
+    end: 55%,58%
+    duration: 200
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 5-erased
+- tapOn: "Text"
+- tapOn:
+    point: 55%,72%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 5-keyboard-up
+- inputText: "Low on the page"
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 5000
+    optional: true
+- takeScreenshot: 5-typed
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: field-clear
+- tapOn: "Pan"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 5-keyboard-down

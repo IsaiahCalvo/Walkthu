@@ -1,0 +1,22 @@
+# Files off the phone: a photo goes on the page, and a PDF opens, both through
+# Android's own pickers.
+appId: host.exp.exponent
+name: 6-pick
+---
+- runFlow:
+    when:
+      notVisible: "Insert"
+    commands:
+      - runFlow: parts/home.yaml
+      - tapOn: "Open the real web app"
+      - extendedWaitUntil:
+          visible: "Pan"
+          timeout: 90000
+- tapOn: "Insert"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: 6-insert
+- tapOn: "Image.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 6-image-picker

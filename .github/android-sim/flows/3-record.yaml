@@ -1,0 +1,34 @@
+# Record starts the phone's own recorder; Stop keeps the take, with the voice
+# settings. The emulator has no microphone, so its loudness proves nothing.
+appId: host.exp.exponent
+name: 3-record
+---
+- runFlow: parts/home.yaml
+- tapOn: "Record"
+- extendedWaitUntil:
+    visible: "While using the app|Recording: (recording|start worked)"
+    timeout: 20000
+- takeScreenshot: 3-asked
+- tapOn:
+    text: "While using the app"
+    optional: true
+- tapOn:
+    text: "Allow"
+    optional: true
+- extendedWaitUntil:
+    visible: "Recording: (recording|start worked)"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 10000
+    optional: true
+- takeScreenshot: 3-recording
+- tapOn: "End the take"
+- extendedWaitUntil:
+    visible: "Recording: (stop worked|idle)"
+    timeout: 30000
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: recording-kept
+- takeScreenshot: 3-kept

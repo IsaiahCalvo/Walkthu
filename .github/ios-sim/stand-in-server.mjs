@@ -189,6 +189,10 @@ function down() {
   pages = null;
 }
 
+// PHONE=android (android-sim.yml): the switches below reach the emulator by adb.
+const ANDROID = process.env.PHONE === "android";
+const phone = (...args) => execFileSync("adb", ["shell", ...args], { encoding: "utf8" });
+
 const measured = (kind) =>
   existsSync(MEASURE_LOG)
     ? readFileSync(MEASURE_LOG, "utf8").trim().split("\n").map((line) => JSON.parse(line)).filter((line) => line.kind === kind)
@@ -199,6 +203,7 @@ const must = (ok, problem) => {
 // The newest recording in the app's folder: what afinfo says of it, and how
 // loud it gets (0 to 1), so a Mac with no sound input can't pass for a take.
 function lastRecording() {
+  if (ANDROID) return lastAndroidRecording();
   const folder = execFileSync("xcrun", ["simctl", "get_app_container", process.env.UDID, "host.exp.Exponent", "data"], { encoding: "utf8" }).trim();
   const file = readdirSync(folder, { recursive: true })
     .filter((name) => name.endsWith(".m4a"))
@@ -225,6 +230,23 @@ function lastRecording() {
   log(`RECORDING ${JSON.stringify(take)}\n${info}`);
   return take;
 }
+// The same off an emulator, whose app folder a rooted adb can read.
+function lastAndroidRecording() {
+  const name = phone("find /data/data/host.exp.exponent -name '*.m4a' -exec ls -t {} + | head -1").trim();
+  must(name, "the app kept no .m4a file");
+  const file = path.join(tmpdir(), "stand-in-take.m4a");
+  execFileSync("adb", ["pull", name, file]);
+  const probe = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_streams", "-of", "json", file], { encoding: "utf8" })).streams[0];
+  const take = {
+    seconds: Number(probe.duration),
+    rate: Number(probe.sample_rate),
+    channels: probe.channels,
+    bitsPerSecond: Number(probe.bit_rate),
+    bytes: statSync(file).size,
+  };
+  appendFileSync(MEASURE_LOG, `${JSON.stringify({ kind: "recording", ...take })}\n`);
+  return take;
+}
 const switches = {
   // A take of ten seconds, with the voice settings (recordingSettings.ts) and
   // sound in it.
@@ -233,7 +255,7 @@ const switches = {
     const said = JSON.stringify(take);
     must(take.seconds > 8 && take.seconds < 20, `not a ten-second take: ${said}`);
     must(take.rate === 24_000 && take.channels === 1, `the voice settings were refused: ${said}`);
-    must(take.loudest > 0.01, `the take is silent, so this Mac's sound input proves nothing: ${said}`);
+    must(ANDROID || take.loudest > 0.01, `the take is silent, so this Mac's sound input proves nothing: ${said}`);
   },
   // The box typed in sits above the keyboard, and the app didn't move
   // (SUITE-RULES, "The phone keyboard").
@@ -260,6 +282,7 @@ const switches = {
     must(last.why === "rested" && last.glidePx > 40, `the page didn't run on: ${JSON.stringify({ ...last, path: undefined })}`);
   },
   "end-web-view"() {
+    if (ANDROID) return void phone("pkill -9 -f sandboxed_process || true");
     try {
       execFileSync("pkill", ["-9", "-f", "com.apple.WebKit.WebContent"]);
     } catch (error) {
@@ -272,10 +295,12 @@ const switches = {
   "pages-up": up,
   offline() {
     down();
+    if (ANDROID) return void phone("svc wifi disable; svc data disable");
     internetDown();
   },
   online() {
     up();
+    if (ANDROID) return void phone("svc wifi enable; svc data enable");
     internetUp();
   },
 };

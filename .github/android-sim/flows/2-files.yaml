@@ -1,0 +1,17 @@
+# A PDF the page sends reaches Android's share sheet whole.
+appId: host.exp.exponent
+name: 2-files
+---
+- runFlow: parts/home.yaml
+- tapOn: "Save the PDF"
+- extendedWaitUntil:
+    visible: ".*(Stand-in plan|Sharing).*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 2-share-sheet
+- pressKey: back
+- extendedWaitUntil:
+    visible: "File: handed over"
+    timeout: 20000
+- takeScreenshot: 2-after

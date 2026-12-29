@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# The Android walk, run by android-sim.yml once the emulator is up.
+set -uo pipefail
+APP=host.exp.exponent
+adb root > /dev/null; adb wait-for-device
+adb shell settings put global hide_error_dialogs 1
+# The phone reaches the machine's servers at its own 127.0.0.1.
+adb reverse tcp:4173 tcp:4173
+adb reverse tcp:8081 tcp:8081
+adb install -r "$RUNNER_TEMP/expo-go.apk"
+# A plan and a photo to pick, as if they had been downloaded and taken.
+adb push .github/ios-sim/plan.pdf "/sdcard/Download/Site plan.pdf"
+adb push .github/ios-sim/plan-page.jpg /sdcard/DCIM/Camera/IMG_0001.jpg 2> /dev/null || { adb shell mkdir -p /sdcard/DCIM/Camera; adb push .github/ios-sim/plan-page.jpg /sdcard/DCIM/Camera/IMG_0001.jpg; }
+for f in "/sdcard/Download/Site plan.pdf" /sdcard/DCIM/Camera/IMG_0001.jpg; do
+  adb shell "am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://$f'" > /dev/null
+done
+adb shell dumpsys webviewupdate | grep -i "current webview" | tee "$OUT/device.txt"
+
+failed=""
+for flow in .github/android-sim/flows/*.yaml; do
+  name=$(basename "$flow" .yaml); d="$OUT/$name"; mkdir -p "$d"
+  [[ "$failed" == *1-sign-in* ]] && continue
+  for try in 1 2; do
+    rc=0
+    maestro test --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output "$flow" > "$d/out.txt" 2>&1 || rc=$?
+    [ $rc -eq 0 ] && break
+    cp "$d/out.txt" "$d/out-$try.txt"; adb exec-out screencap -p > "$d/end-$try.png"
+    adb shell svc wifi enable; adb shell svc data enable
+    [ $try -eq 1 ] && adb shell am force-stop $APP
+  done
+  echo "== $name: exit $rc"; tail -30 "$d/out.txt"
+  adb exec-out screencap -p > "$d/end.png"
+  [ $rc -ne 0 ] && failed="$failed $name"
+done
+adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
+if [ -n "$failed" ]; then echo "::error title=Android phone check::Failed:$failed"; exit 1; fi
