@@ -11,6 +11,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { registerViewerSideOccluder } from "@/vendor/survey-viewer";
 import { prefersReducedMotion } from "@/lib/motion";
+import { keepGlideThroughStalls } from "@/lib/panel-glide";
 import "../side-panel-slide.css";
 import { viewerScopeFor } from "../viewer-scope";
 
@@ -58,6 +59,7 @@ export function EngineSideRoom() {
         entry.slides.getAnimations?.().forEach((slide) => {
           if (now != null) slide.startTime = now;
         });
+        if (now != null) keepGlideThroughStalls(Number(now));
       }
       // The engine measures at once when this is written, even with the same
       // word again (its MutationObserver).

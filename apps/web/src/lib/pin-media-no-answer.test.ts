@@ -16,7 +16,10 @@ vi.mock("@/app/actions/media-actions", () => ({
   finalizeWalkthroughMediaAction: vi.fn(),
   getSignedReadUrlForMediaAssetAction: server.url,
 }));
-vi.mock("@/lib/heic-photo", () => ({ drawablePhoto: async (file: File) => file }));
+vi.mock("@/lib/heic-photo", () => ({
+  brokenPhotoReason: async () => null,
+  drawablePhoto: async (file: File) => file,
+}));
 
 import { flushPendingMedia, uploadOrKeepMedia } from "@/components/viewer/pin-layer/media-upload-or-keep";
 import { listPendingMedia } from "./pending-media";

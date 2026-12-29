@@ -97,17 +97,20 @@ export async function handleHomePageDataRequest(): Promise<Response> {
 
   if (quickUser.isGuest) {
     const supabase = await createClient();
-    const { data: rows } = await supabase
+    const { data: rows, error: rowsError } = await supabase
       .from("walkthrough_guests")
       .select("walkthrough_id")
       .eq("user_id", quickUser.id)
       .order("joined_at", { ascending: false })
       .limit(5);
+    // A read that failed says nothing about the link: never "it has ended".
+    if (rowsError) return sessionCheckUnavailable();
     for (const row of (rows ?? []) as { walkthrough_id: string }[]) {
-      const { data: role } = await supabase.rpc(
+      const { data: role, error: roleError } = await supabase.rpc(
         "current_user_walkthrough_guest_role",
         { p_walkthrough_id: row.walkthrough_id },
       );
+      if (roleError) return sessionCheckUnavailable();
       if (role === "editor") {
         return Response.json({
           kind: "guest-redirect",

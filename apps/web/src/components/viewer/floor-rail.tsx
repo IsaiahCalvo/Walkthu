@@ -367,10 +367,19 @@ export function FloorRail({
     // and the rail floats over the drawing: nothing beside it moves.
     if (wasCollapsed === isCollapsed || !slot || overlay || isPhone) return;
     // React already gave the slot its new width: put the old one back for
-    // one measure, so the column beside it knows where it was drawn.
+    // one measure, so the column beside it knows where it was drawn. The page
+    // engine's room goes back with it: with only one of the two, the engine's
+    // box stood 320 px too wide for that instant, had nothing left to scroll,
+    // and the page lost its place and leapt when the panel opened (KAL-1054).
+    const scope = viewerScopeFor(slot);
+    const room = scope?.style.getPropertyValue("--left-panel-width") ?? "";
     slot.style.width = `${wasCollapsed ? SIDE_STRIP_WIDTH : SIDE_OPEN_WIDTH}px`;
-    const glide = beginPanelGlide(viewerScopeFor(slot));
+    if (wasCollapsed) scope?.style.removeProperty("--left-panel-width");
+    else scope?.style.setProperty("--left-panel-width", `${SIDE_OPEN_WIDTH - SIDE_STRIP_WIDTH}px`);
+    const glide = beginPanelGlide(scope);
     slot.style.width = "";
+    if (room) scope?.style.setProperty("--left-panel-width", room);
+    else scope?.style.removeProperty("--left-panel-width");
     glide?.play();
   }, [isCollapsed, overlay, isPhone]);
 

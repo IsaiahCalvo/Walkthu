@@ -1,5 +1,6 @@
 "use client";
 
+import * as reader from "@/vendor/survey-viewer/src/utils/heicPhoto.js";
 import { pictureByContent } from "./picture-kind";
 
 // A Node photo is read by the web app, the phone, Plot and Survey. Chrome,
@@ -20,33 +21,27 @@ export function jpegNameFor(fileName: string): string {
   return `${base || "photo"}.jpg`;
 }
 
-// heic-decode (libheif) applies the image's own rotation and mirror, so the
-// JPEG keeps the photo's orientation.
-export async function heicPhotoToJpeg(file: File, quality = JPEG_QUALITY): Promise<File> {
-  const heicMod = await import("heic-decode");
-  const decoded = await heicMod.default({
-    buffer: new Uint8Array(await file.arrayBuffer()),
-  });
-  const canvas = document.createElement("canvas");
-  canvas.width = decoded.width;
-  canvas.height = decoded.height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas 2D context unavailable.");
-  const pixels = ctx.createImageData(decoded.width, decoded.height);
-  pixels.data.set(decoded.data);
-  ctx.putImageData(pixels, 0, 0);
-  const blob = await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob(
-      (b) => (b ? resolve(b) : reject(new Error("toBlob failed"))),
-      "image/jpeg",
-      quality,
-    ),
-  );
-  return new File([blob], jpegNameFor(file.name), { type: "image/jpeg" });
+/**
+ * Any picture this browser or Survey's shared reader can open, the right way
+ * up. HEIC is read in a worker, so a 12-megapixel photo never holds the page
+ * still. Rejects when neither can read it, or when its end is missing.
+ */
+export const openPicture = reader.decodePicture as (blob: Blob, options?: ImageBitmapOptions) => Promise<ImageBitmap>;
+
+/** Survey's words for a photo that is not whole, or null when it is. */
+export async function brokenPhotoReason(file: File): Promise<string | null> {
+  let broken = false;
+  try {
+    broken = reader.isCutOffPicture(new Uint8Array(await file.arrayBuffer())) as boolean;
+  } catch {
+    // Can't be read here at all: the upload answers for it.
+  }
+  return broken ? `“${file.name || "This photo"}” is not a picture, or the file is damaged.` : null;
 }
 
-async function bmpToJpeg(file: File): Promise<File> {
-  const picture = await createImageBitmap(file);
+/** The picture drawn on a canvas and written again as `type`. */
+export async function redrawnPicture(blob: Blob, type: "image/jpeg" | "image/png", quality?: number): Promise<Blob> {
+  const picture = await openPicture(blob, { imageOrientation: "from-image" });
   try {
     const canvas = document.createElement("canvas");
     canvas.width = picture.width;
@@ -54,13 +49,20 @@ async function bmpToJpeg(file: File): Promise<File> {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D context unavailable.");
     ctx.drawImage(picture, 0, 0);
-    const blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((made) => (made ? resolve(made) : reject(new Error("toBlob failed"))), "image/jpeg", 0.85),
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((made) => (made ? resolve(made) : reject(new Error("toBlob failed"))), type, quality),
     );
-    return new File([blob], file.name.replace(/\.[^.]*$/, ".jpg"), { type: "image/jpeg" });
   } finally {
     picture.close();
   }
+}
+
+export async function heicPhotoToJpeg(file: File, quality = JPEG_QUALITY): Promise<File> {
+  return new File([await redrawnPicture(file, "image/jpeg", quality)], jpegNameFor(file.name), { type: "image/jpeg" });
+}
+
+async function bmpToJpeg(file: File): Promise<File> {
+  return new File([await redrawnPicture(file, "image/jpeg", 0.85)], file.name.replace(/\.[^.]*$/, ".jpg"), { type: "image/jpeg" });
 }
 
 // Returns a file every app can draw, going by what is in it and not by its

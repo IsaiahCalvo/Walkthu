@@ -22,12 +22,12 @@ export const PHONE_PLAN_SHIMS = Object.freeze({
   "app/actions/imported-pdf-annotation-actions": "phone-plan/actions/imported-pdf-annotation-actions.ts",
   "utils/supabase/client": "phone-plan/actions/supabase-client.ts",
   "lib/pdfjs-assets": "phone-plan/actions/pdfjs-assets.ts",
+  "vendor/survey-viewer/src/utils/heicPhoto": "phone-plan/actions/no-heic.ts",
 });
 
 /** Packages the page leaves out, by name, with the stand-in (relative to src). */
 export const PHONE_PLAN_PACKAGE_SHIMS = Object.freeze({
   "react-pdf": "phone-plan/actions/no-react-pdf.ts",
-  "heic-decode": "phone-plan/actions/no-heic.ts",
 });
 
 /** The stand-in for a resolved file, or null. */

@@ -30,12 +30,13 @@ import * as rules from "@/vendor/survey-viewer/src/components/dismissRules";
  * R6 One light popover at a time (falls out of R1).
  */
 
-export type DismissReason = "outside" | "bare-page" | "escape" | "typing-ended";
+export type DismissReason = "outside" | "bare-page" | "escape" | "typing-ended" | "back";
 
 type WatchOptions = {
   /** The popover's own area, its opener included (a press there is not outside). */
   contains: (target: Element) => boolean;
-  close: (event: Event, reason: DismissReason) => void;
+  /** Back closes with no event. */
+  close: (event: Event | undefined, reason: DismissReason) => void;
   /** False when the popover handles Escape itself. */
   escape?: boolean;
 };
@@ -81,6 +82,9 @@ export function closeLightPopovers(event: Event) {
   for (const entry of [...open].reverse()) if (entry.kind !== "typing") entry.close(event, "outside");
 }
 
+/** Close the newest open menu or card, as Back does before it leaves the page. True when it closed one. */
+export const closeTopLightPopover = rules.closeTopLightPopover as () => boolean;
+
 /**
  * R2 for marks found by a geometric hit test (Select and Pan pick a stroke
  * under an SVG root that lets the press through): a press a probe claims is a
@@ -108,7 +112,7 @@ export function useLightPopover(
     escape = true,
   }: {
     refs: Array<RefObject<Element | null>>;
-    close: (reason: DismissReason, event: Event) => void;
+    close: (reason: DismissReason, event: Event | undefined) => void;
     escape?: boolean;
   },
 ) {

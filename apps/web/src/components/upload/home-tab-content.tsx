@@ -363,6 +363,7 @@ function HomeTab({
 
   const mountedRef = useRef(true);
   const workspaceFetchSeqRef = useRef(0);
+  const workspaceUnreadRef = useRef(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -373,6 +374,7 @@ function HomeTab({
 
   const refreshWorkspace = useCallback(async () => {
     const seq = ++workspaceFetchSeqRef.current;
+    workspaceUnreadRef.current = true;
     try {
       const response = await fetch("/api/workspace", { cache: "no-store" });
       if (!response.ok) return;
@@ -381,6 +383,7 @@ function HomeTab({
         | { ok: false; reason?: string };
       if (mountedRef.current && seq === workspaceFetchSeqRef.current && body.ok) {
         setWorkspace(body.workspace);
+        workspaceUnreadRef.current = false;
       }
     } catch {
       // Settings can still render account controls without workspace data.
@@ -390,6 +393,11 @@ function HomeTab({
   useEffect(() => {
     void refreshWorkspace();
   }, [refreshWorkspace]);
+  // The company could not be read when Home opened: Settings asks again, or
+  // Company would be missing from it until the next start.
+  useEffect(() => {
+    if (settingsOpen && workspaceUnreadRef.current) void refreshWorkspace();
+  }, [refreshWorkspace, settingsOpen]);
 
   const trimmedSearchQuery = searchQuery.trim();
   const needsServerSearch =

@@ -5,6 +5,7 @@ import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { missingRowReason } from "@/lib/db-error-reason";
 import { floorAssetFormatForFile, storagePathForFloorUpload } from "@/lib/floor-assets";
 import {
   MAX_PDF_PREVIEW_BYTES,
@@ -109,14 +110,14 @@ export async function startDrawingRevisionAction(
     return { ok: false, reason: "Preview metadata is only valid for PDFs." };
   }
 
-  const { data: floor } = await supabase
+  const { data: floor, error: floorError } = await supabase
     .from("floors")
     .select("id,active_asset_id")
     .eq("id", input.floorId)
     .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null)
     .maybeSingle();
-  if (!floor?.active_asset_id) return { ok: false, reason: "Drawing not found." };
+  if (!floor?.active_asset_id) return { ok: false, reason: missingRowReason(floorError, "Drawing not found.", "Couldn’t check the drawing. Try again.") };
 
   const quota = await assertWalkthroughStorageAvailable({
     supabase,
@@ -262,7 +263,7 @@ export async function finishDrawingRevisionAction(
     return { ok: false, reason };
   };
 
-  const { data: source } = await supabase
+  const { data: source, error: sourceError } = await supabase
     .from("floor_assets")
     .select("id,storage_path,format,owner_id")
     .eq("id", input.assetId)
@@ -271,7 +272,7 @@ export async function finishDrawingRevisionAction(
     .eq("kind", "source")
     .is("deleted_at", null)
     .maybeSingle();
-  if (!source || source.owner_id !== user.id) return { ok: false, reason: "Upload not found." };
+  if (!source || source.owner_id !== user.id) return { ok: false, reason: missingRowReason(sourceError, "Upload not found.", "Couldn’t check the upload. Try again.") };
 
   const upload = await validateUploadedWalkthroughObject({
     supabase,
@@ -393,14 +394,14 @@ export async function listDrawingVersionsAction(input: {
     permission: "read",
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
-  const { data: floor } = await supabase
+  const { data: floor, error: floorError } = await supabase
     .from("floors")
     .select("active_asset_id")
     .eq("id", input.floorId)
     .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null)
     .maybeSingle();
-  if (!floor?.active_asset_id) return { ok: false, reason: "Drawing not found." };
+  if (!floor?.active_asset_id) return { ok: false, reason: missingRowReason(floorError, "Drawing not found.", "Couldn’t check the drawing. Try again.") };
   const { data: assets, error } = await supabase
     .from("floor_assets")
     .select("id,version,format,original_filename,created_at")
@@ -433,7 +434,7 @@ export async function openDrawingVersionAction(input: {
     permission: "read",
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
-  const { data: asset } = await supabase
+  const { data: asset, error: assetError } = await supabase
     .from("floor_assets")
     .select("storage_path,original_filename")
     .eq("id", input.assetId)
@@ -442,7 +443,7 @@ export async function openDrawingVersionAction(input: {
     .eq("kind", "source")
     .is("deleted_at", null)
     .maybeSingle();
-  if (!asset) return { ok: false, reason: "Version not found." };
+  if (!asset) return { ok: false, reason: missingRowReason(assetError, "Version not found.", "Couldn’t open this version. Try again.") };
   const { data, error } = await supabase.storage
     .from(BUCKET)
     .createSignedUrl(asset.storage_path as string, 600);

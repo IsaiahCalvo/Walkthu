@@ -1,7 +1,8 @@
 "use client";
 
-import { PageUnavailable } from "./page-unavailable";
 import { useEffect, useState } from "react";
+import { redrawnPicture } from "@/lib/heic-photo";
+import { PageUnavailable } from "./page-unavailable";
 
 type Props = { signedUrl: string; alt: string };
 
@@ -21,28 +22,7 @@ export function HeicRenderer({ signedUrl, alt }: Props) {
             `Failed to fetch HEIC: ${response.status} ${response.statusText}`,
           );
         }
-        const buffer = await response.arrayBuffer();
-
-        // Lazy import — Turbopack/Webpack splits this into its own chunk.
-        // Pitfall 5: this MUST be `await import()`, not a static `import` at top.
-        const heicDecodeModule = await import("heic-decode");
-        const decodeFn = heicDecodeModule.default;
-
-        const decoded = await decodeFn({ buffer: new Uint8Array(buffer) });
-        if (cancelled) return;
-
-        const { width, height, data } = decoded;
-        const canvas = new OffscreenCanvas(width, height);
-        const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("OffscreenCanvas 2d context unavailable");
-
-        const imageData = new ImageData(
-          new Uint8ClampedArray(data),
-          width,
-          height,
-        );
-        ctx.putImageData(imageData, 0, 0);
-        const blob = await canvas.convertToBlob({ type: "image/png" });
+        const blob = await redrawnPicture(await response.blob(), "image/png");
         if (cancelled) return;
 
         revokeUrl = URL.createObjectURL(blob);
@@ -64,8 +44,8 @@ export function HeicRenderer({ signedUrl, alt }: Props) {
   if (failedUrl === signedUrl) return <PageUnavailable />;
 
   if (!pngBlobUrl) {
-    // A still box holds the room while heic-decode downloads and the worker
-    // decodes the bitmap: no fake page, no pulse (Survey, KAL-850). The
+    // A still box holds the room while the photo reader downloads and
+    // reads the picture: no fake page, no pulse (Survey, KAL-850). The
     // viewer's thin opening bar shows above it.
     return (
       <div

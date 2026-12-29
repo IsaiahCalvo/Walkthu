@@ -8,7 +8,7 @@ import {
   deleteMediaAction,
   finalizeWalkthroughMediaAction,
 } from "@/app/actions/media-actions";
-import { drawablePhoto } from "@/lib/heic-photo";
+import { brokenPhotoReason, drawablePhoto } from "@/lib/heic-photo";
 import { photoWithoutLocation } from "@/lib/photo-location";
 import { photoWithinLimit } from "@/lib/photo-size";
 
@@ -302,6 +302,9 @@ export async function uploadPinMedia(args: {
     if (finish.state === "no answer") return leftBehind(resumeAssetId);
   }
 
+  const broken = kind === "photo" ? await brokenPhotoReason(file) : null;
+  if (broken) return { ok: false, reason: broken, code: "unsupported_format" };
+
   // 2 + 3 (bundled): prep + PUT with a one-shot retry on transient failures.
   // The pre-inserted media_assets row + signed URL are single-use, so the
   // retry requests a fresh pair (the previous one is soft-deleted inside
@@ -371,6 +374,9 @@ export async function uploadWalkthroughMedia(args: {
     if (finish.state === "done") return finishedEarlier(resumeAssetId);
     if (finish.state === "no answer") return leftBehind(resumeAssetId);
   }
+
+  const broken = kind === "photo" ? await brokenPhotoReason(file) : null;
+  if (broken) return { ok: false, reason: broken, code: "unsupported_format" };
 
   const upload = kind === "photo" ? await photoWithoutLocation(await photoWithinLimit(await drawablePhoto(file))) : file;
   let attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress });

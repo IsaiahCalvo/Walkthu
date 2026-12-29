@@ -16,6 +16,7 @@ const walkthroughId = "00000000-0000-4000-8000-000000000001";
 const toBuffer = (bytes: Uint8Array) => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 
 let linkRow: Record<string, unknown> | null;
+let readError: { message: string } | null;
 let workbook: Uint8Array;
 let eTag: string;
 let invoke: ReturnType<typeof vi.fn>;
@@ -34,7 +35,7 @@ function details(nodes: { id: string; title: string }[]) {
 function linkTable() {
   const builder: Record<string, unknown> = {};
   for (const name of ["select", "eq"]) builder[name] = () => builder;
-  builder.maybeSingle = async () => ({ data: linkRow, error: null });
+  builder.maybeSingle = async () => (readError ? { data: null, error: readError } : { data: linkRow, error: null });
   builder.insert = async (row: Record<string, unknown>) => {
     linkRow = row;
     return { error: null };
@@ -69,6 +70,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   saved = [];
   linkRow = null;
+  readError = null;
   eTag = '"v1"';
   vi.mocked(requireUser).mockResolvedValue({ id: "user-1" } as never);
   vi.mocked(authorizeWalkthroughAction).mockResolvedValue({ walkthroughId } as never);
@@ -214,4 +216,18 @@ it("does not expose a non-HTTPS link returned by the workbook upload", async () 
     id: "XL1", name: "Nodes.xlsx", webUrl: "javascript:alert(1)", parentReference: { driveId: "d" },
   }));
   expect(await linkNodeSheetAction(walkthroughId)).toMatchObject({ ok: true, link: { webUrl: null } });
+});
+
+// KAL-1054: "unlinked" stops the timed sync for good (use-node-sheet-sync.ts),
+// so a database that did not answer must not say it.
+it("a link that could not be read carries no code, so the timed sync tries again", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  readError = { message: "timeout" };
+  const unread = { ok: false, reason: "Couldn’t check the Excel workbook. Try again." };
+  expect(await nodeSheetChangedAction(walkthroughId)).toEqual(unread);
+  expect(await syncNodeSheetAction(walkthroughId)).toEqual(unread);
+  expect(await linkNodeSheetAction(walkthroughId)).toEqual(unread);
+  expect(invoke).not.toHaveBeenCalled();
+  readError = null;
+  expect(await nodeSheetChangedAction(walkthroughId)).toMatchObject({ code: "unlinked" });
 });

@@ -1,6 +1,5 @@
 import { randomBytes } from "crypto";
 import { companyInviteIsLive } from "./company-invite-state";
-import { dbErrorReason } from "@/lib/db-error-reason";
 
 export { companyInviteIsLive };
 
@@ -131,21 +130,17 @@ export function isValidInviteEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeInviteEmail(email));
 }
 
-function readOne<T>(result: unknown): Promise<{ data: T | null; error: { message: string } | null }> {
-  return Promise.resolve(result as { data: T | null; error: { message: string } | null });
-}
-
-function selectSingle<T>(query: unknown): Promise<{ data: T | null; error: { message: string } | null }> {
-  const withSelect = query as { select?: (columns?: string) => unknown };
-  const selected = typeof withSelect.select === "function" ? withSelect.select("*") : query;
-  const withSingle = selected as { single?: () => unknown };
-  return readOne<T>(typeof withSingle.single === "function" ? withSingle.single() : selected);
-}
-
 type QueryResult<T> = { data: T | null; error: { message: string } | null };
 
 async function queryResult<T>(value: unknown): Promise<QueryResult<T>> {
   return Promise.resolve(value as QueryResult<T>);
+}
+
+/** A company that could not be read is not "no company", nor one with nobody in it. */
+async function readResult<T>(value: unknown): Promise<T | null> {
+  const { data, error } = await queryResult<T>(value);
+  if (error) throw new Error(`Couldn’t load the company: ${error.message}`);
+  return data;
 }
 
 export async function getActiveOrganizationWorkspace(input: {
@@ -169,7 +164,7 @@ export async function getActiveOrganizationWorkspace(input: {
     limit?: (count: number) => unknown;
   };
   const memberLimited = memberActive.limit?.(1) as { maybeSingle?: () => unknown };
-  const { data: row } = await queryResult<{
+  const row = await readResult<{
     id: string;
     organization_id: string;
     role: string;
@@ -233,7 +228,7 @@ async function listOrganizationMembers(
   const active = byOrg.eq?.("status", "active") as {
     order?: (column: string, options?: Record<string, unknown>) => unknown;
   };
-  const { data } = await queryResult<
+  const data = await readResult<
     Array<{
       id: string;
       user_id: string;
@@ -268,7 +263,7 @@ async function listOrganizationInvites(
   const pending = byOrg.eq?.("status", "pending") as {
     order?: (column: string, options?: Record<string, unknown>) => unknown;
   };
-  const { data } = await queryResult<
+  const data = await readResult<
     Array<{
       id: string;
       invited_email: string;

@@ -11,6 +11,7 @@ import {
   createSignedUploadUrlForNodeTypeIconAction,
   updateTemplateNodeTypeAction,
 } from "@/app/actions/template-actions";
+import { redrawnPicture } from "@/lib/heic-photo";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import {
@@ -131,24 +132,7 @@ export function useTemplateIconUpload({
       let uploadFile = normalizeTemplateIconFile(file, detectedType);
       if (isHeicFile) {
         try {
-          const heicMod = await import("heic-decode");
-          const decoded = await heicMod.default({
-            buffer: new Uint8Array(await file.arrayBuffer()),
-          });
-          const canvas = document.createElement("canvas");
-          canvas.width = decoded.width;
-          canvas.height = decoded.height;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) throw new Error("Canvas 2D context unavailable.");
-          const imgData = ctx.createImageData(decoded.width, decoded.height);
-          imgData.data.set(decoded.data);
-          ctx.putImageData(imgData, 0, 0);
-          const pngBlob = await new Promise<Blob>((resolve, reject) =>
-            canvas.toBlob(
-              (b) => (b ? resolve(b) : reject(new Error("toBlob failed"))),
-              "image/png",
-            ),
-          );
+          const pngBlob = await redrawnPicture(file, "image/png");
           uploadFile = new File(
             [pngBlob],
             decodedHeicIconFileName(file.name),
