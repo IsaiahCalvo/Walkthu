@@ -26,7 +26,7 @@ export function defaultTextBoxWidthPct(pageWidth: number): number {
   );
 }
 
-// Standard Helvetica advance widths (per 1000 em) for printable ASCII.
+// Standard Helvetica advance widths (per 1000 em) for printable ASCII and the signs a measurement uses.
 // Keeps wrapped line estimates faithful to both PDF Helvetica and browser sans-serif
 // even in headless/JSDOM environments where Canvas 2D is unavailable.
 const HELVETICA_CHAR_WIDTHS: Record<string, number> = {
@@ -43,6 +43,7 @@ const HELVETICA_CHAR_WIDTHS: Record<string, number> = {
   k: 500, l: 222, m: 833, n: 556, o: 556, p: 556, q: 556, r: 333, s: 500, t: 278,
   u: 556, v: 500, w: 722, x: 500, y: 500, z: 500,
   "{": 334, "|": 260, "}": 334, "~": 584,
+  "°": 400, "²": 333, "³": 333, "±": 584, "×": 584, "½": 834, "¼": 834, "¾": 834,
 };
 
 let measureCtx: CanvasRenderingContext2D | null | undefined;

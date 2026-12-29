@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeAnnotationStroke, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { withCalloutLeader } from "@/components/viewer/stroke-layer/callout-leader";
+import { countWrappedLines } from "@/components/viewer/stroke-layer/text-box-layout";
 import { walkMarkups } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 import { isWalkMarkup, strokeFromWalkMarkup, type ImportMark, type WalkMarkup } from "./import-walk-marks";
 
@@ -113,6 +114,17 @@ describe("a mark out of Survey's job file", () => {
     expect(fromSurvey({ shape: "image", color: undefined, points: open, image })).toMatchObject({ image, color: "#000000" });
     expect(fromSurvey({ shape: "image", color: undefined, points: turned, image })?.rotationDeg).toBeCloseTo(30, 0);
     expect(fromSurvey({ shape: "text", text: "Pull box", box: turned, style: { fontSize: 12 } })?.rotationDeg).toBeCloseTo(30, 0);
+  });
+
+  it("keeps a measurement's words on one line where the other app sets them nearer the side of the box", () => {
+    const near = [{ x: 0.7, y: 0.39 }, { x: 0.7342, y: 0.39 }, { x: 0.7342, y: 0.42 }, { x: 0.7, y: 0.42 }];
+    const style = { fontSize: 6.95, padding: 1.77, align: "center" as const, valign: "middle" as const, fill: "#ffffff" };
+    const [a, b] = fromSurvey({ shape: "text", text: "94.4°", points: near.slice(0, 1), box: near, style })!.points;
+    const inner = (b!.xPct - a!.xPct) * 600 / 0.75 - 16;
+    expect(countWrappedLines("94.4°", inner, 6.95 / 0.75)).toBe(1);
+    expect((a!.xPct + b!.xPct) / 2).toBeCloseTo(0.7171, 6);
+    // Words with room to spare keep the box they came with.
+    expect(fromSurvey({ shape: "text", text: "A", box: open, style })?.points[1]?.xPct).toBe(open[1]!.x);
   });
 
   it("keeps a group, and the look of the marks in it", () => {

@@ -1,9 +1,10 @@
+import { countWrappedLines } from "@/components/viewer/stroke-layer/text-box-layout";
 import { ANNOTATION_MUTATION_LIMITS, normalizeAnnotationStroke, type AnnotationPoint, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { LINK_FILL } from "@/lib/link-marks";
 import { cleanMarkWords } from "@/lib/mark-words";
 import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import type { LinkRect, MarkCounter } from "@/lib/survey-tool-marks";
-import type { TextFormat } from "@/lib/text-format";
+import { textBoxPaddingPx, type TextFormat } from "@/lib/text-format";
 import { quadFromRect, turnToward, type SavedTextMarkupKind } from "@/lib/text-markup";
 import { uprightSpot } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 
@@ -180,6 +181,27 @@ export function strokeFromWalkMarkup(
     shape: { kind: "rect", fillColor: color, fillOpacity: 1 }, note: mark.note ?? (cleanMarkWords({ note: mark.text ?? "" }).note || undefined),
   }) : null;
 
+  /**
+   * Another app may keep its words nearer the side of the box than Walkthru does, as Plot does round a
+   * measurement ("94.4°"). Where that would break a line, the box grows by the difference and the words stay put.
+   */
+  const roomForWords = (box: AnnotationPoint[], kind: "text" | "callout" | "stamp", value: string, fontSizePx: number, format: TextFormat) => {
+    const size = sizeOf(mark.pageId);
+    const [from, to] = box;
+    if (!size || !from || !to || look.padding === undefined || kind === "stamp") return box;
+    const [across, down] = [px((to.xPct - from.xPct) * size.width), px((to.yPct - from.yPct) * size.height)];
+    const width = Math.hypot(across, down);
+    const grow = textBoxPaddingPx(kind, format) - px(look.padding);
+    if (!(width > 0) || grow <= 0) return box;
+    const lines = (inner: number) => countWrappedLines(value, inner, fontSizePx, format);
+    if (lines(width - 2 * px(look.padding)) >= lines(width - 2 * textBoxPaddingPx(kind, format))) return box;
+    const [dx, dy] = [(across / width) * grow / px(size.width), (down / width) * grow / px(size.height)];
+    return box.map(({ xPct, yPct }, corner) => {
+      const side = corner === 1 || corner === 2 ? 1 : -1;
+      return { xPct: clamp(xPct + side * dx), yPct: clamp(yPct + side * dy) };
+    });
+  };
+
   const words = (): CanonicalAnnotationStroke | null => {
     if (!mark.text || !mark.box || !look.fontSize) return null;
     const callout = mark.shape === "callout";
@@ -201,7 +223,9 @@ export function strokeFromWalkMarkup(
       cloudIntensity: look.cloud,
       arrowheadStyle: callout ? look.endHead : undefined,
     });
-    const box = ringOf(mark.box);
+    const value = mark.text.slice(0, ANNOTATION_MUTATION_LIMITS.maxTextLength);
+    const fontSizePx = Math.min(200, Math.max(6, px(look.fontSize)));
+    const box = roomForWords(ringOf(mark.box), kind, value, fontSizePx, format);
     const [tip, knee] = mark.points.map(at);
     // The leader ends at the middle of the side of the box that is nearer the knee.
     const [left, right] = [Math.min(box[0]!.xPct, box[2]!.xPct), Math.max(box[0]!.xPct, box[2]!.xPct)];
@@ -213,7 +237,7 @@ export function strokeFromWalkMarkup(
     return drawn([box, ...leader], {
       widthPx: look.stamp && look.borderWidth ? px(look.borderWidth) : 1,
       rotationDeg: callout ? mark.rotationDeg : turnOfBox(box),
-      text: only({ kind, value: mark.text.slice(0, ANNOTATION_MUTATION_LIMITS.maxTextLength), fontSizePx: Math.min(200, Math.max(6, px(look.fontSize))), format: Object.keys(format).length ? format : undefined }),
+      text: only({ kind, value, fontSizePx, format: Object.keys(format).length ? format : undefined }),
     });
   };
 
