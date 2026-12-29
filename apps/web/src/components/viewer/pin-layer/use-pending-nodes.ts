@@ -2,7 +2,7 @@ import { useEffect, type Dispatch } from "react";
 import { createNodeAction } from "@/app/actions/node-actions";
 import { isDesktopApp } from "@/lib/desktop/desktop-app";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { confirmPlacedNode } from "./confirm-placed-node";
+import { confirmPlacedNode, confirmTakenOffNode } from "./confirm-placed-node";
 import { resendDrafts, resendStuckNotes } from "./draft-resend";
 import { countNodesToSend, flushPendingNodes, listPendingNodes, pendingNodeGoneInOtherTab } from "./node-outbox";
 import { flushPendingNodeChanges, listPendingNodeChanges } from "./node-change-outbox";
@@ -93,9 +93,8 @@ export function usePendingNodes({
         if (cancelled) return;
         confirmPlacedNode({ dispatch, walkthroughId, tempId: pending.tempId, node });
       },
-      onTakenOff: (_pending, node) => {
-        // A page opened meanwhile may have read it from the server.
-        if (!cancelled) dispatch({ type: "NODE_DELETED", nodeId: node.id });
+      onTakenOff: (pending, node) => {
+        if (!cancelled) confirmTakenOffNode({ dispatch, walkthroughId, tempId: pending.tempId, node });
       },
       onRefused: (pending, reason) => {
         console.warn("[pending-nodes] refused", { tempId: pending.tempId, reason });

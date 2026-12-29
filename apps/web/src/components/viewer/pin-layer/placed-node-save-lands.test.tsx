@@ -138,9 +138,9 @@ describe("a new Node whose save lands while its card is being filled in", () => 
 
     await land("optimistic-c", "real-c", "Node 5");
 
-    await waitFor(() => expect(actions.updateNodeAction).toHaveBeenCalledWith({
+    await waitFor(() => expect(actions.updateNodeAction).toHaveBeenCalledWith(expect.objectContaining({
       nodeId: "real-c", location: "Library", nodeTypeId: "cam",
-    }));
+    })));
     expect((screen.getByTestId("node-location-input") as HTMLInputElement).value).toBe("Library");
     // Closed and opened again under its saved id.
     send({ type: "POPUPS_ALL_CLOSED" });

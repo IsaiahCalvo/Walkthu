@@ -56,6 +56,8 @@ export function useUndoStack<TPayload>({
     scopeKey: string;
     scopeEpoch: object;
   } | null>(null);
+  // Steps saved while an Undo or Redo was running: they join the list after it.
+  const waitingCommitsRef = useRef<Array<() => void>>([]);
   const replayRef = useRef<(direction: "undo" | "redo") => Promise<void>>(
     async () => {},
   );
@@ -95,6 +97,7 @@ export function useUndoStack<TPayload>({
     historyRef.current = emptyAnnotationHistory();
     busyRef.current = false;
     pendingReplayRef.current = null;
+    waitingCommitsRef.current = [];
     return () => {
       mountedRef.current = false;
       historyRef.current = emptyAnnotationHistory();
@@ -160,15 +163,25 @@ export function useUndoStack<TPayload>({
         ) => AnnotationHistoryCommand<TPayload> | null;
       },
     ) => {
+      if (busyRef.current) {
+        waitingCommitsRef.current.push(() =>
+          commitRef.current(command, { ...options, ignoreMutationGate: true }),
+        );
+        return;
+      }
       if (
         scopeKey === null ||
         !mountedRef.current ||
         renderedScopeKeyRef.current !== scopeKey ||
         renderedScopeEpochRef.current !== scopeEpoch ||
         (!options?.ignoreMutationGate && gate.isBusy()) ||
-        busyRef.current ||
         command.walkthroughId !== scopeKey
       ) {
+        console.warn("[history] a step was not kept", {
+          viewer: scopeKey !== null && renderedScopeKeyRef.current === scopeKey && renderedScopeEpochRef.current === scopeEpoch,
+          mounted: mountedRef.current,
+          saving: gate.isBusy(),
+        });
         return;
       }
       if (snapshot.scopeEpoch !== scopeEpoch) {
@@ -203,6 +216,11 @@ export function useUndoStack<TPayload>({
       snapshot.scopeEpoch,
     ],
   );
+
+  const commitRef = useRef(commit);
+  useLayoutEffect(() => {
+    commitRef.current = commit;
+  }, [commit]);
 
   const reconcile = useCallback(
     (
@@ -301,6 +319,7 @@ export function useUndoStack<TPayload>({
           replayScopeEpoch,
         );
       }
+      for (const waiting of waitingCommitsRef.current.splice(0)) waiting();
     },
     [
       apply,

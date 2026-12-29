@@ -526,8 +526,9 @@ function PinOverlayComponent({
       const result = await sendPendingNode(clientId, () =>
         orUnreachable(createNodeInTurn(walkthroughId, () => createNodeAction({ ...input, ...nodeDropFields(drop) }))),
       );
-      // The retry sends it already, and confirms it.
-      if (result === BUSY) return null;
+      // The retry sends it already, and confirms it. Undo still has to know
+      // it, by its stand-in id (KAL-1048).
+      if (result === BUSY) return persistedLocally ? nodeCreateCommand(walkthroughId, tempId) : null;
       if (result.ok) {
         if (persistedLocally) removePendingNodeRecord(walkthroughId, tempId);
         confirmPlacedNode({ dispatch, walkthroughId, tempId, node: result.node });

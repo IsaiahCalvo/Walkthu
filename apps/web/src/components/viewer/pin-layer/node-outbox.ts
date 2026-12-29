@@ -220,8 +220,8 @@ async function flushOnce(walkthroughId: string, env: FlushNodesEnv): Promise<num
         if (result.ok) {
           // Undo finds the saved Node from here on.
           noteSavedNode(pending.tempId, result.node.id);
-          queueNodeChange(walkthroughId, result.node.id, { deleted: true });
           env.onTakenOff?.(pending, result.node);
+          queueNodeChange(walkthroughId, result.node.id, { deleted: true });
         }
         dropPendingNode(walkthroughId, pending.tempId);
         return "sent" as const;

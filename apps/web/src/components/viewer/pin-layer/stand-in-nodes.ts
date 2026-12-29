@@ -1,3 +1,4 @@
+import type { NodeBefore } from "@/lib/node-change-conflict";
 import {
   deleteNodeKeepingOffline,
   dropPendingNodeChange,
@@ -38,7 +39,15 @@ export function bringBackStandIn(walkthroughId: string, tempId: string): boolean
   return true;
 }
 
-/** True once for a stand-in deleted while its save was on the way: the saved Node has to go too. */
-export function takeSetAside(tempId: string): boolean {
-  return setAside.delete(tempId);
+/**
+ * True once for a stand-in deleted while its save was on the way: the saved
+ * Node has to go too. What was changed on it moves over to the saved Node, so
+ * Undo finds it there.
+ */
+export function takeSetAside(walkthroughId: string, tempId: string, nodeId: string, saved?: NodeBefore): boolean {
+  const kept = setAside.get(tempId);
+  if (!kept) return false;
+  setAside.delete(tempId);
+  if (kept.change) queueNodeChange(walkthroughId, nodeId, { fields: kept.change.fields, base: saved });
+  return true;
 }

@@ -2,10 +2,11 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteNodeAction, restoreNodeAction, updateNodeAction } from "@/app/actions/node-actions";
-import { confirmPlacedNode } from "./confirm-placed-node";
-import { listPendingNodeChanges, saveNodeChange } from "./node-change-outbox";
-import { nodeCreateCommand, nodeUpdateCommand } from "./node-history";
+import { confirmPlacedNode, confirmTakenOffNode } from "./confirm-placed-node";
+import { flushPendingNodeChanges, listPendingNodeChanges, saveNodeChange } from "./node-change-outbox";
+import { nodeCreateCommand, nodeDeleteCommand, nodeUpdateCommand } from "./node-history";
 import { countNodesToSend, flushPendingNodes, keepPendingNode, listPendingNodes } from "./node-outbox";
+import { INITIAL_PIN_STATE, pinReducer, type PinLayerAction } from "./pin-state";
 import { deleteNodeOrStandIn, takeSetAside } from "./stand-in-nodes";
 import { replayNodeHistoryCommand } from "./use-node-history";
 
@@ -78,8 +79,8 @@ describe("undo of a Node that is not saved yet", () => {
   it("says once that a taken-back stand-in's saved Node has to go too", async () => {
     placeOffline("optimistic-c");
     await replayNodeHistoryCommand("undo", nodeCreateCommand(WALK, "optimistic-c"), vi.fn());
-    expect(takeSetAside("optimistic-c")).toBe(true);
-    expect(takeSetAside("optimistic-c")).toBe(false);
+    expect(takeSetAside(WALK, "optimistic-c", "node-c")).toBe(true);
+    expect(takeSetAside(WALK, "optimistic-c", "node-c")).toBe(false);
   });
 });
 
@@ -104,5 +105,55 @@ describe("deleting a Node whose first save got no answer", () => {
     expect(listPendingNodeChanges(WALK)).toMatchObject([{ nodeId: "node-lost", deleted: true }]);
     expect(await replayNodeHistoryCommand("redo", step, vi.fn())).toBe(true);
     expect(listPendingNodeChanges(WALK).filter((change) => change.deleted)).toEqual([]);
+  });
+
+  it("Undo shows it again where it was last moved to, which the server never saw", async () => {
+    placeOffline("optimistic-moved", true);
+    await saveNodeChange(WALK, "optimistic-moved", { xPct: 0.7, yPct: 0.6 });
+    const step = nodeDeleteCommand(WALK, ["optimistic-moved"])!;
+    await deleteNodeOrStandIn(WALK, "optimistic-moved");
+
+    let state = pinReducer(INITIAL_PIN_STATE, { type: "NODE_DELETED", nodeId: "optimistic-moved" });
+    const dispatch = (action: PinLayerAction) => void (state = pinReducer(state, action));
+    const node = { id: "node-moved", ...place, title: "Node 1", nodeTypeId: null, updatedAt: "2026-12-22T00:00:01.000Z" };
+    await flushPendingNodes(WALK, {
+      create: vi.fn(async () => ({ ok: true, node }) as never),
+      onConfirmed: vi.fn(),
+      onRefused: vi.fn(),
+      onTakenOff: (pending, saved) =>
+        confirmTakenOffNode({ dispatch, walkthroughId: WALK, tempId: pending.tempId, node: saved }),
+    });
+    expect(state.deletedNodeIds.has("node-moved")).toBe(true);
+    await flushPendingNodeChanges(WALK);
+    expect(deleteNodeAction).toHaveBeenCalledTimes(1);
+    expect(listPendingNodeChanges(WALK)).toEqual([]);
+
+    expect(await replayNodeHistoryCommand("undo", step, dispatch)).toBe(true);
+    await vi.waitFor(() =>
+      expect(updateNodeAction).toHaveBeenCalledWith({
+        nodeId: "node-moved",
+        xPct: 0.7,
+        yPct: 0.6,
+        expected: { ...place, title: "Node 1" },
+      }),
+    );
+    expect(restoreNodeAction).toHaveBeenCalledWith({ nodeId: "node-moved" });
+    expect(state.deletedNodeIds.has("node-moved")).toBe(false);
+    expect(state.optimisticNodes.has("node-moved")).toBe(true);
+  });
+});
+
+describe("a Node moved offline, then moved again as it is saved", () => {
+  it("is checked against where the server has it, not against the move that never got there", async () => {
+    placeOffline("optimistic-again");
+    await saveNodeChange(WALK, "optimistic-again", { xPct: 0.5, yPct: 0.5 });
+    vi.mocked(updateNodeAction).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    saved("optimistic-again", "node-again");
+    await saveNodeChange(WALK, "optimistic-again", { xPct: 0.8, yPct: 0.8 }, { xPct: 0.5, yPct: 0.5 });
+    await flushPendingNodeChanges(WALK);
+
+    expect(updateNodeAction).toHaveBeenLastCalledWith(
+      expect.objectContaining({ xPct: 0.8, yPct: 0.8, expected: expect.objectContaining(place) }),
+    );
   });
 });
