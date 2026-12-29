@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "98d17a5fc17c6a35789a08515b33971055c57041",
+  "surveyCommit": "c2d1285b55eebcf7761a2a5df7ff95caf0ead412",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -200,7 +200,7 @@
     "src/components/pdfjsFormTextSizing.js": "66bc07c12fbeef262d9c2cf2a3a92da046dc8fc01e964e8ef04061a2568a5cc9",
     "src/components/pdfjsFormWidgetChrome.js": "32910b8289ea79bcae1b79225ab805b88a00853c7f8e7281dbc4586e863f3779",
     "src/components/pins/PinGlyphs.jsx": "0968fad00a260fc5182ddcce59792bf0640ea08d623bf9e11d582cfe2aea550e",
-    "src/components/revisions/historyPanelStyle.js": "5bf86aee30b190a132a1ea54cca25852dd7e79ee2838b0aca4ac43d0de01eecd",
+    "src/components/revisions/historyPanelStyle.js": "1aa983aa193dd6c8f1caeaf695821d1bcfacb28bd0512c07de19502e501f3f25",
     "src/components/skeleton.css": "1311d0beb94d5a59ed2026b4d8f97c4d7c148a48b24d806b4a2cc5591dcf93e7",
     "src/home/homeLibrary.js": "a82452e729d15ac386d4224676cd9e41165a4fe6f96a8193f601f091e689caf9",
     "src/home/paperTemplates.js": "8859e25b1a87f3699733aa03271f85864379019efc9be1e4f922cc1b9d6574db",
