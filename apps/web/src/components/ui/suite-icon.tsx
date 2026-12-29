@@ -2,6 +2,19 @@ import type { CSSProperties } from "react";
 import type { SuiteIconShape } from "@/vendor/survey-look/suiteIcons";
 
 /**
+ * React writes the shapes again whenever this object is a new one, even with
+ * the same words in it. A press that makes the screen draw again (it takes the
+ * focus from a field, say) would then lose the shape under the finger, and the
+ * browser drops the click. One object per icon keeps the shapes in place.
+ */
+const markup = new Map<string, { __html: string }>();
+function shapesOf(body: string) {
+  let shapes = markup.get(body);
+  if (!shapes) markup.set(body, (shapes = { __html: body }));
+  return shapes;
+}
+
+/**
  * One of Survey's icons, drawn from the file all three apps share
  * (vendor/survey-look/suiteIcons.js, KAL-1023). Never type a shared icon's
  * path into Walkthru: change Survey's Icons.jsx, then copy the file with
@@ -31,12 +44,12 @@ export function SuiteIcon({
       className={className}
       style={style}
       {...data}
-      dangerouslySetInnerHTML={{ __html: icon.body }}
+      dangerouslySetInnerHTML={shapesOf(icon.body)}
     />
   );
 }
 
 /** The same icon's shapes alone, for a caller that draws its own 24-unit <svg>. */
 export function suiteGlyph(icon: SuiteIconShape) {
-  return <g dangerouslySetInnerHTML={{ __html: icon.body }} />;
+  return <g dangerouslySetInnerHTML={shapesOf(icon.body)} />;
 }
