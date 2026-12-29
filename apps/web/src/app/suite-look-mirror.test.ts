@@ -26,6 +26,13 @@ describe("the suite icon file (KAL-1023)", () => {
   });
 });
 
+describe("the rule for black pictures on Dark pages (KAL-1018)", () => {
+  it("is Survey's copy, unedited", () => {
+    const bytes = read("../vendor/survey-look/lightInkPictures.js");
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(manifest.files["src/utils/lightInkPictures.js"]);
+  });
+});
+
 describe("the sizes of the bars and rails (KAL-1023)", () => {
   it("come from the suite file, never typed here", () => {
     const css = read("./globals.css").toString("utf8");

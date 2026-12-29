@@ -169,7 +169,7 @@ export function serializeStrokeLayer(svg: SVGSVGElement | null) {
   if (!(width > 0) || !(height > 0)) return null;
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone
-    .querySelectorAll("[data-stroke-selection], [data-stroke-hit-segment]")
+    .querySelectorAll("[data-stroke-selection], [data-stroke-hit-segment], [data-light-ink]")
     .forEach((node) => node.remove());
   clone.querySelectorAll("foreignObject").forEach((foreign) => {
     // An open text editor is a draft, not saved markup.

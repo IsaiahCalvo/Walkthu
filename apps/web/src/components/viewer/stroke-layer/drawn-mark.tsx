@@ -43,6 +43,31 @@ import { CounterPin } from "../counter/counter-pin";
 import { LinkBox } from "../insert-tools/link-box";
 import { ellipseSvgPath, rectSvgPath, segmentsToSvgPath } from "./stroke-path";
 import { textBoxRingFrame, withFittedTextBoxHeight } from "./text-box-layout";
+import { useLightInkPictures } from "@/vendor/survey-look/lightInkPictures.js";
+
+/**
+ * A black signature or symbol on Dark pages: the same picture in soft white,
+ * right over the black one, as Survey shows it. The mark's own picture stays
+ * under it, so a page picture taken from the screen leaves this one out and
+ * keeps the black (live-thumbnail-capture.ts). So does print, and a page's small
+ * picture in the Pages panel, which is on light paper.
+ */
+function LightInk({ src, matrix, opacity }: { src: string; matrix: string; opacity: number }) {
+  const light = useLightInkPictures()({ src });
+  if (!light) return null;
+  return (
+    <image
+      data-light-ink=""
+      href={light.href}
+      width={1}
+      height={1}
+      preserveAspectRatio="none"
+      transform={matrix}
+      opacity={opacity}
+      style={{ pointerEvents: "none" }}
+    />
+  );
+}
 
 type DrawnMarkProps = {
   annotation: Pick<AnnotationRecord, "id" | "kind">;
@@ -329,16 +354,19 @@ export function DrawnMark({
     return (
       <g data-mark-layer={markLayer} data-picked-ink={pickedInk}>
         {matrix ? (
-          <image
-            data-mark-image={id}
-            href={stroke.image.src}
-            width={1}
-            height={1}
-            preserveAspectRatio="none"
-            transform={matrix}
-            opacity={stroke.opacity}
-            style={{ pointerEvents: "none" }}
-          />
+          <>
+            <image
+              data-mark-image={id}
+              href={stroke.image.src}
+              width={1}
+              height={1}
+              preserveAspectRatio="none"
+              transform={matrix}
+              opacity={stroke.opacity}
+              style={{ pointerEvents: "none" }}
+            />
+            {plain ? null : <LightInk src={stroke.image.src} matrix={matrix} opacity={stroke.opacity} />}
+          </>
         ) : null}
         <path
           data-annotation-id={id}

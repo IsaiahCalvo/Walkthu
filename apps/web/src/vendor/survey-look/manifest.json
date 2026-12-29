@@ -1,7 +1,8 @@
 {
-  "surveyCommit": "1b06879e254ad67e8533a3ffc608434d9a766037",
+  "surveyCommit": "65e8aeec74c49b7d52f0db5f9039dbbbcaff49bf",
   "files": {
     "src/styles/suite-tokens.css": "b1bff44e65b68b91f9f4699aba28879368e33e5a02b8f3c14c0df4f70e1efa63",
-    "src/utils/suiteIcons.js": "85b5ceccd61629fda106d9e7d46a2fae3212e854f2a592fc59b05d54bf6f9774"
+    "src/utils/suiteIcons.js": "85b5ceccd61629fda106d9e7d46a2fae3212e854f2a592fc59b05d54bf6f9774",
+    "src/utils/lightInkPictures.js": "31c59f8c6f173c75ef4a476b9cd39773f29fc6c4447d5605c8be9bb1a3894946"
   }
 }
