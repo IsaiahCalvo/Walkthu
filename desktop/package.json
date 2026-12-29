@@ -1,7 +1,7 @@
 {
   "name": "walkthru-desktop",
   "productName": "Walkthru",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Walkthru, installed on a computer. Works with no internet.",
   "author": "Kal Voe LLC",

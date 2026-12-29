@@ -108,6 +108,7 @@ describe("uploadPinAudio — codec-tagged MIME validation", () => {
       ok: false,
       reason: "Upload failed — check your connection.",
       code: "transport",
+      transient: true,
     });
   });
 

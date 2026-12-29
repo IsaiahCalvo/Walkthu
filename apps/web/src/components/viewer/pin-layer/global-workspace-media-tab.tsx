@@ -164,7 +164,7 @@ export function GlobalWorkspaceMediaTab({
 
   function retryMediaUpload(localId: string) {
     const entry = pendingMediaUploads.find((item) => item.localId === localId);
-    if (!entry?.file) return;
+    if (!entry?.file || entry.kind === "audio") return;
     setMediaPending(localId, { status: "uploading", error: undefined });
     uploadMediaFile(localId, entry.file, entry.kind);
   }

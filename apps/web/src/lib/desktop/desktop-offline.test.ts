@@ -128,6 +128,35 @@ describe("the desktop app's offline side", () => {
     expect(env.send).toHaveBeenCalledOnce();
   });
 
+  it("reads a walk again once its work was sent without it being on show (KAL-1017)", async () => {
+    const { offline, walks, unsent, kept, env } = setUp();
+    walks.w1 = { openedAt: 1, files: {} };
+    walks.w2 = { openedAt: 1, files: {} };
+    walks.w3 = { openedAt: 1, files: {} };
+    unsent.w1 = 2; // Sent from here.
+    unsent.w2 = 1; // Its own tab, behind another, sends it.
+    env.send.mockImplementation(async (id) => (id === "w1" ? (unsent.w1 = 0) : unsent[id]));
+    await wait(0);
+    offline.show(null);
+    unsent.w2 = 0;
+    await wait(10_000);
+    expect(kept.behind.mock.calls.flat().sort()).toEqual(["w1", "w2"]);
+    await wait(REFRESH_AFTER_MS + 100);
+    expect((kept.refresh.mock.calls as unknown[][]).map((call) => call[0]).sort()).toEqual(["w1", "w2"]);
+    await wait(5 * 60_000);
+    expect(kept.refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not read a walk over and over for work that never goes up", async () => {
+    const { walks, unsent, kept, env } = setUp();
+    walks.w1 = { openedAt: 1, files: {} };
+    unsent.w1 = 1;
+    env.send.mockImplementation(async () => 1);
+    await wait(30 * 60_000);
+    expect(env.send).toHaveBeenCalled();
+    expect(kept.refresh).not.toHaveBeenCalled();
+  });
+
   it("sends a new walk before what was made in it", async () => {
     const { offline, walks, unsent, env, fresh, newWalks } = setUp();
     walks.n1 = { openedAt: 1, files: {}, behind: true };

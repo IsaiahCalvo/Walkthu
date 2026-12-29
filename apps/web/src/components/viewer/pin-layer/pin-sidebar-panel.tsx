@@ -12,6 +12,7 @@ import { canGlide } from "@/lib/layout-glide";
 import { MOTION_MS } from "@/lib/motion";
 import { AudioCarousel } from "./audio-carousel";
 import { AudioRangeControls } from "./audio-range-controls";
+import { splitPendingUploads } from "./pin-state-media";
 import type { DropMoment } from "./node-drop-moment";
 import { MediaCarousel } from "./media-carousel";
 import { MediaLightbox } from "./media-lightbox";
@@ -112,6 +113,7 @@ export function PinSidebarPanel({
   onNotesChange,
 }: PinSidebarPanelProps) {
   const readonly = useIsReadonly();
+  const { audio: waitingAudio, media: waitingMedia } = splitPendingUploads(pendingMediaUploads);
   const showInner = open && node !== null;
   const nodeId = node?.id ?? null;
   const asideRef = useRef<HTMLElement>(null);
@@ -237,13 +239,13 @@ export function PinSidebarPanel({
         </div>}
         <MediaFileInput inputRef={fileInputRef} onChange={onFilesSelected} />
 
-        {(nodeMedia.length > 0 || pendingMediaUploads.length > 0) && (
+        {(nodeMedia.length > 0 || waitingMedia.length > 0) && (
           <section className={SIDEBAR_SECTION_CLASS}>
             <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Media</h3>
             <MediaCarousel
               items={nodeMedia}
               thumbSize="full"
-              pendingUploads={pendingMediaUploads}
+              pendingUploads={waitingMedia}
               onItemClick={onMediaItemClick}
               onDeleted={onDeleteMedia}
               onRetryUpload={onRetryMediaUpload}
@@ -252,10 +254,16 @@ export function PinSidebarPanel({
           </section>
         )}
 
-        {nodeAudio.length > 0 ? (
+        {nodeAudio.length + waitingAudio.length > 0 ? (
           <section className={SIDEBAR_SECTION_CLASS}>
             <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Audio</h3>
-            <AudioCarousel items={nodeAudio} onDeleted={onDeleteMedia} />
+            <AudioCarousel
+              items={nodeAudio}
+              waiting={waitingAudio}
+              onRetryWaiting={onRetryMediaUpload}
+              onRemoveWaiting={onDismissMediaUpload}
+              onDeleted={onDeleteMedia}
+            />
           </section>
         ) : !audioLoaded && (activeRecording || latestCompletedRecording) ? (
           <section className={SIDEBAR_SECTION_CLASS}>

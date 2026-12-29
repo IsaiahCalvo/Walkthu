@@ -597,6 +597,7 @@ export function PinLayer({
 
       {/* Plan 08: audio attach modal — state-driven open/close via audioModalPinId. */}
       <AudioAttachModal
+        walkthroughId={walkthroughId}
         open={state.audioModalPinId !== null}
         nodeId={state.audioModalPinId}
         onClose={() => dispatch({ type: "AUDIO_MODAL_CLOSED" })}

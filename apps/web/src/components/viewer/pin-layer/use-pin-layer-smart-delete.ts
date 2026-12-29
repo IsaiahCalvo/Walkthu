@@ -59,6 +59,7 @@ export function usePinLayerSmartDelete({
     deletedMediaIds,
     deleteDialogPinId,
     openPopupIds,
+    pendingMediaUploads,
     recentNoteText,
     selectedAnnotationIds,
     selectedPinIds,
@@ -72,10 +73,12 @@ export function usePinLayerSmartDelete({
         nodeAudio,
         nodeNotes,
         nodeContentAudit,
-        nodeContentAuditComplete,
+        // A Node placed offline has nothing on the server left to load.
+        nodeContentAuditComplete: nodeContentAuditComplete || isUnsavedNodeId(pinId),
         confirmedMedia,
         deletedMediaIds,
         recentNoteText,
+        pendingUploads: pendingMediaUploads.get(pinId),
       }),
     [
       confirmedMedia,
@@ -85,6 +88,7 @@ export function usePinLayerSmartDelete({
       nodeNotes,
       nodeContentAudit,
       nodeContentAuditComplete,
+      pendingMediaUploads,
       recentNoteText,
     ],
   );
@@ -169,7 +173,7 @@ export function usePinLayerSmartDelete({
    */
   const handleDeleteSelection = useCallback(
     (pinIds: string[], annotationIds: string[]) => {
-      const withContent = pinIds.find((pinId) => !isUnsavedNodeId(pinId) && getNodeContentDetails(pinId).hasContent);
+      const withContent = pinIds.find((pinId) => getNodeContentDetails(pinId).hasContent);
       if (withContent === undefined) {
         deleteSetNow({ pinIds, annotationIds });
         return;

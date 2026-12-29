@@ -1,6 +1,8 @@
 import type { MediaRecord } from "@/lib/walkthroughs";
 import type { PendingMediaUpload } from "./pin-state";
 
+const NO_UPLOADS: ReadonlyArray<PendingMediaUpload> = [];
+
 export function pruneUploadedPendingUploads(
   pendingMediaUploads: ReadonlyMap<string, ReadonlyArray<PendingMediaUpload>>,
   pinId: string,
@@ -14,6 +16,18 @@ export function pruneUploadedPendingUploads(
   else next.set(pinId, stillPending);
 
   return next;
+}
+
+/** A Node's audio has its own list; the rest shows among its photos. */
+export function splitPendingUploads(uploads: ReadonlyArray<PendingMediaUpload>): {
+  audio: ReadonlyArray<PendingMediaUpload>;
+  media: ReadonlyArray<PendingMediaUpload>;
+} {
+  if (!uploads.some((upload) => upload.kind === "audio")) return { audio: NO_UPLOADS, media: uploads };
+  return {
+    audio: uploads.filter((upload) => upload.kind === "audio"),
+    media: uploads.filter((upload) => upload.kind !== "audio"),
+  };
 }
 
 export function appendPendingMediaUpload(

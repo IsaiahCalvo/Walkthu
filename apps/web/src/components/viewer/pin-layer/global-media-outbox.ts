@@ -175,6 +175,7 @@ export function flushPendingGlobalMedia(
   const run = asOnlySender(`global-media:${walkthroughId}`, async () => {
     let sent = 0;
     for (const media of await listPendingGlobalMedia(walkthroughId)) {
+      if (media.kind === "audio") continue; // Audio belongs to a Node.
       const outcome = await tryGlobalUpload(walkthroughId, media.file, media.kind, env, media.leftAssetId);
       if (outcome.state === "offline") {
         await noteLeftAsset(media.localId, outcome.leftAssetId);

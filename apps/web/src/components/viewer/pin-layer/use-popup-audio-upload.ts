@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type ChangeEvent, type Dispatch } from "react";
-import { audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
+import { audioTypeFor } from "@/lib/pin-audio";
 import {
   ACCEPT_AUDIO,
   PERMISSION_BLOCKED_COPY,
   RECORD_FAILED_COPY,
 } from "./audio-attach-modal";
 import { startAudioRecording, type AudioRecorderHandle } from "./audio-recorder";
+import { uploadOrKeepAudio, type AudioClip } from "./audio-upload-or-keep";
 import type { PinLayerAction } from "./pin-state";
-import { showUploadedAudio } from "./show-uploaded-audio";
 
 export type PendingPopupAudioPreview = {
   id: string;
@@ -20,11 +20,12 @@ export type PendingPopupAudioPreview = {
 };
 
 type UsePopupAudioUploadArgs = {
+  walkthroughId?: string;
   nodeId: string;
   dispatch: Dispatch<PinLayerAction>;
 };
 
-export function usePopupAudioUpload({ nodeId, dispatch }: UsePopupAudioUploadArgs) {
+export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopupAudioUploadArgs) {
   const audioFileInputRef = useRef<HTMLInputElement>(null);
   const audioRecorderRef = useRef<AudioRecorderHandle | null>(null);
   const pendingAudioUrlRef = useRef<string | null>(null);
@@ -113,22 +114,19 @@ export function usePopupAudioUpload({ nodeId, dispatch }: UsePopupAudioUploadArg
     setPendingAudioPreview((prev) => (prev ? { ...prev, status, mediaId } : prev));
   }
 
-  async function finishUpload(
-    result: Awaited<ReturnType<typeof uploadPinAudio>>,
-    capturedAtMs: number,
-  ) {
-    if (!result.ok) {
-      setPendingAudioStatus("error");
-      setAudioError(result.reason);
+  async function upload(clip: AudioClip) {
+    const outcome = await uploadOrKeepAudio({ dispatch, walkthroughId, clip });
+    if (outcome.state === "kept") {
+      // The Node's own list shows it from here, waiting to upload.
+      clearPendingAudioPreview();
       return;
     }
-    const shown = await showUploadedAudio({ dispatch, nodeId, upload: result, capturedAtMs });
-    if (!shown.ok) {
+    if (outcome.state === "failed" || outcome.notShown) {
       setPendingAudioStatus("error");
-      setAudioError(shown.reason);
+      setAudioError(outcome.state === "failed" ? outcome.reason : (outcome.notShown ?? null));
       return;
     }
-    setPendingAudioStatus("uploaded", result.audioId);
+    setPendingAudioStatus("uploaded", outcome.audioId);
   }
 
   async function startRecording() {
@@ -172,16 +170,9 @@ export function usePopupAudioUpload({ nodeId, dispatch }: UsePopupAudioUploadArg
     const capturedAtMs = Date.now();
     const fileName = `recording-${capturedAtMs}.${fileExtension}`;
     showPendingAudioPreview(blob, fileName);
-    startAudioUpload(async () => {
-      const result = await uploadPinAudio({
-        nodeId,
-        blob,
-        fileName,
-        fileType: mimeType,
-        durationMs,
-      });
-      await finishUpload(result, capturedAtMs);
-    });
+    startAudioUpload(() =>
+      upload({ nodeId, blob, fileName, fileType: mimeType, durationMs, capturedAtMs }),
+    );
   }
 
   function handleAudioFilePicked(event: ChangeEvent<HTMLInputElement>) {
@@ -190,15 +181,15 @@ export function usePopupAudioUpload({ nodeId, dispatch }: UsePopupAudioUploadArg
     if (!file) return;
     setAudioError(null);
     showPendingAudioPreview(file, file.name);
-    startAudioUpload(async () => {
-      const result = await uploadPinAudio({
+    startAudioUpload(() =>
+      upload({
         nodeId,
         blob: file,
         fileName: file.name,
         fileType: audioTypeFor(file),
-      });
-      await finishUpload(result, Date.now());
-    });
+        capturedAtMs: Date.now(),
+      }),
+    );
   }
 
   return {

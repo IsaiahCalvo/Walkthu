@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { deleteAudioAction } from "@/app/actions/media-actions";
 import { orUnreachable } from "@/lib/server-reach";
 import { useIsReadonly } from "../viewer-mode";
@@ -18,7 +18,10 @@ import {
   isAudioCarouselPendingSlide,
   type AudioCarouselPendingAudio,
 } from "./audio-carousel-model";
-import { AudioPlayer, RecordingPlayer, UploadingPlayer } from "./audio-carousel-players";
+import { AudioPlayer, RecordingPlayer, UploadingPlayer, WaitingAudioPlayer } from "./audio-carousel-players";
+import type { PendingMediaUpload } from "./pin-state";
+
+const NONE_WAITING: ReadonlyArray<PendingMediaUpload> = [];
 
 export type AudioCarouselProps = {
   items: MediaRecord[];
@@ -29,6 +32,10 @@ export type AudioCarouselProps = {
     url: string;
   }) | null;
   onPendingAudioUnavailable?: () => void;
+  /** Clips still on this device: made with no connection, sent later. */
+  waiting?: ReadonlyArray<PendingMediaUpload>;
+  onRetryWaiting?: (localId: string) => void;
+  onRemoveWaiting?: (localId: string) => void;
   recording?: {
     elapsedMs: number;
     level: number;
@@ -55,6 +62,9 @@ export function AudioCarousel({
   recording,
   onDeleted,
   onPendingAudioUnavailable,
+  waiting = NONE_WAITING,
+  onRetryWaiting,
+  onRemoveWaiting,
 }: AudioCarouselProps) {
   const [deletingIds, setDeletingIds] = useState<ReadonlySet<string>>(new Set());
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -65,9 +75,11 @@ export function AudioCarousel({
   const savedPending = pendingAudio?.mediaId
     ? items.find((item) => item.id === pendingAudio.mediaId)
     : undefined;
-  const visibleItems = getVisibleAudioItems(items, pendingAudio?.mediaId).filter(
+  const savedItems = getVisibleAudioItems(items, pendingAudio?.mediaId).filter(
     (item) => !deletingIds.has(item.id),
   );
+  // The saved clips, then the ones that still wait on this device.
+  const visibleItems: ReadonlyArray<MediaRecord | PendingMediaUpload> = [...savedItems, ...waiting];
   // Default to the LATEST item — most users want to play back the most
   // recently captured audio, not the oldest. Older items are reachable via
   // the prev arrow.
@@ -79,6 +91,17 @@ export function AudioCarousel({
   const totalCount = getAudioCarouselTotalCount(visibleItems.length, pendingSlide);
   const pendingKey = getAudioCarouselPendingKey({ recording, uploading, pendingAudio });
   const [lastPendingKey, setLastPendingKey] = useState(pendingKey);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const shownCount = useRef(totalCount);
+
+  // A clip just added shows at once, as a photo does, unless another plays.
+  useEffect(() => {
+    const more = totalCount > shownCount.current;
+    shownCount.current = totalCount;
+    if (!more) return;
+    const playing = [...(rootRef.current?.querySelectorAll("audio") ?? [])].some((audio) => !audio.paused);
+    if (!playing) setIndex(totalCount - 1);
+  }, [totalCount]);
 
   if (pendingKey !== lastPendingKey) {
     setLastPendingKey(pendingKey);
@@ -122,7 +145,7 @@ export function AudioCarousel({
   }
 
   return (
-    <div data-testid="audio-carousel" className="px-1">
+    <div ref={rootRef} data-testid="audio-carousel" className="px-1">
       {deleteError ? (
         <p role="alert" className="m-0 text-center text-[11px] text-[var(--danger-text)]">
           {deleteError}
@@ -152,6 +175,13 @@ export function AudioCarousel({
         ) : (
           <UploadingPlayer />
         )
+      ) : "localId" in item ? (
+        <WaitingAudioPlayer
+          key={item.localId}
+          entry={item}
+          onRetry={isReadonly ? undefined : onRetryWaiting}
+          onRemove={isReadonly ? undefined : onRemoveWaiting}
+        />
       ) : (
         <AudioPlayer key={item.id} item={item} onDelete={isReadonly ? undefined : () => handleDelete(item)} />
       )}

@@ -21,7 +21,8 @@ import { carryStandInWork, confirmOptimisticNode, removeOptimisticNode } from ".
 export type PendingMediaUpload = {
   localId: string;
   fileName: string;
-  kind: "photo" | "video";
+  /** "audio" shows in the Node's audio list, not among its photos. */
+  kind: "photo" | "video" | "audio";
   /** "waiting": kept on this device until the connection is back (KAL-688). */
   status: "uploading" | "uploaded" | "error" | "waiting";
   mediaId?: string;

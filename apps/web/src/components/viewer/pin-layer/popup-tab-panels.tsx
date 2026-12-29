@@ -78,6 +78,9 @@ export type PopupAudioTabPanelProps = {
   hasAudio: boolean;
   latestCompletedRecording: AudioRecordingRecord | null;
   nodeAudio: MediaRecord[];
+  waitingAudio?: ReadonlyArray<PendingMediaUpload>;
+  onRetryWaitingAudio?: (localId: string) => void;
+  onRemoveWaitingAudio?: (localId: string) => void;
   nodeId: string;
   onAudioDeleted: (audioId: string) => void;
   pendingAudioPreview: PendingPopupAudioPreview | null;
@@ -99,6 +102,9 @@ export function PopupAudioTabPanel({
   hasAudio,
   latestCompletedRecording,
   nodeAudio,
+  waitingAudio,
+  onRetryWaitingAudio,
+  onRemoveWaitingAudio,
   nodeId,
   onAudioDeleted,
   pendingAudioPreview,
@@ -147,6 +153,9 @@ export function PopupAudioTabPanel({
       {(hasAudio || audioRecording || audioUploading || pendingAudioPreview) ? (
         <AudioCarousel
           items={nodeAudio}
+          waiting={waitingAudio}
+          onRetryWaiting={onRetryWaitingAudio}
+          onRemoveWaiting={onRemoveWaitingAudio}
           thumbSize="compact"
           uploading={audioUploading && !audioRecording}
           pendingAudio={pendingAudioPreview}
