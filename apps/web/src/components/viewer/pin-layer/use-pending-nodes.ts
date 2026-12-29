@@ -12,7 +12,7 @@ import {
   pendingNodeGoneInOtherTab,
 } from "./node-outbox";
 import { flushPendingNodeChanges, listPendingNodeChanges } from "./node-change-outbox";
-import { countPendingMedia, listPendingMedia } from "@/lib/pending-media";
+import { countPendingMedia, hearMediaGone, listPendingMedia } from "@/lib/pending-media";
 import { countPendingRecordings, requestPendingRecordingsRetry } from "@/lib/pending-recordings";
 import { flushPendingGlobalMedia } from "./global-media-outbox";
 import { flushPendingMedia } from "./media-upload-or-keep";
@@ -171,6 +171,7 @@ export function usePendingNodes({
       const tempId = pendingNodeGoneInOtherTab(walkthroughId, event);
       if (tempId) dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: tempId });
     };
+    const stopHearingMedia = hearMediaGone((localId) => dispatch({ type: "MEDIA_WAITING_GONE", localId }));
     const retryTimer = window.setInterval(retry, PENDING_NODE_RETRY_MS);
     flush();
     window.addEventListener("online", flush);
@@ -181,6 +182,7 @@ export function usePendingNodes({
     return () => {
       cancelled = true;
       stopHearing();
+      stopHearingMedia();
       window.clearInterval(retryTimer);
       window.removeEventListener("online", flush);
       window.removeEventListener("focus", retry);

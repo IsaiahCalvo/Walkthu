@@ -25,6 +25,7 @@ import { HomeSkeleton } from "@/components/upload/home/home-skeleton";
 import { HomeToastProvider, useHomeToast } from "@/components/upload/home/home-toast";
 import type { HomeSection, Walkthrough } from "@/components/upload/home/home-types";
 import { NewDocumentDialog } from "@/components/upload/home/new-document-dialog";
+import { SurveyToasts, ToastsShownAboveProvider } from "@/components/viewer/survey-toasts";
 import { NewDocumentPicker } from "@/components/upload/home/new-document-picker";
 import { OverWalk, homeWindowOf } from "@/components/home-over-walk";
 import { SettingsView } from "@/components/upload/home/settings-view";
@@ -87,7 +88,10 @@ export type GuestHomeProps = {
 export function GuestHome(props: GuestHomeProps) {
   return (
     <HomeToastProvider>
-      <GuestShell {...props} />
+      <SurveyToasts />
+      <ToastsShownAboveProvider value>
+        <GuestShell {...props} />
+      </ToastsShownAboveProvider>
     </HomeToastProvider>
   );
 }

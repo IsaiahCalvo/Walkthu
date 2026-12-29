@@ -2,12 +2,13 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import dynamic from "next/dynamic";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { DIALOG_CARD, DIALOG_FOOT, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE, buttonClass } from "@/components/dialog-look";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-info";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { accountMenuFooterLine } from "./account-menu-footer";
 
 /** The account menu's Keyboard shortcuts row opens Home's own copy of the
@@ -15,22 +16,25 @@ import { accountMenuFooterLine } from "./account-menu-footer";
 export const OPEN_HOME_SHORTCUTS_EVENT = "walkthrough:open-home-shortcuts";
 
 // Loaded on the first ask, so Home's first load stays small.
-const KeyboardShortcutsSheet = dynamic(
-  () => import("@/components/viewer/keyboard-shortcuts-sheet").then((m) => m.KeyboardShortcutsSheet),
-  { ssr: false },
-);
+export const loadShortcutsSheet = () =>
+  import("@/components/viewer/keyboard-shortcuts-sheet").then((m) => m.KeyboardShortcutsSheet);
 
 /** Home's keyboard shortcuts list: mounted the first time the account menu
  * asks for it, open at once, and opened by the same ask after that. */
 export function HomeShortcutsSheet() {
-  const [asked, setAsked] = useState(false);
+  const [Sheet, setSheet] = useState<Awaited<ReturnType<typeof loadShortcutsSheet>> | null>(null);
   useEffect(() => {
-    if (asked) return;
-    const onOpen = () => setAsked(true);
+    if (Sheet) return;
+    const onOpen = () => {
+      loadShortcutsSheet().then(
+        (loaded) => setSheet(() => loaded),
+        (error: unknown) => showToast(failureWords("Couldn’t open the keyboard shortcuts", error), "error"),
+      );
+    };
     window.addEventListener(OPEN_HOME_SHORTCUTS_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_HOME_SHORTCUTS_EVENT, onOpen);
-  }, [asked]);
-  return asked ? <KeyboardShortcutsSheet openEvent={OPEN_HOME_SHORTCUTS_EVENT} hotkey={false} initialOpen /> : null;
+  }, [Sheet]);
+  return Sheet ? <Sheet openEvent={OPEN_HOME_SHORTCUTS_EVENT} hotkey={false} initialOpen /> : null;
 }
 
 const START_STEPS = [

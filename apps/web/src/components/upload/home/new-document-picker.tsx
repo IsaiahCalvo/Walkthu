@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
+import { lateWindow } from "@/components/late-window";
 import { DIALOG_HEAD, DIALOG_NATIVE, DIALOG_SUB, DIALOG_TITLE } from "@/components/dialog-look";
 import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 import { DialogCloseButton } from "@/components/dialog-close-button";
@@ -26,7 +26,7 @@ import { PaperTemplatesDialog, buildNotebookPaper } from "./paper-templates-dial
 import { SURVEY_PDF_ONLY } from "./project-app-files";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
-const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((module) => module.OneDrivePicker), { ssr: false });
+const OneDrivePicker = lateWindow(() => import("../onedrive-picker").then((module) => module.OneDrivePicker), "Couldn’t open OneDrive");
 
 export const DOCUMENT_FILE_ACCEPT = ".pdf,.vsdx,.xlsx,.xlsm,.kvjob,.jpg,.jpeg,.png,.heic,.heif";
 
@@ -222,7 +222,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
     }
   }
 
-  if (openMicrosoft) return <OneDrivePicker signInTab={signInTab} connectLabel="Connect OneDrive / SharePoint" onPicked={picked} onClose={() => setOpenMicrosoft(false)} />;
+  if (openMicrosoft) return <OneDrivePicker signInTab={signInTab} connectLabel="Connect OneDrive / SharePoint" onPicked={picked} onClose={() => setOpenMicrosoft(false)} onNotOpened={setError} />;
 
   if (openTemplates && open) return <PaperTemplatesDialog existingNames={existingNames}
     onCreate={(file) => { setOpenTemplates(false); picked(file); }}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import { readLayersForMarks } from "../layers/layers-store";
 import { followWalkRows, liveClientOrNull } from "@/lib/live-rows";
 import { mapAnnotationsByPage, type RawAnnotation } from "@/lib/walkthrough-read-model/details-mappers";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
@@ -78,6 +79,7 @@ export function useLiveMarks({
       alreadyHere: ({ id, version }) =>
         Boolean(id && version !== undefined && latest.current.isShown(id, version)),
       take: (rows) => {
+        readLayersForMarks(walkthroughId, rows.map(({ stroke }) => (stroke as { layerId?: string } | null)?.layerId));
         // What this person did with no connection, or what a slow save left on
         // this device, is still to be sent: that one shows.
         latest.current.onRead(rows

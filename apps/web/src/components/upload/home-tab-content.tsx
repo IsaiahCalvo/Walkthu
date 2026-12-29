@@ -65,6 +65,9 @@ import { rememberWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff
 import { sampleDrawing } from "@/components/device/device-files";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
+import { fetchAhead } from "@/lib/fetch-ahead";
+import { loadNotesEditor } from "@/components/viewer/pin-layer/deferred-tiptap-editor";
+import { loadShortcutsSheet } from "./home/help-support-dialog";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { HomeToastProvider, useHomeToast } from "./home/home-toast";
@@ -118,8 +121,8 @@ function shownOnHome<T extends { id: string; name: string }>(list: T[]): T[] {
   return withPendingWalkthroughRenames(withRecentWalkthroughRenames(withoutDeleted(list)));
 }
 
-const DeferredTemplatesPanel = dynamic(() =>
-  import("./templates-panel").then((mod) => mod.TemplatesPanel),
+const loadTemplatesPanel = () => import("./templates-panel").then((mod) => mod.TemplatesPanel);
+const DeferredTemplatesPanel = dynamic(loadTemplatesPanel,
 // The loaded page's own boxes while its code loads, so nothing moves (KAL-907).
 { loading: () => <TemplatesSkeleton /> });
 
@@ -604,24 +607,9 @@ function HomeTab({
     return () => window.removeEventListener(WALKTHROUGH_RENAME_REFUSED_EVENT, onRefused);
   }, [showToast]);
 
-  useEffect(() => {
-    // Fetch and evaluate the viewer's code while Home sits idle, so the first
-    // open in this session doesn't wait on it.
-    const idle =
-      typeof window.requestIdleCallback === "function"
-        ? window.requestIdleCallback(() => void preloadWalkthroughViewerCode(), {
-            timeout: 3000,
-          })
-        : null;
-    const fallback =
-      idle === null
-        ? window.setTimeout(() => void preloadWalkthroughViewerCode(), 1500)
-        : null;
-    return () => {
-      if (idle !== null) window.cancelIdleCallback(idle);
-      if (fallback !== null) window.clearTimeout(fallback);
-    };
-  }, []);
+  // The viewer first, so the first open in this session doesn't wait on it;
+  // then what must open with no internet.
+  useEffect(() => fetchAhead([preloadWalkthroughViewerCode, loadTemplatesPanel, loadShortcutsSheet, loadNotesEditor]), []);
 
   useEffect(
     () =>

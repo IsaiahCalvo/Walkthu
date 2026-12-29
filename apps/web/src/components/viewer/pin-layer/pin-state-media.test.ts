@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MediaRecord } from "@/lib/walkthroughs";
-import type { PendingMediaUpload } from "./pin-state";
+import { INITIAL_PIN_STATE, pinReducer, type PendingMediaUpload } from "./pin-state";
 import {
   confirmPendingMediaUpload,
   deleteConfirmedMedia,
@@ -83,5 +83,12 @@ describe("pin state media helpers", () => {
 
     expect(next.has("pin-1")).toBe(false);
     expect(confirmed.has("pin-1")).toBe(true);
+  });
+
+  it("takes off a file another tab sent, but not one on its way from here", () => {
+    const pendingMediaUploads = new Map([["pin-1", [upload("kept", "waiting"), upload("going", "uploading")]]]);
+    const state = { ...INITIAL_PIN_STATE, pendingMediaUploads };
+    expect(pinReducer(state, { type: "MEDIA_WAITING_GONE", localId: "kept" }).pendingMediaUploads.get("pin-1")).toEqual([upload("going", "uploading")]);
+    expect(pinReducer(state, { type: "MEDIA_WAITING_GONE", localId: "going" })).toBe(state);
   });
 });

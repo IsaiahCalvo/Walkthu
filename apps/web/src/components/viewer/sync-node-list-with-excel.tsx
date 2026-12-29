@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { MicrosoftCodeBox } from "@/components/upload/microsoft-code-box";
 import { timeAgo } from "@/lib/time-ago";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
-import dynamic from "next/dynamic";
+import { lateWindow } from "@/components/late-window";
 import type { NodeSheetSync } from "./use-node-sheet-sync";
 import { FolderRowIcon, SHARE_MENU_DETAIL } from "./share-menu-icons";
 
-const SaveDialog = dynamic(() => import("@/components/upload/onedrive-save-dialog").then((module) => module.OneDriveSaveDialog), { ssr: false });
+const SaveDialog = lateWindow(() => import("@/components/upload/onedrive-save-dialog").then((module) => module.OneDriveSaveDialog), "Couldn’t open OneDrive");
 
 export { syncSummaryLines } from "./use-node-sheet-sync";
 

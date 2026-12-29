@@ -2,7 +2,7 @@
 
 import { useBackLayer } from "@/lib/back-layer";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
-import dynamic from "next/dynamic";
+import { lateWindow } from "@/components/late-window";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { SettingsUser, Walkthrough } from "./home-types";
@@ -76,7 +76,7 @@ import { searchedFor } from "@/components/clear-search";
 import { LOCKED_NO_RENAME, LOCK_OWNER_ONLY, lockedReason } from "@/lib/walkthrough-lock-copy";
 
 // Loaded only when someone opens it, so the home page stays small.
-const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
+const OneDrivePicker = lateWindow(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), "Couldn’t open OneDrive");
 
 export const PLAN_FILE_ACCEPT =
   ".vsdx,.pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/heic,image/heif";

@@ -7,7 +7,7 @@ import type { LiveMedia, LiveNote } from "@/lib/live-walk-content";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { MediaRecord, NoteRecord } from "@/lib/walkthroughs";
 import { getConfirmedNoteVersion } from "./note-conflict-store";
-import { draftKey, readDraft } from "./pin-draft-persistence";
+import { draftKey, nodeOfNotesDraft, readDraft } from "./pin-draft-persistence";
 import type { PendingMediaUpload, PinLayerAction } from "./pin-state";
 
 type LiveNoteRow = NoteRecord & { deleted_at: string | null };
@@ -57,6 +57,23 @@ export function useLiveContent({
   useEffect(() => {
     hereRef.current = here;
   });
+
+  // A note typed in another tab of this browser shows here too. Without it
+  // this tab went on showing the older words it had typed itself: the saved
+  // note came in while the other tab's draft still lay there (KAL-1048).
+  useEffect(() => {
+    const onOtherTab = ({ key, newValue: text }: StorageEvent) => {
+      if (key === null || text === null) return;
+      if (key === draftKey.drawer(walkthroughId)) {
+        dispatch({ type: "WALKTHROUGH_NOTES_OPTIMISTIC", text });
+        return;
+      }
+      const pinId = nodeOfNotesDraft(walkthroughId, key);
+      if (pinId) dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId, text });
+    };
+    window.addEventListener("storage", onOtherTab);
+    return () => window.removeEventListener("storage", onOtherTab);
+  }, [dispatch, walkthroughId]);
 
   useEffect(() => {
     if (!enabled) return;

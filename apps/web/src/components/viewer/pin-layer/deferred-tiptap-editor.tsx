@@ -5,6 +5,9 @@ import { NotesLoadedContext } from "./notes-loaded-context";
 import type { TipTapEditorProps } from "./tiptap-editor";
 import { Skeleton, SkeletonBlock } from "@/components/skeleton/skeleton";
 
+/** Fetched ahead (fetch-ahead.ts), so notes open with no internet too. */
+export const loadNotesEditor = () => import("./tiptap-editor").then((mod) => mod.TipTapEditor);
+
 export function DeferredTipTapEditor(props: TipTapEditorProps) {
   const [Editor, setEditor] = useState<ComponentType<TipTapEditorProps> | null>(
     null,
@@ -15,9 +18,9 @@ export function DeferredTipTapEditor(props: TipTapEditorProps) {
 
   useEffect(() => {
     let active = true;
-    void import("./tiptap-editor")
-      .then((mod) => {
-        if (active) setEditor(() => mod.TipTapEditor);
+    void loadNotesEditor()
+      .then((loaded) => {
+        if (active) setEditor(() => loaded);
       })
       .catch(() => {
         console.error("[notes:editor-load-failed]");
@@ -27,6 +30,17 @@ export function DeferredTipTapEditor(props: TipTapEditorProps) {
       active = false;
     };
   }, [loadAttempt]);
+
+  // Back online: no need to press Try again.
+  useEffect(() => {
+    if (!loadFailed) return;
+    const again = () => {
+      setLoadFailed(false);
+      setLoadAttempt((attempt) => attempt + 1);
+    };
+    window.addEventListener("online", again);
+    return () => window.removeEventListener("online", again);
+  }, [loadFailed]);
 
   if (loadFailed) {
     return (

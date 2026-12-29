@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLayerVisible } from "@/lib/annotation-layers";
-import { addLayer } from "@/vendor/survey-viewer/src/utils/layers";
+import { addLayer, renameLayer } from "@/vendor/survey-viewer/src/utils/layers";
 import {
   loadAnnotationLayersAction,
   saveAnnotationLayersAction,
 } from "@/app/actions/annotation-layer-actions";
-import { changeLayers, getLayersSnapshot, layersWaiting, resetLayersStore, setActiveLayer, startLayers } from "./layers-store";
+import { changeLayers, getLayersSnapshot, layersWaiting, readLayersForMarks, resetLayersStore, setActiveLayer, startLayers } from "./layers-store";
 
 vi.mock("@/app/actions/annotation-layer-actions", () => ({
   loadAnnotationLayersAction: vi.fn(),
@@ -88,5 +88,50 @@ describe("layers store", () => {
     expect(getLayersSnapshot(id).activeLayerId).toBe("l1");
     changeLayers(id, (state) => ({ ...state, layers: state.layers.filter((layer) => layer.id !== "l1") }));
     expect(getLayersSnapshot(id).activeLayerId).toBe("default");
+  });
+
+  const names = () => getLayersSnapshot(id).layers.layers.map((layer) => layer.name);
+  const server = (...list: string[]) => ({
+    layers: ["default", ...list].map((name) => ({ id: name.replace(" ", "-"), name: name === "default" ? "Default layer" : name, visible: true })),
+    pdfOpacity: 1,
+  });
+
+  it("keeps a layer someone else made meanwhile", async () => {
+    startLayers(id);
+    await flush();
+    vi.mocked(saveAnnotationLayersAction).mockResolvedValueOnce({ ok: false, conflict: true, layers: server("Theirs"), revision: 3 });
+    changeLayers(id, (state) => renameLayer(addLayer(state, { id: "l1" })!.state, "l1", "Mine"));
+    await vi.advanceTimersByTimeAsync(500);
+    await flush();
+    await flush();
+    expect(names()).toEqual(["Default layer", "Theirs", "Mine"]);
+    expect(saveAnnotationLayersAction).toHaveBeenLastCalledWith(expect.objectContaining({ expectedRevision: 3 }));
+    expect(getLayersSnapshot(id).pending).toBe(false);
+  });
+
+  it("shows and builds on what another tab of this browser did", async () => {
+    startLayers(id);
+    await flush();
+    const key = `walkthru:layers:${id}`;
+    const other = JSON.stringify({ layers: server("Other tab"), revision: 2, pending: true, base: server() });
+    window.localStorage.setItem(key, other);
+    window.dispatchEvent(new StorageEvent("storage", { key, newValue: other }));
+    expect(names()).toEqual(["Default layer", "Other tab"]);
+    expect(layersWaiting(id)).toBe(true);
+    changeLayers(id, (state) => renameLayer(addLayer(state, { id: "l1" })!.state, "l1", "This tab"));
+    expect(JSON.parse(window.localStorage.getItem(key)!).layers.layers).toHaveLength(3);
+    expect(names()).toEqual(["Default layer", "Other tab", "This tab"]);
+  });
+
+  it("reads the layers again for a mark on one it doesn't know, once", async () => {
+    startLayers(id);
+    await flush();
+    vi.mocked(loadAnnotationLayersAction).mockResolvedValue({ ok: true, layers: server("new"), revision: 3 });
+    readLayersForMarks(id, ["default", undefined, "new"]);
+    await flush();
+    expect(names()).toEqual(["Default layer", "new"]);
+    readLayersForMarks(id, ["gone"]);
+    readLayersForMarks(id, ["gone"]);
+    expect(loadAnnotationLayersAction).toHaveBeenCalledTimes(3);
   });
 });

@@ -4,7 +4,7 @@ import { PanelEmptyLine } from "./panel-empty-line";
 import { MediaFileInput } from "./media-file-input";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
-import { dropPendingMedia } from "@/lib/pending-media";
+import { dropPendingMedia, hearMediaGone } from "@/lib/pending-media";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import {
   deletedGlobalMediaIds,
@@ -66,6 +66,13 @@ export function GlobalWorkspaceMediaTab({
         );
       }
     });
+    const stopHearing = hearMediaGone((localId) =>
+      setPendingMediaUploads((prev) =>
+        prev.some((entry) => entry.localId === localId && entry.status === "waiting")
+          ? prev.filter((entry) => entry.localId !== localId)
+          : prev,
+      ),
+    );
     void listPendingGlobalMedia(walkthroughId).then((rows) => {
       if (cancelled) return;
       setPendingMediaUploads((prev) => {
@@ -86,6 +93,7 @@ export function GlobalWorkspaceMediaTab({
     return () => {
       cancelled = true;
       stopListening();
+      stopHearing();
     };
   }, [walkthroughId]);
   // Undo/redo of a walkthrough-wide media delete.

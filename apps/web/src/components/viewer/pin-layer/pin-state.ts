@@ -213,6 +213,8 @@ export type PinLayerAction =
       error: string;
     }
   | { type: "MEDIA_UPLOAD_DISMISSED"; pinId: string; localId: string }
+  /** Another tab of this browser sent a file that waits here, or removed it. */
+  | { type: "MEDIA_WAITING_GONE"; localId: string }
   | { type: "MEDIA_UPLOADED_PENDING_CLEARED"; pinId: string }
   // 03.5-09l: flip a failed entry back to "uploading" — fired by the
   // in-carousel Retry button before re-firing uploadPinMedia. The popup
@@ -588,6 +590,13 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
           action.localId,
         ),
       };
+    }
+    case "MEDIA_WAITING_GONE": {
+      for (const [pinId, uploads] of state.pendingMediaUploads) {
+        if (!uploads.some(({ localId, status }) => localId === action.localId && status === "waiting")) continue;
+        return { ...state, pendingMediaUploads: dismissPendingMediaUpload(state.pendingMediaUploads, pinId, action.localId) };
+      }
+      return state;
     }
     case "MEDIA_UPLOADED_PENDING_CLEARED": {
       return {
