@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { walkthruServerActionsPlugin } from "./vite-plugin-server-actions.mjs";
-import { surveyPdfjsPlugins, surveyPdfjsPolyfillPlugin, surveyPdfjsRoot } from "./scripts/vite-survey-pdfjs.mjs";
+import { reactPdfLegacyPlugin, surveyPdfjsPlugins, surveyPdfjsPolyfillPlugin, surveyPdfjsRoot } from "./scripts/vite-survey-pdfjs.mjs";
 
 const webRoot = path.dirname(fileURLToPath(import.meta.url));
 const srcRoot = path.join(webRoot, "src");
@@ -52,6 +52,7 @@ export default defineConfig(({ mode }) => {
       walkthruServerActionsPlugin({ srcRoot }),
       react(),
       ...surveyPdfjsPlugins(webRoot),
+      reactPdfLegacyPlugin(webRoot),
       {
         name: "walkthru-pages-static-assets",
         apply: "build",
