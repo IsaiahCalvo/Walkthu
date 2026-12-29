@@ -120,7 +120,9 @@
     "src/utils/rotateGrabberRoom.js",
     "src/utils/rotationInputHelpers.js",
     "src/utils/snapGuides.js",
-    "src/utils/swipeActions.js"
+    "src/utils/swipeActions.js",
+    "src/utils/visio/visio-page-import.ts",
+    "src/utils/visio/visio-read.ts"
   ],
   "files": {
     "src/TabBar.css": "d96746a5bc24ad75eb72916798f498601ede73e9fe6d32947e0f1067ebe57c01",
@@ -468,6 +470,11 @@
     "src/utils/viewerSideOverlay.js": "e192d5e2cb8e75b2c868903eb36080600238aa3051571569d33d7348e8062487",
     "src/utils/viewerTopOverlay.js": "d98ba4e612ef200b213d960d26283b68e7fabb1884eb999dc46b4e27df143805",
     "src/utils/visiblePageLayout.js": "a70fd60b09123cc848ab690d54bc184c10446f3e116cfbf19fb8d6100ba702da",
+    "src/utils/visio/safe-unzip.ts": "03ea635e8bba3ae9ae807417b984c181d5b9940a5555b6f3effec7630b1516b0",
+    "src/utils/visio/svg-xml.ts": "b1521a6fab975af3e16f7003e9663558e32fc4ca619d948f67b59c2c997422ad",
+    "src/utils/visio/visio-geometry.ts": "751c9d62d25158f2bc34d66689640ae645725cb44853d941baf63d268a8c5588",
+    "src/utils/visio/visio-page-import.ts": "96123dc0ca824e036129483dba973d432afb1defad330cb3cd423c3a3345a39c",
+    "src/utils/visio/visio-read.ts": "78ef7042db8e9419f0b5bc7b81063b4b0fb2df5c62445e1919a422a08ea3ded1",
     "src/utils/wheelTail.js": "ce8d7a957ed29c86305b7a54b59897f566dd21f45cbd742433d9ce5d9063ba3c",
     "src/utils/workspaces.js": "e4fc6bf77fd039bc0b6f07ecd0f8a016666631d0abfd959deceb248856d3f46e",
     "src/utils/zoomGlide.js": "f0cea81f2c57585ef0925e5a695bfa9ab6048aceec2efea5a7a4c913cac9814a",
@@ -578,6 +585,7 @@
     "@embedpdf/pdfium/pdfium.wasm?url",
     "@pdf-lib/fontkit",
     "bidi-js",
+    "fflate",
     "pdf-lib",
     "pdfjs-dist/legacy/build/pdf.mjs",
     "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",

@@ -9,7 +9,6 @@ export class ArchiveLimitError extends Error {}
 
 function checkEntryPath(name: string) {
   const path = name.replace(/\/$/, "");
-  // eslint-disable-next-line no-control-regex -- ZIP paths must exclude ASCII control characters.
   if (/[\\%:?#\x00-\x1f]/.test(path) || path.split("/").some((part) => !part || part === "." || part === "..")) {
     throw new Error("Invalid Visio package entry path.");
   }

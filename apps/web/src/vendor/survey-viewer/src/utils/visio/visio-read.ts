@@ -1,5 +1,5 @@
-import { safeUnzip } from "./safe-unzip";
-import { decodeXmlText, type XmlNode } from "./svg-xml";
+import { safeUnzip } from "./safe-unzip.ts";
+import { decodeXmlText, type XmlNode } from "./svg-xml.ts";
 
 type Element = { name: string; attrs: Record<string, string>; children: Element[]; text: string };
 const invalid = () => new Error("Malformed Visio XML.");
@@ -55,11 +55,14 @@ export type VisioPart = {
   name: string;
   contents: XmlNode;
   settings?: XmlNode;
+  /** The drawing's style sheets by id: what a shape takes its line, fill and text from when it says nothing itself. */
+  styles?: ReadonlyMap<string, XmlNode>;
+  /** The background page this page is drawn over (a Visio title block). */
+  back?: VisioPart;
   image: (id: string) => Uint8Array | undefined;
 };
 
 function targetPath(owner: string, target: string): string {
-  // eslint-disable-next-line no-control-regex -- Package paths must exclude ASCII control characters.
   if (!target || /[\\%:?#\x00-\x1f]/.test(target)) throw new Error("Invalid Visio package path.");
   const path = target.startsWith("/") ? [] : owner.split("/").slice(0, -1);
   for (const segment of target.replace(/^\//, "").split("/")) {
@@ -93,6 +96,9 @@ export function readVisio(bytes: Uint8Array, fileName: string) {
   if (ext !== "vsdx" && ext !== "vssx") throw new Error("Choose a .vssx, .vsx, or .vsdx file.");
   const archive = safeUnzip(bytes);
   const files = new Map(Object.entries(archive));
+  for (const name of files.keys()) {
+    if (targetPath("", name) !== name.replace(/\/$/, "")) throw new Error("Invalid Visio package entry.");
+  }
   const xml = (name: string, expected: string) => {
     const data = files.get(name);
     if (!data) throw new Error(`Missing Visio package part ${name}.`);
@@ -112,14 +118,16 @@ export function readVisio(bytes: Uint8Array, fileName: string) {
   };
   const main = relationships("").find((rel) => rel.type === "document");
   if (!main) throw new Error("Missing Visio document relationship.");
-  xml(main.path, "VisioDocument");
+  const drawing = xml(main.path, "VisioDocument");
+  const styles = new Map(children(child(drawing, "StyleSheets") ?? drawing, "StyleSheet").map((sheet) => [sheet.attrs.ID ?? "", sheet]));
   const indexes = relationships(main.path);
   const readIndex = (kind: "Master" | "Page"): VisioPart[] => {
     const plural = `${kind}s`;
     const index = indexes.find((rel) => rel.type === plural.toLowerCase());
     if (!index) return [];
     const links = relationships(index.path);
-    return children(xml(index.path, plural), kind).map((entry, i) => {
+    const entries = children(xml(index.path, plural), kind);
+    const parts = entries.map((entry, i): VisioPart => {
       const id = child(entry, "Rel")?.attrs["r:id"];
       const link = links.find((rel) => id && rel.id === id && rel.type === kind.toLowerCase());
       if (!link) throw new Error(`Missing Visio ${kind.toLowerCase()} relationship.`);
@@ -129,9 +137,17 @@ export function readVisio(bytes: Uint8Array, fileName: string) {
         name: entry.attrs.Name ?? entry.attrs.NameU ?? `${kind} ${i + 1}`,
         contents: xml(link.path, `${kind}Contents`),
         settings: child(entry, "PageSheet"),
+        styles,
         image: (imageId) => files.get(images.find((rel) => rel.id === imageId)?.path ?? ""),
       };
     });
+    entries.forEach((entry, i) => {
+      const back = entry.attrs.BackPage;
+      if (back) parts[i]!.back = parts.find((part) => part.id === back && part !== parts[i]);
+    });
+    // Background pages show under the pages that use them, not as pages of their own.
+    const front = parts.filter((_, i) => entries[i]!.attrs.Background !== "1");
+    return front.length ? front : parts;
   };
   return { masters: readIndex("Master"), pages: readIndex("Page") };
 }
