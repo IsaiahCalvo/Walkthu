@@ -15,8 +15,8 @@ type State = {
   readyFor: string | null;
   /** The walkthrough in front whose next press on a page puts a comment there. */
   armedFor: string | null;
-  /** The spot of a comment that is being written. */
-  draft: (PinSpot & { walkthroughId: string }) | null;
+  /** The spot of a comment that is being written. `returned`: its words came back after the page went. */
+  draft: (PinSpot & { walkthroughId: string; returned?: boolean }) | null;
   /** The comment whose card is open on the page. */
   openId: string | null;
   /** A comment being dragged, shown where the pointer has it. */

@@ -59,6 +59,7 @@ import { canFlipMark, flipMarks } from "../selection/flip-marks";
 import { ApplyToPagesDialog } from "./apply-to-pages-dialog";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { hasBlockingEscapeOverlay } from "../use-viewer-tool-state";
+import { isCoarse } from "../selection/use-live-text-pick";
 import { usePickPresence } from "../selection/pick-presence";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import { quickEditActions } from "../quick-edit-actions";
@@ -5803,6 +5804,20 @@ function PageStrokeOverlay({
     window.addEventListener("pointerdown", onOutsidePointerDown, true);
     return () => window.removeEventListener("pointerdown", onOutsidePointerDown, true);
   }, [textEditAnnotationId]);
+  // A phone ends an app in the background with no word at all: going behind is
+  // the last it hears, so the words are saved then (KAL-1018). On window, first:
+  // the savers listen for the same event on the document. A computer keeps the
+  // page, and keeps typing.
+  useEffect(() => {
+    if (!textTypingOpen) return;
+    const onBehind = () => {
+      if (document.visibilityState !== "hidden" || !isCoarse()) return;
+      if (textDraftRef.current) commitTextDraftRef.current();
+      commitTextEditRef.current();
+    };
+    window.addEventListener("visibilitychange", onBehind, true);
+    return () => window.removeEventListener("visibilitychange", onBehind, true);
+  }, [textTypingOpen]);
   // Voice control, VoiceOver and switches click with no press before it (detail
   // 0), so neither box above closed: Undo then took the box away, new words and
   // all. The words are saved first, and the click does its work after (KAL-1048).
