@@ -1,7 +1,9 @@
 import type { Dispatch } from "react";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { dropPendingMedia, keepPendingMedia, uploadsInFlight, type PendingMedia } from "@/lib/pending-media";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { audioRefusal, normalizeAudioMime, uploadPinAudio, type UploadPinAudioArgs } from "@/lib/pin-audio";
+import type { AudioRecorderHandle } from "./audio-recorder";
 import type { PinLayerAction } from "./pin-state";
 import { showUploadedAudio } from "./show-uploaded-audio";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
@@ -77,6 +79,37 @@ export async function uploadOrKeepAudio({
     }
   }
   return { state: "failed", reason: result.reason };
+}
+
+type Recording = Parameters<typeof uploadOrKeepAudio>[0];
+
+/**
+ * Stops a recording whose pop-up or window is being closed, and puts it on the
+ * Node: Escape or a press outside must not throw away what was said (KAL-1017).
+ * Under a second is a slip of the hand, and goes.
+ */
+export async function keepClosedRecording(recorder: AudioRecorderHandle, to: Omit<Recording, "clip"> & { nodeId: string }) {
+  if (recorder.getElapsedMs() < 1000) return recorder.cancel();
+  const { nodeId, ...rest } = to;
+  const { blob, mimeType, fileExtension, durationMs } = await recorder.stop();
+  const capturedAtMs = Date.now();
+  await saveClosedRecording({
+    ...rest,
+    clip: { nodeId, blob, fileName: `recording-${capturedAtMs}.${fileExtension}`, fileType: mimeType, durationMs, capturedAtMs },
+  });
+}
+
+async function saveClosedRecording(recording: Recording) {
+  const outcome = await uploadOrKeepAudio(recording);
+  if (outcome.state === "failed") offerRecordingAgain(recording, outcome.reason);
+  else showToast("Recording saved on the Node", "success");
+}
+
+/** A recording that didn't save, once the place that showed it is closed. */
+export function offerRecordingAgain(recording: Recording, reason: string) {
+  showToast(`Recording not saved. ${reason}`, "error", {
+    action: { label: "Try again", onClick: () => void saveClosedRecording(recording) },
+  });
 }
 
 /** Sends one kept clip. "offline" leaves it on the device. */

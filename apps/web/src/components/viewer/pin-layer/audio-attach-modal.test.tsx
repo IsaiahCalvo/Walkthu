@@ -132,6 +132,31 @@ describe("AudioAttachModal file pick (Walkthu #361)", () => {
     expect(uploadMock).toHaveBeenLastCalledWith(expect.objectContaining({ nodeId: "node-1", blob, durationMs: 4_000 }));
   });
 
+  it.each([[3_000, 1], [200, 0]])("closing it after %i ms of recording saves the sound %i times", async (elapsed, saves) => {
+    const blob = new Blob(["speech"], { type: "audio/webm" });
+    const cancel = vi.fn();
+    vi.mocked(startAudioRecording).mockResolvedValue({
+      stop: async () => ({ blob, mimeType: "audio/webm", fileExtension: "webm", durationMs: elapsed }),
+      cancel,
+      getElapsedMs: () => elapsed,
+      getLevel: () => 0,
+      readWaveform: vi.fn(),
+    } as unknown as Awaited<ReturnType<typeof startAudioRecording>>);
+    uploadMock.mockClear();
+    uploadMock.mockResolvedValue({
+      ok: true, audioId: "audio-1", createdDuringRecordingId: null, createdDuringRecordingStartedAt: null,
+    });
+    const onClose = vi.fn();
+    render(<AudioAttachModal open nodeId="node-1" onClose={onClose} />);
+    fireEvent.click(screen.getByRole("button", { name: "Start recording" }));
+    await screen.findByRole("button", { name: "Stop & save" });
+    fireEvent.click(screen.getByRole("button", { name: "Close add-audio dialog" }));
+    expect(onClose).toHaveBeenCalled();
+    await Promise.resolve();
+    await waitFor(() => expect(uploadMock).toHaveBeenCalledTimes(saves));
+    expect(cancel).toHaveBeenCalledTimes(1 - saves);
+  });
+
   it("offers only what works: record or upload", () => {
     render(<AudioAttachModal open nodeId="node-1" onClose={vi.fn()} />);
     expect(screen.queryByText(/Phase 5/)).toBeNull();

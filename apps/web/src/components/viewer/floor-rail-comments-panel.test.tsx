@@ -152,6 +152,26 @@ describe("Comments panel", () => {
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/walkthroughs/${W}?comment=${id}`);
   });
 
+  it("follows a comment link once, and says so when the comment is gone (KAL-1017)", async () => {
+    const id = "22222222-2222-4222-8222-222222222222";
+    rows.push(row({ id, body: "Open me" }));
+    const show = vi.fn();
+    window.history.replaceState(null, "", `/walkthroughs/${W}?comment=${id}`);
+    const mount = renderPanel(show);
+    await waitFor(() => expect(show).toHaveBeenCalledTimes(1));
+    expect(window.location.search).toBe("");
+    mount.unmount();
+    renderPanel(show);
+    await screen.findByText("Open me");
+    expect(show).toHaveBeenCalledTimes(1);
+    cleanup();
+
+    window.history.replaceState(null, "", `/walkthroughs/${W}?comment=33333333-3333-4333-8333-333333333333`);
+    renderPanel();
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith("That comment isn’t in this document any more.", "info"), { timeout: 7000 });
+    expect(window.location.search).toBe("");
+  }, 10_000);
+
   it("asks the page for the spot of a page comment, and writes here where no page answers", async () => {
     renderPanel();
     await screen.findByText(/No comments yet/);

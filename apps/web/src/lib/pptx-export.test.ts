@@ -30,7 +30,7 @@ it("gives each Node with photos a slide of them, and says what is left out (#844
   ], new Map([["a", [photo, photo]]]), new Map([["a", 1], ["b", 2]]));
   const parts = unzipSync(bytes);
   const slide = strFromU8(parts["ppt/slides/slide2.xml"]);
-  expect(slide).toContain("CAM1 — Photos");
+  expect(slide).toContain("CAM1: Photos");
   expect(slide).toContain("1 more photo is not in this file.");
   // A Node whose photos all failed still says so.
   expect(strFromU8(parts["ppt/slides/slide3.xml"])).toContain("2 more photos are not in this file.");
@@ -47,9 +47,9 @@ it("puts every photo of a Node on slides that carry its name", async () => {
   const parts = unzipSync(bytes);
   const slides = [2, 3, 4].map((n) => strFromU8(parts[`ppt/slides/slide${n}.xml`]));
   expect(slides.map((slide) => slide.match(/<p:pic>/g)?.length)).toEqual([4, 4, 1]);
-  expect(slides[0]).toContain("Door 1 — Photos");
-  expect(slides[1]).toContain("Door 1, continued — Photos");
-  expect(slides[2]).toContain("Door 1, continued — Photos");
+  expect(slides[0]).toContain("Door 1: Photos");
+  expect(slides[1]).toContain("Door 1, continued: Photos");
+  expect(slides[2]).toContain("Door 1, continued: Photos");
   expect(parts["ppt/slides/slide5.xml"]).toBeUndefined();
 });
 
@@ -64,7 +64,7 @@ it("carries the walk's note, each Node's place, and the whole of a long note", a
   const parts = unzipSync(bytes);
   const slides = Object.keys(parts).filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name)).sort()
     .map((name) => strFromU8(parts[name]!));
-  expect(slides[0]).toContain("Alpine — Walk notes");
+  expect(slides[0]).toContain("Alpine: Walk notes");
   expect(slides[0]).toContain("Park at the back gate.");
   expect(slides[1]).toContain("Main · East · 1 · Lobby");
   expect(slides[1]).toContain("Check the lock");

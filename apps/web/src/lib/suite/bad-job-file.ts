@@ -4,3 +4,5 @@ export class BadJobFile extends Error {
 }
 
 export const DAMAGED_JOB_FILE = "This job file is damaged or incomplete. Ask for it to be sent again.";
+
+export const NEWER_JOB_FILE = "This job file comes from a newer version of the app. Reload this page, then try again.";

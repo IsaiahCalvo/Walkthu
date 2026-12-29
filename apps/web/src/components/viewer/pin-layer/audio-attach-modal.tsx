@@ -23,7 +23,7 @@ import { startAudioRecording, formatDuration, type AudioRecorderHandle } from ".
 import { ACCEPT_AUDIO, audioTypeFor } from "@/lib/pin-audio";
 import { Spinner } from "@/components/spinner";
 import type { PinLayerAction } from "./pin-state";
-import { uploadOrKeepAudio, type AudioClip } from "./audio-upload-or-keep";
+import { keepClosedRecording, offerRecordingAgain, uploadOrKeepAudio, type AudioClip } from "./audio-upload-or-keep";
 import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 
 export { ACCEPT_AUDIO };
@@ -206,7 +206,10 @@ export function AudioAttachModal({
     setPermissionError(null);
     setUnsavedClip(null);
     try {
-      recorderRef.current = await startAudioRecording();
+      const recorder = await startAudioRecording();
+      // Closed while the browser asked about the microphone: let it go.
+      if (openNodeIdRef.current !== nodeId) return recorder.cancel();
+      recorderRef.current = recorder;
       setRecording(true);
       setElapsedMs(0);
       setMicLevel(0);
@@ -222,9 +225,10 @@ export function AudioAttachModal({
   }
 
   async function handleStopRecording() {
-    if (!recorderRef.current || !nodeId) return;
-    const { blob, mimeType, fileExtension, durationMs } = await recorderRef.current.stop();
+    const recorder = recorderRef.current;
+    if (!recorder || !nodeId) return;
     recorderRef.current = null;
+    const { blob, mimeType, fileExtension, durationMs } = await recorder.stop();
     setRecording(false);
     setMicLevel(0);
     setWaveSamples(new Uint8Array(new ArrayBuffer(512)));
@@ -294,9 +298,11 @@ export function AudioAttachModal({
   }
 
   function handleClose() {
-    // Cancel any in-progress recording and release the mic indicator.
-    if (recorderRef.current) recorderRef.current.cancel();
+    // Escape, the cross and a press outside must not throw away what was said:
+    // the recording stops and goes on the Node, where it can be deleted.
+    if (recorderRef.current && nodeId) void keepClosedRecording(recorderRef.current, { dispatch, walkthroughId, nodeId });
     recorderRef.current = null;
+    if (unsavedClip && !uploading) offerRecordingAgain({ dispatch, walkthroughId, clip: unsavedClip }, permissionError ?? "");
     setRecording(false);
     setMicLevel(0);
     setWaveSamples(new Uint8Array(new ArrayBuffer(512)));

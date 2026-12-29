@@ -84,6 +84,10 @@ it.each(["../pages/one.pdf", "pages/../one.pdf", "media/one.pdf", "pages//one.pd
   }))).rejects.toThrow(/job file is damaged/);
 });
 
+it("says a job file from a newer app is newer, not damaged (KAL-1017)", async () => {
+  await expect(parseImportKvjob(await job({}, { version: 2 }))).rejects.toThrow(/newer version/);
+});
+
 it("reads an older package that counts pages across the job (#743)", async () => {
   const files = { "pages/a.pdf": await pdfOf(100), "pages/b.pdf": await pdfOf(200, 300) };
   const { pages } = await parseImportKvjob(await job(files, {
