@@ -1,6 +1,7 @@
 import {
-  planConfigFor,
+  storageGbFor,
   type AccountPlan,
+  type BillingPlanId,
 } from "@/lib/account-plan";
 import { dbErrorReason } from "@/lib/db-error-reason";
 
@@ -18,9 +19,10 @@ export type StorageQuotaResult =
 export async function assertWalkthroughStorageAvailable(input: {
   supabase: StorageQuotaClient;
   plan: AccountPlan;
+  billingPlanId?: BillingPlanId;
   additionalBytes: number;
 }): Promise<StorageQuotaResult> {
-  const storageGb = planConfigFor(input.plan ?? "free").storageGb;
+  const storageGb = storageGbFor(input.plan ?? "free", input.billingPlanId);
   if (storageGb === null) {
     return { ok: true, usedBytes: 0, limitBytes: null };
   }

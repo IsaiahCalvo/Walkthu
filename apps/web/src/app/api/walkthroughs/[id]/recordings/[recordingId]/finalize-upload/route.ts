@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { accountPlanFromMetadata } from "@/lib/account-plan";
+import { accountPlanFromMetadata, billingPlanIdFromMetadata } from "@/lib/account-plan";
 import {
   finalizeMobileAudioUpload,
   parseAudioFinalizationBody,
@@ -59,18 +59,21 @@ export async function POST(request: Request, context: FinalizeRouteContext) {
 
   const metadata = auth.user.user_metadata as Record<string, unknown>;
   const appMetadata = auth.user.app_metadata as Record<string, unknown>;
-  const personalPlan = accountPlanFromMetadata(
+  const planFacts = [
     metadata,
     auth.user.email,
     process.env,
     appMetadata,
-  );
+  ] as const;
+  const personalPlan = accountPlanFromMetadata(...planFacts);
+  const personalBillingPlanId = billingPlanIdFromMetadata(...planFacts);
   const result = await finalizeMobileAudioUpload(
     {
       userId: auth.user.id,
       walkthroughId,
       recordingId,
       personalPlan,
+      personalBillingPlanId,
       ...parsed.value,
     },
     createSupabaseAudioFinalizationBoundary({

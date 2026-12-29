@@ -184,6 +184,8 @@ describe("a Node's place in the walkthrough's audio", () => {
     render(audioTab(null));
     expect(screen.queryByText("Timestamp")).toBeNull();
     expect(document.querySelector('[title*="Phase 5"]')).toBeNull();
-    expect(screen.getByText("Start a walkthrough to attach audio to this node.")).toBeTruthy();
+    // Record and Upload stand right above and need no walkthrough.
+    expect(screen.getByRole("button", { name: "Record" })).toBeTruthy();
+    expect(screen.queryByText(/Start a walkthrough/)).toBeNull();
   });
 });

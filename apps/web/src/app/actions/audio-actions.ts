@@ -465,6 +465,7 @@ export async function createWalkthroughRecordingUploadUrlAction(
       startedAt: rec.started_at,
       endedAt: rec.ended_at,
       personalPlan: user.accountPlan,
+      personalBillingPlanId: user.billingPlanId,
     },
     createSupabaseAudioUploadAuthorizationBoundary({ admin }),
   );
@@ -630,6 +631,7 @@ export async function attachWalkthroughRecordingStoragePathAction(
       startedAt: rec.started_at,
       endedAt: rec.ended_at,
       personalPlan: user.accountPlan,
+      personalBillingPlanId: user.billingPlanId,
     },
     createSupabaseAudioFinalizationBoundary({ admin }),
   );

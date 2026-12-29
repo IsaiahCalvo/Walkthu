@@ -142,37 +142,6 @@ function selectSingle<T>(query: unknown): Promise<{ data: T | null; error: { mes
   return readOne<T>(typeof withSingle.single === "function" ? withSingle.single() : selected);
 }
 
-export async function createPendingEnterpriseOrganization(input: {
-  supabase: SupabaseLike;
-  userId: string;
-  companyName: string;
-}): Promise<
-  | { ok: true; organizationId: string; organizationName: string; slug: string }
-  | { ok: false; reason: string }
-> {
-  const organizationName = input.companyName.trim();
-  if (!organizationName) return { ok: false, reason: "Company name is required." };
-  if (organizationName.length > 120) {
-    return { ok: false, reason: "Company name must be 120 characters or less." };
-  }
-
-  const baseSlug = organizationSlugFromName(organizationName);
-  const slug = `${baseSlug}-${randomBytes(2).toString("hex")}`.slice(0, 65);
-  const insert = input.supabase.from("organizations").insert?.({
-    name: organizationName,
-    slug,
-    plan: "enterprise",
-    billing_status: "pending",
-    seat_count: 3,
-    created_by: input.userId,
-  });
-  const { data, error } = await selectSingle<{ id: string }>(insert);
-  if (error || !data) {
-    return { ok: false, reason: dbErrorReason(error, "Could not create the workspace. Try again.") };
-  }
-  return { ok: true, organizationId: data.id, organizationName, slug };
-}
-
 type QueryResult<T> = { data: T | null; error: { message: string } | null };
 
 async function queryResult<T>(value: unknown): Promise<QueryResult<T>> {

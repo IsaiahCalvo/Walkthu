@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { accountPlanFromMetadata } from "@/lib/account-plan";
+import { accountPlanFromMetadata, billingPlanIdFromMetadata } from "@/lib/account-plan";
 import { authorizeMobileAudioUpload } from "@/lib/audio-upload-authorization";
 import { parseAudioFinalizationBody } from "@/lib/audio-upload-finalization";
 import {
@@ -43,18 +43,21 @@ export async function POST(request: Request, context: AuthorizeRouteContext) {
   const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
   if (authError || !auth.user) return unauthorizedResponse();
 
-  const personalPlan = accountPlanFromMetadata(
+  const planFacts = [
     auth.user.user_metadata as Record<string, unknown>,
     auth.user.email,
     process.env,
     auth.user.app_metadata as Record<string, unknown>,
-  );
+  ] as const;
+  const personalPlan = accountPlanFromMetadata(...planFacts);
+  const personalBillingPlanId = billingPlanIdFromMetadata(...planFacts);
   const result = await authorizeMobileAudioUpload(
     {
       userId: auth.user.id,
       walkthroughId,
       recordingId,
       personalPlan,
+      personalBillingPlanId,
       ...parsed.value,
     },
     createSupabaseAudioUploadAuthorizationBoundary({ admin }),

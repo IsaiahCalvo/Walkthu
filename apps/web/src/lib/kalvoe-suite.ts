@@ -7,7 +7,8 @@ import "server-only";
 //   - suite-entitlement (keyed with KALVOE_SUITE_KEY, which must match
 //     SUITE_ENTITLEMENT_KEY on Survey's Supabase project) answers the apps an
 //     email holds, or makes a Stripe billing page for it.
-// A Walkthru or Suite plan turns on Pro 50 here. It is written to the user's
+// A Walkthru plan turns on Pro here, and a Suite plan turns on Pro with the
+// Suite's storage. It is written to the user's
 // app_metadata with plan_source "kalvoe_suite", so only a plan that came from
 // the suite is ever taken away when the suite plan ends.
 
@@ -40,22 +41,25 @@ export function suitePlanPatch(
   status: SuiteStatus,
 ): SuitePlanPatch {
   const holdsWalkthru = status.apps.includes("walkthru");
-  // Only the exact plan the suite grants (Pro 50, with no Walkthru Stripe
+  const granted = status.plans.some((held) => held.plan === "suite") ? "pro_suite" : "pro_50";
+  const held = appMeta.billing_plan_id ?? appMeta.billingPlanId;
+  // Only the exact plans the suite grants (with no Walkthru Stripe
   // subscription) is taken back. A stale plan_source on a plan bought later
   // on Walkthru's own Stripe page never sends a paying account to Free (#543).
   const fromSuite =
     appMeta.plan_source === KALVOE_SUITE_SOURCE &&
-    (appMeta.billing_plan_id ?? appMeta.billingPlanId) === "pro_50" &&
+    (held === "pro_50" || held === "pro_suite") &&
     !appMeta.stripe_subscription_id;
   const plan = appMeta.account_plan ?? appMeta.accountPlan;
   const isFree = plan === undefined || plan === null || plan === "free";
 
-  if (holdsWalkthru && isFree) {
+  // Free, or moved between Walkthru Pro and the Suite.
+  if (holdsWalkthru && (isFree || (fromSuite && held !== granted))) {
     return {
       kind: "grant",
       patch: {
         account_plan: "pro",
-        billing_plan_id: "pro_50",
+        billing_plan_id: granted,
         plan_source: KALVOE_SUITE_SOURCE,
         cloud_transcription_minutes: null,
         max_transcription_minutes: null,

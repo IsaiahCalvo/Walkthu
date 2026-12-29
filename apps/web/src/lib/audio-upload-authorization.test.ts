@@ -87,7 +87,7 @@ describe("audio upload authorization", () => {
       expect.objectContaining({
         organizationId: "organization-1",
         plan: "enterprise",
-        quotaLimitBytes: null,
+        quotaLimitBytes: 100 * 1024 * 1024 * 1024,
         reservedBytes: 50 * 1024 * 1024,
       }),
     );

@@ -931,6 +931,7 @@ export async function updateTemplateNodeTypeAction(input: {
         storagePath: input.iconStoragePath,
         maxBytes: MAX_NODE_TYPE_ICON_BYTES,
         plan: user.accountPlan,
+        billingPlanId: user.billingPlanId,
         allowedMimeTypes: ALLOWED_NODE_TYPE_ICON_MIME,
       });
       if (!actualUpload.ok) {

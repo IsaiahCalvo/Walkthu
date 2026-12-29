@@ -1,6 +1,7 @@
 // Survey's suite file of colours, motion and bar sizes (src/styles/suite-tokens.css,
 // made from SUITE-RULES) and its file of icons (src/utils/suiteIcons.js, made from
-// its Icons.jsx), mirrored byte for byte into apps/web/src/vendor/survey-look/
+// its Icons.jsx), and its rule for black pictures on Dark pages
+// (src/utils/lightInkPictures.js), mirrored byte for byte into apps/web/src/vendor/survey-look/
 // (KAL-966, KAL-1023). Survey holds the one copy; globals.css points Walkthru's
 // names at the first, components/ui/suite-icon.tsx draws from the second.
 // The tool glyphs the bars use as masks (public/survey-icons/tools/*.svg) are
@@ -18,8 +19,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-look");
-/** Survey files copied in. Each must import nothing, so the copy runs as it is. */
-export const FILES = Object.freeze(["src/styles/suite-tokens.css", "src/utils/suiteIcons.js"]);
+/** Survey files copied in. Each may import only a package both apps have, or a STAND_IN, so the copy runs as it is. */
+export const FILES = Object.freeze(["src/styles/suite-tokens.css", "src/utils/suiteIcons.js", "src/utils/lightInkPictures.js"]);
+/** What a copied file may import: `./darkPages.js` is Walkthru's own, beside the copy. */
+const ALLOWED_IMPORTS = ["react", "./darkPages.js"];
 
 export const TOOL_ROOT = path.join(REPO_ROOT, "apps/web/public/survey-icons/tools");
 /** Each tool glyph's file name, and the icon it holds. */
@@ -104,7 +107,8 @@ function readSurvey(surveyRoot) {
     const full = path.join(surveyRoot, file);
     if (!existsSync(full)) throw new Error(`Survey has no ${file}`);
     const bytes = readFileSync(full);
-    if (/^\s*import\s|\bimport\(|\brequire\(/m.test(bytes.toString("utf8"))) {
+    const source = bytes.toString("utf8").replace(/^import\s[^;]*?\sfrom\s+['"]([^'"]+)['"];?$/gm, (line, from) => (ALLOWED_IMPORTS.includes(from) ? "" : line));
+    if (/^\s*import\s|\bimport\(|\brequire\(/m.test(source)) {
       throw new Error(`${file} imports another module now; teach scripts/sync-survey-look.mjs to follow it`);
     }
     return { file, bytes };

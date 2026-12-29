@@ -1,6 +1,6 @@
 import "server-only";
 
-import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
+import { storageGbFor, type AccountPlan, type BillingPlanId } from "@/lib/account-plan";
 import {
   audioUploadStoragePath,
   canonicalAudioStoragePath,
@@ -18,6 +18,7 @@ export type MobileAudioUploadAuthorizationInput =
     walkthroughId: string;
     recordingId: string;
     personalPlan: AccountPlan;
+    personalBillingPlanId?: BillingPlanId;
   };
 
 export type AudioUploadAuthorizationResult =
@@ -191,7 +192,7 @@ async function authorizeMobileAudioUploadAttempt(
       }
     }
 
-    const storageGb = planConfigFor(plan).storageGb;
+    const storageGb = storageGbFor(plan, input.personalBillingPlanId);
     const reservation = await boundary.reserveQuota({
       recordingId: input.recordingId,
       ownerId: input.userId,

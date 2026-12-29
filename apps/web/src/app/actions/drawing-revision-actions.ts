@@ -121,6 +121,7 @@ export async function startDrawingRevisionAction(
   const quota = await assertWalkthroughStorageAvailable({
     supabase,
     plan: user.accountPlan,
+    billingPlanId: user.billingPlanId,
     additionalBytes: input.fileSize + (preview?.fileSize ?? 0),
   });
   if (!quota.ok) return { ok: false, reason: quota.reason };
@@ -277,6 +278,7 @@ export async function finishDrawingRevisionAction(
     storagePath: source.storage_path as string,
     maxBytes: MAX_UPLOAD_BYTES,
     plan: user.accountPlan,
+    billingPlanId: user.billingPlanId,
     rejectSvg: true,
     allowedMimeTypes: ALLOWED_MIME,
   });
