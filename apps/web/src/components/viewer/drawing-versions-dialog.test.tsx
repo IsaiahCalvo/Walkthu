@@ -35,7 +35,7 @@ it("retries a failed history lookup and closes only the failed preview tab", asy
   vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
   openVersion.mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ ok: true, url: "/old" });
   render(<DrawingVersionsDialog {...ref} pageLabel="Page 3" onClose={vi.fn()} onRevised={vi.fn()} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Retry loading versions" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Plan 2.pdf")).toBeTruthy();
   expect(screen.getByText("Plan 1.pdf")).toBeTruthy();
   const open = screen.getByRole("button", { name: "Open" });

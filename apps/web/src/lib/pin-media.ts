@@ -84,13 +84,13 @@ async function putToSignedUrl(
     xhr.onerror = () =>
       resolve({
         ok: false,
-        reason: "Upload failed — check your connection.",
+        reason: "Upload failed. Check your connection.",
         transient: true,
       });
     xhr.ontimeout = () =>
       resolve({
         ok: false,
-        reason: "Upload session expired — try again.",
+        reason: "Upload session expired. Try again.",
         transient: true,
       });
     xhr.send(file);
@@ -112,7 +112,7 @@ type PrepAndUploadResult =
       leftAssetId?: string;
     };
 
-const NO_ANSWER = "Upload failed — check your connection.";
+const NO_ANSWER = "Upload failed. Check your connection.";
 
 /**
  * Asks the server to check a sent file and show it. "no answer" when the
@@ -283,7 +283,7 @@ export async function uploadPinMedia(args: {
   if (!kind) {
     return {
       ok: false,
-      reason: "That file type isn't supported — try a photo or video.",
+      reason: "That file type isn't supported. Try a photo or video.",
       code: "unsupported_format",
     };
   }
@@ -291,7 +291,7 @@ export async function uploadPinMedia(args: {
     return { ok: false, reason: "This file is empty.", code: "empty" };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return { ok: false, reason: "File too large — 50 MB max.", code: "too_large" };
+    return { ok: false, reason: "File too large. The most is 50 MB.", code: "too_large" };
   }
 
   // The last try may have landed without an answer: finish that one first. A
@@ -357,13 +357,13 @@ export async function uploadWalkthroughMedia(args: {
   if (!kind) {
     return {
       ok: false,
-      reason: "That file type isn't supported — try a photo or video.",
+      reason: "That file type isn't supported. Try a photo or video.",
       code: "unsupported_format",
     };
   }
   if (file.size <= 0) return { ok: false, reason: "This file is empty.", code: "empty" };
   if (file.size > MAX_UPLOAD_BYTES) {
-    return { ok: false, reason: "File too large — 50 MB max.", code: "too_large" };
+    return { ok: false, reason: "File too large. The most is 50 MB.", code: "too_large" };
   }
 
   if (resumeAssetId) {

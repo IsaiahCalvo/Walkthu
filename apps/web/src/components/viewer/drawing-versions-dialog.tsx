@@ -171,7 +171,7 @@ export function DrawingVersionsDialog({
                 setAttempt((value) => value + 1);
               }}
             >
-              Retry loading versions
+              Try again
             </button>
           </div>
         ) : null}

@@ -86,7 +86,7 @@ export async function uploadPinAudio(args: UploadPinAudioArgs): Promise<UploadPi
   } catch {
     // With no connection a server action rejects. Left inside a transition,
     // that closes the whole walkthrough (KAL-687), clip and all.
-    return { ok: false, reason: "Upload failed — check your connection.", code: "transport", transient: true };
+    return { ok: false, reason: "Upload failed. Check your connection.", code: "transport", transient: true };
   }
 }
 
@@ -114,7 +114,7 @@ export function audioRefusal(blob: Blob, fileType: string): Extract<UploadPinAud
     return { ok: false, reason: "This audio is empty. Try again.", code: "empty" };
   }
   if (blob.size > MAX_UPLOAD_BYTES) {
-    return { ok: false, reason: "File too large — 50 MB max.", code: "too_large" };
+    return { ok: false, reason: "File too large. The most is 50 MB.", code: "too_large" };
   }
   return null;
 }
@@ -171,9 +171,9 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
               ),
             );
       xhr.onerror = () =>
-        reject(new Error("Upload failed — check your connection."));
+        reject(new Error("Upload failed. Check your connection."));
       xhr.ontimeout = () =>
-        reject(new Error("Upload session expired — try again."));
+        reject(new Error("Upload session expired. Try again."));
       xhr.send(blob);
     });
   } catch (err) {
@@ -189,7 +189,7 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
   }).catch(() => null);
   if (!finalize) {
     await discardUpload(prep.mediaAssetId);
-    return { ok: false, reason: "Upload failed — check your connection.", code: "transport", transient: true };
+    return { ok: false, reason: "Upload failed. Check your connection.", code: "transport", transient: true };
   }
   if (!finalize.ok) {
     await discardUpload(prep.mediaAssetId);

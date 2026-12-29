@@ -400,7 +400,7 @@ describe("auth actions", () => {
       signInAction(credentials("person@example.com", "valid-password")),
     );
     const timeoutUrl = new URL(gatewayTimeout.url, "https://x.example");
-    expect(timeoutUrl.searchParams.get("error")).toBe("Sign-in timed out — please try again.");
+    expect(timeoutUrl.searchParams.get("error")).toBe("Sign-in timed out. Please try again.");
     expect(timeoutUrl.searchParams.get("error")).not.toContain("Email or password is incorrect");
 
     signInWithPasswordMock.mockResolvedValueOnce({
@@ -436,7 +436,7 @@ describe("auth actions", () => {
       const redirected = await pending;
       const url = new URL(redirected.url, "https://x.example");
       expect(url.pathname).toBe("/auth");
-      expect(url.searchParams.get("error")).toBe("Sign-in timed out — please try again.");
+      expect(url.searchParams.get("error")).toBe("Sign-in timed out. Please try again.");
     } finally {
       vi.useRealTimers();
     }

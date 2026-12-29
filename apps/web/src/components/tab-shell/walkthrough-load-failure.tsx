@@ -138,7 +138,7 @@ export function WalkthroughGone({
   return reason === "archived" ? (
     <WalkthroughLoadFailure
       title="This walkthrough is in Archive"
-      message="Restore it from Archive to open it again. Only its owner can."
+      message="Its owner can restore it from Archive to open it again."
       homeLink
     />
   ) : (

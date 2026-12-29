@@ -145,6 +145,9 @@ export const CONFIG = Object.freeze({
     "src/utils/rotationInputHelpers.js",
     "src/utils/snapGuides.js",
     "src/utils/swipeActions.js",
+    "src/utils/excel/excel-pages.ts",
+    "src/utils/visio/visio-page-import.ts",
+    "src/utils/visio/visio-read.ts",
   ],
   shims: [
     "src/agent/webmcp.js",
@@ -201,6 +204,13 @@ export const CONFIG = Object.freeze({
     "@embedpdf/engines/pdfium-direct-engine",
     "@embedpdf/pdfium/pdfium.wasm?url",
     "pdf-lib",
+    // The letters a PDF's own fonts lack, fetched only when an answer needs them.
+    "@pdf-lib/fontkit",
+    "regenerator-runtime/runtime.js",
+    "bidi-js",
+    // Opens a Visio drawing or a workbook.
+    "exceljs",
+    "fflate",
     "qrcode-generator",
     "react",
     "react-dom",
@@ -211,7 +221,7 @@ export const CONFIG = Object.freeze({
   local: ["README.md", "manifest.json", "index.js", "index.d.ts", "walkthru-engine.css"],
 });
 
-const SCANNED = /\.(m?jsx?)$/;
+const SCANNED = /\.(m?jsx?|ts)$/;
 const IMPORT_RE =
   /(?:^|[^.\w$-])(?:import|export)\s*(?:[\w$*{}\s,]+?\s*from\s*)?(['"])([^'"\n]+)\1|(?:^|[^.\w$])import\(\s*(['"])([^'"\n]+)\3\s*\)|new URL\(\s*(['"])([^'"\n]+)\5\s*,\s*import\.meta\.url/g;
 const FLAG_RE = /isFeatureOn\(\s*(['"])([\w-]+)\1/g;

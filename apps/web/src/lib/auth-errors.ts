@@ -13,7 +13,7 @@ export const SIGN_IN_INVALID_CREDENTIALS_MESSAGE =
 export const EMAIL_NOT_CONFIRMED_MESSAGE =
   "Confirm your email first: open the link we sent you, then sign in.";
 export const SIGN_IN_TIMEOUT_MESSAGE =
-  "Sign-in timed out — please try again.";
+  "Sign-in timed out. Please try again.";
 export const SIGN_IN_UNAVAILABLE_MESSAGE =
   "Sign-in is temporarily unavailable. Please try again in a moment.";
 export const SESSION_CHECK_UNAVAILABLE_MESSAGE =

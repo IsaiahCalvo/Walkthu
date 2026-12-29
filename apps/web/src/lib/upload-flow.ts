@@ -90,9 +90,9 @@ function putSignedUpload({
             ),
       );
     xhr.onerror = () =>
-      settle(() => reject(new Error("Upload failed — check your connection.")));
+      settle(() => reject(new Error("Upload failed. Check your connection.")));
     xhr.ontimeout = () =>
-      settle(() => reject(new Error("Upload session expired — try again.")));
+      settle(() => reject(new Error("Upload session expired. Try again.")));
     xhr.onabort = () =>
       settle(() => reject(new DOMException("Upload aborted", "AbortError")));
     signal.addEventListener("abort", abort, { once: true });

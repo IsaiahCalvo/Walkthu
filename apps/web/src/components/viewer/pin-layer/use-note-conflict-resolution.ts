@@ -13,7 +13,7 @@ import {
 import { clearDraft, readDraft, writeDraft } from "./pin-draft-persistence";
 
 const CONFLICT_SAVE_FAILED_MESSAGE =
-  "Couldn’t save right now. Both versions are kept — try again when online.";
+  "Couldn’t save right now. Both versions are kept. Try again when online.";
 
 type UseNoteConflictResolutionArgs = {
   draftStorageKey: string | null;

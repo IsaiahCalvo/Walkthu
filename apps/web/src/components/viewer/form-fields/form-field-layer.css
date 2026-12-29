@@ -4,7 +4,6 @@
 [data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > :is(input, textarea, select) {
   background-image: none;
   border: 0;
-  border-radius: 0;
   outline: none;
   /* Page units: the layer scales the control onto the page. */
   width: calc(var(--pdf-widget-page-w, 0) * 1px);
@@ -15,8 +14,8 @@
   background-color: rgba(60, 130, 255, 0.06);
 }
 
-[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > input:is([type="checkbox"], [type="radio"]) {
-  background-color: #fff;
+[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > :is(input:not([type="radio"]), textarea, select) {
+  border-radius: 0;
 }
 
 [data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > input:checked::before,

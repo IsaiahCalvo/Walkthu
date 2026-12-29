@@ -216,7 +216,7 @@ export function TemplateAppearanceEditor({
                     style={{ color: "var(--ink)" }}
                     data-tip={
                       selectedType && !readOnly
-                        ? `${selectedType.name} — Click to rename`
+                        ? `${selectedType.name}. Click to rename`
                         : selectedType?.name
                     }
                     data-tip-side="below"

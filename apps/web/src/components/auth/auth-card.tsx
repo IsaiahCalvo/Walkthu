@@ -321,7 +321,7 @@ export function AuthForms({
           onSubmit={handleActionSubmit(
             requestPasswordResetAction,
             "Could not send a reset link right now. Check your connection and try again.",
-            "Could not send a reset link right now. The sign-in service is unavailable—please try again in a moment.",
+            "Could not send a reset link right now. The sign-in service is unavailable. Please try again in a moment.",
             true,
           )}
           className={card}
@@ -356,7 +356,7 @@ export function AuthForms({
           onSubmit={handleActionSubmit(
             signInWithCompanyAction,
             "Could not start company sign-in right now. Check your connection and try again.",
-            "Could not start company sign-in right now. The sign-in service is unavailable—please try again in a moment.",
+            "Could not start company sign-in right now. The sign-in service is unavailable. Please try again in a moment.",
           )}
           className={card}
         >
@@ -391,7 +391,7 @@ export function AuthForms({
               onSubmit={handleActionSubmit(
                 signUpAction,
                 "Could not create your account right now. Check your connection and try again.",
-                "Could not create your account right now. The sign-in service is unavailable—please try again in a moment.",
+                "Could not create your account right now. The sign-in service is unavailable. Please try again in a moment.",
                 true,
               )}
             >
@@ -412,7 +412,7 @@ export function AuthForms({
               onSubmit={handleActionSubmit(
                 signInOrResend,
                 "Could not sign in right now. Check your connection and try again.",
-                "Could not sign in right now. The sign-in service is unavailable—please try again in a moment.",
+                "Could not sign in right now. The sign-in service is unavailable. Please try again in a moment.",
                 true,
               )}
             >
@@ -473,7 +473,7 @@ export function AuthForms({
               onSubmit={handleActionSubmit(
                 signInWithOAuthAction,
                 "Could not start sign-in right now. Check your connection and try again.",
-                "Could not start sign-in right now. The sign-in service is unavailable—please try again in a moment.",
+                "Could not start sign-in right now. The sign-in service is unavailable. Please try again in a moment.",
               )}
             >
               {nextField}

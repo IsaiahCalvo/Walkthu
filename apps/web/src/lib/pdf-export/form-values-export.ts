@@ -1,16 +1,14 @@
 import { PDFAcroCheckBox, PDFCheckBox, PDFName, type PDFDocument } from "pdf-lib";
 import type { FormValueRow } from "@/lib/form-values";
-import { applyFormFieldValuesToPdfDoc } from "@/vendor/survey-viewer/src/utils/pdfFormFieldExport.js";
+import { applyFormFieldValuesToPdfDoc, fontsForAnswers } from "@/vendor/survey-viewer/src/utils/pdfFormFieldExport.js";
 
 /**
  * Writes typed values into the PDF's own fields, which stay fields: whoever
  * gets the file can still correct a typo. Survey's writer does the work.
  */
-export function writeFormValues(pdfDoc: PDFDocument, rows: readonly FormValueRow[]): void {
-  applyFormFieldValuesToPdfDoc(
-    pdfDoc,
-    rows.map((row) => ({ ...row, pageNumber: 0 })),
-  );
+export async function writeFormValues(pdfDoc: PDFDocument, rows: readonly FormValueRow[]): Promise<void> {
+  const answers = rows.map((row) => ({ ...row, pageNumber: 0 }));
+  applyFormFieldValuesToPdfDoc(pdfDoc, answers, { fallbacks: (await fontsForAnswers(pdfDoc, answers)) as never[] });
   tickOneOfSeveral(pdfDoc, rows);
 }
 

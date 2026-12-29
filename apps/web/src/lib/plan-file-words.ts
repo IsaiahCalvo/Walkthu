@@ -1,7 +1,7 @@
 /** The words for a plan file that can't be added, the same wherever it is added. */
 export const UNSUPPORTED_FILE = "That file type isn’t supported. Use a PDF, PNG, JPG, HEIC or Visio (.vsdx) file.";
 export const EMPTY_FILE = "This file is empty.";
-export const TOO_LARGE_FILE = "File too large — 50 MB max.";
+export const TOO_LARGE_FILE = "File too large. The most is 50 MB.";
 export const NOT_A_PDF = "This file is not a PDF.";
 export const LOCKED_PDF =
   "This PDF is locked with a password. Save a copy without the password and add that one.";

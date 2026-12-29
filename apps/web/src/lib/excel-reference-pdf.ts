@@ -1,7 +1,7 @@
 import { Workbook } from "exceljs";
-import { excelPages } from "./excel-pages";
+import { excelPages } from "@/vendor/survey-viewer/src/utils/excel/excel-pages.ts";
 import { UNREADABLE_EXCEL } from "./plan-file-words";
-import { safeUnzip } from "./visio/safe-unzip";
+import { safeUnzip } from "@/vendor/survey-viewer/src/utils/visio/safe-unzip.ts";
 
 const MAX_WORKBOOK_BYTES = 12 * 1024 * 1024;
 const MAX_XML_BYTES = 32 * 1024 * 1024;

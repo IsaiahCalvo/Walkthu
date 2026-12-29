@@ -366,7 +366,7 @@ export async function createWalkthroughRecordingUploadUrlAction(
     return { ok: false, reason: "Missing recording reference." };
   if (input.sizeBytes <= 0) return { ok: false, reason: "Empty audio." };
   if (input.sizeBytes > MAX_UPLOAD_BYTES) {
-    return { ok: false, reason: "Audio too large (max 50 MB)." };
+    return { ok: false, reason: "Audio too large (the most is 50 MB)." };
   }
 
   const bareType = (input.mimeType ?? "").split(";")[0].trim().toLowerCase();

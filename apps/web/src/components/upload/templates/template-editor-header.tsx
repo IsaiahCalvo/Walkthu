@@ -121,7 +121,7 @@ export function TemplateEditorHeader({
               // line shows under the mouse; a click or Enter renames.
               className={`${readOnly ? "" : "rename-target cursor-text hover:border-[var(--edge)]"} inline-block w-auto max-w-full align-bottom origin-left border-b border-transparent p-0 pb-[2px] font-bold leading-[1.2] transition-[transform,color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] ${phone ? "overflow-visible whitespace-normal break-words text-[18px] tracking-[-0.4px]" : "truncate text-[22px] tracking-[-0.6px]"}`}
               style={{ color: "var(--ink)" }}
-              data-tip={readOnly ? template.name : `${template.name} — Click to rename`}
+              data-tip={readOnly ? template.name : `${template.name}. Click to rename`}
               data-tip-side="below"
             >
               {readOnly ? template.name : (

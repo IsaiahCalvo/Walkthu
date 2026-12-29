@@ -171,7 +171,7 @@ describe("TemplateEditorHeader", () => {
     // The desktop cuts a long name; the phone layout (useHomePhone, passed as
     // phone) wraps it instead.
     expect(heading.className).toContain("truncate");
-    expect(heading.getAttribute("data-tip")).toBe(`${longName} — Click to rename`);
+    expect(heading.getAttribute("data-tip")).toBe(`${longName}. Click to rename`);
     expect(heading.getAttribute("title")).toBeNull();
 
     // The name is its own rename button; there is no pencil beside it.

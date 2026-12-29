@@ -1,8 +1,7 @@
-// Uses the Visio package reader and renderer from Plot.
+// A Visio drawing comes in through Survey's reader, one copy for the apps.
 import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
-import { PDFDocument } from "pdf-lib";
-import { visioPagePdf } from "./visio/visio-page-import";
-import { readVisio } from "./visio/visio-read";
+import { visioPagesPdf } from "@/vendor/survey-viewer/src/utils/visio/visio-page-import.ts";
+import { readVisio } from "@/vendor/survey-viewer/src/utils/visio/visio-read.ts";
 
 export async function importVisioFloor(file: File): Promise<File> {
   if (!/\.vsdx$/i.test(file.name) || file.size > MAX_UPLOAD_BYTES) {
@@ -10,13 +9,7 @@ export async function importVisioFloor(file: File): Promise<File> {
   }
   const { pages, masters } = readVisio(new Uint8Array(await file.arrayBuffer()), file.name);
   if (!pages.length) throw new Error("The Visio drawing has no pages.");
-  const pdf = await PDFDocument.create();
-  for (const page of pages) {
-    const rendered = await PDFDocument.load((await visioPagePdf(page, masters)).bytes);
-    const [copy] = await pdf.copyPages(rendered, [0]);
-    pdf.addPage(copy);
-  }
-  return new File([new Uint8Array(await pdf.save())], file.name.replace(/\.vsdx$/i, ".pdf"), {
+  return new File([new Uint8Array(await visioPagesPdf(pages, masters))], file.name.replace(/\.vsdx$/i, ".pdf"), {
     type: "application/pdf",
   });
 }
