@@ -1,4 +1,4 @@
-# Draws each PDF in files/ with Windows' own PDF code (what Edge's file preview
+# Draws each PDF the app exported with Windows' own PDF code (what Edge's file preview
 # and the Photos app use), one picture a page.
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $null = [Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime]
@@ -10,7 +10,7 @@ $ofAction = ($methods | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameter
 function Get-Result($operation, $type) { $task = $ofResult.MakeGenericMethod($type).Invoke($null, @($operation)); $task.Wait(); $task.Result }
 $folder = Join-Path $env:OUT 'viewer'
 New-Item -ItemType Directory -Force $folder | Out-Null
-foreach ($pdf in Get-ChildItem (Join-Path $PSScriptRoot 'files/*.pdf')) {
+foreach ($pdf in Get-ChildItem (Join-Path $env:OUT 'app/*.pdf')) {
   $file = Get-Result ([Windows.Storage.StorageFile]::GetFileFromPathAsync($pdf.FullName)) ([Windows.Storage.StorageFile])
   $document = Get-Result ([Windows.Data.Pdf.PdfDocument]::LoadFromFileAsync($file)) ([Windows.Data.Pdf.PdfDocument])
   for ($i = 0; $i -lt $document.PageCount; $i++) {

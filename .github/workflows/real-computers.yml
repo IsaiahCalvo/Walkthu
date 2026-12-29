@@ -1,16 +1,16 @@
 name: Real Mac and Windows check
 
-# Uses the installed app, Safari and Edge the way a person with no account
+# Uses the installed app and Edge the way a person with no account
 # does (.github/real-computers/use.mjs), on GitHub's free machines, and opens
-# exported files in the Mac's and Windows' own viewers. It opens the live site
+# the exported PDF in the Mac's and Windows' own viewers. It opens the live site
 # signed out, so no account, token or database is used.
 #
-# To run it: add the label `real-computers` to a pull request (again on each
-# push while the label is on), or Actions > Run workflow. Nothing runs without
+# To run it: add the label `real-computers` to a pull request (take it
+# off and on again to run it once more), or Actions > Run workflow. Nothing runs without
 # the label. The run's artifact holds a picture of every step.
 on:
   pull_request:
-    types: [labeled, synchronize]
+    types: [labeled]
   workflow_dispatch:
 
 permissions:
@@ -29,8 +29,7 @@ jobs:
     name: Used by hand (${{ matrix.os }})
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (contains(github.event.pull_request.labels.*.name, 'real-computers') &&
-       (github.event.action != 'labeled' || github.event.label.name == 'real-computers'))
+      github.event.label.name == 'real-computers'
     strategy:
       fail-fast: false
       matrix:
@@ -45,11 +44,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - name: Why Safari is empty (temporary)
-        if: runner.os == 'macOS'
-        run: |
-          sudo safaridriver --enable
-          node ../.github/real-computers/safari-why.mjs || true
       - run: npm ci --no-audit --no-fund
       - run: node copy-site.mjs
       - run: npm run pack
@@ -62,17 +56,11 @@ jobs:
           cp -R /tmp/dmg/Walkthru.app /tmp/
           node ../.github/real-computers/use.mjs app /tmp/Walkthru.app/Contents/MacOS/Walkthru
 
-      - name: Safari
-        if: always() && runner.os == 'macOS'
-        run: |
-          sudo safaridriver --enable
-          node ../.github/real-computers/use.mjs safari
-
-      - name: Exported files in the Mac's own viewer
+      - name: The exported PDF in the Mac's own viewer
         if: always() && runner.os == 'macOS'
         run: |
           mkdir -p "$OUT/viewer"
-          for f in ../.github/real-computers/files/*; do qlmanage -t -s 1600 -o "$OUT/viewer" "$f" 2>&1 | tail -1; done
+          for f in "$OUT"/app/*.pdf; do qlmanage -t -s 1600 -o "$OUT/viewer" "$f" 2>&1 | tail -1; done
 
       - name: The installed app on Windows
         if: runner.os == 'Windows'
@@ -86,7 +74,7 @@ jobs:
         if: always() && runner.os == 'Windows'
         run: node ../.github/real-computers/use.mjs edge
 
-      - name: Exported PDFs in Windows' own viewer
+      - name: The exported PDF in Windows' own viewer
         if: always() && runner.os == 'Windows'
         shell: powershell
         run: ../.github/real-computers/windows-pdf.ps1

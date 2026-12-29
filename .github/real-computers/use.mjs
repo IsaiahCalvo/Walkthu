@@ -4,10 +4,11 @@
 // page, comes back later, exports and prints. No account, token or database.
 //   node use.mjs app <packaged app>   the installed desktop app
 //   node use.mjs edge | chrome        that browser, as installed
-//   node use.mjs safari               Safari itself, through safaridriver
+// Safari itself is not here: on GitHub's Mac its test driver shows an empty
+// window for every page, ours or not (Dec 29), and can't read a chosen file.
 // Pictures and exported files land in $OUT.
-import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
@@ -69,7 +70,6 @@ async function playwrightHands(page, close, reopen) {
     key: (chord) => page.keyboard.press(chord),
     type: (text) => page.keyboard.type(text),
     file: (css, file) => page.locator(css).first().setInputFiles(file),
-    reload: () => page.reload(),
     shot: (name) => page.screenshot({ path: path.join(OUT, `${name}.png`) }),
     close,
     reopen,
@@ -101,67 +101,10 @@ async function openBrowser(channel, profile) {
   return playwrightHands(page, () => context.close(), () => openBrowser(channel, profile));
 }
 
-const KEYS = { Meta: "\uE03D", Control: "\uE009", Shift: "\uE008", Alt: "\uE00A", Escape: "\uE00C", Enter: "\uE007", ArrowRight: "\uE014", ArrowLeft: "\uE012", ArrowDown: "\uE015", ArrowUp: "\uE013", Delete: "\uE017", Home: "\uE011", End: "\uE010" };
-
-async function openSafari() {
-  const port = 4777;
-  const linux = process.platform === "linux";
-  const driver = linux ? spawn("WebKitWebDriver", [`--port=${port}`, "--host=127.0.0.1"], { stdio: "inherit" }) : spawn("safaridriver", ["-p", String(port)], { stdio: "inherit" });
-  await wait(2000);
-  const call = async (method, where, body) => {
-    const answer = await fetch(`http://127.0.0.1:${port}${where}`, { method, headers: { "content-type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
-    const { value } = await answer.json();
-    if (value?.error) throw new Error(`${where}: ${value.error} ${value.message}`);
-    return value;
-  };
-  const { sessionId, capabilities } = await call("POST", "/session", { capabilities: { alwaysMatch: linux ? { "webkitgtk:browserOptions": { binary: process.env.MINI_BROWSER, args: ["--automation"] } } : { browserName: "safari" } } });
-  console.log(`Safari ${capabilities.browserVersion}`);
-  const at = `/session/${sessionId}`;
-  await call("POST", `${at}/window/rect`, { x: 0, y: 25, width: 1280, height: 900 }).catch((error) => console.log(String(error)));
-  await call("POST", `${at}/url`, { url: `${SITE}/` });
-  const act = (type, id, actions) => call("POST", `${at}/actions`, { actions: [{ type, id, ...(type === "pointer" ? { parameters: { pointerType: "mouse" } } : {}), actions }] });
-  const to = (x, y, duration = 40) => ({ type: "pointerMove", x: Math.round(x), y: Math.round(y), duration, origin: "viewport" });
-  const key = (chord) => {
-    const keys = (chord.endsWith("+") ? [...chord.slice(0, -2).split("+"), "+"] : chord.split("+")).map((name) => KEYS[name] ?? name);
-    return act("key", "keys", [...keys.map((value) => ({ type: "keyDown", value })), ...keys.reverse().map((value) => ({ type: "keyUp", value }))]);
-  };
-  return {
-    js: (fn, ...args) => call("POST", `${at}/execute/sync`, { script: `return (${fn})(...arguments)`, args }),
-    move: (x, y) => act("pointer", "mouse", [to(x, y)]),
-    drag: (points) => act("pointer", "mouse", [to(...points[0]), { type: "pointerDown", button: 0 }, ...points.slice(1).flatMap((point, i) => [0.25, 0.5, 0.75, 1].map((part) => to(points[i][0] + (point[0] - points[i][0]) * part, points[i][1] + (point[1] - points[i][1]) * part))), { type: "pointerUp", button: 0 }]),
-    click: (x, y) => act("pointer", "mouse", [to(x, y), { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }]),
-    key,
-    type: async (text) => { for (const letter of text) await act("key", "keys", [{ type: "keyDown", value: letter }, { type: "keyUp", value: letter }]); },
-    file: async (css, file) => {
-      const [element] = await call("POST", `${at}/elements`, { using: "css selector", value: css });
-      await call("POST", `${at}/element/${Object.values(element)[0]}/value`, { text: file });
-    },
-    reload: () => call("POST", `${at}/refresh`, {}),
-    shot: async (name) => writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await call("GET", `${at}/screenshot`), "base64")),
-    // What the page says about itself, for a screen that stays empty.
-    why: async (when) => {
-      const answer = await call("POST", `${at}/execute/async`, { args: [], script: `
-        const done = arguments[arguments.length - 1];
-        const said = { state: document.visibilityState, focus: document.hasFocus(), size: [innerWidth, innerHeight], words: document.body.innerText.replace(/\\s+/g, " ").slice(0, 200) };
-        const at = document.elementsFromPoint(innerWidth / 2, innerHeight / 2).slice(0, 8);
-        said.middle = at.map((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return [e.tagName, (e.id || e.getAttribute("data-testid") || String(e.className)).slice(0, 60), "opacity " + c.opacity, c.visibility, [r.x, r.y, r.width, r.height].map(Math.round).join()].join(" "); });
-        said.moving = document.getAnimations().map((a) => [a.animationName || a.transitionProperty, a.playState, a.currentTime].join(" ")).slice(0, 12);
-        let frames = 0; const count = () => { frames += 1; requestAnimationFrame(count); }; requestAnimationFrame(count);
-        const scripts = [...document.querySelectorAll("script[type=module][src]")].map((e) => e.src);
-        Promise.allSettled(scripts.map((src) => import(src))).then((all) => {
-          said.scripts = all.map((one, i) => scripts[i].split("/").pop() + " " + (one.status === "fulfilled" ? "ran" : String(one.reason)));
-          setTimeout(() => { said.frames = frames; done(said); }, 1000);
-        });` }).catch((error) => String(error));
-      console.log(`  ${when}: ${JSON.stringify(answer, null, 1)}`);
-    },
-    close: async () => { await call("DELETE", at).catch(() => {}); driver.kill(); },
-  };
-}
-
 // ---- What a person does
 
 const profile = mkdtempSync(path.join(os.tmpdir(), "walkthru-real-"));
-const open = () => (kind === "app" ? openApp(profile) : kind === "safari" ? openSafari() : openBrowser(kind === "edge" ? "msedge" : kind === "chrome" ? "chrome" : null, profile));
+const open = () => (kind === "app" ? openApp(profile) : openBrowser(kind === "edge" ? "msedge" : kind === "chrome" ? "chrome" : null, profile));
 let h = await open();
 const MOD = MAC ? "Meta" : "Control";
 
@@ -220,11 +163,9 @@ try {
   await wait(1000);
   await h.shot("1-first-screen");
   screen("1-first-screen");
-  if (h.why) await h.why("first screen");
   await press("Continue without an account");
   await h.file('input[type="file"]', PLAN);
   await opened("a drawing opens, and its page is painted");
-  if (h.why) await h.why("after the file");
   await wait(1500);
   await h.shot("2-drawing");
 
@@ -266,19 +207,18 @@ try {
   await press("Export PDF…");
   await wait(800);
   await press("Export");
-  for (let i = 0; i < 40 && !files().length && kind !== "safari"; i += 1) await wait(500);
+  for (let i = 0; i < 40 && !files().length; i += 1) await wait(500);
   await wait(2500);
-  if (kind === "safari") {
-    const folder = path.join(os.homedir(), "Downloads");
-    for (const name of existsSync(folder) ? readdirSync(folder) : []) if (/plan.*\.pdf$/.test(name)) writeFileSync(path.join(SAVED, name), readFileSync(path.join(folder, name)));
-  }
   say(files().length === 1, "Export PDF saves a file", files().join(", "));
   await h.shot("5-exported");
   for (const name of files()) writeFileSync(path.join(OUT, name), readFileSync(path.join(SAVED, name)));
 
   if (h.offline) await h.offline(true);
-  if (kind === "safari") await h.reload();
-  else { await wait(1500); await h.close(); h = await h.reopen(); if (h.offline) await h.offline(true); await wait(3000); }
+  await wait(1500);
+  await h.close();
+  h = await h.reopen();
+  if (h.offline) await h.offline(true);
+  await wait(3000);
   await until("the app opens again", () => document.body.innerText.length > 60);
   await wait(2500);
   await h.shot("6-opened-again");
