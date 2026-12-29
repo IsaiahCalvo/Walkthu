@@ -43,6 +43,18 @@ describe("a glide beside a panel through a late frame", () => {
     expect(1220 - page.startTime).toBeCloseTo(2000 / 60);
   });
 
+  it("holds back for one missed frame at the start, where the steps are biggest, and not later", () => {
+    const page = { startTime: 3000 };
+    const clock = bench([page]);
+    keepGlideThroughStalls(3000);
+    clock.frameAt(3033);
+    expect(3033 - page.startTime).toBeCloseTo(1000 / 60);
+    clock.frameAt(3050);
+    const start = page.startTime;
+    clock.frameAt(3083);
+    expect(page.startTime).toBe(start);
+  });
+
   it("leaves a glide on time alone, and stops looking when it ends", () => {
     const page = { startTime: 5000 };
     const clock = bench([page]);

@@ -33,6 +33,9 @@ export function parseLabelInput(text: string): string[] {
 
 export type LabelsByDoc = ReadonlyMap<string, readonly string[]>;
 
+/** The same empty list each time, so a row with no labels isn't drawn anew. */
+const NO_LABELS: readonly string[] = [];
+
 /** Each label once with how many of these documents carry it, a to z: the
  * Labels list under Documents. */
 export function labelCounts(labelsByDoc: LabelsByDoc, docIds: Iterable<string>): Array<{ label: string; count: number }> {
@@ -161,6 +164,6 @@ export function useHomeLabels(
       });
   }, [setLists]);
 
-  const of = useCallback((id: string) => byDoc.get(id) ?? [], [byDoc]);
+  const of = useCallback((id: string) => byDoc.get(id) ?? NO_LABELS, [byDoc]);
   return useMemo(() => ({ byDoc, of, add, remove }), [byDoc, of, add, remove]);
 }

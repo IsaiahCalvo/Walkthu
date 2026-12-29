@@ -235,6 +235,9 @@ export function useContentWidth(ref: RefObject<HTMLElement | null>): number {
     const el = ref.current;
     if (!el) return;
     const measure = () => {
+      // Behind another section it has no width at all. The columns stay as
+      // they were, or every row is drawn anew on the way out and back (KAL-1054).
+      if (typeof el.checkVisibility === "function" && !el.checkVisibility()) return;
       const style = getComputedStyle(el);
       const px = (value: string) => parseFloat(value) || 0;
       const inner = el.clientWidth - px(style.paddingLeft) - px(style.paddingRight);

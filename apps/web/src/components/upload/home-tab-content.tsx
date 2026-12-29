@@ -97,6 +97,7 @@ import { OverWalk, useHomeWindowAsked, type HomeWindow } from "@/components/home
 import { useCheckoutReturn } from "./home/use-checkout-return";
 import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
+import { HoldStill } from "@/components/hold-still";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
 
@@ -1173,7 +1174,7 @@ function HomeTab({
         style={{ display: shownSection === "home" ? "flex" : "none" }}
         aria-hidden={shownSection === "home" ? undefined : true}
       >
-        <HomeIndex
+        <HoldStill hidden={shownSection !== "home"}><HomeIndex
           // Documents stays mounted behind the other sections; only while it
           // is the section on screen does its count and Select fill the
           // shared header row (Projects and Templates showed "10 files").
@@ -1234,7 +1235,7 @@ function HomeTab({
           }}
           uploading={uploading}
           sample={{ busy: sampleBusy, open: () => void trySample() }}
-        />
+        /></HoldStill>
       </div>
       {tabsNav ? <PhoneHomeTabs section={shownSection} onChange={selectHomeSection} /> : null}
 

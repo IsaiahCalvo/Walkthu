@@ -8,9 +8,10 @@ import { PhoneSheet } from "@/components/phone-sheet";
 import { PanelRightIcon } from "@/components/ui/action-icons";
 import Icon from "@/vendor/survey-viewer/src/Icons";
 import "@/vendor/survey-viewer/src/components/SelectionPropertiesPanel.css";
-import { glidePanelChange } from "@/lib/panel-glide";
+import { beginPanelGlide, glidePanelChange, type PanelGlide } from "@/lib/panel-glide";
 import { MOTION_MS } from "@/lib/motion";
 import { leavingProps, useExitPresence } from "../use-exit-presence";
+import { BeforeCommit } from "../before-commit";
 import { viewerScopeFor } from "../viewer-scope";
 import { useMarkupsSnapshot } from "../markups/markups-store";
 import { useAuthorNames } from "../comments/comments-store";
@@ -123,7 +124,13 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
   // Pinned, the drawing makes room beside the rail and glides over to it
   // (lib/panel-glide.ts), as it does for the Node side panel.
   const docked = pinned && deskShown;
+  const glideRef = useRef<PanelGlide | null>(null);
+  const measureBefore = () => {
+    glideRef.current = portalTarget ? beginPanelGlide(viewerScopeFor(portalTarget)) : null;
+  };
   useLayoutEffect(() => {
+    const measured = glideRef.current;
+    glideRef.current = null;
     const scope = viewerScopeFor(portalTarget);
     if (!scope || !portalTarget) return;
     const width = docked ? "260px" : "";
@@ -131,7 +138,7 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
     glidePanelChange(scope, () => {
       if (width) scope.style.setProperty("--properties-dock-width", width);
       else scope.style.removeProperty("--properties-dock-width");
-    });
+    }, measured);
   }, [docked, portalTarget]);
 
   const pdfPage = pdf.panel?.pageKey;
@@ -320,6 +327,7 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
 
   return (
     <>
+      <BeforeCommit change={docked} read={measureBefore} />
       <span ref={setAnchorRef} hidden />
       {panel && portalTarget ? createPortal(panel, portalTarget) : panel}
     </>

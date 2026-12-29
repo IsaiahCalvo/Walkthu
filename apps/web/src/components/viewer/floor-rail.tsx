@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { beginPanelGlide } from "@/lib/panel-glide";
+import { beginPanelGlide, type PanelGlide } from "@/lib/panel-glide";
 import { NodeSearchPanel } from "./floor-rail-node-search";
 import { setMarksHidden } from "./marks-hidden";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
@@ -52,6 +52,8 @@ import { SurveyToasts } from "./survey-toasts";
 import { readRailLayout, takeRailToReopen, writeRailLayout } from "./viewer-session";
 import { PANEL_EXIT_MS, useExitPresence } from "./use-exit-presence";
 import { railHoldsOpenWidth } from "./rail-open-width";
+import { BeforeCommit } from "./before-commit";
+import { setLeftPanelRoom } from "./left-panel-room";
 import { viewerScopeFor } from "./viewer-scope";
 import "./side-panel-slide.css";
 import {
@@ -324,11 +326,8 @@ export function FloorRail({
   useLayoutEffect(() => {
     const scope = slotRef.current ? viewerScopeFor(slotRef.current) : null;
     if (!scope) return;
-    if (panelRoom) scope.style.setProperty("--left-panel-width", panelRoom);
-    else scope.style.removeProperty("--left-panel-width");
-    return () => {
-      scope.style.removeProperty("--left-panel-width");
-    };
+    setLeftPanelRoom(scope, panelRoom);
+    return () => setLeftPanelRoom(scope, "");
   }, [panelRoom]);
   // Ctrl/⌘ + F searches the drawing's words, not the browser's page (Survey's
   // openSearchPanel): the panel opens with its field focused and its words picked.
@@ -358,30 +357,21 @@ export function FloorRail({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onScreen]);
-  const slotWasCollapsed = useRef(isCollapsed);
+  // Where the drawing and what is beside it stood before the panel opened or
+  // shut: read before the change is written (BeforeCommit), so the slot's old
+  // width and the page engine's old room are both still there. With only one of
+  // the two, the engine's box stood 320 px too wide, had nothing left to
+  // scroll, and the page lost its place and leapt (KAL-1054). Where the panel
+  // covers the drawing the slot keeps the strip's width and the rail floats
+  // over the drawing: nothing beside it moves.
+  const glideRef = useRef<PanelGlide | null>(null);
+  const measureBefore = () => {
+    glideRef.current = overlay || isPhone ? null : beginPanelGlide(viewerScopeFor(slotRef.current));
+  };
   useLayoutEffect(() => {
-    const wasCollapsed = slotWasCollapsed.current;
-    slotWasCollapsed.current = isCollapsed;
-    const slot = slotRef.current;
-    // Where the panel covers the drawing the slot keeps the strip's width
-    // and the rail floats over the drawing: nothing beside it moves.
-    if (wasCollapsed === isCollapsed || !slot || overlay || isPhone) return;
-    // React already gave the slot its new width: put the old one back for
-    // one measure, so the column beside it knows where it was drawn. The page
-    // engine's room goes back with it: with only one of the two, the engine's
-    // box stood 320 px too wide for that instant, had nothing left to scroll,
-    // and the page lost its place and leapt when the panel opened (KAL-1054).
-    const scope = viewerScopeFor(slot);
-    const room = scope?.style.getPropertyValue("--left-panel-width") ?? "";
-    slot.style.width = `${wasCollapsed ? SIDE_STRIP_WIDTH : SIDE_OPEN_WIDTH}px`;
-    if (wasCollapsed) scope?.style.removeProperty("--left-panel-width");
-    else scope?.style.setProperty("--left-panel-width", `${SIDE_OPEN_WIDTH - SIDE_STRIP_WIDTH}px`);
-    const glide = beginPanelGlide(scope);
-    slot.style.width = "";
-    if (room) scope?.style.setProperty("--left-panel-width", room);
-    else scope?.style.removeProperty("--left-panel-width");
-    glide?.play();
-  }, [isCollapsed, overlay, isPhone]);
+    glideRef.current?.play();
+    glideRef.current = null;
+  }, [isCollapsed]);
 
   useToolBarSwitches(onScreen, !isPhone && mode === "edit");
   const account = useWalkAccount();
@@ -604,6 +594,7 @@ export function FloorRail({
       }`}
       style={overlay && !isPhone && panelShown ? { zIndex: 91 } : undefined}
     >
+    <BeforeCommit change={isCollapsed} read={measureBefore} />
     {onScreen ? <SurveyToasts /> : null}
     <aside
       ref={railRef}

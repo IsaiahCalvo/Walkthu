@@ -176,7 +176,7 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     expect(rail.style.width).toBe("368px");
     expect(screen.getByTestId("floor-rail-panel").dataset.panelSlide).toBe("left-in");
     // The page engine runs on under the open panel by this much.
-    expect(document.querySelector<HTMLElement>("[data-viewer-scope]")!.style.getPropertyValue("--left-panel-width")).toBe("320px");
+    expect(document.querySelector<HTMLElement>("[data-viewer-scope]")!.dataset.leftPanelRoom).toBe("320px");
   });
 
   // KAL-1054: measured with the strip's old width but the engine's new room,
@@ -190,7 +190,7 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     placed(dock, () => {
       const slot = screen.getByTestId("floor-rail-slot");
       const width = slot.style.width ? Number.parseFloat(slot.style.width) : /(^| )w-12( |$)/.test(slot.className) ? 48 : 368;
-      seen.push(`${width} ${scope.style.getPropertyValue("--left-panel-width") || "0px"}`);
+      seen.push(`${width} ${scope.dataset.leftPanelRoom || "0px"}`);
       return { left: width + 8, width: 40 };
     });
     fireEvent.click(screen.getByRole("button", { name: "Pages" }));
@@ -198,7 +198,7 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     seen.length = 0;
     fireEvent.click(screen.getByRole("button", { name: "Pages" }));
     expect([...new Set(seen)]).toEqual(["368 320px", "48 0px"]);
-    expect(scope.style.getPropertyValue("--left-panel-width")).toBe("");
+    expect(scope.dataset.leftPanelRoom).toBeUndefined();
   });
 
   it("closing, slides the panel back under the strip while the rail keeps its width", async () => {
@@ -213,7 +213,7 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     expect(back.keyframes).toEqual([{ translate: "320px 0px" }, { translate: "0px 0px" }]);
     expect(back.options).toMatchObject({ duration: 200, easing: "cubic-bezier(0.33, 1, 0.68, 1)", id: PANEL_GLIDE_ID });
     expect(panel.dataset.panelSlide).toBe("left-out");
-    expect(document.querySelector<HTMLElement>("[data-viewer-scope]")!.style.getPropertyValue("--left-panel-width")).toBe("");
+    expect(document.querySelector<HTMLElement>("[data-viewer-scope]")!.dataset.leftPanelRoom).toBeUndefined();
     act(() => {
       vi.advanceTimersByTime(PANEL_EXIT_MS);
     });
