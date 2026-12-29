@@ -1,5 +1,11 @@
 "use client";
-import { applyLiveNodes, type LiveNode } from "./live-nodes";
+import {
+  applyLiveNodes,
+  settleNodeChange,
+  unsettleNodeChange,
+  type LiveNode,
+  type SettledChange,
+} from "./live-nodes";
 import { useReducer, type Dispatch } from "react";
 import type { ToolId } from "../viewer-toolbar";
 import type { NodeRecord, MediaRecord } from "@/lib/walkthroughs";
@@ -94,6 +100,8 @@ export type PinLayerState = {
   optimisticTitles: ReadonlyMap<string, string>;
   /** Node type changes made this session, keyed by node id (null = no type). */
   optimisticNodeTypeIds: ReadonlyMap<string, string | null>;
+  /** Which of the three above the database has, and since when. */
+  settledChanges: ReadonlyMap<string, SettledChange>;
   // Phase 03.5-03 (D-11): active toolbar loadout. "default" on first mount; auto-swaps
   // to "table" when the cursor enters a tableCell/tableHeader (selectionUpdate handler
   // in tiptap-toolbar.tsx); swaps to "draw" when the user clicks the Draw button.
@@ -176,6 +184,8 @@ export type PinLayerAction =
   // Undo of a node delete: lift the client tombstone.
   | { type: "NODE_RESTORED"; nodeId: string }
   | { type: "NODES_READ_LIVE"; nodes: readonly LiveNode[] }
+  // This person's change is in the database; null: it gave way to another one.
+  | { type: "NODE_CHANGE_SETTLED"; nodeId: string; fields: Parameters<typeof settleNodeChange>[2]; updatedAt: string | null }
   // 03.5-09 polish: optimistic title update — fires on every title-input
   // keystroke so popup-close + reopen, popup → sidebar expand, and
   // sidebar → close + popup reopen all reflect the latest typed title
@@ -250,6 +260,7 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   liveNodes: new Map<string, LiveNode>(),
   optimisticTitles: new Map<string, string>(),
   optimisticNodeTypeIds: new Map<string, string | null>(),
+  settledChanges: new Map<string, SettledChange>(),
   // Phase 03.5-03 (D-11): start in default loadout; no user lock.
   toolbarLoadout: "default",
   toolbarLoadoutLockedByUser: false,
@@ -474,7 +485,11 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     case "NODE_POSITION_OPTIMISTIC": {
       const next = new Map(state.optimisticPositions);
       next.set(action.pinId, { xPct: action.xPct, yPct: action.yPct });
-      return { ...state, optimisticPositions: next };
+      return {
+        ...state,
+        optimisticPositions: next,
+        settledChanges: unsettleNodeChange(state.settledChanges, action.pinId, "spot"),
+      };
     }
     case "NODE_NOTES_OPTIMISTIC": {
       const next = new Map(state.recentNoteText);
@@ -515,13 +530,18 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       return {
         ...state,
         optimisticTitles: next,
+        settledChanges: unsettleNodeChange(state.settledChanges, action.pinId, "title"),
         freshNodeId: state.freshNodeId === action.pinId ? null : state.freshNodeId,
       };
     }
     case "NODE_TYPE_OPTIMISTIC": {
       const next = new Map(state.optimisticNodeTypeIds);
       next.set(action.pinId, action.nodeTypeId);
-      return { ...state, optimisticNodeTypeIds: next };
+      return {
+        ...state,
+        optimisticNodeTypeIds: next,
+        settledChanges: unsettleNodeChange(state.settledChanges, action.pinId, "type"),
+      };
     }
     // Phase 03.5-03 (D-11): toolbar loadout transitions.
     case "TOOLBAR_LOADOUT_SET": {
@@ -631,6 +651,8 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     }
     case "NODES_READ_LIVE":
       return applyLiveNodes(state, action.nodes);
+    case "NODE_CHANGE_SETTLED":
+      return settleNodeChange(state, action.nodeId, action.fields, action.updatedAt);
     case "ANNOTATION_DELETED": {
       const selectedNext = new Set(state.selectedAnnotationIds);
       selectedNext.delete(action.annotationId);

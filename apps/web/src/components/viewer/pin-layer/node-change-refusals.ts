@@ -36,6 +36,27 @@ export function announceNewerWork(
   }
 }
 
+/** A Node change the server has, with the time of the row that holds it. */
+export type NodeChangeSaved = {
+  walkthroughId: string;
+  nodeId: string;
+  fields: PendingNodeChange["fields"];
+  updatedAt: string;
+};
+
+const savedListeners = new Set<(event: NodeChangeSaved) => void>();
+
+export function announceNodeChangeSaved(event: NodeChangeSaved) {
+  for (const listener of [...savedListeners]) listener(event);
+}
+
+export function onNodeChangeSaved(listener: (event: NodeChangeSaved) => void): () => void {
+  savedListeners.add(listener);
+  return () => {
+    savedListeners.delete(listener);
+  };
+}
+
 const listeners = new Set<(event: NodeChangeRefused) => void>();
 
 export function announceNodeChangeRefused(event: NodeChangeRefused) {

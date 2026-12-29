@@ -806,6 +806,12 @@
   border-radius: var(--handle-hit-radius-coarse, 0);
 }
 
+/* With Pan a picked mark's grabbers keep their arrows, as in Survey: only the
+   page itself shows the hand. */
+[data-space-pan="armed"][data-pan-source="tool"] .selection-handle-hit {
+  cursor: var(--handle-cursor, grab) !important;
+}
+
 /* Nightly "suite-match", as Survey styles.css (Drawboard canvas audit): a
    frame grabber, the rotate dot, a polygon corner and the "+" grow to 1.1x
    over 150ms while the pointer is on them (pad included) or pressing them.

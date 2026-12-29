@@ -219,7 +219,8 @@ async function flushOnce(
  * second offline edit to the same mark lines up behind the first.
  *
  * A change the server refuses (the mark changed elsewhere meanwhile) is
- * dropped; the viewer says so and a reload shows the saved version.
+ * dropped; the viewer says so and shows the saved version. One of several marks
+ * is halved until only the marks that did change elsewhere are left out.
  */
 export type PendingMarkPatch = {
   annotationId: string;
@@ -306,6 +307,22 @@ export type FlushMarkChangesEnv = {
   onRetryableFailure?: (change: PendingMarkChange, reason: string) => void;
 };
 
+/** One mark in it is not as this device last saw it; the others may well be. */
+const CONFLICT = /changed|unavailable|not found/i;
+
+/** Puts the two halves of a change where it stood in line. */
+function halvePendingMarkChange(walkthroughId: string, { mutationId, operations, patches }: PendingMarkChange): boolean {
+  const middle = Math.ceil(operations.length / 2);
+  const half = (from: number, to?: number): PendingMarkChange => ({
+    mutationId: crypto.randomUUID(),
+    operations: operations.slice(from, to),
+    patches: patches.slice(from, to),
+  });
+  return changeRows.change(walkthroughId, (rows) =>
+    rows.flatMap((row) => (row.mutationId === mutationId ? [half(0, middle), half(middle)] : [row])),
+  );
+}
+
 const runningChanges = new Map<string, Promise<number>>();
 const rerunChanges = new Set<string>();
 
@@ -355,6 +372,8 @@ async function flushChangesOnce(
       env.onRetryableFailure?.(change, result.reason);
       return { sent, stopped: true };
     }
+    if (!result.ok && change.operations.length > 1 && CONFLICT.test(result.reason) &&
+      halvePendingMarkChange(walkthroughId, change)) continue;
     dropPendingMarkChange(walkthroughId, change.mutationId);
     if (result.ok) {
       env.onSaved(change, result.annotations);

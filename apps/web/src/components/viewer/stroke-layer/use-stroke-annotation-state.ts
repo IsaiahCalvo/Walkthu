@@ -374,12 +374,14 @@ export function useStrokeAnnotationState(
       await Promise.all(marks.map(({ record }) => record && pageRequestCacheRef.current.get(annotationPageKey(record))));
       const gone = marks.filter(({ record }) => !record).map(({ id }) => id);
       const here = marks.flatMap(({ record }) => record ?? []);
+      const settled = new Set(marks.filter(({ settles }) => settles).map(({ id }) => id));
       if (here.length > 0) {
         // A page not read yet brings its marks when it is.
         const read = here.filter((mark) => pageRequestCacheRef.current.has(annotationPageKey(mark)));
         setLoadedAnnotationsByPage((prev) => mergeLiveMarks(prev, read));
         setOptimisticUpdated((prev) => {
-          const old = here.filter((mark) => prev.has(mark.id) && (prev.get(mark.id)!.revision ?? 0) < (mark.revision ?? 0));
+          const old = here.filter((mark) => prev.has(mark.id) &&
+            (settled.has(mark.id) || (prev.get(mark.id)!.revision ?? 0) < (mark.revision ?? 0)));
           if (old.length === 0) return prev;
           const next = new Map(prev);
           for (const mark of old) next.delete(mark.id);

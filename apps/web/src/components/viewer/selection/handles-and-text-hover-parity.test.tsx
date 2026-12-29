@@ -104,6 +104,9 @@ describe("Walkthru selection handle parity with Survey", () => {
 
     expect(clampHandleScale(10)).toBe(MAX_HANDLE_INVERSE_SCALE);
     expect(rotateHandleStyle({ x: 50, y: 50 }, 1).cursor).toBe(ROTATE_HANDLE_CURSOR);
+    // The same again as a variable, for Pan's own hand (markup-chrome.css).
+    expect(tl.style.getPropertyValue("--handle-cursor")).toBe(tl.style.cursor);
+    expect(p1.style.getPropertyValue("--handle-cursor")).toBe(GRAB_HANDLE_CURSOR);
   });
 
   it("exposes all 8 handles with outward-pushed dot fallback on thin revision clouds", () => {

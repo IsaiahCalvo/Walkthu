@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { buttonClass, FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import { LINK_PASSWORD_MAX, linkPasswordMessage, type LinkPasswordStatus } from "@/lib/link-password";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export const LINK_CARD = "w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6";
 
@@ -33,7 +34,7 @@ export function LinkPasswordForm({
       setError(linkPasswordMessage(status));
       setPassword("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not open the guest link.");
+      setError(failureWords("Could not open the guest link. Try again.", err));
     }
     setBusy(false);
   }

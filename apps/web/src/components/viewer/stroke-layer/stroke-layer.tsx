@@ -259,6 +259,7 @@ import {
   joinCreateCommands,
   historyCommandForSavedMutation,
   syncHistoryCommandRevisions,
+  withoutMarks,
   type AnnotationHistoryMutationCommand,
 } from "./annotation-history-mutation";
 import { useViewerHistory } from "../viewer-history";
@@ -814,6 +815,7 @@ export function StrokeLayer({
     register: registerViewerHistory,
   } = viewerHistory;
   const noteOwnRevisionsRef = useRef<(rows: readonly AnnotationMutationRow[]) => void>(() => {});
+  const readMarksAgainRef = useRef<(ids: readonly string[]) => void>(() => {});
   const reconcileAnnotationHistoryRows = useCallback(
     (rows: readonly AnnotationMutationRow[]) => {
       if (rows.length === 0) return;
@@ -827,6 +829,21 @@ export function StrokeLayer({
     },
     [reconcileViewerHistory],
   );
+  // Someone else changed these marks first, so this screen's change to them
+  // was refused. Undo and Redo leave alone what an offline change left here:
+  // its revision numbers may be the other person's now.
+  const showMarksAsSaved = useCallback(
+    (ids: string[], meta?: { offline?: boolean }) => {
+      if (meta?.offline) {
+        const refused = new Set(ids);
+        reconcileViewerHistory("annotation", (command) =>
+          withoutMarks(command as AnnotationHistoryMutationCommand, refused),
+        );
+      }
+      readMarksAgainRef.current(ids);
+    },
+    [reconcileViewerHistory],
+  );
   const offlineReplayRef = useRef<OfflineReplay | null>(null);
   const applyHistory = useAnnotationHistoryActions({
     walkthroughId,
@@ -836,6 +853,7 @@ export function StrokeLayer({
     onFailure: reportHistoryFailure,
     onSuccess: clearHistoryError,
     onReconcileRows: reconcileAnnotationHistoryRows,
+    onChangedElsewhere: showMarksAsSaved,
     offline: offlineReplayRef,
   });
   useEffect(() => {
@@ -942,10 +960,11 @@ export function StrokeLayer({
     onCreateConfirmed: recordCreateConfirmed,
     onSavedMutationConfirmed: recordSavedMutationHistory,
     onOfflineRowsSaved: reconcileAnnotationHistoryRows,
+    onChangedElsewhere: showMarksAsSaved,
     newMarkLayerIdRef,
   });
 
-  useLiveMarks({
+  const readMarksAgain = useLiveMarks({
     walkthroughId,
     gate: mutationGate,
     isShown: useCallback(
@@ -960,13 +979,14 @@ export function StrokeLayer({
   useEffect(() => {
     discardMutationRetryRef.current = discardMutationRetry;
     noteOwnRevisionsRef.current = noteOwnRevisions;
+    readMarksAgainRef.current = readMarksAgain;
     offlineReplayRef.current = { onUnsentMark: replayUnsentMark, sendKept: sendKeptChanges };
     return () => {
       offlineReplayRef.current = null;
       discardMutationRetryRef.current = () => {};
       noteOwnRevisionsRef.current = () => {};
     };
-  }, [discardMutationRetry, noteOwnRevisions, replayUnsentMark, sendKeptChanges]);
+  }, [discardMutationRetry, noteOwnRevisions, readMarksAgain, replayUnsentMark, sendKeptChanges]);
 
   const { reportBusy: reportHistoryBusy } = viewerHistory;
   useEffect(() => {

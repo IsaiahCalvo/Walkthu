@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { StaysHome } from "@/lib/web-runtime/router-context";
 import { useTabState } from "./tab-state";
 import { TabStrip } from "./tab-strip";
 import { homeWindowOf, openHomeWindow } from "@/components/home-over-walk";
@@ -265,7 +266,7 @@ export function TabShell({ user, isNightly, children }: Props) {
           inert={routeLayer.inert}
         >
           {(activeWalkthroughId && hasActiveWalkthroughViewer) || openingOnItsOwn ? (
-            cachedHomeChildren
+            <StaysHome>{cachedHomeChildren}</StaysHome>
           ) : isActiveWalkthroughWarming ? (
             <WalkthroughLoading
               name={openingName}

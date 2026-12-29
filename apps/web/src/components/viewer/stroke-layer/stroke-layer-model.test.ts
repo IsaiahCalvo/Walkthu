@@ -8,6 +8,7 @@ import {
   enumerateStrokeLayerPages,
   mergeEffectiveAnnotations,
   mergeFetchedAnnotationsByPage,
+  mergeLiveMarks,
   optimisticAnnotationRecord,
   pageAnnotationsApiUrl,
   pageKeyFor,
@@ -48,6 +49,25 @@ describe("stroke layer model", () => {
       { floorId: "floor-a", pageIndex: 1, pageKey: "floor-a:1" },
       { floorId: "floor-b", pageIndex: 0, pageKey: "floor-b:0" },
     ]);
+  });
+
+  it("puts marks over one another as the server does, so two people see the same one on top", () => {
+    const mark = (id: string, createdAt: string) => makeAnnotation({ id, createdAt });
+    const first = mark("first", "2026-12-29T11:37:11.5+00:00");
+    const mine = mark("mine", "2026-12-29T11:37:12+00:00");
+    const theirs = mark("theirs", "2026-12-29T11:37:12.000001+00:00");
+    const waiting = mark("optimistic-a", "2026-12-29T11:00:00.000Z");
+    const ids = (page: Record<string, AnnotationRecord[]>) => page["floor-a:0"]!.map(({ id }) => id);
+
+    // Drawn here before the other person's mark came: theirs is the later one.
+    const live = mergeLiveMarks({ "floor-a:0": [first] }, [theirs]);
+    const added = new Map([[waiting.id, waiting], [mine.id, mine]]);
+    expect(ids(mergeEffectiveAnnotations(live, added, new Set()))).toEqual(["first", "mine", "theirs", "optimistic-a"]);
+    expect(ids(mergeLiveMarks({ "floor-a:0": [first, theirs] }, [mine]))).toEqual(["first", "mine", "theirs"]);
+
+    // Saved in one go: they stay as they were put down.
+    const pasted = new Map(["z", "a", "m"].map((id) => [id, mark(id, "2026-12-29T11:38:00+00:00")]));
+    expect(ids(mergeEffectiveAnnotations(live, pasted, new Set()))).toEqual(["first", "theirs", "z", "a", "m"]);
   });
 
   it("returns the server map by reference when there is no optimistic state", () => {

@@ -112,7 +112,7 @@ describe("useAnnotationHistoryActions", () => {
     expect(callbacks.markAnnotationDeleted).toHaveBeenCalledWith(annotationId);
   });
 
-  it("rolls back and reports a safe failure while preserving retry payload", async () => {
+  it("rolls back and reports a step that someone else's change has ended", async () => {
     mutateSavedAnnotationsAction.mockResolvedValue({
       ok: false,
       reason: "Annotation changed. Refresh and try again.",
@@ -123,7 +123,7 @@ describe("useAnnotationHistoryActions", () => {
     await act(async () => {
       replay = await result.current("undo", current);
     });
-    expect(replay).toEqual({ ok: false });
+    expect(replay).toEqual({ ok: false, gone: true });
     expect(mutateSavedAnnotationsAction).toHaveBeenCalledWith(
       expect.objectContaining({ mutationId: current.undo.mutationId }),
     );

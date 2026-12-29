@@ -561,6 +561,15 @@ describe("annotation action walkthrough authorization", () => {
     expect(result).toEqual({ ok: false, reason: "Annotation unavailable." });
   });
 
+  it("calls a mark someone else deleted first changed, not a lost right to edit", async () => {
+    enqueueAnnotationLookup();
+    fake.enqueueRpc({ data: null, error: { message: "annotation unavailable", code: "P0002" } });
+
+    const result = await deleteAnnotationAction({ annotationId: ANNOTATION_ID });
+
+    expect(result).toEqual({ ok: false, reason: "Annotation changed. Someone else deleted it." });
+  });
+
   it("sends one canonical expected-revision batch and returns authoritative rows", async () => {
     const mutationId = "77777777-7777-4777-8777-777777777777";
     fake.rpc.mockImplementationOnce(

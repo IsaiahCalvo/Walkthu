@@ -398,6 +398,11 @@ function mutationErrorReason(error: unknown): string {
       ? String(error.message)
       : "";
   if (isRevisionConflictCode(code)) return "Annotation changed. Refresh and try again.";
+  // Someone deleted the mark first. That is a change of theirs, not an end to
+  // what this person may do here.
+  if (code === "P0002" && message === "annotation unavailable") {
+    return "Annotation changed. Someone else deleted it.";
+  }
   if (code === "42501" || code === "P0002") return "Annotation unavailable.";
   if (code === "22023") return "Invalid annotation mutation.";
   if (
