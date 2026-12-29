@@ -51,6 +51,8 @@ export type PendingNodeChange = {
   base?: NodeBefore;
   /** When the delete was made, by this device's clock. */
   deletedAt?: number;
+  /** The delete went out and got no answer, so it may have landed. */
+  deleteSent?: boolean;
   /** Undo came after the delete had gone up: ask for the Node back. */
   restore?: boolean;
   /** That ask went out, so it may have landed without its answer. */
@@ -160,6 +162,7 @@ export function hasPendingNodeChange(walkthroughId: string, nodeId: string) {
 type NewNodeChange = {
   fields?: NodeChangeFields;
   deleted?: boolean;
+  deleteSent?: boolean;
   base?: NodeBefore;
   /** What a send without an answer may already have saved. */
   sent?: NodeChangeFields;
@@ -218,7 +221,7 @@ function trackSave(walkthroughId: string | null | undefined, nodeId: string, cha
 
 function trackDelete(walkthroughId: string | null | undefined, nodeId: string): Settle {
   return keepsOffline(walkthroughId)
-    ? nodeSavesInFlight.track(`${walkthroughId}:${nodeId}`, { walkthroughId, nodeId, change: { deleted: true } })
+    ? nodeSavesInFlight.track(`${walkthroughId}:${nodeId}`, { walkthroughId, nodeId, change: { deleted: true, deleteSent: true } })
     : () => {};
 }
 
@@ -234,7 +237,7 @@ function addNodeChange(walkthroughId: string, nodeId: string, change: NewNodeCha
   const rows = changeRows.list(walkthroughId);
   const waiting = rows.find((row) => row.nodeId === nodeId);
   const previous: PendingNodeChange = waiting ?? { nodeId, fields: {} };
-  if (change.deleted && previous.restore && !previous.restoreSent) {
+  if (change.deleted && previous.restore && !previous.restoreSent && !previous.deleteSent) {
     // The delete is on the server and its Undo hasn't gone up yet: deleting
     // again leaves nothing to send.
     return changeRow(walkthroughId, nodeId, () => null);
@@ -256,6 +259,7 @@ function addNodeChange(walkthroughId: string, nodeId: string, change: NewNodeCha
     ...(deleted ? { deleted: true } : {}),
     ...(base ? { base } : {}),
     ...(deleted && deletedAt !== undefined ? { deletedAt } : {}),
+    ...(previous.deleteSent || change.deleteSent ? { deleteSent: true } : {}),
     ...(previous.restore && !deleted ? { restore: true } : {}),
     ...(previous.restoreSent ? { restoreSent: true } : {}),
     ...(previous.sentTo ? { sentTo: previous.sentTo } : {}),
@@ -303,18 +307,24 @@ export async function restoreNodeKeepingOffline(walkthroughId: string, nodeId: s
 
 /**
  * Undo of a queued delete. Before it is sent, the delete is just forgotten.
- * While it is on its way, the Node is asked back once it lands (#612).
+ * While it is on its way, the Node is asked back once it lands (#612). So is
+ * one that went out and got no answer: it may have landed, and the Node was
+ * back on screen and gone when the walk was opened again (KAL-1018).
  */
 export function cancelQueuedDelete(walkthroughId: string, nodeId: string): boolean {
   const waiting = changeRows.list(walkthroughId).find((entry) => entry.nodeId === nodeId);
   if (!waiting?.deleted) return false;
-  return changeRow(walkthroughId, nodeId, (row) => {
+  const undone = changeRow(walkthroughId, nodeId, (row) => {
     const next = { ...row };
     delete next.deleted;
     delete next.deletedAt;
-    if (row.restoreSent || sendingDeletes.has(`${walkthroughId}:${nodeId}`)) next.restore = true;
+    if (row.restoreSent || row.deleteSent || sendingDeletes.has(`${walkthroughId}:${nodeId}`)) next.restore = true;
     return next;
   });
+  if (undone && waiting.deleteSent && (typeof navigator === "undefined" || navigator.onLine !== false)) {
+    void flushPendingNodeChanges(walkthroughId);
+  }
+  return undone;
 }
 
 export function dropPendingNodeChange(walkthroughId: string, nodeId: string) {
@@ -441,9 +451,14 @@ export async function deleteNodeKeepingOffline(
       return queued();
     }
   }
+  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
   const settle = trackDelete(walkthroughId, nodeId);
   const result = await counted(walkthroughId, () => deleteNodeAction({ nodeId }));
-  if (isUnreachable(result) && keepsOffline(walkthroughId) && queueNodeChange(walkthroughId, nodeId, { deleted: true })) {
+  if (
+    isUnreachable(result) &&
+    keepsOffline(walkthroughId) &&
+    queueNodeChange(walkthroughId, nodeId, { deleted: true, ...(offline ? {} : { deleteSent: true }) })
+  ) {
     settle("kept");
     return queued();
   }
@@ -504,6 +519,7 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
         const next = { ...row };
         delete next.restore;
         delete next.restoreSent;
+        delete next.deleteSent;
         return next.deleted || Object.keys(next.fields).length > 0 ? next : null;
       });
       continue;
@@ -535,7 +551,9 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
       );
     }
     if (isUnreachable(result)) {
-      if (!change.deleted) changeRow(walkthroughId, change.nodeId, (row) => withSent(row, change.fields));
+      changeRow(walkthroughId, change.nodeId, (row) =>
+        change.deleted ? { ...row, deleteSent: true } : withSent(row, change.fields),
+      );
       break;
     }
     if ("movedTo" in result && result.movedTo) {
@@ -583,6 +601,7 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
         const left = { ...change };
         delete left.deleted;
         delete left.deletedAt;
+        delete left.deleteSent;
         delete left.restoreSent;
         goneWithDelete.set(key, left);
       }
