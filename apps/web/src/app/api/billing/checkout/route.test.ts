@@ -28,7 +28,7 @@ describe("buying a plan (KAL-1047)", () => {
     const response = await buy({ billingPlanId: "pro_50", cycle: "yearly" });
     expect(await response.json()).toEqual({ ok: true, url: "https://checkout.test/1" });
     expect(mocks.startSuiteCheckout).toHaveBeenCalledWith({
-      email: "a@example.com", cycle: "yearly", returnUrl: "https://walkthru.test/?section=settings",
+      email: "a@example.com", cycle: "yearly", returnUrl: "https://walkthru.test/?section=settings&tab=subscription",
     });
   });
 

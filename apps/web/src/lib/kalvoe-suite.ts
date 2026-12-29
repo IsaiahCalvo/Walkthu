@@ -35,6 +35,11 @@ export function suiteKeyConfigured(env: Record<string, string | undefined> = pro
   return Boolean(env.KALVOE_SUITE_KEY);
 }
 
+/** The plan that gives this email Walkthru, for Settings to say when it ends or renews. */
+export function walkthruSuitePlan(status: SuiteStatus) {
+  return status.plans.find((held) => held.plan === "walkthru" || held.plan === "suite") ?? null;
+}
+
 /** What to change in a user's app_metadata given the suite's answer. */
 export function suitePlanPatch(
   appMeta: Record<string, unknown>,

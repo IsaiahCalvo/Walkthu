@@ -20,6 +20,10 @@ let inFlight: Promise<boolean> | null = null;
 // is what offers a yearly price and the trial. null until the first answer.
 // Kept for the page's life, so Settings opens with it already known.
 let suiteCheckout: boolean | null = null;
+
+export type HeldSuitePlan = { status: string; currentPeriodEnd: string | null; cancelAt: string | null };
+// The plan bought through the Kal Voe checkout, from the last check.
+let heldPlan: HeldSuitePlan | null = null;
 const suiteCheckoutListeners = new Set<() => void>();
 
 function setSuiteCheckout(next: boolean | null) {
@@ -39,7 +43,38 @@ export function useSuiteCheckout(): boolean | null {
   return useSyncExternalStore(subscribeSuiteCheckout, () => suiteCheckout, () => null);
 }
 
+function setHeldPlan(next: HeldSuitePlan | null) {
+  if (JSON.stringify(next) === JSON.stringify(heldPlan)) return;
+  heldPlan = next;
+  suiteCheckoutListeners.forEach((listener) => listener());
+}
+
+const planDay = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+/** Survey's one line over the plans: when a trial turns into a charge, a payment failed, or the plan ends. */
+export function suitePlanLine(plan: HeldSuitePlan | null): string | null {
+  if (!plan) return null;
+  if (plan.status === "past_due") {
+    return "Your last payment failed. Update your card in Manage Billing & Payments.";
+  }
+  if (plan.status === "trialing" && plan.cancelAt) {
+    return `Your Pro trial is canceled. You keep Pro until ${planDay(plan.cancelAt)} and won't be charged.`;
+  }
+  if (plan.status === "trialing" && plan.currentPeriodEnd) {
+    return `Pro trial. You won't be charged if you cancel before ${planDay(plan.currentPeriodEnd)}.`;
+  }
+  if (plan.cancelAt) return `Pro plan. Ends ${planDay(plan.cancelAt)} and won't renew.`;
+  if (plan.currentPeriodEnd) return `Pro plan. Renews ${planDay(plan.currentPeriodEnd)}.`;
+  return null;
+}
+
+export function useSuitePlanLine(): string | null {
+  return suitePlanLine(useSyncExternalStore(subscribeSuiteCheckout, () => heldPlan, () => null));
+}
+
 export function resetSuitePlanSyncForTests() {
+  heldPlan = null;
   inFlight = null;
   suiteCheckout = null;
 }
@@ -72,8 +107,13 @@ export async function runSuitePlanSync(deps: SyncDeps = {}): Promise<boolean> {
     if (attempt > 0) await wait(RETRY_DELAY_MS);
     try {
       const response = await fetchImpl("/api/billing/suite-sync", { method: "POST" });
-      const body = (await response.json().catch(() => null)) as { changed?: boolean; configured?: boolean } | null;
+      const body = (await response.json().catch(() => null)) as {
+        changed?: boolean;
+        configured?: boolean;
+        suitePlan?: HeldSuitePlan | null;
+      } | null;
       setSuiteCheckout(body?.configured ?? suiteCheckout ?? false);
+      if (body?.suitePlan !== undefined) setHeldPlan(body.suitePlan);
       if (isCancelled() || !body?.changed) continue;
       await refreshSession();
       if (!isCancelled()) reload();
