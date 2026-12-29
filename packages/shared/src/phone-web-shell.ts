@@ -78,6 +78,8 @@ export type PhoneWebShellCaps = {
 
 export type WebToShellMessage =
   | { v: 1; type: "ready" }
+  /** The caps global was not there when the page began: native sets it again. */
+  | { v: 1; type: "caps" }
   | { v: 1; type: "session"; session: ShellSessionTokens }
   | { v: 1; type: "signed-out" }
   | { v: 1; type: "open-external"; url: string }
@@ -177,6 +179,7 @@ export function parseWebToShell(raw: unknown): WebToShellMessage | null {
   if (m.v !== PHONE_WEB_SHELL_VERSION) return null;
   switch (m.type) {
     case "ready":
+    case "caps":
     case "signed-out":
       return { v: 1, type: m.type };
     case "session":
@@ -293,7 +296,9 @@ export function phoneWebShellUrl(appUrl: string, path = "/"): string {
 
 /**
  * The script native runs before the page's own code: it sets the caps
- * global. JSON is safe inside a script here because JSON.stringify escapes
+ * global. An iPhone always keeps that order. Android starts it as the page
+ * begins, and on a busy phone the page's code can win, so a page with no caps
+ * asks for them ("caps") and native runs this again. JSON is safe inside a script here because JSON.stringify escapes
  * quotes and the only `<` that could close the tag is escaped below.
  */
 export function phoneWebShellBootScript(caps: PhoneWebShellCaps): string {

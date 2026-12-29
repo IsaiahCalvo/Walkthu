@@ -8,6 +8,8 @@
 
 import {
   PHONE_WEB_SHELL_GLOBAL,
+  PHONE_WEB_SHELL_PARAM,
+  PHONE_WEB_SHELL_PARAM_VALUE,
   readPhoneWebShellCaps,
   type ShellSessionTokens,
   type WebToShellMessage,
@@ -55,6 +57,35 @@ export function inNativeShell(win: Window | undefined = globalThis.window): bool
     readPhoneWebShellCaps(shell?.[PHONE_WEB_SHELL_GLOBAL]) !== null &&
     typeof shell?.ReactNativeWebView?.postMessage === "function"
   );
+}
+
+const CAPS_POLL_MS = 25;
+/** A page marked as the phone app's own can wait longer than another app's web view. */
+const CAPS_WAIT_MS = 5000;
+const CAPS_WAIT_UNMARKED_MS = 1000;
+
+/**
+ * Whether this is Walkthru's phone app, waiting for the caps when they are
+ * late: on Android the page's code can start before native's script has run,
+ * and the person would look signed out, with no recording and no saving.
+ * Null when there is nothing to wait for, so other pages draw at once.
+ */
+export function lateNativeShell(win: Window = window): Promise<boolean> | null {
+  const shell = win as ShellWindow;
+  if (inNativeShell(shell) || typeof shell.ReactNativeWebView?.postMessage !== "function") return null;
+  const marked =
+    new URLSearchParams(shell.location.search).get(PHONE_WEB_SHELL_PARAM) === PHONE_WEB_SHELL_PARAM_VALUE;
+  let triesLeft = (marked ? CAPS_WAIT_MS : CAPS_WAIT_UNMARKED_MS) / CAPS_POLL_MS;
+  post(shell, { v: 1, type: "caps" });
+  return new Promise((resolve) => {
+    const look = () => {
+      if (inNativeShell(shell)) return resolve(true);
+      triesLeft -= 1;
+      if (triesLeft <= 0) return resolve(false);
+      shell.setTimeout(look, CAPS_POLL_MS);
+    };
+    look();
+  });
 }
 
 /** True in the phone app with nobody signed in. */

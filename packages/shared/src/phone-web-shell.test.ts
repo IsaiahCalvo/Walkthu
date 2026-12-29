@@ -97,6 +97,11 @@ describe("phone web shell bridge", () => {
     expect(pick("blue")).toBeNull();
   });
 
+  it("reads a page's ask for the caps it began without", () => {
+    expect(parseWebToShell('{"v":1,"type":"caps"}')).toEqual({ v: 1, type: "caps" });
+    expect(parseWebToShell('{"v":2,"type":"caps"}')).toBeNull();
+  });
+
   it("reads file pieces and sign-in requests, and native's answers to them", () => {
     const chunk = { v: 1, type: "file-chunk", id: "f1", index: 0, last: true, name: "Plan.pdf", mime: "application/pdf", data: "JVBE" };
     expect(parseWebToShell(JSON.stringify(chunk))).toEqual(chunk);

@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { adoptNativeShellSession, askShellToSignIn, inGuestShell, inNativeShell } from "./native-shell-session";
+import {
+  adoptNativeShellSession,
+  askShellToSignIn,
+  inGuestShell,
+  inNativeShell,
+  lateNativeShell,
+} from "./native-shell-session";
 
 type Listener = (event: string, session: unknown) => void;
 
@@ -158,5 +164,54 @@ describe("the phone app with nobody signed in (KAL-992)", () => {
     // An older phone app has no such screen for the page to ask for.
     expect(askShellToSignIn("/try", shellWindow(null).win)).toBe(false);
     expect(askShellToSignIn("/try", {} as Window)).toBe(false);
+  });
+});
+
+describe("lateNativeShell", () => {
+  const caps = { v: 1, session: handed };
+  function lateWindow(search: string, onAsk: (win: Record<string, unknown>) => void) {
+    const posted: unknown[] = [];
+    const win: Record<string, unknown> = {
+      location: { search },
+      setTimeout: (run: () => void, ms: number) => setTimeout(run, ms),
+      ReactNativeWebView: {
+        postMessage: (m: string) => {
+          posted.push(JSON.parse(m));
+          onAsk(win);
+        },
+      },
+    };
+    return { win: win as unknown as Window, posted };
+  }
+
+  it("asks nothing in a browser, or when the caps came in time", () => {
+    expect(lateNativeShell({ location: { search: "" } } as Window)).toBeNull();
+    const { win, posted } = shellWindow(handed);
+    expect(lateNativeShell(win)).toBeNull();
+    expect(posted).toEqual([]);
+  });
+
+  it("asks native again and waits for the answer", async () => {
+    const { win, posted } = lateWindow("?nativeShell=expo", (w) => {
+      setTimeout(() => (w.__walkthruNativeShell = caps), 60);
+    });
+    await expect(lateNativeShell(win)).resolves.toBe(true);
+    expect(posted).toEqual([{ v: 1, type: "caps" }]);
+    expect(inNativeShell(win)).toBe(true);
+  });
+
+  it("gives up after a while, sooner in another app's web view", async () => {
+    vi.useFakeTimers();
+    try {
+      const answers: string[] = [];
+      void lateNativeShell(lateWindow("", () => {}).win)?.then((ok) => answers.push(`other ${ok}`));
+      void lateNativeShell(lateWindow("?nativeShell=expo", () => {}).win)?.then((ok) => answers.push(`own ${ok}`));
+      await vi.advanceTimersByTimeAsync(1100);
+      expect(answers).toEqual(["other false"]);
+      await vi.advanceTimersByTimeAsync(4000);
+      expect(answers).toEqual(["other false", "own false"]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

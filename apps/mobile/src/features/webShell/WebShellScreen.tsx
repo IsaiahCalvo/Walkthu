@@ -112,7 +112,7 @@ export function WebShellScreen({
   latestSession.current = session;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const source = useMemo(() => ({ uri: phoneWebShellUrl(appUrl, path.current) }), [appUrl, reloadKey]);
-  const bootScript = useMemo(() => {
+  const capsScript = useCallback(() => {
     const s = latestSession.current;
     const boot = phoneWebShellBootScript({
       v: 1,
@@ -124,8 +124,9 @@ export function WebShellScreen({
       signIn: s === null,
     });
     return Platform.OS === "android" ? `${engineReportScript}${boot}` : boot;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reloadKey]);
+  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const bootScript = useMemo(capsScript, [reloadKey]);
 
   const start = useCallback(() => {
     currentUrl.current = "";
@@ -298,6 +299,11 @@ export function WebShellScreen({
     const message = parseWebToShell(event.nativeEvent.data);
     if (!message) return;
     if (recording?.handle(message)) return;
+    // Android: the page's own code began before the boot script had run.
+    if (message.type === "caps") {
+      webRef.current?.injectJavaScript(capsScript());
+      return;
+    }
     if (message.type === "ready") {
       pageReady.current = true;
       loadDone();
@@ -329,7 +335,7 @@ export function WebShellScreen({
         .then((result) => answer(result.type === "success" ? result.url : null))
         .catch(() => answer(null));
     }
-  }, [appUrl, keeper, loadDone, onSignIn, recording, saver, setAppearance, userId]);
+  }, [appUrl, capsScript, keeper, loadDone, onSignIn, recording, saver, setAppearance, userId]);
 
   if (failure) {
     return (
