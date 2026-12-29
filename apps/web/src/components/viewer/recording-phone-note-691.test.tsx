@@ -5,11 +5,28 @@
 // left. #692: on a phone held sideways the Node card's notes editor was cut
 // off below the capped card and could not be reached.
 import { cleanup, fireEvent, render, within } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { PHONE_LAYOUT_MEDIA } from "@/lib/phone-layout";
 import { RecordingToggleView } from "./recording-toggle-view";
 import { POPUP_BODY_CLASS, POPUP_CARD_STAGE_CLASS } from "./pin-layer/popup-styles";
 
-afterEach(() => cleanup());
+// The note low on the screen is the phone's; a computer uses the toast stack.
+beforeEach(() => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: query === PHONE_LAYOUT_MEDIA,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })),
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 function renderNote(onDismissError: (() => void) | undefined = vi.fn()) {
   render(
@@ -65,4 +82,32 @@ it("on a short screen the capped Node card scrolls, and its body keeps its heigh
   expect(POPUP_BODY_CLASS).toContain("[@media(max-height:500px)]:shrink-0");
   // A tall screen keeps the body giving up height inside the cap.
   expect(POPUP_BODY_CLASS).toContain("min-h-0");
+});
+
+it("is a row of the one toast stack on a computer, so no toast covers it", () => {
+  vi.unstubAllGlobals();
+  const dismiss = vi.fn();
+  render(
+    <RecordingToggleView
+      isRecording={false}
+      isPaused={false}
+      displayedLevel={0}
+      elapsedMs={0}
+      isPending={false}
+      isUploading={false}
+      error="The recording is saved on this device."
+      errorTone="info"
+      onStart={vi.fn()}
+      onPause={vi.fn()}
+      onResume={vi.fn()}
+      onStop={vi.fn()}
+      onDismissError={dismiss}
+    />,
+  );
+  expect(document.body.querySelector("[data-recording-phone-note]")).toBeNull();
+  const stack = document.body.querySelector<HTMLElement>("[data-toast-stack]")!;
+  const note = within(stack).getByRole("status");
+  expect(note.textContent).toContain("saved on this device");
+  fireEvent.click(within(note).getByRole("button", { name: "Close notice" }));
+  expect(dismiss).toHaveBeenCalledOnce();
 });

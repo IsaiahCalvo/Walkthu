@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import "fake-indexeddb/auto";
+import JSZip from "jszip";
+import { PDFDocument } from "pdf-lib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { keepPendingNode } from "@/components/viewer/pin-layer/node-outbox";
+import { createInputFor, keepPendingNode, listPendingNodes } from "@/components/viewer/pin-layer/node-outbox";
 import { queueNodeChange } from "@/components/viewer/pin-layer/node-change-outbox";
 import { draftKey, writeDraft } from "@/components/viewer/pin-layer/pin-draft-persistence";
 import { keepPendingMark, keepPendingMarkChange, type PendingMark } from "@/components/viewer/stroke-layer/stroke-outbox";
@@ -73,6 +75,35 @@ describe("a walk read from this device", () => {
     expect(csv).not.toContain("Camera 2");
     await dropPendingMedia("p1");
     await dropPendingMedia("a1");
+  });
+
+  it("names a new Node and mark in a job file as the server will", async () => {
+    const camera = { id: "camera", name: "Camera", color: "#f00", icon: null };
+    await keepJson(await openKept(), answerKey(`${path}/details?level=full`), {
+      details: {
+        ...details, nodeTypes: [camera],
+        floors: [{ ...details.floors[0], active_asset_id: "p1", floor_assets: [{ id: "p1", kind: "plan", format: "pdf", storage_path: "plan.pdf", original_filename: "plan.pdf" }] }],
+      },
+    });
+    const pdf = await PDFDocument.create();
+    pdf.addPage([200, 100]);
+    await (await openKept()).put(fileKey("plan.pdf"), new Response(new Uint8Array(await pdf.save())));
+    const clientId = "5f0c1a52-7d0e-4c0a-9a3e-0b1c2d3e4f50";
+    keepPendingNode({
+      tempId: "optimistic-3", clientId, walkthroughId: W, floorId: "f1", pageIndex: 0, xPct: 0.5, yPct: 0.5,
+      nodeTypeId: "camera", title: "Camera 3", placedAt: "2026-12-29T00:00:00.000Z",
+    });
+    const points = [{ xPct: 0.1, yPct: 0.1 }, { xPct: 0.2, yPct: 0.2 }];
+    const line = { points, geometry: { type: "centerline", segments: [points] }, color: "#ff0000", opacity: 1, widthPx: 2, shape: { kind: "line" } };
+    keepPendingMark(W, { tempId: "optimistic-a3", input: { walkthroughId: W, annotationId: "a3", mutationId: "x3" }, record: { ...mark("optimistic-a3"), updated_at: "2026-12-29T00:00:00.000Z", stroke: line } } as unknown as PendingMark);
+    expect(createInputFor(listPendingNodes(W)[0]!)).not.toHaveProperty("sharedIdIsOut");
+
+    const zip = await JSZip.loadAsync(await (await deviceWalkFile(W, "kvjob"))!.arrayBuffer());
+    const text = await zip.file("package.json")!.async("string");
+    expect(text).toContain(clientId);
+    expect(text).toContain('"a3"');
+    expect(text).not.toContain("optimistic-");
+    expect(createInputFor(listPendingNodes(W)[0]!)).toMatchObject({ clientId, sharedIdIsOut: true });
   });
 
   it("isn't there when the walk, or its marks, aren't kept", async () => {

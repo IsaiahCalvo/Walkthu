@@ -4,6 +4,8 @@
 export const KEPT_WALKS = "walkthru-desktop-walks";
 
 export const answerKey = (path: string) => `/__kept/answer${path}`;
+/** Under the walk's own answers, so it goes when the walk does. */
+export const commentsKey = (walkthroughId: string) => answerKey(`/api/walkthroughs/${walkthroughId}/kept-comments`);
 export const fileKey = (at: string) => `/__kept/file/${encodeURIComponent(at)}`;
 export const walkKey = (walkthroughId: string) => `/__kept/walk/${walkthroughId}`;
 /** Here while the server doesn't have the walk yet (new-walks.ts). */

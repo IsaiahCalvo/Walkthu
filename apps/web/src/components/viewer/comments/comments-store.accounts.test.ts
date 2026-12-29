@@ -2,6 +2,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { editComment, getCommentsSnapshot, pendingCommentCount, postComment, resetCommentsStore, startComments, stopComments } from "./comments-store";
 
+import { mapCommentRow } from "@/lib/annotation-comments";
+import { desktopHooks, type KeptComments } from "@/lib/desktop/desktop-app";
+
 const walk = "walk";
 const key = "walkthru:comment-outbox:" + walk;
 const input = { walkthroughId: walk, floorId: "f", pageIndex: 0, body: "A offline", annotationId: null, threadId: null, mentions: ["other"] };
@@ -14,6 +17,7 @@ type AuthListener = (event: string, session: Session | null) => void;
 const session = (): Session | null => user ? { user: { id: user }, access_token: "token-" + user } : null;
 let user: string | null;
 let supportsSession: boolean;
+let sessionError: Error | null;
 const authListeners = new Set<AuthListener>();
 type Note = { payload: { table: string; op: string; rows: { id: string }[] } };
 const channels: ((message: Note) => void)[] = [];
@@ -24,7 +28,7 @@ vi.mock("@/lib/env", () => ({ getPublicSupabaseEnv: () => ({ dbSchema: "walkthru
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({
     auth: {
-      getSession: supportsSession ? async () => ({ data: { session: session() } }) : undefined,
+      getSession: supportsSession ? async () => (sessionError ? { data: { session: null }, error: sessionError } : { data: { session: session() } }) : undefined,
       getUser: (token?: string) => getUser(token),
       onAuthStateChange(listener: AuthListener) {
         authListeners.add(listener);
@@ -75,6 +79,7 @@ beforeEach(() => {
   window.localStorage.clear();
   user = "A";
   supportsSession = true;
+  sessionError = null;
   channels.length = 0;
   list.mockResolvedValue({ data: [], error: null });
   changedRows.mockImplementation(async (_user: string, ids: string[]) => ({ data: ids.map(id => row(id)), error: null }));
@@ -299,4 +304,64 @@ it("drops a live comment that arrives after the account changed", async () => {
   slow.resolve({ data: [row("secret")], error: null });
   await flush();
   expect(snapshot()).toMatchObject({ userId: "B", comments: [] });
+});
+
+const outOfReach = () => Object.assign(new Error("Failed to fetch"), { name: "AuthRetryableFetchError", status: 0 });
+
+it("shows a kept walk's comments with no internet, takes a new one, and sends it once back", async () => {
+  const kept = { owner: "A", comments: [mapCommentRow(row("B", "Kept", "one"))], people: [{ id: "B", name: "Bea", email: null }] };
+  const keep = vi.fn(async (_walk: string, _comments: KeptComments) => undefined);
+  desktopHooks.comments = { keep, read: async () => kept };
+  try {
+    getUser.mockRejectedValue(outOfReach());
+    await start();
+    expect(snapshot()).toMatchObject({ status: "ready", userId: "A", people: [{ id: "B" }] });
+    expect(snapshot().comments.map(c => c.body)).toEqual(["Kept"]);
+    expect(await postComment(input)).toBeNull();
+    expect(snapshot().comments.map(c => [c.body, c.pending ?? false])).toEqual([["Kept", false], ["A offline", true]]);
+    expect(send).not.toHaveBeenCalled();
+    // Opened again before the connection came back: both are there.
+    stopComments(walk);
+    await start();
+    expect(snapshot().comments.map(c => c.body).sort()).toEqual(["A offline", "Kept"]);
+    vi.useFakeTimers();
+    getUser.mockImplementation(async () => ({ data: { user: session()?.user ?? null } }));
+    list.mockResolvedValue({ data: [row("B", "Kept", "one")], error: null });
+    online();
+    await flush();
+    expect(send).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(1_100);
+    expect(keep.mock.lastCall![1]).toMatchObject({ owner: "A" });
+    expect(keep.mock.lastCall![1].comments).toHaveLength(2);
+  } finally {
+    vi.useRealTimers();
+    delete desktopHooks.comments;
+  }
+});
+
+it("never shows one account's kept comments to another", async () => {
+  desktopHooks.comments = { keep: async () => undefined, read: async () => ({ owner: "B", comments: [mapCommentRow(row("B"))], people: [] }) };
+  try {
+    getUser.mockRejectedValue(outOfReach());
+    await start();
+    expect(snapshot()).toMatchObject({ status: "error", userId: null, comments: [] });
+  } finally {
+    delete desktopHooks.comments;
+  }
+});
+
+it("still takes a comment, and says why an edit can't be saved, once the token has run out with no internet", async () => {
+  list.mockResolvedValue({ data: [row("A", "Mine", "one")], error: null });
+  await start();
+  sessionError = outOfReach();
+  getUser.mockRejectedValue(outOfReach());
+  expect(await postComment(input)).toBeNull();
+  expect(snapshot().comments.map(c => c.body).sort()).toEqual(["A offline", "Mine"]);
+  expect(await editComment(walk, "one", "Changed", [])).toBe(
+    "Could not save the change. We can’t reach the server. Check your connection and try again.",
+  );
+  // A connection event that comes too early changes nothing on screen.
+  online();
+  await flush();
+  expect(snapshot().comments).toHaveLength(2);
 });

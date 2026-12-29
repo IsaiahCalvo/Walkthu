@@ -1,7 +1,8 @@
 import type { FormValueRow } from "@/lib/form-values";
 import { listPendingMarkChanges, listPendingMarks } from "@/components/viewer/stroke-layer/stroke-outbox";
 import { listPendingNodeChanges } from "@/components/viewer/pin-layer/node-change-outbox";
-import { listPendingNodes } from "@/components/viewer/pin-layer/node-outbox";
+import { keepSharedIdsOfPendingNodes, listPendingNodes } from "@/components/viewer/pin-layer/node-outbox";
+import { UNSAVED_NODE_ID_PREFIX } from "@/components/viewer/pin-layer/smart-delete-behavior";
 import { draftKey, readDraft } from "@/components/viewer/pin-layer/pin-draft-persistence";
 import { formValuesForExport } from "@/components/viewer/form-fields/form-values-store";
 import { getLayersSnapshot } from "@/components/viewer/layers/layers-store";
@@ -75,6 +76,7 @@ export function withWaitingWork(kept: WalkthroughDetails, waiting: readonly Medi
       xPct: placed.xPct,
       yPct: placed.yPct,
       updated_at: placed.placedAt,
+      suiteDeviceId: placed.clientId,
     });
   }
   for (const change of listPendingNodeChanges(id)) {
@@ -147,7 +149,10 @@ export async function deviceWalkFile(walkthroughId: string, file: string): Promi
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
   }
-  return jobFileResponse(device, asked.searchParams.get(REDACTIONS_PARAM) === "list");
+  const listRedactions = asked.searchParams.get(REDACTIONS_PARAM) === "list";
+  const response = await jobFileResponse(device, listRedactions);
+  if (response.ok && !listRedactions) keepSharedIdsOfPendingNodes(walkthroughId);
+  return response;
 }
 
 /** Word for word what was said, for the Nodes' "What was said"; kept with the walk's recordings. */
@@ -170,6 +175,10 @@ async function jobFileResponse({ walk, file }: DeviceWalk, listRedactions: boole
   for (const floor of walk.floors) {
     if (floor.active_asset_id) formValues.push(...await formValuesForExport(walk.id, floor.active_asset_id));
   }
+  // What hasn't been sent goes by the id the server will know it by, so a job
+  // file made again names the same devices and marks.
+  const unsent = new Map(walk.nodes.filter(({ id }) => id.startsWith(UNSAVED_NODE_ID_PREFIX)).map((node) => [node.id, node.suiteDeviceId]));
+  const sentAs = (id: string) => unsent.get(id) ?? id;
   const used = new Set(walk.nodes.map((node) => node.nodeTypeId));
   return packageResponse({
     walk: { id: walk.id, name: walk.name, address: walk.address, note: noteToPlainText(walk.walkthroughNotes ?? undefined) || null },
@@ -177,6 +186,7 @@ async function jobFileResponse({ walk, file }: DeviceWalk, listRedactions: boole
     pageOrder: walk.pageOrder ?? null,
     nodes: walk.nodes.map((node) => ({
       ...node,
+      id: sentAs(node.id),
       floorId: node.floor_id,
       nodeTypeId: node.nodeTypeId ?? null,
       notes: [noteToPlainText(walk.nodeNotes[node.id])].filter(Boolean),
@@ -191,14 +201,14 @@ async function jobFileResponse({ walk, file }: DeviceWalk, listRedactions: boole
       return { id: type.id, name: type.name, libraryEntryId: null, ...(Object.keys(look).length ? { look } : {}) };
     }),
     marks: Object.values(walk.annotationsByPage).flat().map((mark) => ({
-      id: mark.id, floor_id: mark.floor_id, page_index: mark.pageIndex, kind: mark.kind, stroke: mark.stroke as WalkPackageMark["stroke"],
+      id: mark.id.replace(UNSAVED_NODE_ID_PREFIX, ""), floor_id: mark.floor_id, page_index: mark.pageIndex, kind: mark.kind, stroke: mark.stroke as WalkPackageMark["stroke"],
       created_at: mark.createdAt ?? mark.updated_at, deleted_at: null,
     })),
     layers: getLayersSnapshot(walk.id).layers,
     formValues,
     pageLocations: walk.pageLocations ?? [],
     media: [walk.nodeMedia, walk.nodeAudio].flatMap((lists) => Object.entries(lists).flatMap(([nodeId, list]) => list.map((media) => ({
-      id: media.id, nodeId, kind: media.kind, capturedAtMs: Number(media.captured_at_ms), storagePath: media.storage_path,
+      id: media.id, nodeId: sentAs(nodeId), kind: media.kind, capturedAtMs: Number(media.captured_at_ms), storagePath: media.storage_path,
     })))).sort((a, b) => a.capturedAtMs - b.capturedAtMs),
     download: async (at) => {
       const blob = await file(at);

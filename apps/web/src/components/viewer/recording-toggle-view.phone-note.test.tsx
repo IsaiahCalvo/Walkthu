@@ -1,10 +1,27 @@
 // @vitest-environment jsdom
 
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PHONE_LAYOUT_MEDIA } from "@/lib/phone-layout";
 import { RecordingToggleView } from "./recording-toggle-view";
 
-afterEach(() => cleanup());
+// The note low on the screen is the phone's; a computer uses the toast stack.
+beforeEach(() => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: query === PHONE_LAYOUT_MEDIA,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })),
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 // #614 (Codex on PR 606): a three-line note at 390 wide covered the notes and
 // workspace toggle in the plan's top right corner and ate its first tap.

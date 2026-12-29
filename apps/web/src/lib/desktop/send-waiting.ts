@@ -1,7 +1,7 @@
 import { createNodeAction } from "@/app/actions/node-actions";
 import { sendFormValues } from "@/components/viewer/form-fields/form-values-store";
 import { getLayersSnapshot, layersWaiting, startLayers } from "@/components/viewer/layers/layers-store";
-import { startComments, stopComments } from "@/components/viewer/comments/comments-store";
+import { getCommentsSnapshot, keepComments, startComments, stopComments } from "@/components/viewer/comments/comments-store";
 import { confirmPlacedNode } from "@/components/viewer/pin-layer/confirm-placed-node";
 import { resendDrafts } from "@/components/viewer/pin-layer/draft-resend";
 import { flushPendingGlobalMedia } from "@/components/viewer/pin-layer/global-media-outbox";
@@ -111,7 +111,19 @@ async function sendComments(walkthroughId: string) {
   for (let waited = 0; waited < COMMENTS_MS && commentsWait(walkthroughId); waited += 500) {
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
+  await keepComments(walkthroughId);
   if (!isViewerOpen(walkthroughId)) stopComments(walkthroughId);
+}
+
+/** Reads a walk's comments from the server, which keeps them here. */
+export async function readComments(walkthroughId: string) {
+  const isOpen = isViewerOpen(walkthroughId);
+  startComments(walkthroughId);
+  for (let waited = 0; waited < COMMENTS_MS && getCommentsSnapshot(walkthroughId).status === "loading"; waited += 250) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  await keepComments(walkthroughId);
+  if (!isOpen && !isViewerOpen(walkthroughId)) stopComments(walkthroughId);
 }
 
 /** Sends one walk's waiting work. Resolves with how much still waits. */

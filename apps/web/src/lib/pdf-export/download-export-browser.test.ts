@@ -30,16 +30,22 @@ describe("printPdfBlob", () => {
     vi.useFakeTimers();
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:print");
     const revokeObjectURL = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    vi.spyOn(window, "focus").mockImplementation(() => {});
+    const button = document.body.appendChild(document.createElement("button"));
+    button.focus();
     printPdfBlob(new Blob(["pdf"], { type: "application/pdf" }));
     const frame = document.querySelector<HTMLIFrameElement>('iframe[src="blob:print"]');
     expect(frame).not.toBeNull();
     const print = vi.fn();
     Object.defineProperty(frame!, "contentWindow", {
-      value: { focus: vi.fn(), print },
+      value: { focus: () => frame!.focus(), print },
       configurable: true,
     });
     frame!.onload?.(new Event("load"));
     expect(print).toHaveBeenCalledTimes(1);
+    // Or every shortcut is dead after printing.
+    expect(document.activeElement).toBe(button);
+    button.remove();
     vi.runAllTimers();
     expect(document.querySelector('iframe[src="blob:print"]')).toBeNull();
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:print");

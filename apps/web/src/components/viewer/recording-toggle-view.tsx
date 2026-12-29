@@ -1,5 +1,8 @@
 import { createPortal } from "react-dom";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { DialogCloseButton } from "../dialog-close-button";
+import { TOAST, TOAST_ERROR } from "../toast-look";
+import { StackedToast } from "../toast-stack";
 import { numberRepeatedLabels } from "@walkthrough/shared";
 import { WalkthroughWave } from "./walkthrough-wave";
 import { formatElapsed } from "./recording-toggle-model";
@@ -188,7 +191,8 @@ export function RecordingToggleView({
  * Close button puts it away. It rises on the toast time (globals.css,
  * data-toast-motion). Clear of the 44px toggles in the plan's
  * corners (#614).
- * On a computer it stands in the middle, above where the toasts come in.
+ * On a computer it is a row of the one toast stack, so it and a toast never
+ * cover each other.
  * The phone's bottom dock (recording-dock-control.tsx) shows it too.
  */
 export function RecordingNote({
@@ -200,20 +204,32 @@ export function RecordingNote({
   errorTone?: "danger" | "info";
   onDismissError?: () => void;
 }) {
+  const phone = usePhoneLayout();
+  const close = onDismissError ? (
+    <span className="pointer-events-auto shrink-0">
+      <DialogCloseButton onClick={onDismissError} label="Close notice" touchTarget />
+    </span>
+  ) : null;
+  if (!phone) {
+    return (
+      <StackedToast show={Boolean(error)}>
+        <div role={errorTone === "info" ? "status" : "alert"} className={`${errorTone === "info" ? TOAST : TOAST_ERROR} viewer-editorial`}>
+          <span className="min-w-0 flex-1">{error}</span>
+          {close}
+        </div>
+      </StackedToast>
+    );
+  }
   if (!error || typeof document === "undefined") return null;
   return createPortal(
     <div
       role={errorTone === "info" ? "status" : "alert"}
       data-toast-motion=""
       data-recording-phone-note=""
-      className={`viewer-editorial pointer-events-none fixed inset-x-[60px] bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-[120] flex items-center gap-1 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] py-0.5 pl-3 pr-0.5 text-[12px] leading-5 shadow-[var(--shadow-float)] desk:inset-x-0 desk:bottom-[72px] desk:mx-auto desk:w-fit desk:max-w-[560px] ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
+      className={`viewer-editorial pointer-events-none fixed inset-x-[60px] bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-[120] flex items-center gap-1 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] py-0.5 pl-3 pr-0.5 text-[12px] leading-5 shadow-[var(--shadow-float)] ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
     >
       <span className="min-w-0 flex-1 py-1.5">{error}</span>
-      {onDismissError ? (
-        <span className="pointer-events-auto shrink-0">
-          <DialogCloseButton onClick={onDismissError} label="Close notice" touchTarget />
-        </span>
-      ) : null}
+      {close}
     </div>,
     document.body,
   );

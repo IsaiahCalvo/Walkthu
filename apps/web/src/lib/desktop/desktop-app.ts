@@ -1,3 +1,4 @@
+import type { AnnotationComment, CommentPerson } from "@/lib/annotation-comments";
 import type { DriveSource } from "@/lib/drive-source";
 import type { UploadResult } from "@/lib/upload-flow";
 
@@ -32,6 +33,13 @@ export type StartedWalk = UploadResult & { waiting?: boolean };
 /** What a new walk belongs to. Kept with a waiting one; else its caller links it. */
 export type NewWalkLinks = { projectId?: string; drive?: DriveSource | null };
 
+export type KeptComments = {
+  owner: string;
+  comments: AnnotationComment[];
+  people: CommentPerson[];
+  keepsPins?: boolean;
+};
+
 export type DesktopActionCall<T> = (signal?: AbortSignal) => Promise<T>;
 
 /**
@@ -50,6 +58,11 @@ export const desktopHooks: {
     keep: (walkthroughId: string) => Promise<boolean>;
     /** False: it holds work the server doesn't have yet, so it stays. */
     remove: (walkthroughId: string) => Promise<boolean>;
+  };
+  /** The comments of a kept walk (comments-store.ts reads them past the walk's own answers). */
+  comments?: {
+    keep: (walkthroughId: string, comments: KeptComments) => Promise<void>;
+    read: (walkthroughId: string) => Promise<KeptComments | null>;
   };
 } = {};
 

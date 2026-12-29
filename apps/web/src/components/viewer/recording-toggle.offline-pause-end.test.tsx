@@ -178,6 +178,6 @@ describe("a take paused and stopped with no connection", () => {
         new CustomEvent(PENDING_RECORDING_UPLOADED_EVENT, { detail: { recordingId: RECORDING } }),
       );
     });
-    expect(screen.queryByText(/saved on this device/)).toBeNull();
+    await vi.waitFor(() => expect(screen.queryByText(/saved on this device/)).toBeNull());
   });
 });

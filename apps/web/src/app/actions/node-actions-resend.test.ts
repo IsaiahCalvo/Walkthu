@@ -14,6 +14,7 @@ import { createNodeAction } from "./node-actions";
 type Row = Record<string, unknown> & { client_id: string; deleted_at: string | null };
 let saved: Row[] = [];
 let rpc = vi.fn();
+let updates: Array<Record<string, unknown>> = [];
 
 function node(overrides: Partial<Row> = {}): Row {
   return {
@@ -38,9 +39,11 @@ function client() {
   return {
     rpc,
     from: (table: string) => {
-      let rows: Array<Record<string, unknown>> = table === "nodes" ? [...saved] : [{ id: "f1", walkthrough_id: "w1" }];
+      let rows: Array<Record<string, unknown>> = table === "nodes" ? [...saved]
+        : table === "node_types" ? [{ walkthrough_id: "w1" }] : [{ id: "f1", walkthrough_id: "w1" }];
       const query = {
         select: () => query,
+        update: (values: Record<string, unknown>) => (updates.push(values), query),
         eq: (column: string, value: unknown) => ((rows = rows.filter((row) => row[column] === undefined || row[column] === value)), query),
         is: (column: string, value: unknown) => ((rows = rows.filter((row) => (row[column] ?? null) === value)), query),
         order: () => ((rows = rows.sort((a, b) => Number(Boolean(a.deleted_at)) - Number(Boolean(b.deleted_at)))), query),
@@ -57,6 +60,7 @@ const input = { walkthroughId: "w1", floorId: "f1", pageIndex: 0, xPct: 0.5, yPc
 describe("a Node sent again (#1159)", () => {
   beforeEach(() => {
     saved = [];
+    updates = [];
     rpc = vi.fn(async () => ({ data: [node({ id: "real-2" })], error: null }));
     mocks.createClient.mockImplementation(async () => client());
   });
@@ -79,5 +83,18 @@ describe("a Node sent again (#1159)", () => {
       return { data: null, error: { code: "23505", message: "duplicate key" } } as never;
     });
     expect(await createNodeAction(input)).toMatchObject({ ok: true, node: { id: "real-1" } });
+  });
+
+  it("keeps the shared id a job file already gave it", async () => {
+    const clientId = "5f0c1a52-7d0e-4c0a-9a3e-0b1c2d3e4f50";
+    const asked = { ...input, clientId, nodeTypeId: "camera" };
+    await createNodeAction(asked);
+    expect(rpc).toHaveBeenLastCalledWith("create_node_with_auto_name", expect.objectContaining({ p_node_type_id: "camera" }));
+    expect(updates.some((values) => "suite_device_id" in values)).toBe(false);
+
+    // The database sets the shared id with the Category, so the Category comes with it.
+    await createNodeAction({ ...asked, sharedIdIsOut: true });
+    expect(rpc).toHaveBeenLastCalledWith("create_node_with_auto_name", expect.objectContaining({ p_node_type_id: null }));
+    expect(updates).toContainEqual({ node_type_id: "camera", suite_device_id: clientId });
   });
 });
