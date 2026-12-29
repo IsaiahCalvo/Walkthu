@@ -2,10 +2,8 @@ import {
   PLAN_CONFIGS,
   PRO_CLOUD_TIERS,
   type AccountPlan,
-  type ProCloudTier,
 } from "@/lib/account-plan";
 
-export type PlanPickerView = "tiers" | "pro" | "enterprise";
 export type VisiblePlan = Extract<AccountPlan, "free" | "pro" | "enterprise">;
 
 export type BillingCycle = "monthly" | "yearly";
@@ -27,12 +25,13 @@ export type PlanTierCardDetails = {
 
 /** The hours kalvoe.com's pricing page names and the server holds people to. */
 const hours = (count: number) => (count === 1 ? "1 hour" : `${count} hours`);
+const gb = (plan: VisiblePlan) => `${PLAN_CONFIGS[plan].storageGb} GB`;
 
 const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   free: {
     featureLimit: "2 active documents / 1 template",
     transcription: `${PLAN_CONFIGS.free.cloudTranscriptionMinutes} minutes a month`,
-    storage: "2 GB",
+    storage: gb("free"),
     features: [
       "Create documents",
       "Floor plans and images",
@@ -45,7 +44,7 @@ const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   pro: {
     featureLimit: "Unlimited personal",
     transcription: `${hours(PRO_CLOUD_TIERS[0].cloudHours)} a month`,
-    storage: "100 GB",
+    storage: gb("pro"),
     features: [
       "Unlimited documents",
       "Templates + node styles",
@@ -56,8 +55,8 @@ const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   },
   enterprise: {
     featureLimit: "Unlimited team",
-    transcription: "Billed by use",
-    storage: "Scales with team",
+    transcription: `${hours(PLAN_CONFIGS.enterprise.cloudTranscriptionMinutes! / 60)} a month each`,
+    storage: `${gb("enterprise")} a person`,
     features: [
       "Everything in Pro",
       "Team workspace",
@@ -69,37 +68,20 @@ const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   },
 };
 
-export function planPickerTitle(view: PlanPickerView): string {
-  return view === "pro"
-    ? "Choose Pro"
-    : view === "enterprise"
-      ? "Enterprise seats"
-      : "Plans";
-}
-
-export function planPickerSubtitle(view: PlanPickerView): string {
-  return view === "pro"
-    ? "Each Pro plan has everything in Pro. They differ in how much audio is turned into text."
-    : view === "enterprise"
-      ? "You pay for each seat. AI use is billed on its own."
-      : "What each plan includes.";
-}
-
 export function planTierCardDetails(plan: VisiblePlan): PlanTierCardDetails {
   return PLAN_TIER_DETAILS[plan];
 }
 
-/** The price as Survey's cards set it: the amount large, the rest small. Pro
- * has more than one size, so without one offer its card names the first one. */
+/** The price as Survey's cards set it: the amount large, the rest small. */
 export function planTierPrice(
   plan: VisiblePlan,
   offer: SuiteOffer = null,
 ): { amount: string; period: string; note?: string; was?: string } {
   if (plan === "pro" && offer?.cycle === "yearly")
     return { amount: PRO_YEAR.amount, period: "/year", was: PRO_YEAR.was, note: PRO_YEAR.save };
-  if (plan === "pro" && offer) return { amount: PRO_CLOUD_TIERS[0].priceLabel.split("/")[0], period: "/month" };
-  if (plan === "pro") return { amount: PRO_CLOUD_TIERS[0].priceLabel.split("/")[0], period: "/month and up" };
-  if (plan === "enterprise") return { amount: "$20", period: "/user/mo", note: PLAN_CONFIGS.enterprise.audience };
+  if (plan === "pro") return { amount: PLAN_CONFIGS.pro.priceLabel.split("/")[0], period: "/month" };
+  if (plan === "enterprise")
+    return { amount: PLAN_CONFIGS.enterprise.priceLabel.split("/")[0], period: "/person/mo", note: PLAN_CONFIGS.enterprise.audience };
   return { amount: "$0", period: "/month" };
 }
 
@@ -127,17 +109,9 @@ export function planTierCardState({
     current: accountPlan === plan,
     recommended: plan === "pro" && accountPlan === "free",
     canUpgrade:
-      (plan === "pro" || plan === "enterprise") && accountPlan !== "developer",
+      (plan === "pro" && accountPlan === "free") ||
+      (plan === "enterprise" && (accountPlan === "free" || accountPlan === "pro")),
     dimmed:
       isDeveloper || (accountPlan === "enterprise" && plan !== "enterprise"),
   };
-}
-
-export function proTierFeatures(tier: ProCloudTier): string[] {
-  return [
-    `${hours(tier.cloudHours)} of cloud transcription a month`,
-    `Recordings up to ${hours(tier.maxTranscriptionHours)} each`,
-    "Transcripts and summaries",
-    "Talking points, action items, and next steps",
-  ];
 }

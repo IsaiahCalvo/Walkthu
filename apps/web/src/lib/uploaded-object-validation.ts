@@ -4,7 +4,7 @@ import {
   assertWalkthroughStorageAvailable,
   type StorageQuotaClient,
 } from "@/lib/storage-quota";
-import type { AccountPlan } from "@/lib/account-plan";
+import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
 
 type StorageBucket = {
   download: (
@@ -78,6 +78,7 @@ export async function validateUploadedWalkthroughObject(input: {
   storagePath: string;
   maxBytes: number;
   plan: AccountPlan;
+  billingPlanId?: BillingPlanId;
   rejectSvg?: boolean;
   allowedMimeTypes?: ReadonlySet<string>;
 }): Promise<UploadedObjectValidationResult> {
@@ -120,6 +121,7 @@ export async function validateUploadedWalkthroughObject(input: {
   const quota = await assertWalkthroughStorageAvailable({
     supabase: input.supabase,
     plan: input.plan,
+    billingPlanId: input.billingPlanId,
     additionalBytes: 0,
   });
   if (!quota.ok) return quota;
@@ -138,6 +140,7 @@ export async function validateUploadedWalkthroughObjectRange(input: {
   maxBytes: number;
   expectedSizeBytes?: number;
   plan?: AccountPlan;
+  billingPlanId?: BillingPlanId;
   allowedMimeTypes: ReadonlySet<string>;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
@@ -279,6 +282,7 @@ export async function validateUploadedWalkthroughObjectRange(input: {
     const quota = await assertWalkthroughStorageAvailable({
       supabase: input.quotaSupabase,
       plan: input.plan,
+      billingPlanId: input.billingPlanId,
       additionalBytes: 0,
     });
     // The check failing says nothing about the file: keep it, and let the

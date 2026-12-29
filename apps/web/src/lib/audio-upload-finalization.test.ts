@@ -224,7 +224,7 @@ describe("mobile audio upload finalization", () => {
       expect.objectContaining({
         recordingId: "recording-1",
         expectedSizeBytes: 197_520,
-        quotaLimitBytes: null,
+        quotaLimitBytes: 100 * 1024 * 1024 * 1024,
       }),
     );
     expect(result).toMatchObject({

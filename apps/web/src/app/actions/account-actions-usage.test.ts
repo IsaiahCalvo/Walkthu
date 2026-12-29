@@ -45,9 +45,11 @@ describe("getAccountUsageAction", () => {
   });
 
   it("has no limit where the plan has none", async () => {
-    mocks.requireUser.mockResolvedValue({ id: "user-1", accountPlan: "enterprise" });
+    mocks.requireUser.mockResolvedValue({ id: "user-1", accountPlan: "developer" });
     const usage = await getAccountUsageAction();
     expect([usage?.documents.limit, usage?.templates.limit, usage?.storageBytes.limit]).toEqual([null, null, null]);
+    mocks.requireUser.mockResolvedValue({ id: "user-1", accountPlan: "pro", billingPlanId: "pro_suite" });
+    expect((await getAccountUsageAction())?.storageBytes.limit).toBe(100 * 1024 ** 3);
   });
 
   it("answers nothing, never a wrong number, when a count fails", async () => {

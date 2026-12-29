@@ -1,20 +1,15 @@
 import { HomeIcon } from "./home-icons";
-import { FIELD } from "./home-control-classes";
 import { SETTINGS_BUTTON, SETTINGS_BUTTON_PRIMARY } from "./settings-row-primitives";
 import {
   PLAN_CONFIGS,
-  PRO_CLOUD_TIERS,
   type AccountPlan,
-  type BillingPlanId,
-  type ProCloudTier,
 } from "@/lib/account-plan";
+import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-info";
 import {
   PLAN_ORDER,
   planTierCardState,
   planTierFeatures,
   planTierPrice,
-  proTierFeatures,
-  type PlanPickerView,
   type SuiteOffer,
   type VisiblePlan,
 } from "./settings-plan-picker-model";
@@ -24,15 +19,13 @@ export function PlanTierCards({
   isDeveloper,
   pending,
   offer = null,
-  onChoosePlan,
-  onStartTrial,
+  onUpgrade,
 }: {
   accountPlan: AccountPlan;
   isDeveloper: boolean;
   pending: boolean;
   offer?: SuiteOffer;
-  onStartTrial?: () => void;
-  onChoosePlan: (view: Extract<PlanPickerView, "pro" | "enterprise">) => void;
+  onUpgrade: () => void;
 }) {
   return (
     <div
@@ -49,8 +42,7 @@ export function PlanTierCards({
           pending={pending}
           isDeveloper={isDeveloper}
           offer={plan === "pro" && accountPlan === "free" ? offer : null}
-          onChoosePlan={onChoosePlan}
-          onStartTrial={onStartTrial}
+          onUpgrade={onUpgrade}
         />
       ))}
     </div>
@@ -66,8 +58,7 @@ export function PlanTierCard({
   pending,
   isDeveloper,
   offer = null,
-  onChoosePlan,
-  onStartTrial,
+  onUpgrade,
 }: {
   plan: VisiblePlan;
   current: boolean;
@@ -77,13 +68,10 @@ export function PlanTierCard({
   pending: boolean;
   isDeveloper: boolean;
   offer?: SuiteOffer;
-  onStartTrial?: () => void;
-  onChoosePlan: (view: Extract<PlanPickerView, "pro" | "enterprise">) => void;
+  onUpgrade: () => void;
 }) {
   const name = PLAN_CONFIGS[plan].name;
   const { amount, period, note, was } = planTierPrice(plan, offer);
-  const trial = offer && onStartTrial ? onStartTrial : null;
-  const opens = canUpgrade && !isDeveloper;
 
   return (
     <div data-plan-card={plan} data-current={current || undefined} className={PLAN_CARD} style={planCardStyle(current, dimmed)}>
@@ -107,20 +95,20 @@ export function PlanTierCard({
       <FeatureList features={planTierFeatures(plan)} />
       <div className="flex flex-col gap-2">
         {current && !isDeveloper ? <CurrentPlanMark /> : null}
-        {opens ? (
-          <button
-            type="button"
-            onClick={() => (trial ? trial() : onChoosePlan(plan === "enterprise" ? "enterprise" : "pro"))}
-            disabled={pending}
-            className={plan === "pro" && !current ? PLAN_PRIMARY : PLAN_SECONDARY}
+        {canUpgrade && plan === "enterprise" ? (
+          <a
+            href={`mailto:${LEGAL_CONTACT_EMAIL}?subject=Kal%20Voe%20Enterprise`}
+            className={`${PLAN_SECONDARY} inline-flex items-center justify-center no-underline`}
           >
+            Contact sales
+          </a>
+        ) : canUpgrade ? (
+          <button type="button" onClick={onUpgrade} disabled={pending} className={PLAN_PRIMARY}>
             {pending
               ? "Opening…"
-              : plan === "enterprise"
-                ? current ? "Manage Enterprise" : "Start Enterprise"
-                : trial
-                  ? offer?.cycle === "yearly" ? "Start annual trial" : "Start 7-day trial"
-                  : current ? "Adjust Pro" : "Upgrade to Pro"}
+              : !offer
+                ? "Upgrade to Pro"
+                : offer.cycle === "yearly" ? "Start annual trial" : "Start 7-day trial"}
           </button>
         ) : current && !isDeveloper ? null : (
           <button type="button" disabled className={PLAN_SECONDARY}>
@@ -128,68 +116,6 @@ export function PlanTierCard({
           </button>
         )}
       </div>
-    </div>
-  );
-}
-
-export function ProTierCards({
-  billingPlanId,
-  pending,
-  isDeveloper,
-  onSelectTier,
-}: {
-  billingPlanId: BillingPlanId;
-  pending: boolean;
-  isDeveloper: boolean;
-  onSelectTier: (billingPlanId: ProCloudTier["id"]) => void;
-}) {
-  return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-3">
-      {PRO_CLOUD_TIERS.map((tier) => (
-        <ProTierCard
-          key={tier.id}
-          tier={tier}
-          current={billingPlanId === tier.id}
-          pending={pending}
-          isDeveloper={isDeveloper}
-          onSelectTier={onSelectTier}
-        />
-      ))}
-    </div>
-  );
-}
-
-export function ProTierCard({
-  tier,
-  current,
-  pending,
-  isDeveloper,
-  onSelectTier,
-}: {
-  tier: ProCloudTier;
-  current: boolean;
-  pending: boolean;
-  isDeveloper: boolean;
-  onSelectTier: (billingPlanId: ProCloudTier["id"]) => void;
-}) {
-  const [amount, period] = tier.priceLabel.split("/");
-  return (
-    <div className={PLAN_CARD} data-current={current || undefined} style={planCardStyle(current, false)}>
-      <div className="mb-4 border-b border-[var(--border)] pb-4">
-        <h3 className="mb-1 text-[14px] font-bold">Pro</h3>
-        <PlanPrice amount={amount} period={`/${period}`} />
-      </div>
-      <FeatureList features={proTierFeatures(tier)} />
-      {current ? <CurrentPlanMark /> : (
-        <button
-          type="button"
-          onClick={() => onSelectTier(tier.id)}
-          disabled={pending || isDeveloper}
-          className={PLAN_PRIMARY}
-        >
-          {pending ? "Opening…" : "Select"}
-        </button>
-      )}
     </div>
   );
 }
@@ -239,69 +165,5 @@ function FeatureList({ features }: { features: string[] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-export function EnterpriseCheckoutPanel({
-  companyName,
-  hasWorkspace,
-  pending,
-  isDeveloper,
-  onCompanyNameChange,
-  onStartEnterprise,
-}: {
-  companyName: string;
-  hasWorkspace: boolean;
-  pending: boolean;
-  isDeveloper: boolean;
-  onCompanyNameChange: (value: string) => void;
-  onStartEnterprise: () => void;
-}) {
-  return (
-    <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] p-4">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h3 className="mb-1 text-[14px] font-bold">Enterprise</h3>
-          <PlanPrice amount={planTierPrice("enterprise").amount} period={planTierPrice("enterprise").period} />
-          <p
-            className="mt-3 max-w-[56ch] text-[12px] leading-[1.45]"
-            style={{ color: "var(--text-3)" }}
-          >
-            Starts at 3 seats. You pick how many when you pay. Transcription and
-            summaries are billed by use.
-          </p>
-          {!hasWorkspace ? (
-            <label className="mt-4 block">
-              <span
-                className="mb-1.5 block text-[12px]"
-                style={{ color: "var(--ink-muted)" }}
-              >
-                Company name
-              </span>
-              <input
-                value={companyName}
-                onChange={(event) => onCompanyNameChange(event.target.value)}
-                className={`w-full max-w-[360px] px-3 py-2 text-[13px] ${FIELD}`}
-                style={{
-                  background: "var(--paper)",
-                  color: "var(--ink)",
-                }}
-                placeholder="Your company"
-              />
-            </label>
-          ) : null}
-        </div>
-        <button
-          type="button"
-          onClick={onStartEnterprise}
-          disabled={
-            pending || isDeveloper || (!hasWorkspace && !companyName.trim())
-          }
-          className={SETTINGS_BUTTON_PRIMARY}
-        >
-          {pending ? "Opening…" : "Start Enterprise"}
-        </button>
-      </div>
-    </div>
   );
 }

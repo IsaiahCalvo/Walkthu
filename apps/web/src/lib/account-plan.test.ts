@@ -8,6 +8,7 @@ import {
   includedCloudTranscriptionCountForBillingPlan,
   maxCloudTranscriptionSecondsForBillingPlan,
   PLAN_CONFIGS,
+  storageGbFor,
   usesDynamicAiUsageBilling,
 } from "./account-plan";
 
@@ -22,21 +23,31 @@ describe("cloud transcription plan limits", () => {
 
   it("keeps paid and internal plans above the Free allowance", () => {
     expect(cloudTranscriptionLimitSecondsForBillingPlan("pro_50")).toBe(
-      50 * 60 * 60,
+      20 * 60 * 60,
     );
     expect(maxCloudTranscriptionSecondsForBillingPlan("pro_50")).toBe(
       2 * 60 * 60,
     );
-    expect(cloudTranscriptionLimitSecondsForBillingPlan("enterprise")).toBeNull();
-    expect(maxCloudTranscriptionSecondsForBillingPlan("enterprise")).toBeNull();
+    expect(cloudTranscriptionLimitSecondsForBillingPlan("pro_suite")).toBe(20 * 60 * 60);
+    expect(cloudTranscriptionLimitSecondsForBillingPlan("enterprise")).toBe(20 * 60 * 60);
+    expect(maxCloudTranscriptionSecondsForBillingPlan("enterprise")).toBe(3 * 60 * 60);
     expect(cloudTranscriptionLimitSecondsForBillingPlan("developer")).toBeNull();
   });
 
-  it("only enables dynamic AI usage billing for Enterprise", () => {
-    expect(usesDynamicAiUsageBilling("free")).toBe(false);
-    expect(usesDynamicAiUsageBilling("pro")).toBe(false);
-    expect(usesDynamicAiUsageBilling("enterprise")).toBe(true);
-    expect(usesDynamicAiUsageBilling("developer")).toBe(false);
+  it("bills no plan by use", () => {
+    for (const plan of ["free", "pro", "enterprise", "developer"] as const) {
+      expect(usesDynamicAiUsageBilling(plan)).toBe(false);
+    }
+  });
+
+  it("gives each plan the storage the pricing page names", () => {
+    expect(storageGbFor("free")).toBe(2);
+    expect(storageGbFor("pro", "pro_50")).toBe(50);
+    expect(storageGbFor("pro", "pro_suite")).toBe(100);
+    expect(storageGbFor("enterprise", "enterprise")).toBe(100);
+    // A Company page that isn't paid for keeps the Free limit, whoever adds to it.
+    expect(storageGbFor("free", "pro_suite")).toBe(2);
+    expect(storageGbFor("developer", "developer")).toBeNull();
   });
 });
 

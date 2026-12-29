@@ -6,7 +6,7 @@ import { getDailyCloudTranscriptionQuota, type PaidAiGuardSupabase } from "@/lib
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { canUseCloudTranscription, planConfigFor } from "@/lib/account-plan";
+import { canUseCloudTranscription, planConfigFor, storageGbFor } from "@/lib/account-plan";
 import { parseUsageBytes } from "@/lib/storage-quota";
 import type { AccountUsage } from "@/lib/account-usage";
 import {
@@ -51,6 +51,7 @@ export async function getAccountUsageAction(): Promise<AccountUsage | null> {
   const user = await requireUser();
   const plan = user.accountPlan ?? "free";
   const limits = planConfigFor(plan);
+  const storageGb = storageGbFor(plan, user.billingPlanId);
   const supabase = await createClient();
   const [documents, templates, storage] = await Promise.all([
     supabase
@@ -77,7 +78,7 @@ export async function getAccountUsageAction(): Promise<AccountUsage | null> {
     templates: { used: templates.count ?? 0, limit: limits.templateLimit },
     storageBytes: {
       used: parseUsageBytes(storage.data),
-      limit: limits.storageGb === null ? null : limits.storageGb * 1024 ** 3,
+      limit: storageGb === null ? null : storageGb * 1024 ** 3,
     },
   };
 }

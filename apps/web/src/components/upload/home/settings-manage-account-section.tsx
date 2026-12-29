@@ -3,15 +3,11 @@
 import { buttonClass } from "./home-control-classes";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { useState, useTransition } from "react";
-import { PLAN_CONFIGS, type AccountPlan, type BillingPlanId } from "@/lib/account-plan";
+import { PLAN_CONFIGS, type AccountPlan } from "@/lib/account-plan";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import { purchaseUiHidden } from "@/lib/purchase-ui";
 import type { SettingsUser } from "./home-types";
-import {
-  PlanPickerSection,
-  type BillingCycle,
-  type PlanPickerView,
-} from "./settings-plan-picker";
+import { PlanPickerSection, type BillingCycle } from "./settings-plan-picker";
 import { UsagePanel } from "./settings-usage-panel";
 import { useSuiteCheckout, useSuitePlanSync } from "./use-suite-plan-sync";
 
@@ -66,10 +62,8 @@ export function ManageAccountSection({
 }) {
   const [pending, startBillingTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [planView, setPlanView] = useState<PlanPickerView>("tiers");
   const [tab, setTab] = useState<SubscriptionTab>("manage");
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
-  const [companyName, setCompanyName] = useState(workspace?.name ?? "");
   // A Company's bill is its owner's: other members see no billing button.
   const canManageBilling = workspace
     ? workspace.role === "owner"
@@ -82,11 +76,7 @@ export function ManageAccountSection({
   useSuitePlanSync(!isDeveloper);
   const suiteCheckout = useSuiteCheckout();
 
-  async function openBillingEndpoint(
-    endpoint: "checkout" | "portal",
-    billingPlanId: BillingPlanId = "pro_50",
-    billingCycle?: BillingCycle,
-  ) {
+  async function openBillingEndpoint(endpoint: "checkout" | "portal") {
     setError(null);
     startBillingTransition(async () => {
       let body: BillingAnswer;
@@ -94,17 +84,10 @@ export function ManageAccountSection({
       try {
         const response = await fetch(`/api/billing/${endpoint}`, {
           method: "POST",
-          headers:
-            endpoint === "checkout" || endpoint === "portal"
-              ? { "Content-Type": "application/json" }
-              : undefined,
+          headers: { "Content-Type": "application/json" },
           body:
             endpoint === "checkout"
-              ? JSON.stringify({
-                  billingPlanId,
-                  cycle: billingCycle,
-                  companyName: billingPlanId === "enterprise" ? companyName : undefined,
-                })
+              ? JSON.stringify({ billingPlanId: "pro_50", cycle })
               : JSON.stringify({ organizationId: workspace?.id }),
         });
         status = response.status;
@@ -175,22 +158,12 @@ export function ManageAccountSection({
       {hidesBuying ? <PlanName plan={user.accountPlan} company={workspace?.name} /> : null}
 
       {hidesBuying ? null : <PlanPickerSection
-        view={planView}
         accountPlan={user.accountPlan}
-        billingPlanId={user.billingPlanId}
         pending={pending}
-        companyName={companyName}
-        hasWorkspace={Boolean(workspace)}
         cycle={cycle}
         suiteCheckout={suiteCheckout}
         onCycleChange={setCycle}
-        onStartTrial={() => openBillingEndpoint("checkout", "pro_50", cycle)}
-        onViewChange={setPlanView}
-        onCompanyNameChange={setCompanyName}
-        onSelectProTier={(billingPlanId) =>
-          openBillingEndpoint("checkout", billingPlanId)
-        }
-        onStartEnterprise={() => openBillingEndpoint("checkout", "enterprise")}
+        onUpgrade={() => openBillingEndpoint("checkout")}
       />}
     </>
   );
