@@ -6,11 +6,14 @@ name: 3-record
 - runFlow: parts/home.yaml
 - tapOn: "Record"
 - extendedWaitUntil:
-    visible: "While using the app|Recording: (recording|start worked)"
+    visible: "While using the app|Allow background|Recording: (recording|start worked)"
     timeout: 20000
 - takeScreenshot: 3-asked
 - tapOn:
     text: "While using the app"
+    optional: true
+- tapOn:
+    text: "Allow background"
     optional: true
 - tapOn:
     text: "Allow"

@@ -131,7 +131,7 @@ describe("master audio recording startup", () => {
       ok: true,
       backgroundRecording: false,
       notice:
-        "Background recording is off. Keep Walkthrough open until you stop recording.",
+        "Background recording is off. Keep Walkthru open until you stop recording.",
     });
     expect(notificationRequests).toBe(0);
     expect(configuredBackgroundRecording).toBe(false);
@@ -160,7 +160,7 @@ describe("master audio recording startup", () => {
       ok: true,
       backgroundRecording: false,
       notice:
-        "Background recording is off. Keep Walkthrough open until you stop recording.",
+        "Background recording is off. Keep Walkthru open until you stop recording.",
     });
     expect(configuredBackgroundRecording).toBe(false);
     expect(started).toBe(true);
@@ -186,7 +186,7 @@ describe("master audio recording startup", () => {
       ok: true,
       backgroundRecording: false,
       notice:
-        "Notifications are blocked. Keep Walkthrough open while recording, or enable notifications in system settings for background recording.",
+        "Notifications are blocked. Keep Walkthru open while recording, or enable notifications in system settings for background recording.",
     });
     expect(configuredBackgroundRecording).toBe(false);
   });
@@ -302,7 +302,7 @@ describe("master audio recording startup", () => {
       ok: true,
       backgroundRecording: false,
       notice:
-        "Background recording could not be enabled. Keep Walkthrough open until you stop recording.",
+        "Background recording could not be enabled. Keep Walkthru open until you stop recording.",
     });
     expect(configuredBackgroundRecording).toBe(false);
   });

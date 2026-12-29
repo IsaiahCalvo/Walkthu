@@ -30,6 +30,7 @@ import { webShellAppUrl } from "./webShellAppUrl";
 import { createWebShellRecordingBridge } from "./webShellRecording";
 import { phoneIsOffline } from "./shellOffline";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
+import { useOrphanedTake } from "@/features/capture/useOrphanedTake";
 import { engineReportScript, engineVersionFrom, roomRoundPage } from "./androidRoom";
 import { emptyPageReloadScript } from "./emptyPageReload";
 import { createShellFileSaver } from "./shellFiles";
@@ -89,6 +90,7 @@ export function WebShellScreen({
   const insets = useSafeAreaInsets();
   const [engine, setEngine] = useState(knownEngine);
   const [keyboard, setKeyboard] = useState(0);
+  const recordingBar = useOrphanedTake();
   useEffect(() => {
     if (Platform.OS !== "android") return;
     const subs = [
@@ -355,7 +357,7 @@ export function WebShellScreen({
   }
 
   return (
-    <View style={[styles.web, roomRoundPage(engine, insets, keyboard)]}>
+    <View style={[styles.web, roomRoundPage(engine, insets, keyboard, recordingBar)]}>
       <WebView<object>
         key={reloadKey}
         ref={webRef}

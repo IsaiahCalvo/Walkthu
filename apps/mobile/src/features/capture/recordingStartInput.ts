@@ -7,7 +7,7 @@ export function chooseBackgroundRecording(): Promise<boolean> {
   // A choice, not a loss: the action is the plain (not red) button.
   return confirm({
     title: "Allow background recording?",
-    message: "Background recording needs notification access. You can keep Walkthrough open instead.",
+    message: "Background recording needs notification access. You can keep Walkthru open instead.",
     cancelLabel: "Keep app open",
     confirmLabel: "Allow background",
   });

@@ -4,7 +4,7 @@ import NetInfo from "@react-native-community/netinfo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts } from "@/theme";
 import { makeStyles } from "@/appearance";
-import { activeAudioCapture, orphanedActiveTake } from "@/features/capture/activeAudioCapture";
+import { useOrphanedTake } from "@/features/capture/useOrphanedTake";
 import { phoneIsBackOnline } from "./shellOffline";
 
 /**
@@ -16,15 +16,8 @@ export function BackOnlineBar({ onOpenFullApp }: { onOpenFullApp: () => void }) 
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [online, setOnline] = useState(false);
-  const [orphan, setOrphan] = useState(() => orphanedActiveTake(activeAudioCapture.getSnapshot()) !== null);
+  const orphan = useOrphanedTake();
   useEffect(() => NetInfo.addEventListener((state) => setOnline(phoneIsBackOnline(state))), []);
-  useEffect(
-    () =>
-      activeAudioCapture.subscribe(() => {
-        setOrphan(orphanedActiveTake(activeAudioCapture.getSnapshot()) !== null);
-      }),
-    [],
-  );
   if (!online || orphan) return null;
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>

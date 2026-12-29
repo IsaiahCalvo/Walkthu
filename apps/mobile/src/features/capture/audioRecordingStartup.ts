@@ -126,10 +126,10 @@ export async function startMasterAudioRecording(
     notice: backgroundRecording
       ? null
       : notificationPermission === "never_ask_again"
-        ? "Notifications are blocked. Keep Walkthrough open while recording, or enable notifications in system settings for background recording."
+        ? "Notifications are blocked. Keep Walkthru open while recording, or enable notifications in system settings for background recording."
         : notificationPermission === "denied" ||
             notificationPermission === "foreground_only"
-          ? "Background recording is off. Keep Walkthrough open until you stop recording."
-          : "Background recording could not be enabled. Keep Walkthrough open until you stop recording.",
+          ? "Background recording is off. Keep Walkthru open until you stop recording."
+          : "Background recording could not be enabled. Keep Walkthru open until you stop recording.",
   };
 }

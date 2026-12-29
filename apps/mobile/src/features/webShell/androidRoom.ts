@@ -18,11 +18,14 @@ export function engineVersionFrom(data: string): number | null {
 
 type Room = { top: number; right: number; bottom: number; left: number };
 
-/** What the shell leaves free round the page: nothing where the page knows. */
-export function roomRoundPage(engine: number | null, insets: Room, keyboard: number) {
+/**
+ * What the shell leaves free round the page: nothing where the page knows, and
+ * nothing at the top under a bar that has left the clock's room itself.
+ */
+export function roomRoundPage(engine: number | null, insets: Room, keyboard: number, underBar = false) {
   if (engine === null || engine >= FIRST_ENGINE_THAT_TELLS) return null;
   return {
-    paddingTop: insets.top,
+    paddingTop: underBar ? 0 : insets.top,
     paddingRight: insets.right,
     // The keyboard's height comes without the bottom bar it stands on.
     paddingBottom: insets.bottom + keyboard,

@@ -91,6 +91,8 @@
     const pages = surface.querySelector("[data-pdfjs-content]");
     const samples = [];
     let lifted = 0;
+    let moved = 0;
+    let held = 0;
     let quiet = 0;
     let frame = 0;
     const end = (why) => {
@@ -106,6 +108,7 @@
         fingerPx: round(Math.hypot(samples[Math.max(0, at)]?.[1] - samples[0][1], samples[Math.max(0, at)]?.[2] - samples[0][2])),
         glidePx: last ? round(Math.hypot(last[1] - after[0][1], last[2] - after[0][2])) : 0,
         glideMs: last ? round(last[0] - lifted) : 0,
+        heldMs: round(held),
         worstFrameMs: round(Math.max(0, ...after.slice(1).map((s, i) => s[0] - after[i][0]))),
         path: after.filter((_, i) => i % 4 === 0).slice(0, 60).map((s) => [round(s[0] - lifted), round(s[1]), round(s[2])]),
       });
@@ -119,10 +122,11 @@
       if ((lifted && quiet > 20) || samples.length > 600) return end("rested");
       frame = requestAnimationFrame(tick);
     };
-    glide = { stop: end, lift: () => { lifted = performance.now(); quiet = 0; } };
+    glide = { stop: end, move: (at) => { moved = at; }, lift: (at) => { held = at - moved; lifted = performance.now(); quiet = 0; } };
     frame = requestAnimationFrame(tick);
   }, { capture: true, passive: true });
-  addEventListener("touchend", (event) => { if (!event.touches.length) glide?.lift(); }, { capture: true, passive: true });
+  addEventListener("touchmove", (event) => glide?.move(event.timeStamp), { capture: true, passive: true });
+  addEventListener("touchend", (event) => { if (!event.touches.length) glide?.lift(event.timeStamp); }, { capture: true, passive: true });
 
   let seen = "";
   setInterval(() => {

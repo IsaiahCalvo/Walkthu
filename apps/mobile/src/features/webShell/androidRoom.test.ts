@@ -21,6 +21,10 @@ describe("room round the page on an Android phone", () => {
     expect(roomRoundPage(124, insets, 300)?.paddingBottom).toBe(316);
   });
 
+  it("leaves the clock's room once, under a bar that has left it already", () => {
+    expect(roomRoundPage(124, insets, 0, true)).toEqual({ paddingTop: 0, paddingRight: 0, paddingBottom: 16, paddingLeft: 0 });
+  });
+
   it("leaves it to the page where the page knows, and before the engine is known", () => {
     expect(roomRoundPage(140, insets, 300)).toBeNull();
     expect(roomRoundPage(null, insets, 0)).toBeNull();
