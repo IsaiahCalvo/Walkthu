@@ -5,6 +5,8 @@
 // other mark. The picture is kept inside the mark as a data URL, shrunk so
 // one mark stays well under the save limit.
 
+import { drawablePhoto } from "@/lib/heic-photo";
+
 /** Longer side, in pixels, a picture is shrunk to. */
 export const INSERTED_IMAGE_MAX_PX = 1600;
 /** Largest data URL kept, in characters (the save limit is 512 KB a batch). */
@@ -129,6 +131,11 @@ export function imageBytes(src: string): { kind: "png" | "jpeg"; bytes: Uint8Arr
   }
 }
 
+/** An iPhone's HEIC as a JPEG, and any picture by its content, not its name. */
+function drawable(file: Blob): Promise<File> {
+  return drawablePhoto(file instanceof File ? file : new File([file], "picture", { type: file.type }));
+}
+
 async function decode(file: Blob): Promise<{ source: CanvasImageSource; width: number; height: number; close?: () => void }> {
   if (typeof createImageBitmap === "function") {
     try {
@@ -152,7 +159,7 @@ async function decode(file: Blob): Promise<{ source: CanvasImageSource; width: n
 
 /** The picture as a PNG with its see-through parts, no bigger than `maxPx` on its longer side. */
 export async function pictureToPng(file: Blob, maxPx: number): Promise<StrokeImage | null> {
-  const picture = await decode(file);
+  const picture = await decode(await drawable(file));
   try {
     const size = fitPixels(picture.width, picture.height, maxPx);
     const canvas = document.createElement("canvas");
@@ -168,7 +175,8 @@ export async function pictureToPng(file: Blob, maxPx: number): Promise<StrokeIma
 }
 
 /** The picture as a PNG (kept for PNGs, which may be see-through) or JPEG, within the caps. */
-export async function imageFileToStrokeImage(file: Blob): Promise<StrokeImage | null> {
+export async function imageFileToStrokeImage(picked: Blob): Promise<StrokeImage | null> {
+  const file = await drawable(picked);
   if (!/^image\//i.test(file.type || "")) return null;
   const picture = await decode(file);
   let size = fitPixels(picture.width, picture.height);
@@ -240,7 +248,7 @@ export function pickImageToInsert(
 ) {
   const input = document.createElement("input");
   input.type = "file";
-  input.accept = camera ? "image/*" : "image/png,image/jpeg,image/gif,image/webp";
+  input.accept = camera ? "image/*" : "image/png,image/jpeg,image/gif,image/webp,image/heic,image/heif,.heic,.heif";
   if (camera) input.setAttribute("capture", "environment");
   input.style.display = "none";
   input.addEventListener(
