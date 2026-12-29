@@ -1,7 +1,7 @@
 import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import "server-only";
 
-import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
+import { storageGbFor, type AccountPlan, type BillingPlanId } from "@/lib/account-plan";
 import type {
   RangedUploadedObjectValidationResult,
 } from "@/lib/uploaded-object-validation";
@@ -31,11 +31,12 @@ export type MobileAudioFinalizationInput = {
   startedAt: string;
   endedAt: string;
   personalPlan: AccountPlan;
+  personalBillingPlanId?: BillingPlanId;
 };
 
 export type ParsedAudioFinalizationBody = Omit<
   MobileAudioFinalizationInput,
-  "userId" | "walkthroughId" | "recordingId" | "personalPlan"
+  "userId" | "walkthroughId" | "recordingId" | "personalPlan" | "personalBillingPlanId"
 >;
 
 export type AudioFinalizationResult =
@@ -418,7 +419,7 @@ export async function finalizeMobileAudioUpload(
 
     if (legacyAllowed) {
       stage = "authorization";
-      const storageGb = planConfigFor(effectivePlan).storageGb;
+      const storageGb = storageGbFor(effectivePlan, input.personalBillingPlanId);
       const legacyReservation = await boundary.reserveLegacyQuota({
         recordingId: input.recordingId,
         ownerId: input.userId,

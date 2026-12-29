@@ -134,11 +134,11 @@ Why last: this proves the whole product works as one workflow.
 ## Current Pricing Model
 
 - Free: 2 active walkthroughs, 1 template, 2 GB storage, 60 cloud transcription minutes/month, 30 minutes max per transcription.
-- Pro 50: $9.99/month, 50 cloud transcription hours/month, 2 hours max per transcription.
-- Pro 75: $14.99/month, 75 cloud transcription hours/month, 2.5 hours max per transcription.
-- Pro 100: $19.99/month, 100 cloud transcription hours/month, 3 hours max per transcription.
-- Pro 150: $24.99/month, 150 cloud transcription hours/month, 3 hours max per transcription.
-- Enterprise: $20/user/month, minimum 3 seats, team features, contract/unlimited cloud transcription, dynamic AI usage metered separately.
+- Pro: $12/month or $120/year, 20 cloud transcription hours/month, 2 hours max per transcription, 50 GB.
+- Kal Voe Suite: $24/person/month or $240/year, everything in Pro with 100 GB.
+- Enterprise: $30/person/month or $300/year, minimum 3 people, 20 cloud transcription hours/month each, 100 GB a person. Set up by hand: write to support@kalvoe.com.
+- Pro 75, 100 and 150 are no longer sold (KAL-1047). Their ids stay in the code.
+- All plans are sold by kalvoe.com's checkout, on Survey's Stripe account. The prices live in Survey `scripts/pricing.mjs`.
 - Developer: internal test account, paid gates unlocked, no Stripe subscription required.
 
 ## Supabase

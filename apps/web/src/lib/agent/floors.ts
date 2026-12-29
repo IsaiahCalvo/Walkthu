@@ -136,6 +136,7 @@ export async function addFloor(
       ? { rpc: () => admin.rpc("agent_storage_usage_bytes", { p_actor_id: actor.userId }) }
       : actor.db,
     plan: actor.accountPlan,
+    billingPlanId: actor.billingPlanId,
     additionalBytes: file.size + (preview?.size ?? 0),
   });
   if (!quota.ok) throw new AgentError(409, quota.reason);

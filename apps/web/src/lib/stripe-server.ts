@@ -23,46 +23,6 @@ export function getStripe(): Stripe {
   });
 }
 
-export function getStripeProPriceId(): string {
-  const priceId = process.env.STRIPE_PRO_50_PRICE_ID ?? process.env.STRIPE_PRO_PRICE_ID;
-  if (!priceId) {
-    throw new Error("STRIPE_PRO_50_PRICE_ID is not configured.");
-  }
-  return priceId;
-}
-
-export function getStripePriceIdForBillingPlan(planId: BillingPlanId): string {
-  if (planId === "enterprise") return getStripeEnterprisePriceId();
-  if (planId === "pro_50") return getStripeProPriceId();
-  const envNameByPlan: Partial<Record<BillingPlanId, string>> = {
-    pro_75: "STRIPE_PRO_75_PRICE_ID",
-    pro_100: "STRIPE_PRO_100_PRICE_ID",
-    pro_150: "STRIPE_PRO_150_PRICE_ID",
-  };
-  const envName = envNameByPlan[planId];
-  const priceId = envName ? process.env[envName] : undefined;
-  if (!priceId) {
-    throw new Error(`${envName ?? "Stripe price"} is not configured.`);
-  }
-  return priceId;
-}
-
-export function getStripeEnterprisePriceId(): string {
-  const priceId = process.env.STRIPE_ENTERPRISE_PRICE_ID;
-  if (!priceId) {
-    throw new Error("STRIPE_ENTERPRISE_PRICE_ID is not configured.");
-  }
-  return priceId;
-}
-
-export function getStripeEnterpriseClaudeUsagePriceId(): string {
-  const priceId = process.env.STRIPE_ENTERPRISE_CLAUDE_USAGE_PRICE_ID;
-  if (!priceId) {
-    throw new Error("STRIPE_ENTERPRISE_CLAUDE_USAGE_PRICE_ID is not configured.");
-  }
-  return priceId;
-}
-
 export function getStripeEnterpriseAiUsageEventName(): string {
   return (
     process.env.STRIPE_ENTERPRISE_AI_USAGE_EVENT_NAME ??

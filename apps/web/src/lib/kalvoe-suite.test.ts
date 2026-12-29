@@ -18,6 +18,22 @@ describe("suitePlanPatch", () => {
     expect(suitePlanPatch({ account_plan: "free" }, walkthru).kind).toBe("grant");
   });
 
+  it("gives the Suite its own plan, and follows a move between the two", () => {
+    const suite = {
+      apps: ["survey", "walkthru", "plot"],
+      plans: [{ plan: "suite", status: "active", currentPeriodEnd: null, cancelAt: null }],
+    };
+    const pro = { account_plan: "pro", billing_plan_id: "pro_50", plan_source: KALVOE_SUITE_SOURCE };
+    const onSuite = { ...pro, billing_plan_id: "pro_suite" };
+    expect(suitePlanPatch({}, suite)).toMatchObject({ kind: "grant", patch: onSuite });
+    expect(suitePlanPatch(pro, suite)).toMatchObject({ kind: "grant", patch: onSuite });
+    expect(suitePlanPatch(onSuite, suite).kind).toBe("none");
+    expect(suitePlanPatch(onSuite, walkthru)).toMatchObject({ kind: "grant", patch: pro });
+    expect(suitePlanPatch(onSuite, none).kind).toBe("revoke");
+    // Paid on Walkthru's own Stripe: never touched.
+    expect(suitePlanPatch({ ...pro, stripe_subscription_id: "sub_1" }, suite).kind).toBe("none");
+  });
+
   it("leaves a plan bought in Walkthru itself alone", () => {
     expect(suitePlanPatch({ account_plan: "pro", billing_plan_id: "pro_100" }, walkthru).kind).toBe("none");
     expect(suitePlanPatch({ account_plan: "pro", billing_plan_id: "pro_100" }, none).kind).toBe("none");

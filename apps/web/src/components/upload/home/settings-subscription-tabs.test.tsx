@@ -76,11 +76,11 @@ describe("Subscription: month, year and trial", () => {
     ]);
   });
 
-  it("keeps the larger Pro plans in reach", async () => {
+  it("offers one Pro, and Enterprise by mail", async () => {
     show();
-    fireEvent.click(await screen.findByRole("button", { name: "See all Pro plans" }));
-    fireEvent.click(screen.getAllByRole("button", { name: "Select" })[2]);
-    await waitFor(() => expect(checkouts()).toEqual([{ billingPlanId: "pro_100" }]));
+    await screen.findByRole("button", { name: "Start 7-day trial" });
+    expect(screen.queryByRole("button", { name: /all Pro plans|Start Enterprise/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Contact sales" })).toBeTruthy();
   });
 
   it("promises neither a year nor a trial where this server can't sell them", async () => {
