@@ -130,6 +130,8 @@ export async function uploadOrKeepMedia({
 }
 
 const running = new Map<string, Promise<number>>();
+/** The one run asked for while another was going: it starts when that one ends. */
+const behind = new Map<string, Promise<number>>();
 
 /** Uploads every file waiting for a walkthrough, oldest first. */
 export function flushPendingMedia(
@@ -137,7 +139,22 @@ export function flushPendingMedia(
   dispatch: Dispatch<PinLayerAction>,
 ): Promise<number> {
   const current = running.get(walkthroughId);
-  if (current) return current;
+  if (current) {
+    // A file that became ready after the run read its list (its Node was just
+    // saved) goes right behind it, not at the next look.
+    if (!behind.has(walkthroughId)) {
+      behind.set(
+        walkthroughId,
+        current
+          .catch(() => 0)
+          .then((sent) => {
+            behind.delete(walkthroughId);
+            return flushPendingMedia(walkthroughId, dispatch).then((more) => sent + more);
+          }),
+      );
+    }
+    return behind.get(walkthroughId)!;
+  }
   // One tab at a time, or the same photo goes up twice.
   const run = asOnlySender(`media:${walkthroughId}`, async () => {
     let sent = 0;

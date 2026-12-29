@@ -28,9 +28,11 @@ describe("photos kept on this device (KAL-688)", () => {
   it("moves waiting photos to a Node's saved id, and forgets one on remove", async () => {
     const env = { indexedDb: new IDBFactory() };
     await keepPendingMedia({ localId: "a", walkthroughId: "w1", nodeId: "optimistic-1", kind: "photo", file: file() }, env);
+    await keepPendingMedia({ localId: "b", walkthroughId: "w1", nodeId: "optimistic-1", kind: "video", file: file() }, env);
+    await keepPendingMedia({ localId: "c", walkthroughId: "w1", nodeId: "other", kind: "photo", file: file() }, env);
     await renamePendingMediaNode("w1", "optimistic-1", "real-1", env);
-    expect((await listPendingMedia("w1", env))[0]!.nodeId).toBe("real-1");
-    await dropPendingMedia("a", env);
+    expect((await listPendingMedia("w1", env)).map((m) => m.nodeId).sort()).toEqual(["other", "real-1", "real-1"]);
+    for (const id of ["a", "b", "c"]) await dropPendingMedia(id, env);
     expect(await listPendingMedia("w1", env)).toEqual([]);
   });
 

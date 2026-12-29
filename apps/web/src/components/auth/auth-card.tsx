@@ -148,6 +148,7 @@ export function AuthForms({
   // Create an account, back), as in Survey's dialog.
   const [keptEmail, setKeptEmail] = useState("");
   const startEmail = typedEmail || keptEmail;
+  const [authStateFailed, setAuthStateFailed] = useState(false);
   const [serverOAuthProviders, setServerOAuthProviders] = useState<OAuthProvider[] | null>(
     bootstrapOAuthProviders ?? null,
   );
@@ -196,10 +197,12 @@ export function AuthForms({
       return;
     }
     let cancelled = false;
-    fetch("/api/_page-data/auth-state", { credentials: "same-origin" })
+    const read = () => fetch("/api/_page-data/auth-state", { credentials: "same-origin" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (cancelled || !data) return;
+        if (cancelled) return;
+        setAuthStateFailed(!data);
+        if (!data) return;
         if (keepsEmail && typeof data.typedEmail === "string") {
           setTypedEmail(data.typedEmail);
         }
@@ -207,9 +210,15 @@ export function AuthForms({
           setServerOAuthProviders(data.oauthProviders);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setAuthStateFailed(true);
+      });
+    void read();
+    // Opened with no connection: the Google and Microsoft buttons come with it.
+    window.addEventListener("online", read);
     return () => {
       cancelled = true;
+      window.removeEventListener("online", read);
     };
   }, [error, notice, bootstrapOAuthProviders]);
 
@@ -232,9 +241,10 @@ export function AuthForms({
   const knownOAuthProviders = bootstrapOAuthProviders ?? serverOAuthProviders;
   const oauthProviders = knownOAuthProviders ?? enabledOAuthProviders();
   // Until the server says which sign-in buttons exist, hold their space so
-  // the box does not grow when they arrive (layout shift, KAL-936).
+  // the box does not grow when they arrive (layout shift, KAL-936). With no
+  // answer there is nothing to hold it for.
   const reservedProviderSlots =
-    knownOAuthProviders === null && oauthProviders.length === 0
+    !authStateFailed && knownOAuthProviders === null && oauthProviders.length === 0
       ? keptOAuthProviderCount()
       : 0;
   useEffect(() => {

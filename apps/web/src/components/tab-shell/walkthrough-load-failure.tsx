@@ -7,6 +7,7 @@ import { useRouterLocation } from "@/lib/web-runtime/navigation";
 import { takePaintedRailsDown } from "@/lib/painted-rails";
 import { walkthroughReturnPath } from "@/lib/walkthrough-return-path";
 import { signOutAction } from "@/app/auth/actions";
+import { DialogCloseButton } from "@/components/dialog-close-button";
 import { PhoneBackBar } from "@/components/viewer/phone-walk-frame";
 
 /**
@@ -71,6 +72,8 @@ export function WalkthroughLoadFailure({
   /** A way out when there is nothing to retry, such as a deleted walkthrough. */
   homeLink?: boolean;
 }) {
+  // The notice over a walk can be put away; a later failure shows it again.
+  const [closed, setClosed] = useState(false);
   // Back online, it tries once more by itself.
   const retry = useRef(onRetry);
   useEffect(() => { retry.current = onRetry; }, [onRetry]);
@@ -79,15 +82,22 @@ export function WalkthroughLoadFailure({
     window.addEventListener("online", again);
     return () => window.removeEventListener("online", again);
   }, []);
+  if (compact && closed) return null;
   const box = (
     <div
       data-load-failure={compact ? "compact" : undefined}
       className={
         compact
-          ? "absolute right-[calc(var(--notes-rail-width,48px)+12px)] top-16 z-50 max-w-sm rounded border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 py-3 shadow-lg max-sm:left-3 max-sm:right-3 max-sm:top-16 max-sm:max-w-none"
+          ? // Under an open Node card (z-10, popup-styles.ts): on a phone it covered the card's tabs.
+            "absolute right-[calc(var(--notes-rail-width,48px)+12px)] top-16 z-[9] max-w-sm rounded border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 py-3 shadow-lg max-sm:left-3 max-sm:right-3 max-sm:top-16 max-sm:max-w-none"
           : "flex h-full items-center justify-center bg-[var(--bg-canvas)] px-6"
       }
     >
+      {compact ? (
+        <span className="float-right -mr-1.5 -mt-0.5 ml-3">
+          <DialogCloseButton onClick={() => setClosed(true)} label="Close notice" touchTarget />
+        </span>
+      ) : null}
       <div role="alert" className={compact ? "text-left" : "max-w-md text-center"}>
         <h1 className={compact ? "text-sm font-semibold text-[var(--text-primary)]" : "text-lg font-semibold text-[var(--text-primary)]"}>
           {title}

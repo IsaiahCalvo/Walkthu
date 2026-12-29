@@ -57,4 +57,23 @@ describe("Home's Last opened (KAL-998)", () => {
     await act(() => markWalkthroughOpened("offline", "w1"));
     expect(result.current[0].opened_at).toBeTruthy();
   });
+
+  it("keeps an open made offline over a restart, and tells the server when it is back", async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: "offline" } });
+    await markWalkthroughOpened("later", "w1");
+    expect(JSON.parse(localStorage.getItem("walkthru:opens-waiting:later") ?? "{}")).toHaveProperty("w1");
+
+    vi.resetModules();
+    const again = await import("./walkthrough-opened");
+    const { result } = renderHook(() => again.useWithRecentOpens(rows, "later"));
+    expect(Date.now() - Date.parse(result.current[0].opened_at ?? "")).toBeLessThan(60_000);
+
+    await act(async () => {});
+    rpc.mockResolvedValue({ data: SERVER_TIME });
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+    });
+    await vi.waitFor(() => expect(localStorage.getItem("walkthru:opens-waiting:later")).toBeNull());
+    expect(result.current[0].opened_at).toBe(SERVER_TIME);
+  });
 });

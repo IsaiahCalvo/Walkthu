@@ -287,4 +287,41 @@ describe("useStrokeAnnotationActions offline timeout & mid-flush drain (#611, #6
     await waitFor(() => expect(listPendingMarkChanges(walkthroughId)).toEqual([]));
     await waitFor(() => expect(result.current.mutationError).toBeNull());
   });
+
+  it("sends marks made with no connection, and their later edits, while the walk is behind Home (KAL-1017)", async () => {
+    keepPendingMark(walkthroughId, {
+      tempId: `optimistic-${annotationId}`,
+      input: { annotationId, mutationId: "33333333-3333-4333-8333-333333333333", walkthroughId, floorId, pageIndex: 0, kind: "pen", stroke: strokeA },
+      record: { ...annotation(1), id: `optimistic-${annotationId}` },
+      editedStroke: strokeB,
+    });
+    createAnnotationAction.mockRejectedValue(new TypeError("Failed to fetch"));
+    let front = true;
+    const inFront = ({ children }: PropsWithChildren) => (
+      <ViewerActiveStateProvider value={{ isActive: front, walkthroughId: front ? walkthroughId : null }}>
+        {children}
+      </ViewerActiveStateProvider>
+    );
+    const cb = callbacks();
+    const { rerender } = renderHook(() => useStrokeAnnotationActions({ walkthroughId, ...cb }), { wrapper: inFront });
+    await act(async () => {});
+    front = false;
+    rerender();
+    expect(listPendingMarks(walkthroughId)).toHaveLength(1);
+
+    createAnnotationAction.mockResolvedValue({
+      ok: true,
+      annotation: { id: annotationId, walkthroughId, floorId, pageIndex: 0, kind: "pen", stroke: strokeA, revision: 1, updatedAt: "2026-12-29T00:00:00.000Z" },
+    });
+    mutateSavedAnnotationsAction.mockResolvedValue({
+      ok: true,
+      annotations: [{ id: annotationId, revision: 2, stroke: strokeB, updatedAt: "2026-12-29T00:00:01.000Z" }],
+    });
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+    });
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    expect(listPendingMarks(walkthroughId)).toHaveLength(0);
+    expect(cb.replaceOptimisticAnnotation).toHaveBeenCalled();
+  });
 });
