@@ -5,7 +5,7 @@ import { DIALOG_FOOT, buttonClass } from "@/components/dialog-look";
 import { Spinner } from "@/components/spinner";
 import { ValueSelect } from "@/components/ui/value-select";
 import { ownEmail } from "@/lib/own-account";
-import { purchaseUiHidden } from "@/lib/purchase-ui";
+import { PLANS_HREF, purchaseUiHidden } from "@/lib/purchase-ui";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import {
   badInviteEmailsText, mergeRetryResult, ownInviteEmailText, splitInviteEmails, summarizeInviteSend, type InviteEntry, type InviteSendItem,
@@ -223,7 +223,13 @@ export function ProjectInviteDialog({ context, canInvite, onChanged, onClose }: 
             </div>
           ) : null}
         </section>
-        {blocked || said?.error ? <p role="alert" className={`${BOX} ${TONE.danger}`}>{blocked ?? said?.error}</p> : null}
+        {blocked || said?.error ? (
+          <p role="alert" className={`${BOX} ${TONE.danger}`}>
+            {blocked ?? said?.error}
+            {/* In a new tab, so what is typed here stays. */}
+            {blocked && !purchaseUiHidden() ? <>{" "}<a href={PLANS_HREF} target="_blank" className="rounded-[4px] underline underline-offset-2">See plans</a></> : null}
+          </p>
+        ) : null}
         {summary?.tone ? (
           <div role="status" className={`flex flex-col gap-2 ${BOX} ${TONE[summary.tone]}`}>
             <p>{summary.message}</p>
