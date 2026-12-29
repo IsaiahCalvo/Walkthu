@@ -3,6 +3,7 @@
 import { createInFlight } from "@/lib/in-flight";
 import { indexKeys } from "@/lib/index-keys";
 import { announceLocalRowAdded } from "@/lib/local-rows";
+import { createTabLine } from "@/lib/other-tabs";
 
 /**
  * Photos and videos added with no connection: to a Node (KAL-688), or to
@@ -184,10 +185,20 @@ export async function noteLeftAsset(localId: string, leftAssetId: string | undef
 export async function dropPendingMedia(localId: string, env?: PendingMediaEnv): Promise<void> {
   try {
     await withStore(env, "readwrite", (store) => store.delete(localId));
+    goneLine.tell(localId);
   } catch {
     /* nothing kept */
   }
 }
+
+const goneLine = createTabLine<string>("walkthru-pending-media-gone");
+
+/**
+ * Hears the local id of each file another tab sent or removed. This one showed
+ * it as "Waiting to upload" until the next reload (KAL-1048). The sent file
+ * itself comes in from the server, as anyone else's does.
+ */
+export const hearMediaGone = (listener: (localId: string) => void) => goneLine.hear(listener);
 
 /** A Node placed offline got its saved id: its waiting files follow it. */
 export async function renamePendingMediaNode(

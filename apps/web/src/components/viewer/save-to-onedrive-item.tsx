@@ -1,7 +1,7 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useState } from "react";
+import { lateWindow } from "@/components/late-window";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { useCloudFilesOn } from "@/lib/use-cloud-files";
 import type { WalkFileFormat } from "@/lib/walk-file-formats";
@@ -11,7 +11,7 @@ import { useWalkFiles } from "./use-walk-files";
 import { walkFileNames } from "./walk-file-names";
 
 // Loaded on first use: it brings the Microsoft and database clients.
-const OneDriveSaveDialog = dynamic(() => import("@/components/upload/onedrive-save-dialog").then((m) => m.OneDriveSaveDialog), { ssr: false });
+const OneDriveSaveDialog = lateWindow(() => import("@/components/upload/onedrive-save-dialog").then((m) => m.OneDriveSaveDialog), "Couldn’t open OneDrive");
 
 /**
  * Save to OneDrive… (flag `onedrive`): one row and one window, as in Survey

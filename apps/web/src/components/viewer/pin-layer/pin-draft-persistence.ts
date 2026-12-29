@@ -20,6 +20,12 @@ export const draftKey = {
     `walkthrough:${walkthroughId}:notes`,
 };
 
+/** The Node whose notes a draft key holds, or null for any other key. */
+export function nodeOfNotesDraft(walkthroughId: string, key: string): string | null {
+  const [start, end] = draftKey.node(walkthroughId, "|", "notes").split("|") as [string, string];
+  return key.startsWith(start) && key.endsWith(end) ? key.slice(start.length, -end.length) || null : null;
+}
+
 /**
  * Read a draft from localStorage. Returns null in non-browser env (SSR) or on error.
  */

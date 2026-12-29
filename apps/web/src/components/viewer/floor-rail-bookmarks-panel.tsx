@@ -99,14 +99,23 @@ export function BookmarksPanel({
   const change = useCallback((next: RailBookmark[]) => {
     latest.current = next;
     setRows(next);
-  }, []);
-  useEffect(() => {
     try {
-      window.localStorage.setItem(storageKeyForWalkthrough(walkthroughId), JSON.stringify(rows));
+      window.localStorage.setItem(storageKeyForWalkthrough(walkthroughId), JSON.stringify(next));
     } catch {
       // Browser storage can be unavailable in private modes.
     }
-  }, [rows, walkthroughId]);
+  }, [walkthroughId]);
+  // Another tab of this browser keeps the same list. Without its changes here,
+  // this tab's next one wrote over them (KAL-1048).
+  useEffect(() => {
+    const onOtherTab = ({ key, newValue }: StorageEvent) => {
+      if (key !== storageKeyForWalkthrough(walkthroughId) || newValue === null) return;
+      latest.current = normalizeBookmarkRecords(safeReadBookmarks(walkthroughId));
+      setRows(latest.current);
+    };
+    window.addEventListener("storage", onOtherTab);
+    return () => window.removeEventListener("storage", onOtherTab);
+  }, [walkthroughId]);
 
   // The files whose own bookmarks have not been taken in here yet.
   const [reading, setReading] = useState(() => filesToRead(walkthroughId, entries).length > 0);

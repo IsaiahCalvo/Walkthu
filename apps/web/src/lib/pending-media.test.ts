@@ -4,6 +4,7 @@ import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it } from "vitest";
 import {
   dropPendingMedia,
+  hearMediaGone,
   keepPendingMedia,
   listPendingMedia,
   renamePendingMediaNode,
@@ -34,6 +35,17 @@ describe("photos kept on this device (KAL-688)", () => {
     expect((await listPendingMedia("w1", env)).map((m) => m.nodeId).sort()).toEqual(["other", "real-1", "real-1"]);
     for (const id of ["a", "b", "c"]) await dropPendingMedia(id, env);
     expect(await listPendingMedia("w1", env)).toEqual([]);
+  });
+
+  it("tells the other tabs when a file has gone, and hears them (KAL-1048)", async () => {
+    const otherTab = new BroadcastChannel("walkthru-pending-media-gone");
+    const told = new Promise((resolve) => { otherTab.onmessage = ({ data }) => resolve(data); });
+    const heard = new Promise((resolve) => hearMediaGone(resolve));
+    await dropPendingMedia("a", { indexedDb: new IDBFactory() });
+    expect(await told).toBe("a");
+    otherTab.postMessage("b");
+    expect(await heard).toBe("b");
+    otherTab.close();
   });
 
   it("says when the device can't keep it", async () => {

@@ -20,7 +20,8 @@ import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
-import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
+import { fetchAhead } from "@/lib/fetch-ahead";
+import { DeferredTipTapEditor, loadNotesEditor } from "./deferred-tiptap-editor";
 import {
   GlobalWorkspaceRail,
   RAIL_CLOSED_WIDTH,
@@ -212,6 +213,9 @@ export function GlobalWorkspacePanel({
   }, [dispatch, open, walkthroughId]);
   useEffect(() => () => publishPhoneDockWorkspace(walkthroughId, null), [walkthroughId]);
   const dockShown = usePhoneDockShown(walkthroughId);
+
+  // Notes, on a Node too, then open for the first time with no internet.
+  useEffect(() => (deviceFile ? undefined : fetchAhead([loadNotesEditor])), [deviceFile]);
 
   function openTab(tabId: WorkspaceTab) {
     setActiveTab(tabId);

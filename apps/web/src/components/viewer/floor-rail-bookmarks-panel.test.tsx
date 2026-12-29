@@ -274,4 +274,15 @@ describe("BookmarksPanel", () => {
     await Promise.resolve();
     expect(storedBookmarks().map((row) => row.name)).toEqual(["Mine"]);
   });
+
+  it("keeps the bookmarks another tab makes, and writes none of them over", () => {
+    seedBookmarks([bookmark({ id: "first", sheetNumber: 1 })]);
+    renderPanel();
+    seedBookmarks([bookmark({ id: "first", sheetNumber: 1 }), bookmark({ id: "other tab", sheetNumber: 2, order: 1 })]);
+    fireEvent(window, new StorageEvent("storage", { key: storageKeyForWalkthrough(WALKTHROUGH_ID), newValue: "[]" }));
+    expect(screen.getByText("other tab")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]!);
+    expect(storedBookmarks().map((row) => row.id)).toEqual(["other tab"]);
+  });
 });
