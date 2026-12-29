@@ -89,6 +89,14 @@ describe("phone web shell bridge", () => {
     });
   });
 
+  it("reads the page's Light, Dark or Match system", () => {
+    const pick = (appearance: unknown) => parseWebToShell({ v: 1, type: "appearance", appearance });
+    for (const appearance of ["light", "dark", "system"]) {
+      expect(pick(appearance)).toEqual({ v: 1, type: "appearance", appearance });
+    }
+    expect(pick("blue")).toBeNull();
+  });
+
   it("reads file pieces and sign-in requests, and native's answers to them", () => {
     const chunk = { v: 1, type: "file-chunk", id: "f1", index: 0, last: true, name: "Plan.pdf", mime: "application/pdf", data: "JVBE" };
     expect(parseWebToShell(JSON.stringify(chunk))).toEqual(chunk);

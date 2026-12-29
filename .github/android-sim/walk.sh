@@ -11,6 +11,12 @@ adb shell cmd uimode night no > /dev/null; adb shell cmd uimode night yes > /dev
 adb reverse tcp:4173 tcp:4173
 adb reverse tcp:8081 tcp:8081
 adb install -r "$RUNNER_TEMP/expo-go.apk"
+# Expo Go's own floating Tools button stands over the app's Sign in: off, and
+# its first-time card counted as read.
+prefs=/data/data/$APP/shared_prefs
+printf '%s' '<?xml version="1.0" encoding="utf-8"?><map><boolean name="isOnboardingFinished" value="true" /><boolean name="showFab" value="false" /></map>' > "$RUNNER_TEMP/menu.xml"
+adb push "$RUNNER_TEMP/menu.xml" /data/local/tmp/menu.xml
+adb shell "mkdir -p $prefs && cp /data/local/tmp/menu.xml $prefs/expo.modules.devmenu.sharedpreferences.xml && chown -R \$(stat -c %u:%g /data/data/$APP) $prefs && chmod 771 $prefs && chmod 660 $prefs/*.xml && restorecon -R $prefs"
 # A plan and a photo to pick, as if they had been downloaded and taken.
 adb push .github/ios-sim/plan.pdf "/sdcard/Download/Site plan.pdf"
 adb push .github/ios-sim/plan-page.jpg /sdcard/DCIM/Camera/IMG_0001.jpg 2> /dev/null || { adb shell mkdir -p /sdcard/DCIM/Camera; adb push .github/ios-sim/plan-page.jpg /sdcard/DCIM/Camera/IMG_0001.jpg; }

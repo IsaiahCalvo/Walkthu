@@ -10,6 +10,7 @@ import {
   PHONE_WEB_SHELL_GLOBAL,
   parseShellToWeb,
   readPhoneWebShellCaps,
+  type ShellAppearance,
   type ShellToWebMessage,
   type WebToShellMessage,
 } from "@walkthrough/shared";
@@ -34,6 +35,11 @@ function caps(win: Window | undefined) {
 
 function post(win: Window, message: WebToShellMessage) {
   (win as ShellWindow).ReactNativeWebView?.postMessage(JSON.stringify(message));
+}
+
+/** The phone's clock, keyboard and own sheets take the app's Light, Dark or Match system. */
+export function tellNativeShellAppearance(appearance: ShellAppearance, win: Window = window) {
+  if (inNativeShell(win)) post(win, { v: 1, type: "appearance", appearance });
 }
 
 /** The phone's answer to one request; null when none comes. */

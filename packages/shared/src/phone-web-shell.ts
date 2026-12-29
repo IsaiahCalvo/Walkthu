@@ -85,7 +85,11 @@ export type WebToShellMessage =
   | ShellFileChunk
   | { v: 1; type: "open-auth"; id: string; url: string }
   /** next is the page to open once signed in; null for Home. */
-  | { v: 1; type: "sign-in"; next: string | null };
+  | { v: 1; type: "sign-in"; next: string | null }
+  /** Settings > General > Appearance: the phone's clock and own sheets follow it. */
+  | { v: 1; type: "appearance"; appearance: ShellAppearance };
+
+export type ShellAppearance = "light" | "dark" | "system";
 
 /** One piece of a file for native to save. Pieces come in order, from index 0. */
 export type ShellFileChunk = {
@@ -210,6 +214,10 @@ export function parseWebToShell(raw: unknown): WebToShellMessage | null {
         : null;
     case "sign-in":
       return { v: 1, type: "sign-in", next: isOwnPath(m.next) ? m.next : null };
+    case "appearance":
+      return m.appearance === "light" || m.appearance === "dark" || m.appearance === "system"
+        ? { v: 1, type: "appearance", appearance: m.appearance }
+        : null;
     default:
       return null;
   }

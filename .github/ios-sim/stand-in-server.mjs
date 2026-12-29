@@ -72,7 +72,8 @@ function answerWeb(req, res, pathname) {
   };
   if (pathname === "/try" || pathname === "/auth") {
     const html = readFileSync(path.join(WEB_DIST, "index.html"), "utf8");
-    return send("text/html; charset=utf-8", html.replace("<head>", '<head><script src="/measure.js"></script>'));
+    const pick = look ? `<script>localStorage.setItem("kalvoe.appearance", "${look}")</script>` : "";
+    return send("text/html; charset=utf-8", html.replace("<head>", `<head>${pick}<script src="/measure.js"></script>`));
   }
   if (pathname === "/measure.js") return send("text/javascript", measure);
   const file = path.join(WEB_DIST, path.normalize(decodeURIComponent(pathname)));
@@ -83,6 +84,8 @@ function answerWeb(req, res, pathname) {
 // What the phone has read of the walk, for the page to show the flows.
 const kept = new Set();
 let loads = 0;
+/** Settings > General > Appearance as the walk's "look-…" switches pick it. */
+let look = "";
 function answer(req, res) {
   const url = new URL(req.url, `http://127.0.0.1:${PAGE_PORT}`);
   log(`${req.method} ${url.pathname}${url.search}`);
@@ -291,6 +294,8 @@ const switches = {
       log("no web view was running");
     }
   },
+  "look-light": () => void (look = "light"),
+  "look-dark": () => void (look = "dark"),
   "pages-down": down,
   "pages-up": up,
   offline() {

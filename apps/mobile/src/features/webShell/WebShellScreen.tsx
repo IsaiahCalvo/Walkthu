@@ -20,7 +20,7 @@ import {
 } from "@walkthrough/shared";
 import { supabase } from "@/lib/supabase";
 import { signOutNow } from "@/features/auth/accountActions";
-import { makeStyles } from "@/appearance";
+import { makeStyles, useTheme } from "@/appearance";
 import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
 import { masterAudioCaptureFailureCopy } from "@/features/capture/masterAudioCapture";
 import { recordingStartInput } from "@/features/capture/recordingStartInput";
@@ -85,6 +85,7 @@ export function WebShellScreen({
   const [failure, setFailure] = useState<"connection" | "crash" | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
+  const { setAppearance } = useTheme();
   const insets = useSafeAreaInsets();
   const [engine, setEngine] = useState(knownEngine);
   const [keyboard, setKeyboard] = useState(0);
@@ -311,6 +312,8 @@ export function WebShellScreen({
       });
     } else if (message.type === "signed-out") {
       if (userId !== null) void signOutNow();
+    } else if (message.type === "appearance") {
+      setAppearance(message.appearance);
     } else if (message.type === "sign-in") {
       onSignIn?.(message.next);
     } else if (message.type === "open-external") {
@@ -324,7 +327,7 @@ export function WebShellScreen({
         .then((result) => answer(result.type === "success" ? result.url : null))
         .catch(() => answer(null));
     }
-  }, [appUrl, keeper, loadDone, onSignIn, recording, saver, userId]);
+  }, [appUrl, keeper, loadDone, onSignIn, recording, saver, setAppearance, userId]);
 
   if (failure) {
     return (
