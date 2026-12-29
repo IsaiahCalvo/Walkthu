@@ -1,7 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, type MouseEvent, type ReactNode, type Ref } from "react";
-import { useBackLayer } from "@/lib/back-layer";
+import { useLayoutEffect, useRef, type MouseEvent, type ReactNode, type Ref } from "react";
 import { useDialogFocus } from "@/lib/dialog-focus";
-import { usePhoneLayout } from "@/lib/phone-layout";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
@@ -194,17 +192,6 @@ export function CreateTemplateForm({
   // the opener; autoFocus would run first and leave nothing to give back to.
   const keepFocus = useDialogFocus(card);
   useLayoutEffect(() => field.current?.focus({ preventScroll: true }), []);
-  // Back closes it, as Cancel does, so the back gesture never leaves
-  // Templates from under it (KAL-931 P4); not while it is creating. On a
-  // phone DialogScrim owns that layer: one layer, so one Back closes it.
-  const phone = usePhoneLayout();
-  const pendingRef = useRef(pending);
-  useEffect(() => {
-    pendingRef.current = pending;
-  }, [pending]);
-  useBackLayer(!phone, () => {
-    if (!pendingRef.current) onCancel();
-  });
   // A dialog over the page, in Survey's dialog look, so naming a new template
   // never pushes the three cards down (KAL-917 tester note).
   return (

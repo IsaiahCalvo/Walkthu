@@ -51,14 +51,15 @@ async function readSourceRows(
   // In pages, and by walkthrough rather than by a list of ids: Supabase cuts
   // an answer at 1,000 rows, and a long list of ids makes the address too long.
   const [assets, allNodes, notes, nodeTypes, allMedia] = await Promise.all([
-    floorIds.length
-      ? supabase
-          .from("floor_assets")
-          .select("id,floor_id,storage_path,source_asset_id,kind,format,original_filename")
-          .eq("walkthrough_id", walkthroughId)
-          .in("floor_id", floorIds)
-          .is("deleted_at", null)
-      : Promise.resolve({ data: [], error: null }),
+    readCuePages<DuplicateSourceRows["assets"][number] & { floor_id: string }>((start, end) =>
+      supabase
+        .from("floor_assets")
+        .select("id,floor_id,storage_path,source_asset_id,kind,format,original_filename")
+        .eq("walkthrough_id", walkthroughId)
+        .is("deleted_at", null)
+        .order("id")
+        .range(start, end),
+    ),
     readCuePages<DuplicateSourceRows["nodes"][number]>((start, end) =>
       supabase
         .from("nodes")
@@ -116,7 +117,7 @@ async function readSourceRows(
   const byId = (row: { id: string }) => row.id;
   return {
     floors: sorted<DuplicateSourceRows["floors"][number]>(floors.data, byId),
-    assets: sorted<DuplicateSourceRows["assets"][number]>(assets.data, byId),
+    assets: sorted<DuplicateSourceRows["assets"][number]>((assets.data ?? []).filter((asset) => floorSet.has(asset.floor_id)), byId),
     nodes: sorted<DuplicateSourceRows["nodes"][number]>(nodes, byId),
     media: sorted<DuplicateSourceRows["media"][number]>(media, byId),
     drawingNotes: sorted<DuplicateSourceRows["drawingNotes"][number]>(drawingNotes, (note) => note.drawing_path),

@@ -1,5 +1,6 @@
 "use client";
 
+import { workStorage } from "@/lib/work-storage";
 import type { ImportedPdfAnnotationEditScopeIdentity } from "../pdf-imported-annotation-overlay-edit-context";
 import { useEffect, useSyncExternalStore } from "react";
 import { announceLocalRowAdded } from "@/lib/local-rows";
@@ -84,14 +85,9 @@ const getClient = () => (client ??= createClient());
 
 const outboxKey = (walkthroughId: string) => `walkthru:comment-outbox:${walkthroughId}`;
 
-// Storage may be full or disabled. Keep unsent rows in memory in that case.
-const unsavedOutboxes = new Map<string, Outgoing[]>();
-
 function readOutbox(walkthroughId: string): Outgoing[] {
   try {
-    const unsaved = unsavedOutboxes.get(walkthroughId);
-    if (unsaved) return unsaved;
-    const raw = window.localStorage.getItem(outboxKey(walkthroughId));
+    const raw = workStorage.getItem(outboxKey(walkthroughId));
     const list = raw ? (JSON.parse(raw) as unknown) : [];
     return Array.isArray(list) ? (list as Outgoing[]) : [];
   } catch {
@@ -113,14 +109,8 @@ export function pendingCommentCount(walkthroughId: string): number {
 }
 
 function writeOutbox(walkthroughId: string, list: Outgoing[]) {
-  try {
-    if (list.length) window.localStorage.setItem(outboxKey(walkthroughId), JSON.stringify(list));
-    else window.localStorage.removeItem(outboxKey(walkthroughId));
-  } catch {
-    unsavedOutboxes.set(walkthroughId, list);
-    return;
-  }
-  unsavedOutboxes.delete(walkthroughId);
+  if (list.length) workStorage.setItem(outboxKey(walkthroughId), JSON.stringify(list));
+  else workStorage.removeItem(outboxKey(walkthroughId));
 }
 
 function entryFor(walkthroughId: string): Entry {
@@ -712,7 +702,6 @@ export function getCommentsSnapshot(walkthroughId: string): CommentsSnapshot {
 
 export function resetCommentsStore() {
   for (const id of entries.keys()) stopComments(id);
-  unsavedOutboxes.clear();
   listeners.clear();
   client = null;
 }

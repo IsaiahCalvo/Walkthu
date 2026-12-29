@@ -1,5 +1,6 @@
 import { walksWithPendingMedia } from "@/lib/pending-media";
 import { walksWithPendingRecordings } from "@/lib/pending-recordings-store";
+import { workStorage } from "@/lib/work-storage";
 
 /** Outboxes that keep one row, or one list, under `<prefix><walk>` or `<prefix><walk>#<row>`. */
 const OUTBOXES = [
@@ -19,7 +20,7 @@ function walkOfKey(key: string): string | null {
   if (outbox) return key.slice(outbox.length).split("#")[0] || null;
   if (key.startsWith(LAYERS)) {
     // Every opened walk keeps its layers here; only a change that waits counts.
-    return /"pending":true/.test(window.localStorage.getItem(key) ?? "") ? key.slice(LAYERS.length) : null;
+    return /"pending":true/.test(workStorage.getItem(key) ?? "") ? key.slice(LAYERS.length) : null;
   }
   return DRAFT.exec(key)?.[1] ?? null;
 }
@@ -32,8 +33,8 @@ function walkOfKey(key: string): string | null {
 export async function waitingWalks(): Promise<string[]> {
   const ids = new Set<string>();
   try {
-    for (let at = 0; at < window.localStorage.length; at += 1) {
-      const id = walkOfKey(window.localStorage.key(at) ?? "");
+    for (const key of workStorage.keys()) {
+      const id = walkOfKey(key);
       if (id) ids.add(id);
     }
   } catch {

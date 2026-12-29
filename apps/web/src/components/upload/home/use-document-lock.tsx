@@ -3,7 +3,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { setWalkthroughLockAction } from "@/app/actions/walkthrough-lock-actions";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
-import { lockNow, rememberLockChange, useLockChanges } from "@/lib/walkthrough-lock-changes";
+import { lockChangedHere, lockNow, rememberLockChange, useLockChanges } from "@/lib/walkthrough-lock-changes";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { DocumentLockDialog } from "./document-lock-dialog";
 import { useKeptWhileLeaving } from "./home-popover";
@@ -39,6 +39,7 @@ export function useDocumentLock({ showToast, onChanged }: {
       const result = await setWalkthroughLockAction({ walkthroughId: doc.id, locked: !unlock, label: label || null });
       if (!result.ok) return `${failed}. ${result.reason}`;
       rememberLockChange(doc.id, doc.lock, result.lock);
+      lockChangedHere.tell(doc.id);
       showToast({ text: unlock ? `Unlocked “${doc.name}”` : `Locked “${doc.name}”` });
       onChanged?.();
       return null;

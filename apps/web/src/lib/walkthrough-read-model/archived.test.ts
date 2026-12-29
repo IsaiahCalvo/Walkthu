@@ -9,7 +9,7 @@ vi.mock("@/utils/supabase/server", () => ({
       const query: Record<string, unknown> = {
         then: (done: (value: unknown) => unknown) => Promise.resolve(db.tables[table] ?? { data: [], error: null }).then(done),
       };
-      for (const step of ["select", "eq", "is", "not", "in", "like", "order", "limit"]) {
+      for (const step of ["select", "eq", "is", "not", "in", "like", "order", "limit", "range"]) {
         query[step] = (...args: unknown[]) => { db.asked.push([table, step, ...args]); return query; };
       }
       return query;

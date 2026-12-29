@@ -1,3 +1,4 @@
+import { inIdChunks } from "@/lib/in-id-chunks";
 import { Zip, ZipPassThrough } from "fflate";
 import { getCurrentUser } from "@/lib/auth";
 import { createStorageBlobReader } from "@/lib/r2/r2-reads";
@@ -74,13 +75,13 @@ export async function GET(
     typeof floor.active_asset_id === "string" ? [floor.active_asset_id] : []))];
   if (!assetIds.length) return new Response("This document has no plan file", { status: 404 });
 
-  const { data: assetRows, error: assetsError } = await supabase
+  const { data: assetRows, error: assetsError } = await inIdChunks<AssetRow>(assetIds, (ids) => supabase
     .from("floor_assets")
     .select("id,storage_path,original_filename,format")
-    .in("id", assetIds)
-    .is("deleted_at", null);
+    .in("id", ids)
+    .is("deleted_at", null));
   if (assetsError) return new Response("Could not load the document", { status: 500 });
-  const byId = new Map((assetRows as AssetRow[] | null ?? []).map((row) => [row.id, row]));
+  const byId = new Map((assetRows ?? []).map((row) => [row.id, row]));
   const seen = new Set<string>();
   const assets: AssetRow[] = [];
   for (const assetId of assetIds) {

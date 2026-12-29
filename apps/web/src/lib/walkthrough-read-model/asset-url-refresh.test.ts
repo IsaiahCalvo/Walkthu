@@ -103,6 +103,19 @@ describe("walkthrough asset URL refresh", () => {
     }
   });
 
+  it("asks about a long list of photos in parts, so the web address stays short (KAL-1048)", async () => {
+    const photos = Array.from({ length: 95 }, (_, index) => `media/${index}.jpg`);
+    const { supabase, queries } = mockSupabase({ floorAssetPaths: [], mediaAssetPaths: photos, nodeTypeIconPaths: [] });
+    const { urls } = await refreshWalkthroughAssetUrls({
+      supabase: supabase as never,
+      walkthroughId: "walkthrough-1",
+      storagePaths: photos,
+    });
+    expect(urls.every(({ signedUrl }) => signedUrl)).toBe(true);
+    const asked = queries.flatMap((query) => query.in.mock.calls.map(([, paths]) => paths.length));
+    expect(Math.max(...asked)).toBeLessThanOrEqual(30);
+  });
+
   it("refreshes PDFs through the short-lived same-origin signing lane", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
     const { supabase, createSignedUrls } = mockSupabase({

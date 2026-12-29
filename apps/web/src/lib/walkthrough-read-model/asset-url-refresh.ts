@@ -1,3 +1,4 @@
+import { inIdChunks } from "@/lib/in-id-chunks";
 import type { createClient } from "@/utils/supabase/server";
 import {
   createStorageUrlSigner,
@@ -10,6 +11,8 @@ import type { FloorAssetRecord } from "./types";
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
 export const MAX_ASSET_URL_REFRESH_PATHS = 100;
+/** A path is five times as long as an id, or more with a long file name. */
+const PATHS_A_REQUEST = 30;
 
 export type RefreshedAssetUrl = SignedStorageUrl & {
   storagePath: string;
@@ -110,26 +113,26 @@ async function loadRefreshableAssetPaths({
   storagePaths: string[];
 }) {
   const [floorAssets, mediaAssets, nodeTypes] = await Promise.all([
-    supabase
+    inIdChunks<FloorAssetRecord>(storagePaths, (paths) => supabase
       .from("floor_assets")
       .select(
         "id,kind,format,storage_path,original_filename,width,height",
       )
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
-      .in("storage_path", storagePaths),
-    supabase
+      .in("storage_path", paths), PATHS_A_REQUEST),
+    inIdChunks<{ storage_path: string | null }>(storagePaths, (paths) => supabase
       .from("media_assets")
       .select("storage_path")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
-      .in("storage_path", storagePaths),
-    supabase
+      .in("storage_path", paths), PATHS_A_REQUEST),
+    inIdChunks<{ icon_storage_path: string | null }>(storagePaths, (paths) => supabase
       .from("node_types")
       .select("icon_storage_path")
       .is("deleted_at", null)
       .or(`walkthrough_id.eq.${walkthroughId},walkthrough_id.is.null`)
-      .in("icon_storage_path", storagePaths),
+      .in("icon_storage_path", paths), PATHS_A_REQUEST),
   ]);
 
   const allowedPaths = new Map<string, FloorAssetRecord | null>();

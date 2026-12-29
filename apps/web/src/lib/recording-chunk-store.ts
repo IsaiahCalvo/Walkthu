@@ -111,6 +111,15 @@ async function transact<T>(
   return result;
 }
 
+/** One pass over the takes' details, without their audio. */
+export async function withTakes<T>(
+  mode: IDBTransactionMode,
+  run: (takes: IDBObjectStore) => IDBRequest<T>,
+  env?: ChunkStoreEnv,
+): Promise<T> {
+  return transact(env, [TAKES], mode, (tx) => requestResult(run(tx.objectStore(TAKES))));
+}
+
 /** Starts (or updates) a take's details. */
 export async function saveChunkTake(take: ChunkTake, env?: ChunkStoreEnv): Promise<boolean> {
   try {

@@ -133,6 +133,11 @@ function Harness({
       >
         Restore gone
       </button>
+      <output data-testid="transcript-error">{workspace.audioTab.transcriptTextError ?? ""}</output>
+      <output data-testid="can-edit">{String(workspace.audioTab.canEditTranscript)}</output>
+      <button type="button" onClick={workspace.audioTab.onRetryTranscript}>
+        Try again
+      </button>
       <output data-testid="transcript-cue-count">
         {workspace.audioTab.visibleTranscriptCues.length}
       </output>
@@ -295,6 +300,22 @@ describe("useGlobalWorkspaceAudio", () => {
     render(<Harness activeTab="audio" latest={{ ...newRecording, storage_path: null }} />);
     await waitFor(() => expect(getSignedReadUrlForRecordingAction).toHaveBeenCalled());
     expect(screen.getByTestId("can-transcribe")).toHaveTextContent("false");
+  });
+
+  it("says a transcript could not be loaded, and Try again loads it (KAL-1048)", async () => {
+    const answer = vi.mocked(globalThis.fetch).getMockImplementation()!;
+    vi.mocked(globalThis.fetch).mockImplementation(async (input, init) =>
+      String(input).includes("/ai-jobs") ? answer(input, init) : ({ ok: false, status: 500 } as Response),
+    );
+    render(<Harness activeTab="audio" transcripts={[]} />);
+    await waitFor(() => expect(screen.getByTestId("transcript-error")).toHaveTextContent(/could not/i));
+    // Its line times are not here: an edit saved now would write made-up ones.
+    expect(screen.getByTestId("can-edit")).toHaveTextContent("false");
+
+    vi.mocked(globalThis.fetch).mockImplementation(answer);
+    fireEvent.click(screen.getByText("Try again"));
+    await waitFor(() => expect(screen.getByTestId("can-edit")).toHaveTextContent("true"));
+    expect(screen.getByTestId("transcript-error")).toHaveTextContent("");
   });
 
   it("loads transcript text for the actions tab without signing audio URLs", async () => {

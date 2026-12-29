@@ -1,3 +1,4 @@
+import { inIdChunks } from "@/lib/in-id-chunks";
 import { useEffect, useRef } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { isLooseSurveyDocuments, type ProjectEntry } from "@/lib/suite/project-types";
@@ -16,8 +17,9 @@ export async function readOpenProjectIds(ids: string[]): Promise<Set<string> | n
     const client = createClient();
     const { data: { session } } = await client.auth.getSession();
     if (!session) return null;
-    const { data, error } = await client.schema("public").from("projects").select("id").in("id", ids);
-    return error || !Array.isArray(data) ? null : new Set((data as { id: string }[]).map(({ id }) => id));
+    const { data, error } = await inIdChunks<{ id: string }>(ids, (some) =>
+      client.schema("public").from("projects").select("id").in("id", some));
+    return error || !data ? null : new Set(data.map(({ id }) => id));
   } catch {
     return null;
   }

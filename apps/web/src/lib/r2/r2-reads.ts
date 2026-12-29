@@ -1,3 +1,4 @@
+import { inParts, signInParts } from "@/lib/sign-in-parts";
 import "server-only";
 
 import { after } from "next/server";
@@ -281,7 +282,14 @@ export async function lookupR2ReadUrls(
 
   try {
     const ledger = deps.ledger();
-    const answer = await withTimeout(openReads(ledger, wanted, deps.flatReadOps), deps.timeoutMs);
+    // An answer holds 1,000 rows at the most.
+    const answer = await withTimeout(
+      Promise.all(inParts(wanted, 1000).map((some) => openReads(ledger, some, deps.flatReadOps))).then((answers) => ({
+        data: answers.every(({ data }) => Array.isArray(data)) ? answers.flatMap(({ data }) => data ?? []) : null,
+        error: answers.find(({ error }) => error)?.error ?? null,
+      })),
+      deps.timeoutMs,
+    );
     if (!answer) {
       deps.log("status_timeout", { paths: wanted.length });
       return { links, missing };
@@ -485,7 +493,7 @@ export function createStorageBlobReader({
   const makeLinks = async () => {
     if (typeof bucket.createSignedUrls !== "function") return null;
     try {
-      const { data, error } = await bucket.createSignedUrls(paths, ttlSeconds);
+      const { data, error } = await signInParts((some) => bucket.createSignedUrls!(some, ttlSeconds), paths);
       if (error || !data) return null;
       const signed = new Map<string, string>();
       for (const row of data) {

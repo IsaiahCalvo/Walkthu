@@ -69,6 +69,19 @@ export function isInsideOpenLayer(target: Element | null): boolean {
 }
 
 /**
+ * Back left the page these are on: close every light popover, so none is still
+ * up when the page comes forward again. Dialogs stay: Back asked them first
+ * (lib/back-layer.ts).
+ */
+export function closeLightPopovers(event: Event) {
+  const open = rules.__dismissRulesForTests.openPopovers as Array<{
+    kind?: string;
+    close: (event: Event, reason: DismissReason) => void;
+  }>;
+  for (const entry of [...open].reverse()) if (entry.kind !== "typing") entry.close(event, "outside");
+}
+
+/**
  * R2 for marks found by a geometric hit test (Select and Pan pick a stroke
  * under an SVG root that lets the press through): a press a probe claims is a
  * press on a mark, not on the bare page, so R1 applies and the mark is picked.

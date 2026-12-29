@@ -1,6 +1,7 @@
 "use client";
 
 import { indexKeys } from "@/lib/index-keys";
+import { isSetAsideWalk } from "@/lib/set-aside-walk";
 
 /**
  * The IndexedDB store behind the recordings outbox (pending-recordings.ts),
@@ -92,7 +93,7 @@ export async function withStore<T>(
 export async function walksWithPendingRecordings(env?: PendingRecordingsStoreEnv): Promise<string[]> {
   try {
     const db = await openDb(env);
-    return db ? await indexKeys(db.transaction(STORE, "readonly").objectStore(STORE).index("walkthroughId")) : [];
+    return db ? (await indexKeys(db.transaction(STORE, "readonly").objectStore(STORE).index("walkthroughId"))).filter((id) => !isSetAsideWalk(id)) : [];
   } catch {
     return [];
   }

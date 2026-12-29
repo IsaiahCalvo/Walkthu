@@ -1,5 +1,6 @@
 "use client";
 
+import { WALKTHROUGH_LOCKED } from "@/lib/walkthrough-lock-copy";
 import { askAccessNow } from "@/lib/use-access-watch";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { MIN_STROKE_OPACITY, strokeWithOpacity } from "../suite-opacity";
@@ -159,6 +160,14 @@ export const newMarkSaveBatch = () =>
 /** The server's words when this person can't change the walk (any more). */
 const NO_LONGER_ALLOWED = /unavailable|locked/i;
 const NOT_ALLOWED_NOTE = "That wasn’t saved, because you can’t edit this document any more.";
+const LOCKED_NOTE = "That wasn’t saved, because this document is locked.";
+/** A save that failed without an answer. A locked walk fails this way (`walkthrough-action-access.ts`). */
+const thrownReason = (error: unknown) => {
+  const message = errorMessage(error);
+  if (message.includes(WALKTHROUGH_LOCKED)) return WALKTHROUGH_LOCKED;
+  return /timed?\s*out|504|gateway/i.test(message) ? "Save timed out. Try again." : "Save failed.";
+};
+const refusedWords = (reason: string) => (/locked/i.test(reason) ? LOCKED_NOTE : NOT_ALLOWED_NOTE);
 
 export function useStrokeAnnotationActions({
   walkthroughId,
@@ -494,9 +503,7 @@ export function useStrokeAnnotationActions({
             ok: false,
             reason: unreachable
               ? "Connection interrupted."
-              : /timed?\s*out|504|gateway/i.test(errorMessage(error))
-                ? "Save timed out. Try again."
-                : "Save failed.",
+              : thrownReason(error),
           };
         } finally {
           gate.release();
@@ -534,8 +541,8 @@ export function useStrokeAnnotationActions({
         }
         pendingEditsRef.current.delete(tempId);
         removeOptimisticAnnotation(tempId);
-        const retryable = !/invalid|unavailable|not found/i.test(result.reason);
         const refused = NO_LONGER_ALLOWED.test(result.reason);
+        const retryable = !refused && !/invalid|not found/i.test(result.reason);
         if (refused) askAccessNow();
         const timedOut = /timed out/i.test(result.reason);
         if (retryable) {
@@ -549,7 +556,7 @@ export function useStrokeAnnotationActions({
             : retryable
               ? "Couldn’t save that annotation. Try again."
               : refused
-                ? NOT_ALLOWED_NOTE
+                ? refusedWords(result.reason)
                 : "That annotation could not be saved safely.",
           retryable,
         });
@@ -908,9 +915,7 @@ export function useStrokeAnnotationActions({
             ok: false,
             reason: unreachable
               ? "Connection interrupted."
-              : /timed?\s*out|504|gateway/i.test(errorMessage(error))
-                ? "Save timed out. Try again."
-                : "Save failed.",
+              : thrownReason(error),
           };
         } finally {
           releaseGate();
@@ -965,7 +970,7 @@ export function useStrokeAnnotationActions({
           message: stale
             ? "Someone else changed that annotation first, so your change wasn’t saved."
             : refused
-              ? NOT_ALLOWED_NOTE
+              ? refusedWords(reason)
               : timedOut
               ? "Saving that annotation change timed out. The previous version was restored. Try again."
               : "Couldn’t save that annotation change. The previous version was restored. Try again.",

@@ -1,3 +1,4 @@
+import { workStorage } from "@/lib/work-storage";
 import { useEffect } from "react";
 import {
   updateNodeAction,
@@ -67,12 +68,7 @@ export function draftTarget(walkthroughId: string, key: string): DraftTarget | n
 function draftKeysFor(walkthroughId: string): string[] {
   if (typeof window === "undefined") return [];
   try {
-    const keys: string[] = [];
-    for (let i = 0; i < window.localStorage.length; i += 1) {
-      const key = window.localStorage.key(i);
-      if (key && draftTarget(walkthroughId, key)) keys.push(key);
-    }
-    return keys;
+    return workStorage.keys().filter((key) => draftTarget(walkthroughId, key));
   } catch {
     return [];
   }

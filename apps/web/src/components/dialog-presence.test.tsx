@@ -6,6 +6,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { StrictMode, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DialogScrim } from "./dialog-presence";
+import { resetBackLayersForTests } from "@/lib/back-layer";
 import { playExitCopy } from "@/lib/exit-copy";
 import { MOTION_MS } from "@/lib/motion";
 
@@ -157,5 +158,34 @@ describe("one dialog shell", () => {
       return readFileSync(file, "utf8").includes("DIALOG_SCRIM");
     });
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("Back closes a dialog on a computer too, as in Survey (KAL-1048)", () => {
+  afterEach(() => resetBackLayersForTests());
+
+  function back() {
+    act(() => {
+      window.history.replaceState({}, "");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+  }
+
+  it("asks the dialog, and nothing else hears it", () => {
+    const heard = vi.fn();
+    const close = vi.fn();
+    render(<DialogScrim onClose={close} />);
+    window.addEventListener("popstate", heard);
+    back();
+    window.removeEventListener("popstate", heard);
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it("leaves a busy one up", () => {
+    const close = vi.fn();
+    render(<DialogScrim onClose={close} busy />);
+    back();
+    expect(close).not.toHaveBeenCalled();
   });
 });

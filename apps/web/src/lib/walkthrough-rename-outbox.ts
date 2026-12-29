@@ -1,3 +1,4 @@
+import { workStorage } from "@/lib/work-storage";
 import {
   renameWalkthroughAction,
   type RenameWalkthroughResult,
@@ -51,7 +52,7 @@ const STORAGE_KEY = "walkthru:pending-walk-renames";
 function readAll(): PendingWalkthroughRename[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = workStorage.getItem(STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return [];
     return (parsed as PendingWalkthroughRename[]).filter(
@@ -70,12 +71,8 @@ function readAll(): PendingWalkthroughRename[] {
 
 function writeAll(rows: PendingWalkthroughRename[]) {
   if (typeof window === "undefined") return;
-  try {
-    if (rows.length) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
-    else window.localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Storage full or blocked: the rename still shows until this page closes.
-  }
+  if (rows.length) workStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+  else workStorage.removeItem(STORAGE_KEY);
 }
 
 function readRow(walkthroughId: string) {

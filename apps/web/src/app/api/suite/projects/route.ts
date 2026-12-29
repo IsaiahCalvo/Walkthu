@@ -1,3 +1,5 @@
+import { signInParts } from "@/lib/sign-in-parts";
+import { inIdChunks } from "@/lib/in-id-chunks";
 import { NextResponse } from "next/server";
 import { projectNamePattern } from "@walkthrough/shared";
 import { planConfigFor } from "@/lib/account-plan";
@@ -105,7 +107,7 @@ export async function GET(request: Request): Promise<Response> {
       const told = new Map((Array.isArray(rows) ? rows : []).map((row) => [row?.id, row] as const));
       const paths = [...told.values()].flatMap((row) => typeof row?.preview?.path === "string" && row.owner_id !== user.id ? [row.preview.path as string] : []);
       const signed = paths.length
-        ? await supabase.storage.from("walkthrough-assets").createSignedUrls(paths, 3600).catch(() => null)
+        ? await signInParts((some) => supabase.storage.from("walkthrough-assets").createSignedUrls(some, 3600), paths).catch(() => null)
         : null;
       const urls = new Map((signed?.data ?? []).map(({ path, signedUrl }) => [path, signedUrl] as const));
       return walks.map((walk) => {
@@ -243,8 +245,9 @@ async function archivedProjects(userId: string): Promise<Response> {
   const groups = rows.flatMap(({ archive_group_id: group }) => (group ? [group] : []));
   const counts = new Map<string, number>();
   if (groups.length) {
-    const children = await db.from("documents").select("archive_group_id").in("archive_group_id", groups);
-    for (const row of (children.data ?? []) as { archive_group_id: string | null }[]) {
+    const children = await inIdChunks<{ archive_group_id: string | null }>(groups, (some) =>
+      db.from("documents").select("archive_group_id").in("archive_group_id", some));
+    for (const row of children.data ?? []) {
       if (row.archive_group_id) counts.set(row.archive_group_id, (counts.get(row.archive_group_id) ?? 0) + 1);
     }
   }

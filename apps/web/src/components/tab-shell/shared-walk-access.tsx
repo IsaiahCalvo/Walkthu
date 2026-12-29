@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import { listenToRowNotes } from "@/lib/row-notes";
 import { askAccessNow, useAccessWatch, type AccessAnswer } from "@/lib/use-access-watch";
-import { lockNow, rememberLockChange } from "@/lib/walkthrough-lock-changes";
+import { lockChangedHere, lockNow, rememberLockChange } from "@/lib/walkthrough-lock-changes";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { lockFromRow } from "@/lib/walkthrough-lock-copy";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
@@ -102,6 +102,10 @@ export function SharedWalkAccess({
       onNote: askAccessNow,
     });
   }, [own, watched, walkthroughId]);
+  useEffect(
+    () => (watched ? lockChangedHere.hear((id) => { if (id === walkthroughId) askAccessNow(); }) : undefined),
+    [watched, walkthroughId],
+  );
   const ended = useAccessWatch(check, own ? OWN_WALK_CHECK_MS : undefined);
   // Counts only until the walk's own data is read again and says otherwise.
   const access = change && change.was === viewerAccess ? change.now : viewerAccess;

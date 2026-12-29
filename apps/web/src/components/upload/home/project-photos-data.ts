@@ -1,5 +1,6 @@
 "use client";
 
+import { inIdChunks } from "@/lib/in-id-chunks";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { drawablePhoto } from "@/lib/heic-photo";
 import { useReadAgainOnReturn } from "@/lib/read-again-on-return";
@@ -127,9 +128,10 @@ export function useProjectPhotos(projectId: string) {
 
   const remove = useCallback(async (photos: readonly ProjectPhoto[]) => {
     const ids = photos.map(({ id }) => id);
-    const { data, error } = await db().from("project_photos").delete().in("id", ids).select("id");
+    const { data, error } = await inIdChunks<{ id: string }>(ids, (some) =>
+      db().from("project_photos").delete().in("id", some).select("id"));
     if (error) throw error;
-    const gone = new Set((data ?? []).map(({ id }: { id: string }) => id));
+    const gone = new Set((data ?? []).map(({ id }) => id));
     setRead((now) => now && { ...now, photos: now.photos.filter(({ id }) => !gone.has(id)) });
     const files = photos.filter(({ id }) => gone.has(id)).flatMap(({ path, marked_path: marked }) => marked ? [path, marked] : [path]);
     if (files.length) await bucket().remove(files).catch(() => {});

@@ -1,3 +1,4 @@
+import { signInParts } from "@/lib/sign-in-parts";
 import type { FloorAssetRecord, NodeTypeRecord } from "./types";
 import { createClient } from "@/utils/supabase/server";
 import { toSameOriginStorageSignedUrl } from "../storage-signed-url-proxy";
@@ -333,9 +334,9 @@ async function signStoragePathsInBatch(
   ttlSeconds: number,
 ) {
   try {
-    const { data, error } = await bucket.createSignedUrls!(
+    const { data, error } = await signInParts(
+      (paths) => bucket.createSignedUrls!(paths, ttlSeconds),
       storagePaths,
-      ttlSeconds,
     );
     if (error || !data) return null;
 

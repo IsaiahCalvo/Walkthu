@@ -57,6 +57,20 @@ describe("OneDriveSaveDialog when the kept folder is gone", () => {
     expect(await screen.findByText("Save in Walkthru")).toBeTruthy();
   });
 
+  it("goes back to the folder when only the SharePoint sites ask to connect again (KAL-1048)", async () => {
+    window.localStorage.clear();
+    browseDrive.mockImplementation(async (_client: unknown, request: { folder?: string }) =>
+      request.folder === "sharepoint:"
+        ? { error: "Connect Microsoft again to see SharePoint sites.", code: "reconnect" }
+        : { folders: [], places: [{ name: "SharePoint Sites", folder: "sharepoint:" }], files: [] },
+    );
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: "SharePoint Sites" }));
+    expect(await screen.findByRole("button", { name: "Connect Microsoft again" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Back to the folder" }));
+    expect(await screen.findByText("Save in Walkthru")).toBeTruthy();
+  });
+
   it("offers OneDrive's top when a save finds the folder gone", async () => {
     window.localStorage.clear();
     saveToOneDrive.mockResolvedValue(GONE);

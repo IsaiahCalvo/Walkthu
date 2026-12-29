@@ -11,6 +11,8 @@
  * keys of their own the next time anything changes.
  */
 
+import { workStorage } from "@/lib/work-storage";
+
 /** Sent on window when a row is added, so the sync status counts it at once. */
 export const LOCAL_ROWS_ADDED_EVENT = "walkthru:local-rows-added";
 
@@ -21,7 +23,7 @@ export type LocalRows<T> = {
   list: (scope: string) => T[];
   /**
    * Replaces the rows of one walk with what `next` makes of them. Only the
-   * rows that differ are written. False when this device can't keep them.
+   * rows that differ are written. False when they can't be kept.
    */
   change: (scope: string, next: (rows: T[]) => T[]) => boolean;
   /** The row's id when `key` is one of this walk's rows, for a storage event. */
@@ -49,7 +51,7 @@ export function createLocalRows<T>({
 
   function readShared(scope: string): T[] {
     try {
-      const raw = window.localStorage.getItem(sharedKey(scope));
+      const raw = workStorage.getItem(sharedKey(scope));
       const parsed: unknown = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed.filter(isRow) : [];
     } catch {
@@ -60,11 +62,10 @@ export function createLocalRows<T>({
   function readOwn(scope: string): Kept<T>[] {
     const start = rowPrefix(scope);
     const kept: Kept<T>[] = [];
-    for (let i = 0; i < window.localStorage.length; i += 1) {
-      const key = window.localStorage.key(i);
-      if (!key?.startsWith(start)) continue;
+    for (const key of workStorage.keys()) {
+      if (!key.startsWith(start)) continue;
       try {
-        const value = JSON.parse(window.localStorage.getItem(key) ?? "null") as Partial<Kept<unknown>> | null;
+        const value = JSON.parse(workStorage.getItem(key) ?? "null") as Partial<Kept<unknown>> | null;
         if (value && typeof value.order === "number" && isRow(value.row)) {
           kept.push({ order: value.order, row: value.row });
         }
@@ -108,7 +109,7 @@ export function createLocalRows<T>({
     change(scope, next) {
       if (typeof window === "undefined") return false;
       try {
-        const storage = window.localStorage;
+        const storage = workStorage;
         const before = read(scope);
         const known = new Map(before.map((kept) => [idOf(kept.row), { order: kept.order, text: JSON.stringify(kept.row) }]));
         const rows = next(before.map(({ row }) => row));

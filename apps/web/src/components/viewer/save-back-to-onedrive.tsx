@@ -1,5 +1,6 @@
 "use client";
 
+import { drivePlace, openInWords } from "@/lib/onedrive-place";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { useEffect, useState } from "react";
 import { MicrosoftCodeBox } from "@/components/upload/microsoft-code-box";
@@ -36,16 +37,7 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
   if (!link) return null;
 
   const linkedUrl = safeHttpsUrl(link.webUrl);
-  let target = link.name;
-  if (linkedUrl) {
-    try {
-      const url = new URL(linkedUrl);
-      const path = url.searchParams.get("id") || decodeURIComponent(url.pathname);
-      if (path.endsWith("/" + link.name)) target = path.split("/").filter(Boolean).join(" › ");
-    } catch {
-      // Older links can lack a usable path.
-    }
-  }
+  const target = drivePlace(linkedUrl, link.name) ?? link.name;
   const busy = state.kind === "busy";
   const exportError = state.kind === "idle" && saveBack.exportStatus === "error" ? saveBack.exportError : null;
   const small =
@@ -152,8 +144,7 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
           <p>{state.text}</p>
           {savedUrl ? (
             <a href={savedUrl} target="_blank" rel="noreferrer" className="underline">
-              {/^https:\/\/[^/]+\.sharepoint\.com(?:[/:]|$)/i.test(savedUrl)
-                ? "Open in SharePoint" : "Open in OneDrive"}
+              {openInWords(savedUrl)}
             </a>
           ) : null}
         </div>

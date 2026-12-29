@@ -16,6 +16,7 @@ import {
   type SpaNavEventDetail,
 } from "@/lib/web-runtime/navigation";
 import { lastHomeAddress } from "@/lib/last-home-page";
+import { closeLightPopovers } from "@/lib/dismiss-rules";
 import { closeTabAndActivateFallback } from "./tab-shell-close";
 import type { UseTabStateReturn } from "./tab-state";
 
@@ -256,6 +257,7 @@ export function useTabActivation({
       if (target.kind === "home") {
         const homeIndex = current.tabs.findIndex((t) => t.kind === "home");
         const wasOnHome = homeIndex >= 0 && current.activeIndex === homeIndex;
+        if (event.type === "popstate" && !wasOnHome) closeLightPopovers(event);
         if (homeIndex >= 0 && !wasOnHome) current.setActive(homeIndex);
         if (event.type === "popstate" || !wasOnHome) {
           dispatchWalkthroughEvent("walkthrough.tab.activated", {
