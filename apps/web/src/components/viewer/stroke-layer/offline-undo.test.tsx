@@ -67,6 +67,17 @@ vi.mock("@/app/actions/annotation-actions", () => ({
   },
 }));
 
+/** The line to the other tabs of this browser. */
+const otherTab = vi.hoisted(() => {
+  const line = { told: [] as Array<Record<string, unknown>>, say: (_message: unknown) => {} };
+  vi.stubGlobal("BroadcastChannel", class {
+    constructor() { line.say = (data) => this.onmessage?.({ data }); }
+    onmessage: ((event: { data: unknown }) => void) | null = null;
+    postMessage(message: Record<string, unknown>) { line.told.push(message); }
+  });
+  return line;
+});
+
 const walkthroughId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
 const changedElsewhere = vi.fn();
@@ -150,6 +161,7 @@ beforeEach(() => {
   server.changesLeft = Infinity;
   server.rows.clear();
   changedElsewhere.mockClear();
+  otherTab.told.length = 0;
 });
 afterEach(cleanup);
 
@@ -348,4 +360,53 @@ it("keeps an offline change of many marks for all but the one someone else chang
   await nothingWaits();
   expect(saved()).toEqual(["#0000bb"]);
   expect(changedElsewhere.mock.calls).toEqual([[[third]]]);
+});
+
+it("shows a mark as saved when another tab of this browser sent it, and can still undo it", async () => {
+  const page = setup().result;
+  await draw(page, 0.1);
+  await color(page, 0, "#00aa00");
+  const [mark] = listPendingMarks(walkthroughId);
+  const id = mark!.input.annotationId;
+  // The other tab sends it, and keeps its edit in line as a change of its own.
+  server.rows.set(id, { revision: 1, stroke: mark!.input.stroke, deleted: false });
+  const saved1 = { ...mark!.input, id, revision: 1, updatedAt: "2026-12-29T00:00:01.000Z" };
+  const edit = {
+    mutationId: "other-tab-edit",
+    operations: [{ type: "update", annotationId: id, expectedRevision: 1, stroke: mark!.editedStroke }],
+    patches: [{ annotationId: id, stroke: mark!.editedStroke, revision: 2 }],
+  };
+  window.localStorage.clear();
+  act(() => otherTab.say({ walkthroughId, what: "mark-saved", mark, saved: saved1, edit }));
+  expect(page.current.marks.map((shown) => [shown.id, shown.revision, shown.stroke.color])).toEqual([[id, 2, "#00aa00"]]);
+  server.rows.set(id, { revision: 2, stroke: mark!.editedStroke, deleted: false });
+  act(() => otherTab.say({ walkthroughId, what: "change-saved", change: edit,
+    rows: [{ id, revision: 2, updatedAt: "2026-12-29T00:00:02.000Z", stroke: mark!.editedStroke }] }));
+  expect(changedElsewhere).toHaveBeenCalledWith([id]);
+  server.online = true;
+  await undo(page);
+  await undo(page);
+  expect(page.current.marks).toEqual([]);
+  expect(saved()).toEqual([]);
+});
+
+it("sends a mark another tab drew and changed, with its edit, and tells that tab", async () => {
+  const drawn = setup();
+  await draw(drawn.result, 0.1);
+  await color(drawn.result, 0, "#00aa00");
+  const mark = listPendingMarks(walkthroughId)[0]!;
+  drawn.unmount();
+  // The same work under another name: this page never made it.
+  const id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const row = { ...mark, tempId: `optimistic-${id}`, input: { ...mark.input, annotationId: id, mutationId: id },
+    record: { ...mark.record, id: `optimistic-${id}` } };
+  window.localStorage.clear();
+  window.localStorage.setItem(`walkthru:pending-marks:${walkthroughId}#${row.tempId}`, JSON.stringify({ order: 1, row }));
+  const page = setup().result;
+  await goOnline();
+  await nothingWaits();
+  expect(saved()).toEqual(["#00aa00"]);
+  expect(page.current.marks.map((shown) => [shown.id, shown.stroke.color])).toEqual([[id, "#00aa00"]]);
+  expect(otherTab.told.map(({ what }) => what)).toEqual(["mark-saved", "change-saved"]);
+  expect(otherTab.told[0]).toMatchObject({ edit: { patches: [{ annotationId: id, revision: 2 }] } });
 });

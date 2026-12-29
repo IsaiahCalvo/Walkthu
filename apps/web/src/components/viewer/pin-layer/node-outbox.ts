@@ -3,6 +3,7 @@ import type { CreateNodeInput, CreateNodeResult } from "@/app/actions/node-actio
 import type { NodeDrop } from "@/lib/node-drop";
 import { createLocalRows } from "@/lib/local-rows";
 import { asOnlySender } from "@/lib/one-sender";
+import { createTabLine } from "@/lib/other-tabs";
 import { isUnreachable, mayArrive, orUnreachable } from "@/lib/server-reach";
 import { dropPendingNodeChange, queueNodeChange } from "./node-change-outbox";
 import { noteSavedNode } from "./saved-node-ids";
@@ -178,6 +179,24 @@ export function createInputFor(node: PendingNode): CreateNodeInput {
   };
 }
 
+/** What the tab that sent a waiting Node tells the others about the answer. */
+type SentNode = { walkthroughId: string; pending: PendingNode } & (
+  | { what: "saved" | "taken-off"; node: ConfirmedNode }
+  | { what: "refused"; reason: string }
+);
+
+const sentNodes = createTabLine<SentNode>("walkthru:nodes-sent");
+
+/** Hears what became of this walk's waiting Nodes when another tab sent them. */
+export function hearSentNodes(walkthroughId: string, env: Omit<FlushNodesEnv, "create">): () => void {
+  return sentNodes.hear((sent) => {
+    if (sent.walkthroughId !== walkthroughId) return;
+    if (sent.what === "refused") env.onRefused(sent.pending, sent.reason);
+    else if (sent.what === "saved") env.onConfirmed(sent.pending, sent.node);
+    else env.onTakenOff?.(sent.pending, sent.node);
+  });
+}
+
 export type FlushNodesEnv = {
   create: (input: CreateNodeInput) => Promise<CreateNodeResult>;
   onConfirmed: (pending: PendingNode, node: ConfirmedNode) => void;
@@ -221,6 +240,7 @@ async function flushOnce(walkthroughId: string, env: FlushNodesEnv): Promise<num
           // Undo finds the saved Node from here on.
           noteSavedNode(pending.tempId, result.node.id);
           env.onTakenOff?.(pending, result.node);
+          sentNodes.tell({ walkthroughId, what: "taken-off", pending, node: result.node });
           queueNodeChange(walkthroughId, result.node.id, { deleted: true });
         }
         dropPendingNode(walkthroughId, pending.tempId);
@@ -232,10 +252,12 @@ async function flushOnce(walkthroughId: string, env: FlushNodesEnv): Promise<num
         removePendingNodeRecord(walkthroughId, pending.tempId);
         moveNodeDrafts(walkthroughId, pending.tempId, result.node.id);
         env.onConfirmed(pending, result.node);
+        sentNodes.tell({ walkthroughId, what: "saved", pending, node: result.node });
         return "sent" as const;
       }
       dropPendingNode(walkthroughId, pending.tempId);
       env.onRefused(pending, result.reason);
+      sentNodes.tell({ walkthroughId, what: "refused", pending, reason: result.reason });
       return "refused" as const;
     });
     if (outcome === "unreachable") break;

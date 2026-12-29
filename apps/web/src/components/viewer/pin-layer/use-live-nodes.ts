@@ -5,9 +5,12 @@ import { followWalkRows, liveClientOrNull } from "@/lib/live-rows";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { NodeRecord } from "@/lib/walkthroughs";
 import { LIVE_NODE_COLUMNS, liveNodeFromRow, type LiveNodeRow } from "./live-nodes";
+import { nodeChangeInOtherTab } from "./node-change-outbox";
 import { onNodeChangeRefused, onNodeChangeSaved } from "./node-change-refusals";
 import { clientIdsNotSettled } from "./node-outbox";
 import type { PinLayerAction } from "./pin-state";
+import { showWaitingChange } from "./show-waiting-change";
+import { isUnsavedNodeId } from "./smart-delete-behavior";
 
 /** Shows the Nodes other people place, move, rename or delete on an open walk (#827). */
 export function useLiveNodes({
@@ -51,6 +54,29 @@ export function useLiveNodes({
     };
   }, [dispatch, walkthroughId]);
 
+  // The tabs of this browser share one waiting change per Node, and any of
+  // them may add to it or send it. Each shows it as it stands, and reads the
+  // Node again once it is gone (KAL-1048).
+  const maybeBackRef = useRef(new Set<string>());
+  useEffect(() => {
+    if (!enabled) return;
+    const onOtherTab = (event: StorageEvent) => {
+      const other = nodeChangeInOtherTab(walkthroughId, event);
+      if (!other || isUnsavedNodeId(other.id)) return;
+      const { id: nodeId, before, now } = other;
+      if (now) {
+        if (now.restore || (before?.deleted && !now.deleted)) dispatch({ type: "NODE_RESTORED", nodeId });
+        showWaitingChange(dispatch, now);
+        return;
+      }
+      if (before?.deleted) maybeBackRef.current.add(nodeId);
+      else if (before) dispatch({ type: "NODE_CHANGE_SETTLED", nodeId, fields: before.fields, updatedAt: null });
+      readAgainRef.current?.([nodeId]);
+    };
+    window.addEventListener("storage", onOtherTab);
+    return () => window.removeEventListener("storage", onOtherTab);
+  }, [dispatch, enabled, walkthroughId]);
+
   useEffect(() => {
     if (!enabled) return;
     const client = liveClientOrNull();
@@ -75,6 +101,10 @@ export function useLiveNodes({
         const waiting = rows.filter((row) => row.client_id && placing.has(row.client_id));
         const live = rows.filter((row) => !waiting.includes(row)).map(liveNodeFromRow);
         if (live.length) dispatch({ type: "NODES_READ_LIVE", nodes: live });
+        // A delete that waited in another tab and was refused.
+        for (const { node, deleted } of live) {
+          if (maybeBackRef.current.delete(node.id) && !deleted) dispatch({ type: "NODE_RESTORED", nodeId: node.id });
+        }
         return waiting.map(({ id }) => id);
       },
       again: (read) => {
