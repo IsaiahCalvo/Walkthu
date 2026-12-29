@@ -1,3 +1,4 @@
+import { addCounts, oneRunAtATime } from "@/lib/one-run";
 import type { CreateNodeInput, CreateNodeResult } from "@/app/actions/node-actions";
 import type { NodeDrop } from "@/lib/node-drop";
 import { createLocalRows } from "@/lib/local-rows";
@@ -158,15 +159,11 @@ export type FlushNodesEnv = {
   onRefused: (pending: PendingNode, reason: string) => void;
 };
 
-const running = new Map<string, Promise<number>>();
+const oneRun = oneRunAtATime(addCounts);
 
 /** Sends every pending Node of a walkthrough, oldest first. Resolves with how many landed. */
 export function flushPendingNodes(walkthroughId: string, env: FlushNodesEnv): Promise<number> {
-  const current = running.get(walkthroughId);
-  if (current) return current;
-  const run = flushOnce(walkthroughId, env).finally(() => running.delete(walkthroughId));
-  running.set(walkthroughId, run);
-  return run;
+  return oneRun(walkthroughId, () => flushOnce(walkthroughId, env));
 }
 
 /**

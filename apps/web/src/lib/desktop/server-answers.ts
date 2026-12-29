@@ -4,6 +4,13 @@ const SILENT_MS = 30_000;
 let silentAt = -Infinity;
 let asking: Promise<boolean> | null = null;
 
+// The connection is back: a silence from before it no longer counts, or what
+// goes up now is called off at once. In the capture phase, so before the ones
+// that send.
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => { silentAt = -Infinity; }, true);
+}
+
 /** Did the server not answer a moment ago? */
 export const wasSilent = () => Date.now() - silentAt < SILENT_MS;
 

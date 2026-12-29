@@ -1,3 +1,4 @@
+import { addCounts, oneRunAtATime } from "@/lib/one-run";
 import {
   deleteNodeAction,
   restoreNodeAction,
@@ -329,20 +330,16 @@ export type FlushNodeChangesEnv = {
 
 const DEFAULT_ENV: FlushNodeChangesEnv = { update: updateNodeAction, remove: deleteNodeAction };
 
-const running = new Map<string, Promise<number>>();
+const oneRun = oneRunAtATime(addCounts);
 
 /** Sends every waiting Node change of a walkthrough. Resolves with how many landed. */
 export function flushPendingNodeChanges(
   walkthroughId: string,
   env: FlushNodeChangesEnv = DEFAULT_ENV,
 ): Promise<number> {
-  const current = running.get(walkthroughId);
-  if (current) return current;
-  const run = inLine(`walkthru-node-changes:${walkthroughId}`, () => flushOnce(walkthroughId, env)).finally(
-    () => running.delete(walkthroughId),
+  return oneRun(walkthroughId, () =>
+    inLine(`walkthru-node-changes:${walkthroughId}`, () => flushOnce(walkthroughId, env)),
   );
-  running.set(walkthroughId, run);
-  return run;
 }
 
 async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promise<number> {

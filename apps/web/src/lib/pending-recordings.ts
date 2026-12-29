@@ -1,5 +1,6 @@
 "use client";
 
+import { oneRunAtATime } from "@/lib/one-run";
 import {
   endWalkthroughRecordingAction,
   saveOfflineRecordingAction,
@@ -200,7 +201,7 @@ export async function retryRefusedPendingRecording(
 
 // ---- Uploading what waits ----
 
-const flushing = new Map<string, Promise<UploadedPendingRecording[]>>();
+const oneRun = oneRunAtATime<UploadedPendingRecording[]>((sum, more) => [...sum, ...more]);
 
 /**
  * Tries to upload every recording kept for one walkthrough, oldest first.
@@ -212,13 +213,7 @@ export function flushPendingRecordings(
   walkthroughId: string,
   env?: PendingRecordingsEnv,
 ): Promise<UploadedPendingRecording[]> {
-  const running = flushing.get(walkthroughId);
-  if (running) return running;
-  const run = flushOnce(walkthroughId, env).finally(() => {
-    flushing.delete(walkthroughId);
-  });
-  flushing.set(walkthroughId, run);
-  return run;
+  return oneRun(walkthroughId, () => flushOnce(walkthroughId, env));
 }
 
 async function flushOnce(

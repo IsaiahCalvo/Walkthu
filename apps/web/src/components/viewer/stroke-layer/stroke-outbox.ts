@@ -96,7 +96,9 @@ export function flushPendingMarks(walkthroughId: string, env: FlushMarksEnv): Pr
         rerunMarks.delete(walkthroughId);
         const { sent, stopped } = await flushOnce(walkthroughId, env);
         total += sent;
-        if (stopped) break;
+        // Asked again while this one was out (the connection came back): the
+        // answer that never came doesn't cancel that ask.
+        if (stopped && !rerunMarks.has(walkthroughId)) break;
       } while (rerunMarks.has(walkthroughId) || markRows.list(walkthroughId).length > 0);
       return total;
     } finally {
@@ -224,7 +226,7 @@ export function flushPendingMarkChanges(walkthroughId: string, env: FlushMarkCha
         rerunChanges.delete(walkthroughId);
         const { sent, stopped } = await flushChangesOnce(walkthroughId, env);
         total += sent;
-        if (stopped) break;
+        if (stopped && !rerunChanges.has(walkthroughId)) break;
       } while (rerunChanges.has(walkthroughId) || changeRows.list(walkthroughId).length > 0);
       return total;
     } finally {

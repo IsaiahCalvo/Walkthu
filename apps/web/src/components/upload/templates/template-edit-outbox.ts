@@ -1,3 +1,4 @@
+import { addCounts, oneRunAtATime } from "@/lib/one-run";
 import {
   reorderTemplateNodeTypesAction,
   updateTemplateAction,
@@ -116,15 +117,11 @@ export async function saveTemplateEdit(
   return result;
 }
 
-let running: Promise<number> | null = null;
+const oneRun = oneRunAtATime(addCounts);
 
 /** Sends every waiting template edit. Resolves with how many landed. */
 export function flushPendingTemplateEdits(env: TemplateEditEnv = TEMPLATE_EDIT_ACTIONS): Promise<number> {
-  if (running) return running;
-  running = flushOnce(env).finally(() => {
-    running = null;
-  });
-  return running;
+  return oneRun("templates", () => flushOnce(env));
 }
 
 async function flushOnce(env: TemplateEditEnv): Promise<number> {
