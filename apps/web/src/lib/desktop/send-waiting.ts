@@ -23,12 +23,14 @@ import {
 } from "@/lib/device-walkthrough/annotation-saves";
 import { flushPendingRecordings } from "@/lib/pending-recordings";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { areMarksShown, isViewerOpen } from "./marks-shown";
 
 // Sends what was made offline in a walk that isn't open. An open walk sends
 // its own (use-pending-nodes.ts, use-stroke-annotation-actions.ts); this runs
 // the same outboxes in the same order for the others, so the work goes up
-// after the desktop app was closed offline, without opening each walk.
+// after the app was closed offline, without opening each walk
+// (desktop-offline.ts for kept walks, send-from-home.ts for the rest).
 
 const nothing = () => {};
 const COMMENTS_MS = 15_000;
@@ -95,7 +97,11 @@ async function sendMarks(walkthroughId: string) {
   await flushPendingMarkChanges(walkthroughId, {
     mutate: (input) => throwIfNoAnswer(mutateSavedAnnotationsAction(input as Parameters<typeof mutateSavedAnnotationsAction>[0])),
     onSaved: nothing,
-    onRefused: (change, reason) => console.warn("[desktop] a waiting mark edit was refused", change.mutationId, reason),
+    onRefused: (change, reason) => {
+      console.warn("[desktop] a waiting mark edit was refused", change.mutationId, reason);
+      // The viewer's words; this walk isn't open to say it itself.
+      showToast("A change made with no connection wasn’t saved, because someone else changed that annotation first.", "warn");
+    },
   });
 }
 

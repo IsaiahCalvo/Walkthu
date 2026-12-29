@@ -1,5 +1,7 @@
 "use client";
 
+import { indexKeys } from "@/lib/index-keys";
+
 /**
  * The IndexedDB store behind the recordings outbox (pending-recordings.ts),
  * and the hold a Stop in this tab puts on its own take while it saves (#623).
@@ -84,6 +86,16 @@ export async function withStore<T>(
   const result = await requestResult(run(tx.objectStore(STORE)));
   await done;
   return result;
+}
+
+/** Every walkthrough that has recordings waiting on this device. */
+export async function walksWithPendingRecordings(env?: PendingRecordingsStoreEnv): Promise<string[]> {
+  try {
+    const db = await openDb(env);
+    return db ? await indexKeys(db.transaction(STORE, "readonly").objectStore(STORE).index("walkthroughId")) : [];
+  } catch {
+    return [];
+  }
 }
 
 // ---- Who is listening (the Audio tab) ----

@@ -17,7 +17,7 @@ import { modalOpen } from "./fit-shortcut-keys";
 import { exportPlans, walkExportName } from "./export-plans";
 import { usePdfExport } from "./use-pdf-export";
 import { ShareModal } from "./share-modal";
-import { sendWorkFirst } from "@/lib/send-work-first";
+import { fetchWalkFile } from "@/lib/walk-file-source";
 import { useGuestSession } from "@/lib/use-guest-session";
 import { JobFileMenuItem } from "./job-file-menu-item";
 import { SaveToOneDriveItem } from "./save-to-onedrive-item";
@@ -86,8 +86,7 @@ export function ViewerShareMenu({
     setPendingFormat(excel ? "xlsx" : "csv");
     setCsvError(null);
     try {
-      const notSent = await sendWorkFirst(walkthroughId);
-      const response = await fetch(excel ? `${csvUrl}?format=xlsx` : csvUrl, { cache: "no-store" });
+      const { response, notSent } = await fetchWalkFile(walkthroughId, excel ? "node-list?format=xlsx" : "node-list");
       if (response.status === 401) {
         setCsvError("Sign in to export the node list.");
         return;

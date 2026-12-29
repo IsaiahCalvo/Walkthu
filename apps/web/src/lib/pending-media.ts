@@ -1,5 +1,6 @@
 "use client";
 
+import { indexKeys } from "@/lib/index-keys";
 import { announceLocalRowAdded } from "@/lib/local-rows";
 
 /**
@@ -142,6 +143,16 @@ export async function listPendingMedia(walkthroughId: string, env?: PendingMedia
       store.index("walkthroughId").getAll(walkthroughId),
     );
     return rows.sort((a, b) => a.savedAt - b.savedAt).map(toPending);
+  } catch {
+    return [];
+  }
+}
+
+/** Every walkthrough that has files waiting on this device. */
+export async function walksWithPendingMedia(env?: PendingMediaEnv): Promise<string[]> {
+  try {
+    const db = await openDb(env);
+    return db ? await indexKeys(db.transaction(STORE, "readonly").objectStore(STORE).index("walkthroughId")) : [];
   } catch {
     return [];
   }

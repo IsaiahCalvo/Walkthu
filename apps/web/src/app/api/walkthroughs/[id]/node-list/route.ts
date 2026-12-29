@@ -1,12 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
-import {
-  buildNodeListCsv,
-  buildNodeListRows,
-  nodeListFileName,
-  type NodeListInput,
-} from "@/lib/node-list-export";
-import { buildNodeListXlsx } from "@/lib/node-list-xlsx";
-import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
+import type { NodeListInput } from "@/lib/node-list-export";
+import { nodeListResponse } from "@/lib/node-list-response";
 import { loadSuiteFields, withSuiteFields } from "@/lib/walkthrough-read-model/suite-fields";
 import { getWalkthroughDetails } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/server";
@@ -67,7 +61,6 @@ export async function GET(
     });
   }
   const format = new URL(request.url).searchParams.get("format");
-  const excel = format === "xlsx";
   const transcriptCues = format === "summary" || details.audioRanges.length === 0
     ? [] : await loadCuesForRanges(id, details).catch(() => null);
   if (transcriptCues === null) {
@@ -81,33 +74,10 @@ export async function GET(
     details.nodes,
     (await loadSuiteFields({ supabase: await createClient(), walkthroughId: id })).nodeFields,
   );
-  const input: NodeListInput = {
-    walkthroughName: details.name,
-    floors: details.floors,
-    pageOrder: details.pageOrder,
-    nodes,
-    nodeTypes: details.nodeTypes,
-    nodeMedia: details.nodeMedia,
-    nodeAudio: details.nodeAudio,
-    nodeNotes: details.nodeNotes,
-    audioRanges: details.audioRanges,
+  return nodeListResponse({ ...details, nodes }, {
+    format,
     transcriptCues,
     // The clock of the person downloading, as the host reads it from their network.
     timeZone: request.headers.get("x-vercel-ip-timezone"),
-  };
-  if (format === "summary") {
-    const summaries = buildNodeListRows(input, (node, row) => [node.id, ...row])
-      .map(([id, name, category, plan, page, building, wing, floor, location, , , notes]) => ({
-        id, name, category, plan, page, building, wing, floor, location, notes,
-      }));
-    return Response.json(summaries, { headers: { "Cache-Control": "private, no-store" } });
-  }
-  const fileName = nodeListFileName(details.name).replace(/\.csv$/, excel ? ".xlsx" : ".csv");
-  return new Response(excel ? await buildNodeListXlsx(input) : buildNodeListCsv(input), {
-    headers: {
-      "Content-Type": excel ? XLSX_CONTENT_TYPE : "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${fileName.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "")}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
-      "Cache-Control": "private, no-store",
-    },
   });
 }

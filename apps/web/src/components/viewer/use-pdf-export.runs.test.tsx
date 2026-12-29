@@ -27,9 +27,11 @@ const mocks = vi.hoisted(() => ({
   },
   createTransport: vi.fn(),
   deliver: vi.fn(),
+  walkOnDevice: vi.fn(),
   photos: vi.fn(async () => ({ photos: new Map(), leftOut: new Map() })),
 }));
 
+vi.mock("@/lib/desktop/walk-on-device", () => ({ walkOnDevice: mocks.walkOnDevice }));
 vi.mock("@/lib/walk-note", () => ({ loadWalkNote: async () => "Bring a ladder" }));
 vi.mock("@/lib/node-photo-export", () => ({ loadNodeExportPhotos: mocks.photos }));
 
@@ -490,6 +492,36 @@ describe("usePdfExport", () => {
       await act(async () => void (await result.current.exportActiveFloor(mode)));
     }
     expect(mocks.nodeSnapshot.mock.calls.map(([request]) => request.includeNotes)).toEqual([true, false]);
+  });
+
+  // KAL-1017: with no internet every export failed, though the desktop app keeps the whole walk.
+  it("makes the PDF from the walk kept on this device when no answer comes", async () => {
+    mocks.snapshot.mockRejectedValue(new TypeError("Failed to fetch"));
+    mocks.exportPdf.mockResolvedValue({ blob: new Blob(), fileName: "a.pdf", written: 1, removed: 0, updated: 0 });
+    const node = { id: "n1", floor_id: floorA, title: "Camera 1", nodeTypeId: null, pageIndex: 0, xPct: 0.5, yPct: 0.5, updated_at: "" };
+    mocks.walkOnDevice.mockResolvedValue({
+      walk: {
+        id: walkthroughId, name: "Walk", floors: [pdfFloor(floorA, "asset-a")], nodes: [node], nodeTypes: [], nodeMedia: {}, nodeAudio: {},
+        nodeNotes: { n1: { id: "note", node_id: "n1", text: "Behind the door" } }, walkthroughNotes: null,
+        annotationsByPage: { [`${floorA}:0`]: [{ ...confirmedRecord(floorA), floor_id: floorA, updated_at: "" }] },
+      },
+      file: async (at: string) => (at === `${floorA}.pdf` ? new Blob(["plan"]) : null),
+    });
+    const { result } = renderHook(
+      () => usePdfExport({ walkthroughId, floors: [pdfFloor(floorA, "asset-a")], activeFloorId: floorA, title: "Walk" }),
+      { wrapper: ({ children }) => (
+        <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>{children}</ViewerActiveStateProvider>
+      ) },
+    );
+    for (const mode of ["build", "slides"] as const) {
+      await act(async () => void (await result.current.exportActiveFloor(mode)));
+    }
+    const [pdf, slides] = mocks.exportPdf.mock.calls.map(([input]) => input);
+    expect(new TextDecoder().decode(pdf.sourceBytes)).toBe("plan");
+    expect(pdf.annotationsByPage[1][0]).toMatchObject({ type: "ink" });
+    expect(JSON.stringify(pdf.annotationsByPage)).toContain("Behind the door");
+    expect(JSON.stringify(slides.annotationsByPage)).toContain("Camera 1");
+    expect(JSON.stringify(slides.annotationsByPage)).not.toContain("Behind the door");
   });
 
   // KAL-1005: the PDF saved to OneDrive or Google Drive had no Node photos and no walk note.

@@ -1,11 +1,12 @@
 // What Export PDF and Print need on a public view-only link (KAL-1001). The
 // person has no account, so the database answers them nothing: the marks, the
-// Nodes and the photos come from the page they are already looking at.
+// Nodes and the photos come from the page they are already looking at. With no
+// connection a walk kept on this device is read the same way (walk-on-device.ts).
 
 import { normalizeAnnotationStroke, sortByStackOrder } from "@/lib/annotation-mutation";
 import { noteToPlainText } from "@/lib/node-list-export";
 import type { NodePhotoClient } from "@/lib/node-photo-export";
-import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import type { MediaRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 import type { FloorExportAnnotationRecord } from "./assemble-floor-export";
 import { PdfExportError } from "./errors";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
@@ -74,8 +75,18 @@ export function sharedLinkExportSource(
 
 /** Node photos through the link's own addresses, for lib/node-photo-export.ts. */
 export function sharedLinkPhotoClient(data: SharedLinkData, fetcher: typeof fetch = (...args) => fetch(...args)): NodePhotoClient {
-  const photos = Object.values(data.nodeMedia).flat().filter((media) => media.kind === "photo" && media.signedUrl);
+  const photos = Object.values(data.nodeMedia).flat().filter((media) => media.signedUrl);
   const urls = new Map(photos.map((media) => [media.storage_path, media.signedUrl!]));
+  return photoClientOf(photos, async (path) => {
+    const url = urls.get(path);
+    const response = url ? await fetcher(url) : null;
+    return response?.ok ? response.blob() : null;
+  });
+}
+
+/** Photos that are already at hand, read the way lib/node-photo-export.ts reads the database's. */
+export function photoClientOf(media: readonly MediaRecord[], read: (storagePath: string) => Promise<Blob | null>): NodePhotoClient {
+  const photos = media.filter((one) => one.kind === "photo");
   return {
     from: () => {
       let ids: ReadonlySet<string> = new Set();
@@ -100,9 +111,8 @@ export function sharedLinkPhotoClient(data: SharedLinkData, fetcher: typeof fetc
     storage: {
       from: () => ({
         download: async (path) => {
-          const url = urls.get(path);
-          const response = url ? await fetcher(url) : null;
-          return response?.ok ? { data: await response.blob(), error: null } : { data: null, error: new Error("No photo") };
+          const data = await read(path);
+          return data ? { data, error: null } : { data: null, error: new Error("No photo") };
         },
       }),
     },

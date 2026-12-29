@@ -51,6 +51,7 @@ function setUp(keepsOpened = true) {
     count: async (id: string) => unsent[id] ?? 0,
     send: vi.fn(async (id: string) => (unsent[id] = 0)),
     isOpen: () => true,
+    others: { look: vi.fn(async () => {}), stop: vi.fn() },
     keepsOpened,
   };
   const offline = startDesktopOffline("me", env);
