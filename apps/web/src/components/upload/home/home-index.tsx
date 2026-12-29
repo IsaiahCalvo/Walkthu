@@ -133,6 +133,7 @@ export function HomeIndex({
   onUploadMany,
   onNewImport,
   uploading = false,
+  sample,
   device,
 }: {
   initialUpdatedAtReferenceTimeMs: number;
@@ -183,6 +184,8 @@ export function HomeIndex({
   /** Several files dropped at once: upload each in turn. */
   onUploadMany?: (files: File[]) => void;
   onNewImport?: () => void;
+  /** A drawing to try, on the empty page, as Survey's has. */
+  sample?: HomeDevice["sample"];
   /** A file is going up: New / Import says so and waits. */
   uploading?: boolean;
   device?: HomeDevice;
@@ -839,7 +842,7 @@ export function HomeIndex({
               onUpload={onNewImport ?? (() => fileInputRef.current?.click())}
               onOneDrive={() => setDriveOpen(true)}
               onJumpToTemplates={onJumpToTemplates}
-              sample={device?.sample}
+              sample={device?.sample ?? sample}
             />
           ) : viewEmpty ? (
             <SharedViewEmpty view={view} onShowAll={onViewChange ? () => onViewChange("all") : undefined} />
@@ -1119,7 +1122,7 @@ function FirstWalkthrough({
   onUpload: () => void;
   onOneDrive?: () => void;
   onJumpToTemplates: () => void;
-  /** With no account: a drawing to try, as Survey's empty page has. */
+  /** A drawing to try, as Survey's empty page has. */
   sample?: HomeDevice["sample"];
 }) {
   return (

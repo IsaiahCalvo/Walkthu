@@ -62,6 +62,7 @@ import {
   type WalkthroughRenameRefusal,
 } from "@/lib/walkthrough-rename-outbox";
 import { rememberWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
+import { sampleDrawing } from "@/components/device/device-files";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
@@ -673,6 +674,21 @@ function HomeTab({
     }
   }
 
+  // The empty page's sample goes up like any other file, so its marks and
+  // photos are kept.
+  const [sampleBusy, setSampleBusy] = useState(false);
+  async function trySample() {
+    if (sampleBusy || uploading) return;
+    setSampleBusy(true);
+    try {
+      const file = await sampleDrawing();
+      if (file) await handleUpload(file);
+      else showToast({ kind: "error", text: "Couldn’t open the sample drawing. Check your connection and try again." });
+    } finally {
+      setSampleBusy(false);
+    }
+  }
+
   /** `wanted` false once the upload is done: it stays in the list, and says so, instead of opening. `oneOfMany`: the caller says how many went in, and a failure names its file. True when the document was made. */
   async function runUpload(file: File, projectId?: string, wanted?: () => boolean, oneOfMany = false): Promise<boolean> {
     const retry = () => { void handleUpload(file, projectId, wanted, oneOfMany); };
@@ -1221,6 +1237,7 @@ function HomeTab({
             });
           }}
           uploading={uploading}
+          sample={{ busy: sampleBusy, open: () => void trySample() }}
         />
       </div>
       {tabsNav ? <PhoneHomeTabs section={shownSection} onChange={selectHomeSection} /> : null}

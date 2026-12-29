@@ -139,6 +139,15 @@ describe("HomeIndex", () => {
     expect(onJumpToTemplates).toHaveBeenCalledTimes(1);
   });
 
+  it("offers a new account the sample drawing, as Survey does", () => {
+    const open = vi.fn();
+    const view = render(<HomeIndex {...baseProps()} walkthroughs={[]} sample={{ busy: false, open }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Try a sample drawing" }));
+    expect(open).toHaveBeenCalledTimes(1);
+    view.rerender(<HomeIndex {...baseProps()} walkthroughs={[]} sample={{ busy: true, open }} />);
+    expect(screen.getByRole("button", { name: "Opening sample…" })).toBeTruthy();
+  });
+
   it("offers a way back when the search finds nothing and updates the heading count (#380)", () => {
     render(
       <HomeIndex
