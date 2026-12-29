@@ -110,6 +110,8 @@ export type AdapterContext = {
   walkPageNumber?: (floorId: string, pageIndex: number) => number | null;
   linkPage?: (pageIndex: number) => { page: PDFPage; media: MediaBoxSize; rotation: PageRotation } | null;
   placeNodeLabel?: ReturnType<typeof createNodeLabelLayout>;
+  /** The Solid highlights already written on this page, by their paint. */
+  solidHighlights?: Map<string, { x: number; y: number }[][]>;
   /** Puts a label that has no room on the plan in the Node key, and gives its number there. */
   listNodeLabel?: (label: string) => number;
   /** When this file is written: the change date of its marks. */
@@ -890,7 +892,17 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
     ? cssColorToRgbTriplet(REDACTION_OUTLINE.color, "#FF0000")
     : cssColorToRgbTriplet(annotation.color, isLine ? "#FF0000" : "#FFFF00");
   const opacity = clampOpacity(annotation.opacity);
+  const solid = !annotation.markupKind && annotation.blendMode === "Normal";
+  const paintKey = `${color.join(" ")}:${opacity}`;
+  const covered = (solid && ctx.solidHighlights?.get(paintKey)) || [];
+  if (solid) ctx.solidHighlights?.set(paintKey, [...covered, ...runs]);
   const commands = [
+    // Where Solid highlights of one paint cross, only the first is painted, so it is no darker there.
+    ...covered.flatMap((run) => [
+      `0 0 ${pdfNumberToken(rect.x2 - rect.x1)} ${pdfNumberToken(rect.y2 - rect.y1)} re`,
+      ...run.map((point, index) => `${appearancePoint(point, rect)} ${index === 0 ? "m" : "l"}`),
+      "h W* n",
+    ]),
     `${color.map(pdfNumberToken).join(" ")} ${isLine ? "RG" : "rg"}`,
     ...(isLine ? [`${pdfNumberToken(drawing.lineWidth!)} w`, "1 J", "1 j"] : []),
     ...runs.flatMap((run) => [

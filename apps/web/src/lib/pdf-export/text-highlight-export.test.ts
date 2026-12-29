@@ -130,6 +130,45 @@ describe("text highlights in exported PDFs", () => {
     }
   });
 
+  it("paints crossing Solid highlights once, so they are no darker where they cross", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([720, 720]);
+    const record = (identity: number, left: number, color: string, solid = true): FloorExportAnnotationRecord => {
+      const points = [
+        { xPct: left, yPct: 0.1 },
+        { xPct: left + 0.3, yPct: 0.1 },
+        { xPct: left + 0.3, yPct: 0.2 },
+        { xPct: left, yPct: 0.2 },
+        { xPct: left, yPct: 0.1 },
+      ];
+      return {
+        id: `00000000-0000-4000-8000-${String(identity).padStart(12, "0")}`,
+        walkthroughId,
+        floorId,
+        pageIndex: 0,
+        kind: "highlighter",
+        stroke: {
+          points,
+          geometry: { type: "centerline", segments: [points] },
+          color,
+          opacity: 0.4,
+          widthPx: 1,
+          textMarkup: { kind: "highlight", text: "Room", quads: [quad(left, 0.1, left + 0.3, 0.2)], ...(solid ? { overlapMode: "uniform" as const } : {}) },
+        },
+        revision: 1,
+      };
+    };
+    const marks = [record(1, 0.1, "#fde047"), record(2, 0.3, "#fde047"), record(3, 0.3, "#ff0000"), record(4, 0.3, "#fde047", false)];
+    const result = (await bakeAnnotationsIntoPdf(await doc.save(), assembleFloorExportAnnotations(marks, floorId), { returnAudit: true })) as BakeResult;
+    const out = await PDFDocument.load(result.bytes);
+    const drawn = (out.getPage(0).node.lookup(PDFName.of("Annots")) as PDFArray).asArray().map((ref) => {
+      const dict = out.context.lookup(ref) as PDFDict;
+      return new TextDecoder().decode(decodePDFRawStream(dict.lookup(PDFName.of("AP"), PDFDict).lookup(PDFName.of("N")) as PDFRawStream).decode());
+    });
+    // Only the second one of the same paint leaves out what the first covers; a see-through one builds up.
+    expect(drawn.map((content) => content.split("W* n").length - 1)).toEqual([0, 1, 0, 0]);
+  });
+
   it("emits /BM /Multiply as a PDF Name on text highlights and freehand highlighters, but not on pen strokes", async () => {
     const doc = await PDFDocument.create();
     doc.addPage([720, 720]);

@@ -403,6 +403,7 @@ export async function bakeAnnotationsIntoPdf(
       walkPageNumber: (floorId, index) => options.pageLayout?.walkPages?.[`${floorId}:${index}`] ?? null,
       writtenAt,
       placeNodeLabel,
+      solidHighlights: new Map(),
       listNodeLabel: (label) => nodeKey.push({ label, planPage: page }),
     };
 
