@@ -172,6 +172,11 @@ export function sheetPageSpecs({
   return specs;
 }
 
+/** The file itself may be fine: it did not get here. */
+function lostOnTheWay(why: FloorOpenFailure | undefined) {
+  return why === "offline" || why === "unreached" || why === "server";
+}
+
 export function useSheetDocument({
   floors,
   engine,
@@ -318,17 +323,30 @@ export function useSheetDocument({
   useEffect(() => {
     filesRef.current = files;
   }, [files]);
+  const failuresRef = useRef(failures);
+  useEffect(() => {
+    failuresRef.current = failures;
+  }, [failures]);
   const retry = useCallback((floorId: string, password?: string) => {
     const file = filesRef.current.find((candidate) => candidate.floorId === floorId);
     if (!file) return;
     if (password !== undefined) rememberPdfPassword(file.asset.id, password);
-    const identity = fileIdentity(file);
-    const session = openRef.current.get(identity);
-    session?.cancel();
-    session?.destroy();
-    openRef.current.delete(identity);
+    // One lost connection fails every file of a walk: one press tries them all.
+    const again =
+      password === undefined && lostOnTheWay(failuresRef.current[floorId])
+        ? filesRef.current.filter((candidate) => lostOnTheWay(failuresRef.current[candidate.floorId]))
+        : [file];
+    for (const one of again) {
+      const identity = fileIdentity(one);
+      const session = openRef.current.get(identity);
+      session?.cancel();
+      session?.destroy();
+      openRef.current.delete(identity);
+    }
     // A locked file's card stays up while its password is tried, as Survey's.
-    if (password === undefined) setFailures((prev) => dropKey(prev, floorId));
+    if (password === undefined) {
+      setFailures((prev) => again.reduce((left, one) => dropKey(left, one.floorId), prev));
+    }
     setAttempt((value) => value + 1);
   }, []);
 

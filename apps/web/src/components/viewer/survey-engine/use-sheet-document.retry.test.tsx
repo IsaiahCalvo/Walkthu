@@ -1,0 +1,57 @@
+// @vitest-environment jsdom
+
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import type { FloorRecord } from "@/lib/walkthroughs";
+import { useSheetDocument, type FloorOpenFailure } from "./use-sheet-document";
+
+const answers = vi.hoisted(() => ({ byAsset: new Map<string, () => Promise<unknown>>(), asked: [] as string[] }));
+vi.mock("./pdf-source", async (original) => ({
+  ...(await original<object>()),
+  openFloorPdf: ({ assetId }: { assetId: string }) => {
+    answers.asked.push(assetId);
+    return answers.byAsset.get(assetId)!();
+  },
+}));
+
+const floors = ["a", "b", "c"].map((id) => ({
+  id,
+  name: id,
+  level_index: 0,
+  active_asset_id: `${id}-asset`,
+  floor_assets: [{
+    id: `${id}-asset`,
+    kind: "floorplan",
+    format: "pdf",
+    storage_path: `${id}.pdf`,
+    original_filename: `${id}.pdf`,
+    width: 800,
+    height: 600,
+    signedUrl: `https://files/${id}`,
+  }],
+})) as FloorRecord[];
+const engine = { pdfjs: { getDocument: vi.fn() }, assetOptions: () => ({}) } as never;
+const layout = { ready: false, visibleKeys: [], rotations: {}, addedPages: [] };
+const serverDown = () => Promise.reject(Object.assign(new Error("Unexpected server response (503)"), { status: 503 }));
+const notAPdf = () => Promise.reject(Object.assign(new Error("Invalid PDF structure."), { name: "InvalidPDFException" }));
+const opens = () => Promise.resolve({ doc: { numPages: 1, destroy: () => Promise.resolve() } });
+
+afterEach(cleanup);
+
+it("tries every file the server did not hand over with one press, and leaves a broken one alone", async () => {
+  answers.byAsset = new Map([["a-asset", serverDown], ["b-asset", serverDown], ["c-asset", notAPdf]]);
+  const { result } = renderHook(() => useSheetDocument({ floors, engine, layout, onPagesLoaded: () => {} }));
+  await waitFor(() =>
+    expect(result.current.failures).toEqual({ a: "server", b: "server", c: "broken" } satisfies Record<string, FloorOpenFailure>),
+  );
+
+  answers.asked = [];
+  answers.byAsset = new Map([["a-asset", opens], ["b-asset", opens], ["c-asset", opens]]);
+  act(() => result.current.retry("a"));
+  await waitFor(() => expect(result.current.states).toEqual({ a: "open", b: "open", c: "failed" }));
+  expect(answers.asked).toEqual(["a-asset", "b-asset"]);
+  expect(result.current.failures).toEqual({ c: "broken" });
+
+  act(() => result.current.retry("c"));
+  await waitFor(() => expect(result.current.failures).toEqual({}));
+});
