@@ -443,7 +443,7 @@ export async function finalizeMobileAudioUpload(
         if (legacyReservation.code === "rate_limited") {
           return failure(
             "rate_limited",
-            "Too many audio uploads are pending. Retry shortly.",
+            "Too many audio uploads are pending. Try again shortly.",
             429,
             { stage: "authorization", cause: "object_rejected" },
           );

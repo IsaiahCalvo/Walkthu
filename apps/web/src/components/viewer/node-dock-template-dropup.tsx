@@ -49,7 +49,7 @@ export function TemplateDropup({
         title={activeTemplate?.name ?? "Template"}
       >
         <span className="truncate text-[10px] font-medium text-[var(--text-primary)]">
-          {activeTemplate?.name ?? "— None —"}
+          {activeTemplate?.name ?? "None"}
         </span>
         <svg
           viewBox="0 0 16 16"

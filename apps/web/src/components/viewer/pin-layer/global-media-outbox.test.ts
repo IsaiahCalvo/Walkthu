@@ -81,7 +81,7 @@ describe("walkthrough-wide photos with no connection (KAL-696)", () => {
     await keepPendingMedia({ localId: "b", walkthroughId: "w-stop", nodeId: null, kind: "photo", file: file(), savedAt: 2 });
     const offline = vi.fn(async () => ({
       ok: false as const,
-      reason: "Upload failed — check your connection.",
+      reason: "Upload failed. Check your connection.",
       code: "transport" as const,
       transient: true,
     }));

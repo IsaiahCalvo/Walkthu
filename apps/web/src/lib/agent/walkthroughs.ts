@@ -39,10 +39,14 @@ export async function createWalkthrough(actor: AgentActor, input: ToolInput<"wal
     throw new AgentError(404, "Company not found.");
   }
   await checkCreationQuota(actor, "walkthroughs", planConfigFor(actor.accountPlan).activeWalkthroughLimit);
-  const row = data(await actor.db.from("walkthroughs").insert({
-    owner_id: actor.userId, organization_id: input.organizationId ?? null,
+  // The read rule can't see a row inside the insert that makes it, so the walk
+  // is read back in a second step.
+  const id = crypto.randomUUID();
+  data(await actor.db.from("walkthroughs").insert({
+    id, owner_id: actor.userId, organization_id: input.organizationId ?? null,
     client_id: crypto.randomUUID(), name: input.name, address: input.address || null, status: input.status,
-  }).select(WALK_COLUMNS).single<WalkRow>());
+  }));
+  const row = data(await actor.db.from("walkthroughs").select(WALK_COLUMNS).eq("id", id).single<WalkRow>());
   return { walkthrough: walk(found(row, "Walkthrough")) };
 }
 

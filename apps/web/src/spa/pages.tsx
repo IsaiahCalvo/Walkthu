@@ -387,7 +387,7 @@ export function UpdatePasswordRoute({
         formatAuthActionError(
           caught,
           "Could not save your new password right now. Check your connection and try again.",
-          "Could not save your new password right now. The account service is unavailable—please try again in a moment.",
+          "Could not save your new password right now. The account service is unavailable. Please try again in a moment.",
         ),
       );
       setBusy(false);
@@ -605,7 +605,7 @@ export function InviteRoute({
         formatAuthActionError(
           caught,
           "Could not accept this invite right now. Check your connection and try again.",
-          "Could not accept this invite right now. The invite service is unavailable—please try again in a moment.",
+          "Could not accept this invite right now. The invite service is unavailable. Please try again in a moment.",
         ),
       );
     } finally {

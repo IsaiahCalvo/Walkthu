@@ -24,7 +24,7 @@ const Panel = SurveyLayersPanel as unknown as ComponentType<{
  */
 function walkFocusCss(css: string) {
   return css
-    .replaceAll("[data-svg-annotation-layer]", ":is([data-stroke-layer-page], [data-pdf-imported-annotation-layer], [data-pdf-highlights], [data-pdf-fixed-marks])")
+    .replaceAll("[data-svg-annotation-layer]", ":is([data-stroke-layer-page], [data-page-tint], [data-pdf-imported-annotation-layer], [data-pdf-highlights], [data-pdf-fixed-marks])")
     .replaceAll("[data-annotation-index]", "[data-mark-layer]");
 }
 

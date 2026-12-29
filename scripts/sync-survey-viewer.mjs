@@ -145,6 +145,7 @@ export const CONFIG = Object.freeze({
     "src/utils/rotationInputHelpers.js",
     "src/utils/snapGuides.js",
     "src/utils/swipeActions.js",
+    "src/utils/excel/excel-pages.ts",
     "src/utils/visio/visio-page-import.ts",
     "src/utils/visio/visio-read.ts",
   ],
@@ -207,7 +208,8 @@ export const CONFIG = Object.freeze({
     "@pdf-lib/fontkit",
     "regenerator-runtime/runtime.js",
     "bidi-js",
-    // Opens a Visio drawing's package.
+    // Opens a Visio drawing or a workbook.
+    "exceljs",
     "fflate",
     "qrcode-generator",
     "react",

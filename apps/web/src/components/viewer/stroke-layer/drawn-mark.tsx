@@ -1,4 +1,5 @@
-import { cloneElement } from "react";
+import { cloneElement, type ReactElement, type SVGProps } from "react";
+import { createPortal } from "react-dom";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
@@ -57,7 +58,22 @@ type DrawnMarkProps = {
   editing?: boolean;
   /** Only a picture of the mark, such as a page thumbnail's. */
   plain?: boolean;
+  /**
+   * The page's box that mixes with the page, for a highlight's ink
+   * (page-tint.tsx). The mark itself stays here, unseen, to be found and picked.
+   */
+  tint?: SVGSVGElement | null;
 };
+
+/** A highlight in its page's own box, with the mark unseen in its place. */
+function tinted(mark: ReactElement, ink: ReactElement, box: SVGSVGElement) {
+  return (
+    <>
+      <g opacity={0}>{mark}</g>
+      {createPortal(ink, box)}
+    </>
+  );
+}
 
 /**
  * One saved mark, drawn: on the page, and in a thumbnail of the page. A
@@ -72,6 +88,7 @@ export function DrawnMark({
   picked = false,
   editing = false,
   plain = false,
+  tint = null,
 }: DrawnMarkProps) {
   const geometry = visibleGeometry(stroke);
   const pickedInk = picked ? "" : undefined;
@@ -81,7 +98,18 @@ export function DrawnMark({
   if (stroke.textMarkup) {
     // A Solid highlight is painted with its like, under every mark (SolidHighlights).
     const solid = stroke.textMarkup.overlapMode === "uniform";
-    return (
+    const ink = solid ? null : (
+      <TextMarkupShape
+        kind={stroke.textMarkup.kind}
+        boxes={textMarkupBoxes(stroke.textMarkup.quads, pageRect.w, pageRect.h)}
+        turn={textTurnOf(stroke)}
+        color={stroke.color}
+        opacity={stroke.opacity}
+        unitScale={unitScale}
+      />
+    );
+    const blend = stroke.textMarkup.kind === "highlight" && !solid ? { mixBlendMode: "multiply" as const } : undefined;
+    const mark = (
       <g
         data-mark-layer={markLayer}
         data-annotation-id={id}
@@ -90,20 +118,12 @@ export function DrawnMark({
         data-text-markup-kind={stroke.textMarkup.kind}
         data-annotation-points={strokePointsDataAttribute(stroke.points)}
         pointerEvents="none"
-        style={stroke.textMarkup.kind === "highlight" && !solid ? { mixBlendMode: "multiply" } : undefined}
+        style={blend}
       >
-        {solid ? null : (
-          <TextMarkupShape
-            kind={stroke.textMarkup.kind}
-            boxes={textMarkupBoxes(stroke.textMarkup.quads, pageRect.w, pageRect.h)}
-            turn={textTurnOf(stroke)}
-            color={stroke.color}
-            opacity={stroke.opacity}
-            unitScale={unitScale}
-          />
-        )}
+        {ink}
       </g>
     );
+    return tint && ink ? tinted(mark, <g data-mark-layer={markLayer} style={blend}>{ink}</g>, tint) : mark;
   }
   if (stroke.text && geometry?.type === "centerline") {
     const fittedStroke = withFittedTextBoxHeight(
@@ -460,7 +480,12 @@ export function DrawnMark({
     );
   }
   if (!heads && !fillUnder && !hatch) {
-    return cloneElement<Record<string, unknown>>(inkPath, { "data-mark-layer": markLayer });
+    const mark = cloneElement<Record<string, unknown>>(inkPath, { "data-mark-layer": markLayer });
+    if (!tint) return mark;
+    const { d, stroke: ink, strokeOpacity, strokeWidth, strokeLinecap, strokeLinejoin, fill, fillOpacity, fillRule, style } =
+      inkPath.props as SVGProps<SVGPathElement>;
+    const copy = { d, stroke: ink, strokeOpacity, strokeWidth, strokeLinecap, strokeLinejoin, fill, fillOpacity, fillRule, style };
+    return tinted(mark, <path data-mark-layer={markLayer} {...copy} />, tint);
   }
   return (
     <g data-mark-layer={markLayer} data-picked-ink={pickedInk}>

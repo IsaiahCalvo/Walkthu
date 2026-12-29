@@ -440,6 +440,7 @@ import { MeasureDepthDialog } from "./measure-depth-dialog";
 import { planSnapIndex } from "@/lib/plan-snap";
 import type { DrawSnapTarget } from "@/vendor/survey-viewer/src/utils/drawSnap.js";
 import { markSnapPoints, snapDrawnPoint, snapsWhileDrawing } from "./draw-snap";
+import { InPageTint, liesOnCover, pageTintIds, usePageTint } from "./page-tint";
 import { CalloutLeader, DrawnMark, SolidHighlights, TextMarkupShape, svgStrokeDasharray } from "./drawn-mark";
 import { DrawSnapMark } from "./draw-snap-mark";
 import { surveyMeasureMark } from "@/lib/measure/survey-measure";
@@ -2564,7 +2565,7 @@ type PageStrokeOverlayProps = {
     | "hatch"
     | "curved"
   > & { opacity?: number };
-  highlighterStyle: { color: string; widthPx: number; opacity?: number; textMarkupKind?: Exclude<TextDragKind, "highlight"> };
+  highlighterStyle: { color: string; widthPx: number; opacity?: number; blendMode?: "uniform"; textMarkupKind?: Exclude<TextDragKind, "highlight"> };
   textStyle: { color: string; widthPx: number; opacity: number; textFormat?: TextFormat };
   annotations: AnnotationRecord[];
   selectedAnnotationIds: ReadonlySet<string>;
@@ -2789,11 +2790,14 @@ function PageStrokeOverlay({
   const [zonePointerId, setZonePointerId] = useState<number | null>(null);
   // What a move or resize snaps by: the moving marks' box and the others'.
   const snapRef = useRef<{ box: SnapBox | null; targets: SnapBox[] } | null>(null);
-  const previewStroke = (annotation: AnnotationRecord): AnnotationStroke =>
-    transformPreview && (transformPreview.annotationId === annotation.id ||
-      transformPreview.annotationId === `optimistic-${annotation.id}`)
-      ? transformPreview.stroke
-      : groupPreview?.get(annotation.id) ?? nudgePreview?.get(annotation.id) ?? annotation.stroke;
+  const previewStroke = useCallback(
+    (annotation: AnnotationRecord): AnnotationStroke =>
+      transformPreview && (transformPreview.annotationId === annotation.id ||
+        transformPreview.annotationId === `optimistic-${annotation.id}`)
+        ? transformPreview.stroke
+        : groupPreview?.get(annotation.id) ?? nudgePreview?.get(annotation.id) ?? annotation.stroke,
+    [groupPreview, nudgePreview, transformPreview],
+  );
   // Snapping (Survey): the guides showing what a dragged mark lined up with.
   const [snapGuides, setSnapGuides] = useState<SnapGuides | null>(null);
   // Ctrl/Cmd held mid-move: the originals stay drawn and copies follow.
@@ -2807,6 +2811,12 @@ function PageStrokeOverlay({
       .filter((annotation) => moving.has(annotation.id))
       .map((annotation) => ({ ...annotation, id: `${annotation.id}:copy-origin` }));
   }, [annotations, copyDrag, groupPreview, transformSession]);
+  // See-through highlights are painted where they mix with the page (page-tint.tsx).
+  const tintBox = usePageTint(pageKey);
+  const tintIds = useMemo(
+    () => pageTintIds([...copyOrigins, ...annotations].map((a) => ({ id: a.id, kind: a.kind, stroke: previewStroke(a) }))),
+    [annotations, copyOrigins, previewStroke],
+  );
   const [shapeConstrain, setShapeConstrain] = useState(false);
   type TextDraft = {
     id: number;
@@ -6816,6 +6826,7 @@ function PageStrokeOverlay({
         // assignment below to avoid TS typing on the React style object.)
       >
         {highlightPreview ? (
+          <InPageTint box={highlighterStyle.textMarkupKind || highlighterStyle.blendMode === "uniform" ? null : tintBox}>
           <g data-text-highlight-preview="" pointerEvents="none" style={highlighterStyle.textMarkupKind ? undefined : { mixBlendMode: "multiply" }}>
             <TextMarkupShape
               kind={textLineKind(highlighterStyle.textMarkupKind) ?? "highlight"}
@@ -6826,6 +6837,7 @@ function PageStrokeOverlay({
               unitScale={cloudUnitScale}
             />
           </g>
+          </InPageTint>
         ) : null}
         {hoverGlow(true)}
         {/* Saved and preview ink. The SVG hit paths are above the pin layer. */}
@@ -6844,6 +6856,7 @@ function PageStrokeOverlay({
                   pageRect={pageRect}
                   pageSizePt={pageSizePt}
                   unitScale={cloudUnitScale}
+                  tint={tintIds.has(a.id) ? tintBox : null}
                 />
               );
             })
@@ -6952,6 +6965,7 @@ function PageStrokeOverlay({
         ) : null}
         {liveStroke?.shapeTool === "area-redact" && liveShapeStroke ? <AreaRedactBox points={liveShapeStroke.points} width={pageRect.w} height={pageRect.h} /> : null}
         {liveStroke && liveStroke.shapeTool !== "hyperlink" && liveStroke.shapeTool !== "area-redact" && pageRect.w > 0 ? (() => {
+          const inPage = liveStroke.kind === "highlighter" && !liveStroke.shapeTool && !liesOnCover(liveStroke.points, annotations);
           const liveVariablePath =
             !liveStroke.shapeTool &&
             liveStroke.kind === "pen" &&
@@ -6970,6 +6984,7 @@ function PageStrokeOverlay({
           if (snappedPoints && snappedPoints.length >= 2) {
             const snappedD = `M ${snappedPoints.map((pt) => `${pt.x} ${pt.y}`).join(" L ")}`;
             return (
+              <InPageTint box={inPage ? tintBox : null}>
               <path
                 data-live-stroke=""
                 data-smart-ink-preview={smartInkFit!.kind}
@@ -6987,6 +7002,7 @@ function PageStrokeOverlay({
                     : undefined
                 }
               />
+              </InPageTint>
             );
           }
           if (liveVariablePath) {
@@ -7004,6 +7020,7 @@ function PageStrokeOverlay({
             );
           }
           return (
+            <InPageTint box={inPage ? tintBox : null}>
             <path
               data-live-stroke=""
               data-live-shape={liveStroke.shapeTool}
@@ -7049,6 +7066,7 @@ function PageStrokeOverlay({
                   : undefined
               }
             />
+            </InPageTint>
           );
         })() : null}
         {liveStroke && liveShapeStroke && pageRect.w > 0 ? (

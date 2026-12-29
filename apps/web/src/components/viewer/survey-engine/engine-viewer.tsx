@@ -34,6 +34,7 @@ import {
 } from "@/vendor/survey-viewer";
 import type { RailSearchResult } from "../floor-rail-model";
 import { SearchHighlightOverlay } from "../pdf-search-highlight-overlay";
+import { PageTintBox } from "../stroke-layer/page-tint";
 import { registerTextPage, type TextPage } from "../text-highlight/page-text-registry";
 import type { ToolId } from "../viewer-toolbar";
 import { ENGINE_PT_PER_CSS_PX } from "./coords";
@@ -167,6 +168,7 @@ const SheetPageHost = memo(function SheetPageHost({
             onOpenPage={onOpenPage}
           />
         ) : null}
+        <PageTintBox pageKey={spec.key} frameStyle={frameStyle} boxStyle={boxStyle} />
         {searchResults?.length ? (
           <SearchHighlightOverlay
             width={width}

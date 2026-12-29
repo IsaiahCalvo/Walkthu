@@ -710,16 +710,16 @@ function PdfRendererSession({
         <div>
           {typeof navigator !== "undefined" && navigator.onLine === false
             ? "This PDF isn’t available offline. Reconnect and try again."
-            : /https?:|[?&]|\//i.test(error.message)
-              ? "Couldn’t load PDF. Check your connection and try again."
-              : `Couldn’t load PDF · ${error.message}`}
+            : /^(InvalidPDF|FormatError)/.test(error.name)
+              ? "Couldn’t load PDF. The file may be damaged."
+              : "Couldn’t load PDF. Check your connection and try again."}
         </div>
         <button
           type="button"
           className="mt-2 min-h-10 rounded-md border border-current px-3 font-medium"
           onClick={() => setError(null)}
         >
-          Retry loading PDF
+          Try again
         </button>
       </div>
     );

@@ -178,7 +178,7 @@ export async function validateUploadedWalkthroughObjectRange(input: {
   if (sizeBytes > input.maxBytes) {
     return rangedFailure(
       "object_too_large",
-      "Uploaded audio is too large (max 50 MB).",
+      "Uploaded audio is too large (the most is 50 MB).",
       true,
     );
   }

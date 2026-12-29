@@ -128,7 +128,7 @@ export async function uploadOrKeepMedia({
     nodeId,
     localId,
     kind,
-    outcome.state === "refused" ? outcome.reason : "Upload failed — check your connection.",
+    outcome.state === "refused" ? outcome.reason : "Upload failed. Check your connection.",
   );
   return null;
 }

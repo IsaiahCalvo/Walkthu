@@ -160,7 +160,7 @@ export async function uploadOrKeepGlobalMedia(
   ) {
     return { state: "waiting" };
   }
-  return { state: "refused", reason: "Upload failed — check your connection." };
+  return { state: "refused", reason: "Upload failed. Check your connection." };
 }
 
 /** Walkthrough-wide files waiting on this device, oldest first. */

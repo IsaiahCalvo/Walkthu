@@ -91,7 +91,7 @@ export async function createSignedUploadUrlForPinMediaAction(
   if (!input.fileName || input.fileSize <= 0)
     return { ok: false, reason: "Empty or unnamed file." };
   if (input.fileSize > MAX_UPLOAD_BYTES)
-    return { ok: false, reason: "File too large (max 50 MB)." };
+    return { ok: false, reason: "File too large (the most is 50 MB)." };
   const storageQuota = await assertWalkthroughStorageAvailable({
     supabase,
     plan: user.accountPlan,
@@ -215,7 +215,7 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
   if (!input.fileName || input.fileSize <= 0)
     return { ok: false, reason: "Empty or unnamed file." };
   if (input.fileSize > MAX_UPLOAD_BYTES)
-    return { ok: false, reason: "File too large (max 50 MB)." };
+    return { ok: false, reason: "File too large (the most is 50 MB)." };
   const storageQuota = await assertWalkthroughStorageAvailable({
     supabase,
     plan: user.accountPlan,

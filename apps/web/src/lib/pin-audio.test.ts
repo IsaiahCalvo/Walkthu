@@ -106,7 +106,7 @@ describe("uploadPinAudio — codec-tagged MIME validation", () => {
       }),
     ).resolves.toEqual({
       ok: false,
-      reason: "Upload failed — check your connection.",
+      reason: "Upload failed. Check your connection.",
       code: "transport",
       transient: true,
     });

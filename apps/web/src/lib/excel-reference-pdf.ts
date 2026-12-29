@@ -1,5 +1,5 @@
 import { Workbook } from "exceljs";
-import { excelPages } from "./excel-pages";
+import { excelPages } from "@/vendor/survey-viewer/src/utils/excel/excel-pages.ts";
 import { UNREADABLE_EXCEL } from "./plan-file-words";
 import { safeUnzip } from "@/vendor/survey-viewer/src/utils/visio/safe-unzip.ts";
 

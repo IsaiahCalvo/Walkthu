@@ -2151,10 +2151,10 @@ describe("PdfRenderer page geometry", () => {
       expect(screen.getByRole("alert").textContent).toContain("Reconnect and try again");
       expect(screen.getByRole("alert").textContent).not.toContain("private");
       online.mockReturnValue(true);
-      fireEvent.click(screen.getByRole("button", { name: "Retry loading PDF" }));
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
       fireEvent.click(screen.getByTestId("fail-pdf-document"));
       expect(screen.getByRole("alert").textContent).not.toContain("private");
-      fireEvent.click(screen.getByRole("button", { name: "Retry loading PDF" }));
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
       fireEvent.click(screen.getByTestId("load-pdf-document"));
       expect(screen.getByTestId("pdf-raster-1")).toBeTruthy();
       expect(screen.queryByRole("alert")).toBeNull();
@@ -2177,7 +2177,7 @@ describe("PdfRenderer page geometry", () => {
 
     fireEvent.click(screen.getByTestId("fail-pdf-document"));
     expect(screen.getByText(/Couldn’t load PDF/).textContent).toBe(
-      "Couldn’t load PDF · broken PDF",
+      "Couldn’t load PDF. Check your connection and try again.",
     );
 
     rerender(
@@ -2227,7 +2227,7 @@ describe("PdfRenderer page geometry", () => {
       // The original failing too is a real error, shown once.
       fireEvent.click(screen.getByTestId("fail-pdf-document"));
       expect(screen.getByText(/Couldn’t load PDF/).textContent).toBe(
-        "Couldn’t load PDF · broken PDF",
+        "Couldn’t load PDF. Check your connection and try again.",
       );
       expect(fetchSpy).toHaveBeenCalledTimes(1);
     } finally {

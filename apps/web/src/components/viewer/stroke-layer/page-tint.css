@@ -1,0 +1,9 @@
+/* See page-tint.tsx: this box is the one that mixes with the page. On a dark
+   page a tint would only go darker, so there the ink lies over it. */
+[data-page-tint] {
+  mix-blend-mode: multiply;
+}
+
+html[data-dark-pages="on"] [data-page-tint] {
+  mix-blend-mode: normal;
+}

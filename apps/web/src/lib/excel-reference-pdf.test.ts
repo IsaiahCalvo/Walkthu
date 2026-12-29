@@ -2,7 +2,7 @@
 import { Workbook } from "exceljs";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { excelCellWords } from "./excel-cell-words";
+import { excelCellWords } from "@/vendor/survey-viewer/src/utils/excel/excel-cell-words.ts";
 import { excelReferencePdf } from "./excel-reference-pdf";
 
 function cellWith(value: unknown, numFmt?: string) {

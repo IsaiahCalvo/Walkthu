@@ -216,6 +216,24 @@ describe("Pages agent API", () => {
       String(input).includes("/rest/v1/walkthroughs") && init?.method === "POST")).toBe(false);
   });
 
+  it("reads a new walkthrough back after the insert, which the read rule hides inside it", async () => {
+    const made: Record<string, unknown>[] = [];
+    databaseResponse = (url, init) => {
+      if (url.pathname !== "/rest/v1/walkthroughs") return undefined;
+      if (init?.method === "HEAD") return new Response(null, { headers: { "Content-Range": "*/0" } });
+      if (init?.method === "POST") {
+        // The database refuses an insert that asks for its own row back.
+        if (url.searchParams.has("select")) return Response.json({ code: "42501" }, { status: 403 });
+        made.push(JSON.parse(String(init.body)));
+        return new Response(null, { status: 201 });
+      }
+      return Response.json({ ...made[0], version: 1 });
+    };
+    const response = await serve(appRequest("/api/agent/walkthroughs", "POST", { name: "New walk" }, JWT));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ walkthrough: { id: made[0]!.id, name: "New walk", ownerId: ACTOR } });
+  });
+
   it("returns transport errors for malformed messages and does not execute notifications", async () => {
     const response = await serve(new Request(`${ORIGIN}/api/mcp`, {
       method: "POST",

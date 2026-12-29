@@ -9,6 +9,7 @@ import { useLayers } from "./layers/layers-store";
 import { PT_PER_PAGE_PX } from "./markup-units";
 import { requestAllMarkups, useMarkupsSnapshot } from "./markups/markups-store";
 import { DrawnMark, SolidHighlights } from "./stroke-layer/drawn-mark";
+import { pageTintIds } from "./stroke-layer/page-tint";
 import type { PageSizePt } from "./stroke-layer/measure-tool";
 import { MeasuredReadings } from "./stroke-layer/measured-mark";
 import { useIsReadonly } from "./viewer-mode";
@@ -80,7 +81,19 @@ export const SheetMarks = memo(function SheetMarks({
   );
   // An image has no paper size of its own, so its marks are sized in page px.
   const printed = entry.assetFormat === "pdf" || Boolean(entry.blank);
+  // Highlights mix with the picture under them, as on the page (page-tint.tsx).
+  const [tintBox, setTintBox] = useState<SVGSVGElement | null>(null);
+  const tintIds = useMemo(() => pageTintIds(inView && paper ? marks : []), [inView, marks, paper]);
   return (
+    <>
+    {tintIds.size > 0 ? (
+      <svg
+        ref={setTintBox}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 block h-full w-full overflow-hidden mix-blend-multiply"
+        viewBox={`0 0 ${pageRect.w} ${pageRect.h}`}
+      />
+    ) : null}
     <svg
       ref={ref}
       aria-hidden="true"
@@ -101,6 +114,7 @@ export const SheetMarks = memo(function SheetMarks({
               pageRect={pageRect}
               pageSizePt={printed ? paper : null}
               unitScale={printed ? 1 / PT_PER_PAGE_PX : 1}
+              tint={tintIds.has(mark.id) ? tintBox : null}
             />
           ))
         : null}
@@ -112,5 +126,6 @@ export const SheetMarks = memo(function SheetMarks({
           )
         : null}
     </svg>
+    </>
   );
 });

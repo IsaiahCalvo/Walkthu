@@ -87,7 +87,7 @@ export function ColorEditor({
       <input
         type="text"
         value={value}
-        placeholder={allowEmpty ? "auto · paste hex" : "#000000 — paste hex"}
+        placeholder={allowEmpty ? "auto · paste hex" : "#000000 · paste hex"}
         onChange={(e) => onChange(e.target.value.trim())}
         spellCheck={false}
         aria-label="Hex color"
