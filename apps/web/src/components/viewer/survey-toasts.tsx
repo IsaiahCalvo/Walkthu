@@ -75,6 +75,7 @@ function SurveyToastList() {
       show={toast.open}
       kind={KIND[toast.type ?? "error"]}
       ms={toast.duration}
+      undo={toast.action?.label === "Undo"}
       clockKey={toast.shownAt}
       onDone={stays(toast) ? undefined : () => close(toast.id)}
     >

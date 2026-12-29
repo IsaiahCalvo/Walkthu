@@ -1612,6 +1612,28 @@ html[data-theme="light"] select {
     bottom: auto;
     z-index: 100000; /* above every card and dialog, as Survey: an error is never hidden */
   }
+  /* A toast with an Undo stands at the foot, by the thumb: over Home's tabs,
+     over the viewer's dock, and clear of an open sheet's bottom row of
+     buttons (Survey UndoToast.css and hub.css; KAL-1018). */
+  [data-toast-stack][data-toast-foot] {
+    top: auto;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 66px);
+  }
+  html[data-phone-dock] [data-toast-stack][data-toast-foot] {
+    bottom: calc(var(--phone-dock-bar) + 24px);
+  }
+  html[data-phone-dock]:has(.phone-sheet:not(.is-collapsed)) [data-toast-stack][data-toast-foot] {
+    bottom: calc(var(--phone-dock-bar) + 80px);
+  }
+  [data-toast-foot] [data-toast-motion] {
+    gap: 4px;
+    padding: 4px 4px 4px 16px;
+  }
+  [data-toast-foot] [data-toast-motion] > button {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 12px;
+  }
 }
 
 [data-popup-portal] > [data-load-failure="compact"] {

@@ -33,7 +33,10 @@ import { TOAST_SPOT } from "./toast-look";
  *    what to do when the time is up;
  *  - on a phone the stack hangs from the top, just under the top bar, so the
  *    bottom bars, an open sheet and the keyboard can never cover it (Survey
- *    styles.css, PHONE TOASTS). It drops in from above.
+ *    styles.css, PHONE TOASTS). It drops in from above;
+ *  - on a phone a toast with an Undo stands at the foot instead, by the
+ *    thumb: just over the dock or the tabs, and clear of an open sheet's
+ *    bottom row (Survey UndoToast.css; globals.css [data-toast-foot]).
  *
  * Reduce motion: everything changes at once.
  */
@@ -41,6 +44,7 @@ import { TOAST_SPOT } from "./toast-look";
 const LEAVING = { role: undefined, "aria-hidden": true, inert: true, "data-leaving": "" } as const;
 
 let stack: HTMLElement | null = null;
+let footStack: HTMLElement | null = null;
 const lastTop = new WeakMap<Element, number>();
 
 /** The rows that stay slide from their last row to their new one. */
@@ -103,12 +107,14 @@ export function placeToastStack(host: HTMLElement, doc: Document = host.ownerDoc
   else host.style.removeProperty("--toast-chrome-bottom");
 }
 
-/** The one stack on the page, made on first use. */
-export function toastStack(): HTMLElement {
-  if (stack?.isConnected) return stack;
+/** The one stack on the page (and a phone's second, at its foot), made on first use. */
+export function toastStack(foot = false): HTMLElement {
+  const made = foot ? footStack : stack;
+  if (made?.isConnected) return made;
   const host = document.createElement("div");
   host.className = TOAST_SPOT;
   host.setAttribute("data-toast-stack", "");
+  if (foot) host.setAttribute("data-toast-foot", "");
   document.body.appendChild(host);
   // Runs before the next paint, after React has added or removed a row.
   if (typeof MutationObserver === "function") {
@@ -118,7 +124,8 @@ export function toastStack(): HTMLElement {
       characterData: true,
     });
   }
-  stack = host;
+  if (foot) footStack = host;
+  else stack = host;
   placeToastStack(host);
   // A turned phone, a window made narrow or wide: the bars move, so does it.
   const view = host.ownerDocument.defaultView;
@@ -179,6 +186,7 @@ export function StackedToast({
   onDone,
   clockKey,
   ms,
+  undo = false,
   children,
 }: {
   show: boolean;
@@ -190,6 +198,8 @@ export function StackedToast({
   clockKey?: unknown;
   /** Its own time instead of its kind's. */
   ms?: number;
+  /** It carries an Undo: on a phone it stands at the foot, by the thumb. */
+  undo?: boolean;
   children: ReactElement<Record<string, unknown>>;
 }) {
   const [shown, leaving] = useExitPresence(show, MOTION_MS.toastExit);
@@ -205,15 +215,15 @@ export function StackedToast({
   });
   const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    setHost(toastStack());
-  }, []);
+    setHost(toastStack(undo && isPhoneLayout(window)));
+  }, [undo]);
   useLayoutEffect(() => {
     if (show && host) placeToastStack(host);
   }, [show, host]);
   if (!shown || !host) return null;
   const card = cloneElement(show ? children : held.current, {
     // On a phone the stack hangs from the top bar, so a toast drops in.
-    "data-toast-motion": host.hasAttribute("data-phone") ? "down" : "",
+    "data-toast-motion": host.hasAttribute("data-phone") && !host.hasAttribute("data-toast-foot") ? "down" : "",
     ...(leaving ? LEAVING : null),
   });
   return createPortal(

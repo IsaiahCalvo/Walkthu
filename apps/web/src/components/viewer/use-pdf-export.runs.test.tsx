@@ -593,7 +593,9 @@ describe("usePdfExport", () => {
       const result = await setUp();
       let built: { blob: Blob; fileName: string } | null = null;
       await act(async () => { built = await result.current.exportWalk("save", { marks: "annotated", pages: [2, 3] }); });
-      expect(built!.fileName).toBe("Walk-annotated-p2-3.pdf");
+      // No marks on this walk, and picked pages leave its note out: nothing is
+      // annotated, so the name doesn't say so (SUITE-RULES, The Share menu).
+      expect(built!.fileName).toBe("Walk-p2-3.pdf");
       expect(await widths(built!.blob)).toEqual([201, 102, 900, 900]);
       expect(mocks.deliver).not.toHaveBeenCalled();
     });
