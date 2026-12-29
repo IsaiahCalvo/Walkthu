@@ -14,7 +14,7 @@ adb install -r "$RUNNER_TEMP/expo-go.apk"
 # Expo Go's own floating Tools button stands over the app's Sign in: off, and
 # its first-time card counted as read.
 prefs=/data/data/$APP/shared_prefs
-printf '%s' '<?xml version="1.0" encoding="utf-8"?><map><boolean name="isOnboardingFinished" value="true" /><boolean name="showFab" value="false" /></map>' > "$RUNNER_TEMP/menu.xml"
+printf '%s' '<?xml version="1.0" encoding="utf-8"?><map><boolean name="isOnboardingFinished" value="true" /><boolean name="showFab" value="false" /><boolean name="showsAtLaunch" value="false" /></map>' > "$RUNNER_TEMP/menu.xml"
 adb push "$RUNNER_TEMP/menu.xml" /data/local/tmp/menu.xml
 adb shell "mkdir -p $prefs && cp /data/local/tmp/menu.xml $prefs/expo.modules.devmenu.sharedpreferences.xml && chown -R \$(stat -c %u:%g /data/data/$APP) $prefs && chmod 771 $prefs && chmod 660 $prefs/*.xml && restorecon -R $prefs"
 # A plan and a photo to pick, as if they had been downloaded and taken.

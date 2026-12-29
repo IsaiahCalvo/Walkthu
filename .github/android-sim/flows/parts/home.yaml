@@ -13,8 +13,7 @@ appId: host.exp.exponent
     when:
       notVisible: "Open the walk"
     commands:
-      - stopApp
-      - openLink: exp://127.0.0.1:8081
-      - extendedWaitUntil:
-          visible: "Open the walk"
-          timeout: 120000
+      - runFlow:
+          file: reopen.yaml
+          env:
+            SEEN: "Open the walk"

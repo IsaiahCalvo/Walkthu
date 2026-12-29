@@ -20,6 +20,14 @@ name: 1-sign-in
 - tapOn:
     text: "Continue"
     optional: true
+# Expo Go's own menu opens by itself on a new phone.
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Toggle performance monitor"
+    commands:
+      - back
 - extendedWaitUntil:
     visible: "New / Import"
     timeout: 60000
@@ -29,25 +37,19 @@ name: 1-sign-in
     file: ../../ios-sim/flows/switch.js
     env:
       SWITCH: look-light
-- stopApp
-- openLink: exp://127.0.0.1:8081
-- extendedWaitUntil:
-    visible: "New / Import"
-    timeout: 120000
-- waitForAnimationToEnd:
-    timeout: 5000
+- runFlow:
+    file: parts/reopen.yaml
+    env:
+      SEEN: "New / Import"
 - takeScreenshot: 1-light
 - runScript:
     file: ../../ios-sim/flows/switch.js
     env:
       SWITCH: look-dark
-- stopApp
-- openLink: exp://127.0.0.1:8081
-- extendedWaitUntil:
-    visible: "New / Import"
-    timeout: 120000
-- waitForAnimationToEnd:
-    timeout: 5000
+- runFlow:
+    file: parts/reopen.yaml
+    env:
+      SEEN: "New / Import"
 - takeScreenshot: 1-dark-again
 - tapOn: "Sign in"
 - extendedWaitUntil:

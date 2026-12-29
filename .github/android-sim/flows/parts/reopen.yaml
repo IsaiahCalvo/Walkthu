@@ -1,0 +1,20 @@
+# Closes the app and opens it again, until SEEN shows. Expo Go drops a link
+# that comes while Android is still closing its last copy: so wait, and if the
+# phone still shows its own home screen, send the link once more.
+appId: host.exp.exponent
+---
+- retry:
+    maxRetries: 2
+    commands:
+      - stopApp
+      - extendedWaitUntil:
+          notVisible: ${SEEN}
+          timeout: 20000
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - openLink: exp://127.0.0.1:8081
+      - extendedWaitUntil:
+          visible: ${SEEN}
+          timeout: 70000
+- waitForAnimationToEnd:
+    timeout: 5000
