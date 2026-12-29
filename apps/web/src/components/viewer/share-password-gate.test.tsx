@@ -44,7 +44,8 @@ describe("a view link with a password", () => {
     fireEvent.change(field, { target: { value: "open sesame" } });
     fireEvent.click(screen.getByRole("button", { name: "Open" }));
     await screen.findByText("The walk");
-    expect(mounted).toHaveBeenCalledTimes(2);
+    // The effect runs just after the words are drawn.
+    await vi.waitFor(() => expect(mounted).toHaveBeenCalledTimes(2));
     expect(fetchMock.mock.calls.every(([url]) => url === "/api/shared/a%2Fb/password")).toBe(true);
   });
 });

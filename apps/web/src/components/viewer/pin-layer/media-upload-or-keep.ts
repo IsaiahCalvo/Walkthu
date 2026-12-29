@@ -8,6 +8,7 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import type { PinLayerAction } from "./pin-state";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
+import { sendWaitingAudio } from "./audio-upload-or-keep";
 
 export const WAITING_TO_UPLOAD = "Waiting to upload. It goes up when the connection is back.";
 
@@ -144,6 +145,12 @@ export function flushPendingMedia(
       // Walkthrough-wide files go through global-media-outbox.ts.
       if (!media.nodeId || isUnsavedNodeId(media.nodeId)) continue;
       const nodeId = media.nodeId;
+      if (media.kind === "audio") {
+        const outcome = await sendWaitingAudio(media, nodeId, dispatch);
+        if (outcome === "offline") break;
+        if (outcome === "uploaded") sent += 1;
+        continue;
+      }
       dispatch({ type: "MEDIA_UPLOAD_RETRY", pinId: nodeId, localId: media.localId });
       const outcome = await tryUpload(nodeId, media.file, media.kind, media.leftAssetId);
       if (outcome.state === "offline") {

@@ -67,6 +67,8 @@ export type UploadPinAudioResult =
       ok: false;
       reason: string;
       code: "unsupported_format" | "too_large" | "empty" | "server" | "transport";
+      /** The connection or the server gave out: the same clip can go up later. */
+      transient?: boolean;
     };
 
 /**
@@ -84,7 +86,7 @@ export async function uploadPinAudio(args: UploadPinAudioArgs): Promise<UploadPi
   } catch {
     // With no connection a server action rejects. Left inside a transition,
     // that closes the whole walkthrough (KAL-687), clip and all.
-    return { ok: false, reason: "Upload failed — check your connection.", code: "transport" };
+    return { ok: false, reason: "Upload failed — check your connection.", code: "transport", transient: true };
   }
 }
 
@@ -98,11 +100,9 @@ export type UploadPinAudioArgs = {
   onProgress?: (p: UploadProgress) => void;
 };
 
-async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioResult> {
-  const { nodeId, blob, fileName, onProgress } = args;
-  const normalizedType = normalizeAudioMime(args.fileType);
-
-  // 1. Pre-validate MIME + size
+/** Why this clip can never go up, or null. */
+export function audioRefusal(blob: Blob, fileType: string): Extract<UploadPinAudioResult, { ok: false }> | null {
+  const normalizedType = normalizeAudioMime(fileType);
   if (!ALLOWED_AUDIO_MIME.has(normalizedType)) {
     return {
       ok: false,
@@ -116,6 +116,18 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
   if (blob.size > MAX_UPLOAD_BYTES) {
     return { ok: false, reason: "File too large — 50 MB max.", code: "too_large" };
   }
+  return null;
+}
+
+class PutRefused extends Error {}
+
+async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioResult> {
+  const { nodeId, blob, fileName, onProgress } = args;
+  const normalizedType = normalizeAudioMime(args.fileType);
+
+  // 1. Pre-validate MIME + size
+  const refusal = audioRefusal(blob, args.fileType);
+  if (refusal) return refusal;
 
   // The clip's length goes on its row so the walk's Audio total counts it (tester report Walkthu #347).
   const durationMs = validDurationMs(args.durationMs) ?? (await readAudioDurationMs(blob));
@@ -154,7 +166,7 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
         xhr.status >= 200 && xhr.status < 300
           ? resolve()
           : reject(
-              new Error(
+              new (xhr.status >= 500 || xhr.status === 408 || xhr.status === 429 ? Error : PutRefused)(
                 `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
               ),
             );
@@ -167,7 +179,7 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
   } catch (err) {
     const reason = err instanceof Error ? err.message : "Upload failed";
     await discardUpload(prep.mediaAssetId);
-    return { ok: false, reason, code: "transport" };
+    return { ok: false, reason, code: "transport", ...(err instanceof PutRefused ? {} : { transient: true }) };
   }
 
   // 4. Server Action register — asserts kind='audio' then marks the row visible.
@@ -177,7 +189,7 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
   }).catch(() => null);
   if (!finalize) {
     await discardUpload(prep.mediaAssetId);
-    return { ok: false, reason: "Upload failed — check your connection.", code: "transport" };
+    return { ok: false, reason: "Upload failed — check your connection.", code: "transport", transient: true };
   }
   if (!finalize.ok) {
     await discardUpload(prep.mediaAssetId);

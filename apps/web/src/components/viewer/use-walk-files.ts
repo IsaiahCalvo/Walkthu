@@ -4,7 +4,10 @@ import type { FloorRecord } from "@/lib/walkthroughs";
 import { planDisplayName } from "@/lib/plan-display-name";
 import type { ExportNodePhoto, NodePhotoClient } from "@/lib/node-photo-export";
 import { PDF_CONTENT_TYPE, PPTX_FILE_TYPE, WALK_FILE_FORMATS, type WalkFileFormat } from "@/lib/walk-file-formats";
-import { sendWorkFirst } from "@/lib/send-work-first";
+import type { DeviceWalk } from "@/lib/desktop/walk-on-device";
+import { noteToPlainText } from "@/lib/node-list-export";
+import { serverReached } from "@/lib/server-watch";
+import { fetchWalkFile } from "@/lib/walk-file-source";
 import type { WalkNoteClient } from "@/lib/walk-note";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
@@ -14,19 +17,29 @@ import { usePdfExport, type BuiltPdf } from "./use-pdf-export";
 
 export type WalkFile = { bytes: Uint8Array; name: string; contentType: string };
 
+/** The walk kept here, for the photos and the note when the server can't be reached. */
+async function keptWalk(walkthroughId: string): Promise<DeviceWalk | null> {
+  if (serverReached()) return null;
+  return import("@/lib/desktop/walk-on-device").then(({ walkOnDevice }) => walkOnDevice(walkthroughId)).catch(() => null);
+}
+
 /** Each Node's photos as slide pictures. Photos are a bonus: a failure leaves them out. */
 async function loadSlidePhotos<T>(
   walkthroughId: string,
   nodeIds: string[],
   toSlide: (photo: ExportNodePhoto) => T,
+  kept: DeviceWalk | null,
 ): Promise<{ photos: Map<string, T[]>; leftOut: Map<string, number> }> {
   try {
-    const [{ loadNodeExportPhotos }, { createClient }] = await Promise.all([
+    const [{ loadNodeExportPhotos }, { createClient }, { photoClientOf }] = await Promise.all([
       import("@/lib/node-photo-export"),
       import("@/utils/supabase/client"),
+      import("@/lib/pdf-export/shared-link-source"),
     ]);
     const loaded = await loadNodeExportPhotos({
-      client: createClient() as unknown as NodePhotoClient,
+      client: kept
+        ? photoClientOf(Object.values(kept.walk.nodeMedia).flat(), kept.file)
+        : createClient() as unknown as NodePhotoClient,
       walkthroughId,
       nodeIds,
     });
@@ -41,7 +54,8 @@ async function loadSlidePhotos<T>(
 }
 
 /** The walk's own note. A note that can't be read is left out, as in the PDF. */
-async function loadSlideWalkNote(walkthroughId: string) {
+async function loadSlideWalkNote(walkthroughId: string, kept: DeviceWalk | null) {
+  if (kept) return noteToPlainText(kept.walk.walkthroughNotes ?? undefined);
   try {
     const [{ loadWalkNote }, { createClient }] = await Promise.all([
       import("@/lib/walk-note"),
@@ -60,13 +74,13 @@ async function makePowerPoint({ walkthroughId, title, floors, buildFloor }: {
   floors: ReadonlyArray<FloorRecord>;
   buildFloor: (floorId: string) => Promise<BuiltPdf | null>;
 }): Promise<WalkFile> {
-  const notSent = await sendWorkFirst(walkthroughId);
   const { buildPowerPoint, renderPowerPointPlan, photoSlideImage } = await import("@/lib/pptx-export");
-  const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list?format=summary`, { cache: "no-store" });
+  const { response, notSent } = await fetchWalkFile(walkthroughId, "node-list?format=summary");
   if (!response.ok) throw new Error("Could not load the node summary.");
   const nodes: Parameters<typeof buildPowerPoint>[2] = await response.json();
-  const nodePhotos = await loadSlidePhotos(walkthroughId, nodes.flatMap((node) => (node.id ? [node.id] : [])), photoSlideImage);
-  const walkNote = await loadSlideWalkNote(walkthroughId);
+  const kept = await keptWalk(walkthroughId);
+  const nodePhotos = await loadSlidePhotos(walkthroughId, nodes.flatMap((node) => (node.id ? [node.id] : [])), photoSlideImage, kept);
+  const walkNote = await loadSlideWalkNote(walkthroughId, kept);
   const plans: Awaited<ReturnType<typeof renderPowerPointPlan>> = [];
   for (const floor of floors) {
     const asset = floor.floor_assets.find((candidate) => candidate.id === floor.active_asset_id);
@@ -82,8 +96,7 @@ async function makePowerPoint({ walkthroughId, title, floors, buildFloor }: {
 }
 
 async function makeWorkbook(walkthroughId: string): Promise<WalkFile> {
-  const notSent = await sendWorkFirst(walkthroughId);
-  const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list?format=xlsx`);
+  const { response, notSent } = await fetchWalkFile(walkthroughId, "node-list?format=xlsx");
   if (!response.ok || !response.headers.get("Content-Type")?.startsWith(XLSX_CONTENT_TYPE)) {
     throw new Error("Could not make the Excel file. Try again.");
   }

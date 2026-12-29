@@ -21,6 +21,7 @@ import { HomeBoot } from "@/components/tab-shell/home-boot";
 import type { CurrentUser } from "@/lib/auth";
 import { keepsWalksHere, useKeepsWalksHere } from "@/lib/desktop/offline-copies";
 import { DesktopOffline } from "@/components/desktop/desktop-offline";
+import { WaitingWork } from "@/components/desktop/waiting-work";
 import type { OAuthProvider } from "@/lib/auth-redirect";
 import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import {
@@ -251,7 +252,11 @@ function SpaShell() {
       )}
       <AppearanceSync />
       <CrashReporter />
-      {keepsWalks && user && !blockedFromNightly ? <DesktopOffline key={user.id} userId={user.id} /> : null}
+      {user && !blockedFromNightly
+        ? keepsWalks
+          ? <DesktopOffline key={user.id} userId={user.id} />
+          : <WaitingWork key={user.id} userId={user.id} />
+        : null}
       <FocusRingSource />
       <KeepOnScreen />
       <TooltipHost />

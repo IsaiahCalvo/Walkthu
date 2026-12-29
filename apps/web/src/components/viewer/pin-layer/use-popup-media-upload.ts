@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, type ChangeEvent, type Dispatch } from "react";
-import { dropPendingMedia } from "@/lib/pending-media";
+import { dropPendingMedia, keepPendingMedia } from "@/lib/pending-media";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { uploadOrKeepMedia } from "./media-upload-or-keep";
+import { flushPendingMedia, uploadOrKeepMedia } from "./media-upload-or-keep";
 import type { PendingMediaUpload, PinLayerAction } from "./pin-state";
 
 
@@ -65,7 +65,11 @@ export function usePopupMediaUpload({
     if (!pending || !pending.file) {
       return;
     }
-    if (pending.kind !== "photo" && pending.kind !== "video") {
+    if (pending.kind === "audio") {
+      // Back on the device first, then up like any waiting clip.
+      void keepPendingMedia({ localId, walkthroughId, nodeId, kind: "audio", file: pending.file }).then((kept) => {
+        if (kept) void flushPendingMedia(walkthroughId, dispatch);
+      });
       return;
     }
     dispatchWalkthroughEvent("walkthrough.media.started", {

@@ -1,5 +1,6 @@
 "use client";
 
+import { indexKeys } from "@/lib/index-keys";
 import { announceLocalRowAdded } from "@/lib/local-rows";
 
 /**
@@ -12,6 +13,8 @@ import { announceLocalRowAdded } from "@/lib/local-rows";
  * (some Safari versions failed to keep a Blob). Remove takes it off the
  * device before it is sent. A file the server refuses is dropped from here
  * and shown as failed, with Retry while the page stays open.
+ *
+ * Audio put on a Node waits here too, recorded or picked (KAL-1017).
  */
 
 export type PendingMedia = {
@@ -19,11 +22,14 @@ export type PendingMedia = {
   walkthroughId: string;
   /** null: a file for the whole walkthrough (right-rail Media tab, KAL-696). */
   nodeId: string | null;
-  kind: "photo" | "video";
+  kind: "photo" | "video" | "audio";
   file: File;
   savedAt: number;
   /** The server may already have this file: a try got no answer (pin-media.ts). */
   leftAssetId?: string;
+  /** Audio only: how long the recording is, and when it was made. */
+  durationMs?: number;
+  capturedAtMs?: number;
 };
 
 type StoredMedia = Omit<PendingMedia, "file"> & {
@@ -137,6 +143,16 @@ export async function listPendingMedia(walkthroughId: string, env?: PendingMedia
       store.index("walkthroughId").getAll(walkthroughId),
     );
     return rows.sort((a, b) => a.savedAt - b.savedAt).map(toPending);
+  } catch {
+    return [];
+  }
+}
+
+/** Every walkthrough that has files waiting on this device. */
+export async function walksWithPendingMedia(env?: PendingMediaEnv): Promise<string[]> {
+  try {
+    const db = await openDb(env);
+    return db ? await indexKeys(db.transaction(STORE, "readonly").objectStore(STORE).index("walkthroughId")) : [];
   } catch {
     return [];
   }

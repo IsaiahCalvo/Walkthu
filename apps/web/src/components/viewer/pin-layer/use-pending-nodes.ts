@@ -68,7 +68,7 @@ export function usePendingNodes({
       }
     }
 
-    // Photos and videos added offline (KAL-688) show again, marked waiting.
+    // Photos, videos and audio added offline (KAL-688) show again, marked waiting.
     void listPendingMedia(walkthroughId).then((rows) => {
       for (const media of rows) {
         if (!media.nodeId) continue;

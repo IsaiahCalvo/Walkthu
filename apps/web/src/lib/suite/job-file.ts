@@ -1,4 +1,5 @@
 import { fileNameFrom } from "@/components/viewer/export-download";
+import { fetchWalkFile } from "@/lib/walk-file-source";
 import type { MarkupBox } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 import { KVJOB_MEDIA_LEFT_OUT_HEADER, mediaLeftOutWarning } from "./kvjob-media-left-out";
 import { KVJOB_NODES_LEFT_OUT_HEADER, nodesLeftOutWarning } from "./kvjob-nodes-left-out";
@@ -12,11 +13,8 @@ const ZIP = "application/zip";
  * out of its pages first. Throws when the file can't be made, and when a
  * redaction can't be cut: the file must not go out then.
  */
-export async function fetchJobFile(walkthroughId: string): Promise<{ blob: Blob; name: string | null; left: string }> {
-  const response = await fetch(
-    `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/kvjob?${REDACTIONS_PARAM}=list`,
-    { cache: "no-store" },
-  );
+export async function fetchJobFile(walkthroughId: string): Promise<{ blob: Blob; name: string | null; left: string; notSent: string }> {
+  const { response, notSent } = await fetchWalkFile(walkthroughId, `kvjob?${REDACTIONS_PARAM}=list`);
   if (!response.ok) throw new Error(response.status === 401 ? "Sign in, then try again." : "Could not make the job file.");
   const bytes = await response.arrayBuffer();
   const type = response.headers.get("content-type") ?? ZIP;
@@ -25,6 +23,7 @@ export async function fetchJobFile(walkthroughId: string): Promise<{ blob: Blob;
   const blob = new Blob([response.headers.has(KVJOB_REDACTIONS_HEADER) ? await cutJobFile(bytes) : bytes], { type });
   return {
     blob,
+    notSent,
     name: fileNameFrom(response.headers.get("content-disposition")),
     left: [
       plansLeftOutWarning(response.headers.get(KVJOB_PLANS_LEFT_OUT_HEADER)),

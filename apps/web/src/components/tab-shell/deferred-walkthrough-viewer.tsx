@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { readViewerSession } from "@/components/viewer/viewer-session";
 import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
+import { useHoldOpenWalk } from "@/lib/open-walk-lock";
 import { OpeningNameProvider, WalkthroughLoading } from "./walkthrough-loading";
 import { laidOutPageBox, openingPicture, type PageBox } from "./opening-picture";
 import { selectedBootstrapPreview } from "./walkthrough-bootstrap-preview";
@@ -25,6 +26,7 @@ const LazyWalkthroughViewer = dynamic<Props>(
 );
 
 export function DeferredWalkthroughViewer(props: Props) {
+  useHoldOpenWalk(props.initialData.id);
   const previewUrl = firstActivePreviewUrl(props.initialData);
   const [picture] = useState(() => openingPicture(props.initialData.id, props.initialData));
   const noCover = previewUrl === null || picture === "no";

@@ -31,7 +31,7 @@ import { pdfPasswordFor } from "@/lib/pdf-passwords";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
 import { useViewerActiveState } from "./viewer-active-state";
 import { useViewerMode } from "./viewer-mode";
-import { sharedLinkExportSource, sharedLinkPhotoClient, sharedPlanUrl } from "@/lib/pdf-export/shared-link-source";
+import { photoClientOf, sharedLinkExportSource, sharedLinkPhotoClient, sharedPlanUrl } from "@/lib/pdf-export/shared-link-source";
 import { tellExportFailed } from "./running-exports";
 import { usePageOrderDisplay } from "./page-order-display";
 import { whenExportPagesReady } from "./export-pages";
@@ -41,7 +41,10 @@ import { hiddenLayerIds, isOnHiddenLayer } from "@/lib/annotation-layers";
 import { areFileMarksHidden } from "./layers/file-marks-hidden";
 import { formValuesForExport } from "./form-fields/form-values-store";
 import { getLayersSnapshot } from "./layers/layers-store";
+import type { DeviceWalk } from "@/lib/desktop/walk-on-device";
 import { sendWorkFirst } from "@/lib/send-work-first";
+import { serverReached } from "@/lib/server-watch";
+import { fromServerOrDevice } from "@/lib/walk-file-source";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { readDeviceExportSource } from "@/lib/device-walkthrough/export-source";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
@@ -378,6 +381,8 @@ export function usePdfExport({
     let at: ExportJob | null = null;
     let several = false;
     let makerNames: Promise<MakerNames> | null = null;
+    // Set once the server can't be reached: the rest comes from this device too.
+    let device: DeviceWalk | null = null;
 
     /** Which of the walk's plans it was, when there are several. */
     const named = (error: string) =>
@@ -438,13 +443,27 @@ export function usePdfExport({
         const names = await (makerNames ??= loadMakerNames(client, walkthroughId));
         return { snapshot: annotations, importedEdits: edits, nodes, walkNote, names };
       };
+      const deviceSnapshot = async (kept: DeviceWalk) => {
+        device = kept;
+        const source = sharedLinkExportSource(kept.walk, target);
+        if (!planOnly) {
+          await addNodePhotos(photoClientOf(Object.values(kept.walk.nodeMedia).flat(), kept.file), walkthroughId, source.nodes, signal);
+        }
+        return {
+          snapshot: source.annotations,
+          importedEdits: source.importedEdits,
+          nodes: mode === "slides" ? source.nodes.map((node) => ({ ...node, note: undefined })) : source.nodes,
+          walkNote: !first || planOnly || choice?.pages ? "" : source.walkNote,
+          names: undefined,
+        };
+      };
       const sharedSnapshot = async (shared: NonNullable<typeof sharedLink>) => {
         const source = sharedLinkExportSource(shared, target);
         if (!planOnly) await addNodePhotos(sharedLinkPhotoClient(shared), walkthroughId, source.nodes, signal);
         return {
           snapshot: source.annotations,
           importedEdits: source.importedEdits,
-          nodes: source.nodes,
+          nodes: mode === "slides" ? source.nodes.map((node) => ({ ...node, note: undefined })) : source.nodes,
           walkNote: !first || planOnly || choice?.pages ? "" : source.walkNote,
           names: undefined,
         };
@@ -455,7 +474,9 @@ export function usePdfExport({
         ? { snapshot: deviceSource.annotations, importedEdits: deviceSource.importedEdits, nodes: [], walkNote: "", names: undefined }
         : sharedLink
         ? await sharedSnapshot(sharedLink)
-        : await serverSnapshot();
+        : device
+        ? await deviceSnapshot(device)
+        : await fromServerOrDevice<Awaited<ReturnType<typeof serverSnapshot | typeof deviceSnapshot>>>(walkthroughId, serverSnapshot, deviceSnapshot);
       if (runRef.current !== run || signal.aborted) return null;
       const layers = isWebFeatureOn("layers") ? getLayersSnapshot(walkthroughId).layers : null;
       const hidden = layers ? hiddenLayerIds(layers) : null;
@@ -489,6 +510,7 @@ export function usePdfExport({
           storage_path: target.storagePath,
         });
       const sourceBytes = deviceSource?.sourceBytes ??
+        (await planOnDevice(target)) ??
         (target.format === "pdf" ? null : await readPicturePlan(sourceUrl, target.format, signal));
       return {
         sourceUrl,
@@ -512,6 +534,17 @@ export function usePdfExport({
         fileName: exportBaseName(fileName, choice),
         signal,
       };
+    };
+
+    /** The plan's own file from this device, when the server isn't there to give it. */
+    const planOnDevice = async (target: ExportJob["plan"]): Promise<Uint8Array | null> => {
+      if (sharedLink || isDeviceWalkthrough(walkthroughId)) return null;
+      // A copy with no marks hasn't asked the server for anything yet.
+      if (!device && !serverReached()) device = await import("@/lib/desktop/walk-on-device").then(({ walkOnDevice }) => walkOnDevice(walkthroughId));
+      const file = await device?.file(target.storagePath);
+      if (!file) return null;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      return target.format === "pdf" ? bytes : (await import("@/lib/pdf-export/picture-plan")).picturePlanPdf(bytes, target.format);
     };
 
     try {
@@ -575,7 +608,8 @@ export function usePdfExport({
       if (runRef.current === run && !controller.signal.aborted) {
         setState({ scopeKey, status: "success", error: null });
         // PowerPoint ("slides") says so itself, once for all its plans.
-        if (notSent && mode !== "slides") showToast(notSent, "warn");
+        // Made from this device, it has the work that waits here too.
+        if (notSent && !device && mode !== "slides") showToast(notSent, "warn");
         return built;
       }
       return null;

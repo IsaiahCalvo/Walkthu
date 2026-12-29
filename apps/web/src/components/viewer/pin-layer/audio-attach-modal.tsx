@@ -20,10 +20,10 @@ import {
 import { DialogCloseButton } from "../../dialog-close-button";
 import { isClickOutsideDialog } from "../share-modal-behavior";
 import { startAudioRecording, formatDuration, type AudioRecorderHandle } from "./audio-recorder";
-import { ACCEPT_AUDIO, audioTypeFor, uploadPinAudio, type UploadPinAudioArgs } from "@/lib/pin-audio";
+import { ACCEPT_AUDIO, audioTypeFor } from "@/lib/pin-audio";
 import { Spinner } from "@/components/spinner";
 import type { PinLayerAction } from "./pin-state";
-import { showUploadedAudio } from "./show-uploaded-audio";
+import { uploadOrKeepAudio, type AudioClip } from "./audio-upload-or-keep";
 import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 
 export { ACCEPT_AUDIO };
@@ -37,11 +37,6 @@ function UploadingStatus() {
     </span>
   );
 }
-
-const UPLOAD_UNREACHABLE = {
-  ok: false as const,
-  reason: "We couldn’t reach Walkthru. Check your connection and try again.",
-};
 
 const WAVE_SAMPLES = 96;        // # of horizontal points in the waveform polyline
 const WAVE_VIEW_W = 160;
@@ -120,13 +115,13 @@ export const PERMISSION_BLOCKED_COPY =
   "Microphone access blocked. Allow it in your browser settings to record here.";
 export const RECORD_FAILED_COPY = "Recording stopped unexpectedly. Try again.";
 
-type RecordedClip = UploadPinAudioArgs & { capturedAtMs: number };
-
 export type AudioAttachModalProps = {
   open: boolean;
   nodeId: string | null;
   onClose: () => void;
-  onAttached?: (audioId: string) => void;
+  onAttached?: () => void;
+  /** With it, a clip that can't go up now is kept on this device. */
+  walkthroughId?: string;
   /** Puts a saved clip on its Node at once (Walkthu #361). */
   dispatch?: Dispatch<PinLayerAction>;
 };
@@ -145,6 +140,7 @@ export function AudioAttachModal({
   nodeId,
   onClose,
   onAttached,
+  walkthroughId,
   dispatch,
 }: AudioAttachModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -171,7 +167,7 @@ export function AudioAttachModal({
   // Which card's upload is running, so its spinner shows there.
   const [busyCard, setBusyCard] = useState<"record" | "file">("file");
   // A clip whose upload failed, kept so it can be sent again.
-  const [unsavedClip, setUnsavedClip] = useState<RecordedClip | null>(null);
+  const [unsavedClip, setUnsavedClip] = useState<AudioClip | null>(null);
 
   // showModal, and a close that fades out on the dialog exit time.
   useNativeDialogPresence(dialogRef, open);
@@ -244,35 +240,28 @@ export function AudioAttachModal({
     });
   }
 
-  function saveClip({ capturedAtMs, ...clip }: RecordedClip) {
+  function saveClip(clip: AudioClip) {
     setPermissionError(null);
     setBusyCard("record");
     startUpload(async () => {
-      const result = await uploadPinAudio(clip).catch(() => UPLOAD_UNREACHABLE);
-      if (result.ok) {
-        await finishUpload(clip.nodeId, result, capturedAtMs);
+      const outcome = await uploadOrKeepAudio({ dispatch, walkthroughId, clip });
+      if (outcome.state !== "failed") {
+        finishUpload(clip.nodeId);
         startUpload(() => setUnsavedClip(null));
       } else {
         startUpload(() => {
-          setPermissionError(result.reason);
-          setUnsavedClip({ ...clip, capturedAtMs });
+          setPermissionError(outcome.reason);
+          setUnsavedClip(clip);
         });
       }
     });
   }
 
-  /** Shows the saved clip on its Node, then closes, as before (Walkthu #361). */
-  async function finishUpload(
-    forNodeId: string,
-    result: Extract<Awaited<ReturnType<typeof uploadPinAudio>>, { ok: true }>,
-    capturedAtMs: number,
-  ) {
-    if (dispatch) {
-      await showUploadedAudio({ dispatch, nodeId: forNodeId, upload: result, capturedAtMs });
-    }
+  /** The clip is on its Node now, saved or waiting to upload: close. */
+  function finishUpload(forNodeId: string) {
     // Closed meanwhile, or opened on another Node: leave that one alone.
     if (openNodeIdRef.current !== forNodeId) return;
-    onAttached?.(result.audioId);
+    onAttached?.();
     onClose();
   }
 
@@ -284,18 +273,23 @@ export function AudioAttachModal({
     setUploadError(null);
     setBusyCard("file");
     startUpload(async () => {
-      const result = await uploadPinAudio({
-        nodeId,
-        blob: file,
-        fileName: file.name,
-        fileType: audioTypeFor(file),
-      }).catch(() => UPLOAD_UNREACHABLE);
-      if (result.ok) await finishUpload(nodeId, result, Date.now());
+      const outcome = await uploadOrKeepAudio({
+        dispatch,
+        walkthroughId,
+        clip: {
+          nodeId,
+          blob: file,
+          fileName: file.name,
+          fileType: audioTypeFor(file),
+          capturedAtMs: Date.now(),
+        },
+      });
+      if (outcome.state !== "failed") finishUpload(nodeId);
       // A failed pick says so, in the card it came from. After an await, a
       // plain set commits before the upload stops being busy, so the message
       // showed beside a still-disabled button. Inside the transition, both
       // show in one commit.
-      else startUpload(() => setUploadError(`Couldn’t add ${file.name}. ${result.reason}`));
+      else startUpload(() => setUploadError(`Couldn’t add ${file.name}. ${outcome.reason}`));
     });
   }
 

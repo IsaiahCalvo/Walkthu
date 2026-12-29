@@ -1,5 +1,5 @@
 // The phone plan page's stand-in for @/app/actions/media-actions (KAL-953
-// step 2): photos and videos are taken and kept by native, never here.
+// step 2): photos, videos and audio are taken and kept by native, never here.
 import type * as Server from "@/app/actions/media-actions";
 import { notOnPhonePlan } from "./shim-result";
 
@@ -12,3 +12,4 @@ export const createSignedUploadUrlForWalkthroughMediaAction: typeof Server.creat
 export const attachMediaAction: typeof Server.attachMediaAction = () => notOnPhonePlan();
 export const deleteMediaAction: typeof Server.deleteMediaAction = () => notOnPhonePlan();
 export const finalizeWalkthroughMediaAction: typeof Server.finalizeWalkthroughMediaAction = () => notOnPhonePlan();
+export const attachAudioAction: typeof Server.attachAudioAction = () => notOnPhonePlan();

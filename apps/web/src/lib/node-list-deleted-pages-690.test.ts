@@ -109,7 +109,7 @@ describe("node list after Delete page (#690)", () => {
     const { readFileSync } = await import("node:fs");
     const path = await import("node:path");
     const route = readFileSync(
-      path.resolve(__dirname, "../app/api/walkthroughs/[id]/node-list/route.ts"),
+      path.resolve(__dirname, "./node-list-response.ts"),
       "utf8",
     );
     expect(route).toContain("pageOrder: details.pageOrder,");

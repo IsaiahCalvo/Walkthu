@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Spinner } from "@/components/spinner";
-import { sendWorkFirst } from "@/lib/send-work-first";
 import { fetchJobFile } from "@/lib/suite/job-file";
 import { saveBlob } from "./export-download";
 import { PackageRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
@@ -11,12 +10,11 @@ import { failureWords } from "@/vendor/survey-home/failureWords.js";
 export type JobFile = { blob: Blob; name: string; warning: string };
 
 /**
- * The walk's job file (.kvjob), made from what the server has once this
- * device's own work has gone up, and what it left out.
+ * The walk's job file (.kvjob), made once this device's own work has gone up
+ * (with no connection, from the copy kept here), and what it left out.
  */
 export async function makeJobFile(walkthroughId: string, title: string): Promise<JobFile> {
-  const notSent = await sendWorkFirst(walkthroughId);
-  const { blob, name, left } = await fetchJobFile(walkthroughId);
+  const { blob, name, left, notSent } = await fetchJobFile(walkthroughId);
   return {
     blob,
     name: name ?? `${title.trim() || "Walkthrough"}.kvjob`,

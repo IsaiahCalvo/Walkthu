@@ -46,6 +46,7 @@ import type {
 import { usePopupFloatingPosition } from "./use-popup-floating-position";
 import { usePopupMediaUpload } from "./use-popup-media-upload";
 import { usePopupAudioUpload } from "./use-popup-audio-upload";
+import { splitPendingUploads } from "./pin-state-media";
 import { usePopupNotes } from "./use-popup-notes";
 import { usePopupKeyboardFocus } from "./use-popup-keyboard-focus";
 import { usePopupGlide } from "./use-popup-glide";
@@ -164,12 +165,14 @@ export function Popup({
   // that tab open. Default tab on reopen with content is always "notes" per
   // product decision (pickDefaultTab).
   const hasAnyExistingContent =
-    hasExistingNotes || nodeMedia.length > 0 || nodeAudio.length > 0;
+    hasExistingNotes || nodeMedia.length > 0 || nodeAudio.length > 0 || pendingMediaUploads.length > 0;
+  // Files still on this device count as the Node's own.
+  const { audio: waitingAudio, media: waitingMedia } = splitPendingUploads(pendingMediaUploads);
   const [activeTab, setActiveTab] = useState<PopupTab | null>(
     hasAnyExistingContent
       ? pickDefaultTab({
-          hasMedia: nodeMedia.length > 0,
-          hasAudio: nodeAudio.length > 0,
+          hasMedia: nodeMedia.length + waitingMedia.length > 0,
+          hasAudio: nodeAudio.length + waitingAudio.length > 0,
           hasNotes: hasExistingNotes,
         })
       : null,
@@ -240,6 +243,7 @@ export function Popup({
     startRecording,
     stopRecording,
   } = usePopupAudioUpload({
+    walkthroughId,
     nodeId: node.id,
     dispatch,
   });
@@ -260,8 +264,8 @@ export function Popup({
   // cached notes text (pinReducer.recentNoteText.get(node.id)) — see
   // PopupProps doc above. Opening a tab forces stage = "full".
   const titleEmpty = node.title.trim().length === 0;
-  const hasMedia = nodeMedia.length > 0;
-  const hasAudio = nodeAudio.length > 0;
+  const hasMedia = nodeMedia.length + waitingMedia.length > 0;
+  const hasAudio = nodeAudio.length + waitingAudio.length > 0;
   const hasNotes = !isNotesEmpty(recentNoteText ?? notes?.text ?? null);
   const stage = computeStage({ titleEmpty, hasMedia, hasAudio, hasNotes, activeTab });
   const {
@@ -435,6 +439,9 @@ export function Popup({
                   <PopupAudioTabPanel
                     nodeId={node.id}
                     nodeAudio={nodeAudio}
+                    waitingAudio={waitingAudio}
+                    onRetryWaitingAudio={onRetryMediaUpload}
+                    onRemoveWaitingAudio={onDismissMediaUpload}
                     hasAudio={hasAudio}
                     audioCarouselRecording={audioCarouselRecording}
                     audioError={audioError}
@@ -467,7 +474,7 @@ export function Popup({
                   <PopupMediaTabPanel
                     fileInputRef={fileInputRef}
                     nodeMedia={nodeMedia}
-                    pendingMediaUploads={pendingMediaUploads}
+                    pendingMediaUploads={waitingMedia}
                     onGlobalMediaLinkPanel={openGlobalMediaLinkPanel}
                     onOpenLightbox={(idx) => setLightboxIndex(idx)}
                     onMediaDeleted={(mediaId) =>

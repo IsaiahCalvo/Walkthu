@@ -25,7 +25,8 @@ export async function sendWalkTo(app: SendApp, projectId: string, walk: Pick<Pro
   if (tab) tab.opener = null;
   const name = APP_NAMES[app];
   try {
-    const { blob, left } = await fetchJobFile(walk.id);
+    const { blob, notSent, ...file } = await fetchJobFile(walk.id);
+    const left = [notSent, file.left].filter(Boolean).join(" ");
     const transfer = await uploadSuiteTransfer({
       projectId, targetApp: app, sourceId: walk.id, title: walk.name.trim().slice(0, 200) || "Walkthrough", blob,
     });

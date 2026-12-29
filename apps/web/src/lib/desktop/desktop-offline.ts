@@ -4,6 +4,7 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { DESKTOP_SAVED_EVENT, desktopHooks, isDesktopApp } from "./desktop-app";
 import { callOffActions, desktopAction, type SavedDetail } from "./kept-actions";
 import { tellWorker } from "./kept-store";
+import { createHomeSender } from "@/lib/send-from-home";
 import { createKeptWalks, type KeptWalks, type WalkPart } from "./kept-walks";
 import { isViewerOpen } from "./marks-shown";
 import { isNewWalk, setNewWalks } from "./new-walk-list";
@@ -37,6 +38,8 @@ export type DesktopOfflineEnv = {
   count: (walkthroughId: string) => Promise<number>;
   send: (walkthroughId: string) => Promise<number>;
   isOpen: (walkthroughId: string) => boolean;
+  /** Sends the work of walks that aren't kept here (send-from-home.ts). */
+  others: Pick<ReturnType<typeof createHomeSender>, "look" | "stop">;
   /** Keep every walk that is opened: the desktop app does, a browser doesn't. */
   keepsOpened: boolean;
 };
@@ -57,6 +60,7 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
     count: countUnsent,
     send: sendWaiting,
     isOpen: isViewerOpen,
+    others: createHomeSender(userId),
     keepsOpened: isDesktopApp(),
     ...given,
   };
@@ -71,6 +75,8 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
     };
     desktopHooks.dropNewWalk = newWalks.drop;
   }
+  /** How much of each walk waited at the last look. */
+  const unsent = new Map<string, number>();
   desktopHooks.copies = {
     async keep(id) {
       const since = Date.now();
@@ -94,6 +100,11 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
   void kept.list().then(async ({ walks }) => {
     if (stopped) return;
     setKeptCopies(Object.keys(walks).filter((id) => walks[id].pinned));
+    // Before an open tab sends its own, or its work would land unseen.
+    for (const id of Object.keys(walks)) {
+      const count = await env.count(id);
+      if (!unsent.has(id)) unsent.set(id, count);
+    }
     if (env.keepsOpened) return;
     // Left over from a try that was cut off.
     for (const id of Object.keys(walks)) if (!walks[id].pinned && (await env.count(id)) === 0) await kept.drop(id);
@@ -220,6 +231,18 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
     }
   };
 
+  /**
+   * Work of a walk reached the server. A save that names only a Node or a file
+   * counts for the walk on show (onSaved), so one sent from Home, or by a tab
+   * behind another, left the kept copy without it: with no internet again, a
+   * person's own photo or recording was gone from the walk (KAL-1017).
+   */
+  async function landed(id: string) {
+    if (id === shown) return;
+    readAgainSoon(id, BOTH);
+    await kept.behind(id);
+  }
+
   let looking = false;
   /** Is there anything to do that needs the server? Then is it there? */
   async function look(now: boolean) {
@@ -229,10 +252,14 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
       await started;
       const fresh = (await newWalks.waiting()).filter((id) => now || waited(`new ${id}`));
       const { walks } = await kept.list();
+      void env.others.look(now, new Set(Object.keys(walks)));
       const waiting: string[] = [];
       for (const id of Object.keys(walks)) {
         if (isNewWalk(id)) continue;
-        if ((now || waited(`send ${id}`)) && (await env.count(id)) > 0) waiting.push(id);
+        const count = await env.count(id);
+        if (count < (unsent.get(id) ?? 0)) await landed(id);
+        unsent.set(id, count);
+        if (count > 0 && (now || waited(`send ${id}`))) waiting.push(id);
       }
       const behind = Object.keys(walks).filter(
         (id) =>
@@ -258,7 +285,12 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
       }
       for (const id of waiting) {
         if (stopped) return;
-        tried(`send ${id}`, (await env.send(id).catch(() => 1)) === 0);
+        const before = unsent.get(id) ?? 0;
+        const left = await env.send(id).catch(() => null);
+        tried(`send ${id}`, left === 0);
+        if (left === null) continue;
+        unsent.set(id, left);
+        if (left < before) await landed(id);
       }
       for (const id of [...old]) {
         if (!env.isOpen(id)) old.delete(id);
@@ -295,6 +327,7 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
     look,
     stop() {
       stopped = true;
+      env.others.stop();
       delete desktopHooks.action;
       delete desktopHooks.startWalk;
       delete desktopHooks.dropNewWalk;

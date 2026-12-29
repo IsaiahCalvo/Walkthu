@@ -1,3 +1,4 @@
+import type { PendingMediaUpload } from "./pin-state";
 import type {
   FloorRecord,
   MediaRecord,
@@ -180,6 +181,7 @@ export function getNodeContentDetails({
   confirmedMedia,
   deletedMediaIds,
   recentNoteText,
+  pendingUploads = [],
 }: {
   pinId: string;
   nodeMedia: Record<string, MediaRecord[]>;
@@ -190,6 +192,8 @@ export function getNodeContentDetails({
   confirmedMedia: ReadonlyMap<string, readonly MediaRecord[]>;
   deletedMediaIds: ReadonlySet<string>;
   recentNoteText: ReadonlyMap<string, string>;
+  /** The Node's own files that are only on this device so far. */
+  pendingUploads?: ReadonlyArray<Pick<PendingMediaUpload, "localId" | "kind" | "status">>;
 }): NodeContentDetails {
   const audited = nodeContentAudit?.[pinId];
   const confirmed = confirmedMedia.get(pinId) ?? [];
@@ -199,15 +203,19 @@ export function getNodeContentDetails({
     if (item.kind === "audio") audioIds.add(item.id);
     else mediaIds.add(item.id);
   }
+  // Counted on top of the server's own count, which can't know of them.
+  const waiting = pendingUploads.filter((upload) => upload.status === "waiting");
+  const waitingAudio = waiting.filter((upload) => upload.kind === "audio").length;
+  const waitingMedia = waiting.length - waitingAudio;
 
   const mediaCount = Math.max(
     Array.from(mediaIds).filter((id) => !deletedMediaIds.has(id)).length,
     audited?.mediaCount ?? 0,
-  );
+  ) + waitingMedia;
   const audioCount = Math.max(
     Array.from(audioIds).filter((id) => !deletedMediaIds.has(id)).length,
     audited?.audioCount ?? 0,
-  );
+  ) + waitingAudio;
   const effectiveNotes = recentNoteText.get(pinId) ?? nodeNotes[pinId]?.text;
   const hasNotes = !isNotesEmpty(effectiveNotes) || Boolean(audited?.hasNotes);
   const attachedContent = [

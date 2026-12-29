@@ -19,7 +19,10 @@ export function askAccessNow() {
  * have open, so taking a share away also ends the walk already on their screen
  * (#1017). One refusal is asked again at once before it counts.
  */
-export function useAccessWatch(check: (() => Promise<AccessAnswer>) | null): boolean {
+export function useAccessWatch(
+  check: (() => Promise<AccessAnswer>) | null,
+  everyMs = ACCESS_CHECK_MS,
+): boolean {
   const [ended, setEnded] = useState(false);
   const checkRef = useRef(check);
   useEffect(() => {
@@ -48,16 +51,18 @@ export function useAccessWatch(check: (() => Promise<AccessAnswer>) | null): boo
     };
     const onVisible = () => void run();
     onVisible();
-    const timer = window.setInterval(onVisible, ACCESS_CHECK_MS);
+    const timer = window.setInterval(onVisible, everyMs);
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener(ASK_NOW, onVisible);
+    window.addEventListener("online", onVisible);
     return () => {
       stopped = true;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener(ASK_NOW, onVisible);
+      window.removeEventListener("online", onVisible);
     };
-  }, [watching]);
+  }, [everyMs, watching]);
 
   // Kept while the watch rests, so a tab switched back to stays ended.
   return ended;

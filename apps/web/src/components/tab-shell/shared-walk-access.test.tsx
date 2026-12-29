@@ -2,13 +2,15 @@
 
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { setNewWalks } from "@/lib/desktop/new-walk-list";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { lockNow } from "@/lib/walkthrough-lock-changes";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { SharedWalkAccess } from "./shared-walk-access";
 
 const db = vi.hoisted(() => ({
   sessionUserId: "me" as string | null,
-  row: { id: "walk-1" } as { id: string; locked_at?: string } | null,
+  row: { id: "walk-1" } as { id: string; locked_at?: string; archived_at?: string } | null,
   error: null as { message: string } | null,
   role: "editor" as string | null,
   from: vi.fn(),
@@ -91,11 +93,33 @@ it("keeps the walk when the database can't answer or the session ended", async (
   expect(screen.getByTestId("viewer")).toBeTruthy();
 });
 
-it("never asks about your own walk or one in a tab behind", async () => {
-  await open("me");
+it("never asks about a walk in a tab behind", async () => {
+  await open("me", false);
   cleanup();
   await open("someone-else", false);
   expect(db.from).not.toHaveBeenCalled();
+});
+
+it.each(["me", "someone-else"])("tells the tab when the walk of %s went to Archive on another computer", async (owner) => {
+  const archived = vi.fn();
+  const stop = addWalkthroughEventListener("walkthrough.archived", ({ detail }) => archived(detail.walkthroughId));
+  await open(owner);
+  expect(archived).not.toHaveBeenCalled();
+  db.row = { id: "walk-1", archived_at: "2026-12-29T01:00:00Z" };
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  stop();
+  expect(archived).toHaveBeenCalledWith("walk-1");
+});
+
+it("leaves a walk started here with no internet open until the server has it", async () => {
+  db.row = null;
+  setNewWalks([{ id: "walk-1" } as never]);
+  await open("me");
+  setNewWalks([]);
+  expect(screen.getByTestId("viewer")).toBeTruthy();
 });
 
 it("follows the owner's change of role on the open walk, there and back", async () => {

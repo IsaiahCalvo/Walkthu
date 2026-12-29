@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import { WalkthroughWave } from "../walkthrough-wave";
 import { formatDuration } from "./audio-recorder";
@@ -7,6 +7,7 @@ import {
   WAVE_BARS,
 } from "./audio-carousel-model";
 import { WalkthroughAudioPlayer } from "../walkthrough-audio-player";
+import type { PendingMediaUpload } from "./pin-state";
 import { WalkthroughSessionBadge } from "./walkthrough-session-badge";
 import { dropSteadyMediaLink, steadyMediaLink } from "./steady-media-link";
 
@@ -188,6 +189,64 @@ export function AudioPlayer({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** A clip that is only on this device: it plays from here and says so, as a waiting photo does. */
+export function WaitingAudioPlayer({
+  entry,
+  onRetry,
+  onRemove,
+}: {
+  entry: PendingMediaUpload;
+  onRetry?: (localId: string) => void;
+  onRemove?: (localId: string) => void;
+}) {
+  const { file, localId, status } = entry;
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!file) return;
+    const made = URL.createObjectURL(file);
+    setUrl(made);
+    return () => URL.revokeObjectURL(made);
+  }, [file]);
+  return (
+    <div data-testid="audio-waiting-slide" data-upload-status={status}>
+      <AudioPlayer
+        key={url ?? "none"}
+        item={{
+          id: localId,
+          kind: "audio",
+          node_id: null,
+          captured_at_ms: 0,
+          storage_path: "",
+          signedUrl: url,
+        }}
+        onDelete={onRemove && status !== "uploading" ? () => onRemove(localId) : undefined}
+      />
+      <div className="mt-1 flex items-center justify-center gap-1 text-center text-[10px] leading-tight">
+        {status === "error" ? (
+          <>
+            <span role="alert" className="text-[11px] text-[var(--danger-text)]">
+              {entry.error ?? "Upload failed"}
+            </span>
+            {onRetry ? (
+              <button
+                type="button"
+                onClick={() => onRetry(localId)}
+                className="rounded bg-[var(--accent)] px-2 py-0.5 text-[10px] font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)]"
+              >
+                Try again
+              </button>
+            ) : null}
+          </>
+        ) : (
+          <span className="text-[var(--text-secondary)]">
+            {status === "uploading" ? "Uploading audio…" : "Waiting to upload"}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
