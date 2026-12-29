@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { readMicLevel, type MicLevel } from "./mic-level";
 
 // Siri-style multi-wave indicator. Three overlaid sine waves of slightly
 // different frequencies produce an organic, breathing curve. Amplitude is
@@ -20,7 +21,7 @@ export function WalkthroughWave({
   height = 24,
   samples = 64,
 }: {
-  level: number;
+  level: MicLevel;
   paused: boolean;
   width?: number;
   height?: number;
@@ -64,7 +65,7 @@ export function WalkthroughWave({
       const dt = Math.min(0.05, (now - lastTickRef.current) / 1000);
       lastTickRef.current = now;
 
-      const rawTarget = pausedRef.current ? 0 : levelRef.current * LEVEL_GAIN;
+      const rawTarget = pausedRef.current ? 0 : readMicLevel(levelRef.current) * LEVEL_GAIN;
       const target = Math.min(1, Math.max(0, rawTarget));
       const force = -STIFFNESS * (displayedRef.current - target);
       const dampingForce = -DAMPING * velocityRef.current;

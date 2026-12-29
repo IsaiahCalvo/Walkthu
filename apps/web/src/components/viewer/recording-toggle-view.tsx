@@ -4,6 +4,7 @@ import { DialogCloseButton } from "../dialog-close-button";
 import { TOAST, TOAST_ERROR } from "../toast-look";
 import { StackedToast } from "../toast-stack";
 import { numberRepeatedLabels } from "@walkthrough/shared";
+import type { MicLevel } from "./mic-level";
 import { WalkthroughWave } from "./walkthrough-wave";
 import { formatElapsed } from "./recording-toggle-model";
 
@@ -31,7 +32,7 @@ export function RecordingToggleView({
   recordingElsewhere?: boolean;
   onEndElsewhere?: () => void;
   isPaused: boolean;
-  displayedLevel: number;
+  displayedLevel: MicLevel;
   elapsedMs: number;
   isPending: boolean;
   isUploading: boolean;

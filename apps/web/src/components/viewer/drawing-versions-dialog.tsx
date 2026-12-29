@@ -17,6 +17,7 @@ import {
   listDrawingVersionsAction,
   openDrawingVersionAction,
 } from "@/app/actions/drawing-revision-actions";
+import { openWaitingTab } from "@/lib/waiting-tab";
 import type { DrawingVersion } from "@/lib/drawing-revisions";
 import { uploadDrawingRevision } from "@/lib/drawing-revision-upload";
 import { ListRowsSkeleton } from "@/components/skeleton/skeleton";
@@ -114,9 +115,8 @@ export function DrawingVersionsDialog({
   }, [initialFile, upload]);
 
   const open = async (assetId: string) => {
-    // Opened before the await so Safari doesn't block it as a popup.
     setError(null);
-    const tab = window.open("", "_blank");
+    const tab = openWaitingTab("Drawing", "Opening this version…");
     const result = await openDrawingVersionAction({ walkthroughId, floorId, assetId }).catch(() => ({
       ok: false as const,
       reason: "Couldn’t open this version. Check your connection and try again.",

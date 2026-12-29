@@ -5,6 +5,8 @@ import { buttonClass } from "@/components/dialog-look";
 import { Spinner } from "@/components/spinner";
 import { fetchJobFile } from "@/lib/suite/job-file";
 import { makeProjectJobFile } from "@/lib/suite/project-job-file";
+import { serverReached } from "@/lib/server-watch";
+import { openWaitingTab } from "@/lib/waiting-tab";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
 import { suiteTransferUrl, uploadSuiteTransfer } from "@/lib/suite/suite-transfer";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
@@ -42,9 +44,9 @@ async function sendJob(
   make: () => Promise<{ blob: Blob; warning: string }>,
   toast: (toast: HomeToastInput) => void,
 ): Promise<boolean> {
-  const tab = window.open("about:blank", "_blank");
-  if (tab) tab.opener = null;
   const name = APP_NAMES[app];
+  // With no connection nothing goes out, so no tab comes up only to go again.
+  const tab = serverReached() ? openWaitingTab(name, `Sending to ${name}…`) : null;
   try {
     const { blob, warning: left } = await make();
     const transfer = await uploadSuiteTransfer({

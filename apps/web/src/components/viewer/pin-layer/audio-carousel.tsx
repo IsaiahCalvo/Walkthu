@@ -19,6 +19,7 @@ import {
   type AudioCarouselPendingAudio,
 } from "./audio-carousel-model";
 import { AudioPlayer, RecordingPlayer, UploadingPlayer, WaitingAudioPlayer } from "./audio-carousel-players";
+import type { MicLevel } from "../mic-level";
 import type { PendingMediaUpload } from "./pin-state";
 
 const NONE_WAITING: ReadonlyArray<PendingMediaUpload> = [];
@@ -38,7 +39,7 @@ export type AudioCarouselProps = {
   onRemoveWaiting?: (localId: string) => void;
   recording?: {
     elapsedMs: number;
-    level: number;
+    level: MicLevel;
     paused?: boolean;
     onPauseToggle?: () => void;
   };

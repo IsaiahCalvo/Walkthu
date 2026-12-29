@@ -243,6 +243,9 @@ export function useGlobalWorkspaceAudio({
   // Goes up on Try again, and when the internet is back: what failed is asked for again.
   const [transcriptTry, setTranscriptTry] = useState(0);
   const [audioCurrentMs, setAudioCurrentMs] = useState(0);
+  // Told on every frame; kept in tenths, so the panel is drawn 10 times a second
+  // at most. Rounded up: a jump to a line's start must light up that line.
+  const tellAudioTime = useCallback((ms: number) => setAudioCurrentMs(Math.ceil(ms / 100) * 100), []);
   const copyTimerRef = useRef<number | null>(null);
   const requestedTranscriptTextIdsRef = useRef<Set<string>>(new Set());
   const requestedTranscriptContextRecordingIdsRef = useRef<Set<string>>(new Set());
@@ -801,7 +804,7 @@ export function useGlobalWorkspaceAudio({
       visibleTranscriptRecord,
       cuesByRecording,
       loadingTranscriptText,
-      onAudioTimeUpdate: setAudioCurrentMs,
+      onAudioTimeUpdate: tellAudioTime,
       onCancelDeleteRecording: recordingDelete.onCancelDeleteRecording,
       onCancelTranscriptEdit: transcriptEdit.onCancelTranscriptEdit,
       onConfirmDeleteRecording: recordingDelete.onConfirmDeleteRecording,

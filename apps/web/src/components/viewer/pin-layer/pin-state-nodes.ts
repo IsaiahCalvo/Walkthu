@@ -62,6 +62,7 @@ type StandInWork = Pick<
   | "selectedPinIds"
   | "sidebarPinId"
   | "audioModalPinId"
+  | "dragPinId"
 >;
 
 /**
@@ -88,6 +89,7 @@ export function carryStandInWork(state: StandInWork, tempId: string, nodeId: str
       : state.selectedPinIds,
     sidebarPinId: rename(state.sidebarPinId),
     audioModalPinId: rename(state.audioModalPinId),
+    dragPinId: rename(state.dragPinId),
   };
 }
 

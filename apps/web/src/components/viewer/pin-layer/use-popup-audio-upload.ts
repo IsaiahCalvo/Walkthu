@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type ChangeEvent, type Dispatch } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type ChangeEvent, type Dispatch } from "react";
 import { audioTypeFor } from "@/lib/pin-audio";
 import {
   ACCEPT_AUDIO,
@@ -33,7 +33,6 @@ export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopu
   const [audioRecording, setAudioRecording] = useState(false);
   const [audioPaused, setAudioPaused] = useState(false);
   const [audioElapsedMs, setAudioElapsedMs] = useState(0);
-  const [audioMicLevel, setAudioMicLevel] = useState(0);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [pendingAudioPreview, setPendingAudioPreview] =
     useState<PendingPopupAudioPreview | null>(null);
@@ -76,19 +75,7 @@ export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopu
     return () => clearInterval(timer);
   }, [audioRecording]);
 
-  useEffect(() => {
-    if (!audioRecording) return;
-    let raf = 0;
-    const tick = () => {
-      const recorder = audioRecorderRef.current;
-      if (recorder) {
-        setAudioMicLevel(recorder.getLevel());
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [audioRecording]);
+  const readMicLevel = useCallback(() => audioRecorderRef.current?.getLevel() ?? 0, []);
 
   function revokePendingAudioUrl() {
     if (!pendingAudioUrlRef.current) return;
@@ -157,7 +144,6 @@ export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopu
       if (closedRef.current) return recorder.cancel();
       audioRecorderRef.current = recorder;
       setAudioElapsedMs(0);
-      setAudioMicLevel(0);
       setAudioPaused(false);
       setAudioRecording(true);
     } catch (e: unknown) {
@@ -189,7 +175,6 @@ export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopu
     const { blob, mimeType, fileExtension, durationMs } = await recorder.stop();
     setAudioRecording(false);
     setAudioPaused(false);
-    setAudioMicLevel(0);
     const capturedAtMs = Date.now();
     const fileName = `recording-${capturedAtMs}.${fileExtension}`;
     showPendingAudioPreview(blob, fileName);
@@ -220,7 +205,7 @@ export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopu
     audioCarouselRecording: audioRecording
       ? {
           elapsedMs: audioElapsedMs,
-          level: audioMicLevel,
+          level: readMicLevel,
           paused: audioPaused,
           onPauseToggle: togglePauseRecording,
         }

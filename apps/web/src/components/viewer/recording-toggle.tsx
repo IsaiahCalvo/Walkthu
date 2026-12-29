@@ -2,7 +2,7 @@
 
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import {
   endWalkthroughRecordingAction,
@@ -43,13 +43,13 @@ import { RecordingDockControl } from "./recording-dock-control";
 import { usePhoneDockStart } from "./phone-dock-store";
 import { recordingRoom } from "@walkthrough/shared";
 import { recordingBitsPerSecond } from "@/lib/recording-quality";
+import { useBusyWork } from "./use-busy-work";
 import { useDeviceRecording } from "./use-device-recording";
 import { clearLiveTake, setLiveTake } from "./live-take-clock";
 import { createPortal } from "react-dom";
 
-// A server action that can't reach the server rejects. Inside a transition
-// that rejection would reach the viewer's error boundary and close the
-// viewer, so each lifecycle call turns it into a note instead.
+// A server action that can't reach the server rejects, so each lifecycle
+// call turns that into a note.
 const UNREACHABLE = {
   ok: false as const,
   reason: "Couldn't reach the server. Check the connection and try again.",
@@ -100,9 +100,10 @@ export function RecordingToggle({
   const dockStart = usePhoneDockStart(walkthroughId);
   const [error, setError] = useState<string | null>(null);
   const [errorTone, setErrorTone] = useState<"danger" | "info">("danger");
-  const [micLevel, setMicLevel] = useState(0);
+  const micLevelRef = useRef(0);
+  const readLevel = useCallback(() => micLevelRef.current, []);
   const [isUploading, setIsUploading] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, runBusy] = useBusyWork();
   // Live elapsed-time display ("MM:SS" / "H:MM:SS" for >=1h). Computed on a
   // 250ms tick from absolute timestamps so it stays accurate across pauses
   // even if the tab loses focus (setInterval throttling) or the tick is
@@ -161,7 +162,7 @@ export function RecordingToggle({
   const elsewhere = activeRecordingId !== null && activeRecordingId !== ownTakeId;
   const isRecording = activeRecordingId !== null && !elsewhere;
   const isPaused = isRecording && activeRecordingPausedAt !== null;
-  const displayedLevel = displayedRecordingLevel({ micLevel, isPaused });
+  const displayedLevel = displayedRecordingLevel({ micLevel: readLevel, isPaused });
 
   // Leaving mid-recording, or while the recording is still uploading, loses
   // the audio (a 29 s take was lost by closing the tab during "saving").
@@ -179,21 +180,19 @@ export function RecordingToggle({
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [isRecording, isUploading]);
 
-  // Tick the elapsed-time display while recording. Updates 4×/second — fast
-  // enough for an accurate `MM:SS` and easy on the React reconciler.
+  // Looks 4 times a second and draws once a second: the clock shows whole seconds.
   useEffect(() => {
     if (!isRecording) return;
 
     let id = 0;
     function tick() {
-      setElapsedMs(
-        elapsedRecordingMs({
-          startedAtMs: startedAtMsRef.current,
-          pausedAccumMs: pausedAccumMsRef.current,
-          pauseStartedAtMs: pauseStartedAtMsRef.current,
-          nowMs: Date.now(),
-        }),
-      );
+      const elapsed = elapsedRecordingMs({
+        startedAtMs: startedAtMsRef.current,
+        pausedAccumMs: pausedAccumMsRef.current,
+        pauseStartedAtMs: pauseStartedAtMsRef.current,
+        nowMs: Date.now(),
+      });
+      setElapsedMs(Math.floor(elapsed / 1000) * 1000);
     }
 
     id = window.setInterval(tick, 250);
@@ -210,7 +209,7 @@ export function RecordingToggle({
     void audioContextRef.current?.close().catch(() => {});
     audioContextRef.current = null;
     micSourceRef.current = null;
-    setMicLevel(0);
+    micLevelRef.current = 0;
   }
 
   function pausedSoFarMs(): number {
@@ -435,7 +434,7 @@ export function RecordingToggle({
           sum += centered * centered;
         }
         const rms = Math.sqrt(sum / data.length);
-        setMicLevel(Math.min(1, rms * 5));
+        micLevelRef.current = Math.min(1, rms * 5);
         rafRef.current = requestAnimationFrame(tick);
       }
       tick();
@@ -453,7 +452,7 @@ export function RecordingToggle({
     }
     setError(null);
     setErrorTone("danger");
-    startTransition(async () => {
+    runBusy(async () => {
       const release = await claimRecordingTab(walkthroughId);
       if (!release) {
         setError("This walk is already recording in another tab. Stop it there first.");
@@ -674,8 +673,8 @@ export function RecordingToggle({
     startedAtRef.current = null;
     // Stop capture at the press, not when the server answers (#573): a slow
     // connection kept the mic recording, and the take grew by seconds. The
-    // button and clock go back to Start at once, outside the transition
-    // (a transition's updates wait for the whole save to finish).
+    // button and clock go back to Start at once, before
+    // the save below.
     const recHandle = recorderRef.current;
     recorderRef.current = null;
     const stoppedAtMs = Date.now();
@@ -692,7 +691,7 @@ export function RecordingToggle({
     releaseTab();
     onActiveRecordingChange(null);
     onActiveRecordingPausedChange(false);
-    startTransition(async () => {
+    runBusy(async () => {
       // The row ends at the press too, however long the server takes. Any
       // pause the server missed goes first, so the length comes out right.
       // A take with no row yet keeps it all on the device until it uploads.
@@ -898,7 +897,7 @@ export function RecordingToggle({
       if (!ok) return;
       setError(null);
       setErrorTone("danger");
-      startTransition(async () => {
+      runBusy(async () => {
         const result = await endWalkthroughRecordingAction({ recordingId }).catch(() => UNREACHABLE);
         if (!result.ok) {
           setError(result.reason);
