@@ -27,6 +27,14 @@ export type PinMark = {
   fill: string;
   glyph: string;
   glyphColor: string;
+  /** The Category's own picture, which stands for the whole Node. */
+  picture?: string;
+  /** Cut round inside the Node's ring, as against standing alone. */
+  pictureInRing?: boolean;
+  /** How the Category moves or grows its picture, in the Node's own px. */
+  pictureMove?: string;
+  sizePx?: number;
+  pictureSizePx?: number;
 };
 
 export type PageThumbnailParts = {
@@ -35,6 +43,8 @@ export type PageThumbnailParts = {
   /** The PDF's own marks as they are now; the page raster leaves them out. */
   pdfMarks?: ReturnType<typeof livePagePdfMarks>;
   strokesSvg: string | null;
+  /** The highlights, which the page keeps in a box of their own (stroke-layer/page-tint.tsx). */
+  tintsSvg?: string | null;
   pins: PinMark[];
   width: number;
   height: number;
@@ -67,26 +77,88 @@ function findBaseRaster(page: HTMLElement): CanvasImageSource | null {
   return null;
 }
 
+type TextLine = { text: string; x: number; y: number };
+
+/**
+ * The lines of a text box as the page breaks and places them, in the box's own
+ * units with `y` at the foot of the letters. Measured on a copy laid out flat,
+ * so a zoomed or turned page and a turned box change nothing.
+ */
+function textLines(box: HTMLElement, width: number, height: number) {
+  const frame = box.ownerDocument.createElement("div");
+  // The viewer's class picks a mark's own font over the app's (globals.css).
+  frame.className = "viewer-editorial";
+  frame.setAttribute(
+    "style",
+    `position:fixed;left:0;top:0;width:${width}px;height:${height}px;visibility:hidden;pointer-events:none;contain:strict`,
+  );
+  const copy = frame.appendChild(box.cloneNode(true) as HTMLElement);
+  box.ownerDocument.body.appendChild(frame);
+  try {
+    const style = getComputedStyle(copy);
+    const fontSize = Number.parseFloat(style.fontSize) || 14;
+    const at = frame.getBoundingClientRect();
+    const range = box.ownerDocument.createRange();
+    const lines: (TextLine & { middle: number })[] = [];
+    const walker = box.ownerDocument.createTreeWalker(copy, 4 /* SHOW_TEXT */);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const value = node.textContent ?? "";
+      for (let index = 0; index < value.length; ) {
+        const letter = String.fromCodePoint(value.codePointAt(index)!);
+        range.setStart(node, index);
+        range.setEnd(node, index + letter.length);
+        index += letter.length;
+        const rect = letter === "\n" ? undefined : range.getClientRects?.()[0];
+        if (!rect) continue;
+        const middle = rect.top + rect.height / 2 - at.top;
+        const line = lines.at(-1);
+        if (line && Math.abs(line.middle - middle) < fontSize / 2) line.text += letter;
+        // Half of the 0.905 above the line less the 0.212 below it (Helvetica, Arial).
+        else lines.push({ text: letter, x: rect.left - at.left, y: middle + fontSize * 0.3465, middle });
+      }
+    }
+    return {
+      // The box hides what doesn't fit in it.
+      lines: lines.filter(({ middle, text }) => middle > 0 && middle < height && text.trim()),
+      fontSize,
+      look: {
+        fill: style.color,
+        "font-family": style.fontFamily,
+        "font-weight": style.fontWeight,
+        "font-style": style.fontStyle,
+        "text-decoration": style.textDecorationLine,
+        "letter-spacing": style.letterSpacing,
+      },
+    };
+  } finally {
+    frame.remove();
+  }
+}
+
 /** Turns live text boxes into plain SVG text so the picture stays drawable. */
 function foreignObjectToText(foreign: Element, doc: Document) {
   const x = Number(foreign.getAttribute("x") ?? 0);
   const y = Number(foreign.getAttribute("y") ?? 0);
   const box = foreign.firstElementChild as HTMLElement | null;
-  const value = foreign.textContent ?? "";
-  const fontSize = Number.parseFloat(box?.style.fontSize ?? "") || 14;
   const text = doc.createElementNS(SVG_NS, "text");
-  text.setAttribute("x", String(x + 2));
-  text.setAttribute("font-family", "Helvetica, Arial, sans-serif");
-  text.setAttribute("font-size", String(fontSize));
-  text.setAttribute("fill", box?.style.color || "#111111");
-  if (box?.style.opacity) text.setAttribute("fill-opacity", box.style.opacity);
-  value.split("\n").forEach((line, index) => {
-    const span = doc.createElementNS(SVG_NS, "tspan");
-    span.setAttribute("x", String(x + 2));
-    span.setAttribute("y", String(y + fontSize * (1 + index * 1.25)));
-    span.textContent = line;
-    text.appendChild(span);
-  });
+  if (box) {
+    const { lines, fontSize, look } = textLines(
+      box,
+      Number(foreign.getAttribute("width") ?? 0),
+      Number(foreign.getAttribute("height") ?? 0),
+    );
+    text.setAttribute("font-size", String(fontSize));
+    for (const [name, value] of Object.entries(look)) if (value && value !== "normal" && value !== "none") text.setAttribute(name, value);
+    if (box.style.opacity) text.setAttribute("opacity", box.style.opacity);
+    text.setAttribute("style", "white-space:pre");
+    for (const line of lines) {
+      const span = doc.createElementNS(SVG_NS, "tspan");
+      span.setAttribute("x", String(x + line.x));
+      span.setAttribute("y", String(y + line.y));
+      span.textContent = line.text;
+      text.appendChild(span);
+    }
+  }
   foreign.replaceWith(text);
 }
 
@@ -140,6 +212,7 @@ export function collectPinMarks(page: HTMLElement): PinMark[] {
     const ownSize = unturnedScreenSize(pageRect, viewRotationOf(page));
     const style = getComputedStyle(pin);
     const glyphEl = pin.querySelector<HTMLElement>("span[aria-hidden='true'].font-mono");
+    const picture = pin.querySelector<HTMLImageElement>("img");
     marks.push({
       xPct: local.u,
       yPct: local.v,
@@ -148,6 +221,16 @@ export function collectPinMarks(page: HTMLElement): PinMark[] {
       fill: style.backgroundColor || "#ffffff",
       glyph: glyphEl?.textContent?.trim() ?? "",
       glyphColor: glyphEl ? getComputedStyle(glyphEl).color : "#111111",
+      ...(picture?.src
+        ? {
+            picture: picture.src,
+            pictureInRing: picture.classList.contains("object-cover"),
+            pictureMove: getComputedStyle(picture).transform,
+            sizePx: pin.offsetWidth,
+            // The ring lies outside a round picture.
+            pictureSizePx: pin.clientWidth,
+          }
+        : {}),
     });
   });
   return marks;
@@ -170,6 +253,9 @@ export function findPageThumbnailParts(pageKey: string): PageThumbnailParts | nu
     base: findBaseRaster(page),
     pdfMarks: livePagePdfMarks(pageKey),
     strokesSvg: serializeStrokeLayer(svg),
+    tintsSvg: serializeStrokeLayer(
+      document.querySelector<SVGSVGElement>(`[data-page-tint="${cssEscape(pageKey)}"] svg`),
+    ),
     pins: collectPinMarks(page),
     width,
     height,
@@ -189,19 +275,19 @@ export function hashString(value: string) {
 
 export function pageThumbnailSignature(
   assetKey: string,
-  parts: Pick<PageThumbnailParts, "strokesSvg" | "pdfMarks" | "pins" | "rotation">,
+  parts: Pick<PageThumbnailParts, "strokesSvg" | "tintsSvg" | "pdfMarks" | "pins" | "rotation">,
 ) {
   const pins = parts.pins
     .map(
       (pin) =>
-        `${pin.xPct.toFixed(4)},${pin.yPct.toFixed(4)},${pin.ring},${pin.fill},${pin.glyph}`,
+        `${pin.xPct.toFixed(4)},${pin.yPct.toFixed(4)},${pin.ring},${pin.fill},${pin.glyph}${pin.picture ? `,${pin.picture.split("?")[0]},${pin.pictureMove}` : ""}`,
     )
     .join(";");
   const rot = parts.rotation ? `\nrot:${parts.rotation}` : "";
   const pdfMarks = [parts.pdfMarks?.marks, parts.pdfMarks?.fixed]
     .map((page) => (page?.marks.length ? `\npdf:${pdfMarksSignature(page)}` : ""))
     .join("");
-  return hashString(`${assetKey}\n${parts.strokesSvg ?? ""}\n${pins}${rot}${pdfMarks}`);
+  return hashString(`${assetKey}\n${parts.strokesSvg ?? ""}\n${pins}${rot}${pdfMarks}${parts.tintsSvg ? `\ntint:${parts.tintsSvg}` : ""}`);
 }
 
 function loadSvgImage(svg: string): Promise<HTMLImageElement | null> {
@@ -220,9 +306,21 @@ function loadSvgImage(svg: string): Promise<HTMLImageElement | null> {
   });
 }
 
+/** The picture's own bytes: the one on the page comes from another address, and would lock the canvas. */
+async function loadPinPicture(src: string): Promise<HTMLImageElement | null> {
+  // The browser may hold the answer the page got, which has no leave to be read.
+  const answer = await fetch(src).catch(() => fetch(src, { cache: "reload" })).catch(() => null);
+  if (!answer?.ok) return null;
+  const url = URL.createObjectURL(await answer.blob());
+  const image = new Image();
+  image.src = url;
+  return image.decode().then(() => image, () => null).finally(() => URL.revokeObjectURL(url));
+}
+
 function drawPin(
   ctx: CanvasRenderingContext2D,
   pin: PinMark,
+  picture: HTMLImageElement | null | undefined,
   w: number,
   h: number,
   rotation: ViewRotation,
@@ -231,11 +329,37 @@ function drawPin(
   const r = Math.max(pin.radiusPct * w, 8);
   const x = pin.xPct * w;
   const y = pin.yPct * h;
+  const drawPicture = () => {
+    if (!picture) return;
+    const { naturalWidth, naturalHeight } = picture;
+    const grow = (r * 2) / (pin.sizePx || r * 2);
+    const size = pin.pictureSizePx || r * 2;
+    const fit = size / Math.max(1, Math[pin.pictureInRing ? "min" : "max"](naturalWidth, naturalHeight));
+    const move = /^matrix\(([^)]+)\)$/.exec(pin.pictureMove ?? "")?.[1]?.split(",").map(Number);
+    ctx.save();
+    ctx.translate(x, y);
+    if (rotation) ctx.rotate((-rotation * Math.PI) / 180);
+    ctx.scale(grow, grow);
+    if (pin.pictureInRing) {
+      ctx.beginPath();
+      ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
+      ctx.clip();
+    }
+    if (move?.length === 6) ctx.transform(...(move as [number, number, number, number, number, number]));
+    ctx.drawImage(picture, (-naturalWidth * fit) / 2, (-naturalHeight * fit) / 2, naturalWidth * fit, naturalHeight * fit);
+    ctx.restore();
+  };
+  if (picture && !pin.pictureInRing) return drawPicture();
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fillStyle = pin.fill;
   ctx.fill();
-  ctx.lineWidth = Math.max(1.5, r * 0.22);
+  drawPicture();
+  // The ring lies inside the Node's edge, 3 px of its 22.
+  const ring = Math.max(1.5, r * 0.27);
+  ctx.beginPath();
+  ctx.arc(x, y, r - ring / 2, 0, Math.PI * 2);
+  ctx.lineWidth = ring;
   ctx.strokeStyle = pin.ring;
   ctx.stroke();
   if (pin.glyph) {
@@ -271,11 +395,25 @@ async function paintMarks(ctx: CanvasRenderingContext2D, parts: PageThumbnailPar
   for (const page of [parts.pdfMarks?.marks, parts.pdfMarks?.fixed]) {
     if (page) paintPagePdfMarks(ctx, page, w, h);
   }
-  if (parts.strokesSvg) {
-    const strokes = await loadSvgImage(parts.strokesSvg);
-    if (strokes) ctx.drawImage(strokes, 0, 0, w, h);
+  // The highlights lie under the marks and tint the words, as on the page.
+  const pictures = new Map<string, HTMLImageElement | null>();
+  const [tints, strokes] = await Promise.all([
+    parts.tintsSvg ? loadSvgImage(parts.tintsSvg) : null,
+    parts.strokesSvg ? loadSvgImage(parts.strokesSvg) : null,
+    ...Array.from(new Set(parts.pins.flatMap((pin) => pin.picture ?? [])), async (src) => {
+      pictures.set(src, await loadPinPicture(src));
+      return null;
+    }),
+  ]);
+  if (tints) {
+    ctx.globalCompositeOperation = "multiply";
+    ctx.drawImage(tints, 0, 0, w, h);
+    ctx.globalCompositeOperation = "source-over";
   }
-  for (const pin of parts.pins) drawPin(ctx, pin, w, h, parts.rotation ?? 0);
+  if (strokes) ctx.drawImage(strokes, 0, 0, w, h);
+  for (const pin of parts.pins) {
+    drawPin(ctx, pin, pin.picture ? pictures.get(pin.picture) : null, w, h, parts.rotation ?? 0);
+  }
 }
 
 /** Paints a page's marks and Nodes over its picture, which fills the canvas as the viewer turns it. */

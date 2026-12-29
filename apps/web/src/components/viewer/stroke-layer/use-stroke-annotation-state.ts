@@ -11,6 +11,8 @@ import {
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { isWebFeatureOn } from "@/lib/release-channel";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { dismissToast, showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { expandGroupSelection } from "./mark-groups";
 import type { LiveMark } from "./use-live-marks";
 import { useViewerActiveState } from "../viewer-active-state";
@@ -28,6 +30,7 @@ import {
 // A page's marks are asked for once, when the page draws, so a dropped answer
 // would leave them missing until the walk is opened again.
 const PAGE_LOAD_RETRY_DELAYS_MS = [1_000, 4_000];
+const LOAD_FAILED_TOAST = "page-annotations-load-failed";
 
 async function fetchPageAnnotations(url: string): Promise<AnnotationRecord[]> {
   for (let attempt = 0; ; attempt += 1) {
@@ -36,7 +39,7 @@ async function fetchPageAnnotations(url: string): Promise<AnnotationRecord[]> {
         credentials: "same-origin",
         headers: { Accept: "application/json" },
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
       const payload = (await response.json()) as {
         annotations?: AnnotationRecord[];
       };
@@ -164,6 +167,17 @@ export function useStrokeAnnotationState(
     [],
   );
 
+  // Pages whose marks did not come. A page with none and a page that failed
+  // look the same, so the person is told, and can ask again.
+  const mountedRef = useRef(true);
+  const failedPagesRef = useRef(new Map<string, { floorId: string | null; pageIndex: number; pageKey: string }>());
+  const retryFailedRef = useRef(() => {});
+  const pageLoaded = useCallback((pageKeys: Iterable<string>) => {
+    if (failedPagesRef.current.size === 0) return;
+    for (const pageKey of pageKeys) failedPagesRef.current.delete(pageKey);
+    if (failedPagesRef.current.size === 0) dismissToast(LOAD_FAILED_TOAST);
+  }, []);
+
   const loadPageAnnotations = useCallback(
     ({
       floorId,
@@ -187,6 +201,7 @@ export function useStrokeAnnotationState(
           setLoadedAnnotationsByPage((prev) =>
             mergeFetchedAnnotationsByPage(prev, pageKey, annotations),
           );
+          pageLoaded([pageKey]);
           console.log("[draw:canvas:annotations-loaded]", {
             pageKey,
             count: annotations.length,
@@ -203,6 +218,18 @@ export function useStrokeAnnotationState(
             pageKey,
             reason: error instanceof Error ? error.message : String(error),
           });
+          if (!mountedRef.current) return;
+          failedPagesRef.current.set(pageKey, { floorId, pageIndex, pageKey });
+          const count = failedPagesRef.current.size;
+          showToast(
+            failureWords(`Couldn’t load the annotations on ${count === 1 ? "a page" : `${count} pages`}`, error),
+            "error",
+            {
+              id: LOAD_FAILED_TOAST,
+              duration: 0,
+              action: { label: "Try again", onClick: () => retryFailedRef.current() },
+            },
+          );
         });
 
       pageRequestCacheRef.current = new Map(pageRequestCacheRef.current).set(
@@ -210,8 +237,23 @@ export function useStrokeAnnotationState(
         request,
       );
     },
-    [lazyLoad, walkthroughId],
+    [lazyLoad, pageLoaded, walkthroughId],
   );
+  useEffect(() => {
+    const failedPages = failedPagesRef.current;
+    const retry = () => {
+      for (const page of Array.from(failedPages.values())) loadPageAnnotations(page);
+    };
+    mountedRef.current = true;
+    retryFailedRef.current = retry;
+    window.addEventListener("online", retry);
+    return () => {
+      mountedRef.current = false;
+      window.removeEventListener("online", retry);
+      if (failedPages.size > 0) dismissToast(LOAD_FAILED_TOAST);
+      failedPages.clear();
+    };
+  }, [loadPageAnnotations]);
 
   // The server changed marks itself: a duplicated page shows, and is read,
   // before the server has copied its marks. Read the pages already read again.
@@ -250,6 +292,7 @@ export function useStrokeAnnotationState(
       payload.annotationsByPage && typeof payload.annotationsByPage === "object"
         ? payload.annotationsByPage
         : {};
+    pageLoaded(Array.from(failedPagesRef.current.keys()));
     const fresh = Object.entries(byPage).filter(
       ([pageKey, list]) =>
         Array.isArray(list) && !pageRequestCacheRef.current.has(pageKey),
@@ -265,7 +308,7 @@ export function useStrokeAnnotationState(
       }
       return next;
     });
-  }, [lazyLoad, walkthroughId]);
+  }, [lazyLoad, pageLoaded, walkthroughId]);
 
   const removeOptimisticAnnotation = useCallback((annotationId: string) => {
     setOptimisticAdded((prev) => {
