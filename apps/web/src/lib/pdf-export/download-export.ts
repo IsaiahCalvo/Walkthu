@@ -4,7 +4,7 @@ import {
   abortedPdfExportError,
   PdfExportError,
   PdfExportWorkerUnavailableError,
-  PLAN_FILE_FAILED,
+  planFileRefused,
   throwIfPdfExportAborted,
 } from "./errors";
 import type { ExportAnnotationsByPage } from "./export-annotation";
@@ -293,7 +293,7 @@ async function resolveSourceBytes(
   }
   if (!response.ok) {
     await response.body?.cancel().catch(() => {});
-    throw new PdfExportError(PLAN_FILE_FAILED);
+    throw new PdfExportError(planFileRefused(response.status));
   }
   const declaredBytes = contentLength(response);
   if (declaredBytes !== null && declaredBytes > PDF_EXPORT_LIMITS.maxSourceBytes) {

@@ -26,7 +26,7 @@ import { createPdfExportSnapshotTransport } from "@/lib/pdf-export/snapshot-stre
 import {
   PdfExportError,
   PdfExportTimeoutError,
-  PLAN_FILE_FAILED,
+  planFileRefused,
 } from "@/lib/pdf-export/errors";
 import { pdfPasswordFor } from "@/lib/pdf-passwords";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
@@ -280,7 +280,7 @@ async function loadMakerNames(client: ReturnType<typeof createClient>, walkthrou
 /** A picture plan's own page, ready for its marks. */
 async function readPicturePlan(url: string, format: string, signal: AbortSignal): Promise<Uint8Array> {
   const response = await fetchFile(url, { signal });
-  if (!response.ok) throw new PdfExportError(PLAN_FILE_FAILED);
+  if (!response.ok) throw new PdfExportError(planFileRefused(response.status));
   const { picturePlanPdf } = await import("@/lib/pdf-export/picture-plan");
   return picturePlanPdf(new Uint8Array(await response.arrayBuffer()), format);
 }

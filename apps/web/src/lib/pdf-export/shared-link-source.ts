@@ -44,7 +44,7 @@ export function sharedLinkExportSource(
     .map((mark): FloorExportAnnotationRecord => {
       const stroke = normalizeAnnotationStroke(mark.stroke);
       // As the saved copy does (annotation-snapshot.ts): no file is better than one that lacks a mark and doesn't say so.
-      if (!stroke.ok) throw new PdfExportError("Confirmed annotations contain unsupported geometry.");
+      if (!stroke.ok) throw new PdfExportError("Some annotations could not be read.");
       return { id: mark.id, walkthroughId: data.id, floorId: target.floorId, pageIndex: mark.pageIndex, kind: mark.kind, stroke: stroke.value, revision: mark.revision ?? 1 };
     }));
   const importedEdits = Object.values(data.importedPdfAnnotationEditsByAssetPage ?? {}).flat()

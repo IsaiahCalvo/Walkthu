@@ -1,3 +1,4 @@
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import {
   abortedPdfExportError,
   PdfExportError,
@@ -106,7 +107,7 @@ export async function fetchBoundedPdfSnapshotRows({
   }
   if (!response.ok || !response.body) {
     await response.body?.cancel().catch(() => {});
-    throw new PdfExportError(failureMessage);
+    throw new PdfExportError(response.ok ? failureMessage : failureWords(failureMessage, { status: response.status }));
   }
 
   const contentLength = Number(response.headers.get("content-length"));

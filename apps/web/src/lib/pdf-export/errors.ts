@@ -1,5 +1,9 @@
-/** A plan's own file did not come: the connection, or us. */
-export const PLAN_FILE_FAILED = "Could not load the plan’s file. Check your connection and try again.";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
+
+/** The server would not hand over a plan's file: says why. */
+export function planFileRefused(status: number): string {
+  return failureWords("Could not load the plan’s file", { status });
+}
 
 export class PdfExportError extends Error {
   constructor(message: string, options?: ErrorOptions) {
