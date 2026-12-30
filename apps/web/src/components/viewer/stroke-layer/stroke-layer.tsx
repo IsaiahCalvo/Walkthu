@@ -6375,6 +6375,11 @@ function PageStrokeOverlay({
       const targetLayerIds = new Set(
         menuTargets.map((annotation) => resolveLayerId(annotation.stroke, layerSnapshot.layers)),
       );
+      // One row pressed is one Undo, however many marks it changed.
+      const saveTogether = (changes: { annotation: AnnotationRecord; stroke: AnnotationStroke }[]) => {
+        if (changes.length === 1) onUpdateAnnotation(changes[0].annotation, changes[0].stroke);
+        else if (changes.length > 1) void onPartialErase(changes, null);
+      };
       const moveToLayerItems: CanvasMenuItem[] =
         layerList.length >= 2
           ? [
@@ -6386,10 +6391,11 @@ function PageStrokeOverlay({
                   label: layer.visible ? layer.name : `${layer.name} (hidden)`,
                   disabled: allLocked || (targetLayerIds.size === 1 && targetLayerIds.has(layer.id)),
                   onSelect: () => {
-                    for (const annotation of menuTargets) {
-                      if (annotation.stroke.locked) continue;
-                      onUpdateAnnotation(annotation, { ...annotation.stroke, layerId: layer.id });
-                    }
+                    saveTogether(
+                      menuTargets
+                        .filter(({ stroke }) => !stroke.locked && resolveLayerId(stroke, layerSnapshot.layers) !== layer.id)
+                        .map((annotation) => ({ annotation, stroke: { ...annotation.stroke, layerId: layer.id } })),
+                    );
                   },
                 })),
               },
@@ -6428,6 +6434,7 @@ function PageStrokeOverlay({
             const fmt = copiedMarkFormatClipboard;
             if (!fmt) return;
             const pageSize = getMarkupPageSize(pageKey);
+            const changes: Parameters<typeof saveTogether>[0] = [];
             for (const annotation of menuTargets) {
               if (annotation.stroke.locked || annotation.stroke.image || annotation.stroke.counter || annotation.stroke.textMarkup) continue;
               const restyled = restyledStroke(
@@ -6444,8 +6451,9 @@ function PageStrokeOverlay({
                 },
                 pageSize,
               );
-              onUpdateAnnotation(annotation, restyled);
+              changes.push({ annotation, stroke: restyled });
             }
+            saveTogether(changes);
           },
         },
         {
@@ -6574,6 +6582,7 @@ function PageStrokeOverlay({
     menuTargets,
     onMarkCommand,
     onNotice,
+    onPartialErase,
     onSelectAnnotation,
     onUpdateAnnotation,
     pageActions,
