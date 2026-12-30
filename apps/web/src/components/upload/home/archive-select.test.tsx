@@ -171,12 +171,8 @@ describe("Archive", () => {
     await screen.findByText("Office");
     fireEvent.click(document.querySelector("[data-archive-row='two']")!);
     expect(screen.getByTestId("select-mode-toggle").textContent).toBe("Done");
-    await act(async () => {
-      // jsdom goes back later, on its own time: wait for it, not for a set time.
-      const wentBack = new Promise((resolve) => window.addEventListener("popstate", resolve, { once: true }));
-      window.history.back();
-      await wentBack;
-    });
+    // jsdom goes back later, on its own time: wait for what it does, not for a set time.
+    window.history.back();
     await waitFor(() => expect(screen.getByTestId("select-mode-toggle").textContent).not.toBe("Done"));
     expect(document.querySelector("[data-archive-row='two']")!.getAttribute("aria-pressed")).not.toBe("true");
   });
