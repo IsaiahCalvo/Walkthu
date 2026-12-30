@@ -9,9 +9,9 @@ import { KVJOB_MEDIA_LEFT_OUT_HEADER } from "./kvjob-media-left-out";
 export async function packageResponse(
   input: WalkPackageZipInput,
   headers: HeadersInit,
-  { listRedactions = false }: { listRedactions?: boolean } = {},
+  { listRedactions = false, wholeCopy = false }: { listRedactions?: boolean; wholeCopy?: boolean } = {},
 ): Promise<Response> {
-  const { stream, left, mediaLeftOut, toCut } = await streamWalkPackageZip({ ...input, listRedactions });
+  const { stream, left, mediaLeftOut, toCut } = await streamWalkPackageZip({ ...input, listRedactions, wholeCopy });
   const fileName = walkPackageFileName(input.walk.name);
   const downloadHeaders = new Headers(headers);
   downloadHeaders.set("Content-Type", "application/zip");

@@ -25,7 +25,8 @@ import {
  * - Each node WITH a Category is an item with its shared id, Tag (the node's
  *   name), Category and spot. A node with no Category stays in Walkthru, but
  *   for one named as an IT closet ("MDF", "IDF 2"): it goes in `closets`, a
- *   list Plot reads and Survey skips (KAL-1010).
+ *   list Plot reads and Survey skips (KAL-1010). A saved copy of the walk takes
+ *   every such node along in `plainNodes`, which only Walkthru reads (KAL-1001).
  * - `position` is 0 to 1 from the top left of the page with no turn at all.
  *   Walkthru keeps x_pct / y_pct on the page as its PDF shows it, so on a sheet
  *   saved sideways (/Rotate) the spot is turned back here (KAL-1000).
@@ -145,6 +146,8 @@ export type WalkPackageInput = {
   /** Plain words about the file, such as a page that is a photo. */
   notes?: readonly string[];
   exportedAt: string;
+  /** A copy to open again in Walkthru: Nodes with no Category go along. */
+  wholeCopy?: boolean;
 };
 
 type Source = { readonly app: "walkthru"; readonly nativeId: string };
@@ -199,6 +202,11 @@ export type KvjobCloset = {
   readonly location?: string;
 };
 
+/** A node with no Category, in a saved copy only. Its media is named here, not in the package's `media`: Survey and Plot have no item for it. */
+export type KvjobPlainNode = Omit<KvjobItem, "suiteId" | "library" | "mediaIds"> & {
+  readonly media?: readonly Omit<KvjobMedia, "suiteId">[];
+};
+
 export type KvjobMedia = {
   readonly mediaId: string;
   readonly kind: "photo" | "video" | "audio";
@@ -246,6 +254,7 @@ export type KvjobPackage = {
   readonly pages: readonly KvjobPage[];
   readonly items: readonly KvjobItem[];
   readonly closets?: readonly KvjobCloset[];
+  readonly plainNodes?: readonly KvjobPlainNode[];
   readonly annotations: readonly WalkMarkup[];
   readonly media: readonly KvjobMedia[];
   /** Media the walk has and this file doesn't: too big, or it could not be read. Without this list, one that is missing may still be in the walk. */
@@ -388,15 +397,19 @@ export function buildWalkPackage(input: WalkPackageInput): {
     categoryEntryId: string | undefined;
   }> = [];
   const closets: KvjobCloset[] = [];
+  const plain: { node: WalkPackageNodeInput; page: KvjobPage }[] = [];
   let plainNodes = 0;
   let noPage = 0;
   for (const node of input.nodes) {
     const category = node.nodeTypeId ? categoryById.get(node.nodeTypeId) : undefined;
     const categoryName = packageCategoryName(category);
     if (!category || !categoryName) {
-      const on = isClosetName(node.title) ? pageByKey.get(pageKey(node.floorId, node.pageIndex)) : undefined;
-      if (on) closets.push(closetOf(node, on));
-      else plainNodes += 1;
+      const on = pageByKey.get(pageKey(node.floorId, node.pageIndex));
+      const closet = on && isClosetName(node.title);
+      if (closet) closets.push(closetOf(node, on));
+      if (input.wholeCopy && on) plain.push({ node, page: on });
+      else if (input.wholeCopy) noPage += 1;
+      else if (!closet) plainNodes += 1;
       continue;
     }
     const page = pageByKey.get(pageKey(node.floorId, node.pageIndex));
@@ -452,6 +465,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
     pages,
     items,
     ...(closets.length ? { closets } : {}),
+    ...(plain.length ? { plainNodes: plain.map(({ node, page }) => plainNodeOf(node, page, input.media ?? [])) } : {}),
     annotations: marks.kept,
     media: media.map(({ nodeId: _nodeId, ...entry }) => entry),
     ...(input.mediaLeftOut ? { mediaLeftOut: input.mediaLeftOut } : {}),
@@ -527,6 +541,12 @@ function resolveUniqueSuiteIds(
     }
   }
   return { names: resolved, gone };
+}
+
+function plainNodeOf(node: WalkPackageNodeInput, page: KvjobPage, all: readonly WalkPackageMediaInput[]): KvjobPlainNode {
+  const { suiteId: _suiteId, library: _library, mediaIds: _mediaIds, ...rest } = itemOf(node, page, "", undefined, node.id, []);
+  const media = mediaOf(all.filter(({ nodeId }) => nodeId === node.id), new Map([[node.id, node.id]])).map(({ nodeId: _nodeId, suiteId: _owner, ...entry }) => entry);
+  return { ...rest, ...(media.length ? { media } : {}) };
 }
 
 /** The media of nodes that travel as items, each with its file in the package. */

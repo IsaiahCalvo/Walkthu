@@ -65,7 +65,7 @@ describe("the Share menu's groups", () => {
       </ViewerModeProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
-    expect(rows(screen.getByRole("menu"))).toEqual(["Invite people or copy link…Needs an account", "|", "Print…"]);
+    expect(rows(screen.getByRole("menu"))).toEqual(["Invite people or copy link…Needs an account", "|", "Print…", "Export PowerPoint (.pptx)"]);
   });
 
   it("hides the line over the clouds when they are off", () => {

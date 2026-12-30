@@ -101,6 +101,8 @@ export type WalkPackageZipInput = {
   layers?: AnnotationLayerState;
   /** Lists the boxes to cut in the file, for the app that cuts them. */
   listRedactions?: boolean;
+  /** A copy to open again in Walkthru: Nodes with no Category go along. */
+  wholeCopy?: boolean;
 };
 
 /** One floor's file, ready to cut into pages. */
@@ -397,11 +399,11 @@ async function buildWalkPackageZip(
     categories: input.categories,
     pageLocations: input.pageLocations,
     exportedAt: input.exportedAt ?? new Date().toISOString(),
+    wholeCopy: input.wholeCopy,
   };
-  // Only the nodes that travel as items take their media along.
-  const itemNodeIds = new Set(
-    buildWalkPackage({ ...base, notes: [] }).package.items.map((item) => item.source.nativeId),
-  );
+  // Only the nodes that travel take their media along.
+  const { items, plainNodes = [] } = buildWalkPackage({ ...base, notes: [] }).package;
+  const travels = new Set([...items, ...plainNodes].map((item) => item.source.nativeId));
   const media: WalkPackageMediaInput[] = [];
   let unreadMedia = 0;
   const leftOut: { id: string; clientId?: string | null }[] = [];
@@ -410,7 +412,7 @@ async function buildWalkPackageZip(
   // Photos first, then videos, then recordings, so a long one never takes a photo's room.
   const order = ["photo", "video", "audio"];
   const entries = [...(input.media ?? [])]
-    .filter((entry) => itemNodeIds.has(entry.nodeId))
+    .filter((entry) => travels.has(entry.nodeId))
     .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   for await (const [entry, bytes] of readAhead(entries, (one) => input.download(one.storagePath))) {
     if (!bytes) {

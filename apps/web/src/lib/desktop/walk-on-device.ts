@@ -8,6 +8,7 @@ import { formValuesForExport } from "@/components/viewer/form-fields/form-values
 import { getLayersSnapshot } from "@/components/viewer/layers/layers-store";
 import { nodeListResponse } from "@/lib/node-list-response";
 import { listPendingMedia } from "@/lib/pending-media";
+import { COPY_PARAM } from "@/lib/suite/kvjob-nodes-left-out";
 import { REDACTIONS_PARAM } from "@/lib/suite/kvjob-redactions";
 import { packageResponse } from "@/lib/suite/package-response";
 import type { WalkPackageMark } from "@/lib/suite/walk-package";
@@ -160,7 +161,7 @@ export async function deviceWalkFile(walkthroughId: string, file: string): Promi
     });
   }
   const listRedactions = asked.searchParams.get(REDACTIONS_PARAM) === "list";
-  const response = await jobFileResponse(device, listRedactions);
+  const response = await jobFileResponse(device, { listRedactions, wholeCopy: asked.searchParams.get(COPY_PARAM) === "whole" });
   if (response.ok && !listRedactions) keepSharedIdsOfPendingNodes(walkthroughId);
   return response;
 }
@@ -179,7 +180,7 @@ async function cuesOf(walk: WalkthroughDetails): Promise<TranscriptCueRecord[]> 
   return context.transcriptCues.filter((cue) => cue.transcript_id === transcript.id);
 }
 
-async function jobFileResponse({ walk, file, names, gone }: DeviceWalk, listRedactions: boolean): Promise<Response> {
+async function jobFileResponse({ walk, file, names, gone }: DeviceWalk, options: { listRedactions: boolean; wholeCopy: boolean }): Promise<Response> {
   const text = (value: string | null | undefined) => (value ? value : undefined);
   const formValues: FormValueRow[] = [];
   for (const floor of walk.floors) {
@@ -231,6 +232,6 @@ async function jobFileResponse({ walk, file, names, gone }: DeviceWalk, listReda
   const deletedAt = new Date().toISOString();
   return packageResponse(
     names ? withNames(input, names, copies ? gone.map(({ id, suiteDeviceId }) => ({ id, suiteDeviceId, deletedAt })) : []) : input,
-    {}, { listRedactions },
+    {}, options,
   );
 }
