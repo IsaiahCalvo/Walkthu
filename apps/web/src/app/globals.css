@@ -930,6 +930,8 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
 
 
 @layer base {
+  /* The words in an empty field: one quiet ink, as Survey's. */
+  ::placeholder { color: var(--text-muted); opacity: 1; }
   /* Chrome words (labels, headings, buttons, rows) are not text to select:
      a drag or a double click must not paint them blue. Fields, notes,
      transcripts and anything marked data-selectable stay selectable. */
