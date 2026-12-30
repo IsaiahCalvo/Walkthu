@@ -651,6 +651,7 @@
     "zoom-to-area"
   ],
   "types": [
+    "src/components/SwipeActionsRow.d.ts",
     "src/components/TextAlignGrid.d.ts",
     "src/components/ToolbarsMenu.d.ts",
     "src/hooks/useFileDropZone.d.ts",
