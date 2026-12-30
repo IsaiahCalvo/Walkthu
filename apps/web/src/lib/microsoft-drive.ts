@@ -298,7 +298,7 @@ export async function connectDrive(
   if (phone) return connectDriveOnPhone(client, provider, phone, wasCancelled);
   const company = companyName(provider);
   const cancelled = { ok: false, error: `${company} sign-in was closed. Try again.` } as const;
-  const tab = open ? null : given === undefined ? openSignInTab() : given;
+  const tab = open ? null : given === undefined ? openSignInTab("Microsoft") : given;
   if (!open && !tab) {
     return { ok: false, error: `Your browser stopped the ${company} sign-in tab. Allow pop-ups for Walkthru, then try again.` };
   }

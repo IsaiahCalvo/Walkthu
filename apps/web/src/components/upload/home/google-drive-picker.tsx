@@ -152,7 +152,7 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
     if (busy && session.current && !session.current.signal.aborted) return;
     session.current?.abort();
     // Open during the click so the browser allows a sign-in tab.
-    const tab = signIn ? openSignInTab() : null;
+    const tab = signIn ? openSignInTab("Google") : null;
     consent.current = tab;
     const controller = new AbortController();
     session.current = controller;

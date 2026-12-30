@@ -83,7 +83,7 @@ export function SaveToGoogleDriveItem({ walkthroughId, floors, activeFloorId, ti
     const { signal } = run.stop;
     running.current = run;
     // Open during the click so the browser allows a sign-in tab.
-    let tab = connected.current ? null : openSignInTab();
+    let tab = connected.current ? null : openSignInTab("Google");
     run.tab = tab;
     const blocked = !tab && connected.current === false;
     try {

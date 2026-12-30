@@ -370,7 +370,7 @@ export function useFloorSaveBack({
   const saveBack = useCallback(async (): Promise<void> => {
     if (state.kind !== "error" || !state.connect) return run(false);
     if (running.current) return;
-    await connectThen(() => run(false), openSignInTab());
+    await connectThen(() => run(false), openSignInTab("Microsoft"));
   }, [connectThen, run, state]);
 
   const dismiss = useCallback(() => {

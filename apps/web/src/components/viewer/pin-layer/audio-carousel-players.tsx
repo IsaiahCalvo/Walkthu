@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MediaRecord } from "@/lib/walkthroughs";
+import { readMicLevel, type MicLevel } from "../mic-level";
 import { WalkthroughWave } from "../walkthrough-wave";
 import { formatDuration } from "./audio-recorder";
 import {
@@ -59,10 +60,15 @@ export function RecordingPlayer({
   onPauseToggle,
 }: {
   elapsedMs: number;
-  level: number;
+  level: MicLevel;
   paused: boolean;
   onPauseToggle?: () => void;
 }) {
+  const meterRef = useRef<HTMLDivElement>(null);
+  // Said on each draw of the clock, 4 times a second; the wave follows every frame.
+  useEffect(() => {
+    meterRef.current?.setAttribute("aria-valuenow", String(Math.round(readMicLevel(level) * 100)));
+  }, [elapsedMs, level]);
   return (
     <div
       className="relative -my-1 flex flex-col gap-1 px-1 py-0"
@@ -79,11 +85,12 @@ export function RecordingPlayer({
           {formatDuration(elapsedMs)}
         </span>
         <div
+          ref={meterRef}
           role="meter"
           aria-label="Recording microphone level"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={Math.round(level * 100)}
+          aria-valuenow={0}
           className="flex h-7 min-w-0 flex-1 items-center"
           data-testid="audio-recording-waveform"
         >

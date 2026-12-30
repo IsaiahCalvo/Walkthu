@@ -179,7 +179,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
   function openOneDrive() {
     // Not connected: the sign-in tab opens in this very click, and the
     // OneDrive dialog waits for it.
-    const tab = microsoftConnected === false ? openSignInTab() : undefined;
+    const tab = microsoftConnected === false ? openSignInTab("Microsoft") : undefined;
     setSignInTab(() => tab);
     setMicrosoftConnected(null);
     setOpenMicrosoft(true);

@@ -1,7 +1,7 @@
 "use client";
 import { useBackLayer } from "@/lib/back-layer";
 import { useTabKeptIn } from "@/lib/dialog-focus";
-import { useEffect, useRef, useState, useTransition, type Dispatch } from "react";
+import { useEffect, useRef, useState, useTransition, type Dispatch, type RefObject } from "react";
 import {
   AUDIO_MODAL_CLASS,
   AUDIO_MODAL_HEAD_CLASS,
@@ -42,50 +42,56 @@ const WAVE_SAMPLES = 96;        // # of horizontal points in the waveform polyli
 const WAVE_VIEW_W = 160;
 const WAVE_VIEW_H = 32;
 
+/** The points of the line for one moment of sound; quiet speech is drawn larger. */
+function wavePoints(samples: Uint8Array, level: number): string {
+  const gain = 1 + Math.min(2.5, level * 6);
+  const stride = Math.max(1, Math.floor(samples.length / WAVE_SAMPLES));
+  const out: string[] = [];
+  for (let i = 0; i < WAVE_SAMPLES; i++) {
+    const s = samples[Math.min(samples.length - 1, i * stride)];
+    const norm = Math.max(-1, Math.min(1, ((s - 128) / 128) * gain));
+    const x = (i / (WAVE_SAMPLES - 1)) * WAVE_VIEW_W;
+    out.push(`${x.toFixed(1)},${(WAVE_VIEW_H / 2 + norm * (WAVE_VIEW_H / 2 - 1)).toFixed(1)}`);
+  }
+  return out.join(" ");
+}
+
 /**
- * Live mic waveform — SVG polyline driven by an AnalyserNode time-domain
- * snapshot the recorder hands us every animation frame. Centred on
- * y=WAVE_VIEW_H/2 with deflection scaled by `levelHint` so the line is
- * visibly active even at low input volumes (silence still shows tiny jitter,
- * speaking renders the classic oscilloscope wiggle).
- *
- * Stays cheap: 96 sample points → one <polyline> with a string of "x,y"
- * pairs, recomputed via useMemo only when `samples` identity changes.
+ * The live line while a clip records. Each frame goes straight to the line,
+ * never through React state: that drew the whole window 60 times a second and
+ * held up everything else (KAL-1054).
  */
-export function MicWaveform({
-  samples,
-  levelHint,
-}: {
-  samples: Uint8Array;
-  levelHint: number;
-}) {
-  // Recomputed every render (the parent forces a re-render via waveTick on
-  // every animation frame); 96 sample points is fast enough to skip useMemo.
-  const points = (() => {
-    const len = samples.length;
-    if (len === 0) return "";
-    const gain = 1 + Math.min(2.5, levelHint * 6);
-    const stride = Math.max(1, Math.floor(len / WAVE_SAMPLES));
-    const out: string[] = [];
-    for (let i = 0; i < WAVE_SAMPLES; i++) {
-      const s = samples[Math.min(len - 1, i * stride)];
-      const norm = ((s - 128) / 128) * gain;
-      const clamped = Math.max(-1, Math.min(1, norm));
-      const y = WAVE_VIEW_H / 2 + clamped * (WAVE_VIEW_H / 2 - 1);
-      const x = (i / (WAVE_SAMPLES - 1)) * WAVE_VIEW_W;
-      out.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-    }
-    return out.join(" ");
-  })();
+export function MicWaveform({ recorder }: { recorder: RefObject<AudioRecorderHandle | null> }) {
+  const meterRef = useRef<SVGSVGElement>(null);
+  const lineRef = useRef<SVGPolylineElement>(null);
+  useEffect(() => {
+    const samples = new Uint8Array(new ArrayBuffer(512));
+    let saidAt = -Infinity;
+    let raf = requestAnimationFrame(function draw(now) {
+      const live = recorder.current;
+      if (live) {
+        const level = live.getLevel();
+        live.readWaveform(samples);
+        lineRef.current?.setAttribute("points", wavePoints(samples, level));
+        if (now - saidAt > 250) {
+          saidAt = now;
+          meterRef.current?.setAttribute("aria-valuenow", String(Math.round(level * 100)));
+        }
+      }
+      raf = requestAnimationFrame(draw);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [recorder]);
 
   return (
     <svg
+      ref={meterRef}
       viewBox={`0 0 ${WAVE_VIEW_W} ${WAVE_VIEW_H}`}
       width={WAVE_VIEW_W}
       height={WAVE_VIEW_H}
       role="meter"
       aria-label="Microphone input waveform"
-      aria-valuenow={Math.round(levelHint * 100)}
+      aria-valuenow={0}
       aria-valuemin={0}
       aria-valuemax={100}
       data-testid="mic-waveform"
@@ -100,7 +106,7 @@ export function MicWaveform({
         strokeWidth={1}
       />
       <polyline
-        points={points}
+        ref={lineRef}
         fill="none"
         stroke="var(--ok)"
         strokeWidth={1.5}
@@ -157,10 +163,6 @@ export function AudioAttachModal({
   const [recording, setRecording] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [permissionError, setPermissionError] = useState<string | null>(null);
-  const [micLevel, setMicLevel] = useState(0);
-  const [waveSamples, setWaveSamples] = useState<Uint8Array<ArrayBuffer>>(
-    () => new Uint8Array(new ArrayBuffer(512)),
-  );
   const [uploading, startUpload] = useTransition();
   const [uploadError, setUploadError] = useState<string | null>(null);
   // Which card's upload is running, so its spinner shows there.
@@ -181,26 +183,6 @@ export function AudioAttachModal({
     return () => clearInterval(t);
   }, [recording]);
 
-  // 03.5-09 polish: live mic-level + waveform sampling. rAF tick because the
-  // meter is visual feedback at display refresh — the level + waveform are
-  // sampled from a Web Audio AnalyserNode tap that the recorder owns.
-  useEffect(() => {
-    if (!recording) return;
-    let raf = 0;
-    const tick = () => {
-      const r = recorderRef.current;
-      if (r) {
-        setMicLevel(r.getLevel());
-        const nextSamples = new Uint8Array(new ArrayBuffer(512));
-        r.readWaveform(nextSamples);
-        setWaveSamples(nextSamples);
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [recording]);
-
   async function handleStartRecording() {
     if (!nodeId) return;
     setPermissionError(null);
@@ -212,8 +194,6 @@ export function AudioAttachModal({
       recorderRef.current = recorder;
       setRecording(true);
       setElapsedMs(0);
-      setMicLevel(0);
-      setWaveSamples(new Uint8Array(new ArrayBuffer(512)));
     } catch (e: unknown) {
       const name = (e as Error)?.name ?? "";
       const msg =
@@ -230,8 +210,6 @@ export function AudioAttachModal({
     recorderRef.current = null;
     const { blob, mimeType, fileExtension, durationMs } = await recorder.stop();
     setRecording(false);
-    setMicLevel(0);
-    setWaveSamples(new Uint8Array(new ArrayBuffer(512)));
 
     const ts = Date.now();
     saveClip({
@@ -304,8 +282,6 @@ export function AudioAttachModal({
     recorderRef.current = null;
     if (unsavedClip && !uploading) offerRecordingAgain({ dispatch, walkthroughId, clip: unsavedClip }, permissionError ?? "");
     setRecording(false);
-    setMicLevel(0);
-    setWaveSamples(new Uint8Array(new ArrayBuffer(512)));
     setPermissionError(null);
     setUploadError(null);
     setUnsavedClip(null);
@@ -369,7 +345,7 @@ export function AudioAttachModal({
           {recording && (
             <div className={RECORDING_ROW_CLASS}>
               <span className={RECORDING_DOT_CLASS} aria-hidden />
-              <MicWaveform samples={waveSamples} levelHint={micLevel} />
+              <MicWaveform recorder={recorderRef} />
               <span className={RECORDING_ELAPSED_CLASS}>
                 {formatDuration(elapsedMs)}
               </span>

@@ -15,6 +15,7 @@ import { useIsReadonly } from "../viewer-mode";
 import type { NodePickDrag } from "./pin";
 import { canonicalToDisplayFraction, pageRotation, toCanonical } from "./pin-coords";
 import type { OptimisticPosition, PinLayerAction } from "./pin-state";
+import { savedNodeId } from "./saved-node-ids";
 import { saveNodeMove } from "./save-node-move";
 import { cryptoRandomUuid } from "../stroke-layer/use-stroke-annotation-actions";
 import { useTrackNodeStep } from "./use-node-history";
@@ -70,7 +71,7 @@ export function useNodePickMove({
           pageRect: { width: 1, height: 1 },
           rotation,
         });
-        return [id, { xPct: to.xPct, yPct: to.yPct }] as const;
+        return [savedNodeId(id), { xPct: to.xPct, yPct: to.yPct }] as const;
       }));
     };
     return {
@@ -102,7 +103,9 @@ export function useNodePickMove({
         heldRef.current = [];
         setShown(null);
         if (dx === 0 && dy === 0) return;
-        for (const { id, from, pageIndex } of held) {
+        for (const { id: heldAs, from, pageIndex } of held) {
+          // It may have been saved, and got its own id, during the drag.
+          const id = savedNodeId(heldAs);
           const to = moved.get(id)!;
           dispatch({ type: "NODE_POSITION_OPTIMISTIC", pinId: id, ...to });
           void latest.current.trackNodeStep(
