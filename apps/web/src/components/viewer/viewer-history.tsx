@@ -30,6 +30,7 @@ import {
   shouldIgnoreViewerHotkeyTarget,
 } from "./viewer-hotkeys";
 import { useViewerActiveState } from "./viewer-active-state";
+import { whileSaving } from "@/lib/saves-in-flight";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 
 /**
@@ -199,10 +200,8 @@ export function ViewerHistoryProvider({
       direction: "undo" | "redo",
       command: ViewerHistoryCommand,
     ): Promise<HistoryReplayResult<ViewerHistoryStep>> => {
-      const result = await replayViewerHistoryStep(
-        direction,
-        command.undo,
-        handlersRef.current,
+      const result = await whileSaving(command.walkthroughId, () =>
+        replayViewerHistoryStep(direction, command.undo, handlersRef.current),
       );
       if (!result.ok) return result;
       announcePlanEdit(command.walkthroughId, result.step.parts.map((part) => part.kind));
@@ -272,6 +271,7 @@ export function ViewerHistoryProvider({
   const lineRef = useRef<Promise<unknown>>(Promise.resolve());
   const savingRef = useRef(0);
   const unsavedRef = useRef(0);
+  const replayingRef = useRef(0);
 
   const track = useCallback<ViewerHistoryApi["track"]>(async (kind, save, options) => {
     savingRef.current += 1;
@@ -289,7 +289,16 @@ export function ViewerHistoryProvider({
   }, []);
 
   const requestReplay = useCallback((direction: "undo" | "redo", repeat = false) => {
-    const replay = () => latestRef.current[direction]();
+    // A held key goes on at the pace of the saves; single presses all count.
+    if (repeat && replayingRef.current > 0) return;
+    const replay = async () => {
+      replayingRef.current += 1;
+      try {
+        await latestRef.current[direction]();
+      } finally {
+        replayingRef.current -= 1;
+      }
+    };
     const ahead = lineRef.current;
     if (savingRef.current === 0) {
       const running = replay();

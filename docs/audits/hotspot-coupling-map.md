@@ -269,7 +269,7 @@ Assignment labels below mean:
 - Issue types likely to collide: stage transitions, tab defaults, notes/audio/
   media tab switching, hidden input behavior, lightbox behavior, popup size and
   position, toolbar loadout pass-through, and upload cleanup.
-- Already-safe helper boundaries: `popup-model.ts`, `popup-pill-head.tsx`,
+- Already-safe helper boundaries: `popup-model.ts`,
   `popup-tab-strip.tsx`, `popup-tab-panels.tsx`,
   `use-popup-floating-position.ts`, `use-popup-media-upload.ts`,
   `use-popup-audio-upload.ts`, `use-popup-notes.ts`, and carousel helpers.

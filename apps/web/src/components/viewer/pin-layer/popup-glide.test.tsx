@@ -99,6 +99,8 @@ describe("the Node card opens to its new size instead of jumping (KAL-865)", () 
     expect(fake.on(section)[0].keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
     expect(fake.on(section)[0].options.duration).toBe(MOTION_MS.panel);
     expect(fake.on(card.querySelector("input")!)).toHaveLength(0);
+    // The header stays through the change, so it does not blink.
+    expect(fake.on(card.querySelector("header")!)).toHaveLength(0);
   });
 
   it("stays drawn, lifeless, while it fades out on the menu exit time when it closes", async () => {

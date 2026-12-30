@@ -4,6 +4,7 @@
 // the react-pdf viewer and Survey's page engine viewer (KAL-953). Moved as is
 // from walkthrough-viewer.tsx.
 
+import { orUnreachable } from "@/lib/server-reach";
 import { useCallback, useEffect, useMemo } from "react";
 import type { PageLocationRecord } from "@/lib/walkthroughs";
 import { pageOrderKey } from "@/lib/page-order";
@@ -94,12 +95,12 @@ function usePageLocationActions(
         if (!floorId || !Number.isSafeInteger(pageIndex)) {
           return { ok: false, reason: "Page not found." };
         }
-        const result = await savePageLocationAction({
+        const result = await orUnreachable(savePageLocationAction({
           walkthroughId,
           floorId,
           pageIndex,
           ...values,
-        });
+        }));
         if (!result.ok) return result;
         remember({ floorId, pageIndex, ...result.location });
         // Nodes on the page now carry the new values; reload to show them.

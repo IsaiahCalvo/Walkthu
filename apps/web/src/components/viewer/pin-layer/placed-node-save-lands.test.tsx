@@ -112,6 +112,22 @@ describe("a new Node whose save lands while its card is being filled in", () => 
     expect(actions.updateNodeAction).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps the cursor in the Tag when it is cleared to type a new one, and when the card grows", async () => {
+    drop("optimistic-t", "Node 5");
+    const input = tag();
+    act(() => input.focus());
+    fireEvent.change(input, { target: { value: "" } });
+    expect(tag()).toBe(input);
+    expect(document.activeElement).toBe(input);
+    expect(screen.getByTestId("node-type-select")).toBeTruthy();
+
+    fireEvent.change(input, { target: { value: "C" } });
+    // The notes open under the header: the same header, not a new one.
+    fireEvent.click(screen.getByRole("button", { name: /notes/i }));
+    expect(tag()).toBe(input);
+    expect(input.value).toBe("C");
+  });
+
   it("shows the saved name, selected, when nothing was typed yet", async () => {
     drop("optimistic-b", "Node 5");
     const input = tag();

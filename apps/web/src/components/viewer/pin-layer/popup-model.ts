@@ -1,14 +1,12 @@
-export type PopupStage = "compact-pill" | "compact-mid" | "full";
+export type PopupStage = "compact-mid" | "full";
 export type PopupTab = "notes" | "audio" | "media";
 
 export function computeStage({
-  titleEmpty,
   hasMedia,
   hasAudio,
   hasNotes,
   activeTab,
 }: {
-  titleEmpty: boolean;
   hasMedia: boolean;
   hasAudio: boolean;
   hasNotes: boolean;
@@ -16,7 +14,6 @@ export function computeStage({
 }): PopupStage {
   const hasAnyContent = hasMedia || hasAudio || hasNotes || activeTab !== null;
   if (hasAnyContent) return "full";
-  if (titleEmpty) return "compact-pill";
   return "compact-mid";
 }
 
