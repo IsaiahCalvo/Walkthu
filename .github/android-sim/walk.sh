@@ -70,6 +70,7 @@ done
 # Flow 6 takes a photo and picks one: both must stand on the page, and open.
 grep -E '"kind":"(picked|photos)"' "$OUT/measure.jsonl" | tail -20
 if [ "$(grep -c '"kind":"picked".*"opens":"[0-9]*x[0-9]*"' "$OUT/measure.jsonl")" -lt 2 ]; then failed="$failed 6-photos"; fi
+if ! grep -qE '"kind":"photos","count":([2-9]|[1-9][0-9])' "$OUT/measure.jsonl"; then grep -E '"kind":"(got|said)"' "$OUT/measure.jsonl"; failed="$failed 6-photos-on-page"; fi
 # Every tool of the web app with a finger, on the plan the flows above left open.
 # The page is the same one in Expo Go and in the installed app.
 if [[ "$APP" = host.exp.exponent && "$failed" != *1-sign-in* ]]; then
