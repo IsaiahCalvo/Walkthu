@@ -184,6 +184,8 @@ export function strokeFromWalkMarkup(
   /**
    * Another app may keep its words nearer the side of the box than Walkthru does, as Plot does round a
    * measurement ("94.4°"). Where that would break a line, the box grows by the difference and the words stay put.
+   * Survey keeps them further off. Words with no border or fill would then step up and left on every trip, so
+   * their unseen box shrinks by the difference.
    */
   const roomForWords = (box: AnnotationPoint[], kind: "text" | "callout" | "stamp", value: string, fontSizePx: number, format: TextFormat) => {
     const size = sizeOf(mark.pageId);
@@ -192,8 +194,24 @@ export function strokeFromWalkMarkup(
     const [across, down] = [px((to.xPct - from.xPct) * size.width), px((to.yPct - from.yPct) * size.height)];
     const width = Math.hypot(across, down);
     const grow = textBoxPaddingPx(kind, format) - px(look.padding);
-    if (!(width > 0) || grow <= 0) return box;
+    if (!(width > 0) || grow === 0) return box;
     const lines = (inner: number) => countWrappedLines(value, inner, fontSizePx, format);
+    if (grow < 0) {
+      const cut = grow + 0.05; // a hair of room, so rounding never breaks a snug line
+      const low = box[3];
+      if (kind !== "text" || format.borderColor || format.fillColor || !low) return box;
+      const [over, drop] = [px((low.xPct - from.xPct) * size.width), px((low.yPct - from.yPct) * size.height)];
+      const height = Math.hypot(over, drop);
+      if (height + 2 * cut < fontSizePx || width + 2 * cut < fontSizePx) return box;
+      return box.map(({ xPct, yPct }, corner) => {
+        const side = corner === 1 || corner === 2 ? cut / width : -cut / width;
+        const end = corner === 2 || corner === 3 ? cut / height : -cut / height;
+        return {
+          xPct: clamp(xPct + (side * across + end * over) / px(size.width)),
+          yPct: clamp(yPct + (side * down + end * drop) / px(size.height)),
+        };
+      });
+    }
     if (lines(width - 2 * px(look.padding)) >= lines(width - 2 * textBoxPaddingPx(kind, format))) return box;
     const [dx, dy] = [(across / width) * grow / px(size.width), (down / width) * grow / px(size.height)];
     return box.map(({ xPct, yPct }, corner) => {
