@@ -16,6 +16,16 @@
   font-size: 13px;
   line-height: normal;
   transition: translate var(--motion-state) var(--ease-state);
+  animation: wt-stamp-card-in var(--motion-menu) var(--ease-out);
+}
+
+/* It slides 8px in from its side of the page; `transform`, since the row under
+   the tool bar moves it with `translate`. */
+@keyframes wt-stamp-card-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
 }
 
 /* The tool options row (36px, 48px for a finger) lies over the top of the
