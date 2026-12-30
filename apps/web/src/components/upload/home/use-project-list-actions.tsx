@@ -73,9 +73,10 @@ export function useProjectListActions({
     forgetDropProjects();
     onChanged();
     const failed = entries.length - back.length;
-    showToast(failed
-      ? { kind: "error", text: batchResultMessage(back.length, failed, { past: "restored", verb: "restore", noun: "project" }) }
-      : { text: back.length === 1 ? "Restored" : `Restored ${back.length} projects` });
+    // The rows coming back say it worked, as in Survey.
+    if (failed) {
+      showToast({ kind: "error", text: batchResultMessage(back.length, failed, { past: "restored", verb: "restore", noun: "project" }) });
+    }
   }, [hide, onChanged, showToast]);
 
   const archive = useCallback(async (entries: readonly ProjectEntry[]) => {

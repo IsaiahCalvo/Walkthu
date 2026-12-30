@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { archivedMessage } from "./home/document-selection";
 import { BUTTON_PRIMARY, FIELD, PAGE_CARD, buttonClass } from "./home/home-control-classes";
 import { isPanelsOverlay } from "@/lib/phone-layout";
 import { SelectToggle } from "./home/select-mode-bar";
@@ -597,7 +598,7 @@ export function TemplatesPanel({
     void deleteTemplates(ids).then((deletedIds) => {
       if (deletedIds.length) {
         showToast({
-          text: deletedIds.length === 1 ? "Moved to Archive" : `Moved ${deletedIds.length} templates to Archive`,
+          text: archivedMessage(deletedIds.length, "template"),
           undo: () => restoreTemplates(deletedIds),
           many: deletedIds.length > 1,
         });
