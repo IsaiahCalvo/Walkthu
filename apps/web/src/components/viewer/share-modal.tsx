@@ -51,7 +51,7 @@ type Access = { invites: WalkthroughInvite[]; owner: WalkthroughOwner };
 type AccessRowTarget = { kind: "owner"; owner: WalkthroughOwner } | { kind: "invite"; invite: WalkthroughInvite };
 
 const GRID =
-  "grid grid-cols-[30px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_24px] items-center gap-[14px] phone:grid-cols-[30px_minmax(0,1fr)_auto_auto]";
+  "grid grid-cols-[30px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_24px] items-center gap-[14px] phone:grid-cols-[30px_minmax(0,1fr)_auto_auto] phone:gap-y-2.5";
 
 /**
  * Survey's Document access window (AccessManagementModal): who has the
@@ -368,7 +368,7 @@ function AccessRow({
       </span>
       <span className="truncate text-[12px] leading-[1.3] text-[var(--ink-soft)] phone:col-start-2">{role}</span>
       <span className="truncate text-[12px] leading-[1.3] text-[var(--ink-soft)]">{status}</span>
-      <RowMoreButton name={primary} onOpen={onMenu} open={menuOpen} className="justify-self-end" />
+      <RowMoreButton name={primary} onOpen={onMenu} open={menuOpen} className="justify-self-end pointer-coarse:-m-2.5" />
     </li>
   );
 }
