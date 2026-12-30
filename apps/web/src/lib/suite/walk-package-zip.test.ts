@@ -2,7 +2,7 @@ import JSZip from "jszip";
 import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, degrees } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { PageOrderReference } from "@/lib/page-order";
-import { ownerLockedPdf } from "@/test/owner-locked-pdf";
+import { ownerLockedPdf, passwordPdf } from "@/test/owner-locked-pdf";
 import { broughtPageClientId } from "./brought-media";
 import { writeWalkPackageZip, type WalkPackageZipInput } from "./walk-package-zip";
 
@@ -186,9 +186,21 @@ describe("writeWalkPackageZip", () => {
     expect(cut.toCut).toBe(1);
   });
 
-  it("leaves a locked PDF out and counts it, never sending scrambled pages", async () => {
+  it("sends a plan its maker locked against changes, never as scrambled pages", async () => {
     const base = await input();
     const result = await writeWalkPackageZip({ ...base, download: async (path) => (path === "w/a.pdf" ? ownerLockedPdf() : base.download(path)) });
+    expect(result.left.plans).toBe(0);
+    expect(result.package.pages[0]).toMatchObject({ widthPt: 400, heightPt: 300 });
+    const { zip } = await open(result.bytes);
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const doc = await pdfjs.getDocument({ data: await zip.file(result.package.pages[0]!.file)!.async("uint8array"), verbosity: 0 }).promise;
+    const { items } = await (await doc.getPage(1)).getTextContent();
+    expect(items.map((item) => ("str" in item ? item.str : "")).join("")).toBe("LOBBY");
+  });
+
+  it("leaves out and counts a plan that needs a password to open", async () => {
+    const base = await input();
+    const result = await writeWalkPackageZip({ ...base, download: async (path) => (path === "w/a.pdf" ? passwordPdf() : base.download(path)) });
     expect(result.left.plans).toBe(1);
     expect(result.package.pages).toHaveLength(2);
   });

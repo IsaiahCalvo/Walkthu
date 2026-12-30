@@ -13,6 +13,7 @@ import { writeFormValues } from "@/lib/pdf-export/form-values-export";
 import { drawPagePaper } from "@/lib/pdf-export/page-layout-export";
 import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
 import { broughtPage, type CameFrom } from "./brought-media";
+import { openBroughtPdf } from "./brought-pdf";
 import { copyPageAlone } from "./copy-page-alone";
 import {
   buildWalkPackage,
@@ -125,8 +126,7 @@ async function loadSource(asset: WalkPackageFloorAsset, bytes: Uint8Array): Prom
   const format = asset.format.toLowerCase();
   if (format === "pdf") {
     try {
-      // A locked PDF is refused here: its pages would come out scrambled.
-      return { kind: "pdf", doc: uprightPageBoxes(await PDFDocument.load(bytes, { updateMetadata: false })) };
+      return { kind: "pdf", doc: uprightPageBoxes((await openBroughtPdf(bytes)).doc) };
     } catch {
       return null;
     }
