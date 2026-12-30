@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // KAL-932: Archive picks several to restore or delete forever, as Survey's.
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ArchivePanel, sortArchive } from "./archive-panel";
 import { stubPhoneMedia } from "@/test/phone-media";
@@ -172,10 +172,12 @@ describe("Archive", () => {
     fireEvent.click(document.querySelector("[data-archive-row='two']")!);
     expect(screen.getByTestId("select-mode-toggle").textContent).toBe("Done");
     await act(async () => {
+      // jsdom goes back later, on its own time: wait for it, not for a set time.
+      const wentBack = new Promise((resolve) => window.addEventListener("popstate", resolve, { once: true }));
       window.history.back();
-      await new Promise((resolve) => setTimeout(resolve, 60));
+      await wentBack;
     });
-    expect(screen.getByTestId("select-mode-toggle").textContent).not.toBe("Done");
+    await waitFor(() => expect(screen.getByTestId("select-mode-toggle").textContent).not.toBe("Done"));
     expect(document.querySelector("[data-archive-row='two']")!.getAttribute("aria-pressed")).not.toBe("true");
   });
 
