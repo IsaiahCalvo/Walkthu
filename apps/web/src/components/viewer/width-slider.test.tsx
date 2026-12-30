@@ -3,12 +3,12 @@
 // Owner 2026-12-21: "we only have toggle options, but we should be able to use
 // a slider" for the stroke width. The size card gets a slider between the
 // typed number and the picks, and the phone sheet's Width slides to any size,
-// on Survey's log scale (vendor/survey-viewer/src/utils/annotationSize.js).
+// on Survey's size scale (vendor/survey-viewer/src/utils/annotationSize.js).
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WidthPill } from "./markup-style-controls";
 import { SheetScaleSlider } from "./phone-tool-sheet-controls";
-import { sizeSliderValueAt } from "@/vendor/survey-viewer/src/utils/annotationSize";
+import { sizeSliderMarks, sizeSliderValueAt } from "@/vendor/survey-viewer/src/utils/annotationSize";
 
 afterEach(cleanup);
 
@@ -18,9 +18,9 @@ function placeSlider(el: HTMLElement, width = 218) {
 }
 
 describe("stroke width slider", () => {
-  it("uses Survey's log scale: half the track is about 7 pt of 1-50", () => {
+  it("uses Survey's size scale: half the track is about 7 pt of 1-50", () => {
     expect(sizeSliderValueAt(0, 1, 50, 1)).toBe(1);
-    expect(sizeSliderValueAt(0.5, 1, 50, 1)).toBe(7);
+    expect(sizeSliderValueAt(0.5, 1, 50, 1)).toBe(7.5);
     expect(sizeSliderValueAt(1, 1, 50, 1)).toBe(50);
   });
 
@@ -58,7 +58,7 @@ describe("stroke width slider", () => {
     placeSlider(slider, 220);
     fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 110 });
     fireEvent.pointerUp(slider, { pointerId: 1 });
-    expect(onRelease).toHaveBeenCalledWith(7);
+    expect(onRelease).toHaveBeenCalledWith(7.5);
   });
 });
 
@@ -67,8 +67,10 @@ describe("the phone Width slider's numbers (KAL-965, as Drawboard's)", () => {
     const { container, rerender } = render(
       <SheetScaleSlider ariaLabel="Line width" stops={[1, 2, 4, 50]} value={3} unit="pt" continuous={{ decimals: 1 }} />,
     );
-    const marks = Array.from(container.querySelectorAll(".phone-tool-sheet__marks > span")).map((mark) => mark.textContent);
-    expect(marks).toEqual(["1", "2", "5", "10", "20", "50"]);
+    const marks = Array.from(container.querySelectorAll(".phone-tool-sheet__marks > span"));
+    expect(marks.map((mark) => mark.textContent)).toEqual(["1", "2", "5", "10", "20", "50"]);
+    // Even gaps (owner 2026-12-30, KAL-1064): each number is a fifth of the track on.
+    sizeSliderMarks(1, 50).forEach((mark, i) => expect(mark.fraction).toBeCloseTo(i / 5, 9));
     rerender(<SheetScaleSlider ariaLabel="Counter size" stops={[1, 2, 4, 50]} value={2} />);
     expect(container.querySelector(".phone-tool-sheet__marks")).toBeNull();
   });
