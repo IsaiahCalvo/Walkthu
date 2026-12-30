@@ -155,6 +155,8 @@ jobs:
 
       - name: Keep the results
         if: always()
+        # The pictures are for a person to look at. GitHub failing to take them is not a failed test.
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: android-sim-${{ matrix.api }}${{ matrix.installed && '-installed' || '' }}-${{ github.run_id }}-${{ github.run_attempt }}
