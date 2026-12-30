@@ -9,7 +9,7 @@ import { snapRotationDegrees } from "@/components/viewer/selection/rotation";
 import { MeasureScaleDialog } from "@/components/viewer/stroke-layer/measure-scale-dialog";
 import { huggedTextBoxSizePx } from "@/components/viewer/stroke-layer/text-box-layout";
 import { readTextboxAutoFit } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
-import { NewDocumentDialog } from "./new-document-dialog";
+import { NewDocumentPicker } from "./new-document-picker";
 import { AnnotationsSection } from "./settings-annotations-section";
 
 beforeEach(() => localStorage.clear());
@@ -69,8 +69,8 @@ it("starts Set page scale and a new blank document in the units picked", () => {
   render(<MeasureScaleDialog pageNumber={1} pageCount={1} lengthPt={null} currentScale={null} onApply={() => {}} onCalibrate={() => {}} onCancel={() => {}} />);
   expect(screen.getByRole("radio", { name: "1:100" }).getAttribute("aria-checked")).toBe("true");
   cleanup();
-  render(<NewDocumentDialog existingNames={[]} onCreate={async () => {}} onClose={() => {}} />);
-  expect(screen.getByRole("button", { name: /^Page size/ }).textContent).toContain("A4");
+  render(<NewDocumentPicker onFile={() => {}} onClose={() => {}} onSignIn={() => {}} />);
+  expect(screen.getByRole("button", { name: /^Page size/, hidden: true }).textContent).toContain("A4");
 });
 
 it("keeps a text box at the size drawn once Fit text boxes to their text is off", () => {

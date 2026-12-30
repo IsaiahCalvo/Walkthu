@@ -320,7 +320,7 @@ export function fractionOf(stops: readonly number[], value: number | null | unde
  * right, a thumb that snaps to the presets, `onSlide` on every step and
  * `onRelease` once at the end. `value` null = mixed: no thumb.
  * `continuous` ({ decimals }), owner 2026-12-21: a line width slides to any
- * size from the first stop to the last, on Survey's log scale (the vendored
+ * size from the first stop to the last, on Survey's size scale (the vendored
  * annotationSize.js), as Survey's phone sheet and both apps' size cards.
  */
 export function SheetScaleSlider({

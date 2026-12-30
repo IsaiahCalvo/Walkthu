@@ -328,7 +328,7 @@ export function WalkthroughCard({
         minHeight: density === "large" ? row.height : undefined,
       }}
     >
-      <span className="flex items-center justify-center px-2 empty:px-0 phone:px-0" data-ledger-cell="select">
+      <span className="flex items-center justify-center px-2 empty:px-0 phone:-ml-1 phone:-mr-2 phone:px-0" data-ledger-cell="select">
         {selectMode ? <SelectCheckbox checked={isSelected} /> : null}
       </span>
       <span className={DOCUMENT_PICTURE} data-ledger-cell="picture">
@@ -448,7 +448,10 @@ function MoreButton({
           ? "relative"
           : placement === "grid"
             ? "absolute z-10 right-2 top-2 border border-[var(--rule)] bg-[var(--paper-overlay)]"
-            : "absolute z-10 right-[6px] top-1/2 -translate-y-1/2 phone:right-auto phone:left-1"
+            : // On a phone the name starts 34px in. The dots stand in the
+              // middle of that strip (17px), as Survey's (KAL-1068); the
+              // tap box still runs 44px from the card's edge.
+              "absolute z-10 right-[6px] top-1/2 -translate-y-1/2 phone:right-auto phone:left-0 phone:pr-[10px]"
       }`}
     >
       <MoreDots />

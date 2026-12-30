@@ -40,7 +40,7 @@ import { requestPropertiesApply } from "./properties-panel-store";
 
 const THICKNESS_TICKS = [1, 2, 3, 6, 10, 50];
 const OPACITY_TICKS = [25, 50, 75, 100];
-const TEXT_SIZE_TICKS = [10, 12, 16, 20, 42, 64];
+const TEXT_SIZE_TICKS = [12, 24, 36, 48, 60, 72];
 const LINE_STYLES: readonly LineStyleOption[] = ["solid", "dashed", "dotted", "longDash", "dashDot", "cloud"];
 /** A callout's line has no long dash and no dash and dot (Survey). */
 const CALLOUT_LINE_STYLES: readonly LineStyleOption[] = ["solid", "dashed", "dotted", "cloud"];

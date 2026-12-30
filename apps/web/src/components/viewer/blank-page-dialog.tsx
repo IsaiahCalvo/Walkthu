@@ -15,7 +15,7 @@ import {
   DIALOG_TITLE,
   buttonClass,
 } from "../dialog-look";
-import { ChoiceRow, ORIENTATIONS } from "../upload/home/new-document-dialog";
+import { ChoiceRow, ORIENTATIONS } from "../upload/home/choice-row";
 
 const SAME = "same";
 const SIZE_OPTIONS = [

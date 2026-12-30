@@ -544,7 +544,7 @@ function SizeCard({
 
 /**
  * The size card's slider, as Survey's (src/components/AnnotationSizeControl.jsx
- * SizeSlider): a wedge filled to the thumb, on Survey's log scale (the vendored
+ * SizeSlider): a wedge filled to the thumb, on Survey's size scale (the vendored
  * annotationSize.js), so thin widths get most of the track. The field follows
  * the thumb; letting go sets the width once, so a drag is one change.
  */
