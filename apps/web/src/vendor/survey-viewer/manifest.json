@@ -664,6 +664,7 @@
     "src/hooks/useFileDropZone.d.ts",
     "src/hooks/useLoadoutTransition.d.ts",
     "src/hooks/usePenEraserFlip.d.ts",
+    "src/hooks/useScreenDensity.d.ts",
     "src/mobile/keyboardViewport.d.ts",
     "src/mobile/sheetMotionMath.d.ts",
     "src/services/pageThumbStore.d.ts",
