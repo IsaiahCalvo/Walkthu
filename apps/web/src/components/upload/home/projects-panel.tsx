@@ -561,6 +561,11 @@ function ProjectsPanelBody({
   const documentSearch = (
     <HomeSearchField label="Search documents" narrow compact={countInHeader} value={documentQuery} onChange={setDocumentQuery} />
   );
+  const settingsButton = !project || loose ? null : (
+    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={`${ICON_BUTTON} phone:-my-2 phone:-mr-[15px]`} onClick={() => setSettingsFor(project)}>
+      <HomeIcon name="settings" size={14} />
+    </button>
+  );
   const newInProject = project && !loose && project.role !== "viewer" && onFile ? (
     <button type="button" className={`${BUTTON_PRIMARY} ${countInHeader ? PHONE_CONTROL : ""}`} aria-label={uploading ? "Uploading…" : "New / Import in project"}
       disabled={uploading} onClick={() => setPicker({ project })}>
@@ -761,13 +766,11 @@ function ProjectsPanelBody({
                     </div>
                     {description ? <p data-project-description="" className="mt-0.5 truncate text-[12px] text-[var(--ink-muted)]">{description}</p> : null}
                   </div>
+                  {/* At the end of a phone's name line, so the buttons keep one line. */}
+                  {phone ? settingsButton : null}
                 </div>
                 <div className="flex min-w-0 max-w-full flex-[1_1_auto] flex-wrap items-center gap-2">
-                  {loose ? null : (
-                    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={`${ICON_BUTTON} phone:-ml-[15px]`} onClick={() => setSettingsFor(project)}>
-                      <HomeIcon name="settings" size={14} />
-                    </button>
-                  )}
+                  {phone ? null : settingsButton}
                   {countInHeader ? null : newInProject}
                   {loose ? null : (
                     <>

@@ -32,6 +32,7 @@ import { CountWords } from "./count-words";
 import { PhoneHeaderRow } from "./phone-header";
 import { opensOnTap, useHomePhone } from "./home-pointer";
 import { useHomeToast } from "./home-toast";
+import { PhoneArchiveMenu } from "./phone-archive-menu";
 import {
   allPicked,
   batchResultMessage,
@@ -144,7 +145,8 @@ export function archiveRowMeta(entry: ArchiveEntry, now = Date.now()): string {
   return [kind, archived ? `Archived ${archived}` : "", deletesInLabel(entry.expiresAt, now)].filter(Boolean).join(" · ");
 }
 
-const PHONE_ROW = "flex min-h-11 flex-wrap items-center gap-2 px-3 py-1 text-[13px] pointer-coarse:min-h-[52px]";
+/** Survey's phone card: the tick's column, the words, the picture at the end. */
+const PHONE_ROW = "grid min-h-[74px] w-full cursor-pointer grid-cols-[28px_minmax(0,1fr)_52px] items-center gap-2.5 p-2.5 text-left text-[13px]";
 /** Survey's Archive columns: tick, picture, Name, Type, Archived, Days
  * remaining, More (globals.css). The tick has its place whether or not
  * Select is on, so starting it moves nothing. */
@@ -472,7 +474,9 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
   ) : null;
 
   // Survey's type filter: a button that names what shows, and its Show menu.
-  const filterButton = entries?.length ? (
+  const filterButton = !entries?.length ? null : phone ? (
+    <PhoneArchiveMenu filters={FILTERS} filter={filter} onFilter={setFilter} sort={sort} onSort={setSort} />
+  ) : (
     <button
       type="button"
       data-testid="archive-filter"
@@ -482,14 +486,14 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
       onClick={(event) => {
         const button = event.currentTarget;
         const box = button.getBoundingClientRect();
-        setFilterAt((open) => (open ? null : { ...menuAtButton(button, filterTouch.current || phone, FILTER_MENU_WIDTH), endX: undefined, x: box.left }));
+        setFilterAt((open) => (open ? null : { ...menuAtButton(button, filterTouch.current, FILTER_MENU_WIDTH), endX: undefined, x: box.left }));
       }}
       className={`${DOCUMENT_EXPORT} min-w-[92px] justify-start! gap-1.5`}
     >
       <HomeIcon name="filter" size={12} style={{ width: 12, height: 12 }} />
       <span className="truncate">{filter === "all" ? "All types" : FILTERS.find(({ id }) => id === filter)?.label}</span>
     </button>
-  ) : null;
+  );
 
   const pane = (entry: ArchiveEntry, leaving = false) => (
     <ArchivePreviewPane
@@ -530,9 +534,10 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
         )}
         {/* Nothing to search: a phone's head is the title's row alone (Survey). */}
         <div className={`${PAGE_HEAD_ACTIONS} ${phoneHead && entries?.length === 0 ? "hidden" : ""} ${phoneHead ? PHONE_HEAD_ACTIONS : "phone:w-full phone:flex-wrap"}`}>
-          {phoneHead && selectMode ? null : filterButton}
+          {phone ? null : filterButton}
           {/* On a phone the Select-mode actions take the search field's row. */}
           {phoneHead && selectMode ? selectBar : entries?.length === 0 ? null : <HomeSearchField shortcut label="Search archive" value={query} onChange={setQuery} />}
+          {phone && !(phoneHead && selectMode) ? filterButton : null}
         </div>
       </header>
       <div
@@ -583,25 +588,27 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
             </div>
           ) : (
             <>
-              <div role="presentation" className={`${LEDGER_HEAD} rounded-t-[10px] ${phone ? "flex items-center gap-2.5 px-3" : GRID}`}>
-                {selectMode ? (
-                  <span className={phone ? "-mx-[15px] -my-[7px] flex" : "-my-[7px] flex justify-center"}>
-                    <SelectAllBox count={picked.length} total={visibleKeys.length} onToggleAll={onToggleAll} />
+              {phone ? null : (
+                <div role="presentation" className={`${LEDGER_HEAD} rounded-t-[10px] ${GRID}`}>
+                  {selectMode ? (
+                    <span className="-my-[7px] flex justify-center">
+                      <SelectAllBox count={picked.length} total={visibleKeys.length} onToggleAll={onToggleAll} />
+                    </span>
+                  ) : <span />}
+                  <span />
+                  <span className="px-[14px]">
+                    <SortHead label="Name" active={sort.key === "name"} dir={sort.dir}
+                      onClick={() => setSort((now) => ({ key: "name", dir: now.key === "name" && now.dir === "asc" ? "desc" : "asc" }))} />
                   </span>
-                ) : phone ? null : <span />}
-                {phone ? null : <span />}
-                <span className={phone ? "" : "px-[14px]"}>
-                  <SortHead label="Name" active={sort.key === "name"} dir={sort.dir}
-                    onClick={() => setSort((now) => ({ key: "name", dir: now.key === "name" && now.dir === "asc" ? "desc" : "asc" }))} />
-                </span>
-                {phone ? null : <span className="archive-col-type">Type</span>}
-                <span className={phone ? "ml-auto" : ""}>
-                  <SortHead label="Archived" active={sort.key === "archived"} dir={sort.dir}
-                    onClick={() => setSort((now) => ({ key: "archived", dir: now.key === "archived" && now.dir === "desc" ? "asc" : "desc" }))} />
-                </span>
-                {phone ? null : <span>Days remaining</span>}
-                {phone ? null : <span />}
-              </div>
+                  <span className="archive-col-type">Type</span>
+                  <span>
+                    <SortHead label="Archived" active={sort.key === "archived"} dir={sort.dir}
+                      onClick={() => setSort((now) => ({ key: "archived", dir: now.key === "archived" && now.dir === "desc" ? "asc" : "desc" }))} />
+                  </span>
+                  <span>Days remaining</span>
+                  <span />
+                </div>
+              )}
               <ul className={phone ? "divide-y divide-[var(--rule)]" : ""} aria-label="Archived documents, projects and templates">
                 {visible.map((entry) => {
                   const isPicked = selected.has(entry.key);
@@ -615,15 +622,23 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                     onContextMenu: onRowMenu(entry),
                     onMouseDown: (event: MouseEvent) => { if (event.shiftKey || event.metaKey || event.ctrlKey) event.preventDefault(); },
                   };
+                  const art = project || entry.kind === "template" ? <HomeIcon name={project ? "folder" : "template"} size={24} style={{ width: 24, height: 24 }} /> : (
+                      <RowPictureHeight.Provider value={ROW_THUMB}>
+                        <RowPictureMaxWidth.Provider value={46}>
+                          <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={entry.thumbnail} variant="row" />
+                        </RowPictureMaxWidth.Provider>
+                      </RowPictureHeight.Provider>
+                    );
                   if (phone) {
                     return (
-                      <li key={entry.key} className={PHONE_ROW} style={{ background: isPicked ? "var(--bg-elev-3)" : undefined }}>
-                        <button {...pick} className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 py-1 text-left">
-                          {selectMode ? <SelectCheckbox checked={isPicked} /> : null}
-                          <span className="flex min-w-0 flex-1 flex-col">
-                            <span className="break-words font-medium text-[var(--ink)]" data-archive-name="">{entry.name}</span>
-                            <span className="text-[12px] leading-[1.4] text-[var(--ink-muted)]" data-archive-meta="">{archiveRowMeta(entry)}</span>
+                      <li key={entry.key} style={{ background: isPicked ? "var(--bg-elev-3)" : undefined }}>
+                        <button {...pick} className={PHONE_ROW}>
+                          <span className="grid place-items-center">{selectMode ? <SelectCheckbox checked={isPicked} /> : null}</span>
+                          <span className="flex min-w-0 flex-col">
+                            <span className="truncate font-bold text-[var(--ink)]" data-archive-name="">{entry.name}</span>
+                            <span className="mt-1 text-[11px] leading-[1.35] text-[var(--ink-muted)]" data-archive-meta="">{archiveRowMeta(entry)}</span>
                           </span>
+                          <span className="grid place-items-center text-[var(--ink-muted)]">{art}</span>
                         </button>
                       </li>
                     );
@@ -636,13 +651,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                       <button {...pick} aria-label={entry.name} className="absolute inset-0 cursor-pointer" />
                       <span className="pointer-events-none relative flex justify-center">{selectMode ? <SelectCheckbox checked={isPicked} /> : null}</span>
                       <span className="pointer-events-none relative flex justify-center text-[var(--ink-muted)]">
-                        {project || entry.kind === "template" ? <HomeIcon name={project ? "folder" : "template"} size={24} style={{ width: 24, height: 24 }} /> : (
-                          <RowPictureHeight.Provider value={ROW_THUMB}>
-                            <RowPictureMaxWidth.Provider value={46}>
-                              <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={entry.thumbnail} variant="row" />
-                            </RowPictureMaxWidth.Provider>
-                          </RowPictureHeight.Provider>
-                        )}
+                        {art}
                       </span>
                       <span className="pointer-events-none relative flex min-w-0 items-center px-[14px]">
                         <span className="truncate text-[13px] font-semibold text-[var(--ink)]" data-archive-name="">{entry.name}</span>
