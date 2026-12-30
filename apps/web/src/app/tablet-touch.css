@@ -71,6 +71,12 @@
       --chrome-colour-gap: 18px;
     }
 
+    /* Every row of a menu; the small ones carry their own height. */
+    [role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]) {
+      min-height: 44px !important;
+      box-sizing: border-box;
+    }
+
     [data-testid="viewer-tool-subrow"] .quick-style--colours {
       gap: var(--chrome-colour-gap);
     }

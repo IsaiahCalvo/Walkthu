@@ -79,8 +79,10 @@ const CommentBox = forwardRef<
     keepKey: string;
     onCancel: () => void;
     onCanSubmit?: (can: boolean) => void;
+    /** A new number: Comment was pressed for a box that is already open. */
+    asked?: number;
   }
->(function CommentBox({ people, placeholder, initial = "", initialMentions = [], submitLabel, inline = false, keepKey, onSubmit, onCancel, onCanSubmit }, ref) {
+>(function CommentBox({ people, placeholder, initial = "", initialMentions = [], submitLabel, inline = false, keepKey, onSubmit, onCancel, onCanSubmit, asked }, ref) {
   // Words left here by a reload, Back, or a phone that ended the app.
   const [kept] = useState(() => readKeptWords(keepKey));
   const [text, setText] = useState(kept?.text ?? initial);
@@ -142,7 +144,7 @@ const CommentBox = forwardRef<
     const area = areaRef.current;
     area?.focus({ preventScroll: true });
     area?.setSelectionRange(area.value.length, area.value.length);
-  }, []);
+  }, [asked]);
 
   return (
     <div className={`comments-box${inline ? " comments-box--inline" : ""}`}>
@@ -433,6 +435,7 @@ export function CommentsPanel({
   const [highlightId, setHighlightId] = useState<string | null>(null);
   // The thread last shown on the page stays marked.
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
+  const [asked, setAsked] = useState(0);
   const [pendingRequest, setPendingRequest] = useState<OpenCommentsRequest | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const shown = view === "resolved" ? lists.resolved : lists.open;
@@ -487,6 +490,7 @@ export function CommentsPanel({
     if (!pendingRequest || status === "loading" || status === "idle") return;
     queueMicrotask(() => {
       setPendingRequest(null);
+      setAsked((count) => count + 1);
       const { annotationId, commentId, floorId, importedMark, pageIndex } = pendingRequest;
       setReplyingTo(null);
       if (commentId) {
@@ -652,6 +656,7 @@ export function CommentsPanel({
         {canReply && replyingTo === thread.id ? (
           <div className="comments-reply">
             <CommentBox
+              asked={asked}
               people={people}
               placeholder="Reply. Type @ to mention someone."
               submitLabel="Reply"
@@ -716,6 +721,7 @@ export function CommentsPanel({
             </div>
             <CommentBox
               key={JSON.stringify(draft)}
+              asked={asked}
               people={people}
               placeholder="Add a comment. Type @ to mention someone."
               submitLabel="Post"

@@ -97,6 +97,20 @@ describe("Comments panel", () => {
     expect(rpc).toHaveBeenCalledWith("add_annotation_comment", expect.objectContaining({ p_annotation_id: MARK, p_body: "Move this camera" }));
   });
 
+  it("puts the cursor back in the box when Comment is pressed again for the same mark", async () => {
+    renderPanel();
+    const ask = () => act(() => requestOpenComments({ walkthroughId: W, annotationId: MARK, floorId: "f", pageIndex: 0 }));
+    ask();
+    const box = await screen.findByLabelText<HTMLTextAreaElement>("Add a comment. Type @ to mention someone.");
+    fireEvent.change(box, { target: { value: "Move this" } });
+    box.blur();
+    expect(document.activeElement).not.toBe(box);
+    ask();
+    await waitFor(() => expect(document.activeElement).toBe(box));
+    expect(box.value).toBe("Move this");
+    expect(box.selectionStart).toBe(9);
+  });
+
   it("opens a focused composer on the imported shape and restores only its thread on reload", async () => {
     const scope = { walkthroughId: W, floorId: "f", pageIndex: 0, assetId: "a", sourceAssetId: "s" };
     const rect = { id: "8R", subtype: "Square" };
