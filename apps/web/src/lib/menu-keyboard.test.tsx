@@ -31,7 +31,7 @@ describe("the Share menu from the keyboard (#952)", () => {
 
   it("puts focus on the first row when it opens", () => {
     open();
-    expect(label(active())).toBe("Share…");
+    expect(label(active())).toBe("Invite people or copy link…");
   });
 
   it("moves between rows with the arrows, Home and End, and wraps", () => {

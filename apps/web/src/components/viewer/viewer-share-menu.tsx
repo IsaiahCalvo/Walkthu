@@ -217,7 +217,7 @@ export function ViewerShareMenu({
       className={SHARE_MENU_ROW}
     >
       <ShareRowIcon />
-      Share…
+      Invite people or copy link…
       {deviceFile ? (
         <span className="ml-auto pl-3 text-[11px] text-[var(--ink-muted)]">Needs an account</span>
       ) : null}
