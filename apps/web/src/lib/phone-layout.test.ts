@@ -17,10 +17,10 @@ describe("the phone rule (Survey's layoutMode)", () => {
 
   it("is the same media string Survey uses", () => {
     expect(PHONE_LAYOUT_MEDIA).toBe(
-      "screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5)",
+      "screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5)",
     );
     expect(DESKTOP_LAYOUT_MEDIA).toBe(
-      "screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5))))",
+      "screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) and (not (hover: none)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5))))",
     );
   });
 
@@ -86,10 +86,12 @@ describe("the phone rule (Survey's layoutMode)", () => {
         const count = (text: string) => rule.split(text).length - 1;
         const where = `${file.slice(web.length)} ${rule}`;
         for (const side of ["width", "height"]) {
-          expect(count(`(max-device-${side}: 599px) and (any-pointer: coarse)`), where)
-            .toBe(count(`(max-device-${side}: 599px) and (pointer: coarse)`));
+          for (const half of ["(any-pointer: coarse)", "(hover: none)"]) {
+            expect(count(`(max-device-${side}: 599px) and ${half}`), where)
+              .toBe(count(`(max-device-${side}: 599px) and (pointer: coarse)`));
+          }
         }
-        expect(count("(not (pointer: coarse)) and (not ((any-pointer: coarse)"), where).toBe(count("(not (pointer: coarse))"));
+        expect(count("(not (pointer: coarse)) and (not (hover: none)) and (not ((any-pointer: coarse)"), where).toBe(count("(not (pointer: coarse))"));
       }
     }
   });
@@ -125,9 +127,9 @@ describe("the phone rule (Survey's layoutMode)", () => {
     for (const file of files) {
       const source = readFileSync(file, "utf8");
       const where = file.slice(web.length);
-      expect(source, where).not.toMatch(/max-device-(width|height): 599px\)(?! and \(pointer: coarse\)| and \(any-pointer: coarse\) and \((max|min)-device-aspect-ratio: )/);
+      expect(source, where).not.toMatch(/max-device-(width|height): 599px\)(?! and \(pointer: coarse\)| and \(hover: none\)| and \(any-pointer: coarse\) and \((max|min)-device-aspect-ratio: )/);
       for (const [rule] of source.matchAll(/@media[^{]*min-device-height: 600px[^{]*\{/g)) {
-        expect(rule, where).toContain("screen and (not (pointer: coarse)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5))))");
+        expect(rule, where).toContain("screen and (not (pointer: coarse)) and (not (hover: none)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5))))");
       }
     }
   });

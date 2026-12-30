@@ -110,7 +110,7 @@
    size of the one it replaces and the pill keeps its width: a wider pill
    pushed the whole header down a row on a small phone (Survey's rule,
    KAL-1018). */
-@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   .phone-header-pages__input {
     --phone-page-input-raised-w: calc(var(--phone-page-digits, 3) * 1ch + 2px);
     width: var(--phone-page-input-raised-w);

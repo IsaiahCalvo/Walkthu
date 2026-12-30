@@ -395,7 +395,7 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(quickBarCss).toMatch(/\.selection-quick-bar \{[^}]*-webkit-overflow-scrolling: touch;/s);
     expect(quickBarCss).toMatch(/\.selection-quick-bar__button \{[^}]*flex: 0 0 auto;/s);
     expect(quickBarCss).toMatch(/\.selection-quick-bar__popover \{[^}]*position: fixed;[^}]*z-index: 101;/s);
-    const phoneMedia = quickBarCss.match(/@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\), screen and \(max-device-width: 599px\) and \(any-pointer: coarse\) and \(max-device-aspect-ratio: 5\/9\), screen and \(max-device-height: 599px\) and \(any-pointer: coarse\) and \(min-device-aspect-ratio: 9\/5\), \(pointer: coarse\) \{[\s\S]*?\n\}/)?.[0];
+    const phoneMedia = quickBarCss.match(/@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\), screen and \(max-device-width: 599px\) and \(hover: none\), screen and \(max-device-height: 599px\) and \(hover: none\), screen and \(max-device-width: 599px\) and \(any-pointer: coarse\) and \(max-device-aspect-ratio: 5\/9\), screen and \(max-device-height: 599px\) and \(any-pointer: coarse\) and \(min-device-aspect-ratio: 9\/5\), \(pointer: coarse\) \{[\s\S]*?\n\}/)?.[0];
     expect(phoneMedia).toBeTruthy();
     expect(phoneMedia).toMatch(/\.selection-quick-bar__button \{[^}]*width: 44px;[^}]*height: 44px;/s);
   });

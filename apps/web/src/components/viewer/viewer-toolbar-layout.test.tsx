@@ -362,7 +362,7 @@ describe("ViewerToolbar Survey layout", () => {
 
     // On a computer the grid centres the row, so no margin may push its last tools out of sight.
     expect(css).toMatch(
-      /@media screen and \(min-device-width: 600px\) and \(min-device-height: 600px\), screen and \(not \(pointer: coarse\)\) and \(not \(\(any-pointer: coarse\) and \(\(max-device-aspect-ratio: 5\/9\) or \(min-device-aspect-ratio: 9\/5\)\)\)\) \{\s*\.viewer-tool-groups \{\s*margin-inline-start: 0;/,
+      /@media screen and \(min-device-width: 600px\) and \(min-device-height: 600px\), screen and \(not \(pointer: coarse\)\) and \(not \(hover: none\)\) and \(not \(\(any-pointer: coarse\) and \(\(max-device-aspect-ratio: 5\/9\) or \(min-device-aspect-ratio: 9\/5\)\)\)\) \{\s*\.viewer-tool-groups \{\s*margin-inline-start: 0;/,
     );
 
     // Wide edit widths (idle right cluster: Pin + Share + divider + Start ≈ 156px right inset).
