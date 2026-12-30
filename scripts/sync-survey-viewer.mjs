@@ -150,6 +150,7 @@ export const CONFIG = Object.freeze({
     "src/utils/rotateGrabberRoom.js",
     "src/utils/rotationInputHelpers.js",
     "src/utils/snapGuides.js",
+    "src/utils/squareSnap.js",
     "src/utils/swipeActions.js",
     "src/utils/excel/excel-pages.ts",
     "src/utils/visio/visio-page-import.ts",
@@ -183,8 +184,8 @@ export const CONFIG = Object.freeze({
   // them too. They import nothing but each other, and are copied like the rest.
   shared: [
     "supabase/functions/_shared/annotationToolCatalog.js",
-    "supabase/functions/_shared/suite/pdfShownBox.js",
     "supabase/functions/_shared/suite/walkMarkup.js",
+    "supabase/functions/_shared/suite/pdfShownBox.js",
     "supabase/functions/_shared/utils/arrayExtrema.js",
     "supabase/functions/_shared/utils/cloudAnnotationGeometry.js",
     "supabase/functions/_shared/utils/counterGeometry.js",

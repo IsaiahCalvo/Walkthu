@@ -21,6 +21,7 @@ export {
   SNAP_MARK_HALF_PX,
   snapFeatures as moveFeatures,
   unionBox as unionSnapBox,
+  withSquareGuide,
 } from "@/vendor/survey-viewer/src/utils/snapGuides.js";
 export type {
   SnapBox,
@@ -139,7 +140,7 @@ export function snapResize(
   threshold: number,
 ) {
   const e = boxEdges(box);
-  if (!e) return { scaleX: resize.scaleX, scaleY: resize.scaleY, guides: null };
+  if (!e) return { scaleX: resize.scaleX, scaleY: resize.scaleY, guides: null, heldX: false, heldY: false };
   const mapX = (x: number, s: number) => resize.anchorX + (x - resize.anchorX) * s;
   const mapY = (y: number, s: number) => resize.anchorY + (y - resize.anchorY) * s;
   const sourceX = dragged.x ? e[dragged.x] : null;
@@ -179,5 +180,11 @@ export function snapResize(
     width: Math.abs(mapX(e.right, scaleX) - mapX(e.left, scaleX)),
     height: Math.abs(mapY(e.bottom, scaleY) - mapY(e.top, scaleY)),
   };
-  return { scaleX, scaleY, guides: buildSnapGuides(shown, shownFeatures, targets) };
+  return {
+    scaleX,
+    scaleY,
+    guides: buildSnapGuides(shown, shownFeatures, targets),
+    heldX: offset.snappedX,
+    heldY: offset.snappedY,
+  };
 }

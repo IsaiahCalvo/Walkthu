@@ -11,6 +11,8 @@ export function buildArrowheadRenderSpec(
   angleDeg: number,
   color: string,
   strokeWidth: number,
-  options?: { geometry?: string | null; fill?: string | null },
+  options?: { geometry?: string | null; fill?: string | null; length?: number | null },
 ): ArrowheadRenderSpec;
-export function lineEndingBodyInset(style: string, strokeWidth: number, geometry?: string | null): number;
+export function lineEndingBodyInset(style: string, strokeWidth: number, geometry?: string | null, length?: number | null): number;
+export const HEAD_LENGTH_SHARE: number;
+export function pathLength(points: readonly { x: number; y: number }[]): number;

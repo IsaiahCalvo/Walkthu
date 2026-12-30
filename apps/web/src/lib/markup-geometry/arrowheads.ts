@@ -1,8 +1,10 @@
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import {
+  HEAD_LENGTH_SHARE,
   LINE_ENDING_SET_DRAWBOARD,
   buildArrowheadRenderSpec,
   lineEndingBodyInset,
+  pathLength,
 } from "@/vendor/survey-viewer/src/utils/lineRenderHelpers.js";
 
 export type HeadPoint = { x: number; y: number };
@@ -13,13 +15,15 @@ export type ArrowheadPart =
 /**
  * One end of a line, from Survey's own heads: every size is a number of line
  * widths, with the head's tip on the line's end. `from` is the next point in
- * along the line. Empty for "none" or a zero-length end.
+ * along the line. Empty for "none" or a zero-length end. `length` is the whole
+ * line's: a head keeps to Survey's share of it, so a short arrow has a small one.
  */
 export function arrowheadParts(
   style: ArrowheadStyle | undefined,
   tip: HeadPoint,
   from: HeadPoint,
   strokeWidth: number,
+  length?: number | null,
 ): ArrowheadPart[] {
   if (!style || style === "none") return [];
   const dx = tip.x - from.x;
@@ -28,6 +32,7 @@ export function arrowheadParts(
   const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
   const spec = buildArrowheadRenderSpec(style, tip.x, tip.y, angle, "#000", strokeWidth, {
     geometry: LINE_ENDING_SET_DRAWBOARD,
+    length,
   });
   return (spec.shapes ?? []).map((shape) =>
     shape.type === "circle"
@@ -36,9 +41,18 @@ export function arrowheadParts(
   );
 }
 
-/** A callout's head is max(8, 3 x line width) points across, as Survey's. */
-export function calloutHeadSize(strokeWidth: number, unitsPerPt = 1) {
-  return Math.max(8 * unitsPerPt, strokeWidth * 3);
+/**
+ * A callout's head is max(8, 3 x line width) points across, as Survey's, held
+ * to its share of the leg it sits on (`legLength`).
+ */
+export function calloutHeadSize(strokeWidth: number, unitsPerPt = 1, legLength = Infinity) {
+  return Math.min(Math.max(8 * unitsPerPt, strokeWidth * 3), HEAD_LENGTH_SHARE * legLength);
+}
+
+/** The outline of that head: at least 2 points, thinner on a head that shrank. */
+export function calloutHeadStroke(leader: readonly HeadPoint[], strokeWidth: number, unitsPerPt = 1) {
+  const size = calloutHeadSize(strokeWidth, unitsPerPt, pathLength(leader.slice(0, 2)));
+  return Math.max(strokeWidth, Math.min(2 * unitsPerPt, size / 4));
 }
 
 /** The head at a callout's tip. `unitsPerPt` is the drawing units in one point. */
@@ -56,7 +70,7 @@ export function calloutHeadParts(
   if (!(length > 0)) return [];
   const cos = dx / length;
   const sin = dy / length;
-  const size = calloutHeadSize(strokeWidth, unitsPerPt);
+  const size = calloutHeadSize(strokeWidth, unitsPerPt, length);
   const half = size / 2;
   // Local frame: +x runs out of the line through the tip.
   const at = (lx: number, ly: number): HeadPoint => ({
@@ -123,17 +137,22 @@ export function circlePolyline(part: Extract<ArrowheadPart, { type: "circle" }>,
   });
 }
 
-/** Both ends of an open path: the start head points back past point 0. */
+/**
+ * Both ends of an open path: the start head points back past point 0. The
+ * heads keep to their share of the whole path; a picker's sample passes a null
+ * length to show them at full size.
+ */
 export function pathArrowheads(
   points: HeadPoint[],
   start: ArrowheadStyle | undefined,
   end: ArrowheadStyle | undefined,
   strokeWidth: number,
+  length: number | null = pathLength(points),
 ): ArrowheadPart[] {
   if (points.length < 2) return [];
   return [
-    ...arrowheadParts(start, points[0]!, points[1]!, strokeWidth),
-    ...arrowheadParts(end, points.at(-1)!, points.at(-2)!, strokeWidth),
+    ...arrowheadParts(start, points[0]!, points[1]!, strokeWidth, length),
+    ...arrowheadParts(end, points.at(-1)!, points.at(-2)!, strokeWidth, length),
   ];
 }
 
@@ -146,9 +165,10 @@ export function shaftBetweenHeads(
   start: ArrowheadStyle | undefined,
   end: ArrowheadStyle | undefined,
   strokeWidth: number,
+  length: number | null = pathLength(points),
 ): HeadPoint[] {
   const inset = (style: ArrowheadStyle | undefined) =>
-    style && style !== "none" ? lineEndingBodyInset(style, strokeWidth, LINE_ENDING_SET_DRAWBOARD) : 0;
+    style && style !== "none" ? lineEndingBodyInset(style, strokeWidth, LINE_ENDING_SET_DRAWBOARD, length) : 0;
   return trimPath(points, inset(start), inset(end));
 }
 
@@ -160,7 +180,8 @@ export function calloutLeaderBody(
   unitsPerPt = 1,
 ): HeadPoint[] {
   const tucked = style === "solidTriangle" || style === "openTriangle";
-  return tucked ? trimPath(points, calloutHeadSize(strokeWidth, unitsPerPt) / 3, 0) : points;
+  if (!tucked) return points;
+  return trimPath(points, calloutHeadSize(strokeWidth, unitsPerPt, pathLength(points.slice(0, 2))) / 3, 0);
 }
 
 /** Takes a length off each end of an open path, never past its other end. */
