@@ -23,11 +23,13 @@ function isEligible(url: URL): boolean {
   );
 }
 
-// A page that stays on the legacy host still calls its own /api and loads its
-// manifest. Redirecting those to another origin breaks them, because the CSP
-// (connect-src 'self', manifest via default-src 'self') blocks the new origin.
+// A page on the legacy host calls its own /api and loads its own files: the
+// app's script has to run there before it can move the page on. Redirecting
+// those to another origin breaks them, because the CSP (script-src, style-src
+// and connect-src 'self') blocks the new origin and the page stays blank.
+const SAME_SITE_PATHS = ["/api", "/assets", "/cmaps", "/standard_fonts", "/storage", "/manifest.webmanifest"];
 function isSameSiteSubresource(pathname: string): boolean {
-  return isPathOrChild(pathname, "/api") || pathname === "/manifest.webmanifest";
+  return SAME_SITE_PATHS.some((path) => isPathOrChild(pathname, path));
 }
 
 export function legacyDomainRedirect(method: string, url: URL): Response | null {

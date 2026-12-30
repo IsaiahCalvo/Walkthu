@@ -62,6 +62,11 @@ describe.each([
     ["GET", "https://walkthru.tools/api/_page-data/bootstrap"],
     ["GET", "https://walkthru.tools/api/_page-data/auth-state"],
     ["GET", "https://walkthru.tools/manifest.webmanifest"],
+    ["GET", "https://walkthru.tools/assets/index-abc123.js"],
+    ["GET", "https://www.walkthru.tools/assets/index-abc123.css"],
+    ["GET", "https://walkthru.tools/cmaps/78-H.bcmap"],
+    ["GET", "https://walkthru.tools/standard_fonts/FoxitSans.pfb"],
+    ["GET", "https://walkthru.tools/storage/v1/object/sign/walkthrough-assets/a.pdf"],
   ])("keeps normal handling for %s %s", async (method, url) => {
     const response = await request(url, method);
 
