@@ -15,6 +15,8 @@ follows the same rules as Survey's and Plot's:
   what failed, why, and what to do (KAL-1003).
 - `serverReachable.js` (Survey `src/utils/`): whether the server answers, not
   just whether the browser says it is online (KAL-1018).
+- `kalvoeAccounts.js` (Survey `src/utils/`): the one Kal Voe sign-in page,
+  accounts.kalvoe.com: who goes there, and the way back (KAL-1057).
 - `quickOfflineAuth.js`, `signedInRequestGuard.js` (Survey `src/utils/`): a
   sign-in that ran out with no internet doesn't hold the app, and no read goes
   out signed out while a sign-in is saved (KAL-1038).
