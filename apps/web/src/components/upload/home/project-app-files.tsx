@@ -1,5 +1,6 @@
 "use client";
 
+import { TryAgainButton } from "@/components/try-again-button";
 import Link from "next/link";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { webReleaseChannel } from "@/lib/release-channel";
@@ -79,7 +80,7 @@ export function ProjectAppFiles({
       {sentFiles === "failed" ? (
         <div role="alert" className={`flex min-h-11 items-center gap-3 px-2.5 py-1 phone:px-0 ${PAGE_COUNT}`}>
           <span>Could not load the files sent from {app}.</span>
-          <button type="button" className={BUTTON} onClick={onRetrySent}>Try again</button>
+          <TryAgainButton className={BUTTON} onAgain={() => onRetrySent?.()} />
         </div>
       ) : files.length ? null : (
         <p className={`flex min-h-11 items-center px-2.5 py-1 phone:px-0 ${PAGE_COUNT}`}>

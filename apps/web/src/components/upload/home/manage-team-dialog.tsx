@@ -1,5 +1,6 @@
 "use client";
 
+import { TryAgainButton } from "@/components/try-again-button";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DIALOG_FOOT, buttonClass } from "@/components/dialog-look";
 import { ValueSelect } from "@/components/ui/value-select";
@@ -308,7 +309,7 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
           {loadFailed && !team ? (
             <div role="alert" className="flex flex-col items-start gap-2 px-2.5 py-[18px] text-[12px] text-[var(--ink-muted)]">
               <p>{loadFailed}</p>
-              <button type="button" className={buttonClass("ghost")} onClick={reload}>Try again</button>
+              <TryAgainButton className={buttonClass("ghost")} onAgain={reload} />
             </div>
           ) : !team ? <p role="status" className="px-2.5 py-[18px] text-[12px] text-[var(--ink-muted)]">Loading team…</p> : null}
           {shown.map((member) => {

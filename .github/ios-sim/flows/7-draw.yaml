@@ -31,9 +31,17 @@ name: 7-draw
     visible: "Close"
     timeout: 60000
     optional: true
-- tapOn:
-    text: "Close"
-    optional: true
+# A press on the tip while it is still coming in is lost: press until it is gone.
+- repeat:
+    times: 4
+    while:
+      visible: "Close"
+    commands:
+      - tapOn:
+          text: "Close"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
 - extendedWaitUntil:
     visible: "Email.*"
     timeout: 30000

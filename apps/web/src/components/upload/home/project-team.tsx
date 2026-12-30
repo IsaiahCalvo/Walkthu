@@ -1,5 +1,6 @@
 "use client";
 
+import { TryAgainButton } from "@/components/try-again-button";
 import { accountFace } from "@/lib/account-face";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
@@ -72,7 +73,7 @@ export function ProjectTeamColumn({ team, userId, failed, onRetry }: { team: Pro
       ) : failed ? (
         <div role="alert" className="flex flex-col items-start gap-2">
           <p className={PAGE_COUNT}>Could not load the team.</p>
-          <button type="button" className={BUTTON} onClick={onRetry}>Try again</button>
+          <TryAgainButton className={BUTTON} onAgain={onRetry} />
         </div>
       ) : (
         <Skeleton label="Loading team…" className="grid gap-2">

@@ -45,9 +45,13 @@ name: 5c-google
 - extendedWaitUntil:
     notVisible: "Use this account"
     timeout: 30000
+# Signed in, the app comes back to the drawing this account had open, or to the
+# test page when it had none.
 - extendedWaitUntil:
-    visible: "Open the walk"
+    visible: "Open the walk|Record"
     timeout: 60000
 - assertNotVisible: "Welcome back"
+- takeScreenshot: 5c-back
+- runFlow: parts/home.yaml
 - assertVisible: "Shell: signed in true.*"
 - takeScreenshot: 5c-signed-in

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTryAgainWhenBack } from "@/components/try-again-button";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UserIdentity } from "@supabase/supabase-js";
 import { connectDrive, driveCall, driveConnectionStatus, isDriveError, type DriveProvider } from "@/lib/microsoft-drive";
@@ -128,6 +129,9 @@ export function ConnectedServices({ email }: { email: string }) {
     load().catch(() => { if (!cancelled) setError("Could not load your linked accounts."); });
     return () => { cancelled = true; };
   }, [load, attempt]);
+
+  // A drive that could not be asked is asked again when the signal returns.
+  useTryAgainWhenBack(!busy && Object.values(drives).some((drive) => drive?.unknown), () => setAttempt((value) => value + 1));
 
   async function act(row: AccountRow) {
     const company = COMPANIES.find(({ key }) => key === row.key);

@@ -1,5 +1,6 @@
 "use client";
 
+import { TryAgainButton } from "@/components/try-again-button";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { PhoneSheet } from "@/components/phone-sheet";
@@ -213,7 +214,7 @@ export function MoveToProjectDialog({
           {loadFailed ? (
             <div role="alert" className="flex items-center gap-2 p-3 text-[12px] text-[var(--ink-muted)]">
               Could not load projects.
-              <button type="button" className={buttonClass("ghost", "xs")} onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+              <TryAgainButton className={buttonClass("ghost", "xs")} onAgain={() => setAttempt((n) => n + 1)} />
             </div>
           ) : projects === null ? (
             <p role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">Loading projects…</p>
