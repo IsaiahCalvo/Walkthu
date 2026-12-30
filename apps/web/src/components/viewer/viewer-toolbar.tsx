@@ -38,6 +38,7 @@ import { getStrokeStyleStore, textMarkOf, useStrokeStyles } from "./stroke-layer
 import { useIsReadonly } from "./viewer-mode";
 import { revealRailTools, revealToolStrip, useScrollEdgeFade } from "./use-scroll-edge-fade";
 import { usePhoneHeaderFit } from "./use-phone-header-fit";
+import { useToolRowPlace } from "./use-tool-row-place";
 import "./phone-rail.css";
 import type { ShapeToolId } from "./stroke-layer/shape-geometry";
 import {
@@ -826,6 +827,8 @@ export function ViewerToolbar({
   // when they have no room between the two sides (use-phone-header-fit.ts).
   const [headerGrid, setHeaderGrid] = useState<HTMLDivElement | null>(null);
   usePhoneHeaderFit(headerGrid, toolsInRail);
+  // Draw to Insert never move when another set of tools comes in (Survey).
+  const toolRowLeft = useToolRowPlace(headerGrid, !isPhone && !isReadonly);
   // Select's Box / Lasso / Text stand in the phone's strip, not the rail.
   const pickedTextMark = strokePicked ? selectedStrokeStyle?.textMark : undefined;
   const { wordsPicked } = useTextMarkFocus();
@@ -983,7 +986,8 @@ export function ViewerToolbar({
         >
           <div
             data-testid="viewer-tool-row"
-            className={`flex items-center viewer-tool-groups${toolsInRail ? " flex-col gap-0" : " min-w-max gap-[var(--chrome-tool-gap)]"}${isReadonly ? " viewer-tool-groups--readonly" : ""}`}
+            style={toolRowLeft === null ? undefined : { marginLeft: toolRowLeft, marginRight: 0 }}
+            className={`flex items-center desk:mx-auto viewer-tool-groups${toolsInRail ? " flex-col gap-0" : " min-w-max gap-[var(--chrome-tool-gap)]"}${isReadonly ? " viewer-tool-groups--readonly" : ""}`}
           >
             <ToolbarToolButton
               tool={panTool}
@@ -1016,6 +1020,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Draw"
+                    data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "draw"}
                     onClick={(event) => openGroup(drawTool.id, event.currentTarget, event.detail === 0)}
@@ -1028,6 +1033,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Shapes"
+                    data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "shapes"}
                     onClick={(event) => openGroup(shapeTool.id, event.currentTarget, event.detail === 0)}
@@ -1040,6 +1046,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Text"
+                    data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "text"}
                     onClick={(event) => openGroup(textTool.id, event.currentTarget, event.detail === 0)}
@@ -1052,6 +1059,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Measure"
+                    data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "measure"}
                     onClick={(event) => {
@@ -1072,6 +1080,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Insert"
+                    data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "insert"}
                     onClick={(event) => openGroup(lastInsertTool, event.currentTarget, event.detail === 0)}
@@ -1360,9 +1369,9 @@ export function ViewerToolbar({
       // mobile-pdf-header: Survey's own cards (RailFlyout.jsx) stay below it.
       className={`viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]${activeViewer.isActive ? " mobile-pdf-header" : ""}`}
     >
-      {/* On a computer the two sides share the room, so the tools stand in the
-          middle and hold still when the recording buttons come and go. */}
-      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-[calc(var(--chrome-bar-h)-1px)] grid-cols-[auto_minmax(0,1fr)_auto] desk:grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 px-[var(--kv-size-tool-bar-pad)] phone:h-12 phone:gap-1 phone:px-1.5">
+      {/* On a computer use-tool-row-place.ts holds the tools where they are when
+          the set of tools changes or the recording buttons come and go. */}
+      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-[calc(var(--chrome-bar-h)-1px)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-[var(--kv-size-tool-bar-pad)] phone:h-12 phone:gap-1 phone:px-1.5">
         <div className="viewer-toolbar-history flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
