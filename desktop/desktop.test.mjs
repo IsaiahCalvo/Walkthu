@@ -9,6 +9,15 @@ import policy from "./policy.cjs";
 
 const APP = "https://app.example";
 
+describe("the desktop window's size", () => {
+  it("is never more than the screen has (KAL-1056)", () => {
+    // A full HD laptop at 200%, less its task bar.
+    expect(policy.windowSizes({}, { width: 960, height: 492 })).toEqual({ width: 960, height: 492, minWidth: 900, minHeight: 492 });
+    expect(policy.windowSizes({}, { width: 1920, height: 1040 })).toEqual({ width: 1440, height: 900, minWidth: 900, minHeight: 600 });
+    expect(policy.windowSizes({ width: 1000, height: 700 }, { width: 1920, height: 1040 })).toMatchObject({ width: 1000, height: 700 });
+  });
+});
+
 describe("what the desktop window may show", () => {
   it("keeps the app, sign-in and payment pages in the window", () => {
     for (const url of [`${APP}/w/1`, "https://accounts.google.com/o/oauth2", "https://login.microsoftonline.com/common", "https://checkout.stripe.com/c/1", "https://cvamwtpsuvxvjdnotbeg.supabase.co/auth/v1/authorize"]) {

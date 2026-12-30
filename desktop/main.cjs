@@ -9,7 +9,7 @@ const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, screen, sessio
 const fs = require("node:fs");
 const path = require("node:path");
 const config = require("./app.config.cjs");
-const { isAppUrl, windowMayShow, newWindow, browserUserAgent, siteFile } = require("./policy.cjs");
+const { isAppUrl, windowMayShow, newWindow, browserUserAgent, siteFile, windowSizes } = require("./policy.cjs");
 
 // Tests point the packaged app at a site on their own machine.
 const ORIGIN = process.env.KALVOE_DESKTOP_ORIGIN || config.origin;
@@ -33,9 +33,10 @@ function savedBounds() {
     // Left on a screen that is gone: start in the usual place.
     const seen = saved.x < area.x + area.width - 80 && saved.x + saved.width > area.x + 80
       && saved.y >= area.y - 20 && saved.y < area.y + area.height - 80;
-    return seen ? saved : { width: saved.width, height: saved.height, maximized: saved.maximized };
+    const sizes = windowSizes(saved, area);
+    return seen ? { ...saved, ...sizes } : { ...sizes, maximized: saved.maximized };
   } catch {
-    return { width: 1440, height: 900 };
+    return windowSizes({}, screen.getPrimaryDisplay().workArea);
   }
 }
 function saveBounds() {
@@ -123,8 +124,6 @@ async function createWindow() {
   const { maximized, ...bounds } = savedBounds();
   win = new BrowserWindow({
     ...bounds,
-    minWidth: 900,
-    minHeight: 600,
     show: false,
     title: config.name,
     backgroundColor: "#131315",

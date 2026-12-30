@@ -65,4 +65,15 @@ function siteFile(url) {
   return /\.[a-z0-9]+$/i.test(path) ? path.replace(/^\/+/, "") : "index.html";
 }
 
-module.exports = { isAppUrl, windowMayShow, newWindow, browserUserAgent, siteFile };
+/** The window's size and its smallest size, never more than the screen has: a
+    full HD laptop at 200% is 960 x 540, and a taller window hid its own foot. */
+function windowSizes({ width = 1440, height = 900 }, area) {
+  return {
+    width: Math.min(width, area.width),
+    height: Math.min(height, area.height),
+    minWidth: Math.min(900, area.width),
+    minHeight: Math.min(600, area.height),
+  };
+}
+
+module.exports = { isAppUrl, windowMayShow, newWindow, browserUserAgent, siteFile, windowSizes };

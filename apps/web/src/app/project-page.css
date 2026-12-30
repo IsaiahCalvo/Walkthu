@@ -118,7 +118,7 @@
 .photo-viewer-info dd { margin: 2px 0 0; color: var(--text-1); overflow-wrap: anywhere; }
 .photo-viewer-info em { color: var(--text-3); }
 
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   .photo-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
   .photo-groupings { height: 44px; }
   .photo-viewer { grid-template-columns: minmax(0, 1fr); min-height: 0; }

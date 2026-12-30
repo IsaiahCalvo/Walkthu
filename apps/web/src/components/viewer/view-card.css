@@ -236,7 +236,7 @@
 }
 
 /* A finger needs 44px (#955). */
-@media (pointer: coarse), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media (pointer: coarse), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   .view-card-calm__cell {
     height: 44px;
   }

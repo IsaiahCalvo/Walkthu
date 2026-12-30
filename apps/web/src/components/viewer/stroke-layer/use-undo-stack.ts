@@ -9,6 +9,7 @@ import {
   replaceFrontFuture,
   replaceTopPast,
   type AnnotationHistoryCommand,
+  type AnnotationHistoryEntry,
   type AnnotationHistoryState,
 } from "./annotation-history";
 import {
@@ -27,6 +28,7 @@ export function useUndoStack<TPayload>({
   apply,
   mutationGate,
   beforeReplay,
+  show,
 }: {
   walkthroughId: string;
   ownsActiveViewer: boolean;
@@ -36,6 +38,15 @@ export function useUndoStack<TPayload>({
   ) => Promise<HistoryReplayResult<TPayload>>;
   mutationGate?: AnnotationMutationGate;
   beforeReplay?: () => void;
+  /**
+   * Shows a step before its turn to be saved, or with `back` takes it off the
+   * page again. False when this kind of step can't be shown early.
+   */
+  show?: (
+    direction: "undo" | "redo",
+    command: AnnotationHistoryCommand<TPayload>,
+    back: boolean,
+  ) => boolean;
 }) {
   const scopeKey = ownsActiveViewer ? walkthroughId : null;
   const scopeEpoch = useMemo(() => ({ scopeKey }), [scopeKey]);
@@ -62,9 +73,49 @@ export function useUndoStack<TPayload>({
   const waitingRef = useRef<
     Array<
       | { commit: () => void }
-      | { direction: "undo" | "redo"; behindMarks: boolean; done: () => void }
+      | {
+          direction: "undo" | "redo";
+          behindMarks: boolean;
+          done: () => void;
+          /** The step the page shows already, though its save still waits. */
+          shown: AnnotationHistoryCommand<TPayload> | null;
+        }
     >
   >([]);
+  const runningRef = useRef<{
+    direction: "undo" | "redo";
+    entry: AnnotationHistoryEntry<TPayload>;
+  } | null>(null);
+  const showRef = useRef(show);
+  // The step a press in line will come to, if every press before it is shown.
+  const stepInLine = useCallback((direction: "undo" | "redo"): AnnotationHistoryCommand<TPayload> | null => {
+    if (!runningRef.current) return null;
+    let state = historyRef.current;
+    const pass = (way: "undo" | "redo", entry: AnnotationHistoryEntry<TPayload>) => {
+      state = way === "undo"
+        ? { past: state.past, future: [entry, ...state.future] }
+        : { past: [...state.past, entry], future: state.future };
+    };
+    pass(runningRef.current.direction, runningRef.current.entry);
+    for (const waiting of waitingRef.current) {
+      if ("commit" in waiting || !waiting.shown) return null;
+      const popped = popHistory(state, waiting.direction);
+      if (!popped) return null;
+      state = popped.next;
+      pass(waiting.direction, popped.entry);
+    }
+    return popHistory(state, direction)?.entry.command ?? null;
+  }, []);
+  const takeOffShown = useCallback(() => {
+    let any = false;
+    for (const waiting of [...waitingRef.current].reverse()) {
+      if ("commit" in waiting || !waiting.shown) continue;
+      showRef.current?.(waiting.direction, waiting.shown, true);
+      waiting.shown = null;
+      any = true;
+    }
+    return any;
+  }, []);
   const replayRef = useRef<
     (direction: "undo" | "redo", ownTurn?: boolean) => Promise<void>
   >(async () => {});
@@ -109,11 +160,13 @@ export function useUndoStack<TPayload>({
       historyRef.current = emptyAnnotationHistory();
       busyRef.current = false;
       pendingReplayRef.current = null;
+      runningRef.current = null;
+      takeOffShown();
       for (const waiting of waitingRef.current.splice(0)) {
         if ("done" in waiting) waiting.done();
       }
     };
-  }, [scopeEpoch, scopeKey]);
+  }, [scopeEpoch, scopeKey, takeOffShown]);
 
   useLayoutEffect(() => {
     return gate.onRelease?.(() => {
@@ -279,8 +332,12 @@ export function useUndoStack<TPayload>({
       if (scopeKey === null) return;
       if (busyRef.current) {
         // A press while the one before it is still saving is never lost.
+        // Its step shows at once, where it can: on a slow connection five
+        // presses took as long as five saves to be seen.
+        const step = stepInLine(direction);
+        const shown = step && showRef.current?.(direction, step, false) ? step : null;
         await new Promise<void>((done) => {
-          waitingRef.current.push({ direction, behindMarks: gate.hasWaiting(), done });
+          waitingRef.current.push({ direction, behindMarks: gate.hasWaiting(), done, shown });
         });
         return;
       }
@@ -302,6 +359,7 @@ export function useUndoStack<TPayload>({
       if (!popped || popped.entry.command.walkthroughId !== scopeKey) return;
       if (!gate.tryAcquire()) return;
       busyRef.current = true;
+      runningRef.current = { direction, entry: popped.entry };
       const replayScopeKey = scopeKey;
       const replayScopeEpoch = scopeEpoch;
       replaceHistory(popped.next, replayScopeEpoch);
@@ -314,6 +372,7 @@ export function useUndoStack<TPayload>({
       }
       gate.release();
       busyRef.current = false;
+      runningRef.current = null;
       if (
         !mountedRef.current ||
         replayScopeKey !== renderedScopeKeyRef.current ||
@@ -345,6 +404,9 @@ export function useUndoStack<TPayload>({
           replayScopeEpoch,
         );
       }
+      // This one failed, so what was shown behind it comes off, newest first,
+      // and then this step's own marks stand as they were before it.
+      if (!result.ok && takeOffShown()) showRef.current?.(direction, popped.entry.command, true);
       for (;;) {
         const waiting = waitingRef.current.shift();
         if (!waiting) return;
@@ -356,7 +418,16 @@ export function useUndoStack<TPayload>({
         } else {
           // Marks drawn after this press must not get in before it.
           void replayRef.current(waiting.direction, !waiting.behindMarks).then(waiting.done);
-          if (busyRef.current) return;
+          if (busyRef.current) {
+            // It put its marks where this one step leaves them. One that the
+            // presses behind it change too must not jump back there meanwhile.
+            for (const next of waitingRef.current) {
+              if (!("commit" in next) && next.shown) showRef.current?.(next.direction, next.shown, false);
+            }
+            return;
+          }
+          // It did not run after all.
+          if (waiting.shown) showRef.current?.(waiting.direction, waiting.shown, true);
         }
       }
     },
@@ -368,12 +439,15 @@ export function useUndoStack<TPayload>({
       scopeEpoch,
       scopeKey,
       snapshot.scopeEpoch,
+      stepInLine,
+      takeOffShown,
     ],
   );
 
   useLayoutEffect(() => {
     replayRef.current = replay;
-  }, [replay]);
+    showRef.current = show;
+  }, [replay, show]);
 
   const visible =
     snapshot.scopeEpoch === scopeEpoch

@@ -6,15 +6,15 @@
 @import "../vendor/survey-look/contrastTheme.css";
 
 /* The suite's one phone rule (lib/phone-layout.ts, Survey's layoutMode): the
-   screen's short side under 600 px. `phone:` and `desk:` follow the screen,
+   screen's short side under 600 px and a finger as its main pointer. `phone:` and `desk:` follow the screen,
    never the window width, so the code and the classes never disagree. */
 @custom-variant phone {
-  @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
     @slot;
   }
 }
 @custom-variant desk {
-  @media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+  @media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) {
     @slot;
   }
 }
@@ -24,12 +24,12 @@
    (KAL-931 P5). `roomy:` is its opposite. Layout chrome only: what the code
    decides still follows the phone rule. */
 @custom-variant compact {
-  @media screen and (max-device-width: 599px), screen and (max-device-height: 599px), (max-width: 639px) {
+  @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), (max-width: 639px) {
     @slot;
   }
 }
 @custom-variant roomy {
-  @media screen and (min-device-width: 600px) and (min-device-height: 600px) and (min-width: 640px) {
+  @media screen and (min-device-width: 600px) and (min-device-height: 600px) and (min-width: 640px), screen and (not (pointer: coarse)) and (min-width: 640px) {
     @slot;
   }
 }
@@ -1295,7 +1295,7 @@ html[data-focus-ring="keyboard"]
     translate: 100% 0;
   }
 }
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   [data-phone-rail="left"][data-open="true"] {
     animation: wt-rail-in-left var(--motion-panel) var(--ease-out);
   }
@@ -1353,7 +1353,7 @@ html[data-focus-ring="keyboard"]
 /* A finger needs 44px (#955, phone and tablet pass). Every menu row grows
    to that on a touch screen or a phone-wide window. Outside the layer, so it
    beats a row's own fixed height. */
-@media (pointer: coarse), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media (pointer: coarse), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   .menu-row {
     min-height: 44px;
   }
@@ -1362,7 +1362,7 @@ html[data-focus-ring="keyboard"]
 /* The tool pills' menus (font, width, size: markup-chrome.css
    .chrome-menu__option) grow their rows the same way, as Survey's
    touchTargets.css sets --chrome-menu-row-h to 44px on a touch screen (#684). */
-@media (pointer: coarse), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media (pointer: coarse), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   html:root {
     --chrome-menu-row-h: 44px;
   }
@@ -1608,7 +1608,7 @@ html[data-theme="light"] select {
    bar when no bar is found), so the bottom bars, an open sheet and the
    keyboard can never cover it (Survey styles.css, PHONE TOASTS). The newest
    toast is nearest the bar. */
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   [data-toast-stack] {
     top: calc(max(env(safe-area-inset-top, 0px), var(--toast-chrome-bottom, calc(env(safe-area-inset-top, 0px) + 48px))) + 8px);
     bottom: auto;
@@ -1645,7 +1645,7 @@ html[data-theme="light"] select {
   --viewer-notice-subrow: 36px;
 }
 
-@media (pointer: coarse), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media (pointer: coarse), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   [data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) {
     --viewer-notice-subrow: 48px;
   }
@@ -1656,7 +1656,7 @@ html[data-theme="light"] select {
   --viewer-notice-subrow: 36px;
 }
 
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   [data-popup-portal] > [data-load-failure="compact"] {
     top: calc(64px + var(--viewer-notice-subrow, 0px));
   }
@@ -1913,7 +1913,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
    card plus its 8px sides and 1px border, so 626px (a 794px window beside
    the side menu, as Survey's). Desktop layout only: the phone has no pane.
    The loading card (home-skeleton.tsx) follows the same rule. */
-@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+@media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) {
   [data-home-docs] { container: home-docs / inline-size; }
 }
 @container home-docs (width < 626px) {
@@ -1923,7 +1923,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 /* A phone (the suite's one phone rule, lib/phone-layout.ts, as `phone:`)
    has no column heads: each row stacks its name over the project and the
    date, as Survey's phone rows do. */
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   .home-ledger-grid,
   .home-ledger-grid.is-preview { grid-template-columns: auto 54px minmax(0, 1fr) 44px; }
   .home-ledger-grid :is(.home-col-project, .home-col-edited, .home-col-size) { display: none; }
@@ -2100,7 +2100,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   92% { --settings-tabs-fade-end: 64px; }
   100% { --settings-tabs-fade-start: 64px; --settings-tabs-fade-end: 0px; }
 }
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   [role="dialog"][aria-labelledby="settings-dialog-title"] {
     height: 100dvh;
   }
@@ -2449,7 +2449,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-tile__tags { display: flex; gap: 4px; margin-top: 6px; overflow: hidden; }
 .home-tile__more { position: absolute; top: 156px; right: 4px; z-index: 1; }
 .home-tile__check { position: absolute; top: 8px; left: 8px; z-index: 1; display: flex; }
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   .home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2px 10px 12px; gap: 10px; }
   .home-tile__thumb { height: 130px; }
   .home-tile__more { top: 136px; }
@@ -2537,7 +2537,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 @media (pointer: coarse) {
   .hub-menu-row { min-height: 44px; }
 }
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   .hub-menu-row { min-height: 44px; }
   .hub-menu-row > svg { width: 16px; height: 16px; }
 }
@@ -2694,7 +2694,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
    round 5): the card's columns change over --motion-panel and the pane keeps
    its open width (a third of 3.2 parts), so it slides in and out from the
    right, clipped by the card, instead of squashing. */
-@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+@media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) {
   .home-card-glide { container-type: inline-size; transition: grid-template-columns var(--motion-panel) var(--ease-out); }
   .home-card-glide > [data-home-pane] { min-width: calc(100cqw / 3.2); }
 }
@@ -2727,7 +2727,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .suite-import-drop { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; text-align: left; color: var(--text-1); background: var(--surface-1); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); font: inherit; font-size: 13px; cursor: pointer; transition: background-color var(--motion-state) var(--ease-state); }
 .suite-import-drop svg { flex: none; }
 .suite-import-drop strong { font-weight: 600; }
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   .suite-import-drop strong { font-size: 12px; font-weight: 700; }
 }
 .suite-import-drop:disabled { cursor: progress; color: var(--text-3); }
@@ -2744,7 +2744,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .suite-import-feedback.is-on { background: var(--bg-elev-1); pointer-events: auto; }
 .suite-import-feedback p { margin: 0; }
 .suite-import-progress { display: flex; align-items: center; gap: 8px; }
-@media (pointer: coarse), screen and (max-device-width: 599px) {
+@media (pointer: coarse), screen and (max-device-width: 599px) and (pointer: coarse) {
   .suite-import :is(button, a)[class*="rounded-[6px]"], .suite-import-link input { min-height: 44px; }
   .suite-import-drop-hint { display: none; }
 }
