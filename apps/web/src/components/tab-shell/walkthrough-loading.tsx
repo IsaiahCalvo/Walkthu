@@ -94,6 +94,9 @@ export function WalkthroughLoading({
           />
         ) : null}
       </div>
+      {/* The bottom bar's own room, so the words, the picture and the rail
+          stand where they will once the bar is up. */}
+      {phoneFrame ? <div aria-hidden="true" data-testid="phone-opening-bar" className="phone-opening-bar" /> : null}
     </div>
   );
 }

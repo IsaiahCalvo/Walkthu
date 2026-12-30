@@ -205,3 +205,14 @@
     left: 30%;
   }
 }
+
+/* A phone's bottom bar while a walk opens: the bar's own size and paint
+   (phone-viewer-dock.css), with nothing on it yet. */
+.phone-opening-bar {
+  flex: none;
+  box-sizing: border-box;
+  height: calc(36px + max(10px, env(safe-area-inset-bottom, 0px)));
+  margin-bottom: calc(-1 * var(--app-safe-bottom, 0px));
+  background: var(--bg-elev-1);
+  border-top: 1px solid var(--rule);
+}
