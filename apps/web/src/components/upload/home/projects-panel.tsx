@@ -530,6 +530,11 @@ function ProjectsPanelBody({
   ) : null;
 
   const showDetailOnPhone = drilled || Boolean(linkedProjectId);
+  const [filesToggleSlot, setFilesToggleSlot] = useState<HTMLElement | null>(null);
+  const [filesBarSlot, setFilesBarSlot] = useState<HTMLElement | null>(null);
+  const [filesPicked, setFilesPicked] = useState<number | null>(null);
+  const filesSelect = countInHeader && showDetailOnPhone
+    ? { toggle: filesToggleSlot, bar: filesBarSlot, onPicking: setFilesPicked } : null;
   // One pane with a project open: the back gesture, Android's Back and a
   // swipe in from the left edge return to the project list, as Templates'
   // open template does and Survey's projects list does (KAL-931 P4).
@@ -623,11 +628,12 @@ function ProjectsPanelBody({
         <PhoneHeaderRow
           slot={phoneHeaderSlot}
           count={showDetailOnPhone
-            ? detail ? countLabel(loose ? detail.documents.length : detail.walks.length, "file") : " "
+            ? filesPicked !== null ? `${filesPicked} selected`
+              : detail ? countLabel(loose ? detail.documents.length : detail.walks.length, "file") : " "
             : listSelectMode ? `${pickedProjects.length} selected` : count}
           countTestId="projects-count"
         >
-          {showDetailOnPhone ? null : listSelectToggle}
+          {showDetailOnPhone ? <span ref={setFilesToggleSlot} className="contents" /> : listSelectToggle}
         </PhoneHeaderRow>
       ) : null}
       {/* Survey's page head: a 20px title and its count, search on the right. */}
@@ -640,9 +646,13 @@ function ProjectsPanelBody({
         )}
         {countInHeader && showDetailOnPhone ? (
           <div className={`${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS}`}>
-            {backToProjects}
-            {project ? documentSearch : null}
-            {project ? newInProject : null}
+            {filesPicked !== null ? <div ref={setFilesBarSlot} className="flex min-w-0 flex-1 items-center" /> : (
+              <>
+                {backToProjects}
+                {project ? documentSearch : null}
+                {project ? newInProject : null}
+              </>
+            )}
           </div>
         ) : countInHeader && listSelectMode ? (
           <div className={`${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS}`}>{listSelectHead}</div>
@@ -816,6 +826,7 @@ function ProjectsPanelBody({
                           query={documentQuery}
                           onClearQuery={() => setDocumentQuery("")}
                           view={view}
+                          phoneSelect={filesSelect}
                           uploading={uploading}
                           onNew={project.role !== "viewer" && onFile ? () => setPicker({ project }) : undefined}
                           userId={userId}

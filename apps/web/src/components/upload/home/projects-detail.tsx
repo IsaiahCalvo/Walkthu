@@ -8,7 +8,7 @@ import { BUTTON, PAGE_COUNT } from "./home-control-classes";
 import { useHomeToast } from "./home-toast";
 import type { Walkthrough } from "./home-types";
 import { ProjectAppFiles, type AppFile } from "./project-app-files";
-import { ProjectFiles } from "./project-files";
+import { ProjectFiles, type PhoneSelectSlots } from "./project-files";
 import type { ProjectView } from "./project-view-switch";
 import { DetailPlaceholder } from "./projects-panel-parts";
 
@@ -36,7 +36,9 @@ export function ProjectDetailBody({
   documentsById,
   userId = null,
   onChanged,
+  phoneSelect = null,
 }: {
+  phoneSelect?: PhoneSelectSlots | null;
   userId?: string | null;
   /** The server changed (a document moved, left or went to Archive). */
   onChanged?: () => void;
@@ -124,6 +126,7 @@ export function ProjectDetailBody({
           view={view}
           userId={userId}
           onChanged={onChanged}
+          phoneSelect={phoneSelect}
         />
       )}
       <ProjectAppFiles
