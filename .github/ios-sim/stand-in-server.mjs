@@ -85,13 +85,14 @@ function answerWeb(req, res, pathname) {
 // What the phone has read of the walk, for the page to show the flows.
 const kept = new Set();
 let loads = 0;
+let signedOut = false;
 /** Settings > General > Appearance as the walk's "look-…" switches pick it. */
 let look = "";
 function answer(req, res) {
   const url = new URL(req.url, `http://127.0.0.1:${PAGE_PORT}`);
   log(`${req.method} ${url.pathname}${url.search}`);
-  const json = (value) => {
-    res.writeHead(200, { "content-type": "application/json" });
+  const json = (value, status = 200) => {
+    res.writeHead(status, { "content-type": "application/json" });
     res.end(JSON.stringify(value));
   };
   if (url.pathname === "/measure") {
@@ -111,7 +112,16 @@ function answer(req, res) {
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     return res.end(`<!doctype html><meta name="viewport" content="width=device-width"><title>Stand-in Google</title><p style="font:20px sans-serif;padding:40px 20px"><a href="${href}">Use this account</a></p>`);
   }
-  if (url.pathname === "/auth/v1/token") return json(session());
+  if (url.pathname === "/auth/v1/token") {
+    signedOut = false;
+    return json(session());
+  }
+  // The real server forgets a session at its sign-out. A yes here signs the
+  // phone back in: the page still holds that session, and asks (KAL-992).
+  if (url.pathname === "/auth/v1/logout") signedOut = true;
+  if (url.pathname === "/auth/v1/user" && signedOut) {
+    return json({ code: 403, error_code: "session_not_found", msg: "Session from session_id claim in JWT does not exist" }, 403);
+  }
   if (url.pathname === "/auth/v1/user") return json(USER);
   if (url.pathname.startsWith("/auth/v1/")) return json({});
   if (url.pathname.startsWith("/rest/v1/rpc/")) return json(null);
@@ -298,7 +308,7 @@ const switches = {
     // Where it came to rest, not a first look at a page still being laid out.
     const left = measured("tap").findLast((line) => line.label === "Back to documents");
     const before = left ? pages.filter((line) => line.n < left.n) : pages;
-    const first = before.findLast((line) => line.file === last?.file) ?? pages[0];
+    const first = before.findLast((line) => line.file === last?.file) ?? before.at(-1);
     must(first, "page 1 never showed");
     must(last.ink > 0, `the page is blank: ${JSON.stringify(last)}`);
     must(last.top === first.top, `the page moved: ${JSON.stringify([first, last])}`);
