@@ -27,10 +27,21 @@ describe("hold to shape", () => {
       x: 70 + 50 * Math.cos(i * Math.PI / 25),
       y: 70 + 30 * Math.sin(i * Math.PI / 25),
     }))],
+    ["polygon", stroke([60, 5], [110, 34], [110, 91], [60, 120], [10, 91], [10, 34], [60, 5])],
   ] as const)("recognizes %s and builds its preview", (kind, points) => {
     const fit = fitHeldStroke(points);
     expect(fit?.kind).toBe(kind);
     expect(heldShapePreview(fit!)?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("reads a tilted box with its turn, and judges size on screen, not on the page", () => {
+    const box = stroke([20, 60], [120, 20], [142, 75], [42, 115], [20, 60]);
+    const fit = fitHeldStroke(box);
+    expect(fit?.kind).toBe("rect");
+    expect(fit?.angle).toBeGreaterThan(150);
+    const zoomedIn = box.map((p) => ({ x: p.x / 10, y: p.y / 10 }));
+    expect(fitHeldStroke(zoomedIn)).toBeNull();
+    expect(fitHeldStroke(zoomedIn, { scale: 10 })?.kind).toBe("rect");
   });
 
   it("keeps a dot, a backtracking line, and a scribble as freehand ink", () => {

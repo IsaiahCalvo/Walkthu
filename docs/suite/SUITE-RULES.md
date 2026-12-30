@@ -664,6 +664,20 @@ carries it byte for byte.
   other two rows. A pick is one undo step and never changes the box's size.
 - The screen, the typing box, the print and the exported PDF agree.
 
+### Hold to shape
+
+Draw with the Pen or Highlighter, keep holding for 450ms, and the sketch turns
+into a clean shape (KAL-1062). Keep holding and drag to size and turn it.
+
+- One reader for all three apps, from Survey: `src/utils/shapeReader.js` (what
+  the sketch is), `holdToShape.js` (when the pen rests) and
+  `heldShapeAdjust.js` (the drag after). Plain geometry, a few KB, works
+  offline. Walkthru and Plot carry them byte for byte.
+- It reads a line, an arrow, a box, an oval, a triangle, a diamond and figures
+  of five and six sides, at any turn. What it can't read stays ink.
+- A change to the reader keeps the scores in Survey's
+  `tests/shapeReader.test.mjs`: real strokes by 160 people.
+
 ### Icons come from one file
 
 Survey's `scripts/build-suite-icons.mjs` draws every icon in `src/Icons.jsx`
@@ -679,6 +693,28 @@ The same two tools in every app: the closed hand is **Pan** (M), the round
 arrow is **Rectangle Select** (V). Space held down pans from any tool, with
 the open hand cursor, then the closed hand while it drags. Rectangle Select
 has the plain arrow cursor over the page.
+
+### Square and circle snap
+
+Owner, 2026-12-30 (KAL-1061), after a recording of Drawboard: a shape should
+help you make a perfect square or circle, but never force it.
+
+- While you draw or resize a Rectangle, an Ellipse or a Cloud (a Survey Marker
+  too), and its sides come close to equal, it settles on the longer side. A
+  thin blue line from corner to corner shows while it is held. Pull on and it
+  lets go.
+- Close is 10 screen px with a mouse and 16 with a finger or a pen, and never
+  more than a tenth of the longer side. Zoom in for finer control.
+- A shape you left a little off square stays that way, and a side grabber pulls
+  a square free at once.
+- Alt draws freely, and the snapping switch (Shift+S) turns it off. Shift still
+  holds a hard square.
+- Lining up with another mark's edge wins. The free side then follows it.
+
+The rule and its numbers live in one file, `squareSnap.js`: Survey holds the
+source (`src/utils/squareSnap.js`), Walkthru
+(`apps/web/src/vendor/survey-viewer/src/utils/`) and Plot
+(`src/vendor/survey-feel/`) carry it byte for byte.
 
 ### The Share menu
 
