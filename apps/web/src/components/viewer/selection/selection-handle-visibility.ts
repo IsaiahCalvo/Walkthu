@@ -2,6 +2,8 @@ import {
   ALL_RESIZE_HANDLES as SURVEY_RESIZE_HANDLES,
   CORNER_RESIZE_HANDLES,
   getAdaptiveSelectionHandleSpec as surveyHandleSpec,
+  getSelectionHandleVisualMetrics,
+  loneGrabberOutset,
 } from "@/vendor/survey-viewer/src/utils/selectionHandleVisibility.js";
 import type { ResizeCorner, ResizeHandle } from "./stroke-transform-interaction";
 
@@ -16,6 +18,8 @@ export type AdaptiveSelectionHandleSpec = {
   rotationOffset: number;
   edgeHandleShape: "pill" | "dot";
   edgeDotOutset: { x: number; y: number };
+  /** How far a small mark's one grabber stands off its corner, so it never hides the mark. */
+  loneOutset: number;
 };
 
 /**
@@ -48,10 +52,19 @@ export function getAdaptiveSelectionHandleSpec({
     alwaysAllHandles,
     phone,
   });
+  const metrics = getSelectionHandleVisualMetrics(screenToLocalScale, { phone });
   const resizeHandles = spec.resizeHandles as ResizeHandle[];
   return {
     ...spec,
     resizeHandles,
+    loneOutset: resizeHandles.length === 1
+      ? loneGrabberOutset({
+          boxWidth: bboxWidth + padding * 2,
+          boxHeight: bboxHeight + padding * 2,
+          cornerR: metrics.cornerR,
+          minGap: metrics.minGap,
+        })
+      : 0,
     corners: ALL_RESIZE_CORNERS.filter((corner) => resizeHandles.includes(corner)),
     edges: resizeHandles.length === ALL_RESIZE_HANDLES.length,
   } as AdaptiveSelectionHandleSpec;

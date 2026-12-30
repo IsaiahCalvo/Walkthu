@@ -29,11 +29,16 @@ export function useLibraryOwner(active: boolean, person: Person | null, document
   const displayName = person?.displayName ?? null;
   useEffect(() => {
     if (!active) return;
+    const authorName = id ? accountName({ email, displayName }) : "";
     texts = {
-      authorName: id ? accountName({ email, displayName }) : "",
+      authorName,
       authorEmail: email ?? "",
       documentName,
     };
-    (markLibraryStore.setContext as (owner: { userId: string | null; projectId: string | null }) => void)({ userId: id, projectId: null });
+    (markLibraryStore.setContext as (owner: { userId: string | null; projectId: string | null; authorName: string }) => void)({
+      userId: id,
+      projectId: null,
+      authorName,
+    });
   }, [active, displayName, documentName, email, id]);
 }

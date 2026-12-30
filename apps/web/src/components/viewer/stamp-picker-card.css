@@ -108,6 +108,16 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .stamp-card {
   padding: 12px;
 }
 
+.stamp-card__group {
+  padding: 4px 12px 0;
+  font-weight: 600;
+}
+
+.stamp-card__group + .stamp-card__grid,
+.stamp-card__group + .stamp-card__form {
+  padding-top: 8px;
+}
+
 /* The tile is paper the theme never paints, so hover shows as a ring. */
 .stamp-card__tile {
   display: flex;

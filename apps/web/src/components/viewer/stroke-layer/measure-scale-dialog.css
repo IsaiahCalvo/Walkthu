@@ -101,13 +101,31 @@
   grid-template-columns: repeat(6, 1fr);
 }
 
-/* Words, not unit codes: two across, so they never touch the chip's edges. */
+/* Preset / Custom and This page / All pages are one choice of two: joined, like
+   the segments in the app's other windows. A scale is a chip in a grid. */
 .measure-scale__chips--pair {
   grid-template-columns: repeat(2, 1fr);
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.measure-scale__chips--pair .measure-scale__chip {
+  border: 0;
+  border-radius: 0;
+}
+
+.measure-scale__chips--pair .measure-scale__chip:active {
+  transform: none;
+}
+
+.measure-scale__chips--pair .measure-scale__chip:focus-visible {
+  outline-offset: -2px;
 }
 
 .measure-scale__chip {
-  min-height: 44px;
+  min-height: 32px;
   padding: 0 4px;
   /* At rest a chip is a sunken well, so the chosen one (raised to
      surface-3, white 600 words) stands out without accent ink. */
@@ -152,7 +170,7 @@
 }
 
 .measure-scale__field {
-  min-height: 44px;
+  min-height: 36px;
   width: 100%;
   box-sizing: border-box;
   padding: 0 12px;
@@ -292,13 +310,15 @@
 
 @media (pointer: coarse) {
   .measure-scale__card .measure-scale__btn { height: 44px; }
+  .measure-scale__chip,
+  .measure-scale__field { min-height: 44px; }
   .measure-scale__select .chrome-pill,
-  .measure-scale__menu .chrome-menu__option {
-    min-height: 44px;
-    font-size: 16px;
-  }
-  /* 16px words here: the units take a row of their own, or the name is cut. */
-  .measure-scale__format-units { flex-basis: 100%; }
+  .measure-scale__menu .chrome-menu__option { min-height: 44px; }
+  .measure-scale__menu .chrome-menu__option { font-size: 16px; }
+  /* The two pills are buttons, so iOS never zooms on them: 13px words, as on
+     the chips above, and both fit one row. */
+  .measure-scale__format-units { flex-basis: 212px; }
+  .measure-scale__format-precision { flex-basis: 84px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -307,6 +327,10 @@
 }
 
 /* Custom scales: two chips a row, each with a remove x. */
+.measure-scale__chips--custom {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .measure-scale__custom-chip {
   position: relative;
   display: flex;
