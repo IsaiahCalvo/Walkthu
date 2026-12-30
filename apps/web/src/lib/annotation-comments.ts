@@ -1,3 +1,5 @@
+import { matchesSearch } from "./search-match";
+
 export const COMMENT_MAX_CHARS = 4000;
 export const COMMENT_MAX_MENTIONS = 20;
 
@@ -184,10 +186,9 @@ export function mentionQueryAt(text: string, caret: number): { start: number; qu
 const isGuest = (person: CommentPerson) => !person.email;
 
 export function matchPeople(people: readonly CommentPerson[], query: string, exclude: readonly string[] = []) {
-  const q = query.toLowerCase();
   return people
     .filter((p) => !isGuest(p) && !exclude.includes(p.id))
-    .filter((p) => !q || personLabel(p).toLowerCase().includes(q) || (p.email ?? "").toLowerCase().includes(q))
+    .filter((p) => matchesSearch(personLabel(p), query) || matchesSearch(p.email ?? "", query))
     .slice(0, 6);
 }
 

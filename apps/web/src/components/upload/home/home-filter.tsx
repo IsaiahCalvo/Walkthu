@@ -222,7 +222,7 @@ export function FilterBody({
                 <button key={label} type="button" data-plain-states="" aria-pressed={on}
                   className={`home-tag-chip is-toggle${on ? " is-on" : ""}`}
                   onClick={() => onFilter({ ...filter, labels: toggleIn(filter.labels, label, (a, b) => a.toLowerCase() === b.toLowerCase()) })}>
-                  {label}
+                  <span className="home-tag-chip__text">{label}</span>
                 </button>
               );
             })}

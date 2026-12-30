@@ -349,6 +349,9 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --sheet-empty: 500 13px/18px var(--sheet-font);
   --focus-ring: var(--focus);
   --pressed-2: #131315;
+  /* A document's and a template's glyph in an empty state (Survey's). */
+  --glyph-document: #7ab7e6;
+  --glyph-template: #c293e6;
   /* Disabled words and icons: body ink at 36%, as Survey's --disabled-ink. */
   --disabled-ink: rgba(210, 209, 204, 0.36);
   /* The bars' sizes come from the suite's one table (SUITE-RULES, "The sizes of
@@ -422,6 +425,8 @@ html[data-theme="light"] {
   /* Pressed is raised-2 in light, one step past the raised hover. */
   --pressed: #ebebeb;
   --pressed-2: #e0e0e0;
+  --glyph-document: #2f6aa3;
+  --glyph-template: #7d4fa8;
   --hover-ground: var(--kv-light-ground-hover);
   --pressed-ground: var(--kv-light-ground-pressed);
   --focus: rgba(75, 75, 75, 0.7);
@@ -2278,13 +2283,22 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data
    (homeLibrary.css) in Survey's own colour names (the :root block above
    maps them to Walkthru's). */
 .home-tag-chip {
-  display: inline-flex; align-items: center; max-width: 100%; flex: none;
+  display: inline-flex; align-items: center; max-width: 100%;
   height: 20px; padding: 0 7px; border-radius: 10px; box-sizing: border-box;
   background: var(--surface-3); color: var(--text-2);
   border: 1px solid var(--border);
-  font: 500 11px/1 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 500 11px/1 var(--font-ui); white-space: nowrap; overflow: hidden;
 }
-.home-tag-chip.is-more { color: var(--text-3); }
+/* A picked row or tile wears the chip's own fill: there the chip takes the
+   panel's. */
+:is([data-home-row][data-filled="true"], .home-tile.is-selected) .home-tag-chip { background: var(--surface-2); }
+/* The chip is a flex box, where text-overflow does nothing: the words need a
+   box of their own to end in "…" instead of being cut mid-letter. */
+.home-tag-chip__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+/* Two chips share the room evenly, each no wider than its words, so one long
+   label can't squeeze the other to a letter. */
+.home-tag-cell .home-tag-chip:not(:only-child):not(.is-more) { flex: 1 1 0; max-width: max-content; }
+.home-tag-chip.is-more { flex: none; color: var(--text-3); }
 .home-tag-chip.is-toggle { cursor: pointer; height: 26px; padding: 0 10px; font-size: 12px; }
 .home-tag-chip.is-toggle.is-on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 @media (hover: hover) and (pointer: fine) {
@@ -2300,14 +2314,17 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data
 .home-tag-cell > svg { width: 12px; height: 12px; flex: none; }
 .home-tag-cell.is-empty { color: var(--text-3); }
 @media (hover: hover) and (pointer: fine) {
-  .home-tag-cell:hover { background: var(--hover); }
+  .home-tag-cell:hover { background: var(--surface-3); }
+  /* A picked row already wears that fill: the words light instead. */
+  [data-home-row][data-filled="true"] .home-tag-cell:hover { color: var(--text-1); }
   [data-home-row] .home-tag-cell.is-empty { opacity: 0; }
   [data-home-row]:hover .home-tag-cell.is-empty,
   [data-home-row][data-filled="true"] .home-tag-cell.is-empty,
   .home-tag-cell.is-empty:focus-visible { opacity: 1; }
 }
 
-.home-tag-cell:active { background: var(--pressed); transition-duration: 0s; }
+/* On light, the plain press is this hover's own grey. */
+.home-tag-cell:active { background: var(--pressed-2); transition-duration: 0s; }
 
 /* A project's files part with a line inset to the row's rounded fill, none
    under the last (Survey's .projects-file-rows). */
