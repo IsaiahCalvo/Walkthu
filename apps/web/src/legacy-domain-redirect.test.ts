@@ -32,6 +32,7 @@ describe.each([
     ["GET", "https://www.walkthru.tools/", "/"],
     ["HEAD", "https://WWW.WALKTHRU.TOOLS//assets/a%20b.pdf?q=%2F&q=a+b", "//assets/a%20b.pdf?q=%2F&q=a+b"],
     ["GET", "https://walkthru.tools/auth", "/auth"],
+    ["GET", "https://walkthrough-ashen.vercel.app/walkthroughs/abc", "/walkthroughs/abc"],
     ["GET", "https://walkthru.tools/auth?view=create", "/auth?view=create"],
   ])("redirects %s %s permanently", async (method, url, destination) => {
     const response = await request(url, method);

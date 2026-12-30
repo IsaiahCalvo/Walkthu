@@ -1,57 +1,45 @@
 # Sign-in
 
-Walkthru signs people in three ways:
+One Kal Voe account works in Survey, Walkthru and Plot. There is one user
+table, one database and one sign-in page (KAL-1057).
 
-1. **Email and password** (Walkthru's own Supabase Auth), with a
-   "Forgot password?" link that emails a reset link.
-2. **Kal Voe account** (`custom:kalvoe`): one login shared by Walkthru, Plot
-   and Survey. Survey's Supabase project acts as the sign-in provider (its
-   OAuth 2.1 / OpenID Connect server), so Google, Microsoft, company sign-in
-   and password reset all happen on Survey's login page. Walkthru keeps its own
-   database and its own user rows; Supabase links a Kal Voe sign-in to an
-   existing Walkthru user with the same confirmed email.
-3. **Google / Microsoft directly** (`google`, `azure`): supported in code for a
-   direct setup, but the plan is to reach them through the Kal Voe account.
+## Where a person signs in
 
-## How the return trip works
+In a browser on `walkthru.kalvoe.com` or `walkthru-nightly.kalvoe.com`, every
+"Sign in", "Create account", "Forgot password" and "Change password" opens
+**accounts.kalvoe.com**. That page lives in the Survey repo (`accounts/`,
+`src/accounts/`). It sends the person back to the page they came from.
 
-Every flow that leaves the app comes back to `/auth/callback?code=…&next=…`
-(`apps/web/src/app/auth/callback/route.ts`). The route swaps the one-time
-code for a session cookie and continues to `next`, which must be a same-site
-path. Password reset sets `next=/auth/update-password`.
+- `/auth` stays the address the app, the server and old links use. On
+  kalvoe.com it only sends the person on
+  (`apps/web/src/components/auth/accounts-sign-in.tsx`).
+- `apps/web/src/vendor/survey-home/kalvoeAccounts.js` decides which windows go
+  there and builds the address. Survey holds the source. Never edit the copy.
+- These keep Walkthru's own form: the desktop app, the phone app, Teams, a
+  browser with no connection, and any address off kalvoe.com (localhost,
+  previews).
 
-The callback URL is built from the request's host, so Nightly and preview
-deployments come back to themselves. Supabase only follows redirect URLs on
-its allow list, so each deployment must be listed there.
+## The shared sign-in
 
-## Switching a provider on
+The sign-in is kept in the cookie `kv_sb_auth.*` on `.kalvoe.com`, so all
+three apps and their Nightlies read the same one. Signing out in one app signs
+out in all of them, in that browser. An address off kalvoe.com can't read that
+cookie and has a sign-in of its own.
 
-Buttons stay hidden until the provider is listed in the Vercel env var
-`AUTH_OAUTH_PROVIDERS` (comma separated), for example:
+Google, Microsoft and email with the same confirmed address land on one
+account: Supabase joins them.
 
-```bash
-AUTH_OAUTH_PROVIDERS=custom:kalvoe
-```
+## Links in emails
 
-Before setting it:
+New emails open accounts.kalvoe.com. Older links still work:
+`/auth/callback?code=…&next=…` (`apps/web/src/app/auth/callback/route.ts`)
+swaps the one-time code for a sign-in and goes on to `next`, which must be a
+page of this site. `/auth/update-password` still takes an old reset link.
 
-- Walkthru Supabase → Authentication → URL Configuration: add
-  `https://<each deployment>/auth/callback` (production, Nightly,
-  `http://localhost:3000/auth/callback`) to Redirect URLs.
-- For `custom:kalvoe`: register Walkthru as an OAuth client in Survey's
-  Supabase project (Authentication → OAuth Server → Clients), with redirect
-  URI `https://whykqvjslxprlyztwcbp.supabase.co/auth/v1/callback`. Then in
-  Walkthru's Supabase (Authentication → Providers → New provider → OIDC) add
-  `custom:kalvoe` with issuer
-  `https://cvamwtpsuvxvjdnotbeg.supabase.co/auth/v1` and that client's ID and
-  secret, scopes `openid email profile`. Secrets go dashboard to dashboard,
-  never through chat or git.
-- Survey must treat Walkthru as a login-only app, not an AI agent: its
-  consent page skips the agent screen for Kal Voe apps, and their tokens
-  cannot read Survey data (Survey repo, KAL ticket for shared login).
+## Settings
 
-## Email
-
-Reset and confirmation emails come from Supabase Auth's mailer. Its built-in
-sender allows only a few emails an hour, so production should use custom SMTP
-(Resend, already used for invites).
+The database, its sign-in settings and the list of addresses it may send
+people back to are Survey's: `scripts/supabase-auth-settings.mjs` in the Survey
+repo, applied by its "Supabase auth settings" workflow. A new address goes in
+that list first. Emails go out through the suite's own mail sender, set there
+too.

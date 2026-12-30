@@ -161,6 +161,7 @@ async function prepAndUpload(args: {
   kind: "photo" | "video";
   file: File;
   onProgress?: (p: UploadProgress) => void;
+  fromMediaId?: string;
 }): Promise<PrepAndUploadResult> {
   const prep = await createSignedUploadUrlForPinMediaAction({
     nodeId: args.nodeId,
@@ -168,6 +169,7 @@ async function prepAndUpload(args: {
     fileName: args.file.name,
     fileSize: args.file.size,
     fileType: args.file.type,
+    ...(args.fromMediaId ? { fromMediaId: args.fromMediaId } : {}),
   });
   if (!prep.ok) {
     return {
@@ -266,8 +268,10 @@ export async function uploadPinMedia(args: {
   onProgress?: (p: UploadProgress) => void;
   /** `leftAssetId` of the last try. */
   resumeAssetId?: string;
+  /** Its id in the job file it came with. */
+  fromMediaId?: string;
 }): Promise<UploadPinMediaResult> {
-  const { nodeId, file, onProgress, resumeAssetId } = args;
+  const { nodeId, file, onProgress, resumeAssetId, fromMediaId } = args;
 
   // 1. Pre-validate extension + MIME
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
@@ -311,9 +315,9 @@ export async function uploadPinMedia(args: {
   // prepAndUpload before this returns). Cap retries at 1 to avoid looping
   // on a real outage.
   const upload = kind === "photo" ? await photoWithoutLocation(await photoWithinLimit(await drawablePhoto(file))) : file;
-  let attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress });
+  let attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress, fromMediaId });
   if (!attempt.ok && attempt.transient && !attempt.leftAssetId) {
-    attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress });
+    attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress, fromMediaId });
   }
   if (!attempt.ok) {
     const { reason, code, transient, leftAssetId } = attempt;
