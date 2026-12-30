@@ -70,9 +70,10 @@ done
 # Flow 6 takes a photo and picks one: the phone hands both over. "picked" only tells whether the file still opens 4 s later.
 grep -E '"kind":"(got|said|picked|photos)"' "$OUT/measure.jsonl" | head -20
 if [ "$(grep -c '"kind":"got"' "$OUT/measure.jsonl")" -lt 2 ]; then failed="$failed 6-photos"; fi
-# Expo Go refuses the very first look at a photo, however it is asked, and hands
-# the same photo over when it is picked again (the page says so). So one photo is
-# enough there. The installed app, which people get, must show both.
+# Android can refuse the first photo picked after it starts, whatever app asks,
+# and hands the same one over when it is picked again (the page says so). Expo Go
+# has two picks and no camera, so one photo is enough there. The installed app,
+# which people get, has a photo taken and two picks: it must show at least two.
 want=2; [ "$APP" = host.exp.exponent ] && want=1
 on_page=$(grep -oE '"kind":"photos","count":[0-9]+' "$OUT/measure.jsonl" | grep -oE '[0-9]+$' | sort -n | tail -1)
 echo "photos on the page: ${on_page:-0}, at least $want wanted"

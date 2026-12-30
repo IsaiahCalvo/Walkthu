@@ -1,0 +1,20 @@
+# Upload image, then the newest of the phone's own photos.
+appId: ${APP_ID}
+---
+- runFlow: image-menu.yaml
+- tapOn: "Upload image"
+# With the camera allowed, Android asks first where the picture comes from.
+- tapOn:
+    text: "(Files|Media picker|Photo picker|Photos.*videos)"
+    optional: true
+- extendedWaitUntil:
+    visible: "(Photo taken|IMG_0001).*"
+    timeout: 40000
+- takeScreenshot: 6-upload
+- tapOn: "(Photo taken|IMG_0001).*"
+- extendedWaitUntil:
+    visible: "Insert"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: ${SHOT}

@@ -50,20 +50,17 @@ name: 6-pick
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: 6-photo-taken-on-page
-- runFlow: parts/image-menu.yaml
-- tapOn: "Upload image"
-# With the camera allowed, Android asks first where the picture comes from.
-- tapOn:
-    text: "(Files|Media picker|Photo picker|Photos.*videos)"
-    optional: true
-- extendedWaitUntil:
-    visible: "(Photo taken|IMG_0001).*"
-    timeout: 40000
-- takeScreenshot: 6-upload
-- tapOn: "(Photo taken|IMG_0001).*"
-- extendedWaitUntil:
-    visible: "Insert"
-    timeout: 40000
-- waitForAnimationToEnd:
-    timeout: 8000
-- takeScreenshot: 6-photo-on-page
+- runFlow:
+    file: parts/pick-photo.yaml
+    env:
+      SHOT: 6-photo-on-page
+# Android itself can refuse the first photo asked for after it starts ("Failed to
+# prepare synthetic picker path" in the phone's log), whatever app asks, and hands
+# it over when it is picked again. The page says so; do what it says. Expo Go has
+# had its first pick above.
+- runFlow:
+    when:
+      true: ${APP_ID != 'host.exp.exponent'}
+    file: parts/pick-photo.yaml
+    env:
+      SHOT: 6-photo-picked-again
