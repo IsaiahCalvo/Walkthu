@@ -204,6 +204,73 @@ describe("revealFocusedField", () => {
     dialog.remove();
   });
 
+  it("raises a small box that floats over the page (Add label), and leaves a bar as tall as the screen (KAL-1018)", () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const box = document.createElement("div");
+    box.style.position = "fixed";
+    let height = 120;
+    box.getBoundingClientRect = () => ({ top: 134, bottom: 134 + height, left: 0, right: 100, width: 100, height, x: 0, y: 134, toJSON() {} }) as DOMRect;
+    const labels = field(174, 216);
+    box.appendChild(labels);
+    document.body.appendChild(box);
+    labels.focus();
+    revealFocusedField();
+    expect(box.style.translate).toBe("0 -78px");
+    releaseKeyboardRoom();
+    expect(box.style.translate).toBe("");
+    height = 390;
+    revealFocusedField();
+    expect(box.style.translate).toBe("");
+    vi.unstubAllGlobals();
+    box.remove();
+  });
+
+  it("raises a pop-up that is still sliding open once it stands still (KAL-1018)", async () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const box = document.createElement("div");
+    box.setAttribute("role", "dialog");
+    box.style.translate = "0 -8px";
+    let landed = () => {};
+    const finished = new Promise<void>((resolve) => { landed = resolve; });
+    let playState = "running";
+    box.getAnimations = () => [{ playState, finished } as unknown as Animation];
+    box.getBoundingClientRect = () => ({ top: 134, bottom: 254, left: 0, right: 100, width: 100, height: 120, x: 0, y: 134, toJSON() {} }) as DOMRect;
+    const labels = field(174, 216);
+    box.appendChild(labels);
+    document.body.appendChild(box);
+    labels.focus();
+    revealFocusedField();
+    expect(box.style.translate).toBe("0 -8px");
+    box.style.translate = "";
+    playState = "finished";
+    landed();
+    await vi.waitFor(() => expect(box.style.translate).toBe("0 -78px"));
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    box.remove();
+  });
+
+  it("only raises a small window that scrolls as a whole, and adds nothing under its buttons (KAL-1018)", () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.style.overflowY = "auto";
+    dialog.getBoundingClientRect = () => ({ top: 100, bottom: 293, left: 0, right: 100, width: 100, height: 193, x: 0, y: 100, toJSON() {} }) as DOMRect;
+    const name = field(180, 224);
+    dialog.appendChild(name);
+    document.body.appendChild(dialog);
+    name.focus();
+    revealFocusedField();
+    expect(dialog.style.paddingBottom).toBe("");
+    expect(dialog.style.translate).toBe("0 -117px");
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    dialog.remove();
+  });
+
   it("moves a tall window's head out of the way on a phone on its side, so its field and its buttons show (KAL-1018)", () => {
     vi.stubGlobal("innerHeight", 393);
     vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });

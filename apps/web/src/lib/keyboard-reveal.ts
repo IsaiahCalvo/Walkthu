@@ -290,15 +290,42 @@ function setDialogLift(dialog: HTMLElement, win: RevealWindow, lift: number): nu
   return lift;
 }
 
+function againWhenStill(dialog: HTMLElement) {
+  const moving = dialog.getAnimations?.().filter((animation) => animation.playState === "running") ?? [];
+  if (!moving.length) return;
+  void Promise.allSettled(moving.map((animation) => animation.finished)).then(() => {
+    if (dialog.contains(dialog.ownerDocument.activeElement)) revealFocusedField(dialog.ownerDocument);
+  });
+}
+
+/** The window a field is in, else the small box that floats over the page with
+ * it (Add label), as Survey's liftHolderOf finds it. */
+function liftHolder(field: HTMLElement, win: RevealWindow): HTMLElement | null {
+  if (field.closest(MOVES_ITSELF)) return null;
+  const dialog = field.closest<HTMLElement>(DIALOG);
+  if (dialog) return dialog;
+  for (let el = field.parentElement; el && el !== el.ownerDocument.body; el = el.parentElement) {
+    if (keyboardPans.has(el) || el.hasAttribute(KEYBOARD_ROOM_ATTR)) return null;
+    if (win.getComputedStyle(el).position !== "fixed") continue;
+    return el.getBoundingClientRect().height <= win.innerHeight * DIALOG_MAX_SHARE ? el : null;
+  }
+  return null;
+}
+
 function liftDialog(field: HTMLElement, win: RevealWindow): number {
-  const dialog = field.closest(MOVES_ITSELF) ? null : field.closest<HTMLElement>(DIALOG);
+  const dialog = liftHolder(field, win);
   dropDialogLifts(win, dialog);
   watchDialogSize(dialog);
   if (!dialog) return 0;
   const box = dialog.getBoundingClientRect();
   const shown = shownTranslateY(dialog, win);
-  // One something else already moves with `translate` is left to it.
-  if (!(box.height > 0) || (shown && !dialogLifts.has(dialog))) return 0;
+  // One something else already moves with `translate` is left to it: a pop-up
+  // that is still sliding open is measured once it stands still.
+  if (!(box.height > 0)) return 0;
+  if (shown && !dialogLifts.has(dialog)) {
+    againWhenStill(dialog);
+    return 0;
+  }
   const clear = visibleBottomPx(win);
   // A window that fills the screen scrolls inside. On a phone on its side its
   // head can leave the list no room over the keys: then the head goes up out of
@@ -406,6 +433,16 @@ function glideList(el: Element, to: number, done?: () => void) {
   frame = window.requestAnimationFrame(step);
 }
 
+/** A small window that scrolls as a whole (Rename) is only raised, if that shows
+ * its field and its buttons. */
+function raisedWhole(el: HTMLElement, field: HTMLElement, win: RevealWindow, clear: number): boolean {
+  if (!el.matches(DIALOG)) return false;
+  const box = el.getBoundingClientRect();
+  const want = box.bottom - shownTranslateY(el, win) + DIALOG_GAP_PX - clear;
+  const top = field.getBoundingClientRect().top - shownTranslateY(el, win);
+  return box.height <= win.innerHeight * DIALOG_MAX_SHARE && want <= top - DIALOG_LABEL_PX;
+}
+
 function giveListRooms(field: HTMLElement, win: RevealWindow) {
   // A sheet stands on the keyboard by itself; a Node's pop-up is raised whole.
   if (field.closest(".phone-sheet, [data-keyboard-lifts]")) return;
@@ -414,7 +451,7 @@ function giveListRooms(field: HTMLElement, win: RevealWindow) {
   for (let el = field.parentElement; el && el !== el.ownerDocument.body; el = el.parentElement) {
     if (keyboardPans.has(el)) return;
     const style = win.getComputedStyle(el);
-    if (!/auto|scroll|overlay/.test(style.overflowY)) continue;
+    if (!/auto|scroll|overlay/.test(style.overflowY) || raisedWhole(el, field, win, clear)) continue;
     const box = el.getBoundingClientRect();
     const held = listRooms.get(el);
     const px = Math.ceil(box.bottom - clear);
