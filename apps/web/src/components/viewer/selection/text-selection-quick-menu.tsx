@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ACTION_GLYPHS } from "@/components/ui/action-icons";
+import { followFrames, onCameraMove } from "@/lib/follow-frames";
 import { occludedViewerBounds, offPinnedTools } from "@/lib/keep-on-screen";
 import type { TextMarkupKind } from "@/lib/text-markup";
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
@@ -150,6 +151,11 @@ export function TextSelectionQuickMenu({
         menuHeight: size.height,
         pointer: isCoarse() ? "coarse" : "fine",
       }));
+    // Before this frame is drawn: by way of React the bar came a frame late.
+    if (next) {
+      menu.style.left = `${next.left}px`;
+      menu.style.top = `${next.top}px`;
+    }
     setPlace((was) =>
       was && next && was.left === next.left && was.top === next.top && was.placement === next.placement ? was : next,
     );
@@ -159,14 +165,18 @@ export function TextSelectionQuickMenu({
   // transform and send no event of their own.
   useLayoutEffect(() => {
     if (!visible) return;
-    let frame = 0;
-    const tick = () => {
-      follow();
-      frame = window.requestAnimationFrame(tick);
+    follow();
+    const follower = followFrames(follow);
+    const start = ownRange(owner)?.startContainer;
+    const page = start instanceof Element ? start : start?.parentElement;
+    const stopCamera = page ? onCameraMove(page, follower.wake) : () => {};
+    document.addEventListener("selectionchange", follower.wake);
+    return () => {
+      document.removeEventListener("selectionchange", follower.wake);
+      stopCamera();
+      follower.stop();
     };
-    tick();
-    return () => window.cancelAnimationFrame(frame);
-  }, [follow, visible]);
+  }, [follow, owner, visible]);
 
   if (key === "") return null;
   const shown = visible && place !== null;
