@@ -523,6 +523,9 @@ html[data-theme="light"] {
 html,
 body {
   height: 100%;
+  /* A sideways swipe on a trackpad over a plan that fits across is not "go
+     back a page": it left the document (as Survey's index.html, KAL-1065). */
+  overscroll-behavior: none;
 }
 
 body {
