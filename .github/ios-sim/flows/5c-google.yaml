@@ -1,0 +1,53 @@
+# Continue with Google, end to end but for Google itself: the iPhone asks, the
+# account page opens over the app, and after a yes there the page closes by
+# itself and the app is signed in (KAL-1059). The stand-in server plays Google.
+# What the question says about the real server is checked on the published app
+# (.github/ios-published).
+appId: host.exp.Exponent
+name: 5c-google
+---
+- runFlow:
+    file: parts/open-app.yaml
+    env:
+      READY: "Open the walk|New / Import"
+- extendedWaitUntil:
+    visible: "Open the walk|New / Import"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Open the walk"
+    commands:
+      - scrollUntilVisible:
+          element: "Sign out"
+      - tapOn: "Sign out"
+- extendedWaitUntil:
+    visible: "New / Import"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: parts/sign-in.yaml
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Continue with Google"
+- extendedWaitUntil:
+    visible: ".*Wants to Use.*"
+    timeout: 60000
+- takeScreenshot: 5c-question
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Use this account"
+    timeout: 60000
+- takeScreenshot: 5c-account-page
+- tapOn: "Use this account"
+- extendedWaitUntil:
+    notVisible: "Use this account"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Open the walk"
+    timeout: 60000
+- assertNotVisible: "Welcome back"
+- assertVisible: "Shell: signed in true.*"
+- takeScreenshot: 5c-signed-in

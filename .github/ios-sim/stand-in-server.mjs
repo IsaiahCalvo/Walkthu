@@ -102,6 +102,15 @@ function answer(req, res) {
     return json({});
   }
   if (WEB_DIST && req.method === "GET" && answerWeb(req, res, url.pathname)) return;
+  // Continue with Google: the account page, whose one button goes back to the
+  // app with a one-time code, as the real sign-in server does.
+  if (url.pathname === "/auth/v1/authorize") {
+    const back = new URL(url.searchParams.get("redirect_to") ?? "about:blank");
+    back.searchParams.set("code", "stand-in");
+    const href = back.href.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    return res.end(`<!doctype html><meta name="viewport" content="width=device-width"><title>Stand-in Google</title><p style="font:20px sans-serif;padding:40px 20px"><a href="${href}">Use this account</a></p>`);
+  }
   if (url.pathname === "/auth/v1/token") return json(session());
   if (url.pathname === "/auth/v1/user") return json(USER);
   if (url.pathname.startsWith("/auth/v1/")) return json({});
