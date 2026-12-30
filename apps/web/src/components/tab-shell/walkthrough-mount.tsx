@@ -217,6 +217,7 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
   }
   return (
     <WalkthroughLoading
+      walkthroughId={walkthroughId}
       previewUrl={
         effectivePreviewState.status === "ready" && picture === "fit"
           ? effectivePreviewState.objectUrl

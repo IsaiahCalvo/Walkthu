@@ -1,8 +1,8 @@
-import { createContext, useContext, useLayoutEffect, useState } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
 import { paintWalkRails } from "@/lib/painted-rails";
 import { PhoneBackBar, usePhoneWalkFrame } from "@/components/viewer/phone-walk-frame";
-import { firstPageGap } from "./first-page-height";
+import { firstPageGap, firstPagePlace, openLeftPanelWidth } from "./first-page-height";
 import type { PageBox } from "./opening-picture";
 
 /** The walk that is opening, for the loading steps that are not told its name. */
@@ -13,7 +13,7 @@ export function WalkthroughLoading({
   name: nameProp,
   walkthroughId,
   previewUrl,
-  pageBox,
+  pageBox: laidOut,
   onPreviewError,
 }: {
   name?: string;
@@ -33,6 +33,15 @@ export function WalkthroughLoading({
   useLayoutEffect(() => {
     paintWalkRails();
   }, []);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  // Before the first paint: where the page stood when this window last opened it.
+  const [lastPlace, setLastPlace] = useState<PageBox | null>(null);
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+    if (frame) setLastPlace(firstPagePlace(walkthroughId, { width: frame.clientWidth, height: frame.clientHeight }));
+  }, [walkthroughId]);
+  // Its picture may be of another shape by now: a new version of the drawing.
+  const pageBox = laidOut ?? (lastPlace && shape && sameShape(shape, lastPlace) ? lastPlace : null);
   return (
     <div
       data-testid="walkthrough-viewer"
@@ -53,7 +62,7 @@ export function WalkthroughLoading({
       </div>
       )}
 
-      <div data-opening-frame className="relative flex flex-1 min-h-0 overflow-hidden">
+      <div ref={frameRef} data-opening-frame className="relative flex flex-1 min-h-0 overflow-hidden">
         <div
           aria-hidden="true"
           className="relative z-[1] flex w-12 shrink-0 flex-col border-r phone:w-9 border-[var(--rule)] bg-[var(--bg-chrome)]"
@@ -84,6 +93,7 @@ export function WalkthroughLoading({
               pageBox
                 ? { ...pageBox, maxWidth: "none", visibility: sameShape(shape, pageBox) ? undefined : "hidden" }
                 : ({
+                    "--panel-room": `${openLeftPanelWidth(walkthroughId)}px`,
                     "--page-gap": `calc((100% - var(--kv-size-tool-bar)) * ${firstPageGap(walkthroughId, shape)})`,
                     // Its size hangs on its shape, known once it has loaded.
                     visibility: shape ? undefined : "hidden",
@@ -103,13 +113,13 @@ export function WalkthroughLoading({
 }
 
 /**
- * The room a fitted page has: between the rails, under the row kept for a
+ * The room a fitted page has: between the rails and an open left panel, under the row kept for a
  * tool's settings, 20px from the sides (PdfjsViewerContainer's PAD). On a phone
  * a page sits 14px from the 36px rail and from the edge, in the middle of the
  * free height (MOBILE_PAD_X). So the picture stands where the page will.
  */
 const PAGE_ROOM =
-  "left-[68px] top-[calc(var(--kv-size-tool-bar)+var(--page-gap))] h-[calc(100%-var(--kv-size-tool-bar)-2*var(--page-gap))] w-[calc(100%-136px)] phone:left-[50px] phone:top-3.5 phone:h-[calc(100%-1.75rem)] phone:w-[calc(100%-4rem)]";
+  "left-[calc(68px+var(--panel-room))] top-[calc(var(--kv-size-tool-bar)+var(--page-gap))] h-[calc(100%-var(--kv-size-tool-bar)-2*var(--page-gap))] w-[calc(100%-136px-var(--panel-room))] phone:left-[50px] phone:top-3.5 phone:h-[calc(100%-1.75rem)] phone:w-[calc(100%-4rem)]";
 
 /** A page of another shape is another page, or this one turned: never stretched over it. */
 function sameShape(shape: number, box: PageBox) {

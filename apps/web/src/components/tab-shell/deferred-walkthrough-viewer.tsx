@@ -7,7 +7,7 @@ import { readViewerSession } from "@/components/viewer/viewer-session";
 import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
 import { useHoldOpenWalk } from "@/lib/open-walk-lock";
 import { OpeningNameProvider, WalkthroughLoading } from "./walkthrough-loading";
-import { rememberFirstPage } from "./first-page-height";
+import { openLeftPanelWidth, rememberFirstPage, rememberFirstPagePlace } from "./first-page-height";
 import { laidOutPageBox, openingPicture, type PageBox } from "./opening-picture";
 import { selectedBootstrapPreview } from "./walkthrough-bootstrap-preview";
 
@@ -162,7 +162,9 @@ function hasVisibleBox(element: HTMLElement) {
 /** Only a page as tall as its room says how large it is: a wide one is held by its sides. */
 function rememberFittedPage(root: HTMLElement, walkthroughId: string, page: PageBox) {
   const frame = root.querySelector("[data-bootstrap-preview-shell] [data-opening-frame]")?.getBoundingClientRect();
-  if (!frame || page.width > frame.width - 2 * RAIL_AND_ROOM_PX - 1) return;
+  if (!frame) return;
+  rememberFirstPagePlace(walkthroughId, frame, page);
+  if (page.width > frame.width - openLeftPanelWidth(walkthroughId) - 2 * RAIL_AND_ROOM_PX - 1) return;
   // The page sits in the middle of its room: what is over it, with the row
   // kept for a tool's settings taken off, is under it too.
   rememberFirstPage(walkthroughId, page.height, page.height + 2 * (frame.height - page.top - page.height));

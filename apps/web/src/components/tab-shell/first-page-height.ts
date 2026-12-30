@@ -1,3 +1,8 @@
+import { readRailLayout } from "@/components/viewer/viewer-session";
+import { SIDE_PANEL_WIDTH } from "@/components/viewer/side-rail-look";
+import { isPanelsOverlay } from "@/lib/phone-layout";
+import type { PageBox } from "./opening-picture";
+
 /**
  * How tall a walk's first page is, in points, as this device last laid it out.
  * The picture that stands in while a walk opens only knows the page's shape,
@@ -45,4 +50,58 @@ export function firstPageGap(walkthroughId: string | undefined, shape: number): 
   // the large 22 by 34, so it takes the middle. Drawing sheets have next to none.
   if (near(11 / 8.5) || near(Math.SQRT2)) return 0.025;
   return near(17 / 11) ? 0.015 : 0.009;
+}
+
+const PLACE_KEY = "walkthrough.firstPagePlace.v1";
+type Place = { frame: string; box: PageBox };
+
+/** The room an open left panel will take from the page as the walk opens (floor-rail.tsx). */
+export function openLeftPanelWidth(walkthroughId: string | undefined): number {
+  return walkthroughId && !isPanelsOverlay() && readRailLayout(walkthroughId)?.open ? SIDE_PANEL_WIDTH : 0;
+}
+
+const frameKey = (walkthroughId: string, frame: { width: number; height: number }) =>
+  `${Math.round(frame.width)}x${Math.round(frame.height)}+${openLeftPanelWidth(walkthroughId)}`;
+
+function readPlaces(): Array<[string, Place]> {
+  try {
+    const raw: unknown = JSON.parse(window.localStorage.getItem(PLACE_KEY) ?? "[]");
+    return Array.isArray(raw)
+      ? raw.filter((row): row is [string, Place] =>
+          Array.isArray(row) && typeof row[0] === "string" && typeof row[1]?.frame === "string" &&
+          ["left", "top", "width", "height"].every((side) => Number.isFinite(row[1].box?.[side])))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Where the first page stood the last time the walk opened. It holds for the
+ * same window with the same panel open, whatever holds the page there (its
+ * sides, its height, the page under it).
+ */
+export function rememberFirstPagePlace(
+  walkthroughId: string,
+  frame: { width: number; height: number },
+  box: PageBox,
+) {
+  const place: Place = { frame: frameKey(walkthroughId, frame), box };
+  const rows = readPlaces();
+  if (rows[0]?.[0] === walkthroughId && JSON.stringify(rows[0][1]) === JSON.stringify(place)) return;
+  try {
+    window.localStorage.setItem(PLACE_KEY, JSON.stringify(
+      [[walkthroughId, place], ...rows.filter(([id]) => id !== walkthroughId)].slice(0, KEPT),
+    ));
+  } catch {
+    // A cache only, as above.
+  }
+}
+
+export function firstPagePlace(
+  walkthroughId: string | undefined,
+  frame: { width: number; height: number },
+): PageBox | null {
+  const place = walkthroughId ? readPlaces().find(([id]) => id === walkthroughId)?.[1] : undefined;
+  return place && place.frame === frameKey(walkthroughId!, frame) ? place.box : null;
 }
