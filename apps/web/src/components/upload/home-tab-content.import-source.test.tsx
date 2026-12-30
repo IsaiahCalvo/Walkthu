@@ -81,9 +81,9 @@ it("preselects Survey, retries a failed read and imports only an available PDF",
   expect(mocks.eq).toHaveBeenCalledWith("archived", false);
   expect(mocks.eq).toHaveBeenCalledWith("user_id", "me");
   const other = within(screen.getByText("Other plan").closest("li")!);
-  expect(other.getByRole<HTMLButtonElement>("button").disabled).toBe(true);
-  // Survey's list has no search: every file, each with its own Import.
-  fireEvent.click(within(screen.getByText("Roof").closest("li")!).getByRole("button", { name: "Import into Walkthru" }));
+  expect(other.queryByRole("button")).toBeNull();
+  // The whole row imports its file.
+  fireEvent.click(within(screen.getByText("Roof").closest("li")!).getByRole("button", { name: /Import$/ }));
   await waitFor(() => expect(mocks.upload).toHaveBeenCalledOnce());
   expect(mocks.upload.mock.calls[0][0].file.name).toBe("Roof.pdf");
   expect(mocks.replace).toHaveBeenCalledExactlyOnceWith("/", { scroll: false });
@@ -92,9 +92,9 @@ it("preselects Survey, retries a failed read and imports only an available PDF",
 it("preselects Plot and blocks viewer imports while preserving an editor's existing transfer", async () => {
   open("plot");
   const guest = within((await screen.findByText("guest")).closest("li")!);
-  expect(guest.queryByText("Import into Walkthru")).toBeNull();
+  expect(guest.queryByText("Import")).toBeNull();
   expect(guest.getByText("Open in Plot to export")).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Import into Walkthru" }).getAttribute("href")).toBe("/import?project=editor&transfer=sent");
+  expect(screen.getByRole("link", { name: /Import$/ }).getAttribute("href")).toBe("/import?project=editor&transfer=sent");
 });
 
 it("offers only the web file picker, waits for a file and routes it through the existing uploader", async () => {
@@ -115,7 +115,7 @@ it.each([["drive", "Connect Google Drive"], ["microsoft", "Connect OneDrive / Sh
   "preselects only %s, requires a gesture to connect and clears the source on close", async (source, label) => {
     const popup = vi.spyOn(window, "open").mockReturnValue(null);
     open(source);
-    expect(await screen.findByText(label)).toBeTruthy();
+    expect(await screen.findByRole("button", { name: label })).toBeTruthy();
     expect(source === "drive" ? mocks.microsoft : mocks.google).not.toHaveBeenCalled();
     expect(screen.queryByLabelText("Choose file")).toBeNull();
     expect(popup).not.toHaveBeenCalled();

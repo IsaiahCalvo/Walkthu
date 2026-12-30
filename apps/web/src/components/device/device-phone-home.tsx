@@ -30,7 +30,6 @@ import { EditorialSidebar, ProfileMenu } from "@/components/upload/home/home-sid
 import { sortHomeWalkthroughs, type HomeSort } from "@/components/upload/home/home-sort";
 import { useHomeToast, type HomeToast } from "@/components/upload/home/home-toast";
 import type { HomeSection, Walkthrough } from "@/components/upload/home/home-types";
-import { NewDocumentDialog } from "@/components/upload/home/new-document-dialog";
 import { NewDocumentPicker } from "@/components/upload/home/new-document-picker";
 import { NewImportWords } from "@/components/upload/home/new-import-words";
 import { PhoneHeaderRow } from "@/components/upload/home/phone-header";
@@ -43,7 +42,6 @@ import { searchedFor } from "@/components/clear-search";
 import {
   DeviceFilesNotice,
   DeviceSection,
-  PROJECTS_NEED_ACCOUNT,
   askToSignIn,
   deviceMenuItems,
   deviceRow,
@@ -117,7 +115,6 @@ export function DevicePhoneHome({
         onAddFile={onAddFile}
         onRename={onRename}
         onDelete={onDelete}
-        onProject={() => ask(PROJECTS_NEED_ACCOUNT)}
         toast={toast}
       />
       {listSection === "home" ? null : (
@@ -150,7 +147,6 @@ function DeviceDocuments({
   onAddFile,
   onRename,
   onDelete,
-  onProject,
   toast,
 }: {
   hidden: boolean;
@@ -161,7 +157,6 @@ function DeviceDocuments({
   onAddFile: (file: File) => Promise<void> | void;
   onRename: (id: string, name: string) => void;
   onDelete: (ids: string[]) => Promise<void> | void;
-  onProject: () => void;
   toast: HomeToast;
 }) {
   const [query, setQuery] = useState("");
@@ -171,7 +166,6 @@ function DeviceDocuments({
   const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set());
   const [importing, setImporting] = useState(false);
   const [importShown] = useExitPresence(importing, DIALOG_EXIT_MS);
-  const [making, setMaking] = useState(false);
   const { menu, open: openMenu, close: closeMenu } = useRowMenu<Walkthrough>();
   const now = useNow();
   useFirstPagePictures(files);
@@ -302,18 +296,8 @@ function DeviceDocuments({
           open={importing}
           onClose={() => setImporting(false)}
           onFile={(file) => void onAddFile(file)}
-          onNewDocument={() => setMaking(true)}
-          onNewProject={onProject}
-          onSignIn={goSignIn}
-        />
-      ) : null}
-      {making ? (
-        <NewDocumentDialog
           existingNames={all.map((row) => row.name)}
-          onClose={() => setMaking(false)}
-          onCreate={async (file, wanted) => {
-            if (wanted()) await onAddFile(file);
-          }}
+          onSignIn={goSignIn}
         />
       ) : null}
     </main>
