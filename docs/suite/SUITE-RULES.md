@@ -775,7 +775,9 @@ leaves out a row it has no use for, never moves one:
 1. Invite people or copy link…
 2. Send to Survey, Send to Walkthru, Send to Plot (never the app you are in)
 3. Plot only: Issue Revision N…, the final PDF with its revision marked. Then
-   Export PDF…, Print…, then the app's other files (PowerPoint, Excel, Visio…)
+   Export PDF…, Print…, then the app's other files, in this order: PowerPoint,
+   Excel, Visio and CAD (Plot only), Survey's survey report, then the lists
+   (CSV, XFDF, ZIP)
 4. Save to OneDrive…, Save to Google Drive…
 5. Save a copy of this job (Plot, a .plt file), Save a copy of this document
    (Survey and Walkthru, a .kvjob file)
@@ -810,7 +812,16 @@ one row, never two, and the file opens again in the app that saved it.
   Template's row stay "Share".
 - **The live Excel list** is one row, "Sync Excel workbook" (Walkthru, Plot),
   with the rows that save to a drive. With no workbook yet, it asks which one,
-  or where to keep a new one.
+  or where to keep a new one. Survey's goes to Google too, so its row is "Sync
+  Excel or Google Sheets…"; it opens Survey with the live sync panel up.
+- **Share shows every file the app can make** (owner 2026-12-30: Survey's Excel
+  export was not there). Excel is in all three. Visio and CAD are Plot's only:
+  Walkthru and Survey mark up a PDF, they don't draw a plan. A row never hides
+  because a mode is off. When Survey's file would be empty, the row stays,
+  dimmed, and says why ("Add a survey item to export"). An empty list from
+  Walkthru or Plot keeps its headings, to fill in. A list that follows a
+  panel's own filters stays in that panel. With no account, Export PDF, Print
+  and PowerPoint still work.
 
 ### The New / Import window
 

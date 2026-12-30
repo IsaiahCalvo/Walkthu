@@ -8,7 +8,7 @@ export async function walkPackageResponse(
   walkthroughId: string,
   headers: HeadersInit,
   ownerId?: string,
-  options?: { listRedactions?: boolean },
+  options?: { listRedactions?: boolean; wholeCopy?: boolean },
 ) {
   const input = await loadWalkPackageInput(supabase, walkthroughId, ownerId);
   return input ? packageResponse(input, headers, options) : null;

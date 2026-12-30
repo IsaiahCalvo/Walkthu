@@ -13,8 +13,8 @@ export type JobFile = { blob: Blob; name: string; warning: string };
  * The walk's job file (.kvjob), made once this device's own work has gone up
  * (with no connection, from the copy kept here), and what it left out.
  */
-export async function makeJobFile(walkthroughId: string, title: string): Promise<JobFile> {
-  const { blob, name, left, notSent } = await fetchJobFile(walkthroughId);
+export async function makeJobFile(walkthroughId: string, title: string, wholeCopy = false): Promise<JobFile> {
+  const { blob, name, left, notSent } = await fetchJobFile(walkthroughId, wholeCopy);
   return {
     blob,
     name: name ?? `${title.trim() || "Walkthrough"}.kvjob`,
@@ -40,7 +40,7 @@ export function JobFileMenuItem({ walkthroughId, title, onDone }: {
     setError("");
     setWarning("");
     try {
-      const made = await makeJobFile(walkthroughId, title);
+      const made = await makeJobFile(walkthroughId, title, true);
       saveBlob(made.blob, made.name);
       setWarning(made.warning);
       if (!made.warning) onDone?.();
