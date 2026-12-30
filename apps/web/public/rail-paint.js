@@ -7,7 +7,8 @@
    they stand on screen it keeps a drawing of them on this device (icons, words,
    places and colours, never a page), and at the next start, or while a document
    opens, it paints that drawing in the same spots. The frame the real ones come
-   up in, the drawing goes. It takes no clicks and no focus.
+   up in, the drawing goes. It takes no clicks and no focus: a press goes to the
+   real thing under it, and the drawing goes with that press.
 
    One file for all three apps. Survey holds the source; Walkthru and Plot carry
    it byte for byte (docs/suite/SUITE-RULES.md, "Show the frame at once"). What
@@ -58,7 +59,7 @@
   function theme() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
   function keyOf(page) { return PREFIX + page + ':' + theme(); }
   // A phone has its own layouts, and its app its own launch screen.
-  function desk() { return Math.min(window.screen.width, window.screen.height) >= 600 && window.innerWidth >= 768; }
+  function desk() { return (Math.min(window.screen.width, window.screen.height) >= 600 || !window.matchMedia('(pointer: coarse)').matches) && window.innerWidth >= 768; }
   // rgba(0, 0, 0, 0) is clear; rgb(139, 101, 0) is Survey's gold.
   function clear(color) { return !color || color === 'transparent' || /^rgba\(.*,\s*0\)$|\/\s*0\)$/.test(color); }
   function round(n) { return Math.round(n * 100) / 100; }
@@ -132,8 +133,19 @@
     return '';
   }
 
+  // A document in a tab behind stays in the page, its parts empty or far off
+  // screen: the part that counts is the one a person can see.
+  function elOf(region) {
+    var all = document.querySelectorAll(region.at);
+    for (var i = 0; i < all.length; i += 1) {
+      var box = all[i].getBoundingClientRect();
+      if (box.width >= 8 && box.height >= 8 && box.right > 0 && box.bottom > 0) return all[i];
+    }
+    return all[0] || null;
+  }
+
   function drawingOf(region) {
-    var el = document.querySelector(region.at);
+    var el = elOf(region);
     if (!el) return null;
     var frame = el.getBoundingClientRect();
     if (frame.width < 8 || frame.height < 8) return null;
@@ -292,7 +304,7 @@
   function regionsOf(page) { return regions.filter(function (each) { return each.page === page; }); }
 
   function liveOf(region) {
-    var el = document.querySelector(region.at);
+    var el = elOf(region);
     if (!el) return null;
     var box = el.getBoundingClientRect();
     // A list may be empty and still be there, and a part with a busy mark says itself when it is filled.
@@ -420,10 +432,18 @@
     var was = shown;
     shown = null;
     was.watch.disconnect();
+    USED.forEach(function (each) { document.removeEventListener(each, used, true); });
     window.clearInterval(was.beat);
     if (was.el.parentNode) was.el.parentNode.removeChild(was.el);
     // The real ones stand now: keep how they look for next time.
     window.setTimeout(function () { idle(function () { keep(was.page); }); }, 1500);
+  }
+
+  // On a slow connection the drawing stands for seconds, and a press on Projects under it opened Projects with
+  // Documents still drawn on top. Once a person uses the screen they see the real one, filled or not (KAL-1016).
+  var USED = ['pointerdown', 'wheel', 'keydown'];
+  function used() {
+    if (shown && regionsOf(shown.page).some(function (each) { return each.only && liveOf(each); })) hide();
   }
 
   function idle(run) { if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 2000 }); else window.setTimeout(run, 0); }
@@ -524,6 +544,7 @@
     }
     document.body.appendChild(el);
     shown = { page: page, el: el, ground: ground, parts: parts, at: Date.now(), boot: Boolean(boot), whole: Boolean(cover || boot), path: window.location.pathname, other: 0, watch: new MutationObserver(check), beat: window.setInterval(check, 250) };
+    USED.forEach(function (each) { document.addEventListener(each, used, { capture: true, passive: true }); });
     shown.watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'data-boot-page'] });
     return true;
   }
