@@ -1563,3 +1563,12 @@
   height: 30px;
   font-size: 12px;
 }
+
+/* The Nodes and marks of a page out of sight cost nothing: a panel or a zoom
+   changes the pages' scale, and a set of 240 restyled every mark it holds.
+   Not in Firefox, which lays a skipped part out again for each box read. */
+@supports not (-moz-appearance: none) {
+  [data-page-far] {
+    content-visibility: auto;
+  }
+}

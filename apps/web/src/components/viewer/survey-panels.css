@@ -549,6 +549,10 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 40px;
 }
+.markups-panel__block {
+  content-visibility: auto;
+  overflow-clip-margin: 4px;
+}
 
 /* A field drop-down's list, in the field's own type (Survey's ValueSelect.css). */
 .chrome-menu.value-select__menu--field [role="option"] {

@@ -78,3 +78,11 @@
   font-weight: 600;
   line-height: 1;
 }
+
+/* A page out of sight costs nothing as the panel opens, shuts or scrolls. A
+   phone's pages lie in a grid of its own width. */
+[data-testid="sheets-list"]:not([data-phone-pages]) > [data-sheet-card]:not([data-drag-rider], [data-drag-placeholder]) {
+  content-visibility: auto;
+  overflow-clip-margin: 8px;
+  flex: none;
+}

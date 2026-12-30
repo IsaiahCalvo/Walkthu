@@ -1059,7 +1059,12 @@ export function SheetsPanel({
                         drag && drag.carried.includes(entry.key) && drag.key !== entry.key ? "" : undefined
                       }
                       className="group relative"
-                      style={{ transform: CSS.Translate.toString(transform), transition }}
+                      style={{
+                        transform: CSS.Translate.toString(transform),
+                        transition,
+                        // The picture's own height and the card's 5px round it.
+                        containIntrinsicHeight: `auto ${200 * Math.min(1, ratio) + 10}px`,
+                      }}
                     >
                       <button
                         ref={setActivatorNodeRef}
