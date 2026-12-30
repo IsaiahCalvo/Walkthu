@@ -99,7 +99,7 @@ import {
   setPropertiesPanelOpen,
   type PropertiesApplyDetail,
 } from "../properties-panel/properties-panel-store";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { useViewportActivePageKey } from "./use-viewport-active-page-key";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
@@ -3518,9 +3518,11 @@ function PageStrokeOverlay({
   useEffect(() => {
     if (!showsPick || pickedInAll === 0) return;
     let frame: number | null = null;
+    let sampled = 0;
     const sample = () => {
       frame = null;
       const nextScale = screenToLocalScale(svgRef.current);
+      sampled = nextScale;
       setVisualScreenToLocalScale((previous) =>
         Math.abs(previous - nextScale) > 0.001 ? nextScale : previous,
       );
@@ -3541,7 +3543,11 @@ function PageStrokeOverlay({
     window.addEventListener("resize", scheduleSample);
     const observer =
       typeof MutationObserver !== "undefined"
-        ? new MutationObserver(scheduleSample)
+        ? new MutationObserver(() => {
+            // The page was zoomed: size the grabbers again before it is painted.
+            // A frame later they swell and shrink back at every step.
+            if (Math.abs(screenToLocalScale(svgRef.current) - sampled) > 0.001) flushSync(sample);
+          })
         : null;
     if (observer && svgRef.current) {
       for (
