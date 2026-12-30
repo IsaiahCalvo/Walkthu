@@ -488,6 +488,7 @@ export function PdfImportedAnnotationOverlay({
   // (Survey), which the mark layer draws (selection/pick-move.ts).
   const walkId = activeViewer.walkthroughId ?? "";
   const marksPicked = usePickedOn(walkId, "marks", pageKey).count;
+  const nodesPickedHere = usePickedOn(walkId, "nodes", pageKey).count;
   const pickedTogether = interactive && selectedAnnotations.length + marksPicked > 1;
   const originalPaintOf = (annotation: PdfImportedAnnotation) =>
     annotationAppearances.get(annotation.copySourceId ?? annotation.id)?.originalPaint;
@@ -1409,7 +1410,12 @@ export function PdfImportedAnnotationOverlay({
                 ? () => runShapeCommand("duplicate", selectedAnnotation) : undefined}
               capturedHandle={capturedHandle ?? undefined}
               showQuickBar={!capturedHandle}
+              pickCount={1 + nodesPickedHere}
               onDelete={!selectedAnnotation.style?.locked && selectedAnnotations.length === 1 ? () => {
+                if (nodesPickedHere > 0) {
+                  dispatchWalkthroughEvent("walkthrough.pick.delete.requested", { walkthroughId: walkId });
+                  return;
+                }
                 selectImportedAnnotations([]);
                 keyboardEditQueueRef.current.push({
                   annotationId: selectedAnnotation.id,

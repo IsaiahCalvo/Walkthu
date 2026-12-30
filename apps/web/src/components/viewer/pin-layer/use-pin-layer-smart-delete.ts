@@ -191,6 +191,16 @@ export function usePinLayerSmartDelete({
     [handleDeleteSelection, nodes],
   );
 
+  // Delete on the bar over marks and Nodes picked together: a phone has no key for it.
+  useEffect(
+    () =>
+      addWalkthroughEventListener("walkthrough.pick.delete.requested", ({ detail }) => {
+        if (detail.walkthroughId !== walkthroughId) return;
+        handleDeleteSelection([...selectedPinIds], [...selectedAnnotationIds]);
+      }),
+    [handleDeleteSelection, selectedAnnotationIds, selectedPinIds, walkthroughId],
+  );
+
   const closeDeleteDialog = useCallback(() => {
     setConfirmDelete(NOTHING_TO_DELETE);
     dispatch({ type: "DELETE_DIALOG_CLOSED" });

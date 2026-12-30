@@ -215,6 +215,24 @@ describe("usePinLayerSmartDelete", () => {
     expect(marks).toMatchObject({ annotationIds: ["mark-1"], historyGroupId: expect.any(String) });
   });
 
+  it("takes the whole pick when the bar over it asks, as the Delete key does", async () => {
+    vi.mocked(deleteNodeAction).mockResolvedValue({ ok: true });
+    const dispatch = vi.fn<Dispatch<PinLayerAction>>();
+    const { result } = renderHook(() => usePickedSetDelete(dispatch), { wrapper: ActiveWalk });
+    const ask = (walkthroughId: string) =>
+      act(() => void window.dispatchEvent(new CustomEvent("walkthrough.pick.delete.requested", { detail: { walkthroughId } })));
+
+    ask("walk-2");
+    expect(dispatch).not.toHaveBeenCalled();
+    ask("walk-1");
+    await act(async () => result.current.confirmDeleteDialog());
+
+    expect(vi.mocked(deleteNodeAction).mock.calls.map(([input]) => input.nodeId)).toEqual(["empty", "full-1", "full-2"]);
+    const events = vi.mocked(dispatchWalkthroughEvent).mock.calls as unknown as [string, Record<string, unknown>][];
+    expect(events.find(([name]) => name === "walkthrough.annotations.delete.requested")?.[1])
+      .toMatchObject({ annotationIds: ["mark-1"] });
+  });
+
   it("deletes a node placed this session when Delete is pressed", () => {
     vi.mocked(deleteNodeAction).mockResolvedValue({ ok: true });
     const dispatch = vi.fn<Dispatch<PinLayerAction>>();

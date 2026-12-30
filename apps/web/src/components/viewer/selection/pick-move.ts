@@ -164,6 +164,12 @@ export function editPickedPdfMarks(walkthroughId: string, change: PickEdit, grou
 export const pdfMarksPicked = (walkthroughId: string): number =>
   pdfMovers(walkthroughId).reduce((count, { pageKey }) => count + pickedOn(walkthroughId, "imported", pageKey).count, 0);
 
+/** How many Nodes of a walk are picked, on every page. */
+export const nodesPicked = (walkthroughId: string): number =>
+  [...movers.values()]
+    .filter((entry) => entry.walkthroughId === walkthroughId && entry.kind === "nodes")
+    .reduce((count, { pageKey }) => count + pickedOn(walkthroughId, "nodes", pageKey).count, 0);
+
 /** What the Properties panel reads of one picked mark. */
 export type PickedMarkFacts = {
   id: string;

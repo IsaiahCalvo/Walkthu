@@ -187,6 +187,7 @@ import { MoveGrip } from "../selection/move-grip";
 import {
   holdPick,
   holdPickOnEveryPage,
+  nodesPicked,
   registerPickMover,
   duplicatePickedPdfMarks,
   pdfMarksPicked,
@@ -1376,6 +1377,14 @@ export function StrokeLayer({
             ? pastedMarks(pageKey, target?.at, getMarkupPageSize(pageKey))
             : marksPastedInPlace()) ?? [];
         void createAll(marks.map((mark) => ({ ...mark, pageKey })));
+        return;
+      }
+      // Nodes in the pick go too, in the same Undo step, as with the Delete key.
+      if (
+        command === "delete" && walkthroughId && nodesPicked(walkthroughId) > 0 &&
+        targets.every((annotation) => pickedIdsRef.current.has(annotation.id))
+      ) {
+        dispatchWalkthroughEvent("walkthrough.pick.delete.requested", { walkthroughId });
         return;
       }
       const saved = targets.filter((annotation) => !annotation.id.startsWith("optimistic-"));
@@ -3071,6 +3080,7 @@ function PageStrokeOverlay({
   // data-pan-interactive, so the page does not pan under them.
   // The PDF's own marks picked on this page share the group's frame and bar.
   const pdfPick = usePickedOn(walkthroughId, "imported", pageKey);
+  const nodePick = usePickedOn(walkthroughId, "nodes", pageKey);
   const pickedHere = annotations.reduce((count, { id }) => count + (selectedAnnotationIds.has(id) ? 1 : 0), 0);
   usePublishCount(walkthroughId, "marks", pageKey, pickedHere);
   const pickedInAll = selectedAnnotationIds.size + pdfPick.count;
@@ -8176,6 +8186,7 @@ function PageStrokeOverlay({
           marks={[selectedAnnotation]}
           frameRef={selectionFrameRef}
           visible={!selectionGesture && !textEdit}
+          count={1 + nodePick.count}
           mark={quickBarMark(selectedAnnotation)}
           measure={pickedMeasure([selectedAnnotation])}
           onMeasure={(changes) => remeasurePick([selectedAnnotation], changes)}
@@ -8201,7 +8212,7 @@ function PageStrokeOverlay({
           marks={groupMembers}
           frameRef={groupFrameRef}
           visible={!selectionGesture && !textEdit}
-          count={groupMembers.length + pdfPick.count}
+          count={groupMembers.length + pdfPick.count + nodePick.count}
           mark={quickBarPick(groupMembers, pdfPick)}
           measure={pickedMeasure(groupMembers)}
           onMeasure={(changes) => remeasurePick(groupMembers, changes)}
