@@ -123,7 +123,9 @@ describe("the preview", () => {
   it("draws what each tool will draw", () => {
     const base = { color: "#ff0000", opacity: 1, widthPx: 4 };
     expect(sheetPreviewFor({ ...base, tool: "pen" }, "shape").kind).toBe("stroke");
-    expect(sheetPreviewFor({ ...base, tool: "shape-arrow" }, "shape")).toMatchObject({ kind: "line", arrowhead: true, width: 3 });
+    // The sample draws the heads picked, not one stock head (KAL-1073).
+    expect(sheetPreviewFor({ ...base, tool: "shape-arrow", startArrowhead: "openCircle", endArrowhead: "slash" }, "shape"))
+      .toMatchObject({ kind: "line", ends: { start: "openCircle", end: "slash" }, width: 3 });
     expect(sheetPreviewFor({ ...base, tool: "shape-cloud" }, "shape")).toMatchObject({ kind: "shape", lineStyle: "cloud" });
     expect(sheetPreviewFor({ ...base, tool: "shape-ellipse", fillColor: "#00ff00" }, "shape")).toMatchObject({ shape: "ellipse", fill: "#00ff00" });
     expect(sheetPreviewFor({ ...base, tool: "text", textFormat: { bold: true } }, "text")).toMatchObject({ kind: "text", text: { fontWeight: 700 } });

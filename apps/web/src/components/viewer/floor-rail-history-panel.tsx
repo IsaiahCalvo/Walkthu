@@ -13,14 +13,22 @@ import {
   historyClockLabel,
   historyRangeLabel,
   historyShortVerb,
+  historyTypeKey,
 } from "@/vendor/survey-viewer/src/utils/historyFeed.js";
+import {
+  HISTORY_MARK_LOOKUP_MAX_PAGES,
+  historyMarkFilterEmptyText,
+  historyMarkFilterLabel,
+  selectionKey,
+} from "@/vendor/survey-viewer/src/utils/historyMarkFilter.js";
+import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
 import type { SheetEntry } from "./floor-rail-model";
 import { ClearSearch } from "../clear-search";
 import { buttonClass } from "../dialog-look";
 import { bringBack, canBringBack } from "./history/restore-from-history";
 import { useWalkHistory } from "./history/use-walk-history";
 import { historyPageNumbers, newestLifeLines, nodeIdOf, toFeedRow, type FeedRow, type WalkHistoryRow } from "./history/walk-history";
-import { buildMarkupRows, type MarkupRow } from "./markups/markups-model";
+import { buildMarkupRows, markupKind, type MarkupRow } from "./markups/markups-model";
 import { useMarkupsSnapshot } from "./markups/markups-store";
 import { useSidePanelActionsHost } from "./side-panel-head";
 
@@ -42,6 +50,7 @@ type Entry = {
   actorShort: string;
 };
 type Group = { key: string; entries: Entry[]; first: Entry; last: Entry; count: number };
+type PickedMark = { id: string; typeKey: string };
 type FeedItem = { type: "day"; key: string; label: string } | { type: "group"; group: Group };
 
 export function HistoryPanel({
@@ -81,18 +90,30 @@ export function HistoryPanel({
   const listRef = useRef<HTMLDivElement | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
   const headHost = useSidePanelActionsHost();
-  const { annotationsByPage } = useMarkupsSnapshot(walkthroughId);
+  const { annotationsByPage, selectedIds } = useMarkupsSnapshot(walkthroughId);
+  // As Survey's: a mark picked on the page while History shows brings up that
+  // mark's own lines, until it is put down.
+  const [markFilter, setMarkFilter] = useState<{ key: string; items: PickedMark[] } | null>(null);
+  const [lookBacks, setLookBacks] = useState(0);
+  const tip = useTooltip();
   useEffect(ensureHistoryPanelStyle, []);
 
   const pageNumbers = useMemo(() => historyPageNumbers(entries), [entries]);
   const feedRows = useMemo(() => (rows ?? []).map((row) => toFeedRow(row, pageNumbers)), [rows, pageNumbers]);
   const feed = useMemo(
     () =>
-      buildHistoryFeed(feedRows, { currentUserId: userId, filter, statuses, query, now }) as {
+      buildHistoryFeed(feedRows, {
+        currentUserId: userId,
+        filter,
+        statuses,
+        query,
+        now,
+        markIds: markFilter ? markFilter.items.map((item) => item.id) : null,
+      }) as {
         items: FeedItem[];
         groupCount: number;
       },
-    [feedRows, userId, filter, statuses, query, now],
+    [feedRows, userId, filter, statuses, query, now, markFilter],
   );
   const life = useMemo(() => newestLifeLines(rows ?? []), [rows]);
 
@@ -109,6 +130,61 @@ export function HistoryPanel({
     return list;
   }, [feed, openFolds]);
 
+  // Marks this panel picked itself, by a press on a line: the list stays put.
+  const ownPick = useRef<ReadonlySet<string>>(new Set());
+  const clearMarkFilter = () => {
+    setMarkFilter(null);
+    setSelectedKey(null);
+  };
+  const pickKey = isActive ? [...selectedIds].sort().join("|") : "";
+  const appliedPick = useRef("");
+  /** A new pick, whose newest line is still to be picked in the list. */
+  const pendingPick = useRef(false);
+  useEffect(() => {
+    if (pickKey === appliedPick.current) return;
+    appliedPick.current = pickKey;
+    const ids = pickKey ? pickKey.split("|") : [];
+    if (ids.length > 0 && ids.every((id) => ownPick.current.has(id))) return;
+    ownPick.current = new Set();
+    queueMicrotask(() => {
+      setSelectedKey(null);
+      if (ids.length === 0) {
+        setMarkFilter(null);
+        return;
+      }
+      const all = Object.values(annotationsByPage).flat();
+      const items = ids.map((id) => {
+        const mark = all.find((one) => one.id === id);
+        const kind = mark ? markupKind(mark) : null;
+        return { id, typeKey: kind === "measure" ? kind : historyTypeKey(kind) };
+      });
+      setQuery("");
+      setSearchOpen(false);
+      setLookBacks(0);
+      setMarkFilter({ key: selectionKey(items), items });
+      pendingPick.current = true;
+      if (listRef.current) listRef.current.scrollTop = 0;
+    });
+    // The marks are only read for the picked mark's kind.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickKey]);
+  const newestGroup = markFilter ? feed.items.find((item) => item.type === "group") : undefined;
+  const newestKey = newestGroup?.type === "group" ? newestGroup.group.key : null;
+  useEffect(() => {
+    if (!pendingPick.current || !newestKey) return;
+    pendingPick.current = false;
+    queueMicrotask(() => setSelectedKey(newestKey));
+  }, [newestKey, markFilter]);
+  // Its lines may be older than what is loaded: look further back for them.
+  const lookBack = Boolean(markFilter) && rows !== null && feed.items.length === 0 && older === "more" && lookBacks < HISTORY_MARK_LOOKUP_MAX_PAGES;
+  useEffect(() => {
+    if (!lookBack) return;
+    queueMicrotask(() => {
+      setLookBacks((count) => count + 1);
+      void loadOlder();
+    });
+  }, [lookBack, loadOlder]);
+
   /** The row's mark or Node, picked where it is. False when it isn't on the page. */
   const showThing = (row: WalkHistoryRow) => {
     if (!row.floor_id || row.page_index === null) return false;
@@ -123,7 +199,10 @@ export function HistoryPanel({
     const found = mark
       ? buildMarkupRows({ [pageKey]: [mark] }, { sheetNumbers: pageNumbers })[0]
       : undefined;
-    if (found) onOpenMark(found);
+    if (found) {
+      if (!markFilter) ownPick.current = new Set([found.id]);
+      onOpenMark(found);
+    }
     return Boolean(found);
   };
   const show = (row: WalkHistoryRow) => {
@@ -148,7 +227,7 @@ export function HistoryPanel({
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape" && selectedKey) {
       event.stopPropagation();
-      clearPick();
+      clearMarkFilter();
       return;
     }
     if (event.target !== event.currentTarget) return;
@@ -346,7 +425,7 @@ export function HistoryPanel({
         ? "Nothing has been deleted."
         : filter === "me"
           ? "You haven’t changed anything here yet."
-          : "No changes yet.";
+          : "No changes yet. Marks and Nodes people add, move, change or delete show up here.";
 
   return (
     <div className={`dh-panel${phone ? " dh-panel--phone" : ""}`} data-testid="history-panel">
@@ -358,9 +437,10 @@ export function HistoryPanel({
             <button
               key={option.id}
               type="button"
-              aria-pressed={filter === option.id}
-              className={`dh-chip${filter === option.id ? " on" : ""}`}
+              aria-pressed={!markFilter && filter === option.id}
+              className={`dh-chip${!markFilter && filter === option.id ? " on" : ""}`}
               onClick={() => {
+                setMarkFilter(null);
                 setFilter(option.id);
                 clearPick();
               }}
@@ -369,25 +449,34 @@ export function HistoryPanel({
             </button>
           ))}
         </div>
-        <div className="dh-legend">
-          {HISTORY_STATUS_LEGEND.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              data-status={item.id}
-              aria-pressed={statuses.includes(item.id)}
-              onClick={() => {
-                setStatuses((current) =>
-                  current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id],
-                );
-                clearPick();
-              }}
-            >
-              <i aria-hidden="true" />
-              {item.label}
+        {markFilter ? (
+          <div className="dh-markchip" data-testid="history-mark-filter" role="status">
+            <span>{historyMarkFilterLabel(markFilter.items)}</span>
+            <button type="button" data-glyph-only="" aria-label="Clear: show all history" {...tip("Show all history", "below")} onClick={clearMarkFilter}>
+              <Icon name="close" size={phone ? 15 : 13} />
             </button>
-          ))}
-        </div>
+          </div>
+        ) : (
+          <div className="dh-legend">
+            {HISTORY_STATUS_LEGEND.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                data-status={item.id}
+                aria-pressed={statuses.includes(item.id)}
+                onClick={() => {
+                  setStatuses((current) =>
+                    current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id],
+                  );
+                  clearPick();
+                }}
+              >
+                <i aria-hidden="true" />
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <div
         ref={listRef}
@@ -405,6 +494,12 @@ export function HistoryPanel({
         {rows === null ? (
           <div className="dh-empty">
             {failed ? "Couldn’t reach the server. History will try again in a few seconds." : "Loading…"}
+          </div>
+        ) : feed.items.length === 0 && markFilter ? (
+          <div className="dh-empty">
+            {lookBack || older === "loading"
+              ? "Looking…"
+              : historyMarkFilterEmptyText(markFilter.items, { searchedAll: older === "none" })}
           </div>
         ) : feed.items.length === 0 ? (
           <div className="dh-empty">

@@ -15,7 +15,8 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { setSignatureCardOpen, useSignatureCardOpen } from "@/vendor/survey-viewer/src/components/insertCardStore.js";
 import { AUDIO_NOTE_OPEN_EVENT } from "@/vendor/survey-viewer/src/utils/audioNote.js";
 import { ImageInsertButton } from "./image-insert-menu";
-import { PageCommentToolButton } from "./comments/page-comment-tool";
+import { PageCommentToolButton, placePageComment } from "./comments/page-comment-tool";
+import { usePagePins } from "./comments/page-pins-store";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import { MOTION_MS } from "@/lib/motion";
 import { StampPickerCard } from "./stamp-picker-card";
@@ -36,6 +37,7 @@ import {
 import { useViewerActiveState } from "./viewer-active-state";
 import { getStrokeStyleStore, textMarkOf, useStrokeStyles } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
+import { useMiddleUnderTools } from "./use-middle-under-tools";
 import { revealRailTools, revealToolStrip, useScrollEdgeFade } from "./use-scroll-edge-fade";
 import { usePhoneHeaderFit } from "./use-phone-header-fit";
 import { useToolRowPlace } from "./use-tool-row-place";
@@ -354,7 +356,10 @@ const INSERT_TOOLS = VIEWER_TOOLS.filter((tool) => tool.id === "stamp" || INSERT
 /** What a group's button comes back to: never a tool that rides the words, nor the Counter (Survey). */
 const REMEMBERED_TEXT_TOOLS = TEXT_TOOLS.filter(({ id }) => id === "text" || id === "callout");
 const REMEMBERED_MEASURE_TOOLS = MEASURE_ROW.filter((id) => id !== "counter").map((id) => ({ id }));
-const REMEMBERED_INSERT_TOOLS = INSERT_ARMED_TOOLS.map((id) => ({ id }));
+/** Page comment stays armed too, though it rides on Pan. It comes first, as in Survey. */
+const REMEMBERED_INSERT_TOOLS: ReadonlyArray<{ id: ToolId | "page-comment" }> = [
+  { id: "page-comment" }, ...INSERT_ARMED_TOOLS.map((id) => ({ id })),
+];
 const insertTool = (id: ToolId) => INSERT_TOOLS.find((tool) => tool.id === id)!;
 
 /** The Text tools that ride the page's words, in Survey's order. */
@@ -560,7 +565,12 @@ export function ViewerToolbar({
   const lastShapeTool = useLastGroupTool(activeTool, SHAPE_TOOLS, "walkthru.last-shape-tool");
   const lastTextTool = useLastGroupTool(activeTool, REMEMBERED_TEXT_TOOLS, "walkthru.last-text-tool");
   const lastMeasureTool = useLastGroupTool(activeTool, REMEMBERED_MEASURE_TOOLS, "walkthru.last-measure-tool");
-  const lastInsertTool = useLastGroupTool(activeTool, REMEMBERED_INSERT_TOOLS, "walkthru.last-insert-tool");
+  const commentWalk = activeViewer.walkthroughId ?? null;
+  const commentReady = usePagePins((state) => commentWalk !== null && state.readyFor === commentWalk);
+  const commentArmed = usePagePins((state) => commentWalk !== null && state.armedFor === commentWalk);
+  const lastInsertTool = useLastGroupTool<ToolId | "page-comment">(
+    commentArmed ? "page-comment" : activeTool, REMEMBERED_INSERT_TOOLS, "walkthru.last-insert-tool",
+  );
   const signatureOpen = useSignatureCardOpen();
   const [stampShown, stampLeaving] = useExitPresence(activeTool === "stamp", MOTION_MS.panelExit);
   // A group's row held open on Pan until a tool is picked (Survey's toolRowHold).
@@ -848,6 +858,7 @@ export function ViewerToolbar({
   // The options row scrolls sideways on a phone too: fade the side that
   // still hides options, as the tool row does (#520).
   const { ref: settingsFadeRef, style: settingsFadeStyle } = useScrollEdgeFade();
+  useMiddleUnderTools(settingsRow, toolRowLeft);
   const setSettingsRowRef = useCallback((node: HTMLDivElement | null) => {
     setSettingsRow(node);
     settingsFadeRef(node);
@@ -950,7 +961,15 @@ export function ViewerToolbar({
   // The rail column holds Pan, Select and the groups above the open group's
   // tools, so nothing needs bringing back there.
 
-  function openGroup(tool: ToolId, button: HTMLButtonElement, keyboard: boolean) {
+  /** On a phone a second tap on the open group closes it and goes back to Pan, as in Survey and Drawboard. */
+  function closeOpenGroup(group: NonNullable<typeof activeGroup>): boolean {
+    if (!toolsInRail || !groupLit || activeGroup !== group) return false;
+    handleClick("pan");
+    return true;
+  }
+
+  function openGroup(group: NonNullable<typeof activeGroup>, tool: ToolId, button: HTMLButtonElement, keyboard: boolean) {
+    if (closeOpenGroup(group)) return;
     handleClick(tool);
     revealGroup(button, keyboard);
   }
@@ -1023,7 +1042,7 @@ export function ViewerToolbar({
                     data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "draw"}
-                    onClick={(event) => openGroup(drawTool.id, event.currentTarget, event.detail === 0)}
+                    onClick={(event) => openGroup("draw", drawTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="draw-group" />
@@ -1036,7 +1055,7 @@ export function ViewerToolbar({
                     data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "shapes"}
-                    onClick={(event) => openGroup(shapeTool.id, event.currentTarget, event.detail === 0)}
+                    onClick={(event) => openGroup("shapes", shapeTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="shapes-group" />
@@ -1049,7 +1068,7 @@ export function ViewerToolbar({
                     data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "text"}
-                    onClick={(event) => openGroup(textTool.id, event.currentTarget, event.detail === 0)}
+                    onClick={(event) => openGroup("text", textTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="text-group" />
@@ -1066,10 +1085,10 @@ export function ViewerToolbar({
                       if (isDepthMeasureKind(measureKindForTool(measureTool.id as MeasureToolId))) {
                         // Survey never starts a tool that asks a size first: its card
                         // opens when the tool itself is picked.
-                        if (activeGroup === "measure" && groupLit) return;
+                        if (closeOpenGroup("measure") || (activeGroup === "measure" && groupLit)) return;
                         holdRow("measure");
                         revealGroup(event.currentTarget, event.detail === 0);
-                      } else openGroup(measureTool.id, event.currentTarget, event.detail === 0);
+                      } else openGroup("measure", measureTool.id, event.currentTarget, event.detail === 0);
                     }}
                     className={TOOL_BUTTON}
                   >
@@ -1083,7 +1102,21 @@ export function ViewerToolbar({
                     data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "insert"}
-                    onClick={(event) => openGroup(lastInsertTool, event.currentTarget, event.detail === 0)}
+                    onClick={(event) => {
+                      if (lastInsertTool !== "page-comment") {
+                        openGroup("insert", lastInsertTool, event.currentTarget, event.detail === 0);
+                        return;
+                      }
+                      if (closeOpenGroup("insert") || isReadonly || (activeGroup === "insert" && groupLit)) return;
+                      // Where a page can't take a comment, the next tool of the row, as Survey's.
+                      if (!commentReady || !commentWalk) {
+                        openGroup("insert", INSERT_ARMED_TOOLS[0], event.currentTarget, event.detail === 0);
+                        return;
+                      }
+                      openInsertRow();
+                      placePageComment(commentWalk);
+                      revealGroup(event.currentTarget, event.detail === 0);
+                    }}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="insert-group" />
@@ -1237,11 +1270,11 @@ export function ViewerToolbar({
       // A mask here also fades the bar's own fill and shows the page behind it.
       style={isPhone ? undefined : settingsFadeStyle}
       inert={textActionsOnStrip}
-      // Its tools glide to the row's new middle when a side panel opens;
-      // while they fit, the row lets them show past its new end meanwhile.
+      // Its settings stand under the tool icons, panel open or not, and give way
+      // only where a panel would cover them (.viewer-settings-row).
       data-panel-glide-unclip
       data-testid="viewer-tool-subrow"
-      className="relative flex h-[var(--chrome-bar-h)] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-[var(--kv-size-tool-bar-pad)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2"
+      className="viewer-settings-row relative flex h-[var(--chrome-bar-h)] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-[var(--kv-size-tool-bar-pad)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2"
     >
       <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
