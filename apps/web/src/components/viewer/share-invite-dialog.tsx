@@ -11,7 +11,7 @@ import { Spinner } from "@/components/spinner";
 import { ValueSelect } from "@/components/ui/value-select";
 import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
 import { ownEmail } from "@/lib/own-account";
-import { orUnreachable } from "@/lib/server-reach";
+import { orUnreachable, refusalWords } from "@/lib/server-reach";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { badInviteEmailsText, ownInviteEmailText, splitInviteEmails } from "@/vendor/survey-home/home/inviteSendSummary.js";
 import { INVITE_MESSAGE_MAX, type WalkthroughInviteRole } from "@/lib/walkthrough-invites";
@@ -85,7 +85,7 @@ export function ShareInviteDialog({
     const made = await makeShareLink({ walkthroughId, role, expiresIn });
     setBusy(null);
     if (!made.ok) {
-      setError(made.reason);
+      setError(refusalWords("Could not make the link", made));
       return;
     }
     setLink({ url: made.url, role });

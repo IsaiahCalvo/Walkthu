@@ -1,4 +1,4 @@
-import { failureReason } from "@/vendor/survey-home/failureWords.js";
+import { failureReason, failureWords } from "@/vendor/survey-home/failureWords.js";
 
 /**
  * With no connection a server action rejects ("Failed to fetch") instead of
@@ -41,6 +41,11 @@ export function orUnreachable<T>(call: Promise<T>): Promise<T | Unreachable> {
 
 export function isUnreachable(value: unknown): value is Unreachable {
   return Boolean(value && typeof value === "object" && (value as { unreachable?: unknown }).unreachable === true);
+}
+
+/** Why it was refused. A server that is down or out of reach doesn't say what failed, so `what` does. */
+export function refusalWords(what: string, refused: { reason: string }): string {
+  return isUnreachable(refused) ? failureWords(what, refused.reason, { alwaysSay: true }) : refused.reason;
 }
 
 /**

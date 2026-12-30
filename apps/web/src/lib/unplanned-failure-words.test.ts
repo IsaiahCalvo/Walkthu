@@ -1,5 +1,5 @@
-import { expect, it } from "vitest";
-import { orUnreachable, unreachableReason } from "./server-reach";
+import { describe, expect, it } from "vitest";
+import { orUnreachable, refusalWords, unreachableReason } from "./server-reach";
 import { unplannedFailureWords, uploadFailureReason } from "./unplanned-failure-words";
 
 const withStatus = (message: string, status: number) => Object.assign(new Error(message), { status });
@@ -23,4 +23,14 @@ it("never shows an upload's status as its words", () => {
     .toBe("Couldn’t upload this plan. The problem is on our side, not yours. Try again in a minute.");
   expect(uploadFailureReason("Couldn’t upload this plan", new Error("Upload failed. Check your connection.")))
     .toBe("Upload failed. Check your connection.");
+});
+
+describe("refusalWords", () => {
+  it("says what failed when the server is at fault, and leaves the server's own refusal alone (KAL-1018)", async () => {
+    const down = await orUnreachable(Promise.reject(Object.assign(new Error("x"), { status: 500 })));
+    expect(refusalWords("Could not make the guest link", down as { reason: string })).toBe(
+      "Could not make the guest link. The problem is on our side, not yours. Try again in a minute.",
+    );
+    expect(refusalWords("Could not make the guest link", { reason: "Only the owner can share." })).toBe("Only the owner can share.");
+  });
 });

@@ -12,8 +12,7 @@ import { ValueSelect } from "@/components/ui/value-select";
 import { isGuestLinkLive, type GuestLinkExpiry } from "@/lib/guest-links";
 import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
 import { LINK_PASSWORD_MAX, LINK_PASSWORD_MIN, typedLinkPassword } from "@/lib/link-password";
-import { isUnreachable, orUnreachable } from "@/lib/server-reach";
-import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { orUnreachable, refusalWords } from "@/lib/server-reach";
 import { LoadFailed } from "./load-failed";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useDefaultLinkExpiry } from "./use-default-link-expiry";
@@ -67,9 +66,7 @@ export function GuestLinksSection({
       editOn ? orUnreachable(listGuestEditLinksAction({ walkthroughId })) : null,
     ]);
     const refused = !view.ok ? view : edit && !edit.ok ? edit : null;
-    const failed = isUnreachable(refused)
-      ? failureWords("Could not load the guest links", refused.reason, { alwaysSay: true })
-      : refused?.reason ?? null;
+    const failed = refused && refusalWords("Could not load the guest links", refused);
     const rows = [
       ...(view.ok ? view.active.map(viewLinkRow) : []),
       ...(edit?.ok ? edit.links.filter((link) => isGuestLinkLive(link)).map(editLinkRow) : []),
@@ -104,7 +101,7 @@ export function GuestLinksSection({
     const result = await makeShareLink({ walkthroughId, role, expiresIn, password: lock });
     setBusy(false);
     if (!result.ok) {
-      setError(result.reason);
+      setError(refusalWords("Could not make the guest link", result));
       return;
     }
     setPassword("");
@@ -122,7 +119,7 @@ export function GuestLinksSection({
     );
     setBusy(false);
     if (!result.ok) {
-      setError(result.reason);
+      setError(refusalWords("Could not turn the link off", result));
       return;
     }
     setMade((now) => (now?.id === link.id ? null : now));
