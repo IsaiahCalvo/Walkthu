@@ -255,7 +255,13 @@ export function CanvasContextMenu({
     const naturalHeight = el.scrollHeight + (box.height - el.clientHeight);
     const bar = phone ? phoneQuickBarBox() : null;
     const clear = frame ? placeSelectionMenu(frame, { width: box.width, height: naturalHeight }, place,
-      { scrollable: true, stayInBounds: phone, extra: bar ? [bar] : [] }) : null;
+      {
+        scrollable: true,
+        stayInBounds: phone,
+        extra: bar ? [bar] : [],
+        // At a mouse it has the whole window, the bars at the top too (Survey).
+        ...(phone ? {} : { bounds: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight } }),
+      }) : null;
     el.style.left = `${clear?.left ?? place.left}px`;
     el.style.top = `${clear?.top ?? place.top}px`;
     el.style.maxHeight = `${clear?.height ?? place.maxHeight}px`;
@@ -335,7 +341,9 @@ export function CanvasContextMenu({
         data-touch-menu={touch ? "" : undefined}
         data-phone-menu={phone ? "" : undefined}
         className="canvas-menu"
-        style={{ left: x, top: y }}
+        // Unseen until it is placed: the turn handle looks for its own spot
+        // first, and would hop out of the way of a menu that is about to move.
+        style={{ left: x, top: y, visibility: "hidden" }}
         onContextMenu={(event) => event.preventDefault()}
         onPointerEnter={() => {
           if (open && !touch) clearHoverTimer();

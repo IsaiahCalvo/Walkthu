@@ -249,7 +249,7 @@ export function ViewerShareMenu({
             style={rail ? { left: RAIL_MENU_LEFT } : undefined}
             className={`${rail
               ? "fixed max-w-[calc(100vw-60px)]"
-              : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))] [&_.menu-row>svg:not([data-logo])]:h-3.5 [&_.menu-row>svg:not([data-logo])]:w-3.5 [&_.menu-row>svg]:text-[var(--text-3)] [&_.menu-row>[data-logo]]:-m-px"
+              : "absolute right-0 top-full mt-1.5 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))] [&_.menu-row>svg:not([data-logo])]:h-3.5 [&_.menu-row>svg:not([data-logo])]:w-3.5 [&_.menu-row>svg]:text-[var(--text-3)] [&_.menu-row>[data-logo]]:-m-px"
             }${rail ? " phone-rail-menu" : ""} z-[90] w-max min-w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]`}
           >
             {/* One order in all three apps, a thin line between groups: share,

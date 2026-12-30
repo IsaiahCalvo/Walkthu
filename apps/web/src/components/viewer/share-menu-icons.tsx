@@ -20,16 +20,6 @@ export const SHARE_MENU_ROW =
 
 const ROW_ICON = "h-4 w-4 shrink-0";
 
-const ICON = {
-  "aria-hidden": true,
-  className: ROW_ICON,
-  fill: "none",
-  stroke: "currentColor",
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  viewBox: "0 0 24 24",
-} as const;
-
 export function DownloadRowIcon() {
   return <SuiteIcon icon={iconDownload} className={ROW_ICON} data-icon="download" />;
 }
@@ -80,5 +70,5 @@ export function PlotAppRowIcon() {
 
 /** A thin line between two groups of rows, as Survey's export menu has. Gone when the group under it is empty. */
 export function ShareMenuSeparator() {
-  return <div role="separator" data-share-menu-separator="" className="mx-[-4px] my-1 h-px bg-[var(--rule)] has-[+[data-share-menu-group]:empty]:hidden" />;
+  return <div role="separator" data-share-menu-separator="" className="my-1 h-px bg-[var(--rule)] has-[+[data-share-menu-group]:empty]:hidden" />;
 }

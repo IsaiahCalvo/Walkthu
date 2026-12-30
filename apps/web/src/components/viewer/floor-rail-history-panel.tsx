@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { AccountNeededNote } from "./account-needed-note";
 import type { NodeRecord } from "@/lib/walkthroughs";
@@ -25,6 +25,7 @@ import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
 import type { SheetEntry } from "./floor-rail-model";
 import { ClearSearch } from "../clear-search";
 import { buttonClass } from "../dialog-look";
+import { useHistoryHighlight, type HistorySpot } from "./history/history-highlight";
 import { bringBack, canBringBack } from "./history/restore-from-history";
 import { useWalkHistory } from "./history/use-walk-history";
 import { historyPageNumbers, newestLifeLines, nodeIdOf, toFeedRow, type FeedRow, type WalkHistoryRow } from "./history/walk-history";
@@ -35,6 +36,9 @@ import { useSidePanelActionsHost } from "./side-panel-head";
 // Survey's History (RevisionsPanel.jsx) for a walk: its look, words, folding
 // and filters are Survey's own files; the lines come from the walk's
 // drawing_history_events, which the database writes with every save (KAL-999).
+
+/** How long the highlight on something Restore put back stays (Survey). */
+const BROUGHT_BACK_SHOWN_MS = 2600;
 
 type Entry = {
   key: string;
@@ -62,7 +66,7 @@ export function HistoryPanel({
   userId,
   isActive,
   onJump,
-  onOpenMark,
+  onShowMarks,
   onOpenNode,
 }: {
   walkthroughId: string;
@@ -74,7 +78,8 @@ export function HistoryPanel({
   userId: string | null;
   isActive: boolean;
   onJump: (floorId: string, pageIndex: number) => void;
-  onOpenMark: (row: MarkupRow) => void;
+  /** Brings marks into view, as large as History shows them; the tool in use stays. */
+  onShowMarks: (rows: MarkupRow[]) => void;
   onOpenNode?: (node: NodeRecord) => void;
 }) {
   const { rows, failed, older, now, refresh, loadOlder } = useWalkHistory(walkthroughId, isActive && !deviceFile);
@@ -97,6 +102,7 @@ export function HistoryPanel({
   const [lookBacks, setLookBacks] = useState(0);
   const tip = useTooltip();
   useEffect(ensureHistoryPanelStyle, []);
+  const { highlight, hover, anchors } = useHistoryHighlight(isActive && !deviceFile);
 
   const pageNumbers = useMemo(() => historyPageNumbers(entries), [entries]);
   const feedRows = useMemo(() => (rows ?? []).map((row) => toFeedRow(row, pageNumbers)), [rows, pageNumbers]);
@@ -130,8 +136,6 @@ export function HistoryPanel({
     return list;
   }, [feed, openFolds]);
 
-  // Marks this panel picked itself, by a press on a line: the list stays put.
-  const ownPick = useRef<ReadonlySet<string>>(new Set());
   const clearMarkFilter = () => {
     setMarkFilter(null);
     setSelectedKey(null);
@@ -144,8 +148,6 @@ export function HistoryPanel({
     if (pickKey === appliedPick.current) return;
     appliedPick.current = pickKey;
     const ids = pickKey ? pickKey.split("|") : [];
-    if (ids.length > 0 && ids.every((id) => ownPick.current.has(id))) return;
-    ownPick.current = new Set();
     queueMicrotask(() => {
       setSelectedKey(null);
       if (ids.length === 0) {
@@ -185,44 +187,83 @@ export function HistoryPanel({
     });
   }, [lookBack, loadOlder]);
 
-  /** The row's mark or Node, picked where it is. False when it isn't on the page. */
-  const showThing = (row: WalkHistoryRow) => {
-    if (!row.floor_id || row.page_index === null) return false;
+  /** What the row is about that is on the page now. */
+  const onPageNow = (row: WalkHistoryRow) => {
+    if (!row.floor_id || row.page_index === null) return null;
+    const spot = (markIds: string[]): HistorySpot => ({ floorId: row.floor_id!, pageIndex: row.page_index!, markIds });
     const nodeId = nodeIdOf(row);
     const node = nodeId ? nodes.find((one) => one.id === nodeId) : undefined;
-    if (node && onOpenNode && life.get(node.id)?.action_type !== "delete") {
-      onOpenNode(node);
-      return true;
-    }
+    if (node && onOpenNode && life.get(node.id)?.action_type !== "delete") return { spot: spot([node.id]), node, marks: [] };
     const pageKey = `${row.floor_id}:${row.page_index}`;
-    const mark = annotationsByPage[pageKey]?.find((one) => row.mark_ids?.includes(one.id));
-    const found = mark
-      ? buildMarkupRows({ [pageKey]: [mark] }, { sheetNumbers: pageNumbers })[0]
-      : undefined;
-    if (found) {
-      if (!markFilter) ownPick.current = new Set([found.id]);
-      onOpenMark(found);
-    }
-    return Boolean(found);
+    const marks = (annotationsByPage[pageKey] ?? []).filter((one) => row.mark_ids?.includes(one.id));
+    if (marks.length === 0) return null;
+    return {
+      spot: spot(marks.map((mark) => mark.id)),
+      node: null,
+      marks: buildMarkupRows({ [pageKey]: marks }, { sheetNumbers: pageNumbers }),
+    };
+  };
+  /** Goes to the row's marks or Node and puts the highlight on them. False when they aren't on the page. */
+  const showThing = (row: WalkHistoryRow, lifetimeMs?: number) => {
+    const now = onPageNow(row);
+    if (!now) return false;
+    if (now.node) onOpenNode?.(now.node);
+    else onShowMarks(now.marks);
+    highlight(now.spot, lifetimeMs);
+    return true;
   };
   const show = (row: WalkHistoryRow) => {
     if (!row.floor_id || row.page_index === null) return;
-    if (!showThing(row)) onJump(row.floor_id, row.page_index);
+    if (showThing(row)) return;
+    highlight(null);
+    onJump(row.floor_id, row.page_index);
   };
   // What Restore just put back is shown as soon as the page has it (Survey).
   const [broughtBack, setBroughtBack] = useState<WalkHistoryRow | null>(null);
   useEffect(() => {
-    if (broughtBack && showThing(broughtBack)) setBroughtBack(null);
+    if (broughtBack && showThing(broughtBack, BROUGHT_BACK_SHOWN_MS)) setBroughtBack(null);
     // `showThing` reads only what is listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [broughtBack, annotationsByPage, nodes, life]);
   const select = (key: string, entry: Entry) => {
     setBroughtBack(null);
     setSelectedKey(key);
+    hover(null);
     setTrouble(null);
     show(entry.row.walk);
   };
-  const clearPick = () => setSelectedKey(null);
+  const clearPick = () => {
+    setSelectedKey(null);
+    highlight(null);
+  };
+  // Pointing at a line shows the same highlight, quieter; never on the line
+  // that is open already. Only a real pointer move counts: the browser also
+  // sends moves when lines shift under a still pointer.
+  const pointedKey = useRef<string | null>(null);
+  const pointAt = (event: MouseEvent, key: string, row: WalkHistoryRow) => {
+    if (phone || (!event.movementX && !event.movementY)) return;
+    if (pointedKey.current === key) return;
+    pointedKey.current = key;
+    hover(key === selectedKey ? null : (onPageNow(row)?.spot ?? null));
+  };
+  const pointAway = () => {
+    pointedKey.current = null;
+    hover(null);
+  };
+
+  // Escape clears the highlight wherever the keyboard is, but in a field.
+  const picked = selectedKey !== null;
+  useEffect(() => {
+    if (!isActive || !picked) return;
+    const onEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if ((event.target as Element | null)?.closest?.("input, textarea, [contenteditable]")) return;
+      setSelectedKey(null);
+      highlight(null);
+    };
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [highlight, isActive, picked]);
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape" && selectedKey) {
@@ -254,7 +295,7 @@ export function HistoryPanel({
     await refresh();
     setBusy(false);
     if (problem) return;
-    // Back to the whole list, with the restored thing picked where it is.
+    // Back to the whole list, with the restored thing highlighted where it is.
     setFilter((now) => (now === "deleted" ? "all" : now));
     setSelectedKey(null);
     setBroughtBack(row);
@@ -310,6 +351,8 @@ export function HistoryPanel({
         data-testid="history-line"
         role="option"
         aria-selected={selected}
+        onMouseMove={(event) => pointAt(event, key, row)}
+        onMouseLeave={pointAway}
         onClick={() => {
           setKeyboardNav(false);
           select(key, entry);
@@ -430,6 +473,7 @@ export function HistoryPanel({
   return (
     <div className={`dh-panel${phone ? " dh-panel--phone" : ""}`} data-testid="history-panel">
       {headHost ? createPortal(head, headHost) : null}
+      {anchors}
       <div className="dh-head">
         {headHost ? null : head}
         <div className="dh-chips" role="group" aria-label="Show">

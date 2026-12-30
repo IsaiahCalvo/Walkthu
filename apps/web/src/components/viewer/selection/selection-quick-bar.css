@@ -87,17 +87,10 @@ body:has(.phone-sheet:not([hidden])) .selection-quick-bar,
   --state-fill-press: transparent;
 }
 
-.selection-quick-bar__button[data-tone-text="danger"] {
-  color: var(--destructive);
-}
-
 @media (hover: hover) {
   .selection-quick-bar__button:hover {
     background: var(--hover);
     color: var(--text-1);
-  }
-  .selection-quick-bar__button[data-tone-text="danger"]:hover {
-    color: var(--destructive);
   }
 }
 

@@ -488,6 +488,8 @@ function PinComponent({
     <div
       ref={reportMount}
       data-pin-id={pinId}
+      // Where Survey's History highlight looks for it (historyPageOverlay.js).
+      data-anno-id={pinId}
       data-selected={isSelected ? "true" : "false"}
       data-no-pan
       // The engine's touch pan (Survey's PdfjsViewerContainer) leaves a press

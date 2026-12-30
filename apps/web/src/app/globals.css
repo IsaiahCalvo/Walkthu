@@ -530,6 +530,15 @@ html[data-theme="light"] {
   letter-spacing: var(--mark-letter-spacing, 0) !important;
 }
 
+/* The settings in the bars: Survey's own spacing (styles.css). */
+.viewer-editorial .chrome-pill,
+.viewer-editorial .chrome-pill * {
+  letter-spacing: -0.01em !important;
+}
+.viewer-editorial .chrome-text-toggle--aa {
+  letter-spacing: -0.02em !important;
+}
+
 .viewer-editorial .font-mono {
   font-family: var(--viewer-font-mono) !important;
   letter-spacing: 0.08em !important;
@@ -1059,7 +1068,7 @@ html[data-focus-ring="pointer"]
         [type="file"]
       )
   ) {
-  outline: none;
+  outline: none !important;
 }
 
 /* A text field or drop-down reached with Tab shows the same 2px ring as
