@@ -1455,6 +1455,11 @@
     justify-self: end;
   }
 
+  /* Survey's .mobile-pdf-header__history: the two arrows stand closer, their
+     44px presses do not. */
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-history [data-action="undo"] { padding-left: 8px; }
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-history [data-action="redo"] { padding-right: 8px; }
+
   /* Survey's numbers (mobilePdfViewer.css .mobile-pdf-header): no gaps and
      no side padding past the notch's, so the 44px arrows, the pill and
      Undo and Redo fit one row from 360px up; the page cluster has no gaps
