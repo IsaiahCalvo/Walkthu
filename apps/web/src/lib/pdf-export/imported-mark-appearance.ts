@@ -13,7 +13,8 @@ import {
 import type { ImportedPdfAnnotationEditBox, ImportedPdfAnnotationStyle } from "../imported-pdf-annotation-edit-contract";
 import { importedDashArray, importedStyleForDash } from "../imported-shape-line-style";
 import { dashCap } from "../line-dash";
-import { HATCH_LINE_WIDTH_PT, hatchLinesInside } from "../markup-geometry/hatch";
+import { HATCH_LINE_WIDTH_PT } from "../markup-geometry/hatch";
+import { cloudOutlineRing, hatchLinesInside } from "../markup-geometry/hatch-lines";
 import { DEFAULT_CLOUD_INTENSITY } from "../markup-geometry/cloud";
 import { ARROWHEAD_TO_PDF_LINE_ENDING } from "./adapters";
 import { hexOf, pdfNumbers, traceAppearance } from "./appearance-content";
@@ -57,8 +58,6 @@ export type MarkPlacement = {
   read: Move;
   /** A point from the corner of the new box to the file, turned with the mark. */
   write: Move;
-  /** How far clockwise the mark shows turned. */
-  turnedDeg: number;
 };
 
 export function placeImportedMark(
@@ -81,7 +80,6 @@ export function placeImportedMark(
   return {
     from: { width: shown.x2 - shown.x1, height: shown.y2 - shown.y1 },
     to,
-    turnedDeg: clockwiseDegrees,
     read(point) {
       const at = source.fromFile(point);
       return { x: at.x - shown.x1, y: at.y - shown.y1 };
@@ -256,7 +254,9 @@ export function repaintImportedMark({ doc, page, annotation, form, sourceRect, p
   const dash = importedDashArray(lineStyle, width, 1 / userUnit);
   const cap = dashCap(lineStyle, kind === "polygon") === "butt" ? 0 : 1;
   const isCloud = lineStyle === "cloud";
-  const hatch = kind !== "polygon" ? "" : hatchLinesInside(geometry.paths[0] ?? [], style.hatch, place.turnedDeg)
+  const hatch = kind !== "polygon" ? "" : hatchLinesInside(
+    isCloud ? cloudOutlineRing(shape.line) : geometry.paths[0] ?? [], style.hatch, { border: width, cloud: isCloud },
+  )
     .map(([a, b]) => pathCommands([["M", a.x, a.y], ["L", b.x, b.y]], put)).join("\n");
   const paint = cssColorToRgbTriplet(color.length === 5 ? color.slice(0, 4) : color.slice(0, 7));
   const fill = inside ? cssColorToRgbTriplet(fillColor.length === 5 ? fillColor.slice(0, 4) : fillColor.slice(0, 7)) : [];

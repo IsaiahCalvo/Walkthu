@@ -259,7 +259,7 @@ export function applyImportedPdfAnnotationEdits(
       continue;
     }
     if (needsPaint || buildMissingForm) {
-      const normal = importedEditAppearance(pdfDoc, page, annotation, style ?? {}, subtype.decodeText(), rect, edit.rotationDeg + rotation);
+      const normal = importedEditAppearance(pdfDoc, page, annotation, style ?? {}, subtype.decodeText(), rect, rotation);
       paintedAppearance = appearance.clone(pdfDoc.context);
       paintedAppearance.set(PDFName.of("N"), normal);
       if (normalAppearance) {

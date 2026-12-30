@@ -24,7 +24,8 @@ import {
 } from "@/lib/markup-geometry/arrowheads";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { CloudCommand } from "@/vendor/survey-viewer/src/utils/pdfAnnotationAppearance.js";
-import { HATCH_LINE_WIDTH_PT, hatchSegments, type HatchPattern } from "@/lib/markup-geometry/hatch";
+import { HATCH_LINE_WIDTH_PT, type HatchPattern } from "@/lib/markup-geometry/hatch";
+import { hatchSegments, type HatchShape } from "@/lib/markup-geometry/hatch-lines";
 import { variableWidthPolygon } from "@/lib/markup-geometry/pen-types";
 import { PDFDict, PDFHexString, PDFName } from "pdf-lib";
 import { writeMarkMade } from "./mark-made";
@@ -287,12 +288,13 @@ function parseTextBorderStyle(format: TextFormat | undefined): {
 function hatchPaths(
   ring: readonly PctPoint[] | undefined,
   pattern: HatchPattern,
+  shape: HatchShape | undefined,
   media: MediaBoxSize,
   rotation: PageRotation,
 ): PctPoint[][] {
   if (!ring) return [];
   const display = displaySizeForPage(media, rotation);
-  return hatchSegments(ring, pattern, display.widthPt, display.heightPt).map(([a, b]) => [a, b]);
+  return hatchSegments(ring, pattern, display.widthPt, display.heightPt, shape).map(([a, b]) => [a, b]);
 }
 
 // --- Ink ---------------------------------------------------------------------
@@ -302,7 +304,7 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   const strokeWidth = annotation.hatch
     ? HATCH_LINE_WIDTH_PT / userUnit
     : cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
-  const sourcePaths = annotation.hatch ? hatchPaths(annotation.paths[0], annotation.hatch, media, rotation) : annotation.paths;
+  const sourcePaths = annotation.hatch ? hatchPaths(annotation.paths[0], annotation.hatch, annotation.hatchShape, media, rotation) : annotation.paths;
   const pdfPaths = sourcePaths
     .filter((path) => Array.isArray(path) && path.length > 0)
     .map((path) => path.map((pct) => pctPointToPdfPoint(pct, media, rotation)));

@@ -10,7 +10,8 @@ import {
 } from "@/lib/imported-mark-shape";
 import { markPointsOnPage, placeMarkPoints, pointKind } from "@/lib/imported-mark-points";
 import type { XY } from "@/lib/appearance-paths";
-import { HATCH_LINE_WIDTH_PT, hatchLinesInside } from "@/lib/markup-geometry/hatch";
+import { HATCH_LINE_WIDTH_PT } from "@/lib/markup-geometry/hatch";
+import { cloudOutlineRing, hatchLinesInside } from "@/lib/markup-geometry/hatch-lines";
 import { importedLineStyles, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import type { PdfImportedAnnotation } from "../pdf-imported-annotations";
 import {
@@ -224,9 +225,13 @@ export function importedPaintPaths(
     scale = annotation.metadata.viewportScale ?? 1;
   const strokeWidth = paint.widthPx * PT_PER_PAGE_PX * scale;
   const geometry = stretchedMark(annotation);
-  const hatched = (ring: readonly XY[] | undefined) => ({
+  const hatched = (ring: readonly XY[] | undefined, crowns: ReturnType<typeof cloudCommands> = null) => ({
     hatch: importedFillable(annotation) && ring
-      ? hatchLinesInside(ring.map(({ x, y }) => ({ x: x / scale, y: y / scale })), annotation.style?.hatch, annotation.rotation)
+      ? hatchLinesInside(
+          (crowns ? cloudOutlineRing(crowns) : ring).map(({ x, y }) => ({ x: x / scale, y: y / scale })),
+          annotation.style?.hatch,
+          { border: paint.widthPx * PT_PER_PAGE_PX, cloud: crowns !== null },
+        )
           .map(([a, b]) => `M ${a.x * scale},${a.y * scale} L ${b.x * scale},${b.y * scale}`)
           .join(" ")
       : "",
@@ -257,7 +262,7 @@ export function importedPaintPaths(
       heads: cloudPathData(shape.heads),
       solid: cloudPathData(shape.solid),
       hitPaths: shape.hitPaths,
-      ...hatched(geometry.paths[0]),
+      ...hatched(geometry.paths[0], look.lineStyle === "cloud" ? shape.line : null),
     };
   }
   const inset = Math.min(strokeWidth / 2, w / 2, h / 2);
@@ -305,6 +310,6 @@ export function importedPaintPaths(
     heads: "",
     solid: "",
     hitPaths: outline ? sampleCloudCommands(outline) : [ring],
-    ...hatched(ring),
+    ...hatched(ring, outline),
   };
 }

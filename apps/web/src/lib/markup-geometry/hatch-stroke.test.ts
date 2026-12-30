@@ -63,16 +63,27 @@ describe("hatch fill and groups on saved marks", () => {
     expect(restyledStroke(drawn, { hatch: "none" }).shape).toEqual({ kind: "rect" });
   });
 
-  it("lays lines 6 pt apart inside the shape", () => {
+  it("lays lines about 6 pt apart inside the shape", () => {
     const vertical = { ...rect, shape: { kind: "rect" as const, hatch: "vertical" as const } };
-    // 0.4 of a 100 pt page is 40 pt: lines every 6 pt from the middle.
+    // 0.4 of a 100 pt page is 40 pt, less a 1.5 pt border: seven even gaps, so six lines.
     const lines = strokeHatchSegments(vertical, 100, 100);
-    expect(lines.length).toBe(7);
+    expect(lines.length).toBe(6);
     for (const [a, b] of lines) {
       expect(a.xPct).toBeCloseTo(b.xPct, 6);
       expect(Math.min(a.yPct, b.yPct)).toBeGreaterThanOrEqual(0.1 - 1e-6);
       expect(Math.max(a.yPct, b.yPct)).toBeLessThanOrEqual(0.5 + 1e-6);
     }
+  });
+
+  it("turns the lines with a turned shape, on the page and in the PDF", () => {
+    const turned = { ...rect, rotationDeg: 90, shape: { kind: "rect" as const, hatch: "vertical" as const } };
+    for (const [a, b] of strokeHatchSegments(turned, 100, 100)) expect(a.yPct).toBeCloseTo(b.yPct, 5);
+    const saved = normalizeAnnotationStroke({ ...turned, lineStyle: "cloud" });
+    if (!saved.ok) throw new Error("invalid");
+    expect(mapSourceAnnotation({ id: "m1", kind: "pen", stroke: saved.value }).at(-1)).toMatchObject({
+      hatch: "vertical",
+      hatchShape: { turnDeg: 90, borderPt: 1.5, cloud: { kind: "rect" } },
+    });
   });
 
   it("exports the hatch as its own line mark over the shape", async () => {

@@ -23,6 +23,7 @@ import type { ExportAnnotation } from "./export-annotation";
 import { UnsupportedPdfExportError } from "./errors";
 import { visibleLineSegments } from "@/lib/markup-geometry/line-curve";
 import { canHoldHatch } from "@/lib/markup-geometry/hatch";
+import { strokeHatchShape } from "@/lib/markup-geometry/hatch-lines";
 
 /** Minimal shape of a stored annotation row needed for export. */
 export type ExportSourceAnnotation = {
@@ -382,6 +383,7 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
           strokeWidthPx: 1,
           opacity: stroke.opacity,
           hatch: stroke.shape.hatch,
+          hatchShape: strokeHatchShape(stroke),
         });
       }
     }
