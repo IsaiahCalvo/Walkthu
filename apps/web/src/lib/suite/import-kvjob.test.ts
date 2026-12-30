@@ -159,3 +159,16 @@ it("names the page that is over 50 MB, and leaves out a photo that is (#1078)", 
   expect(pages[0].pins[0].media).toEqual([]);
   expect(leftOut.media).toBe(1);
 }, 30_000);
+
+it("remembers which page of the job each plan is (KAL-1055)", async () => {
+  const pages = [
+    { pageId: "P1", file: "pages/one.pdf", title: "First floor", pageIndex: 0, source: { app: "plot", nativeId: "sheet-1" } },
+    { pageId: "P2", file: "pages/one.pdf", title: "Second floor", pageIndex: 1 },
+  ];
+  const files = { "pages/one.pdf": await pdfOf(200, 300) };
+  const read = await parseImportKvjob(await job(files, { job: { name: "School", suiteJobId: "job-1" }, pages, items: [] }));
+  expect(read.pages.map((page) => page.cameFrom)).toEqual([{ app: "plot", jobId: "job-1", nativeId: "sheet-1" }, undefined]);
+  // A job file with no id of its own can't be named.
+  const nameless = await parseImportKvjob(await job(files, { pages, items: [] }));
+  expect(nameless.pages.map((page) => page.cameFrom)).toEqual([undefined, undefined]);
+});

@@ -8,6 +8,8 @@ const position = z.object({ x: z.number().finite().min(0).max(1), y: z.number().
 /** A drawn mark as the three apps write it in a job package (packageMarkup's reverse). */
 export const importMarkup = z.object({
   kind: z.literal("markup"),
+  /** Its id in the job file, kept so the app that sent it knows it again. */
+  id: z.string().min(1).max(200).optional().catch(undefined),
   pageId: z.string().min(1),
   shape: z.enum(["line", "arrow", "polyline", "polygon", "pen", "rectangle", "ellipse", "cloud", "text", "callout"]),
   points: z.array(position).min(1).max(10_000),

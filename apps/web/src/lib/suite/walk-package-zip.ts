@@ -12,6 +12,7 @@ import type { FormValueRow } from "@/lib/form-values";
 import { writeFormValues } from "@/lib/pdf-export/form-values-export";
 import { drawPagePaper } from "@/lib/pdf-export/page-layout-export";
 import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
+import { broughtPage, type CameFrom } from "./brought-media";
 import {
   buildWalkPackage,
   walkPageId,
@@ -68,6 +69,7 @@ export type WalkPackageFloor = {
   name: string;
   level_index: number;
   active_asset_id: string | null;
+  client_id?: string | null;
   floor_assets: readonly WalkPackageFloorAsset[];
 };
 
@@ -172,6 +174,7 @@ type PlannedPage = {
   /** The file page it shows: itself, or the page a copy or blank page came from. */
   sourceIndex: number;
   blank: boolean;
+  cameFrom?: CameFrom;
   blankSize?: { widthPt: number; heightPt: number };
   paper?: string;
 };
@@ -203,8 +206,10 @@ async function planPages(input: WalkPackageZipInput, notes: string[]): Promise<{
     const count = source.kind === "pdf" ? source.doc.getPageCount() : 1;
     // A walk with one plan names its pages after the walk, so a rename shows (#376).
     const base = { floorId: floor.id, assetId: asset.id, floorName: planDisplayName(input.walk.name, input.floors, floor), source };
+    // A job's page is a plan of its own here. One whose drawing was changed for a file of more pages is not that page now.
+    const cameFrom = count === 1 ? broughtPage(floor.client_id) : undefined;
     for (let pageIndex = 0; pageIndex < count; pageIndex += 1) {
-      all.push({ ...base, pageIndex, sourceIndex: pageIndex, blank: false });
+      all.push({ ...base, pageIndex, sourceIndex: pageIndex, blank: false, ...(cameFrom ? { cameFrom } : {}) });
     }
     for (const added of addedPages(floor.id, asset.id, order)) {
       if (added.sourcePageIndex < 0 || added.sourcePageIndex >= count) continue;
@@ -340,7 +345,7 @@ async function buildWalkPackageZip(
     const own = ownTurn(page);
     pages.push({
       floorId: page.floorId, floorName: page.floorName, pageIndex: page.pageIndex, ...size,
-      ...(own ? { rotationDeg: own } : {}), fileExtension: extension,
+      ...(own ? { rotationDeg: own } : {}), fileExtension: extension, ...(page.cameFrom ? { cameFrom: page.cameFrom } : {}),
     });
     if (raw) {
       files.push({ path: `pages/${pageId}.${extension}`, bytes: raw.bytes });

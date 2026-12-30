@@ -1,4 +1,4 @@
-import { broughtMediaId } from "@/lib/suite/brought-media";
+import { broughtMediaId, type CameFrom } from "@/lib/suite/brought-media";
 import { isClosetName } from "@/lib/suite/closet-names";
 import { sortByStackOrder, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { withCounterNumbers } from "@/lib/counter-marks";
@@ -49,6 +49,7 @@ export type WalkPackagePageInput = {
   rotationDeg?: number;
   /** The page's file in the package: "pdf", or an image kept as it is. */
   fileExtension: string;
+  cameFrom?: CameFrom;
 };
 
 export type WalkPackageNodeInput = {
@@ -137,6 +138,8 @@ export type KvjobPage = {
   /** The page's scale as set in Walkthru, and as inches on the paper for each real inch. */
   readonly scale?: MeasureScale;
   readonly inPerRealIn?: number;
+  /** The page of another app's job this one was made from. */
+  readonly cameFrom?: CameFrom;
   readonly source: Source;
 };
 
@@ -276,6 +279,7 @@ function pagesOf(input: WalkPackageInput): KvjobPage[] {
       ...(floor ? { floor } : {}),
       title,
       ...(scale ? { scale: copyMeasureScale(scale), inPerRealIn: paperInchesPerRealInch(scale) } : {}),
+      ...(page.cameFrom ? { cameFrom: page.cameFrom } : {}),
       source: { app: "walkthru", nativeId: pageKey(page.floorId, page.pageIndex) },
     };
   });

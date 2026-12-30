@@ -6,6 +6,7 @@ import { NODE_LOCATION_MAX, PAGE_LOCATION_FIELD_MAX, MAX_UPLOAD_BYTES } from "@w
 import { isValidMeasureScale, scaleFromPaperInches, type MeasureScale } from "@/lib/measure/measure-scale";
 import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
 import { uprightSpot } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
+import { pageCameFrom, type CameFrom } from "./brought-media";
 import { importMarkup, strokeFromMarkup } from "./import-marks";
 import { isWalkMarkup, strokeFromWalkMarkup, walkMarkId, type ImportMark, type WalkMarkup } from "./import-walk-marks";
 import { SUITE_UUID } from "./suite-transfer";
@@ -46,6 +47,7 @@ const page = z.object({
   inPerRealIn: z.number().positive().optional().catch(undefined),
   /** Plot says its scale here. */
   plan: z.object({ inPerRealIn: z.number().positive().optional().catch(undefined) }).optional().catch(undefined),
+  source: z.object({ app: words, nativeId: words }).optional().catch(undefined),
 });
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i).optional().catch(undefined);
 const categoryLook = z.object({
@@ -64,7 +66,7 @@ const manifest = z.object({
   format: z.literal("kalvoe.job"),
   version: z.literal(1),
   sourceApp: z.enum(["plot", "survey", "walkthru"]),
-  job: z.object({ name: z.string().trim().min(1).max(200), note: words }),
+  job: z.object({ name: z.string().trim().min(1).max(200), note: words, suiteJobId: words }),
   pages: z.array(page).min(1).max(500),
   items: z.array(pin).max(50_000).default([]),
   annotations: z.array(z.unknown()).max(50_000).default([]),
@@ -93,6 +95,8 @@ export type ImportPage = {
   /** Stands for this page in the links that go to it, until the page has an id of its own. */
   id?: string;
   scale?: MeasureScale;
+  /** The page of the job it is, for the way back. */
+  cameFrom?: CameFrom;
 };
 /** What a job brings that Walkthru can't keep, counted. */
 export type ImportLeftOut = { pages: number; media: number; marks: number };
@@ -204,6 +208,8 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
     const entry = zip.file(path);
     return entry && (!entry.unsafeOriginalName || entry.unsafeOriginalName === path) ? entry : null;
   };
+  const cameFrom = (sheet: z.infer<typeof page>) =>
+    pageCameFrom({ app: sheet.source?.app ?? data.sourceApp, jobId: data.job.suiteJobId, nativeId: sheet.source?.nativeId });
   const pdfs = new Map<string, { bytes: Uint8Array<ArrayBuffer>; document: PDFDocument }>();
   for (const sheet of data.pages) {
     const path = sheet.file.split("/");
@@ -234,7 +240,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
         const extension = sheet.file.split(".").pop()!.toLowerCase();
         sizes.set(sheet.pageId, { width: sheet.widthPt ?? 612, height: sheet.heightPt ?? 792 });
         pages.set(sheet.pageId, {
-          id: crypto.randomUUID(), title, place: placeOf(sheet), scale: scaleOf(sheet), pins: [], marks: [],
+          id: crypto.randomUUID(), title, place: placeOf(sheet), scale: scaleOf(sheet), cameFrom: cameFrom(sheet), pins: [], marks: [],
           file: new File([bytes], `${title.replace(/[\\/]/g, "_")}.${extension}`, { type: PICTURE_TYPES[extension] }),
         });
         continue;
@@ -263,7 +269,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
     turns.set(sheet.pageId, turn);
     sizes.set(sheet.pageId, turn % 180 ? { width: height, height: width } : { width, height });
     pages.set(sheet.pageId, {
-      id: crypto.randomUUID(), title, place: placeOf(sheet), scale: scaleOf(sheet), pins: [], marks: [],
+      id: crypto.randomUUID(), title, place: placeOf(sheet), scale: scaleOf(sheet), cameFrom: cameFrom(sheet), pins: [], marks: [],
       file: new File([bytes], `${title.replace(/[\\/]/g, "_")}.pdf`, { type: "application/pdf" }),
     });
   }
@@ -294,7 +300,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
       const stroke = sheet && strokeFromMarkup(
         { ...mark, points: mark.points.map((spot) => shown(mark.pageId, spot)) }, sizes.get(mark.pageId)!, data.sourceApp,
       );
-      if (stroke) sheet.marks.push({ kind: "pen", stroke });
+      if (stroke) sheet.marks.push({ ...(mark.id ? { id: mark.id } : {}), kind: "pen", stroke });
       else leftOut.marks += 1;
       continue;
     }
