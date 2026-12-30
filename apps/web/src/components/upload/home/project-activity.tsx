@@ -124,7 +124,7 @@ export function ProjectActivity({ project, team, documents, userId }: {
               </>
             );
             return document && surveyDocs.has(document) ? (
-              <a key={event.id} className={`${ROW} hover:bg-[var(--bg-elev-2)] active:bg-[var(--bg-canvas-deep)]`} data-tip="Open in Survey"
+              <a key={event.id} className={`${ROW} hover:bg-[var(--bg-elev-2)] active:bg-[var(--pressed)]`} data-tip="Open in Survey"
                 href={`${surveyAppUrl(webReleaseChannel())}/?${new URLSearchParams({ project: project.id, doc: document })}`}>{line}</a>
             ) : <div key={event.id} className={ROW}>{line}</div>;
           })}

@@ -11,7 +11,7 @@ export function AccountNeededNote({ children }: { children: React.ReactNode }) {
       className="flex h-full flex-col items-center justify-center gap-3 px-5 py-8 text-center"
     >
       <p className="max-w-[240px] text-[13px] leading-5 text-[var(--text-muted)]">{children}</p>
-      <SignInLink className="flex h-8 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)] active:bg-[var(--bg-canvas-deep)] pointer-coarse:h-11" />
+      <SignInLink className="flex h-8 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)] active:bg-[var(--pressed)] pointer-coarse:h-11" />
     </div>
   );
 }
