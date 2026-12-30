@@ -14,6 +14,7 @@ import {
   pageKeyFor,
   savedAnnotationToRecord,
   strokePayloadForLiveStroke,
+  withUndoneMarks,
   type LiveStroke,
 } from "./stroke-layer-model";
 
@@ -49,6 +50,24 @@ describe("stroke layer model", () => {
       { floorId: "floor-a", pageIndex: 1, pageKey: "floor-a:1" },
       { floorId: "floor-b", pageIndex: 0, pageKey: "floor-b:0" },
     ]);
+  });
+
+  it("shows marks as they were before changes undone while they still save", () => {
+    const plain = makeAnnotation().stroke;
+    const red = { ...plain, color: "#ff0000" };
+    const drawn = makeAnnotation({ id: "optimistic-new" });
+    const moved = makeAnnotation({ id: "moved", stroke: red });
+    const deleted = makeAnnotation({ id: "deleted" });
+    const other = makeAnnotation({ id: "other" });
+    const shown = withUndoneMarks({ "floor-a:0": [drawn, moved, other] }, [
+      new Map([["moved", makeAnnotation({ id: "moved", stroke: { ...plain, color: "#00ff00" } })]]),
+      new Map([["new", null], ["moved", makeAnnotation({ id: "moved" })], ["deleted", deleted]]),
+    ]);
+    expect(shown["floor-a:0"].map((mark) => [mark.id, mark.stroke.color]).sort()).toEqual([
+      ["deleted", "#000000"], ["moved", "#000000"], ["other", "#000000"],
+    ]);
+    // Once saved under its own id it stays off the page too.
+    expect(withUndoneMarks({ "floor-a:0": [makeAnnotation({ id: "new" })] }, [new Map([["new", null]])])["floor-a:0"]).toEqual([]);
   });
 
   it("puts marks over one another as the server does, so two people see the same one on top", () => {

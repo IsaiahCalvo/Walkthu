@@ -62,6 +62,7 @@ function useHarness() {
     apply,
     mutationGate: gate,
     beforeReplay: actions.discardMutationRetry,
+    beforeWait: actions.lineUpHeldEdits,
   });
   return { actions, history, apply };
 }
@@ -106,6 +107,37 @@ describe("annotation mutation concurrency", () => {
       },
     });
     await act(() => create);
+  });
+
+  it("saves an edit held back behind a new mark's save before an Undo for that edit", async () => {
+    let resolve!: (value: unknown) => void;
+    createAnnotationAction.mockReturnValue(new Promise((next) => { resolve = next; }));
+    mutateSavedAnnotationsAction.mockReturnValue(new Promise(() => {}));
+    const { result } = renderHook(useHarness, { wrapper });
+    act(() => {
+      void result.current.actions.handleStrokeFinalized({
+        pageKey: `${floorId}:0`, floorId, pageIndex: 0, kind: "pen", points: stroke.points, pointerId: 1,
+      });
+    });
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalled());
+    const drawn = createAnnotationAction.mock.calls[0][0] as { annotationId: string };
+    const mark = {
+      id: `optimistic-${drawn.annotationId}`, walkthrough_id: walkthroughId, floor_id: floorId,
+      pageIndex: 0, kind: "pen" as const, stroke, updated_at: "",
+    };
+    await act(() => result.current.actions.handleStrokeUpdated(mark, { ...stroke, color: "#ff0000" }));
+    act(() => void result.current.history.undo());
+    await act(async () => resolve({
+      ok: true,
+      annotation: {
+        id: drawn.annotationId, walkthroughId, floorId, pageIndex: 0, kind: "pen", stroke,
+        revision: 1, updatedAt: "2026-07-14T00:00:00.000Z",
+      },
+    }));
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    expect(JSON.stringify(mutateSavedAnnotationsAction.mock.calls[0])).toContain("#ff0000");
+    expect(JSON.stringify(mutateSavedAnnotationsAction.mock.calls[0])).not.toContain("optimistic-");
+    expect(result.current.apply).not.toHaveBeenCalled();
   });
 
   it("keeps undo parked while an update is pending", async () => {

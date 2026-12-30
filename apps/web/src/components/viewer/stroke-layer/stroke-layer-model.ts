@@ -199,6 +199,38 @@ export function mergeEffectiveAnnotations(
   return merged;
 }
 
+/** How marks were before a change, by the id they are saved under. Null: not there yet. */
+export type UndoneMarks = ReadonlyMap<string, AnnotationRecord | null>;
+
+/** The id a mark is saved under, also while it is still on its way. */
+export const savedMarkId = (id: string) => id.replace(/^optimistic-/, "");
+
+/** The marks as they were before `changes`, which are in the order they were undone. */
+export function withUndoneMarks(
+  annotationsByPage: Record<string, AnnotationRecord[]>,
+  changes: readonly UndoneMarks[],
+): Record<string, AnnotationRecord[]> {
+  if (changes.length === 0) return annotationsByPage;
+  const before = new Map(changes.flatMap((marks) => [...marks]));
+  const back = new Set(before.keys());
+  const next: Record<string, AnnotationRecord[]> = {};
+  for (const [pageKey, list] of Object.entries(annotationsByPage)) {
+    next[pageKey] = list.flatMap((mark) => {
+      const old = before.get(savedMarkId(mark.id));
+      if (old === undefined) return mark;
+      back.delete(savedMarkId(mark.id));
+      return old ? { ...mark, stroke: old.stroke } : [];
+    });
+  }
+  for (const id of back) {
+    const old = before.get(id);
+    if (!old) continue;
+    const pageKey = annotationPageKey(old);
+    next[pageKey] = inSavedOrder([...(next[pageKey] ?? []), old]);
+  }
+  return next;
+}
+
 export function mergeFetchedAnnotationsByPage(
   annotationsByPage: Record<string, AnnotationRecord[]>,
   pageKey: string,
