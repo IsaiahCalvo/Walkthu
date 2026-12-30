@@ -199,7 +199,7 @@ const phone = (...args) => execFileSync("adb", ["shell", ...args], { encoding: "
 
 const measured = (kind) =>
   existsSync(MEASURE_LOG)
-    ? readFileSync(MEASURE_LOG, "utf8").trim().split("\n").map((line) => JSON.parse(line)).filter((line) => line.kind === kind)
+    ? readFileSync(MEASURE_LOG, "utf8").trim().split("\n").map((line, n) => ({ n, ...JSON.parse(line) })).filter((line) => line.kind === kind)
     : [];
 const must = (ok, problem) => {
   if (!ok) throw new Error(problem);
@@ -286,7 +286,10 @@ const switches = {
     const last = measured("page").at(-1);
     // A slow Mac can open the page in the app and then in Safari, whose page
     // starts higher: compare the same file's openings.
-    const first = pages.find((line) => line.file === last?.file) ?? pages[0];
+    // Where it came to rest, not a first look at a page still being laid out.
+    const left = measured("tap").findLast((line) => line.label === "Back to documents");
+    const before = left ? pages.filter((line) => line.n < left.n) : pages;
+    const first = before.findLast((line) => line.file === last?.file) ?? pages[0];
     must(first, "page 1 never showed");
     must(last.ink > 0, `the page is blank: ${JSON.stringify(last)}`);
     must(last.top === first.top, `the page moved: ${JSON.stringify([first, last])}`);

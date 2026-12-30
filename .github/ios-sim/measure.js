@@ -14,7 +14,7 @@
 (() => {
   const report = (kind, data) =>
     fetch("/measure", { method: "POST", keepalive: true, body: JSON.stringify({ kind, ...data }) }).catch(() => {});
-  addEventListener("error", (event) => report("error", { message: event.message }));
+  addEventListener("error", (event) => report("error", { message: event.message, at: `${event.filename}:${event.lineno}:${event.colno}`, stack: String(event.error?.stack ?? "").slice(0, 600) }));
   // What the app itself says about a picture it could not open.
   const warn = console.warn;
   console.warn = (...said) => {
@@ -148,7 +148,8 @@
   let seen = "";
   setInterval(() => {
     const canvas = document.querySelector('[data-page-number="1"] .survey-pdfjs-page-canvas');
-    if (!canvas?.width) return;
+    // Not while the app still lays the page out behind its "Opening" cover.
+    if (!canvas?.width || !canvas.height || !canvas.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     const small = new OffscreenCanvas(64, 64).getContext("2d");
     small.drawImage(canvas, 0, 0, 64, 64);
     const pixels = small.getImageData(0, 0, 64, 64).data;
