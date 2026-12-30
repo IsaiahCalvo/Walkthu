@@ -14,6 +14,9 @@ its `--kv-*` values.
 
 `lightInkPictures.js` is a byte-for-byte copy of Survey's
 `src/utils/lightInkPictures.js`: a black signature shows light on Dark pages.
+`pdfOwnPictures.js` is a byte-for-byte copy of Survey's
+`supabase/functions/_shared/suite/pdfOwnPictures.js`: a page taken out of a PDF
+leaves the pictures, the fonts and the linked pages it does not draw (KAL-1055).
 `darkPages.js` beside it is Walkthru's own: the names of its Dark pages switch.
 
 Never edit a copy here. Change SUITE-RULES and the file in Survey, then copy it:
