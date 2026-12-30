@@ -79,7 +79,7 @@ export function PlanTierCard({
         <div className="mb-1 flex items-baseline gap-1.5">
           <h3 className="whitespace-nowrap text-[14px] font-bold">{name}</h3>
           {recommended ? (
-            <span className="rounded-full bg-[var(--accent-bg)] px-1.5 text-[11px] font-semibold leading-4 text-[var(--accent)]">
+            <span className="rounded-full bg-[var(--accent-bg)] px-1.5 text-[11px] font-semibold leading-4 text-[color-mix(in_srgb,var(--accent)_85%,var(--ink))]">
               Recommended
             </span>
           ) : null}

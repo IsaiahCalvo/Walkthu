@@ -152,7 +152,8 @@ function SheetThumbnail({
     <div
       ref={ref}
       className="relative w-full overflow-hidden rounded-[2px] bg-white"
-      style={{ paddingBottom: `${ratio * 100}%` }}
+      // The page's own edge, as Survey's: white paper on the light panel had none.
+      style={{ paddingBottom: `${ratio * 100}%`, boxShadow: "0 0 0 1px var(--border-1), 0 1px 3px rgba(0, 0, 0, 0.12)" }}
     >
       <div
         data-thumbnail-rotation={rotation || undefined}
