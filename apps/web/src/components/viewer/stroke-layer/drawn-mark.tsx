@@ -5,7 +5,7 @@ import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { imageMatrix } from "@/lib/inserted-image";
 import { dashCap, isClosedShape, lineDashPx } from "@/lib/line-dash";
-import { calloutHeadParts, calloutLeaderBody } from "@/lib/markup-geometry/arrowheads";
+import { calloutHeadParts, calloutHeadStroke, calloutLeaderBody } from "@/lib/markup-geometry/arrowheads";
 import { HATCH_LINE_WIDTH_PT } from "@/lib/markup-geometry/hatch";
 import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
 import { stampLayout } from "@/lib/stamp-layout";
@@ -550,7 +550,7 @@ export function CalloutLeader({
   const headStyle = (arrowheadStyle || "solidTriangle") as ArrowheadStyle;
   const parts = calloutHeadParts(headStyle, tip, next, lineWidth, PX_PER_PT);
   const body = calloutLeaderBody([...points], headStyle, lineWidth, PX_PER_PT);
-  const headLine = Math.max(2 * PX_PER_PT, lineWidth);
+  const headLine = calloutHeadStroke(points, lineWidth, PX_PER_PT);
   const dash = preview
     ? "4 3"
     : lineStyle && lineStyle !== "solid" && lineStyle !== "cloud"

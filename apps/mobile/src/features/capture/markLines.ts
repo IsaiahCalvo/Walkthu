@@ -31,7 +31,9 @@ function visiblePaths(stroke: MarkStroke) {
   return [curve, ...paths.slice(1)];
 }
 
-// Same page-point dimensions as web's markup-geometry/arrowheads.
+// Same page-point dimensions as web's markup-geometry/arrowheads. A head never
+// takes more than 3/8 of its line (Survey's HEAD_LENGTH_SHARE), so a short
+// arrow has a small one.
 // Rotate in page points, then convert back to fractions for the eraser.
 // Do not clamp: an ending at the page edge should clip, not change shape.
 export function markLines(stroke: MarkStroke, width: number, height: number) {
@@ -42,13 +44,16 @@ export function markLines(stroke: MarkStroke, width: number, height: number) {
   if (!shaft || shaft.length < 2 || !shape || width <= 0 || height <= 0 ||
       !(shape.kind === "line" || shape.kind === "polyline" || shape.kind === "arrow")) return { paths, heads };
 
+  const run = shaft.reduce((total, point, index) => index === 0 ? 0 : total +
+    Math.hypot((point.xPct - shaft[index - 1]!.xPct) * width, (point.yPct - shaft[index - 1]!.yPct) * height), 0);
+
   function add(style: Ending | undefined, tip: MarkPoint, from: MarkPoint) {
     if (!style || style === "none") return;
     const dx = (tip.xPct - from.xPct) * width, dy = (tip.yPct - from.yPct) * height;
     const length = Math.hypot(dx, dy);
     if (!(length > 0)) return;
     const cos = dx / length, sin = dy / length;
-    const size = Math.max(8, 3 * stroke.widthPx), half = size / 2;
+    const size = Math.min(Math.max(8, 3 * stroke.widthPx), 0.375 * run), half = size / 2;
     const at = (x: number, y: number) => ({
       xPct: tip.xPct + (x * cos - y * sin) / width,
       yPct: tip.yPct + (x * sin + y * cos) / height,
