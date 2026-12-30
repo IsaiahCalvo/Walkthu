@@ -81,9 +81,14 @@ if [ "${on_page:-0}" -lt $want ]; then failed="$failed 6-photos-on-page"; fi
 # Every tool of the web app with a finger, on the plan the flows above left open.
 # The page is the same one in Expo Go and in the installed app.
 if [[ "$APP" = host.exp.exponent && "$failed" != *1-sign-in* ]]; then
-  join
-  fresh
-  maestro test -e APP_ID="$APP" -e LINK="$LINK" --test-output-dir "$OUT/7-tools" .github/android-sim/flows/parts/try.yaml > "$OUT/7-open.txt" 2>&1
+  # Two tries, as each flow above: a phone that drops its line to this machine
+  # says "Couldn't open Walkthru", and only join gives the line back.
+  for try in 1 2; do
+    join
+    fresh
+    maestro test -e APP_ID="$APP" -e LINK="$LINK" --test-output-dir "$OUT/7-tools" .github/android-sim/flows/parts/try.yaml > "$OUT/7-open.txt" 2>&1 && break
+    cp "$OUT/7-open.txt" "$OUT/7-open-$try.txt"
+  done
   # Maestro reads the screen as a screen reader does. The old web engine on these
   # phones can end the page while one reads it, so it leaves before the walk.
   adb shell am force-stop dev.mobile.maestro; adb shell am force-stop dev.mobile.maestro.test
