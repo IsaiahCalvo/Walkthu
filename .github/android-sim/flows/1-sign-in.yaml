@@ -44,7 +44,7 @@ name: 1-sign-in
     env:
       SEEN: "New / Import"
 - takeScreenshot: 1-light
-- tapOn: "Sign in"
+- runFlow: parts/sign-in.yaml
 - extendedWaitUntil:
     visible: "Welcome back"
     timeout: 30000
@@ -73,7 +73,7 @@ name: 1-sign-in
     env:
       SEEN: "New / Import"
 - takeScreenshot: 1-dark-again
-- tapOn: "Sign in"
+- runFlow: parts/sign-in.yaml
 - extendedWaitUntil:
     visible: "Welcome back"
     timeout: 30000
@@ -84,7 +84,7 @@ name: 1-sign-in
     visible: "New / Import"
     timeout: 15000
 - assertNotVisible: "Welcome back"
-- tapOn: "Sign in"
+- runFlow: parts/sign-in.yaml
 - extendedWaitUntil:
     visible: "Welcome back"
     timeout: 30000
