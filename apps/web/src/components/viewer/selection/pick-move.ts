@@ -260,7 +260,7 @@ export function usePickedOn(walkthroughId: string, kind: PickMoverKind, pageKey:
   return useSyncExternalStore(subscribeToPicks, read, () => NOTHING_PICKED);
 }
 
-const pickedPdfMarks = (walkthroughId: string): PickSummary => {
+export const pickedPdfMarks = (walkthroughId: string): PickSummary => {
   // A pick lives on one page.
   for (const { pageKey } of pdfMovers(walkthroughId)) {
     const pick = pickedOn(walkthroughId, "imported", pageKey);

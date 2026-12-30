@@ -82,6 +82,14 @@ function placeNode(pointerType: "touch" | "mouse") {
   fireEvent.pointerDown(overlay, {
     pointerType, isPrimary: true, pointerId: 1, button: 0, clientX: 195, clientY: 250,
   });
+  const lift = () => fireEvent.pointerUp(overlay, {
+    pointerType, isPrimary: true, pointerId: 1, button: 0, clientX: 195, clientY: 250,
+  });
+  // A finger places on the lift, a mouse on the press.
+  if (pointerType === "touch") {
+    expect(dispatch).not.toHaveBeenCalled();
+    lift();
+  }
   const opened = dispatch.mock.calls.find(([action]) => action.type === "PIN_CREATED_OPEN_POPUP");
   expect(opened).toBeTruthy();
   const tempId = (opened![0] as { nodeId: string }).nodeId;
@@ -96,7 +104,7 @@ function placeNode(pointerType: "touch" | "mouse") {
       selectedPinIds: new Set([tempId]),
     }, dispatch),
   );
-  fireEvent.pointerUp(overlay, { pointerType, isPrimary: true, pointerId: 1, button: 0, clientX: 195, clientY: 250 });
+  if (pointerType === "mouse") lift();
   dispatch.mockClear();
   const pin = rendered.container.querySelector<HTMLElement>(`[data-pin-id="${tempId}"]`)!;
   return { dispatch, pin, tempId };
@@ -156,6 +164,29 @@ describe("placing a Node by touch (#713)", () => {
     fireEvent.click(pin, { clientX: 196, clientY: 251, detail: 1 });
 
     expect(dispatch).toHaveBeenCalledWith({ type: "POPUP_CLOSED", pinId: tempId });
+  });
+
+  it("two fingers that zoom, the second on this page or beside it, and a taken-away finger place nothing", () => {
+    const dispatch = vi.fn<(action: PinLayerAction) => void>();
+    render(overlayFor([], placeState, dispatch));
+    const overlay = screen.getByTestId("pin-overlay");
+    const finger = { pointerType: "touch", isPrimary: true, pointerId: 1, button: 0, clientX: 195, clientY: 250 };
+
+    fireEvent.pointerDown(overlay, finger);
+    fireEvent.pointerDown(overlay, { ...finger, isPrimary: false, pointerId: 2, clientX: 300 });
+    fireEvent.pointerUp(overlay, { ...finger, isPrimary: false, pointerId: 2, clientX: 300 });
+    fireEvent.pointerUp(overlay, finger);
+
+    fireEvent.pointerDown(overlay, finger);
+    fireEvent.pointerDown(document.body, { ...finger, isPrimary: false, pointerId: 2, clientY: 700 });
+    fireEvent.pointerUp(document.body, { ...finger, isPrimary: false, pointerId: 2, clientY: 700 });
+    fireEvent.pointerUp(overlay, finger);
+
+    fireEvent.pointerDown(overlay, finger);
+    fireEvent.pointerCancel(overlay, finger);
+    fireEvent.pointerUp(overlay, finger);
+
+    expect(dispatch.mock.calls.filter(([action]) => action.type === "OPTIMISTIC_NODE_ADDED")).toEqual([]);
   });
 
   it("leaves a mouse click alone", () => {

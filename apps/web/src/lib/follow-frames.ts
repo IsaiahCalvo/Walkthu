@@ -16,7 +16,7 @@ const RESTING_MS = 250;
 
 const SIGNS = [
   "pointerdown", "pointermove", "pointerup", "pointercancel", "wheel", "touchmove", "scroll",
-  "keydown", "keyup", "input", "focusin", "transitionrun", "transitionend", "animationstart", "animationend",
+  "keydown", "keyup", "input", "focusin", "focusout", "transitionrun", "transitionend", "animationstart", "animationend",
 ] as const;
 
 export type FrameFollower = {
@@ -35,12 +35,55 @@ export function followersLookNow() {
   for (const run of [...running]) run();
 }
 
+/**
+ * Runs `run` at the end of the frame being made: after every frame callback
+ * and the layout, before it is drawn. A finger moves the page in a frame
+ * callback of its own, made after ours: read in ours, the bar came one frame
+ * behind its mark. A box out of sight changes its size, and the browser tells
+ * of that at just that moment.
+ */
+const atFrameEnd = new Set<() => void>();
+let ticker: { box: HTMLElement; watch: ResizeObserver } | null = null;
+let wide = false;
+
+function runAtFrameEnd() {
+  const due = [...atFrameEnd];
+  atFrameEnd.clear();
+  for (const run of due) run();
+}
+
+function atEndOfFrame(run: () => void) {
+  if (typeof ResizeObserver === "undefined") {
+    run();
+    return;
+  }
+  if (!ticker?.box.isConnected) {
+    ticker?.watch.disconnect();
+    const box = document.createElement("div");
+    box.setAttribute("aria-hidden", "true");
+    box.style.cssText = "position:fixed;top:0;left:0;height:1px;contain:strict;visibility:hidden;pointer-events:none";
+    document.body.append(box);
+    const watch = new ResizeObserver(runAtFrameEnd);
+    watch.observe(box);
+    ticker = { box, watch };
+  }
+  const asked = atFrameEnd.size > 0;
+  atFrameEnd.add(run);
+  // One change a frame: a second one would set the box back, and nothing be told.
+  if (asked) return;
+  wide = !wide;
+  ticker.box.style.width = wide ? "2px" : "1px";
+}
+
 export function followFrames(run: () => void): FrameFollower {
   let awakeUntil = 0;
   let frame: number | null = null;
   let rest: number | null = null;
   let stopped = false;
 
+  const runNow = () => {
+    if (!stopped) run();
+  };
   const cancel = () => {
     if (frame !== null) window.cancelAnimationFrame(frame);
     if (rest !== null) window.clearTimeout(rest);
@@ -53,7 +96,7 @@ export function followFrames(run: () => void): FrameFollower {
   };
   const look = () => {
     frame = rest = null;
-    run();
+    atEndOfFrame(runNow);
     next();
   };
   const wake = () => {
@@ -76,6 +119,7 @@ export function followFrames(run: () => void): FrameFollower {
     stop: () => {
       stopped = true;
       running.delete(run);
+      atFrameEnd.delete(runNow);
       cancel();
       for (const sign of SIGNS) window.removeEventListener(sign, wake, { capture: true });
       window.removeEventListener("resize", wake);

@@ -44,6 +44,36 @@ it("a wheel, a press or a glide wakes it in the next frame, even when the page k
   }
 });
 
+it("looks at the end of the frame, where the browser can tell of it, once for each bar", () => {
+  let tell = () => {};
+  class Told {
+    constructor(callback: () => void) { tell = callback; }
+    observe() {}
+    disconnect() {}
+  }
+  vi.stubGlobal("ResizeObserver", Told);
+  const widths: string[] = [];
+  const first = vi.fn();
+  const second = vi.fn();
+  follower = followFrames(first);
+  const other = followFrames(second);
+  for (let frame = 0; frame < 3; frame++) {
+    vi.advanceTimersByTime(16);
+    expect(first).toHaveBeenCalledTimes(frame);
+    tell();
+    expect(first).toHaveBeenCalledTimes(frame + 1);
+    expect(second).toHaveBeenCalledTimes(frame + 1);
+    widths.push(document.querySelector<HTMLElement>("body > [aria-hidden]")!.style.width);
+  }
+  expect(widths[0]).not.toBe(widths[1]);
+  expect(widths[1]).not.toBe(widths[2]);
+  vi.advanceTimersByTime(16);
+  other.stop();
+  tell();
+  expect(second).toHaveBeenCalledTimes(3);
+  vi.unstubAllGlobals();
+});
+
 it("does nothing once stopped", () => {
   const run = vi.fn();
   follower = followFrames(run);
