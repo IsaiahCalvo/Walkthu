@@ -1,7 +1,7 @@
 import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
 import { textBoxPaddingPx, textBoxPaddingYPx, textFont, textLineHeight, type TextFormat } from "@/lib/text-format";
 import { hasTextAlignRoom } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
-import { calloutTip, withCalloutLeader } from "./callout-leader";
+import { calloutKneeAfter, calloutTip, withCalloutLeader } from "./callout-leader";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 import type { StrokePoint } from "./stroke-path";
 
@@ -662,7 +662,9 @@ export function withFittedTextBoxHeight<T extends CanonicalAnnotationStroke>(
       segments: [nextRing, ...geometry.segments.slice(1)],
     },
   };
-  return tip ? withCalloutLeader(next, tip, pageWidth, pageHeight) : next;
+  return tip
+    ? withCalloutLeader(next, tip, pageWidth, pageHeight, calloutKneeAfter(stroke, nextRing, tip, pageWidth, pageHeight))
+    : next;
 }
 
 /**

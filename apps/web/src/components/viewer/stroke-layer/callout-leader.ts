@@ -1,3 +1,4 @@
+import { bendAfterChange, calloutBend } from "@/vendor/survey-viewer/src/utils/calloutBend";
 import { calculateCalloutConnection } from "@/vendor/survey-viewer/src/utils/calloutGeometry";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 
@@ -98,15 +99,42 @@ export function withCalloutLeader<T extends CanonicalAnnotationStroke>(
   };
 }
 
-/** How far a new callout's bend sits from its tip: 40 pt, as Survey's. */
-const NEW_KNEE_PX = 40 / 0.75;
+/** A new callout's leader: a short leg straight out of its box, then one line
+ * to the tip (Survey's calloutBend.js). */
+export function withNewCalloutLeader<T extends CanonicalAnnotationStroke>(
+  stroke: T, tip: Pct, pageWidth: number, pageHeight: number,
+): T {
+  const ring = calloutBoxRing(stroke);
+  if (!ring || pageWidth <= 0 || pageHeight <= 0) return stroke;
+  const bend = calloutBend(bendBox(ring, pageWidth, pageHeight),
+    { x: tip.xPct * pageWidth, y: tip.yPct * pageHeight }, PX_PER_PT);
+  return withCalloutLeader(stroke, tip, pageWidth, pageHeight,
+    bend ? { xPct: bend.x / pageWidth, yPct: bend.y / pageHeight } : tip);
+}
 
-/** A new callout's bend, on the line from its tip to the middle of its box. */
-export function newCalloutKnee(tip: Px, box: { x: number; y: number; w: number; h: number }): Px {
-  const dx = box.x + box.w / 2 - tip.x;
-  const dy = box.y + box.h / 2 - tip.y;
-  const reach = NEW_KNEE_PX / (Math.hypot(dx, dy) || 1);
-  return { x: tip.x + dx * reach, y: tip.y + dy * reach };
+function bendBox(ring: Pct[], pageWidth: number, pageHeight: number) {
+  const { left, top, right, bottom } = boxOfRing(ring, pageWidth, pageHeight);
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+/** The bend once the box or the tip has changed: the app's own goes along with
+ * them, one a person placed stays. */
+export function calloutKneeAfter(
+  before: Pick<CanonicalAnnotationStroke, "geometry" | "text">,
+  ring: Pct[], tip: Pct, pageWidth: number, pageHeight: number,
+): Pct | undefined {
+  const knee = calloutKnee(before);
+  const oldTip = calloutTip(before);
+  const oldRing = calloutBoxRing(before);
+  if (!knee || !oldTip || !oldRing || !(pageWidth > 0) || !(pageHeight > 0)) return knee;
+  const toPx = (p: Pct) => ({ x: p.xPct * pageWidth, y: p.yPct * pageHeight });
+  const was = toPx(knee);
+  const bend = bendAfterChange(
+    { box: bendBox(oldRing, pageWidth, pageHeight), tip: toPx(oldTip), knee: was },
+    { box: bendBox(ring, pageWidth, pageHeight), tip: toPx(tip) },
+    PX_PER_PT,
+  );
+  return bend === was ? knee : { xPct: bend.x / pageWidth, yPct: bend.y / pageHeight };
 }
 
 /** Where a new callout's box goes when dragged out to `end`: its corner at the
