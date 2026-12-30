@@ -36,6 +36,7 @@ import {
 import { useViewerActiveState } from "./viewer-active-state";
 import { getStrokeStyleStore, textMarkOf, useStrokeStyles } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
+import { useMiddleUnderTools } from "./use-middle-under-tools";
 import { revealRailTools, revealToolStrip, useScrollEdgeFade } from "./use-scroll-edge-fade";
 import { usePhoneHeaderFit } from "./use-phone-header-fit";
 import { useToolRowPlace } from "./use-tool-row-place";
@@ -848,6 +849,7 @@ export function ViewerToolbar({
   // The options row scrolls sideways on a phone too: fade the side that
   // still hides options, as the tool row does (#520).
   const { ref: settingsFadeRef, style: settingsFadeStyle } = useScrollEdgeFade();
+  useMiddleUnderTools(settingsRow, toolRowLeft);
   const setSettingsRowRef = useCallback((node: HTMLDivElement | null) => {
     setSettingsRow(node);
     settingsFadeRef(node);
@@ -1237,11 +1239,11 @@ export function ViewerToolbar({
       // A mask here also fades the bar's own fill and shows the page behind it.
       style={isPhone ? undefined : settingsFadeStyle}
       inert={textActionsOnStrip}
-      // Its tools glide to the row's new middle when a side panel opens;
-      // while they fit, the row lets them show past its new end meanwhile.
+      // Its settings stand under the tool icons, panel open or not, and give way
+      // only where a panel would cover them (.viewer-settings-row).
       data-panel-glide-unclip
       data-testid="viewer-tool-subrow"
-      className="relative flex h-[var(--chrome-bar-h)] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-[var(--kv-size-tool-bar-pad)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2"
+      className="viewer-settings-row relative flex h-[var(--chrome-bar-h)] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-[var(--kv-size-tool-bar-pad)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2"
     >
       <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
