@@ -427,7 +427,8 @@ html[data-theme="light"] {
   --danger-press: #b42318;
   --danger-soft: rgba(217, 45, 32, 0.1);
   --danger-soft-hover: rgba(217, 45, 32, 0.16);
-  --danger-soft-pressed: rgba(217, 45, 32, 0.22);
+  --danger-soft-pressed: color-mix(in srgb, var(--danger-press) 22%, var(--pressed));
+  --danger-row-pressed: color-mix(in srgb, var(--danger-press) 14%, var(--pressed));
   --danger-hover: #b42318;
   --danger-pressed: #912018;
   --danger-border: rgba(217, 45, 32, 0.45);
@@ -877,9 +878,11 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
   --danger-hover: #ef4444;
   --danger-pressed: #b91c1c;
   /* The soft red button (Survey's account-btn-danger): its 16% red wash
-     (--danger-soft) deepens to 28% under the mouse and 40% pressed. */
+     (--danger-soft) deepens to 28% under the mouse, and a press is darker
+     than rest, as every press here. A red menu row's press likewise. */
   --danger-soft-hover: rgba(239, 68, 68, 0.28);
-  --danger-soft-pressed: rgba(239, 68, 68, 0.4);
+  --danger-soft-pressed: color-mix(in srgb, var(--danger-press) 22%, var(--pressed));
+  --danger-row-pressed: color-mix(in srgb, var(--danger-press) 14%, var(--pressed));
   --motion-state: var(--kv-motion-state);
   --ease-state: cubic-bezier(0.33, 1, 0.68, 1);
   /* The suite's shared motion times (SUITE-RULES.md, Motion). Leaving is a
@@ -1103,6 +1106,7 @@ html[data-focus-ring="keyboard"]
 }
 :where([role="menu"], .canvas-menu) :where(.is-danger, [data-danger="true"]) {
   --state-fill-hover: var(--danger-soft);
+  --state-fill-press: var(--danger-row-pressed);
   --menu-bar-ink: var(--danger-text);
 }
 
@@ -2261,6 +2265,9 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data
   background: var(--state-pressed);
   transition-duration: var(--motion-glide), var(--motion-state), 0s;
 }
+[data-menu-glide][data-danger][data-pressed] {
+  background: var(--danger-row-pressed);
+}
 [data-menu-glide-ready] {
   isolation: isolate;
 }
@@ -2547,6 +2554,7 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data
   .hub-menu-row.is-danger:not(:disabled):hover { background: var(--danger-soft); }
 }
 .hub-menu-row:not(:disabled):not([aria-disabled="true"]):active { background: var(--pressed); transition-duration: 0s; }
+.hub-menu-row.is-danger:not(:disabled):not([aria-disabled="true"]):active { background: var(--danger-row-pressed); }
 .hub-menu-row:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
 .hub-menu-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 @media (pointer: coarse) {
@@ -2706,7 +2714,7 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data
   transition-property: opacity, transform, width, height;
 }
 .menu-glide[data-danger]:has(~ :is([role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]):active:not(:disabled):not([aria-disabled="true"])) {
-  background: var(--danger-soft-pressed);
+  background: var(--danger-row-pressed);
   transition-property: opacity, transform, width, height;
 }
 .menu-glide[data-danger] .menu-glide__bar { background: var(--danger-text); }
