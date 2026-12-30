@@ -42,6 +42,12 @@ function PanelIcon({ name, size }: { name: string; size: number }) {
 /** A row with its second line. Rows still to come hold this much room. */
 const ROW_HEIGHT = 40;
 
+/** Rows in blocks, so the browser passes over a block out of sight in one look, not row by row. */
+const BLOCK = 50;
+function inBlocks<T>(rows: readonly T[]): T[][] {
+  return Array.from({ length: Math.ceil(rows.length / BLOCK) }, (_, index) => rows.slice(index * BLOCK, (index + 1) * BLOCK));
+}
+
 type OpenRow = (row: MarkupRow, keys?: { add: boolean; toggle: boolean }) => void;
 type RowMenu = { row: MarkupRow; x: number; y: number };
 
@@ -148,7 +154,11 @@ function MarkupGroups({
           <span>{group.label}</span>
           <span className="markups-panel__count">{group.rows.length}</span>
         </button>
-        {drawn.map(made)}
+        {inBlocks(drawn).map((block, index) => (
+          <div key={index} className="markups-panel__block" style={{ containIntrinsicHeight: `auto ${block.length * ROW_HEIGHT}px` }}>
+            {block.map(made)}
+          </div>
+        ))}
         {toCome > 0 ? <div aria-hidden="true" style={{ height: toCome * ROW_HEIGHT }} /> : null}
       </div>
     );

@@ -2,6 +2,7 @@
 
 import { areaSelectRunning } from "@/vendor/survey-viewer/src/utils/areaSelectHold.js";
 import {
+  act,
   cleanup,
   fireEvent,
   render as rtlRender,
@@ -18,6 +19,7 @@ import {
 } from "./pin-overlay";
 import type { NodeRecord } from "@/lib/walkthroughs";
 import { registerPageMarkHits } from "../blank-page-double-tap";
+import { PageElement, tellPageNear } from "../page-near";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 
 function render(
@@ -128,6 +130,28 @@ function makeProps(overrides: Partial<PinOverlayProps> = {}): PinOverlayProps {
     ...overrides,
   };
 }
+
+describe("a page of Nodes out of sight", () => {
+  it("waits with a change of tool until it is near", () => {
+    const page = document.createElement("div");
+    const overlay = (activeTool: PinOverlayInteractionState["activeTool"]) => (
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+        <PageElement.Provider value={page}>
+          <PinOverlay {...makeProps({ overlayState: { ...baseOverlayState, activeTool } })} />
+        </PageElement.Provider>
+      </ViewerActiveStateProvider>
+    );
+    tellPageNear(page, false);
+    const { rerender } = rtlRender(overlay("select"));
+    const cursor = () => screen.getByTestId("pin-overlay").style.cursor;
+    rerender(overlay("place-node"));
+    expect(cursor()).toBe("default");
+    act(() => tellPageNear(page, true));
+    expect(cursor()).toBe("crosshair");
+    rerender(overlay("select"));
+    expect(cursor()).toBe("default");
+  });
+});
 
 describe("PinOverlay cursor", () => {
   it("persists edge placement with display-space rotation clamping", () => {

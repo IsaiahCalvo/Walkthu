@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { PageElement } from "../page-near";
 import { watchPageWrappers } from "./page-wrapper-targets";
 
 // PDF settle re-rasterization can replace the page wrapper mid-session, so a
@@ -35,5 +36,5 @@ export function PortalToPageWrapper({
   }, [floorId, pageIndex]);
 
   if (!target) return null;
-  return createPortal(children, target);
+  return createPortal(<PageElement.Provider value={target}>{children}</PageElement.Provider>, target);
 }
