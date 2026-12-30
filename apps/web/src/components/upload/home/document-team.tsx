@@ -4,11 +4,10 @@ import { useEffect, useState } from "react";
 import { listWalkthroughInvitesAction } from "@/app/actions/walkthrough-invite-actions";
 import { accountFace, accountName } from "@/lib/account-face";
 import { mapPeopleRows } from "@/lib/annotation-comments";
+import { keepTeam, keptTeam, type TeamPerson as Person } from "@/lib/kept-teams";
 import { createClient } from "@/utils/supabase/client";
 import { LABEL } from "./home-control-classes";
 import type { SettingsUser, Walkthrough } from "./home-types";
-
-type Person = { id: string; name: string | null; email: string | null; you?: boolean; owner?: boolean };
 
 /**
  * Survey's Team in the preview pane (documentTeam.js): who owns the document,
@@ -21,31 +20,42 @@ export function DocumentTeam({ walkthrough: w, account }: {
 }) {
   const mine = !w.owner_id || w.owner_id === account.id;
   const asks = mine && Boolean(w.shared_by_me);
-  const [joined, setJoined] = useState<{ id: string; people: Person[] } | null>(null);
+  const [joined, setJoined] = useState<{ id: string; people: Person[] } | null>(() => {
+    const people = keptTeam(account.id, w.id);
+    return people && { id: w.id, people };
+  });
 
   useEffect(() => {
     if (!asks && mine) return;
     let live = true;
+    const show = (people: Person[]) => {
+      keepTeam(account.id, w.id, people);
+      if (live) setJoined({ id: w.id, people });
+    };
+    const known = keptTeam(account.id, w.id);
+    if (known) {
+      queueMicrotask(() => {
+        if (live) setJoined({ id: w.id, people: known });
+      });
+      return () => { live = false; };
+    }
     if (!mine) {
       // Someone else's document: the invites are the owner's to read, but
       // everyone on it may know who else is (the @mention list's own call).
       createClient().rpc("annotation_comment_people", { p_walkthrough_id: w.id }).then(({ data }) => {
         const listed = mapPeopleRows(data);
-        if (live && listed.length > 0) setJoined({ id: w.id, people: listed });
+        if (listed.length > 0) show(listed);
       }, () => {});
       return () => { live = false; };
     }
     listWalkthroughInvitesAction({ walkthroughId: w.id }).then((result) => {
-      if (!live || !result.ok) return;
-      setJoined({
-        id: w.id,
-        people: result.invites
-          .filter(({ state }) => state === "joined")
-          .map(({ id, userId, name, email }) => ({ id: userId ?? id, name: name ?? null, email })),
-      });
+      if (!result.ok) return;
+      show(result.invites
+        .filter(({ state }) => state === "joined")
+        .map(({ id, userId, name, email }) => ({ id: userId ?? id, name: name ?? null, email })));
     }, () => {});
     return () => { live = false; };
-  }, [asks, mine, w.id]);
+  }, [account.id, asks, mine, w.id]);
 
   const you: Person = { id: account.id, name: account.displayName, email: account.email, you: true, owner: mine };
   const others = joined?.id === w.id ? joined.people : [];

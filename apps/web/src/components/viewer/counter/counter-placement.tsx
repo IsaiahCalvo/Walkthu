@@ -4,11 +4,17 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { COUNTER_ANGLE_DEG, COUNTER_MIN_SIZE_PT, COUNTER_TIP_REACH, counterBody, counterStroke } from "@/lib/counter-marks";
 import type { MarkCounter } from "@/lib/survey-tool-marks";
+import { counterGripPlaces, handlePairGap } from "@/vendor/survey-viewer/src/utils/moveGripRoom.js";
+import { useHandlePairPlace, type GripPress } from "../selection/handle-pair";
+import { GripDisc, pairRadiusPx } from "../selection/move-grip";
 import {
+  HANDLE_EDGE,
   HANDLE_FILL,
   HANDLE_RADIUS,
   HANDLE_RING,
   HANDLE_RING_WIDTH_PX,
+  RotateGlyph,
+  SUITE_FRAME_RING_PX,
   clampHandleScale,
 } from "../selection/selection-handle-look";
 import { ROTATE_HANDLE_CURSOR } from "../selection/handle-cursors";
@@ -186,7 +192,9 @@ export function CounterTurnHandle({
   width,
   height,
   scale,
-  finger = false,
+  screenScale = scale,
+  phone = false,
+  grip = null,
   hidden = false,
   toPage,
   pressOnMark,
@@ -197,9 +205,13 @@ export function CounterTurnHandle({
   /** The page's size in page px. */
   width: number;
   height: number;
-  /** Page px in one screen px. */
+  /** Page px in one screen px, for the grabbers (it stops growing far out). */
   scale: number;
-  finger?: boolean;
+  /** The same with no stop. */
+  screenScale?: number;
+  phone?: boolean;
+  /** A finger's Move grip: it stands beside the turn grabber, as its twin (KAL-1063). */
+  grip?: GripPress | null;
   hidden?: boolean;
   /** A pointer's place in page px. */
   toPage: (clientX: number, clientY: number) => Point | null;
@@ -238,17 +250,37 @@ export function CounterTurnHandle({
 
   const shown = draft ?? stroke;
   const body = counterBody(shown.points, { width, height });
-  if (!body || !shown.counter) return null;
   const unit = clampHandleScale(scale);
-  const dot = HANDLE_RADIUS * unit;
-  const angle = radians(shown.counter.pointerAngle);
-  const reach = body.radius * COUNTER_TIP_REACH + dot + TURN_DOT_GAP_PX * unit;
-  const at = { x: body.center.x + Math.cos(angle) * reach, y: body.center.y + Math.sin(angle) * reach };
-  const hit = finger ? 44 * unit : (HANDLE_RADIUS * 2 + 8) * unit;
-  const size = dot * 2 + HANDLE_RING_WIDTH_PX * unit;
+  const dot = (grip ? pairRadiusPx(phone) : HANDLE_RADIUS) * unit;
+  const angle = radians(shown.counter?.pointerAngle ?? 0);
+  const centre = body?.center ?? { x: 0, y: 0 };
+  const reach = (body?.radius ?? 0) * COUNTER_TIP_REACH + dot + TURN_DOT_GAP_PX * unit;
+  const at = { x: centre.x + Math.cos(angle) * reach, y: centre.y + Math.sin(angle) * reach };
+  const button = useRef<HTMLButtonElement>(null);
+  const gripHidden = hidden || held;
+  const place = useHandlePairPlace({
+    node: button,
+    own: "rotate",
+    places: counterGripPlaces({
+      centre,
+      rotate: at,
+      gap: handlePairGap({ inverseScale: screenScale, handleScale: unit }),
+      clearance: (body?.radius ?? 0) + dot + 4 * unit,
+    }),
+    scale: screenScale,
+    radius: dot / screenScale,
+    placeKey: [at.x, at.y, screenScale, gripHidden, Boolean(grip)].join(),
+    paused: () => gripHidden || !grip,
+  });
+  if (!body || !shown.counter) return null;
+  const hit = grip ? Math.max(36 * screenScale, dot * 2) : (HANDLE_RADIUS * 2 + 8) * unit;
+  const ring = (grip ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX) * unit;
+  const size = dot * 2 + ring;
 
   return (
+    <>
     <button
+      ref={button}
       type="button"
       aria-label="Turn pin"
       tabIndex={-1}
@@ -308,12 +340,22 @@ export function CounterTurnHandle({
           width: size,
           height: size,
           boxSizing: "border-box",
+          display: "grid",
+          placeItems: "center",
           borderRadius: "50%",
           background: HANDLE_FILL,
-          border: `${HANDLE_RING_WIDTH_PX * unit}px solid ${HANDLE_RING}`,
-          boxShadow: `0 ${unit}px ${3 * unit}px rgba(0,0,0,0.25)`,
+          color: "#000000",
+          border: `${ring}px solid ${grip ? HANDLE_EDGE : HANDLE_RING}`,
+          boxShadow: `0 ${unit}px ${(grip ? 5 : 3) * unit}px rgba(0,0,0,0.25)`,
+          ["--rotate-glyph" as string]: `${(phone ? 15 : 14) * unit}px`,
         }}
-      />
+      >
+        {grip ? <RotateGlyph /> : null}
+      </span>
     </button>
+    {grip ? (
+      <GripDisc {...grip} at={place.move} scale={screenScale} handleScale={unit} phone={phone} hidden={gripHidden} />
+    ) : null}
+    </>
   );
 }
