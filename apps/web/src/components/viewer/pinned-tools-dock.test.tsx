@@ -90,6 +90,32 @@ describe("the pinned tools bar (Survey's, KAL-990)", () => {
     expect(pinButton(/^Pinned Node, Camera$/).getAttribute("aria-pressed")).toBe("false");
   });
 
+  it("a press only picks a pin; its row has three icons, and Settings asks for the tool's own (KAL-1066)", () => {
+    const store = createWalkthruPinnedToolsStore();
+    store.addPin({ id: "p", kind: "pen", style: { strokeColor: "#ff0000", strokeWidth: 3 } });
+    store.addPin({ id: "n", kind: "node", style: {}, ref: { nodeTypeId: null, name: null, color: null } });
+    const asked = vi.fn();
+    const onAsk = (event: Event) => asked((event as CustomEvent).detail);
+    window.addEventListener("kv-open-tool-settings", onAsk);
+    render(<Harness store={store} />);
+    fireEvent.click(pinButton(/^Pinned Pen/));
+    expect(screen.queryAllByRole("menuitem")).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Other tool" }));
+
+    fireEvent.contextMenu(pinButton(/^Pinned Pen/));
+    const items = screen.getAllByRole("menuitem");
+    expect(items.map((item) => item.getAttribute("aria-label"))).toEqual(["Duplicate", "Unpin", "Settings"]);
+    // Each one is drawn: the bar's icons come from Walkthru's own list.
+    for (const item of items) expect(item.querySelector("svg path"), item.getAttribute("aria-label")!).not.toBeNull();
+    fireEvent.click(items[2]!);
+    expect(state()).toBe("pen null");
+    expect(asked).toHaveBeenCalledWith(expect.objectContaining({ tool: "pen" }));
+    window.removeEventListener("kv-open-tool-settings", onAsk);
+
+    fireEvent.contextMenu(pinButton(/^Pinned Node/));
+    expect(screen.getAllByRole("menuitem").map((item) => item.getAttribute("aria-label"))).toEqual(["Duplicate", "Unpin"]);
+  });
+
   it("on a phone it is a small bar at the foot that folds to a pin", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: true, media: query, addEventListener: () => undefined, removeEventListener: () => undefined,
@@ -121,6 +147,39 @@ describe("a pin's settings", () => {
       expect(readPinStyle(store.getState(), tool)).toEqual(pin);
     },
   );
+});
+
+describe("two pins of one tool", () => {
+  it("each keep their own pen type, arrowheads, words and eraser mode (KAL-1066)", () => {
+    const store = createStrokeStyleStore();
+    const trip = (tool: string, set: () => void) => {
+      const before = readPinStyle(store.getState(), tool);
+      set();
+      const after = readPinStyle(store.getState(), tool);
+      expect(after).not.toEqual(before);
+      writePinStyle(store, tool, before);
+      expect(readPinStyle(store.getState(), tool)).toEqual(before);
+      writePinStyle(store, tool, after);
+      expect(readPinStyle(store.getState(), tool)).toEqual(after);
+    };
+    trip("pen", () => store.setPenStyle({ penType: "pro" }));
+    trip("highlighter", () => store.setHighlighterStyle({ blendMode: "uniform" }));
+    trip("eraser", () => store.setEraserSettings({ mode: "entire" }));
+    trip("shape-arrow", () => store.setToolStyle("shape-arrow", { startArrowhead: "square", endArrowhead: "none" }));
+    trip("shape-polyline", () => store.setToolStyle("shape-polyline", { curved: true }));
+    trip("shape-cloud", () => store.setToolStyle("shape-cloud", { cloudIntensity: 9 }));
+    trip("text", () => store.setToolStyle("text", {
+      color: "#0000ff", widthPx: 32, textFormat: { bold: true, textAlign: "center", verticalAlign: "bottom", borderColor: "#000000" },
+    }));
+    trip("callout", () => store.setToolStyle("callout", { textFormat: { ...store.getState().callout.textFormat, arrowheadStyle: "square" } }));
+  });
+
+  it("a pin saved before it kept these leaves them alone", () => {
+    const store = createStrokeStyleStore();
+    store.setPenStyle({ penType: "pro" });
+    writePinStyle(store, "pen", { strokeColor: "#0000ff", strokeWidth: 3 });
+    expect(store.getState().pen).toMatchObject({ color: "#0000ff", penType: "pro" });
+  });
 });
 
 describe("a pinned Counter", () => {

@@ -6,7 +6,7 @@ import {
   setPinKinds,
 } from "@/vendor/survey-viewer/src/pinnedTools/pinnedTools";
 import { usePinnedTools as usePinnedToolsJs } from "@/vendor/survey-viewer/src/pinnedTools/pinnedToolsShared";
-import { patchTextFormat } from "@/lib/text-format";
+import { DEFAULT_FONT, patchTextFormat, type TextFormatPatch } from "@/lib/text-format";
 import { getCounterTool, setCounterTool } from "./counter/counter-store";
 import { pagePxToPt, ptToPagePx } from "./markup-units";
 import {
@@ -33,7 +33,10 @@ export type PinStyle = {
   fillColor?: string;
   fillOpacity?: number;
   lineStyle?: string;
+  /** The rest of the tool's settings, by Walkthru's own names (KAL-1066). */
+  more?: PinMore;
 };
+type PinMore = Record<string, string | number | boolean | null>;
 /** The Category a Node pin drops. A null id is the Default node. */
 export type NodePinRef = { nodeTypeId: string | null; name: string | null; color: string | null };
 export type PinnedTool = { id: string; kind: string; style: PinStyle; ref?: NodePinRef };
@@ -160,6 +163,7 @@ export function pinStyleFromTool(tool: string, style: StrokeToolStyle): PinStyle
       fillColor: filled ? format.fillColor : "#ffffff",
       fillOpacity: filled ? percent(format.fillOpacity ?? 1) : 0,
       lineStyle: format.lineStyle ?? "solid",
+      more: moreFromTool(tool, style),
     };
   }
   return {
@@ -169,11 +173,46 @@ export function pinStyleFromTool(tool: string, style: StrokeToolStyle): PinStyle
     fillColor: style.fillColor ?? "#ffffff",
     fillOpacity: style.fillColor ? percent(style.fillOpacity ?? 1) : 0,
     lineStyle: style.lineStyle ?? "solid",
+    more: moreFromTool(tool, style),
+  };
+}
+
+/**
+ * What a tool has beyond colour, width, fill and line style, so two pins of one
+ * tool can differ in it too. A setting that is off is written down as off:
+ * putting the pin on must turn it off again.
+ */
+function moreFromTool(tool: string, style: StrokeToolStyle): PinMore {
+  if (tool === "text" || tool === "callout") {
+    const format = style.textFormat ?? {};
+    return {
+      color: style.color,
+      opacity: style.opacity,
+      widthPx: style.widthPx,
+      bold: format.bold === true,
+      italic: format.italic === true,
+      underline: format.underline === true,
+      strike: format.strike === true,
+      textAlign: format.textAlign ?? "left",
+      verticalAlign: format.verticalAlign ?? (tool === "callout" ? "middle" : "top"),
+      fontFamily: format.fontFamily ?? DEFAULT_FONT,
+      arrowheadStyle: format.arrowheadStyle ?? null,
+      cloudIntensity: format.cloudIntensity ?? null,
+    };
+  }
+  if (tool === "highlighter") return { blendMode: style.blendMode ?? null };
+  if (!isShapeStyleTool(tool)) return { penType: style.penType ?? "basic" };
+  return {
+    startArrowhead: style.startArrowhead ?? "none",
+    endArrowhead: style.endArrowhead ?? "none",
+    hatch: style.hatch ?? null,
+    curved: style.curved === true,
+    cloudIntensity: style.cloudIntensity ?? null,
   };
 }
 
 export function readPinStyle(state: StrokeStyleState, tool: string): PinStyle {
-  if (tool === "eraser") return { strokeWidth: state.eraser.radiusPx * 2 };
+  if (tool === "eraser") return { strokeWidth: state.eraser.radiusPx * 2, more: { mode: state.eraser.mode } };
   // A Counter keeps its look in its own store: the pin is its fill, the number
   // its line colour, and its size stands where other tools have a width.
   if (tool === "counter") {
@@ -191,7 +230,11 @@ export function readPinStyle(state: StrokeStyleState, tool: string): PinStyle {
 
 export function writePinStyle(store: StrokeStyleStore, tool: string, pin: PinStyle) {
   if (tool === "eraser") {
-    if (pin.strokeWidth !== undefined) store.setEraserSettings({ radiusPx: pin.strokeWidth / 2 });
+    const { mode } = pin.more ?? {};
+    store.setEraserSettings({
+      ...(pin.strokeWidth !== undefined ? { radiusPx: pin.strokeWidth / 2 } : {}),
+      ...(mode === "partial" || mode === "entire" ? { mode } : {}),
+    });
     return;
   }
   if (tool === "counter") {
@@ -219,10 +262,16 @@ export function writePinStyle(store: StrokeStyleStore, tool: string, pin: PinSty
       ...(border !== "none" && pin.strokeOpacity !== undefined ? { borderOpacity: pin.strokeOpacity / 100 } : {}),
       ...(filled && pin.fillOpacity !== undefined ? { fillOpacity: pin.fillOpacity / 100 } : {}),
     });
-    store.setToolStyle(tool, { textFormat: format });
+    const { color, opacity, widthPx, ...words } = pin.more ?? {};
+    // The store checks each value again, so a damaged pin can't break the tool.
+    store.setToolStyle(tool, {
+      textFormat: patchTextFormat(format, words as TextFormatPatch),
+      ...(pin.more ? ({ color, opacity, widthPx } as Partial<StrokeToolStyle>) : {}),
+    });
     return;
   }
   store.setToolStyle(tool, {
+    ...(pin.more as Partial<StrokeToolStyle> | undefined),
     ...(pin.strokeColor !== undefined ? { color: pin.strokeColor } : {}),
     ...(pin.strokeOpacity !== undefined ? { opacity: pin.strokeOpacity / 100 } : {}),
     ...(pin.strokeWidth !== undefined ? { widthPx: ptToPagePx(pin.strokeWidth) } : {}),
@@ -239,7 +288,7 @@ type EarlierPin = {
   id?: unknown;
   tool?: unknown;
   strokeStyle?: StrokeToolStyle;
-  eraserSettings?: { radiusPx?: number };
+  eraserSettings?: { radiusPx?: number; mode?: unknown };
   nodeTypeId?: string | null;
 };
 type EarlierSet = { id?: unknown; name?: unknown; favorites?: EarlierPin[] };
@@ -249,7 +298,7 @@ function pinFromEarlier(raw: EarlierPin): PinnedTool | null {
   if (!kind) return null;
   const style =
     raw.tool === "eraser"
-      ? { strokeWidth: Number(raw.eraserSettings?.radiusPx ?? DEFAULT_STROKE_STYLE_STATE.eraser.radiusPx) * 2 }
+      ? { strokeWidth: Number(raw.eraserSettings?.radiusPx ?? DEFAULT_STROKE_STYLE_STATE.eraser.radiusPx) * 2, more: { mode: raw.eraserSettings?.mode === "entire" ? "entire" : "partial" } }
       : pinStyleFromTool(kind.tool, {
           ...styleForTool(DEFAULT_STROKE_STYLE_STATE, kind.tool),
           ...(raw.strokeStyle && typeof raw.strokeStyle === "object" ? raw.strokeStyle : {}),

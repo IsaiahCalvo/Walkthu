@@ -2,7 +2,9 @@
 // Survey's pinned tools dock, Bookmarks panel and Layers panel name. The tools
 // are Survey's own svg files, which Walkthru keeps in public/survey-icons/tools;
 // the rest are Survey's paths. Walkthru's own file, never synced.
+import { suiteGlyph } from '@/components/ui/suite-icon';
 import { toolIconMask } from '@/components/viewer/survey-tool-icons';
+import { iconOpenDrawer } from '@/vendor/survey-look/suiteIcons';
 
 const TOOL_FILES = {
   pen: 'pen',
@@ -71,6 +73,8 @@ const PATHS = {
     </>
   ),
   plus: <path d="M12 5V19M5 12H19" />,
+  // A pinned tool's Settings (KAL-1066).
+  openDrawer: suiteGlyph(iconOpenDrawer),
   mic: <path d="M9 6A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11ZM5.5 11A6.5 6.5 0 0 0 18.5 11M12 17.5V21" />,
   paperclip: <path d="M20 11.5L12 19.5A5 5 0 0 1 4.9 12.4L13.4 3.9A3.3 3.3 0 0 1 18.1 8.6L9.7 17A1.7 1.7 0 0 1 7.3 14.6L15 6.9" />,
   comment: (

@@ -100,7 +100,7 @@ export const TEXT_FONTS = [
   { value: "Verdana", label: "Verdana", css: "Verdana, Arial, sans-serif", pdf: "Helv" },
 ] as const;
 export type TextFont = (typeof TEXT_FONTS)[number]["value"];
-const DEFAULT_FONT: TextFont = "Helvetica";
+export const DEFAULT_FONT: TextFont = "Helvetica";
 const DEFAULT_FONT_ENTRY = TEXT_FONTS[1];
 const LEGACY_FONT_ALIASES: Record<string, TextFont> = {
   Times: "Times New Roman",

@@ -49,6 +49,7 @@ export declare const iconLineSampleSolid: SuiteIconShape;
 export declare const iconLineSampleDashed: SuiteIconShape;
 export declare const iconLineSampleLongDash: SuiteIconShape;
 export declare const iconExpandMenu: SuiteIconShape;
+export declare const iconOpenDrawer: SuiteIconShape;
 export declare const iconStamp: SuiteIconShape;
 export declare const iconPanelRight: SuiteIconShape;
 export declare const iconEraserModeFull: SuiteIconShape;
