@@ -24,7 +24,6 @@ import { ProfileMenu, EditorialSidebar } from "@/components/upload/home/home-sid
 import { HomeSkeleton } from "@/components/upload/home/home-skeleton";
 import { HomeToastProvider, useHomeToast } from "@/components/upload/home/home-toast";
 import type { HomeSection, Walkthrough } from "@/components/upload/home/home-types";
-import { NewDocumentDialog } from "@/components/upload/home/new-document-dialog";
 import { SurveyToasts, ToastsShownAboveProvider } from "@/components/viewer/survey-toasts";
 import { NewDocumentPicker } from "@/components/upload/home/new-document-picker";
 import { OverWalk, homeWindowOf } from "@/components/home-over-walk";
@@ -50,7 +49,6 @@ import {
   DeviceFilesNotice,
   DeviceSection,
   NEEDS_ACCOUNT,
-  PROJECTS_NEED_ACCOUNT,
   askToSignIn,
   deviceMenuItems,
   deviceRow,
@@ -552,7 +550,6 @@ function GuestPages({
   const [pickerShown] = useExitPresence(picker !== null, DIALOG_EXIT_MS);
   const [lastPicker, setLastPicker] = useState(picker);
   if (picker !== null && picker !== lastPicker) setLastPicker(picker);
-  const [making, setMaking] = useState(false);
 
   const device: HomeDevice = {
     notice: <DeviceFilesNotice />,
@@ -629,20 +626,10 @@ function GuestPages({
             onStorage(false);
           }}
           onFile={(file) => void onAddFiles([file])}
-          onNewDocument={() => setMaking(true)}
-          onNewProject={() => ask(PROJECTS_NEED_ACCOUNT)}
+          existingNames={rows.map((row) => row.name)}
           onSignIn={goSignIn}
         />
         </OverWalk>
-      ) : null}
-      {making ? (
-        <NewDocumentDialog
-          existingNames={rows.map((row) => row.name)}
-          onClose={() => setMaking(false)}
-          onCreate={async (file, wanted) => {
-            if (wanted()) await onAddFiles([file]);
-          }}
-        />
       ) : null}
     </div>
   );

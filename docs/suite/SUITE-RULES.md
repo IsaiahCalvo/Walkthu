@@ -704,6 +704,14 @@ into a clean shape (KAL-1062). Keep holding and drag to size and turn it.
 - A change to the reader keeps the scores in Survey's
   `tests/shapeReader.test.mjs`: real strokes by 160 people.
 
+### Size sliders
+
+Owner, 2026-12-30 (KAL-1064): the numbers under a slider stand at even gaps,
+as in Drawboard, and the knob on a number gives that number. Survey's
+`src/utils/annotationSize.js` holds the scale for every width and size slider;
+Walkthru and Plot carry it byte for byte. The marks on any other slider are
+even too.
+
 ### Icons come from one file
 
 Survey's `scripts/build-suite-icons.mjs` draws every icon in `src/Icons.jsx`
@@ -770,6 +778,28 @@ The word is "Export", never "Download", but for the job file.
   Original where the app has them. It ends with the toast "Exported <file>". A copy
   with marks on a PDF the person brought is `X-annotated.pdf` (Survey,
   Walkthru); one with no marks, and every Plot file, is `X.pdf`.
+
+### The New / Import window
+
+Owner, 2026-12-30 (KAL-1067): "optimize this for what theoretically is going to
+be used the most". One small window, 400px wide on a computer, never the whole
+screen on a phone:
+
+- **New document** (Survey, Walkthru): the page size and a button that turns
+  the page, then Blank, Notebook, Grid and Dots. One press makes the paper and
+  opens it. **More** holds every other paper, the name and the number of pages.
+  The size and turn picked last are kept on the device. Plot has one New
+  document row: its pages are print sheets.
+- **Import**: one row each for Choose a file, OneDrive / SharePoint and Google
+  Drive. A file can be dropped anywhere on the window.
+- **Another app is a row only when the account has work there**: a document,
+  a walk, or a Plot job in a Project. Never a tab or a box that says there is
+  nothing. Its files open as a list in the same window, with the transfer link
+  under them.
+- New project is on the Projects page, not here.
+- Survey holds the source: `src/home/newImport.js` and `newImport.css`.
+  Walkthru (`apps/web/src/vendor/survey-home/`) and Plot
+  (`src/vendor/survey-feel/home/`) carry them byte for byte.
 
 ### Dialogs
 

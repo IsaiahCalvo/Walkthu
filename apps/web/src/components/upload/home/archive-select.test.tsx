@@ -171,8 +171,8 @@ describe("Archive", () => {
     await screen.findByText("Office");
     fireEvent.click(document.querySelector("[data-archive-row='two']")!);
     expect(screen.getByTestId("select-mode-toggle").textContent).toBe("Done");
-    // Back lands on the browser's own time: a fixed wait was too short on a busy machine.
-    act(() => window.history.back());
+    // jsdom goes back later, on its own time: wait for what it does, not for a set time.
+    window.history.back();
     await waitFor(() => expect(screen.getByTestId("select-mode-toggle").textContent).not.toBe("Done"));
     expect(document.querySelector("[data-archive-row='two']")!.getAttribute("aria-pressed")).not.toBe("true");
   });

@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type DragEvent } from "react";
 import Link from "next/link";
 import { lateWindow } from "@/components/late-window";
-import { DIALOG_HEAD, DIALOG_NATIVE, DIALOG_SUB, DIALOG_TITLE } from "@/components/dialog-look";
+import { DIALOG_BODY, DIALOG_HEAD, DIALOG_NATIVE, DIALOG_SUB, DIALOG_TITLE } from "@/components/dialog-look";
 import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 import { DialogCloseButton } from "@/components/dialog-close-button";
+import { SuiteIcon } from "@/components/ui/suite-icon";
+import { ValueSelect } from "@/components/ui/value-select";
+import { BLANK_PAGE_SIZES, buildBlankPdf, uniqueDocumentName } from "@/lib/blank-pdf";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { createClient } from "@/utils/supabase/client";
 import { isDriveError, microsoftStatus } from "@/lib/microsoft-drive";
+import { presetPageSizePt } from "@/lib/page-sizes";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { openSignInTab } from "@/lib/sign-in-tab";
 import { webReleaseChannel } from "@/lib/release-channel";
@@ -20,28 +24,29 @@ import { listSuiteTransfers, SUITE_UUID } from "@/lib/suite/suite-transfer";
 import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 import { Spinner } from "@/components/spinner";
 import { DEVICE_PLAN_ACCEPT } from "@/components/device/device-files";
-import { BUTTON, PAGE_COUNT } from "./home-control-classes";
 import type { ImportSource } from "./import-source";
 import { GoogleDrivePicker } from "./google-drive-picker";
 import { HomeIcon } from "./home-icons";
-import { PaperTemplatesDialog, buildNotebookPaper } from "./paper-templates-dialog";
+import { ImportRow, OneDriveLogo } from "./new-import-row";
+import { PaperTemplatesDialog, SIZE_OPTIONS } from "./paper-templates-dialog";
 import { SURVEY_PDF_ONLY } from "./project-app-files";
+import { OTHER_APPS, useOtherAppWork, type OtherApp } from "./use-other-app-work";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { QUICK_PAPERS, keepPaper, lastPaper, sheetPaths, sheetSize, type NewPaper, type QuickPaperId } from "@/vendor/survey-home/newImport.js";
+import { iconChevronLeft, iconChevronRight, iconMoreHorizontal, iconSendToPlot, iconUpload } from "@/vendor/survey-look/suiteIcons";
+import { readUnits } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
 
 const OneDrivePicker = lateWindow(() => import("../onedrive-picker").then((module) => module.OneDrivePicker), "Couldn’t open OneDrive");
 
 export const DOCUMENT_FILE_ACCEPT = ".pdf,.vsdx,.xlsx,.xlsm,.kvjob,.jpg,.jpeg,.png,.webp,.heic,.heif";
 
-type Source = "survey" | "plot";
 type Entry = { id: string; name: string; projectId?: string; projectName?: string; path?: string; transferId?: string; openUrl?: string; hasCloudFile?: boolean; canImport?: boolean };
 type Props = {
+  /** The account, for which other apps it has work in. */
+  userId?: string | null;
   project?: ProjectEntry | null;
   onClose: () => void;
   onFile: (file: File, projectId?: string) => void;
-  /** Opens New blank document in this box's place. */
-  onNewDocument?: () => void;
-  /** Opens Create project in this box's place. */
-  onNewProject?: () => void;
   /** Names already on the list, so a made paper takes a free one. */
   existingNames?: readonly string[];
   storageOnly?: boolean;
@@ -67,8 +72,8 @@ async function projectNames(db: ReturnType<typeof createClient>, rows: readonly 
   }
 }
 
-async function accountDocuments(source: Source, project?: ProjectEntry | null): Promise<Entry[]> {
-  if (source === "survey") {
+async function accountDocuments(app: OtherApp, project?: ProjectEntry | null): Promise<Entry[]> {
+  if (app === "Survey") {
     const db = createClient();
     const { data: { user } } = await db.auth.getUser();
     if (!user) throw new Error("Sign in to see Survey documents.");
@@ -131,21 +136,43 @@ export async function downloadSurveyPdf(name: string, path: string): Promise<Fil
   return new File([data], `${name.replace(/\.pdf$/i, "")}.pdf`, { type: "application/pdf" });
 }
 
-export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onNewProject, existingNames = [], storageOnly, initialSource, open = true, onSignIn }: Props) {
+const deviceStorage = () => { try { return window.localStorage; } catch { return null; } };
+const startPaper = () => lastPaper(deviceStorage(), BLANK_PAGE_SIZES.map(({ id }) => id), readUnits() === "metric" ? "a4" : "letter");
+const appOf = (source?: ImportSource | null): OtherApp | null => (source === "survey" ? "Survey" : source === "plot" ? "Plot" : null);
+
+function Sheet({ id, box }: { id: QuickPaperId; box: { width: number; height: number } }) {
+  const { width, height } = sheetSize(box);
+  const paths = useMemo(() => sheetPaths(id, { width, height }), [id, width, height]);
+  return (
+    <svg className="is-paper" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fill="none" aria-hidden="true">
+      {Object.entries(paths).map(([tone, d]) => <path key={tone} className={`is-${tone}`} d={d} />)}
+    </svg>
+  );
+}
+
+/**
+ * New / Import, Survey's small window (home/SuiteImportModal.jsx, KAL-1067): a
+ * paper is one press away, with its size and turn above it, and under it one
+ * row for each place a file can come from. An app is a row only when this
+ * account has work there; its files open as a list in the same window. The
+ * look is newImport.css and the papers are newImport.js, which all three apps
+ * share. A click on the dim closes it.
+ */
+export function NewDocumentPicker({ project, userId, onClose, onFile, existingNames = [], storageOnly, initialSource, open = true, onSignIn }: Props) {
+  const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const keepFocus = useDialogFocus(dialog);
-  // Survey's box shows the first app's files at once; Walkthru's first is Survey.
   const guest = Boolean(onSignIn);
-  const [source, setSource] = useState<Source | null>(
-    guest ? null : initialSource === "survey" || initialSource === "plot" ? initialSource : initialSource ? null : "survey",
-  );
-  const showMicrosoft = !guest && (!initialSource || initialSource === "microsoft");
-  const showDrive = !guest && (!initialSource || initialSource === "drive");
+  const work = useOtherAppWork(guest || storageOnly ? null : userId, open);
+  const first = appOf(initialSource);
+  const [app, setApp] = useState<OtherApp | null>(guest ? null : first); // whose files the window lists
+  const [paper, setPaper] = useState<NewPaper>(startPaper);
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState("");
-  /** What is running: a file coming in, or notebook paper being made. */
-  const [busyWith, setBusyWith] = useState<"import" | "notebook" | null>(null);
-  const busy = busyWith !== null;
+  /** The paper being made, or the file coming in. */
+  const [doing, setDoing] = useState<string | null>(null);
+  const busy = doing !== null;
+  const making = QUICK_PAPERS.some((item) => item.id === doing);
   const [openTemplates, setOpenTemplates] = useState(false);
   const [openMicrosoft, setOpenMicrosoft] = useState(false);
   const [signInTab, setSignInTab] = useState<Window | null | undefined>(undefined);
@@ -154,28 +181,37 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
   const [link, setLink] = useState("");
   const [dragDepth, setDragDepth] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
-  const linkField = useRef<HTMLInputElement>(null);
+  const start = useRef<HTMLButtonElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
   const phone = usePhoneLayout();
   const pressedBackdrop = useRef(false);
-  // Survey's list has no search of its own: every file, a to z.
-  const results = entries;
+  const canMake = !storageOnly && !initialSource;
+  // The phone app can ask for one place: then only its row shows.
+  const offers = (source: ImportSource) => !initialSource || first !== null || initialSource === source;
+  const asksMicrosoft = !guest && offers("microsoft");
+  const apps = guest || storageOnly || !offers("survey") ? [] : OTHER_APPS.filter((name) => work?.[name] || name === first);
+  // Rows here from the start stand still; ones that come later glide in.
+  const [early] = useState(() => new Set(apps));
 
   // Opens as a modal and fades out on the dialog exit time (KAL-907 round 5).
   useNativeDialogPresence(dialog, open && !openMicrosoft);
-  // The first text field takes focus, as in Survey's box; not on a phone,
-  // where it would bring up the keyboard.
+  // Focus starts on the first paper, so a phone brings up no keyboard.
   useEffect(() => {
-    if (open && !phone) linkField.current?.focus({ preventScroll: true });
-  }, [open, phone]);
+    if (open) start.current?.focus({ preventScroll: true });
+  }, [open]);
+  useEffect(() => {
+    (app ? back.current : opener.current)?.focus({ preventScroll: true });
+  }, [app]);
 
   useEffect(() => {
     let active = true;
-    if (!showMicrosoft || openMicrosoft) return;
+    if (!asksMicrosoft || openMicrosoft) return;
     void Promise.resolve().then(() => microsoftStatus(createClient())).then((status) => {
       if (active && !isDriveError(status)) setMicrosoftConnected(status.connected);
     }).catch(() => {});
     return () => { active = false; };
-  }, [openMicrosoft, showMicrosoft]);
+  }, [openMicrosoft, asksMicrosoft]);
 
   function openOneDrive() {
     // Not connected: the sign-in tab opens in this very click, and the
@@ -187,14 +223,25 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
   }
 
   useEffect(() => {
-    if (!source) return;
+    if (!app) return;
     let active = true;
-    accountDocuments(source, project).then(
+    accountDocuments(app, project).then(
       (rows) => { if (active) setEntries(rows); },
       (failure) => { if (active) setError(unplannedFailureWords("Could not load documents", failure)); },
     );
     return () => { active = false; };
-  }, [source, project, attempt]);
+  }, [app, project, attempt]);
+
+  function show(next: OtherApp | null) {
+    setEntries(null);
+    setError("");
+    setApp(next);
+  }
+
+  function changePaper(next: NewPaper) {
+    setPaper(next);
+    keepPaper(deviceStorage(), next);
+  }
 
   function picked(file: File, projectId = project?.id) {
     onFile(file, projectId);
@@ -202,42 +249,40 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
   }
 
   async function importSurvey(entry: Entry) {
-    setBusyWith("import");
+    setDoing(entry.id);
     setError("");
     try {
       if (!entry.path) throw new Error("This document has no PDF to import.");
       picked(await downloadSurveyPdf(entry.name, entry.path), project?.id ?? entry.projectId);
     } catch (failure) {
       setError(failureWords("Could not import the document.", failure));
-      setBusyWith(null);
+      setDoing(null);
     }
   }
 
-  async function makeNotebookPaper() {
-    setBusyWith("notebook");
+  async function make(item: (typeof QUICK_PAPERS)[number]) {
+    setDoing(item.id);
     setError("");
     try {
-      picked(await buildNotebookPaper(existingNames));
-    } catch {
-      setError("Could not make the notebook paper. Try again.");
-      setBusyWith(null);
+      picked(await buildBlankPdf({ title: uniqueDocumentName(item.name, existingNames), ...paper, pages: item.pages, paper: item.paper }));
+    } catch (failure) {
+      setError(failureWords("Couldn’t make the document", failure));
+      setDoing(null);
     }
   }
 
   if (openMicrosoft) return <OneDrivePicker signInTab={signInTab} connectLabel="Connect OneDrive / SharePoint" onPicked={picked} onClose={() => setOpenMicrosoft(false)} onNotOpened={setError} />;
 
-  if (openTemplates && open) return <PaperTemplatesDialog existingNames={existingNames}
+  if (openTemplates && open) return <PaperTemplatesDialog existingNames={existingNames} start={paper}
     onCreate={(file) => { setOpenTemplates(false); picked(file); }}
     onClose={() => { setOpenTemplates(false); onClose(); }} />;
 
-  const appName = source === "plot" ? "Plot" : "Survey";
   // Inside a project the list holds that project's files alone, so it must not
   // say the account has none. The words are the project page's own.
   const emptyWords = project
-    ? `No ${source === "plot" ? "Plot drawings" : "Survey documents"} in this project yet.`
-    : source === "plot" ? "No Plot jobs in your shared projects." : "No Survey documents yet.";
+    ? `No ${app === "Plot" ? "Plot drawings" : "Survey documents"} in this project yet.`
+    : app === "Plot" ? "No Plot jobs in your shared projects." : "No Survey documents yet.";
   const channel = webReleaseChannel();
-  const appUrl = source === "plot" ? plotAppUrl(channel) : surveyAppUrl(channel);
   const pickFiles = (files: FileList | File[] | null | undefined) => {
     const list = Array.from(files ?? []);
     if (busy || !list.length) return;
@@ -247,17 +292,21 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
     }
     picked(list[0]);
   };
-  const fromDragged = (event: DragEvent<HTMLElement>) => Array.from(event.dataTransfer?.types ?? []).includes("Files");
+  // A file can be dropped anywhere on the window.
+  const trackDrag = (event: DragEvent<HTMLElement>, step: number) => {
+    if (storageOnly || !Array.from(event.dataTransfer?.types ?? []).includes("Files")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!step) event.dataTransfer.dropEffect = busy ? "none" : "copy";
+    else if (!busy) setDragDepth((depth) => Math.max(0, depth + step));
+  };
+  const signIn = () => { onClose(); onSignIn?.(); };
+  const { widthPt, heightPt } = presetPageSizePt(paper.sizeId, paper.orientation) ?? { widthPt: 612, heightPt: 792 };
+  const box = { width: widthPt, height: heightPt };
+  const landscape = paper.orientation === "landscape";
 
-  // Survey's New / Import (SuiteImportModal, suiteImport.css; KAL-907 round
-  // 5): a 640px DialogCard with the dim and its x; the create buttons on top,
-  // then From your Kal Voe account (a box with the Survey / Plot switch and
-  // Open link in its head and the file list under it, then the transfer link
-  // field), From Cloud Storage (buttons in a row) and From this device (the
-  // dashed 64px drop zone). Sections 18px apart, a line between them. A click
-  // on the dim closes it; it fades out on the dialog exit.
   return (
-    <dialog ref={dialog} aria-labelledby="new-document-heading" className={`${DIALOG_NATIVE} w-[640px] max-h-[85dvh] overflow-y-auto`}
+    <dialog ref={dialog} aria-labelledby="new-document-heading" className={`${DIALOG_NATIVE} w-[400px] max-h-[85dvh] overflow-y-auto`}
       data-home-new-sheet=""
       onKeyDown={keepFocus}
       onPointerDown={(event) => { pressedBackdrop.current = event.target === event.currentTarget; }}
@@ -265,6 +314,16 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
         const backdrop = pressedBackdrop.current && event.target === event.currentTarget;
         pressedBackdrop.current = false;
         if (backdrop && !busy) onClose();
+      }}
+      onDragEnter={(event) => trackDrag(event, 1)}
+      onDragOver={(event) => trackDrag(event, 0)}
+      onDragLeave={(event) => trackDrag(event, -1)}
+      onDrop={(event) => {
+        if (storageOnly) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setDragDepth(0);
+        pickFiles(event.dataTransfer.files);
       }}
       onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
       <header className={DIALOG_HEAD}>
@@ -274,121 +333,139 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
         </div>
         <DialogCloseButton onClick={onClose} disabled={busy} touchTarget />
       </header>
-      <div className="suite-import px-[18px] pb-[18px]">
-        {!storageOnly && !initialSource && (onNewDocument || onNewProject) ? <section aria-label="Create in Walkthru">
-          <div className="suite-import-actions">
-            {onNewDocument && <button type="button" className={BUTTON} disabled={busy} onClick={() => { onClose(); onNewDocument(); }}>New document</button>}
-            {onNewProject && <button type="button" className={BUTTON} disabled={busy} onClick={() => { onClose(); onNewProject(); }}>New project</button>}
-            {onNewDocument && <>
-              <button type="button" className={BUTTON} disabled={busy} aria-busy={busyWith === "notebook" || undefined} onClick={() => void makeNotebookPaper()}>Notebook paper</button>
-              <button type="button" className={BUTTON} disabled={busy} onClick={() => setOpenTemplates(true)}>Other templates</button>
-            </>}
-          </div>
-        </section> : null}
-        {guest ? <>
-          <section aria-label="From your Kal Voe account">
-            <h3>From your Kal Voe account</h3>
-            <button type="button" className={BUTTON} onClick={() => { onClose(); onSignIn?.(); }}>Sign in to see your Kal Voe files</button>
-          </section>
-          <section aria-label="From Cloud Storage">
-            <h3>From Cloud Storage</h3>
-            <p className="text-[12px] leading-[1.4] text-[var(--ink-soft)]">Sign in to use OneDrive, SharePoint, or Google Drive.</p>
-          </section>
-        </> : null}
-        {!guest && !storageOnly && (!initialSource || source) ? <section aria-label="From your Kal Voe account">
-          <h3>From your Kal Voe account</h3>
-          <div className="suite-import-account">
-            <div className="suite-import-account-nav">
-              <div role="group" aria-label="Kal Voe source" className="suite-import-sources">
-                {(["survey", "plot"] as const).map((app) => <button key={app} type="button" className={BUTTON} aria-pressed={app === source}
-                  onClick={() => {
-                    if (app === source) return;
-                    setEntries(null);
-                    setError("");
-                    setSource(app);
-                  }} disabled={busy}>{app === "survey" ? "Survey" : "Plot"}</button>)}
+      <div className={DIALOG_BODY}>
+        {/* Opened on an app's list, the rows under it are few: the list keeps room of its own. */}
+        <div className="new-import" data-page={app ? "list" : "main"} data-busy={busy} style={first ? { minHeight: 320 } : undefined}>
+          <div className="new-import__main content-start">
+            {canMake ? <section aria-labelledby={`${id}-new`}>
+              <div className="new-import__head">
+                <h3 id={`${id}-new`}>New document</h3>
+                {phone ? (
+                  <span className="new-import__pick">
+                    <span aria-hidden="true">{SIZE_OPTIONS.find(({ value }) => value === paper.sizeId)?.label}</span>
+                    <select aria-label="Page size" value={paper.sizeId} disabled={busy} onChange={(event) => changePaper({ ...paper, sizeId: event.target.value })}>
+                      {SIZE_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                  </span>
+                ) : (
+                  <span className="new-import__size w-[176px]">
+                    <ValueSelect label="Page size" value={paper.sizeId} options={SIZE_OPTIONS} disabled={busy} onChange={(sizeId) => changePaper({ ...paper, sizeId })} />
+                  </span>
+                )}
+                <button type="button" className="new-import__turn" aria-label="Landscape" aria-pressed={landscape} disabled={busy}
+                  data-tip={landscape ? "Turn upright" : "Turn on its side"} data-tip-side="below"
+                  onClick={() => changePaper({ ...paper, orientation: landscape ? "portrait" : "landscape" })}>
+                  <span aria-hidden="true" />
+                </button>
               </div>
-              <a href={appUrl} target="_blank" rel="noreferrer" className="text-[12px] text-[var(--ink-soft)] underline underline-offset-2 transition-colors duration-[var(--motion-state)] hover:text-[var(--ink)] active:text-[var(--ink-muted)] active:duration-0">Open {appName}</a>
-            </div>
-            <section aria-label={`${appName} files`} className="suite-import-results">
-              {entries === null && !error && <p role="status" className={PAGE_COUNT}>Loading {appName} files…</p>}
-              {entries === null && error && <button type="button" className={BUTTON} onClick={() => { setError(""); setAttempt(attempt + 1); }}>Try again</button>}
-              {entries?.length === 0 && <p className={PAGE_COUNT}>{emptyWords}</p>}
-              {source === "survey" && !!results?.some(({ path }) => path) && <p className="pb-2 text-[12px] leading-[1.4] text-[var(--ink-soft)]">{SURVEY_PDF_ONLY}</p>}
-              {!!results?.length && <ul className="suite-import-list">
-                {results.map((entry) => {
-                  const href = entry.projectId && entry.canImport !== false && (
-                    entry.transferId ? importHref(entry.projectId, { transfer: entry.transferId }) :
-                      entry.openUrl && entry.hasCloudFile !== false ? importHref(entry.projectId, { plotJob: entry.id }) : null
-                  );
-                  return <li key={`${entry.projectId ?? ""}:${entry.id}`}>
-                    <span>
-                      {entry.name}
-                      {entry.projectName ? <small>{entry.projectName}</small> : null}
-                      {!href && source === "survey" && !entry.path && <small>No PDF is available for this document.</small>}
-                      {!entry.transferId && entry.openUrl && entry.hasCloudFile === false && <small>{LOCAL_PLOT_JOB}</small>}
-                    </span>
-                    {href ? <Link className={BUTTON} href={href}>Import into Walkthru</Link> :
-                      entry.openUrl ? <a data-state-control="" className={BUTTON} href={entry.openUrl}>Open in Plot to export</a> :
-                        <button type="button" className={BUTTON} disabled={!entry.path || busy} onClick={() => void importSurvey(entry)}>Import into Walkthru</button>}
-                  </li>;
-                })}
-              </ul>}
+              <div className="new-import__papers">
+                {QUICK_PAPERS.map((item, index) => <button key={item.id} ref={index === 0 ? start : undefined} type="button" className="new-import__paper"
+                  data-new-paper={item.id} aria-label={item.name} aria-busy={doing === item.id || undefined} disabled={busy}
+                  onClick={() => void make(item)}>
+                  <span className="new-import__sheet">{doing === item.id ? <Spinner size={18} /> : <Sheet id={item.id} box={box} />}</span>
+                  {item.label}
+                </button>)}
+                <button type="button" className="new-import__paper" aria-label="More papers" disabled={busy} onClick={() => setOpenTemplates(true)}>
+                  <span className="new-import__sheet"><SuiteIcon icon={iconMoreHorizontal} size={20} /></span>
+                  More
+                </button>
+              </div>
+            </section> : null}
+            <section className="new-import__from" aria-labelledby={`${id}-from`}>
+              <h3 id={`${id}-from`}>Import</h3>
+              {!storageOnly && offers("file") && <>
+                <input ref={fileInput} aria-label="Choose file" type="file" hidden accept={guest ? DEVICE_PLAN_ACCEPT : DOCUMENT_FILE_ACCEPT} disabled={busy}
+                  onChange={(event) => { pickFiles(event.target.files); event.target.value = ""; }} />
+                <ImportRow icon={iconUpload} words={dragDepth > 0 ? "Drop it here" : "Choose a file"}
+                  small={<small id={`${id}-formats`}>{guest ? "PDF, Visio or photo" : "PDF, Visio, Excel, job file or photo"}</small>}
+                  aria-label="Choose a file" // also while it reads "Drop it here"
+                  aria-describedby={`${id}-formats`} data-dragging={dragDepth > 0} disabled={busy}
+                  onClick={() => fileInput.current?.click()} />
+              </>}
+              {offers("microsoft") && <ImportRow icon={<OneDriveLogo />} words="OneDrive / SharePoint" disabled={busy}
+                side={guest ? "Sign in" : microsoftConnected === false ? "Connect" : null}
+                onClick={guest ? signIn : openOneDrive} />}
+              {offers("drive") && <GoogleDrivePicker disabled={busy} onSignIn={guest ? signIn : undefined} onPicked={picked} onPickerVisibility={(visible) => {
+                if (visible) dialog.current?.close();
+                else dialog.current?.showModal?.();
+              }} />}
+              {apps.map((name) => {
+                const row = <ImportRow key={name} icon={name === "Plot" ? iconSendToPlot : <HomeIcon name="sendToSurvey" size={18} />} words={name} aria-haspopup="true" disabled={busy}
+                  side={<SuiteIcon icon={iconChevronRight} size={14} />}
+                  onClick={(event) => { opener.current = event.currentTarget; show(name); }} />;
+                return early.has(name) ? row : <div key={name} className="new-import__late"><div>{row}</div></div>;
+              })}
             </section>
           </div>
-          {!initialSource && <form className="suite-import-link" noValidate onSubmit={(event) => {
-            event.preventDefault();
-            const target = readTransferLink(link.trim());
-            if (!target) {
-              setError("Enter a valid Kal Voe transfer link.");
-              return;
-            }
-            setError("");
-            onClose();
-            window.location.assign(importHref(target.project, { transfer: target.transfer }));
-          }}>
-            <label htmlFor="new-document-transfer-link" className="text-[12px] text-[var(--ink-soft)]">Kal Voe transfer link</label>
-            <input ref={linkField} id="new-document-transfer-link" type="url" value={link} disabled={busy} onChange={(event) => setLink(event.target.value)} className="text-[13px] phone:text-[16px] outline-none focus:border-[var(--text-muted)]" />
-            <button type="submit" className={BUTTON} disabled={busy || !link.trim()}>Import link</button>
-          </form>}
-        </section> : null}
-        {(showMicrosoft || showDrive) && <section aria-label="From Cloud Storage">
-          <h3>From Cloud Storage</h3>
-          <div className="suite-import-actions">
-            {showMicrosoft && <button type="button" className={BUTTON} disabled={busy} onClick={openOneDrive}>
-              {microsoftConnected === false ? "Connect OneDrive / SharePoint" : "OneDrive / SharePoint"}
-            </button>}
-            {showDrive && <GoogleDrivePicker disabled={busy} onPicked={picked} onPickerVisibility={(visible) => {
-              if (visible) dialog.current?.close();
-              else dialog.current?.showModal?.();
-            }} />}
-          </div>
-        </section>}
-        {!storageOnly && (!initialSource || initialSource === "file") && <section aria-label="From this device">
-          <h3>From this device</h3>
-          <input ref={fileInput} aria-label="Choose file" type="file" accept={guest ? DEVICE_PLAN_ACCEPT : DOCUMENT_FILE_ACCEPT} className="sr-only" tabIndex={-1} disabled={busy}
-            onChange={(event) => { const files = event.target.files; pickFiles(files); event.target.value = ""; }} />
-          <button type="button" className="suite-import-drop" data-dragging={dragDepth > 0 ? "true" : "false"} disabled={busy}
-            aria-describedby="new-document-file-formats"
-            onClick={() => fileInput.current?.click()}
-            onDragEnter={(event) => { if (!fromDragged(event)) return; event.preventDefault(); event.stopPropagation(); setDragDepth((depth) => depth + 1); }}
-            onDragOver={(event) => { if (!fromDragged(event)) return; event.preventDefault(); event.stopPropagation(); event.dataTransfer.dropEffect = busy ? "none" : "copy"; }}
-            onDragLeave={(event) => { if (!fromDragged(event)) return; event.preventDefault(); event.stopPropagation(); setDragDepth((depth) => Math.max(0, depth - 1)); }}
-            onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDragDepth(0); pickFiles(event.dataTransfer.files); }}>
-            <HomeIcon name="upload" size={19} />
-            <span>
-              <strong>Choose a file</strong><span className="suite-import-drop-hint"> or drop it here</span>
-              <small id="new-document-file-formats">{guest ? "PDF, Visio, or photo" : "PDF, Visio, Excel, Kal Voe job (.kvjob), or photo"}</small>
-            </span>
-          </button>
-        </section>}
+          {app && <section className="new-import__list" aria-label={`${app} files`}>
+            <div className="new-import__bar">
+              <button ref={back} type="button" className="new-import__back" disabled={busy} onClick={() => show(null)}>
+                <SuiteIcon icon={iconChevronLeft} size={14} />{app}
+              </button>
+              <a href={app === "Plot" ? plotAppUrl(channel) : surveyAppUrl(channel)} target="_blank" rel="noreferrer">Open {app}</a>
+            </div>
+            <div className="new-import__files">
+              {entries === null && !error && <p role="status">Loading {app} files…</p>}
+              {entries === null && error && <div className="new-import__failed">
+                <span>{`Your ${app} files could not be loaded.`}</span>
+                <button type="button" className="new-import__button" onClick={() => { setError(""); setAttempt(attempt + 1); }}>Try again</button>
+              </div>}
+              {entries?.length === 0 && <p>{emptyWords}</p>}
+              {app === "Survey" && !!entries?.some(({ path }) => path) && <p className="new-import__note">{SURVEY_PDF_ONLY}</p>}
+              {!!entries?.length && <ul>
+                {entries.map((entry) => <li key={`${entry.projectId ?? ""}:${entry.id}`}>
+                  <EntryRow entry={entry} busy={busy} importing={doing === entry.id} onImport={() => void importSurvey(entry)} />
+                </li>)}
+              </ul>}
+            </div>
+            <form className="new-import__transfer" noValidate onSubmit={(event) => {
+              event.preventDefault();
+              const target = readTransferLink(link.trim());
+              if (!target) {
+                setError("Enter a valid Kal Voe transfer link.");
+                return;
+              }
+              setError("");
+              onClose();
+              window.location.assign(importHref(target.project, { transfer: target.transfer }));
+            }}>
+              <input type="url" aria-label="Kal Voe transfer link" placeholder="Paste a transfer link" value={link} disabled={busy} onChange={(event) => setLink(event.target.value)} />
+              <button type="submit" className="new-import__button" disabled={busy || !link.trim()}>Import link</button>
+            </form>
+          </section>}
+        </div>
+        {/* Always here, so the window never grows when words come (KAL-1001). */}
+        <div className="new-import__said">
+          {busy ? <p role="status">{making ? "Making the document…" : "Importing into Walkthru…"}</p> : null}
+          {error && !busy ? <p role="alert">{error}</p> : null}
+        </div>
       </div>
-      <footer className={`suite-import-feedback${busy || error ? " is-on" : ""}`}>
-        {busy ? <p role="status" className="suite-import-progress"><Spinner size={14} />{busyWith === "notebook" ? "Making the notebook paper…" : "Importing into Walkthru…"}</p> : null}
-        {error ? <p role="alert" className="suite-import-error">{error}</p> : null}
-      </footer>
     </dialog>
   );
+}
+
+/** One file of another app. The whole row imports it, when it can. */
+function EntryRow({ entry, busy, importing, onImport }: { entry: Entry; busy: boolean; importing: boolean; onImport: () => void }) {
+  const local = !entry.transferId && entry.openUrl && entry.hasCloudFile === false;
+  const plot = Boolean(entry.openUrl || (entry.transferId && !entry.path));
+  const href = entry.projectId && entry.canImport !== false ? (
+    entry.transferId ? importHref(entry.projectId, { transfer: entry.transferId }) :
+      entry.openUrl && !local ? importHref(entry.projectId, { plotJob: entry.id }) : null
+  ) : null;
+  const words = <span className="new-import__words">
+    {entry.name}
+    {entry.projectName ? <small>{entry.projectName}</small> : null}
+    {!href && !plot && !entry.path && <small>No PDF is available for this document.</small>}
+    {local && <small>{LOCAL_PLOT_JOB}</small>}
+  </span>;
+  if (href) return <Link className="new-import__row" href={href}>{words}<span className="new-import__side">Import</span></Link>;
+  if (entry.path) return <button type="button" className="new-import__row" disabled={busy} onClick={onImport}>
+    {words}<span className="new-import__side">{importing ? <Spinner size={14} /> : "Import"}</span>
+  </button>;
+  return <div className="new-import__row is-still">
+    {words}
+    {entry.openUrl ? <a className="new-import__link-out dialog-touch-pad" href={entry.openUrl}>Open in Plot to export</a> : null}
+  </div>;
 }
 
 /** A Kal Voe transfer link (any app's import address with ?transfer= and, for

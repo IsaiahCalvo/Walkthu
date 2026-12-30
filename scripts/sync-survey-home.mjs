@@ -2,7 +2,8 @@
 // (KAL-966): the account's name (src/home/accountName.js), count words
 // (src/home/countLabel.js), which rows a click picks
 // (src/home/documentSelection.js), the middle cut of a long file name
-// (src/home/fileNameDisplay.js), the ruled, graph and music papers
+// (src/home/fileNameDisplay.js), the New / Import window's papers, sizes and
+// look (src/home/newImport.js and .css, KAL-1067), the ruled, graph and music papers
 // (src/home/paperTemplates.js, KAL-1001), the words for something that failed
 // (src/utils/failureWords.js, KAL-1003), whether the server answers
 // (src/utils/serverReachable.js), a delete that waits for Undo
@@ -26,7 +27,7 @@ import { fileURLToPath } from "node:url";
 export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-home");
 /** Survey files copied in flat. Each must import nothing but a package both apps have, so the copy runs as it is. */
-const FLAT_FILES = ["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/fileNameDisplay.js", "src/home/paperTemplates.js", "src/utils/failureWords.js", "src/utils/kalvoeAccounts.js", "src/utils/quickOfflineAuth.js", "src/utils/serverReachable.js", "src/utils/signedInRequestGuard.js", "src/utils/undoWindow.js", "src/utils/userColors.js"];
+const FLAT_FILES = ["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/fileNameDisplay.js", "src/home/newImport.css", "src/home/newImport.js", "src/home/paperTemplates.js", "src/utils/failureWords.js", "src/utils/kalvoeAccounts.js", "src/utils/quickOfflineAuth.js", "src/utils/serverReachable.js", "src/utils/signedInRequestGuard.js", "src/utils/undoWindow.js", "src/utils/userColors.js"];
 /** Survey files that import each other. They keep Survey's own folders, so those imports still point at one another. */
 const TREE_FILES = ["src/home/accessRows.js", "src/home/inviteSendSummary.js", "src/home/projectNameRules.js", "src/library/libraryModel.js", "src/library/libraryStore.js", "src/projectAccess/projectAccess.js", "src/projectItems/projectActivity.js", "src/projectItems/projectItems.js", "src/projectPhotos/projectPhotos.js", "src/teamPlus/teamCsv.js", "src/utils/searchText.js"];
 const SHARED_PACKAGES = ["@supabase/auth-js"];

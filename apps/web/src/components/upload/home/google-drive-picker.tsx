@@ -11,6 +11,7 @@ import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microso
 import { openSignInTab } from "@/lib/sign-in-tab";
 import { DRIVE_ROW, FileIcon } from "../drive-views";
 import { BUTTON, BUTTON_PRIMARY, PAGE_COUNT } from "./home-control-classes";
+import { GoogleDriveLogo, ImportRow } from "./new-import-row";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 type Picker = { setVisible: (visible: boolean) => void };
@@ -63,7 +64,10 @@ function loadPicker() {
   return googleSdk;
 }
 
-export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
+/** The Google Drive row of New / Import, and the windows it opens. */
+export function GoogleDrivePicker({ disabled, onSignIn, onPicked, onPickerVisibility }: {
+  /** No account: the row asks to sign in. */
+  onSignIn?: () => void;
   disabled?: boolean;
   onPicked: (file: File) => void;
   onPickerVisibility: (visible: boolean) => void;
@@ -84,9 +88,10 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
   const session = useRef<AbortController | null>(null);
   const listToken = useRef<GoogleDriveToken | null>(null);
 
+  const guest = Boolean(onSignIn);
   useEffect(() => {
     let active = true;
-    void Promise.resolve().then(() => driveConnectionStatus(createClient(), "google")).then((status) => {
+    if (!guest) void Promise.resolve().then(() => driveConnectionStatus(createClient(), "google")).then((status) => {
       if (active && !session.current && !isDriveError(status)) setConnected(status.connected);
     }).catch(() => {});
     return () => {
@@ -95,7 +100,7 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
       consent.current?.close();
       picker.current?.setVisible(false);
     };
-  }, []);
+  }, [guest]);
 
   useEffect(() => {
     if (open) dialog.current?.showModal?.();
@@ -227,10 +232,9 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
 
   return (
     <>
-      <button ref={trigger} type="button" className={BUTTON} disabled={disabled}
-        aria-haspopup="dialog" onClick={() => launch()}>
-        {connected ? "Google Drive" : "Connect Google Drive"}
-      </button>
+      <ImportRow ref={trigger} icon={<GoogleDriveLogo />} words="Google Drive" disabled={disabled}
+        aria-haspopup={guest ? undefined : "dialog"} side={guest ? "Sign in" : connected ? null : "Connect"}
+        onClick={onSignIn ?? (() => launch())} />
       {open && createPortal(
         <dialog ref={dialog} aria-labelledby="google-drive-heading" className={`${DIALOG_NATIVE} w-[480px] max-h-[85dvh] overflow-hidden`} onKeyDown={keepTab}
           onCancel={(event) => { event.preventDefault(); event.stopPropagation(); close(); }}>

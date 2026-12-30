@@ -295,7 +295,7 @@
     "src/utils/annotationHitTest.js": "081afaf54fff6d594b76e9a8496d3d59f94123b8b98ce006a1e5be919042fd2b",
     "src/utils/annotationImageCache.js": "2159aaea6ad728e137a2db545888412a0510fdaec8800ae1e1449a9d238d2f65",
     "src/utils/annotationPreferences.js": "848e5154b3217c560ac2e36e43140d9ec220b09b69353282401644a238a515a3",
-    "src/utils/annotationSize.js": "b2c38f42f98269b377488d938e9d80266a9c8024956fa92021d1fe7cd8ddf528",
+    "src/utils/annotationSize.js": "6732405db0ad5c2c75e2885299a6e73f7b49c1ff72f2e23afc3cb0f304fbfbe0",
     "src/utils/anyScriptWords.ts": "8c9f25d2433c014e8f863dc07bbee1554c80380dbe22d4ae75373229041cac3e",
     "src/utils/appKeys.js": "376343e5f2d0d795c454ca7d9ee4c8c44a1227d69fc8ade26a291bd52c091e05",
     "src/utils/applyToPages.js": "c255ef15956f5355f11a3da1ac2490707bfdfb483ae3ba6ba7992d06c44f7c67",

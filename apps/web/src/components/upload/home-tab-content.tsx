@@ -87,10 +87,8 @@ import { ArchivePanel } from "./home/archive-panel";
 import { SendToAppDialog } from "@/components/viewer/send-to-app-dialog";
 import { LibraryPanel } from "./home/library-panel";
 import { importSource, type ImportSource } from "./home/import-source";
-import { NewDocumentDialog } from "./home/new-document-dialog";
 import { NewDocumentPicker } from "./home/new-document-picker";
-import { NewProjectDialog } from "./home/new-project-dialog";
-import { projectLimitFor } from "./home/project-data";
+import { useOtherAppWork } from "./home/use-other-app-work";
 import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
@@ -203,8 +201,8 @@ function HomeTab({
 }: HomeTabContentProps) {
   const [sendTarget, setSendTarget] = useState<{ document: Walkthrough; app: "survey" | "plot" } | null>(null);
   const searchParams = useSearchParams();
-  /** The dialog New / Import handed over to. */
-  const [making, setMaking] = useState<"document" | "project" | null>(null);
+  // Asked in a quiet moment, so New / Import opens with its rows in place.
+  useOtherAppWork(user.id, false);
   const [picker, setPicker] = useState<"new" | "storage" | ImportSource | null>(() =>
     routeProjectId || searchParams?.has("project") || searchParams?.has("section")
       ? null : importSource(searchParams?.get("importSource")));
@@ -1103,30 +1101,9 @@ function HomeTab({
           if (!importSource(picker)) selectHomeSection("home");
           void handleUpload(file, projectId);
         }}
-        onNewDocument={() => setMaking("document")}
-        onNewProject={() => void (async () => {
-          const reason = await projectLimitFor(user.accountPlan, user.id);
-          if (reason) reportPlanLimit(reason);
-          else setMaking("project");
-        })()}
+        userId={user.id}
         existingNames={visibleWalkthroughs.map(({ name }) => name)}
       /></OverWalk>}
-      {making === "document" ? <NewDocumentDialog
-        existingNames={visibleWalkthroughs.map(({ name }) => name)}
-        onClose={() => setMaking(null)}
-        onCreate={async (file, wanted) => { await handleUpload(file, undefined, wanted); }}
-      /> : null}
-      {making === "project" ? <NewProjectDialog
-        onClose={() => setMaking(null)}
-        onCreated={(project, files) => {
-          setMaking(null);
-          router.push(`/survey-projects/${project.id}`);
-          showToast({ text: `Created ${project.name}` });
-          void (async () => {
-            for (const file of files) await handleUpload(file, project.id, () => false, files.length > 1);
-          })();
-        }}
-      /> : null}
 
       {hasOpenedTemplates ? (
         <div

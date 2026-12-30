@@ -2,8 +2,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SendToAppDialog } from "@/components/viewer/send-to-app-dialog";
-import { NewDocumentDialog } from "./new-document-dialog";
 import { NewDocumentPicker } from "./new-document-picker";
+import { PaperTemplatesDialog } from "./paper-templates-dialog";
 import { RenameWalkthroughDialog } from "./rename-walkthrough-dialog";
 
 vi.mock("@/lib/suite/suite-transfer", () => ({ listSuiteTransfers: vi.fn() }));
@@ -21,55 +21,31 @@ vi.mock("@/utils/supabase/client", () => ({ createClient: () => db }));
 afterEach(cleanup);
 
 describe("Home dialogs", () => {
-  it("hands over to New blank document or Create project, and never grows a form of its own", () => {
-    const onClose = vi.fn();
-    const onNewDocument = vi.fn();
-    const onNewProject = vi.fn();
-    render(<NewDocumentPicker onClose={onClose} onFile={vi.fn()} onNewDocument={onNewDocument} onNewProject={onNewProject} />);
-    fireEvent.click(screen.getByRole("button", { name: "New document", hidden: true }));
-    fireEvent.click(screen.getByRole("button", { name: "New project", hidden: true }));
-    expect(onNewDocument).toHaveBeenCalledTimes(1);
-    expect(onNewProject).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(2);
-    expect(screen.queryByLabelText("Project name")).toBeNull();
+  it("opens New / Import on its first paper, not on a field, so a phone brings up no keyboard (KAL-1067)", () => {
+    render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} />);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Blank document", hidden: true }));
+    expect(screen.queryByLabelText("Kal Voe transfer link")).toBeNull();
   });
 
-  it("opens New / Import on the transfer link field, as Survey's (KAL-988)", () => {
-    render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} onNewDocument={vi.fn()} />);
-    expect(document.activeElement).toBe(screen.getByLabelText("Kal Voe transfer link"));
-  });
-
-  it("makes one document from three presses in one go (#1067), then closes", async () => {
-    const onCreate = vi.fn(async () => {});
+  it("makes one document from three presses in one go (#1067), and none once it is closed", async () => {
+    const onCreate = vi.fn();
     const onClose = vi.fn();
-    render(<NewDocumentDialog existingNames={["Blank document.pdf"]} onCreate={onCreate} onClose={onClose} />);
+    const start = { sizeId: "letter", orientation: "portrait" } as const;
+    const { unmount } = render(<PaperTemplatesDialog start={start} existingNames={["Blank document.pdf"]} onCreate={onCreate} onClose={onClose} />);
     expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Blank document 2");
-    fireEvent.click(screen.getByRole("radio", { name: "Landscape" }));
     const create = screen.getByRole<HTMLButtonElement>("button", { name: "Create" });
     act(() => { create.click(); create.click(); create.click(); });
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(onCreate).toHaveBeenCalledTimes(1);
-    const [file, wanted] = onCreate.mock.calls[0] as unknown as [File, () => boolean];
+    await waitFor(() => expect(onCreate).toHaveBeenCalledTimes(1));
+    const file = onCreate.mock.calls[0][0] as File;
     expect(file.name).toBe("Blank document 2.pdf");
     expect(file.type).toBe("application/pdf");
-    expect(wanted()).toBe(true);
-  });
-
-  it("lets a failed New document be tried again, and does not open one that was dismissed", async () => {
-    let wanted: () => boolean = () => true;
-    const onCreate = vi.fn((_file: File, still: () => boolean) => {
-      wanted = still;
-      return onCreate.mock.calls.length === 1 ? Promise.reject(new Error("x")) : new Promise<void>(() => {});
-    });
-    const onClose = vi.fn();
-    render(<NewDocumentDialog existingNames={[]} onCreate={onCreate} onClose={onClose} />);
+    unmount();
+    render(<PaperTemplatesDialog start={start} existingNames={[]} onCreate={onCreate} onClose={onClose} />);
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
-    expect((await screen.findByRole("alert")).textContent).toBe("Could not make the document. Try again.");
-    fireEvent.click(screen.getByRole("button", { name: "Create" }));
-    await waitFor(() => expect(onCreate).toHaveBeenCalledTimes(2));
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(wanted()).toBe(false);
+    await new Promise((done) => setTimeout(done, 100));
+    expect(onCreate).toHaveBeenCalledTimes(1);
   });
 
   it("closes Send to Survey on a click on the dim, not on one inside (#1082)", () => {
