@@ -53,7 +53,7 @@ export function ZoomPageControl({
 
   return (
     <div
-      className={`flex items-center ${railOpen ? "h-8 min-w-[104px] justify-center gap-0.5 px-1" : "flex-col gap-1"}`}
+      className={`flex items-center ${railOpen ? "h-8 min-w-[104px] justify-center gap-0.5 px-1" : "rail-stack flex-col gap-1"}`}
     >
       <span className="inline-flex" data-tip={atFirst ? "Already on the first page" : "Previous page"} data-tip-side="left">
         <button type="button" onClick={() => step(-1)} disabled={atFirst} aria-label="Previous page" className={RAIL_BUTTON}>

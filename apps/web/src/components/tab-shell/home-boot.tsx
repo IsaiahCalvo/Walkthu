@@ -17,7 +17,7 @@ export function HomeBoot({ active }: { active: boolean }) {
   return (
     <div className="app-viewport" data-home-boot="">
       {/* The tab strip's size (tab-strip.tsx); a phone's Home has none. */}
-      <div aria-hidden="true" className="viewer-editorial h-[33px] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pointer-coarse:h-11 max-md:h-11 phone:hidden" />
+      <div aria-hidden="true" className="viewer-editorial h-[33px] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)] phone:hidden" />
       <div className="relative min-h-0 flex-1">
         <HomeSkeleton />
       </div>

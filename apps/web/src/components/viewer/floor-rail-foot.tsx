@@ -142,7 +142,7 @@ function HistoryButton({ round, active, onClick }: { round: boolean; active: boo
       className={`relative grid cursor-pointer place-items-center p-0 ${active ? "text-[var(--accent)]" : "text-[var(--text-2)] hover:text-[var(--text-1)]"} ${
         round
           ? "rail-history-round h-6 w-6 rounded-full pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']"
-          : "h-7 w-7 rounded-[6px] transition-[color,background-color] duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--bg-elev-2)] active:bg-[var(--pressed)] active:transition-none pointer-coarse:h-11 pointer-coarse:w-11"
+          : "h-7 w-7 rounded-[6px] transition-[color,background-color] duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--bg-elev-2)] active:bg-[var(--pressed)] active:transition-none rail-zone"
       }`}
     >
       {round ? <span className="rail-history-plate"><HistoryGlyph size={14} /></span> : <HistoryGlyph size={16} />}
@@ -241,7 +241,7 @@ export function RailFootAccount({
   ) : (
     <div
       data-presence-footer="collapsed"
-      className="flex shrink-0 flex-col items-center gap-[var(--kv-size-rail-foot-gap)] border-t border-[var(--rule)] bg-[var(--bg-chrome)] px-1.5 pt-[var(--kv-size-rail-foot-gap)] pb-[var(--kv-size-rail-foot-pad)]"
+      className="rail-stack flex shrink-0 flex-col items-center gap-[var(--kv-size-rail-foot-gap)] border-t border-[var(--rule)] bg-[var(--bg-chrome)] px-1.5 pt-[var(--kv-size-rail-foot-gap)] pb-[var(--kv-size-rail-foot-pad)]"
     >
       {historyButton}
       {picture}

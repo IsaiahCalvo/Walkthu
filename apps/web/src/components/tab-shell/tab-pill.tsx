@@ -21,7 +21,7 @@ type Props = {
 
 function tabClass(active: boolean) {
   const base =
-    "relative flex h-8 pointer-coarse:h-11 max-md:h-11 items-center border-r border-r-[var(--border-1)] border-t-2 px-[10px] text-[length:var(--kv-size-tab-text)] select-none";
+    "relative flex h-8 items-center border-r border-r-[var(--border-1)] border-t-2 px-[10px] text-[length:var(--kv-size-tab-text)] select-none";
   return active
     ? base +
         " border-t-[var(--accent)] bg-[var(--surface-2)] text-[var(--text-primary)] font-medium"
@@ -70,7 +70,7 @@ function DrawingTab({
           isActive ? "pointer-coarse:min-w-[136px] max-md:min-w-[136px]" : ""
         } ${
           isDragging ? "touch-none" : "touch-manipulation"
-        } pointer-coarse:gap-0 pointer-coarse:pr-0 max-md:gap-0 max-md:pr-0`
+        }`
       }
       style={{
         transform: CSS.Translate.toString(transform),
@@ -128,7 +128,7 @@ function DrawingTab({
           data-tab-close
           data-plain-states
           data-tip-side="below"
-          className="flex shrink-0 items-center justify-center rounded p-[3px] text-[var(--text-3)] transition-colors hover:text-[var(--text-primary)] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:p-0 max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:p-0"
+          className="tab-close-zone flex shrink-0 items-center justify-center rounded p-[3px] text-[var(--text-3)] transition-colors hover:text-[var(--text-primary)]"
           onClick={onClose}
         >
           <svg
@@ -169,7 +169,7 @@ export function TabPill(props: Props) {
         tabClass(props.isActive) +
         " sticky left-0 z-[2]" +
         (props.compactHome
-          ? " w-10 shrink-0 justify-center pointer-coarse:w-11 max-md:w-11"
+          ? " w-10 shrink-0 justify-center"
           : " w-[168px] shrink-0 gap-[7px] max-md:w-auto max-md:px-3")
       }
     >
