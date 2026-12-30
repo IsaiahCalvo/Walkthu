@@ -209,6 +209,7 @@ const MOVES_ITSELF = ".phone-sheet, [data-pin-card]";
 const DIALOG_LABEL_PX = 32;
 const DIALOG_GAP_PX = 8;
 const DIALOG_MAX_SHARE = 0.7;
+const WHOLE_SCREEN_SHARE = 0.9;
 /** As much of a tall text box as must show over the keys. */
 const FIELD_ROOM_PX = 64;
 /** Less than this under a window's list is its padding, not a row of buttons. */
@@ -356,23 +357,30 @@ function liftDialog(field: HTMLElement, win: RevealWindow): number {
 }
 
 /**
- * A tall window whose buttons stand under its list (Invite) rises until they
- * stand on the keyboard, as far as its field can go up, so the field and the
- * button that sends it show together, as in Survey. Its title may leave by the
- * top. False when that would leave the field covered, or there is no such foot.
+ * A window whose buttons stand under its field (Rename) or its list (Invite)
+ * rises until they stand on the keyboard, as far as its field can go up, so the
+ * field and the button that sends it show together, as in Survey. Its title may
+ * leave by the top. False when that would leave the field covered, or when the
+ * buttons scroll with a list.
  */
 function raiseToFoot(field: HTMLElement, win: RevealWindow): boolean {
   const dialog = field.closest(MOVES_ITSELF) ? null : field.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]');
-  const list = dialog && dialogList(field, win);
   const clear = visibleBottomPx(win);
-  if (!dialog || !list || list === dialog || !(clear < win.innerHeight - 1)) return false;
+  if (!dialog || !(clear < win.innerHeight - 1)) return false;
   const box = dialog.getBoundingClientRect();
   const shown = shownTranslateY(dialog, win);
-  if (box.height <= win.innerHeight * DIALOG_MAX_SHARE || (shown && !dialogLifts.has(dialog))) return false;
-  if (box.bottom - list.getBoundingClientRect().bottom < FOOT_PX) return false;
-  showInList(field, win);
+  if (!(box.height > 0) || (shown && !dialogLifts.has(dialog))) return false;
+  const list = dialogList(field, win);
+  const share = box.height / win.innerHeight;
+  // With no list to scroll, any window short of the whole screen goes up whole.
+  if (!list) {
+    if (share > WHOLE_SCREEN_SHARE) return false;
+  } else if (share <= DIALOG_MAX_SHARE || list === dialog || box.bottom - list.getBoundingClientRect().bottom < FOOT_PX) {
+    return false;
+  }
+  if (list) showInList(field, win);
   const at = field.getBoundingClientRect();
-  const top = at.top - shown - (scrollGoal(list) - list.scrollTop);
+  const top = at.top - shown - (list ? scrollGoal(list) - list.scrollTop : 0);
   const want = box.bottom - shown + DIALOG_GAP_PX - clear;
   const lift = Math.round(Math.max(0, Math.min(want, top - DIALOG_LABEL_PX - DIALOG_GAP_PX)));
   if (top + Math.min(at.height, FIELD_ROOM_PX) - lift + DIALOG_GAP_PX > clear) return false;
@@ -433,16 +441,6 @@ function glideList(el: Element, to: number, done?: () => void) {
   frame = window.requestAnimationFrame(step);
 }
 
-/** A small window that scrolls as a whole (Rename) is only raised, if that shows
- * its field and its buttons. */
-function raisedWhole(el: HTMLElement, field: HTMLElement, win: RevealWindow, clear: number): boolean {
-  if (!el.matches(DIALOG)) return false;
-  const box = el.getBoundingClientRect();
-  const want = box.bottom - shownTranslateY(el, win) + DIALOG_GAP_PX - clear;
-  const top = field.getBoundingClientRect().top - shownTranslateY(el, win);
-  return box.height <= win.innerHeight * DIALOG_MAX_SHARE && want <= top - DIALOG_LABEL_PX;
-}
-
 function giveListRooms(field: HTMLElement, win: RevealWindow) {
   // A sheet stands on the keyboard by itself; a Node's pop-up is raised whole.
   if (field.closest(".phone-sheet, [data-keyboard-lifts]")) return;
@@ -451,7 +449,7 @@ function giveListRooms(field: HTMLElement, win: RevealWindow) {
   for (let el = field.parentElement; el && el !== el.ownerDocument.body; el = el.parentElement) {
     if (keyboardPans.has(el)) return;
     const style = win.getComputedStyle(el);
-    if (!/auto|scroll|overlay/.test(style.overflowY) || raisedWhole(el, field, win, clear)) continue;
+    if (!/auto|scroll|overlay/.test(style.overflowY)) continue;
     const box = el.getBoundingClientRect();
     const held = listRooms.get(el);
     const px = Math.ceil(box.bottom - clear);

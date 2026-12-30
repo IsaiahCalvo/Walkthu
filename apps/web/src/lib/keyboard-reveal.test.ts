@@ -267,6 +267,15 @@ describe("revealFocusedField", () => {
     expect(dialog.style.paddingBottom).toBe("");
     expect(dialog.style.translate).toBe("0 -117px");
     releaseKeyboardRoom();
+    // New template on its side is a little over 70% of the screen: its buttons come up too.
+    dialog.getBoundingClientRect = () => ({ top: 59, bottom: 335, left: 0, right: 100, width: 100, height: 276, x: 0, y: 59, toJSON() {} }) as DOMRect;
+    const about = field(214, 258);
+    dialog.appendChild(about);
+    about.focus();
+    revealFocusedField();
+    expect(dialog.style.paddingBottom).toBe("");
+    expect(dialog.style.translate).toBe("0 -159px");
+    releaseKeyboardRoom();
     vi.unstubAllGlobals();
     dialog.remove();
   });
