@@ -6,4 +6,8 @@ export type PdfLibParts = Pick<
   "PDFArray" | "PDFDict" | "PDFName" | "PDFRawStream" | "PDFRef" | "PDFStream" | "decodePDFRawStream"
 >;
 export declare function keepOwnPictures(pdfLib: PdfLibParts, doc: PDFDocument, page: PDFPage): void;
+/** Only these three are used for layers. */
+export type PdfLayerParts = Pick<PdfLibParts, "PDFArray" | "PDFDict" | "PDFName">;
+export declare function noteLayers(pdfLib: PdfLayerParts, doc: PDFDocument): void;
+export declare function keepLayers(pdfLib: PdfLayerParts, doc: PDFDocument): void;
 export declare function dropLinksAway(pdfLib: PdfLibParts, doc: PDFDocument, page: PDFPage, kept?: PDFPage[]): void;
