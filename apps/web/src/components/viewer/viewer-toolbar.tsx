@@ -90,6 +90,8 @@ import { isPickedLine, showsFillOpacity, type OpacityChannel } from "./suite-opa
 import { setLaserOn, toggleLaser, useLaserOn } from "./laser-switch";
 import { toggleRuler, useRulerOn } from "./ruler";
 import { MaskedToolIcon } from "./masked-tool-icon";
+import { OPEN_TOOL_SETTINGS_EVENT, showToolSettingsRow } from "@/vendor/survey-viewer/src/pinnedTools/toolSettingsEvent";
+import { useToolBarHidden } from "@/vendor/survey-viewer/src/utils/toolBarVisibility";
 
 export type ToolId =
   | "select"
@@ -895,6 +897,29 @@ export function ViewerToolbar({
     setSheetTab(tab);
     setMoreFor(sheetTool);
   };
+  // A pinned tool's Settings (KAL-1066). The pin arms its tool first, so on a
+  // phone the sheet is ready for it by name. On a computer the settings are the
+  // row under the tool bar: a hidden tool bar comes back and the row is pointed
+  // at, as the Counter's strip is on a phone.
+  const [toolBarHidden, setToolBarHidden] = useToolBarHidden();
+  useEffect(() => {
+    if (!activeViewer.isActive) return undefined;
+    const onAsk = (event: Event) => {
+      const { tool, keyboard } = (event as CustomEvent<{ tool: string; keyboard: boolean }>).detail;
+      if (isPhone && tool !== "counter") {
+        setSheetTab("shape");
+        setMoreFor(tool);
+        return;
+      }
+      const hidden = !isPhone && toolBarHidden;
+      if (hidden) setToolBarHidden(false);
+      window.setTimeout(() => showToolSettingsRow(document.querySelector('[data-testid="viewer-tool-subrow"]'), {
+        wash: "var(--accent-bg)", keyboard,
+      }), hidden ? 240 : 40);
+    };
+    window.addEventListener(OPEN_TOOL_SETTINGS_EVENT, onAsk);
+    return () => window.removeEventListener(OPEN_TOOL_SETTINGS_EVENT, onAsk);
+  }, [activeViewer.isActive, isPhone, setToolBarHidden, toolBarHidden]);
   const sheetIsText = sheetTool === "text" || sheetTool === "callout";
   // A box open for typing, a new one still being placed included.
   const typingBox = editingText || (textTyping && sheetIsText);

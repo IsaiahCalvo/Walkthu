@@ -134,7 +134,12 @@
   flex: none;
   display: flex;
 }
-.pinned-dock__slot.is-dragged { z-index: 1; }
+/* Held: it lifts, so it reads as something you can now drag. */
+.pinned-dock__slot { transition: transform var(--motion-state, 150ms) var(--ease-out, ease-out); }
+.pinned-dock__slot[data-held] { transform: scale(1.08); }
+/* Its icons are up: the pin they belong to. */
+.pinned-dock .pinned-dock__slot.has-row .pinned-dock__pin { background: var(--surface-3); }
+.pinned-dock__slot.is-dragged { z-index: 1; transition: none; }
 .pinned-dock__slot.is-dragged .pinned-dock__pin {
   box-shadow: var(--shadow-popover);
   background: var(--surface-3);
@@ -320,7 +325,7 @@
   border: 0;
   border-radius: 4px;
   color: var(--text-2);
-  font: 400 12px/16px var(--font-ui);
+  font: var(--menu-font);
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
@@ -332,6 +337,23 @@
 .pinned-dock-menu button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .pinned-dock-menu button[aria-checked='true'] { color: var(--text-1); }
 .pinned-dock-menu button.is-danger { color: var(--danger-text); }
+/* A pin's row of icons (press and hold, or right-click): one small line. */
+.pinned-dock-menu--row {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pinned-dock-menu--row button {
+  flex: none;
+  width: 32px;
+  min-height: 28px;
+  padding: 0;
+  justify-content: center;
+}
 .pinned-dock-menu__check { width: 14px; display: inline-flex; justify-content: center; flex: none; }
 .pinned-dock-menu__heading {
   padding: 6px 8px 2px;
@@ -359,7 +381,7 @@
   outline: none;
   background: transparent;
   color: var(--text-1);
-  font: 400 12px/16px var(--font-ui);
+  font: var(--menu-font);
 }
 .pinned-dock-menu__search input::placeholder { color: var(--text-3); }
 /* The app's thin quiet cross, as in Search text; never the browser's bold white one. */
@@ -378,6 +400,8 @@
   .pinned-dock-menu__search input { font-size: 16px; }
   /* Every row a finger's height, as the other phone menus. */
   .pinned-dock-menu button { min-height: 44px; }
+  /* Three in a line stay small: wide enough for a finger, not as tall. */
+  .pinned-dock-menu--row button { width: 42px; min-height: 36px; }
 }
 .pinned-dock-menu__note { margin: 0; padding: 6px 8px 4px; font: 400 11px/15px var(--font-ui); color: var(--text-3); }
 .pinned-dock-menu__rule { height: 1px; margin: 4px 2px; background: var(--border); }
@@ -488,6 +512,13 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([dat
   min-height: 44px;
 }
 .pinned-dock-shell.is-phone .pinned-dock__pins { touch-action: pan-x; }
+/* Pin a tool and the dock's menu are drawn 28px, and 44 tall to a finger. */
+.pinned-dock-shell.is-phone :is(.pinned-dock__add, .pinned-dock__settings) { position: relative; }
+.pinned-dock-shell.is-phone :is(.pinned-dock__add, .pinned-dock__settings)::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
 /* A finger needs more than the small cross that is drawn. */
 .pinned-dock-shell.is-phone .pinned-dock__remove { width: 18px; height: 18px; }
 .pinned-dock-shell.is-phone .pinned-dock__remove::before {
@@ -596,4 +627,6 @@ html:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([dat
 }
 @media (pointer: coarse) {
   .pinned-dock-presets input:not([hidden]) { font-size: 16px; }
+  /* A pick, not a typing field: its words match the rows round it. */
+  .pinned-dock-presets .value-select--field .chrome-pill { font-size: 13px; }
 }
