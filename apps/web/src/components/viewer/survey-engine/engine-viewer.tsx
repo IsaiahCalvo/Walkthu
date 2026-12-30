@@ -30,6 +30,7 @@ import {
   PdfjsViewerContainer,
   type SurveyEngineHandle,
   type SurveyEnginePageChange,
+  type SurveyEngineStartPlace,
   type SurveyEngineZoomChange,
 } from "@/vendor/survey-viewer";
 import type { RailSearchResult } from "../floor-rail-model";
@@ -197,6 +198,8 @@ export type EngineViewerProps = {
   /** Whose text selection the engine's text layers hold (selection-mode.tsx). */
   selectionOwner: string | null;
   engineRef: MutableRefObject<SurveyEngineHandle | null>;
+  /** Where the walk opens: the spot it was left at before a reload (view-spot.ts). */
+  startPlace?: SurveyEngineStartPlace | null;
   searchResultsByPage: Record<string, RailSearchResult[]>;
   activeSearchResultId: string | null;
   onDocumentLoaded?: () => void;
@@ -217,6 +220,7 @@ export function EngineViewer({
   textSelect,
   selectionOwner,
   engineRef,
+  startPlace,
   searchResultsByPage,
   activeSearchResultId,
   onDocumentLoaded,
@@ -430,6 +434,7 @@ export function EngineViewer({
         }}
         id={viewerId}
         documentSource={sheet}
+        startPlace={startPlace}
         interactionMode={textSelect ? "TextSelection" : activeTool === "pan" ? "Pan" : "Annotation"}
         textSelectionLayerActive={textSelect}
         textSelectionLayerInteractive={textSelect}

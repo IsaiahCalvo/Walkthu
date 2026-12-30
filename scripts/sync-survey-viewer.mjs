@@ -182,6 +182,7 @@ export const CONFIG = Object.freeze({
   // them too. They import nothing but each other, and are copied like the rest.
   shared: [
     "supabase/functions/_shared/annotationToolCatalog.js",
+    "supabase/functions/_shared/suite/pdfShownBox.js",
     "supabase/functions/_shared/suite/walkMarkup.js",
     "supabase/functions/_shared/utils/arrayExtrema.js",
     "supabase/functions/_shared/utils/cloudAnnotationGeometry.js",
