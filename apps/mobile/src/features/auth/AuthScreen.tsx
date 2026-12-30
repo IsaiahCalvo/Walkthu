@@ -32,7 +32,7 @@ import {
 import { HomeIcon } from "@/components/homeIcons";
 import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
-import { MOBILE_OAUTH_PROVIDERS, parseAuthCallback, type MobileOAuthProvider } from "./oauthCallback";
+import { kalvoeSignInStart, MOBILE_OAUTH_PROVIDERS, parseAuthCallback, type MobileOAuthProvider } from "./oauthCallback";
 
 // walkthrough://auth-callback in the installed app, exp://…/--/auth-callback in Expo Go.
 const AUTH_CALLBACK = ExpoLinking.createURL("auth-callback");
@@ -244,7 +244,7 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
         else fail(error?.message ?? "Sign-in failed. Could not open the sign-in page.");
         return;
       }
-      const result = await WebBrowser.openAuthSessionAsync(data.url, AUTH_CALLBACK);
+      const result = await WebBrowser.openAuthSessionAsync(kalvoeSignInStart(data.url), AUTH_CALLBACK);
       if (result.type === "success") {
         if (!parseAuthCallback(result.url, AUTH_CALLBACK)) {
           fail("Sign-in failed. The sign-in page did not return a code. Try again.");
