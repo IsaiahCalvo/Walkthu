@@ -186,7 +186,7 @@ describe("useFloorRailThumbnails", () => {
       );
     });
     expect(load).toHaveBeenCalledWith(
-      { assetId: "asset-1", storagePath: "w/floor.pdf", rail: true },
+      { assetId: "asset-1", storagePath: "w/floor.pdf", rail: 1 },
       2,
     );
     expect(renderThumbnail).not.toHaveBeenCalled();
@@ -216,11 +216,31 @@ describe("useFloorRailThumbnails", () => {
 
     await waitFor(() => {
       expect(store).toHaveBeenCalledWith(
-        { assetId: "asset-1", storagePath: "w/floor.pdf", rail: true },
+        { assetId: "asset-1", storagePath: "w/floor.pdf", rail: 1 },
         0,
         drawn,
       );
     });
+  });
+
+  it("draws the picture again for a sharper screen, and shows the old one until then", async () => {
+    const entry = sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1, assetId: "asset-1", assetStoragePath: "w/floor.pdf" });
+    const renderThumbnail = vi.fn(async () => ({ src: `data:image/jpeg;base64,at${window.devicePixelRatio}`, width: 180, height: 120 }));
+    const load = vi.fn(async () => null);
+    const shown = () => screen.getByTestId("thumbnail").getAttribute("data-src");
+    render(<ThumbnailHarness entry={entry} renderThumbnail={renderThumbnail} previewCache={{ load, store: async () => true }} />);
+    fireEvent.click(screen.getByTestId("thumbnail"));
+    await waitFor(() => expect(shown()).toBe("data:image/jpeg;base64,at1"));
+
+    vi.stubGlobal("devicePixelRatio", 2);
+    fireEvent(window, new Event("resize"));
+    expect(shown()).toBe("data:image/jpeg;base64,at1");
+    fireEvent.click(screen.getByTestId("thumbnail"));
+    await waitFor(() => expect(shown()).toBe("data:image/jpeg;base64,at2"));
+    expect(load).toHaveBeenCalledWith({ assetId: "asset-1", storagePath: "w/floor.pdf", rail: 2 }, 0);
+    fireEvent.click(screen.getByTestId("thumbnail"));
+    expect(renderThumbnail).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
   });
 
   it("keeps drawn previews when a refresh brings the same files", async () => {

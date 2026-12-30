@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "dfd367e307cc1438a96829b9433f16f51e57c0b3",
+  "surveyCommit": "9ae02ecb65fe813039ecd6664a8bef9d9e4f62da",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -174,7 +174,7 @@
     "src/components/PdfjsFormLayer.jsx": "11fb349ccff8ae2f39dac5e2a353754a28f7c6359b238f9c78113c1600c4303d",
     "src/components/PdfjsLinkLayer.jsx": "34999a3807fc286b2d69ff8c12f4cfbee74f979ef630aaae595089a119928f75",
     "src/components/PdfjsTextLayer.jsx": "30dae5966b30b4bb73856f42e4c19a54da68af43cb09e3c502da1ad100f28ceb",
-    "src/components/PdfjsViewerContainer.jsx": "9477fd1d5e6168375b0f4a704a9fa4e293e096bd5b02e433eeb63b7c939b8941",
+    "src/components/PdfjsViewerContainer.jsx": "f9b44cd10ea56f752eaa97a7dbb33c29a75004392e35b1d76842cfc7b226f1d7",
     "src/components/PhoneSignPanel.jsx": "dc0f42f823182d75a5cf13a41a86c03339c0eea69e7ee6829d821ef70adec495",
     "src/components/PinnedToolsDock.css": "710539d27309301274ab7b092a86a920055e3ba65f022b74b2f8e12a3e4edbb6",
     "src/components/PinnedToolsDock.jsx": "208a73b325de049e927723d128f25f4b62c2b80d6c3a49ca75d118f550d66708",
@@ -226,6 +226,7 @@
     "src/hooks/useMenuFocus.js": "e4b50616d5dac6e41d203650024618c93e9820d1a32ff06193f002ba75676fa0",
     "src/hooks/usePenEraserFlip.js": "e8b9c96dd8b055201a3aebff5c2fac3c3362359d4a3775890b61b9c59e63298f",
     "src/hooks/usePhoneLayout.js": "8ff390bd5c78103c5b00dde22502e5866c800fb4df6dc16e5192592cc948edd9",
+    "src/hooks/useScreenDensity.js": "61f4cedb7aa396b864bcf4031ffcd55c9b9ff30543135399b08df56cf6285089",
     "src/hooks/useSelectionGrabHandoff.js": "c1b7a19ce4fc19095dcb205a89f5cc011cb8a95745759ae98cce9af3fee5e7b4",
     "src/hooks/useTextHighlightMode.js": "6535a3277b8046e6ca9226ebbc47ce5981df6c03ae11c97c7b72440610030bcc",
     "src/markLibrary/MarkLibraryPanel.css": "6a3dfd12bf0fee9a361eee351d0d89a8b69121b5330a2da8c77ff5055cb87932",

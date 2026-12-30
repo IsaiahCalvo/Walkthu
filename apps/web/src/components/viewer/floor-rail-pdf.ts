@@ -775,7 +775,7 @@ export async function loadRailPdfPage(entry: SheetEntry, pdfCache: Map<string, P
 
 /** The longest side a page is shown at in the Pages panel, in CSS px (Survey's sidebar/pageThumbnailBox.js). */
 export const THUMBNAIL_LONGEST_SIDE = 200;
-const THUMBNAIL_MAX_DPR = 3;
+export const THUMBNAIL_MAX_DPR = 3;
 
 export const thumbnailDpr = () => Math.min(window.devicePixelRatio || 1, THUMBNAIL_MAX_DPR);
 
