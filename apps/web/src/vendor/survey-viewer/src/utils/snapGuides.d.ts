@@ -4,7 +4,12 @@ export type SnapEdges = { left: number; top: number; right: number; bottom: numb
 export type SnapFeature = { name?: string; kind: "edge" | "center"; value: number };
 export type SnapFeatures = { x: SnapFeature[]; y: SnapFeature[] };
 export type SnapGuideLine = { axis: "x" | "y"; value: number; min: number; max: number };
-export type SnapGuides = { lines: SnapGuideLine[]; points: Array<{ x: number; y: number }> };
+/** `square`: squareSnap.js's corner-to-corner line, for a shape held at a square or circle. */
+export type SnapGuides = {
+  lines: SnapGuideLine[];
+  points: Array<{ x: number; y: number }>;
+  square?: { x1: number; y1: number; x2: number; y2: number };
+};
 export const SNAP_DISTANCE_PX: number;
 export const SNAP_GUIDE_OVERHANG_PX: number;
 export const SNAP_GUIDE_STROKE_PX: number;
@@ -27,6 +32,7 @@ export function buildSnapGuides(
   targets: readonly SnapBox[],
   eps?: number,
 ): SnapGuides | null;
+export function withSquareGuide(guides: SnapGuides | null, square: SnapGuides["square"] | null): SnapGuides | null;
 export function snapMoveFrame(
   box: SnapBox,
   dx: number,
