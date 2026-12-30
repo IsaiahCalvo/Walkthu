@@ -162,6 +162,30 @@ describe("revealFocusedField", () => {
     page.remove();
   });
 
+  it("takes a sheet's search to the top of its list, so the rows it finds show under it (KAL-1018)", async () => {
+    const at = (top: number, bottom: number) => () => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top, toJSON() {} }) as DOMRect;
+    const sheet = document.createElement("div");
+    sheet.className = "phone-sheet";
+    const body = scroller(900, 150);
+    body.getBoundingClientRect = at(130, 280);
+    const holder = document.createElement("div");
+    holder.setAttribute("data-keyboard-reveal-target", "list");
+    holder.getBoundingClientRect = at(230, 900);
+    const search = document.createElement("input");
+    search.getBoundingClientRect = at(232, 274);
+    holder.append(search);
+    body.append(holder);
+    sheet.append(body);
+    document.body.append(sheet);
+    vi.stubGlobal("innerHeight", 667);
+    vi.stubGlobal("visualViewport", { height: 407, offsetTop: 0 });
+    search.focus();
+    revealFocusedField();
+    await vi.waitFor(() => expect(body.scrollTop).toBe(100));
+    vi.unstubAllGlobals();
+    sheet.remove();
+  });
+
   it("keeps a form's submit button above the keyboard with its field", async () => {
     const page = scroller(3000, 800);
     const form = document.createElement("form");

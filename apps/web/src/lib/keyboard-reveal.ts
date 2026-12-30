@@ -499,7 +499,9 @@ export function releaseKeyboardRoom(doc: Document | null = typeof document !== "
 /** The holder a field asks to keep in view with it (a pop-up's Done), as
  * Apple's guide asks: the button that finishes the typing stays above the
  * keyboard too. A field in a form keeps the whole form (its submit button)
- * in view without asking. */
+ * in view without asking. With the value "list" it is a search over its
+ * results: the search goes to the top of the sheet, so the rows it finds show
+ * between it and the keyboard. */
 export const KEYBOARD_REVEAL_TARGET_ATTR = "data-keyboard-reveal-target";
 
 function isTypingField(el: Element | null): el is HTMLElement {
@@ -570,6 +572,9 @@ function revealFieldOrHolder(field: HTMLElement, doc: Document | null): number {
       }
     }
   }
-  if (doc?.defaultView) showInList(field, doc.defaultView);
+  if (doc?.defaultView) {
+    if (holder instanceof HTMLElement && holder.getAttribute(KEYBOARD_REVEAL_TARGET_ATTR) === "list") showInList(holder, doc.defaultView);
+    showInList(field, doc.defaultView);
+  }
   return revealAboveKeyboard(field, { glide: true });
 }
