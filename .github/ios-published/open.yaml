@@ -68,6 +68,14 @@ name: published-app
 - takeScreenshot: 1-google-page
 - assertNotVisible: ".*supabase.*"
 - tapOn: "Cancel|Close|Done"
+# With the keyboard up, the first tap only puts the keyboard away.
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "Email or phone"
+    commands:
+      - tapOn: "Cancel|Close|Done"
 - extendedWaitUntil:
     visible: "Welcome back"
     timeout: 30000

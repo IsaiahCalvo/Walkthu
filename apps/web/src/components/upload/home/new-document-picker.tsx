@@ -27,6 +27,7 @@ import { HomeIcon } from "./home-icons";
 import { PaperTemplatesDialog, buildNotebookPaper } from "./paper-templates-dialog";
 import { SURVEY_PDF_ONLY } from "./project-app-files";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { TryAgainButton } from "@/components/try-again-button";
 
 const OneDrivePicker = lateWindow(() => import("../onedrive-picker").then((module) => module.OneDrivePicker), "Couldn’t open OneDrive");
 
@@ -312,7 +313,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
             </div>
             <section aria-label={`${appName} files`} className="suite-import-results">
               {entries === null && !error && <p role="status" className={PAGE_COUNT}>Loading {appName} files…</p>}
-              {entries === null && error && <button type="button" className={BUTTON} onClick={() => { setError(""); setAttempt(attempt + 1); }}>Try again</button>}
+              {entries === null && error && <TryAgainButton className={BUTTON} onAgain={() => { setError(""); setAttempt(attempt + 1); }} />}
               {entries?.length === 0 && <p className={PAGE_COUNT}>{emptyWords}</p>}
               {source === "survey" && !!results?.some(({ path }) => path) && <p className="pb-2 text-[12px] leading-[1.4] text-[var(--ink-soft)]">{SURVEY_PDF_ONLY}</p>}
               {!!results?.length && <ul className="suite-import-list">

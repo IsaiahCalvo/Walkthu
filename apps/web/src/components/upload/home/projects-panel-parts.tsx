@@ -24,6 +24,7 @@ import type { ProjectTeam } from "./project-people";
 import { ProjectTeamSummary } from "./project-team";
 import { SelectCheckbox } from "./select-mode-bar";
 import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
+import { TryAgainButton } from "@/components/try-again-button";
 
 /** A grey row standing in for one of the picked project's files. */
 const TABLE_ROW =
@@ -155,7 +156,7 @@ export function ProjectListPane({
         {failed ? (
           <div role="alert" className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
             <p className={PAGE_COUNT}>Could not load projects.</p>
-            <button type="button" className={BUTTON} onClick={onRetry}>Try again</button>
+            <TryAgainButton className={BUTTON} onAgain={onRetry} />
           </div>
         ) : null}
         {empty ?? (emptyText ? <p className={`px-4 py-3.5 ${PAGE_COUNT}`}>{emptyText}</p> : null)}

@@ -12,6 +12,7 @@ import { GlobalWorkspaceRecordingPager } from "./global-workspace-recording-page
 import { MultiDeviceSession } from "./multi-device-session";
 import { TimedTranscript } from "./global-workspace-transcript";
 import type { GlobalWorkspaceAudioTabState } from "./use-global-workspace-audio";
+import { TryAgainButton } from "@/components/try-again-button";
 
 const STATUS_LABEL: Record<AudioTranscriptionStatus, string> = {
   not_started: "Not started",
@@ -357,13 +358,10 @@ export function GlobalWorkspaceAudioTab({
               {transcriptTextError}
             </p>
             {onRetryTranscript ? (
-              <button
-                type="button"
-                onClick={onRetryTranscript}
+              <TryAgainButton
+                onAgain={onRetryTranscript}
                 className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)]"
-              >
-                Try again
-              </button>
+              />
             ) : null}
           </div>
         ) : visibleTranscript && visibleTranscriptCues.length > 0 ? (

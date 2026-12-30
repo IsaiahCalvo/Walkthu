@@ -319,7 +319,7 @@ export function HistoryPanel({
       ) : (
         <span className="dh-count">
           {headHost ? null : <span className="dh-title">History</span>}
-          <span>{feed.groupCount === 1 ? "1 entry" : `${feed.groupCount} entries`}</span>
+          <span>{rows === null ? "" : feed.groupCount === 1 ? "1 entry" : `${feed.groupCount} entries`}</span>
         </span>
       )}
       <button

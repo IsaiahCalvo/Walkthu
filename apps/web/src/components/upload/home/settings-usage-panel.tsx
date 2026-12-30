@@ -6,6 +6,7 @@ import { PLAN_CONFIGS } from "@/lib/account-plan";
 import { freeUsageNote, usageBytesLabel, usagePercent, type AccountUsage, type UsageCount } from "@/lib/account-usage";
 import { purchaseUiHidden } from "@/lib/purchase-ui";
 import { SETTINGS_BUTTON_SM } from "./settings-row-primitives";
+import { TryAgainButton } from "@/components/try-again-button";
 
 /** Survey's Usage tab (UsageIndicator.jsx): what the plan allows and how much
  * of it is used, counted by the server the way its own limits are. */
@@ -31,16 +32,13 @@ export function UsagePanel() {
     return (
       <div role="alert" className="flex flex-wrap items-center gap-3 text-[13px] text-[var(--ink)]">
         Could not load usage.
-        <button
-          type="button"
+        <TryAgainButton
           className={SETTINGS_BUTTON_SM}
-          onClick={() => {
+          onAgain={() => {
             setUsage("loading");
             void load();
           }}
-        >
-          Try again
-        </button>
+        />
       </div>
     );
   }

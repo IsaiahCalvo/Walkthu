@@ -11,6 +11,7 @@ import { ProjectAppFiles, type AppFile } from "./project-app-files";
 import { ProjectFiles, type PhoneSelectSlots } from "./project-files";
 import type { ProjectView } from "./project-view-switch";
 import { DetailPlaceholder } from "./projects-panel-parts";
+import { TryAgainButton } from "@/components/try-again-button";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
 
@@ -70,7 +71,7 @@ export function ProjectDetailBody({
     return (
       <div role="alert" className="flex items-center gap-3 py-2">
         <p className={PAGE_COUNT}>Could not load this project’s files.</p>
-        <button type="button" className={BUTTON} onClick={onRetry}>Try again</button>
+        <TryAgainButton className={BUTTON} onAgain={onRetry} />
       </div>
     );
   }
