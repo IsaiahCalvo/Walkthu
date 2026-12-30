@@ -72,6 +72,7 @@ import {
   type PickBox,
   type PickMover,
 } from "./selection/pick-move";
+import { pdfPickGripHeld } from "./selection/pdf-pick-grip";
 import { isRightAngle } from "./selection/group-transform";
 import { IMPORTED_PDF_ANNOTATION_EDIT_MAX_BATCH } from "@/lib/imported-pdf-annotation-edit-contract";
 import { POLY_SIDE_REACH_PX } from "./selection/poly-vertex-handles";
@@ -547,6 +548,10 @@ export function PdfImportedAnnotationOverlay({
         !annotation.style?.locked && !isImportedTextMarkup(annotation.subtype) &&
         !unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id))
     : [];
+  // Beside a rotate handle the grip is drawn with it (KAL-1063): on one mark's
+  // own box, or by the mark layer, which frames a pick of several.
+  const boxTurns = Boolean(lone && gripMarks.length === 1 && !pointShape);
+  const groupTurns = Boolean(pickedTogether && activeTool === "select" && summary?.transformable);
   useEffect(() => {
     if (!boxEdit || boxEditing) return;
     const frame = requestAnimationFrame(() => setBoxEdit(null));
@@ -573,6 +578,8 @@ export function PdfImportedAnnotationOverlay({
     if (!hasPick || !walkId) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      // The grip of a pick of several puts them back itself.
+      if (pdfPickGripHeld()) return;
       if (dragRef.current) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -1418,6 +1425,7 @@ export function PdfImportedAnnotationOverlay({
               onDuplicate={selectedAnnotations.length === 1
                 ? () => runShapeCommand("duplicate", selectedAnnotation) : undefined}
               capturedHandle={capturedHandle ?? undefined}
+              movable={canEdit && boxTurns}
               showQuickBar={!capturedHandle}
               onDelete={!selectedAnnotation.style?.locked && selectedAnnotations.length === 1 ? () => {
                 selectImportedAnnotations([]);
@@ -1441,7 +1449,7 @@ export function PdfImportedAnnotationOverlay({
             />
           ))
         : null}
-      {canEdit && gripMarks[0] ? (
+      {canEdit && gripMarks[0] && !boxTurns && !groupTurns ? (
         <PdfImportedAnnotationMoveGrip
           lead={gripMarks[0]}
           frames={gripMarks.map(huggedFrame)}

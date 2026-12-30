@@ -9,9 +9,10 @@ import {
   type ButtonHTMLAttributes,
   type CSSProperties,
 } from "react";
-import { guardRotateFlip } from "@/vendor/survey-viewer/src/utils/rotateGrabberRoom.js";
+import { handlePairGap, handlePairPlaces } from "@/vendor/survey-viewer/src/utils/moveGripRoom.js";
 import { placeSelectionMenu } from "./clear-menu-placement";
-import { rotateGoesAbove } from "./rotate-room";
+import { useHandlePairPlace, type GripPress } from "./handle-pair";
+import { GripDisc, pairRadiusPx } from "./move-grip";
 import { createPortal } from "react-dom";
 import {
   computeInputPosition,
@@ -33,9 +34,32 @@ function pickedFrame(handle: HTMLElement) {
   );
 }
 
+type Point = { x: number; y: number };
+
+/** The frame the handles stand off, in page units. */
+export type HandleFrame = {
+  /** The middles of its top and bottom edges. */
+  top: Point;
+  bottom: Point;
+  /** How far off the edge the handles stand. */
+  offset: number;
+  /** Page units per screen pixel, and the same for the grabbers. */
+  scale: number;
+  handleScale: number;
+  phone: boolean;
+  /** True during a drag, when the handles are out of sight. */
+  hidden: boolean;
+  /** Degrees the box these points are drawn in is turned on its page. */
+  turn?: number;
+};
+
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style"> & {
-  /** Where it sits: below the frame, or above it when something covers that spot. */
-  styleAt: (above: boolean) => CSSProperties;
+  frame: HandleFrame;
+  /** Turns a point of the frame to where it is drawn, when the frame's box is not turned itself. */
+  toPage?: (point: Point) => Point;
+  /** A finger's Move grip: it stands beside this handle, always (KAL-1063). Null for a mouse. */
+  grip?: GripPress | null;
+  styleAt: (point: Point) => CSSProperties;
   /** Changes when the frame, the zoom or the drag state does, so the side is judged again. */
   placeKey: string;
   angle: number;
@@ -47,6 +71,9 @@ export function RotationHandle({
   angle,
   onAngle,
   openEditorRef,
+  frame,
+  toPage = (point) => point,
+  grip = null,
   styleAt,
   placeKey,
   onPointerDown,
@@ -113,47 +140,24 @@ export function RotationHandle({
     window.addEventListener("pointerup", end, true);
     window.addEventListener("pointercancel", end, true);
   }
-  const [above, setAbove] = useState(false);
-  const flips = useRef<{ key: string | null; flips: number }>({ key: null, flips: 0 });
-  // Survey's SVGSelectionOverlay: judge the side now, on the next frame and
-  // once the page and the bars have settled, and again on every scroll.
-  useLayoutEffect(() => {
-    const check = () => {
-      const handle = button.current;
-      const frame = handle && !down.current ? pickedFrame(handle) : null;
-      if (!handle || !frame) return;
-      const box = frame.getBoundingClientRect();
-      const wanted = rotateGoesAbove(
-        handle,
-        { x: box.left + box.width / 2, y: box.top + box.height / 2 },
-        above,
-      );
-      const place = `${placeKey}|${Math.round(box.left)},${Math.round(box.top)}`;
-      const next = guardRotateFlip(flips.current, place, above, wanted);
-      if (next !== above) setAbove(next);
-    };
-    check();
-    let frame = requestAnimationFrame(() => {
-      frame = 0;
-      check();
-    });
-    const settle = setTimeout(check, 250);
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        check();
-      });
-    };
-    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-      clearTimeout(settle);
-    };
-  }, [placeKey, above]);
+  const { scale, handleScale, phone, hidden, turn = 0 } = frame;
+  const place = useHandlePairPlace({
+    node: button,
+    own: "rotate",
+    places: handlePairPlaces({
+      top: frame.top,
+      bottom: frame.bottom,
+      offset: frame.offset,
+      gap: handlePairGap({ inverseScale: scale, handleScale }),
+      move: Boolean(grip),
+    }).map(({ above, rotate, move }) => ({ above, rotate: toPage(rotate!), move: move && toPage(move) })),
+    scale,
+    turn,
+    radius: (pairRadiusPx(phone) * handleScale) / scale,
+    placeKey: `${placeKey}|${Boolean(grip)}`,
+    paused: () => hidden || down.current !== null,
+  });
+  const { above } = place;
   useLayoutEffect(() => {
     if (mode !== "edit") return;
     input.current?.focus({ preventScroll: true });
@@ -165,8 +169,8 @@ export function RotationHandle({
       const handle = button.current,
         field = pill.current;
       if (!handle || !field) return;
-      const frame = pickedFrame(handle);
-      const b = frame?.getBoundingClientRect();
+      const picked = pickedFrame(handle);
+      const b = picked?.getBoundingClientRect();
       const pos = computeInputPosition(
         handle.getBoundingClientRect(),
         {
@@ -177,7 +181,7 @@ export function RotationHandle({
         },
         b ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null,
       );
-      const clear = frame ? placeSelectionMenu(frame, {
+      const clear = picked ? placeSelectionMenu(picked, {
         width: field.offsetWidth, height: field.offsetHeight,
       }, pos) : pos;
       field.style.visibility = clear ? "visible" : "hidden";
@@ -193,7 +197,7 @@ export function RotationHandle({
       window.removeEventListener("scroll", position, true);
       window.removeEventListener("resize", position);
     };
-  }, [angle, mode, above]);
+  }, [angle, mode, place.rotate.x, place.rotate.y]);
   function leave() {
     clearTimeout(timer.current);
     timer.current = setTimeout(
@@ -214,7 +218,7 @@ export function RotationHandle({
         ref={button}
         type="button"
         data-rotate-side={above ? "above" : "below"}
-        style={styleAt(above)}
+        style={styleAt(place.rotate)}
         onPointerEnter={(e) => {
           if (e.pointerType !== "touch") {
             clearTimeout(timer.current);
@@ -247,6 +251,17 @@ export function RotationHandle({
           if (e.detail === 0) edit();
         }}
       />
+      {grip && place.move ? (
+        <GripDisc
+          {...grip}
+          at={place.move}
+          scale={scale}
+          handleScale={handleScale}
+          phone={phone}
+          hidden={hidden}
+          turn={-turn}
+        />
+      ) : null}
       {mode !== "hidden" &&
         createPortal(
           <span

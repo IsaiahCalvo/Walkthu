@@ -1,23 +1,19 @@
 "use client";
-import { useLayoutEffect, useRef, useState, type HTMLAttributes } from "react";
+import { useRef, type RefObject } from "react";
 import {
+  BOX_MOVE_GRIP_HIT_PX,
   BOX_MOVE_GRIP_ICON_PX,
   BOX_MOVE_GRIP_PHONE_ICON_PX,
   BOX_MOVE_GRIP_PHONE_PX,
   BOX_MOVE_GRIP_PX,
   boxMoveGripPlacement,
 } from "@/vendor/survey-viewer/src/utils/boxDragMove.js";
-import { MOVE_GRIP_SPOTS, pickMoveGripSpot } from "@/vendor/survey-viewer/src/utils/moveGripRoom.js";
+import { handlePairGap, handlePairPlaces } from "@/vendor/survey-viewer/src/utils/moveGripRoom.js";
 import type { MoveZone } from "./group-transform";
-import { grabberRoom } from "./rotate-room";
+import { useHandlePairPlace, type GripPress } from "./handle-pair";
 import { HANDLE_EDGE, HANDLE_FILL } from "./selection-handle-look";
 
-type Props = Pick<
-  HTMLAttributes<HTMLDivElement>,
-  "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel"
-> & {
-  /** The pick's own box, with no padding. */
-  bounds: MoveZone;
+type Look = {
   /** Page units per screen pixel. */
   scale: number;
   /** The same for the grabbers, which shrink when zoomed far out. */
@@ -28,74 +24,26 @@ type Props = Pick<
   hidden: boolean;
 };
 
+/** The Move grip and the rotate handle are twins: their radius, in handle pixels. */
+export const pairRadiusPx = (phone: boolean) => (phone ? BOX_MOVE_GRIP_PHONE_PX : BOX_MOVE_GRIP_PX) / 2;
+
 /**
- * A finger's Move grip (Survey's MoveGripSpot.jsx and SVGAnnotationLayer.jsx):
- * the turn grabber's twin, above the pick. When something covers that spot it
- * takes the next free one beside or below the pick.
+ * A finger's Move grip, with its middle at a point. `turn` undoes the turn of
+ * the frame it is drawn in, so its arrows stay upright.
  */
-export function MoveGrip({ bounds, scale, handleScale, phone, hidden, ...press }: Props) {
-  const node = useRef<HTMLDivElement>(null);
-  const [spot, setSpot] = useState(0);
-  const options = {
-    inverseScale: scale,
-    handleScale,
-    sizePx: phone ? BOX_MOVE_GRIP_PHONE_PX : BOX_MOVE_GRIP_PX,
-    iconPx: phone ? BOX_MOVE_GRIP_PHONE_ICON_PX : BOX_MOVE_GRIP_ICON_PX,
-  };
-  const above = boxMoveGripPlacement(bounds, { ...options, above: true });
-  const below = boxMoveGripPlacement(bounds, options);
-  const key = above && below ? [above.cx, above.cy, below.cy, scale, hidden].join() : "";
-
-  useLayoutEffect(() => {
-    const grip = node.current;
-    const page = grip?.offsetParent;
-    const viewer = grip?.closest('[data-testid="viewer-viewport"]');
-    if (!grip || !page || !viewer || !above || !below || hidden) return;
-    const spotFree = grabberRoom(grip.ownerDocument, viewer);
-    const check = () => {
-      const at = page.getBoundingClientRect();
-      const turn = page.querySelector('[data-selection-handle="rotate"], [data-pdf-imported-annotation-rotation-handle]')?.getBoundingClientRect();
-      setSpot(
-        pickMoveGripSpot({
-          points: MOVE_GRIP_SPOTS.map(({ above: over, side }) => ({
-            x: at.left + (above.cx + side * scale) / scale,
-            y: at.top + (over ? above.cy : below.cy) / scale,
-          })),
-          rotate: turn && turn.width > 0 ? { x: turn.left + turn.width / 2, y: turn.top + turn.height / 2 } : null,
-          radius: above.r / scale,
-          spotFree,
-        }),
-      );
-    };
-    // After the turn grabber has picked its own side: it looks on the next
-    // frame, and once more 250 ms after a pick.
-    let frame = 0;
-    const soon = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          check();
-        });
-      });
-    };
-    soon();
-    const settle = setTimeout(check, 300);
-    window.addEventListener("scroll", soon, { capture: true, passive: true });
-    window.addEventListener("resize", soon);
-    return () => {
-      window.removeEventListener("scroll", soon, true);
-      window.removeEventListener("resize", soon);
-      if (frame) cancelAnimationFrame(frame);
-      clearTimeout(settle);
-    };
-    // `key` stands for the two placements, which are new objects each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-
-  if (!above || !below) return null;
-  const { above: over, side } = MOVE_GRIP_SPOTS[spot]!;
-  const at = over ? above : below;
+export function GripDisc({
+  at,
+  scale,
+  handleScale,
+  phone,
+  hidden,
+  turn = 0,
+  node,
+  ...press
+}: Look & GripPress & { at: { x: number; y: number }; turn?: number; node?: RefObject<HTMLDivElement | null> }) {
+  const disc = pairRadiusPx(phone) * 2 * handleScale;
+  const icon = (phone ? BOX_MOVE_GRIP_PHONE_ICON_PX : BOX_MOVE_GRIP_ICON_PX) * handleScale;
+  const hit = Math.max(BOX_MOVE_GRIP_HIT_PX * scale, disc);
   return (
     <div
       {...press}
@@ -106,15 +54,17 @@ export function MoveGrip({ bounds, scale, handleScale, phone, hidden, ...press }
       data-pan-interactive="true"
       style={{
         position: "absolute",
-        left: at.cx + side * scale - at.hit / 2,
-        top: at.cy - at.hit / 2,
-        width: at.hit,
-        height: at.hit,
+        left: at.x - hit / 2,
+        top: at.y - hit / 2,
+        width: hit,
+        height: hit,
         display: "grid",
         placeItems: "center",
         borderRadius: "50%",
+        transform: turn ? `rotate(${turn}deg)` : undefined,
         cursor: "move",
         touchAction: "none",
+        pointerEvents: "auto",
         opacity: hidden ? 0 : 1,
         // Under the other grabbers, over every mark.
         zIndex: 65,
@@ -123,8 +73,8 @@ export function MoveGrip({ bounds, scale, handleScale, phone, hidden, ...press }
       <span
         aria-hidden="true"
         style={{
-          width: at.r * 2 + handleScale,
-          height: at.r * 2 + handleScale,
+          width: disc + handleScale,
+          height: disc + handleScale,
           boxSizing: "border-box",
           display: "grid",
           placeItems: "center",
@@ -137,8 +87,8 @@ export function MoveGrip({ bounds, scale, handleScale, phone, hidden, ...press }
       >
         <svg
           viewBox="0 0 24 24"
-          width={at.icon}
-          height={at.icon}
+          width={icon}
+          height={icon}
           fill="none"
           stroke="currentColor"
           strokeWidth={2}
@@ -149,5 +99,53 @@ export function MoveGrip({ bounds, scale, handleScale, phone, hidden, ...press }
         </svg>
       </span>
     </div>
+  );
+}
+
+/**
+ * The grip of a pick with no rotate handle (a line, a polygon, a callout), in
+ * the middle under the pick. With one, RotationHandle draws the two side by side.
+ */
+export function MoveGrip({
+  bounds,
+  scale,
+  handleScale,
+  phone,
+  hidden,
+  ...press
+}: Look & GripPress & {
+  /** The pick's own box, with no padding. */
+  bounds: MoveZone;
+}) {
+  const node = useRef<HTMLDivElement>(null);
+  const options = { inverseScale: scale, handleScale };
+  const above = boxMoveGripPlacement(bounds, { ...options, above: true });
+  const below = boxMoveGripPlacement(bounds, options);
+  const place = useHandlePairPlace({
+    node,
+    own: "move",
+    places: handlePairPlaces({
+      top: { x: above?.cx ?? 0, y: above?.anchorY ?? 0 },
+      bottom: { x: below?.cx ?? 0, y: below?.anchorY ?? 0 },
+      offset: below ? below.cy - below.anchorY : 0,
+      gap: handlePairGap(options),
+      rotate: false,
+    }),
+    scale,
+    radius: (pairRadiusPx(phone) * handleScale) / scale,
+    placeKey: above && below ? [above.cx, above.cy, below.cy, scale, hidden].join() : "",
+    paused: () => hidden,
+  });
+  if (!above || !below) return null;
+  return (
+    <GripDisc
+      {...press}
+      node={node}
+      at={place.move!}
+      scale={scale}
+      handleScale={handleScale}
+      phone={phone}
+      hidden={hidden}
+    />
   );
 }
