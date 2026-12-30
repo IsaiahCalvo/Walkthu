@@ -9,7 +9,7 @@ vi.mock("@/lib/suite/project-job-file", () => ({ makeProjectJobFile: whole }));
 vi.mock("@/lib/suite/job-file", () => ({ fetchJobFile: async (id: string) => ({ blob: new Blob([id]), name: null, left: "", notSent: "" }) }));
 vi.mock("./project-data", () => ({ readProjectWalks: async () => [{ id: "w1", name: "Level 1" }, { id: "w2", name: "Level 2" }] }));
 
-import { SendProjectDialog } from "./project-send";
+import { SEND_TOAST, SendProjectDialog, sendWalkTo } from "./project-send";
 
 const project = { id: "p1", name: "Maple School" } as Parameters<typeof SendProjectDialog>[0]["project"];
 
@@ -37,4 +37,15 @@ it("sends one picked document by itself", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   await waitFor(() => expect(upload).toHaveBeenCalledWith(expect.objectContaining({ sourceId: "w2", title: "Level 2", targetApp: "plot" })));
   expect(whole).not.toHaveBeenCalled();
+});
+
+it("says what came of it in the place of the message before", async () => {
+  const toast = vi.fn();
+  upload.mockRejectedValue(new Error("no"));
+  await sendWalkTo("plot", "p1", { id: "w2", name: "Level 2" }, toast);
+  expect(toast).toHaveBeenCalledWith(expect.objectContaining({ kind: "error", replaces: SEND_TOAST }));
+  toast.mockClear();
+  upload.mockResolvedValue("t1");
+  await sendWalkTo("plot", "p1", { id: "w2", name: "Level 2" }, toast);
+  expect(toast).toHaveBeenCalledWith(expect.objectContaining({ kind: "ok", replaces: SEND_TOAST }));
 });

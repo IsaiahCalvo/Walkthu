@@ -2065,6 +2065,20 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   100% { --settings-tabs-fade-start: 64px; --settings-tabs-fade-end: 0px; }
 }
 @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
+  /* A window stands clear of the clock, the camera and the home bar, and
+     scrolls when it is taller than that. Export PDF fills the screen and keeps
+     its own margins. */
+  .dialog-scrim:not(:has(> .xpdf-card)) {
+    padding: max(16px, calc(8px + var(--app-safe-top))) max(16px, var(--app-safe-right)) max(16px, calc(8px + var(--app-safe-bottom))) max(16px, var(--app-safe-left));
+  }
+  .dialog-scrim > :is([role="dialog"], [role="alertdialog"], form):not(.xpdf-card) {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  .dialog-native {
+    top: calc(50% + (var(--app-safe-top) - var(--app-safe-bottom)) / 2);
+    max-height: calc(100dvh - 16px - var(--app-safe-top) - var(--app-safe-bottom));
+  }
   [role="dialog"][aria-labelledby="settings-dialog-title"] {
     height: 100dvh;
   }
@@ -2874,7 +2888,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
    KAL-907 round 5). */
 .home-details-scrim {
   position: fixed; inset: 0; z-index: 260; display: flex; align-items: flex-end;
-  padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 12px max(12px, var(--app-safe-right)) calc(12px + env(safe-area-inset-bottom, 0px)) max(12px, var(--app-safe-left));
   background: var(--scrim);
   overscroll-behavior: contain; touch-action: none;
   animation: wt-fade-in var(--motion-dialog, 120ms) ease-out;

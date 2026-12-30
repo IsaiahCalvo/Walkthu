@@ -32,7 +32,7 @@ import { inStoredOrder } from "./home-sortable";
 import { HomeIcon } from "./home-icons";
 import { ManageTeamDialog, type HomeAccount } from "./manage-team-dialog";
 import { ProjectSettingsDialog } from "./project-settings-dialog";
-import { APP_NAMES, SendProjectDialog, sendWalkTo, type SendApp } from "./project-send";
+import { APP_NAMES, SEND_TOAST, SendProjectDialog, sendWalkTo, type SendApp } from "./project-send";
 import { PLAN_LIMIT_MS, projectLimitFor, readProjectWalks } from "./project-data";
 import { useProjectTeams } from "./project-people";
 import { ProjectTeamColumn } from "./project-team";
@@ -414,7 +414,7 @@ function ProjectsPanelBody({
   const send = (entry: ProjectEntry, app: SendApp) => {
     const walks = walksIn(entry);
     if (walks?.length === 1) {
-      toast.show({ text: `Sending to ${APP_NAMES[app]}…`, duration: 60_000 });
+      toast.show({ text: `Sending to ${APP_NAMES[app]}…`, duration: 60_000, replaces: SEND_TOAST });
       void sendWalkTo(app, entry.id, walks[0], toast.show);
     } else setSending({ project: entry, app });
   };
