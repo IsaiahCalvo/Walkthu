@@ -13,6 +13,8 @@ export type AnnotationMutationGate = {
   takeTurn: () => Promise<void> | null;
   /** True while a caller is in line. The gate is not free for an undo then. */
   hasWaiting: () => boolean;
+  /** How many have asked for a turn so far: the same number means nobody got in line since. */
+  asked: () => number;
   onRelease?: (listener: () => void) => () => void;
 };
 
@@ -20,6 +22,7 @@ export function useAnnotationMutationGate(): AnnotationMutationGate {
   const busyRef = useRef(false);
   const releaseListenersRef = useRef(new Set<() => void>());
   const lineRef = useRef<Array<() => void>>([]);
+  const askedRef = useRef(0);
   return useMemo(
     () => ({
       isBusy: () => busyRef.current,
@@ -45,6 +48,7 @@ export function useAnnotationMutationGate(): AnnotationMutationGate {
         });
       },
       takeTurn: () => {
+        askedRef.current += 1;
         if (!busyRef.current && lineRef.current.length === 0) {
           busyRef.current = true;
           return null;
@@ -54,6 +58,7 @@ export function useAnnotationMutationGate(): AnnotationMutationGate {
         });
       },
       hasWaiting: () => lineRef.current.length > 0,
+      asked: () => askedRef.current,
       onRelease: (listener: () => void) => {
         releaseListenersRef.current.add(listener);
         return () => {

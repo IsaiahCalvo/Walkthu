@@ -22,12 +22,31 @@ export type HistoryReplayResult<TPayload> =
   /** `gone`: what it would change is no longer as it left it, so it can never run. */
   | { ok: false; gone?: true };
 
+/** A change on the page whose save has not made its undo step yet. */
+export type StepBeingSaved = {
+  /** Changes with the same group end up in one undo step. */
+  groupId: string | null;
+  /** Shows the page as if this change were undone, or with false as it is. */
+  showUndone: (undone: boolean) => void;
+};
+
+/** Undo pressed while a change was still being saved: its place in the line of saves. */
+type UndoInLine = {
+  directions: ("undo" | "redo")[];
+  /** What each Undo in `directions` took off the page already. */
+  shown: StepBeingSaved[][];
+  scopeEpoch: object;
+  /** The line as it was behind this one. */
+  asked: number;
+};
+
 export function useUndoStack<TPayload>({
   walkthroughId,
   ownsActiveViewer,
   apply,
   mutationGate,
   beforeReplay,
+  beforeWait,
   show,
 }: {
   walkthroughId: string;
@@ -38,6 +57,8 @@ export function useUndoStack<TPayload>({
   ) => Promise<HistoryReplayResult<TPayload>>;
   mutationGate?: AnnotationMutationGate;
   beforeReplay?: () => void;
+  /** An Undo is about to get in line behind the saves: what it is for must be in line first. */
+  beforeWait?: () => void;
   /**
    * Shows a step before its turn to be saved, or with `back` takes it off the
    * page again. False when this kind of step can't be shown early.
@@ -63,11 +84,13 @@ export function useUndoStack<TPayload>({
   }));
   const historyRef = useRef(snapshot.history);
   const busyRef = useRef(false);
-  const pendingReplayRef = useRef<{
-    directions: ("undo" | "redo")[];
-    scopeKey: string;
-    scopeEpoch: object;
-  } | null>(null);
+  const inLineRef = useRef<UndoInLine | null>(null);
+  const beingSavedRef = useRef<StepBeingSaved[]>([]);
+  // Those of them that the page shows undone.
+  const shownUndoneRef = useRef(new Set<StepBeingSaved>());
+  // Steps made so far, and how many there were when the gate was last let go.
+  const stepsMadeRef = useRef(0);
+  const stepsAtReleaseRef = useRef(0);
   // What came in while an Undo or Redo was running, in the order it came: steps
   // that were saved, and more presses. Each takes its turn after it.
   const waitingRef = useRef<
@@ -75,7 +98,6 @@ export function useUndoStack<TPayload>({
       | { commit: () => void }
       | {
           direction: "undo" | "redo";
-          behindMarks: boolean;
           done: () => void;
           /** The step the page shows already, though its save still waits. */
           shown: AnnotationHistoryCommand<TPayload> | null;
@@ -117,7 +139,7 @@ export function useUndoStack<TPayload>({
     return any;
   }, []);
   const replayRef = useRef<
-    (direction: "undo" | "redo", ownTurn?: boolean) => Promise<void>
+    (direction: "undo" | "redo", place?: "first" | "holds the gate") => Promise<void>
   >(async () => {});
   const localMutationGate = useAnnotationMutationGate();
   const gate = mutationGate ?? localMutationGate;
@@ -154,12 +176,12 @@ export function useUndoStack<TPayload>({
     mountedRef.current = true;
     historyRef.current = emptyAnnotationHistory();
     busyRef.current = false;
-    pendingReplayRef.current = null;
+    inLineRef.current = null;
     return () => {
       mountedRef.current = false;
       historyRef.current = emptyAnnotationHistory();
       busyRef.current = false;
-      pendingReplayRef.current = null;
+      inLineRef.current = null;
       runningRef.current = null;
       takeOffShown();
       for (const waiting of waitingRef.current.splice(0)) {
@@ -170,46 +192,72 @@ export function useUndoStack<TPayload>({
 
   useLayoutEffect(() => {
     return gate.onRelease?.(() => {
-      const key = renderedScopeKeyRef.current;
-      const epoch = renderedScopeEpochRef.current;
-      queueMicrotask(() => {
-        const pending = pendingReplayRef.current;
-        // More marks are still in line: the undo waits for the last of them.
-        if (!pending || gate.hasWaiting()) return;
-        // If the released mutation did not commit a history step (e.g. create or
-        // update failed and rolled back), drop the queued undo so we never undo
-        // an older step the user did not target.
-        if (pending.scopeKey === key && pending.scopeEpoch === epoch) {
-          pendingReplayRef.current = null;
-        }
-      });
+      stepsAtReleaseRef.current = stepsMadeRef.current;
     });
   }, [gate]);
 
-  const schedulePendingReplayIfReady = useCallback(() => {
-    const pending = pendingReplayRef.current;
-    if (
-      !pending ||
-      gate.isBusy() ||
-      gate.hasWaiting() ||
-      pending.scopeKey !== scopeKey ||
-      pending.scopeEpoch !== scopeEpoch
-    ) {
-      return;
-    }
-    pendingReplayRef.current = null;
-    queueMicrotask(() => {
-      if (
-        !mountedRef.current ||
-        renderedScopeKeyRef.current !== scopeKey ||
-        renderedScopeEpochRef.current !== scopeEpoch
-      ) {
+  const beginStep = useCallback((step: StepBeingSaved) => {
+    beingSavedRef.current.push(step);
+    return () => {
+      beingSavedRef.current = beingSavedRef.current.filter((other) => other !== step);
+    };
+  }, []);
+
+  const showAsUndone = useCallback((step: StepBeingSaved, undone: boolean) => {
+    if (undone) shownUndoneRef.current.add(step);
+    else shownUndoneRef.current.delete(step);
+    step.showUndone(undone);
+  }, []);
+
+  /**
+   * An Undo pressed while a change is still being saved. It runs right after
+   * that save, ahead of whatever is drawn after the press, and the page shows
+   * it at once.
+   */
+  const waitInLine = useCallback(
+    (direction: "undo" | "redo") => {
+      if (direction === "undo") beforeWait?.();
+      let place = inLineRef.current;
+      if (place && (place.scopeEpoch !== scopeEpoch || place.asked !== gate.asked())) place = null;
+      if (!place) {
+        // A new step leaves nothing to redo, so a redo only counts after an undo.
+        if (direction === "redo") return;
+        const turn = gate.takeTurn();
+        const mine: UndoInLine = { directions: [], shown: [], scopeEpoch, asked: gate.asked() };
+        void (async () => {
+          await turn;
+          if (inLineRef.current === mine) inLineRef.current = null;
+          for (const step of mine.shown.flat().reverse()) showAsUndone(step, false);
+          // The save ahead of it failed or changed nothing: never undo an older
+          // step than the one the person meant.
+          if (
+            !mountedRef.current ||
+            renderedScopeEpochRef.current !== scopeEpoch ||
+            (turn && stepsMadeRef.current === stepsAtReleaseRef.current)
+          ) {
+            gate.release();
+            return;
+          }
+          // The first one starts now, and the others wait for it.
+          mine.directions.forEach((next, index) =>
+            void replayRef.current(next, index === 0 ? "holds the gate" : "first"));
+        })();
+        inLineRef.current = mine;
+        place = mine;
+      }
+      place.directions.push(direction);
+      if (direction === "redo") {
+        for (const step of place.shown.pop() ?? []) showAsUndone(step, false);
         return;
       }
-      // The first one starts now, and the others wait for it in line.
-      for (const direction of pending.directions) void replayRef.current(direction);
-    });
-  }, [gate, scopeEpoch, scopeKey]);
+      const left = beingSavedRef.current.filter((step) => !shownUndoneRef.current.has(step));
+      const newest = left.at(-1);
+      const steps = left.filter((step) => step === newest || (newest?.groupId && step.groupId === newest.groupId));
+      for (const step of [...steps].reverse()) showAsUndone(step, true);
+      place.shown.push(steps);
+    },
+    [beforeWait, gate, scopeEpoch, showAsUndone],
+  );
 
   const commit = useCallback(
     (
@@ -251,6 +299,7 @@ export function useUndoStack<TPayload>({
       if (snapshot.scopeEpoch !== scopeEpoch) {
         historyRef.current = emptyAnnotationHistory();
       }
+      stepsMadeRef.current += 1;
       const current = historyRef.current;
       const top = current.past[current.past.length - 1];
       const merged =
@@ -265,16 +314,13 @@ export function useUndoStack<TPayload>({
           ),
           scopeEpoch,
         );
-        schedulePendingReplayIfReady();
         return;
       }
       replaceHistory(pushConfirmedHistory(current, command), scopeEpoch);
-      schedulePendingReplayIfReady();
     },
     [
       gate,
       replaceHistory,
-      schedulePendingReplayIfReady,
       scopeEpoch,
       scopeKey,
       snapshot.scopeEpoch,
@@ -328,36 +374,31 @@ export function useUndoStack<TPayload>({
   );
 
   const replay = useCallback(
-    async (direction: "undo" | "redo", ownTurn = false) => {
+    async (direction: "undo" | "redo", place?: "first" | "holds the gate") => {
       if (scopeKey === null) return;
-      if (busyRef.current) {
+      const holdsGate = place === "holds the gate";
+      if (busyRef.current && (place || !gate.hasWaiting())) {
         // A press while the one before it is still saving is never lost.
         // Its step shows at once, where it can: on a slow connection five
         // presses took as long as five saves to be seen.
         const step = stepInLine(direction);
         const shown = step && showRef.current?.(direction, step, false) ? step : null;
         await new Promise<void>((done) => {
-          waitingRef.current.push({ direction, behindMarks: gate.hasWaiting(), done, shown });
+          waitingRef.current.push({ direction, done, shown });
         });
         return;
       }
-      if (gate.isBusy() || (gate.hasWaiting() && !ownTurn)) {
-        // Queue an undo pressed while an optimistic annotation mutation is still
-        // saving so it drains immediately once that mutation commits its step.
-        // A new step leaves nothing to redo, so a redo only counts after an undo.
-        const pending = pendingReplayRef.current;
-        if (pending?.scopeKey === scopeKey && pending.scopeEpoch === scopeEpoch) {
-          pending.directions.push(direction);
-        } else if (direction === "undo") {
-          pendingReplayRef.current = { directions: [direction], scopeKey, scopeEpoch };
-        }
+      if (!holdsGate && (gate.isBusy() || (gate.hasWaiting() && !place))) {
+        waitInLine(direction);
         return;
       }
-      pendingReplayRef.current = null;
       if (snapshot.scopeEpoch !== scopeEpoch) historyRef.current = emptyAnnotationHistory();
       const popped = popHistory(historyRef.current, direction);
-      if (!popped || popped.entry.command.walkthroughId !== scopeKey) return;
-      if (!gate.tryAcquire()) return;
+      if (!popped || popped.entry.command.walkthroughId !== scopeKey) {
+        if (holdsGate) gate.release();
+        return;
+      }
+      if (!holdsGate && !gate.tryAcquire()) return;
       busyRef.current = true;
       runningRef.current = { direction, entry: popped.entry };
       const replayScopeKey = scopeKey;
@@ -388,6 +429,7 @@ export function useUndoStack<TPayload>({
           : null;
       const current = historyRef.current;
       if (result.ok) {
+        stepsMadeRef.current += 1;
         replaceHistory(
           updatedEntry
             ? direction === "undo"
@@ -417,7 +459,7 @@ export function useUndoStack<TPayload>({
           waiting.done();
         } else {
           // Marks drawn after this press must not get in before it.
-          void replayRef.current(waiting.direction, !waiting.behindMarks).then(waiting.done);
+          void replayRef.current(waiting.direction, "first").then(waiting.done);
           if (busyRef.current) {
             // It put its marks where this one step leaves them. One that the
             // presses behind it change too must not jump back there meanwhile.
@@ -441,6 +483,7 @@ export function useUndoStack<TPayload>({
       snapshot.scopeEpoch,
       stepInLine,
       takeOffShown,
+      waitInLine,
     ],
   );
 
@@ -460,6 +503,7 @@ export function useUndoStack<TPayload>({
 
   return {
     commit,
+    beginStep,
     reconcile,
     undo: useCallback(() => replay("undo"), [replay]),
     redo: useCallback(() => replay("redo"), [replay]),
