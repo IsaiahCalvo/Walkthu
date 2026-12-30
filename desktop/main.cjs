@@ -9,7 +9,7 @@ const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, screen, sessio
 const fs = require("node:fs");
 const path = require("node:path");
 const config = require("./app.config.cjs");
-const { isAppUrl, windowMayShow, newWindow, browserUserAgent, siteFile, windowSizes } = require("./policy.cjs");
+const { isAppUrl, windowMayShow, newWindow, browserUserAgent, siteFile, fitScreen } = require("./policy.cjs");
 
 // Tests point the packaged app at a site on their own machine.
 const ORIGIN = process.env.KALVOE_DESKTOP_ORIGIN || config.origin;
@@ -33,10 +33,9 @@ function savedBounds() {
     // Left on a screen that is gone: start in the usual place.
     const seen = saved.x < area.x + area.width - 80 && saved.x + saved.width > area.x + 80
       && saved.y >= area.y - 20 && saved.y < area.y + area.height - 80;
-    const sizes = windowSizes(saved, area);
-    return seen ? { ...saved, ...sizes } : { ...sizes, maximized: saved.maximized };
+    return { ...(seen ? { x: saved.x, y: saved.y } : {}), ...fitScreen(saved.width, saved.height, area), maximized: saved.maximized };
   } catch {
-    return windowSizes({}, screen.getPrimaryDisplay().workArea);
+    return fitScreen(1440, 900, screen.getPrimaryDisplay().workArea);
   }
 }
 function saveBounds() {
@@ -122,8 +121,13 @@ function guard(contents) {
 
 async function createWindow() {
   const { maximized, ...bounds } = savedBounds();
+  // The smallest window fits the largest screen, so its foot is never out of reach.
+  const areas = screen.getAllDisplays().map((each) => each.workArea);
+  const least = fitScreen(900, 600, { width: Math.max(...areas.map((each) => each.width)), height: Math.max(...areas.map((each) => each.height)) });
   win = new BrowserWindow({
     ...bounds,
+    minWidth: least.width,
+    minHeight: least.height,
     show: false,
     title: config.name,
     backgroundColor: "#131315",

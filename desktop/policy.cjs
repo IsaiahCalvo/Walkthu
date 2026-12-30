@@ -65,15 +65,7 @@ function siteFile(url) {
   return /\.[a-z0-9]+$/i.test(path) ? path.replace(/^\/+/, "") : "index.html";
 }
 
-/** The window's size and its smallest size, never more than the screen has: a
-    full HD laptop at 200% is 960 x 540, and a taller window hid its own foot. */
-function windowSizes({ width = 1440, height = 900 }, area) {
-  return {
-    width: Math.min(width, area.width),
-    height: Math.min(height, area.height),
-    minWidth: Math.min(900, area.width),
-    minHeight: Math.min(600, area.height),
-  };
-}
+/** A size no larger than the screen's free area: a full HD laptop at 200% is 960 by 540 (KAL-1056). */
+const fitScreen = (width, height, area) => ({ width: Math.min(width, area?.width || width), height: Math.min(height, area?.height || height) });
 
-module.exports = { isAppUrl, windowMayShow, newWindow, browserUserAgent, siteFile, windowSizes };
+module.exports = { isAppUrl, windowMayShow, newWindow, browserUserAgent, siteFile, fitScreen };

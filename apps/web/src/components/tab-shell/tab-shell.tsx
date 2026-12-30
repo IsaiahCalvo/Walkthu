@@ -23,7 +23,7 @@ import { OpeningNameProvider, WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughGone, WalkthroughLoadFailure } from "./walkthrough-load-failure";
 import { SharedWalkAccess } from "./shared-walk-access";
 import { closeTabAndActivateFallback, closeTabsAndActivateFallback } from "./tab-shell-close";
-import { layerPresence, useLayerFadeOver } from "./use-layer-fade-over";
+import { homeLayerPresence, layerPresence, useLayerFadeOver } from "./use-layer-fade-over";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
 import { loadFailureWords } from "@/lib/desktop/desktop-app";
@@ -157,11 +157,15 @@ export function TabShell({ user, isNightly, children }: Props) {
     ROUTE_LAYER,
     cachedHomeChildren !== null,
   );
-  const routeLayer = layerPresence(ROUTE_LAYER, activeLayerKey, leavingLayerKey);
+  const routeLayer = homeLayerPresence(ROUTE_LAYER, activeLayerKey, leavingLayerKey);
   const openingLayer = layerPresence(OPENING_LAYER, activeLayerKey, leavingLayerKey);
   // "Walkthrough" is a tab whose name has not arrived yet (tab-state.ts).
   const openingName =
     activeTab?.kind === "walkthrough" && activeTab.name !== "Walkthrough" ? activeTab.name : undefined;
+
+  const heldHome = activeWalkthroughId ? cachedHomeChildren : children;
+  // The walk's loading or failed screen is up in Home's own layer.
+  const walkOverHome = Boolean(activeWalkthroughId) && !hasActiveWalkthroughViewer && !openingOnItsOwn;
 
   const closeTabWithViewerCleanup = (index: number) => {
     closeTabAndActivateFallback({
@@ -268,9 +272,22 @@ export function TabShell({ user, isNightly, children }: Props) {
           aria-hidden={routeLayer.ariaHidden}
           inert={routeLayer.inert}
         >
-          {(activeWalkthroughId && hasActiveWalkthroughViewer) || openingOnItsOwn ? (
-            <StaysHome>{cachedHomeChildren}</StaysHome>
-          ) : isActiveWalkthroughWarming ? (
+          {/* Home stays up behind a walk, as Survey's does: taken down and built
+              again it lost your place in the list, and a long one stalled the
+              way in and the way back. */}
+          {heldHome ? (
+            <div
+              className="absolute inset-0 min-h-0 flex flex-col"
+              style={walkOverHome ? { visibility: "hidden", contentVisibility: "hidden" } : undefined}
+              aria-hidden={walkOverHome || undefined}
+              inert={walkOverHome}
+            >
+              <OpeningNameProvider value={openingName}>
+                <StaysHome walkOpen={Boolean(activeWalkthroughId)}>{heldHome}</StaysHome>
+              </OpeningNameProvider>
+            </div>
+          ) : null}
+          {!walkOverHome ? null : isActiveWalkthroughWarming ? (
             <WalkthroughLoading
               name={openingName}
             />

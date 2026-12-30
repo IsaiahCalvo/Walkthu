@@ -144,3 +144,17 @@ export function layerPresence(key: string, activeKey: string, leavingKey: string
     inert: undefined,
   } as const;
 }
+
+/**
+ * Home's layer. Behind a walk it is not laid out or styled at all: with 770
+ * files its rows made every change to the whole page (a drag's cursor, a
+ * panel) cost 40 ms where the walk alone costs 12. It keeps its rows, its
+ * words and its scroll, and `visibility` still hides it where a browser does
+ * not know the other rule.
+ */
+export function homeLayerPresence(key: string, activeKey: string, leavingKey: string | null) {
+  const layer = layerPresence(key, activeKey, leavingKey);
+  return layer.style.visibility === "hidden"
+    ? { ...layer, style: { ...layer.style, contentVisibility: "hidden" as const } }
+    : layer;
+}

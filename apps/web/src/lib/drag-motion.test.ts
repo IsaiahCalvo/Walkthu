@@ -74,7 +74,7 @@ describe("drag motion", () => {
 });
 
 describe("useDragCursor", () => {
-  it("marks <html> while any drag is lifted, and clears it after the last", () => {
+  it("marks <html> while any drag is lifted, and clears it once the last drop is drawn", async () => {
     const root = document.documentElement;
     const a = renderHook(({ on }) => useDragCursor(on), { initialProps: { on: false } });
     expect(root.hasAttribute("data-drag-cursor")).toBe(false);
@@ -84,7 +84,7 @@ describe("useDragCursor", () => {
     a.rerender({ on: false });
     expect(root.hasAttribute("data-drag-cursor")).toBe(true);
     b.unmount();
-    expect(root.hasAttribute("data-drag-cursor")).toBe(false);
+    await vi.waitFor(() => expect(root.hasAttribute("data-drag-cursor")).toBe(false));
     a.unmount();
   });
 });
