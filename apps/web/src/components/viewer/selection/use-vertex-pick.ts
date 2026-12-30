@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { insertPolyPoint, removePolyPoint, type EditablePoly } from "../stroke-layer/poly-edit";
+import { isSameMark } from "../stroke-layer/stroke-layer-model";
 
 type Vertex = { annotationId: string; index: number };
 /** A spot on a side: from corner `side` to the next, `t` of the way. */
@@ -38,8 +39,8 @@ export function useVertexPick(
     setFocused({ annotationId, index: side + 1 });
     setMenu(null);
   }, []);
-  const focusedLive = focused && focused.annotationId === shapeId ? focused : null;
-  const menuLive = menu && menu.annotationId === shapeId ? menu : null;
+  const focusedLive = focused && isSameMark(focused.annotationId, shapeId) ? focused : null;
+  const menuLive = menu && isSameMark(menu.annotationId, shapeId) ? menu : null;
   // Delete or Backspace removes the picked corner, not the whole shape.
   // Capture phase so the viewer's delete-selection shortcut stays out.
   useEffect(() => {

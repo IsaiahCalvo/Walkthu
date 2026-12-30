@@ -177,7 +177,7 @@ describe("New / Import", () => {
   it("makes 10 pages of notebook paper in one tap, under a free name", async () => {
     const onFile = vi.fn();
     const onClose = vi.fn();
-    render(<NewDocumentPicker onClose={onClose} onFile={onFile} onNewDocument={vi.fn()} onNewProject={vi.fn()} existingNames={["Notebook paper.pdf"]} />);
+    render(<NewDocumentPicker onClose={onClose} onFile={onFile} existingNames={["Notebook paper.pdf"]} />);
     fireEvent.click(button("Notebook paper"));
     expect(button("Notebook paper").disabled).toBe(true);
     await waitFor(() => expect(onFile).toHaveBeenCalledTimes(1));
@@ -190,20 +190,23 @@ describe("New / Import", () => {
   it("makes a template in the size, pages and turn picked, into the project it was opened from", async () => {
     const onFile = vi.fn();
     const project = { id: "p1", name: "School", role: "owner" };
-    render(<NewDocumentPicker project={project} onClose={vi.fn()} onFile={onFile} onNewDocument={vi.fn()} />);
-    fireEvent.click(button("Other templates"));
+    render(<NewDocumentPicker project={project} onClose={vi.fn()} onFile={onFile} />);
+    fireEvent.click(button("Landscape"));
+    fireEvent.click(button("More papers"));
     const dialog = screen.getByRole("dialog", { name: "New from template" });
     expect(within(dialog).getAllByRole("radiogroup").map((group) => group.getAttribute("aria-label")))
       .toEqual(["Notetaking", "Grids and graphs", "Music", "Orientation"]);
     const name = within(dialog).getByLabelText<HTMLInputElement>("Name");
-    expect(name.value).toBe("Notebook paper");
+    expect(name.value).toBe("Blank document");
+    expect(within(dialog).getAllByRole("radio").length).toBe(19 + 2);
+    // It starts on the turn picked in the window before it.
+    expect(within(dialog).getByRole("radio", { name: "Landscape" }).getAttribute("aria-checked")).toBe("true");
     fireEvent.click(within(dialog).getByRole("radio", { name: "Isometric" }));
     expect(name.value).toBe("Isometric");
     fireEvent.change(name, { target: { value: "Stair sketch" } });
     fireEvent.click(within(dialog).getByRole("radio", { name: "Hexagons" }));
     expect(name.value).toBe("Stair sketch");
     fireEvent.change(within(dialog).getByLabelText("Pages"), { target: { value: "2" } });
-    fireEvent.click(within(dialog).getByRole("radio", { name: "Landscape" }));
     const create = within(dialog).getByRole<HTMLButtonElement>("button", { name: "Create" });
     act(() => { create.click(); create.click(); });
     await waitFor(() => expect(onFile).toHaveBeenCalledTimes(1));
@@ -216,8 +219,8 @@ describe("New / Import", () => {
   });
 
   it("offers no papers where nothing can be created", () => {
-    render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} initialSource="survey" onNewDocument={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: "Notebook paper", hidden: true })).toBeNull();
+    render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} initialSource="survey" />);
+    expect(document.querySelector("[data-new-paper]")).toBeNull();
   });
 
   it("names the project under each file, and still lists the files when the names don't come", async () => {
@@ -227,7 +230,7 @@ describe("New / Import", () => {
     ] };
     db.order.mockResolvedValueOnce(files);
     db.in.mockResolvedValueOnce({ data: [{ id: "p1", name: "School fit-out" }] });
-    render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} />);
+    render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} initialSource="survey" />);
     const line = (name: string) => screen.getByText(name).closest("li")!.querySelector("small")?.textContent;
     await screen.findByText("Level 1");
     expect(line("Level 1")).toBe("School fit-out");
@@ -235,7 +238,7 @@ describe("New / Import", () => {
     cleanup();
     db.order.mockResolvedValueOnce(files);
     db.in.mockRejectedValueOnce(new Error("no"));
-    render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} />);
+    render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} initialSource="survey" />);
     await screen.findByText("Level 1");
     expect(line("Level 1")).toBeUndefined();
   });

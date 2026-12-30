@@ -1,5 +1,6 @@
 "use client";
 
+import { matchesSearch } from "@/lib/search-match";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DIALOG_FOOT, buttonClass } from "@/components/dialog-look";
 import { ValueSelect } from "@/components/ui/value-select";
@@ -106,7 +107,7 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
   const words = search.trim().toLowerCase();
   const added = (member: TeamMember) => Date.parse(member.addedAt ?? "") || 0;
   const shown = members
-    .filter((member) => `${teamMemberName(member)} ${member.email ?? ""}`.toLowerCase().includes(words))
+    .filter((member) => matchesSearch(`${teamMemberName(member)} ${member.email ?? ""}`, words))
     .sort((a, b) => {
       const sign = !sort || sort.up ? 1 : -1;
       if (sort?.key === "name") return sign * teamMemberName(a).localeCompare(teamMemberName(b));
@@ -114,7 +115,7 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
       return sign * (rank(a.role) - rank(b.role)) || added(a) - added(b);
     });
   const inviteName = (invite: ProjectInvite) => invite.target_email || "Link invite";
-  const shownInvites = pending.filter((invite) => inviteName(invite).toLowerCase().includes(words));
+  const shownInvites = pending.filter((invite) => matchesSearch(inviteName(invite), words));
   const pickable = canManage ? shown.filter((member) => !member.creator) : [];
   const picked = pickable.filter((member) => picks.has(member.userId));
   const allPicked = pickable.length > 0 && picked.length === pickable.length;

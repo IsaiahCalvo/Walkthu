@@ -129,7 +129,7 @@ describe("ViewerShareMenu", () => {
     expect(screen.getByRole("menuitem", { name: "Export Excel (.xlsx)" })).toBeTruthy();
 
     fireEvent.click(
-      screen.getByRole("menuitem", { name: "Share…" }),
+      screen.getByRole("menuitem", { name: "Invite people or copy link…" }),
     );
     expect(screen.getByRole("dialog").textContent).toBe("Share dialog");
   });

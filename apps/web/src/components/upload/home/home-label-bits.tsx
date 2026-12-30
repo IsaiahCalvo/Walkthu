@@ -2,7 +2,7 @@
 
 import { useState, type MouseEvent } from "react";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
-import { allLabels, hasLabel, parseLabelInput, type LabelsByDoc } from "./home-labels";
+import { allLabels, hasLabel, limitLabelInput, parseLabelInput, type LabelsByDoc } from "./home-labels";
 import { HomePopover, type AnchorRect } from "./home-popover";
 
 /** The 12px tag glyph Survey puts before "Add label" and on each rail label. */
@@ -12,6 +12,16 @@ export function LabelGlyph({ size = 12 }: { size?: number }) {
       <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
       <circle cx="7.5" cy="7.5" r="1" fill="currentColor" />
     </svg>
+  );
+}
+
+/** One label as a chip. The words have a box of their own, so a long one ends
+ * in "…". */
+export function LabelChip({ label }: { label: string }) {
+  return (
+    <span className="home-tag-chip">
+      <span className="home-tag-chip__text">{label}</span>
+    </span>
   );
 }
 
@@ -46,7 +56,7 @@ export function LabelCell({
     >
       {labels.length ? (
         <>
-          {shown.map((label) => <span key={label} className="home-tag-chip">{label}</span>)}
+          {shown.map((label) => <LabelChip key={label} label={label} />)}
           {more > 0 ? <span className="home-tag-chip is-more">+{more}</span> : null}
         </>
       ) : (
@@ -96,7 +106,9 @@ export function LabelPopover({
   const known = [...kept, ...missing].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base", numeric: true }));
   const onAll = (label: string) => ids.length > 0 && ids.every((id) => hasLabel(labelsByDoc.get(id), label));
   const submit = () => {
-    const labels = parseLabelInput(text);
+    // A label you already have keeps its own spelling: typing "electrical"
+    // puts "Electrical" on, never a second one beside it.
+    const labels = parseLabelInput(text).map((label) => known.find((name) => name.toLowerCase() === label.toLowerCase()) ?? label);
     if (!labels.length) return;
     onAdd(ids, labels);
     setText("");
@@ -114,7 +126,7 @@ export function LabelPopover({
       >
         <input
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => setText(limitLabelInput(event.target.value))}
           placeholder="Separate labels with commas"
           aria-label="New labels"
           maxLength={400}
@@ -141,7 +153,7 @@ export function LabelPopover({
                 className={`home-tag-chip is-toggle${on ? " is-on" : ""}`}
                 onClick={() => (on ? onRemove(ids, label) : onAdd(ids, [label]))}
               >
-                {label}
+                <span className="home-tag-chip__text">{label}</span>
               </button>
             );
           })}
