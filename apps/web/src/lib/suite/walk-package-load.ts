@@ -29,7 +29,7 @@ const BUCKET = "walkthrough-assets";
 const FLOOR_SELECT =
   "*,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height,source_asset_id,deleted_at)";
 const NODE_SELECT =
-  "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id";
+  "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_at,created_during_recording_id";
 
 /**
  * Everything a walk's `.kvjob` file needs, read with the person's own client,
@@ -54,7 +54,7 @@ export async function loadWalkPackageInput(
       .order("level_index");
   // Read in pages: Supabase cuts each answer at 1,000 rows without an error,
   // and a big walk's file would leave Nodes and photos out in silence.
-  const readNodes = readCuePages<RawNode>((start, end) => {
+  const readNodes = readCuePages<RawNode & { created_at?: string | null }>((start, end) => {
     const query = supabase
       .from("nodes")
       .select(NODE_SELECT)
@@ -110,8 +110,9 @@ export async function loadWalkPackageInput(
     notes.push(note);
     notesByNodeId.set(row.node_id, notes);
   }
+  const madeAt = new Map((nodesResult.data ?? []).map((row) => [row.id, row.created_at]));
   const nodes = withSuiteFields(mapNodes(nodesResult.data ?? [], new Map()), suite.nodeFields);
-  const [categories, marks, formValues] = await Promise.all([
+  const [categories, marks, formValues, firstNodes] = await Promise.all([
     loadCategories(
       supabase,
       [...new Set(nodes.map((node) => node.nodeTypeId).filter((id): id is string => Boolean(id)))],
@@ -119,6 +120,7 @@ export async function loadWalkPackageInput(
     ),
     loadPackageMarks(supabase, walkthroughId, Boolean(walk.copied_from), ownerId),
     loadFormValues(supabase, walkthroughId),
+    walk.copied_from ? loadFirstNodes(supabase, walkthroughId, ownerId) : new Map<string, string>(),
   ]);
   const floors = (floorsResult.data as WalkPackageFloor[] | null) ?? [];
   const mayRead = (storagePath: string) =>
@@ -140,7 +142,7 @@ export async function loadWalkPackageInput(
     floors,
     pageOrder: parsePageOrder(walk.page_order),
     nodes: nodes.map((node) => ({
-      ...node, floorId: node.floor_id, nodeTypeId: node.nodeTypeId ?? null,
+      ...node, floorId: node.floor_id, nodeTypeId: node.nodeTypeId ?? null, copiedFrom: firstNodes.get(node.id), createdAt: madeAt.get(node.id),
       notes: notesByNodeId.get(node.id),
     })),
     categories,
@@ -184,6 +186,17 @@ async function loadPackageMarks(supabase: SupabaseServerClient, walkthroughId: s
     marks.push(...rows);
     if (rows.length < pageSize) return namedByFirst(marks);
   }
+}
+
+/** For a duplicated walk, the first walk's node each one is a copy of. A database without the column has none kept. */
+async function loadFirstNodes(supabase: SupabaseServerClient, walkthroughId: string, ownerId?: string): Promise<Map<string, string>> {
+  const { data } = await readCuePages<{ id: string; copied_from: string }>((start, end) => {
+    const query = supabase.from("nodes").select("id,copied_from")
+      .eq("walkthrough_id", walkthroughId).is("deleted_at", null).not("copied_from", "is", null)
+      .order("id").range(start, end);
+    return ownerId ? query.eq("owner_id", ownerId) : query;
+  });
+  return new Map((data ?? []).map((row) => [row.id, row.copied_from]));
 }
 
 /** What people typed into the walk's PDF forms. The walk itself is checked first (RLS, or its owner). */
