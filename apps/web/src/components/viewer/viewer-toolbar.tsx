@@ -16,8 +16,8 @@ import { useBackLayer } from "@/lib/back-layer";
 import { setSignatureCardOpen, useSignatureCardOpen } from "@/vendor/survey-viewer/src/components/insertCardStore.js";
 import { AUDIO_NOTE_OPEN_EVENT } from "@/vendor/survey-viewer/src/utils/audioNote.js";
 import { ImageInsertButton } from "./image-insert-menu";
-import { PageCommentToolButton, placePageComment } from "./comments/page-comment-tool";
-import { usePagePins } from "./comments/page-pins-store";
+import { PageCommentToolButton } from "./comments/page-comment-tool";
+import { requestPageComment, usePagePins } from "./comments/page-pins-store";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import { MOTION_MS } from "@/lib/motion";
 import { StampPickerCard } from "./stamp-picker-card";
@@ -1126,7 +1126,7 @@ export function ViewerToolbar({
                         return;
                       }
                       openInsertRow();
-                      placePageComment(commentWalk);
+                      requestPageComment(commentWalk);
                       revealGroup(event.currentTarget, event.detail === 0);
                     }}
                     className={TOOL_BUTTON}
