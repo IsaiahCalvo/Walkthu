@@ -4,8 +4,7 @@
 import { cleanup, renderHook, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useCloudFilesOn } from "@/lib/use-cloud-files";
-import { SaveToGoogleDriveItem } from "./save-to-google-drive-item";
-import { SaveToOneDriveItem } from "./save-to-onedrive-item";
+import { SaveToDriveRows } from "./save-to-drive-rows";
 
 vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => true }));
 const session = vi.hoisted(() => ({ user: { is_anonymous: false } }));
@@ -13,8 +12,7 @@ vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({ auth: { getSession: async () => ({ data: { session } }) } }),
 }));
 
-const props = { walkthroughId: "w", floors: [], activeFloorId: null, title: "Walk" };
-const rows = () => render(<><SaveToOneDriveItem {...props} /><SaveToGoogleDriveItem {...props} /></>);
+const rows = () => render(<SaveToDriveRows onPick={() => {}} />);
 
 afterEach(cleanup);
 

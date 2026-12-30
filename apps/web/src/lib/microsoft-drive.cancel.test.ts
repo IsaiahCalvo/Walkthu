@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { FunctionsClient } from "@supabase/functions-js";
-import { UPLOAD_PIECE_BYTES, saveToOneDrive, stopSaveWith } from "./microsoft-drive";
+import { UPLOAD_PIECE_BYTES, saveToOneDrive } from "./microsoft-drive";
 
 // Walkthru #564: Cancel closed the OneDrive save dialog, but the PDF still
 // uploaded. A cancelled save sends nothing more.
@@ -40,8 +40,7 @@ describe("cancelling a OneDrive save", () => {
       return new Response("{}", { status: 202 });
     });
     const bytes = new Uint8Array(UPLOAD_PIECE_BYTES * 2 + 1);
-    stopSaveWith(bytes, controller.signal);
-    const saved = await saveToOneDrive(client() as never, { name: "Plan.pdf", bytes }, fetchImpl as unknown as typeof fetch);
+    const saved = await saveToOneDrive(client() as never, { name: "Plan.pdf", bytes, signal: controller.signal }, fetchImpl as unknown as typeof fetch);
     expect(saved).toEqual({ error: "Save cancelled.", code: "cancelled" });
     expect(methods).toEqual(["PUT", "DELETE"]);
   });

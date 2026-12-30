@@ -5,6 +5,7 @@
 /* Windows contrast themes, copied the same way. */
 @import "../vendor/survey-look/contrastTheme.css";
 @import "../vendor/survey-home/newImport.css";
+@import "../vendor/survey-home/saveToDrive.css";
 
 /* The suite's one phone rule (lib/phone-layout.ts, Survey's layoutMode): the
    screen's short side under 600 px and a finger as its main pointer. `phone:` and `desk:` follow the screen,
