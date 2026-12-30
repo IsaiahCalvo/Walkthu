@@ -139,7 +139,7 @@ describe("MarkupsPanel", () => {
     fireEvent.click(document.querySelector('[data-markup-row="note-1"]')!, { ctrlKey: true });
     expect(onOpenMarkup.mock.lastCall![1]).toEqual([]);
 
-    fireEvent.click(screen.getByText("Measurements only"));
+    fireEvent.click(document.querySelector('[data-markup-kind-chip="measure"]')!);
     expect(screen.getByTestId("markups-summary").textContent).toBe("1 of 3 annotations");
     fireEvent.click(screen.getByText("Clear"));
 
@@ -176,10 +176,10 @@ describe("MarkupsPanel", () => {
     };
     expect([row("mine"), row("new"), row("hers")]).toEqual(["PenYoup. 1", "PenYoup. 1", "PenAnap. 2"]);
 
-    pick("Group by", "Page");
+    pick("Group by", "Group by page");
     expect(heads()).toEqual(["Page 12", "Page 21"]);
     expect(row("hers")).toBe("PenAna");
-    pick("Group by", "Person");
+    pick("Group by", "Group by person");
     expect(heads()).toEqual(["Ana1", "You2"]);
     pick("Made by", "Ana");
     expect(screen.getByTestId("markups-summary").textContent).toBe("1 of 3 annotations");

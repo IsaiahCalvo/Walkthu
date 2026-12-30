@@ -13,6 +13,7 @@ import {
   buildMarkupRows,
   filterMarkupRows,
   groupMarkupRows,
+  markupIcon,
   markupRowsToCsv,
   markupTotals,
   type MarkupGrouping,
@@ -32,7 +33,7 @@ import "@/vendor/survey-viewer/src/sidebar/MarkupsPanel.css";
 import "./survey-panels.css";
 import { useLayers } from "./layers/layers-store";
 import { copyText } from "./make-share-link";
-import { needsSwatchHairline, whiteSwatchEdge } from "@/vendor/survey-viewer/src/utils/quickStylePresets";
+import { swatchRingColour } from "@/vendor/survey-viewer/src/utils/quickStylePresets";
 import "@/vendor/survey-viewer/src/styles/swatches.css";
 import { markNotePreview } from "@/vendor/survey-viewer/src/utils/markNote";
 import { setMarksHidden } from "./marks-hidden";
@@ -50,6 +51,12 @@ const BLOCK = 50;
 function inBlocks<T>(rows: readonly T[]): T[][] {
   return Array.from({ length: Math.ceil(rows.length / BLOCK) }, (_, index) => rows.slice(index * BLOCK, (index + 1) * BLOCK));
 }
+
+/** Each choice says what it does, as Survey's: the menu has no label beside it. */
+const GROUP_BY_OPTIONS = MARKUP_GROUPINGS.map((grouping) => ({
+  value: grouping.value,
+  label: `Group by ${grouping.label.toLowerCase()}`,
+}));
 
 type OpenRow = (row: MarkupRow, keys?: { add: boolean; toggle: boolean }) => void;
 type RowMenu = { row: MarkupRow; x: number; y: number };
@@ -98,10 +105,12 @@ const MarkupRowButton = memo(
         }}
       >
         <span
-          className={`markups-panel__dot${needsSwatchHairline(row.color) ? " has-hairline" : ""}${whiteSwatchEdge(row.color)}`}
-          style={{ background: row.color || "var(--text-3)" }}
+          className="markups-panel__glyph"
+          style={{ color: row.color ? swatchRingColour(row.color) : "var(--text-3)" }}
           aria-hidden="true"
-        />
+        >
+          <PanelIcon name={markupIcon(row.kind)} size={16} />
+        </span>
         <span className="markups-panel__main">
           <span className="markups-panel__title">
             {row.measure && !row.text.includes(row.measure.text) ? (
@@ -155,7 +164,7 @@ function MarkupGroups({
         >
           <PanelIcon name={isOpen ? "chevronDown" : "chevronRight"} size={14} />
           <span>{group.label}</span>
-          <span className="markups-panel__count">{group.rows.length}</span>
+          <span className="markups-panel__count">{group.rows.length.toLocaleString()}</span>
         </button>
         {inBlocks(drawn).map((block, index) => (
           <div key={index} className="markups-panel__block" style={{ containIntrinsicHeight: `auto ${block.length * ROW_HEIGHT}px` }}>
@@ -210,7 +219,6 @@ export function MarkupsPanel({
   // Null is everyone; "" is the marks that name no one.
   const [author, setAuthor] = useState<string | null>(null);
   const [layer, setLayer] = useState("");
-  const [measuresOnly, setMeasuresOnly] = useState(false);
   const [rowMenu, setRowMenu] = useState<RowMenu | null>(null);
   const tip = useTooltip();
   const { layers: layerState } = useLayers(walkthroughId, isActive);
@@ -262,14 +270,13 @@ export function MarkupsPanel({
   // Only offered when the marks sit on more than one.
   const layers = useMemo(() => [...new Map(rows.map((row) => [row.layerId, row.layerName]))], [rows]);
   const manyLayers = layers.length > 1;
-  const hasMeasures = useMemo(() => rows.some((row) => row.measure), [rows]);
   const shown = useMemo(
-    () => filterMarkupRows(rows, { query, kinds, author, layer, measuresOnly, labelFor }),
-    [rows, query, kinds, author, layer, measuresOnly, labelFor],
+    () => filterMarkupRows(rows, { query, kinds, author, layer, labelFor }),
+    [rows, query, kinds, author, layer, labelFor],
   );
   const groups = useMemo(() => groupMarkupRows(shown, { by: groupBy, labelFor }), [shown, groupBy, labelFor]);
   const totals = useMemo(() => markupTotals(shown), [shown]);
-  const filtered = Boolean(query || kinds.size > 0 || author !== null || layer || measuresOnly);
+  const filtered = Boolean(query || kinds.size > 0 || author !== null || layer);
 
   const pickGrouping = (value: MarkupGrouping) => {
     setGroupBy(value);
@@ -373,50 +380,26 @@ export function MarkupsPanel({
         </div>
       ) : null}
 
-      {kindCounts.length > 1 ? (
-        <div className="markups-panel__chips" role="group" aria-label="Show kinds">
-          {kindCounts.map((kind) => (
-            <button
-              key={kind.kind}
-              type="button"
-              className={`markups-panel__chip${kinds.has(kind.kind) ? " is-on" : ""}`}
-              aria-pressed={kinds.has(kind.kind)}
-              data-markup-kind-chip={kind.kind}
-              onClick={() => setKinds((current) => toggled(current, kind.kind))}
-            >
-              {kind.label} <span className="markups-panel__count">{kind.count}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
-
       {rows.length > 0 ? (
-        <div className="markups-panel__author" data-markups-group-by="">
-          <span aria-hidden="true">Group by</span>
-          <ValueSelect label="Group by" look="field" size="sm" menuClassName="value-select__menu--field" value={groupBy} options={MARKUP_GROUPINGS} onChange={pickGrouping} />
-        </div>
-      ) : null}
-
-      {authors.length > 1 ? (
-        <div className="markups-panel__author">
-          <span aria-hidden="true">By</span>
-          <ValueSelect
-            label="Made by"
-            look="field"
-            size="sm"
-            menuClassName="value-select__menu--field"
-            value={author === null ? "" : `by:${author}`}
-            options={[{ value: "", label: "Everyone" }, ...authors]}
-            onChange={(value: string) => setAuthor(value ? value.slice(3) : null)}
-          />
-        </div>
-      ) : null}
-
-      {manyLayers || hasMeasures ? (
-        <div className="markups-panel__author" data-markups-more-filters="true">
+        <div className="markups-panel__menus">
+          <div data-markups-group-by="">
+            <ValueSelect label="Group by" look="field" size="sm" menuClassName="value-select__menu--field" value={groupBy} options={GROUP_BY_OPTIONS} onChange={pickGrouping} />
+          </div>
+          {authors.length > 1 ? (
+            <div>
+              <ValueSelect
+                label="Made by"
+                look="field"
+                size="sm"
+                menuClassName="value-select__menu--field"
+                value={author === null ? "" : `by:${author}`}
+                options={[{ value: "", label: "Everyone" }, ...authors]}
+                onChange={(value: string) => setAuthor(value ? value.slice(3) : null)}
+              />
+            </div>
+          ) : null}
           {manyLayers ? (
-            <>
-              <span aria-hidden="true">Layer</span>
+            <div data-markups-more-filters="true">
               <ValueSelect
                 label="Layer"
                 look="field"
@@ -429,19 +412,33 @@ export function MarkupsPanel({
                 ]}
                 onChange={setLayer}
               />
-            </>
+            </div>
           ) : null}
-          {hasMeasures ? (
+        </div>
+      ) : null}
+
+      {kindCounts.length > 1 ? (
+        <div
+          className="markups-panel__chips"
+          role="group"
+          aria-label="Show kinds"
+          // The kinds stand on one line; a mouse wheel over them moves them sideways.
+          onWheel={(event) => {
+            if (!event.deltaX && event.deltaY) event.currentTarget.scrollLeft += event.deltaY;
+          }}
+        >
+          {kindCounts.map((kind) => (
             <button
+              key={kind.kind}
               type="button"
-              className={`markups-panel__chip${measuresOnly ? " is-on" : ""}`}
-              aria-pressed={measuresOnly}
-              data-markups-measures-only="true"
-              onClick={() => setMeasuresOnly((on) => !on)}
+              className={`markups-panel__chip${kinds.has(kind.kind) ? " is-on" : ""}`}
+              aria-pressed={kinds.has(kind.kind)}
+              data-markup-kind-chip={kind.kind}
+              onClick={() => setKinds((current) => toggled(current, kind.kind))}
             >
-              Measurements only
+              {kind.label} <span className="markups-panel__count">{kind.count.toLocaleString()}</span>
             </button>
-          ) : null}
+          ))}
         </div>
       ) : null}
 
@@ -454,8 +451,8 @@ export function MarkupsPanel({
                 ? "Couldn’t load every page’s annotations."
                 : "No annotations yet. Marks you draw show up here."
             : filtered
-              ? `${shown.length} of ${rows.length} annotations`
-              : `${rows.length} ${rows.length === 1 ? "annotation" : "annotations"}`}
+              ? `${shown.length.toLocaleString()} of ${rows.length.toLocaleString()} annotations`
+              : `${rows.length.toLocaleString()} ${rows.length === 1 ? "annotation" : "annotations"}`}
         </span>
         {snapshot.status === "error" && empty ? tryAgain : null}
         {filtered && rows.length > 0 ? (
@@ -467,7 +464,6 @@ export function MarkupsPanel({
               setKinds(new Set());
               setAuthor(null);
               setLayer("");
-              setMeasuresOnly(false);
             }}
           >
             Clear
@@ -510,7 +506,7 @@ export function MarkupsPanel({
         ) : null}
         {/* A new filter is a new list, from its first rows. */}
         <MarkupGroups
-          key={[query, [...kinds].sort().join(), author, layer, measuresOnly, groupBy].join("|")}
+          key={[query, [...kinds].sort().join(), author, layer, groupBy].join("|")}
           groups={groups}
           closed={closed}
           onToggle={(key) => setClosed((current) => toggled(current, key))}

@@ -210,13 +210,13 @@ describe("Comments panel", () => {
     await screen.findByText(/No comments yet/);
     const arm = vi.fn((event: Event) => event.preventDefault());
     window.addEventListener(ARM_PAGE_COMMENT_EVENT, arm);
-    fireEvent.click(screen.getByRole("button", { name: "Page comment" }));
+    fireEvent.click(screen.getByRole("button", { name: "Comment on this page" }));
     window.removeEventListener(ARM_PAGE_COMMENT_EVENT, arm);
     expect(arm).toHaveBeenCalledTimes(1);
     expect(showToast).toHaveBeenCalledWith("Click the page where the comment goes.", "info", { passThrough: true });
     expect(screen.queryByRole("textbox")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Page comment" }));
+    fireEvent.click(screen.getByRole("button", { name: "Comment on this page" }));
     const box = screen.getByRole("textbox", { name: "Add a comment. Type @ to mention someone." });
     expect(screen.getByText("Page 1")).toBeTruthy();
     fireEvent.change(box, { target: { value: "Look here" } });

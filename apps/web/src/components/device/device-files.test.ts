@@ -8,9 +8,9 @@ const ID = "11111111-1111-4111-8111-111111111111";
 
 it("names one skipped file and counts several", () => {
   expect(skippedFilesText([])).toBeNull();
-  expect(skippedFilesText([{ name: "a.docx" }])).toBe("Only PDFs, photos and Visio drawings can be added. “a.docx” was skipped.");
-  expect(skippedFilesText([{ name: "a.docx" }, { name: "b.txt" }])).toBe("Only PDFs, photos and Visio drawings can be added. 2 files were skipped.");
-  for (const name of ["PLAN.PDF", "plan.png", "site.HEIC", "rooms.vsdx"]) expect(isPlanPick({ name, type: "" }), name).toBe(true);
+  expect(skippedFilesText([{ name: "a.docx" }])).toBe("Only PDFs, photos, Excel workbooks and Visio drawings can be added. “a.docx” was skipped.");
+  expect(skippedFilesText([{ name: "a.docx" }, { name: "b.txt" }])).toBe("Only PDFs, photos, Excel workbooks and Visio drawings can be added. 2 files were skipped.");
+  for (const name of ["PLAN.PDF", "plan.png", "site.HEIC", "rooms.vsdx", "doors.xlsx"]) expect(isPlanPick({ name, type: "" }), name).toBe(true);
   expect(isPlanPick({ name: "a.docx", type: "" })).toBe(false);
 });
 

@@ -119,7 +119,7 @@ it("skips what is not a plan and opens the one that is", async () => {
   await act(async () => {
     fireEvent.drop(drop, { dataTransfer: { types: ["Files"], files } });
   });
-  expect(await screen.findByText("Only PDFs, photos and Visio drawings can be added. “notes.docx” was skipped.")).toBeTruthy();
+  expect(await screen.findByText("Only PDFs, photos, Excel workbooks and Visio drawings can be added. “notes.docx” was skipped.")).toBeTruthy();
   await waitFor(() => expect(screen.getByTestId("viewer").textContent).toBe("Lobby"));
 });
 

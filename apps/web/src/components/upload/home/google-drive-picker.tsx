@@ -138,7 +138,10 @@ export function GoogleDrivePicker({ disabled, onSignIn, onPicked, onPickerVisibi
     setBusy("Downloading PDF…");
     try {
       const pdf = await openGooglePdf(createClient(), file);
-      if (!signal.aborted) onPicked(pdf);
+      if (signal.aborted) return;
+      // Back to New / Import, which says how the file is doing.
+      close();
+      onPicked(pdf);
     } catch (error) {
       failure(error, signal);
     }
