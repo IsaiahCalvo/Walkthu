@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { SuiteIconShape } from "@/vendor/survey-look/suiteIcons";
+import { iconTrash, type SuiteIconShape } from "@/vendor/survey-look/suiteIcons";
 
 /**
  * React writes the shapes again whenever this object is a new one, even with
@@ -13,6 +13,10 @@ function shapesOf(body: string) {
   if (!shapes) markup.set(body, (shapes = { __html: body }));
   return shapes;
 }
+
+/** Every trash can is red, as Survey's (globals.css), whoever draws it. */
+const classOf = (icon: SuiteIconShape, className?: string) =>
+  icon === iconTrash ? `${className ?? ""} app-trash-icon`.trim() : className;
 
 /**
  * One of Survey's icons, drawn from the file all three apps share
@@ -41,7 +45,7 @@ export function SuiteIcon({
       height={size}
       viewBox={icon.box}
       fill="none"
-      className={className}
+      className={classOf(icon, className)}
       style={style}
       {...data}
       dangerouslySetInnerHTML={shapesOf(icon.body)}
@@ -51,5 +55,5 @@ export function SuiteIcon({
 
 /** The same icon's shapes alone, for a caller that draws its own 24-unit <svg>. */
 export function suiteGlyph(icon: SuiteIconShape) {
-  return <g dangerouslySetInnerHTML={shapesOf(icon.body)} />;
+  return <g className={classOf(icon)} dangerouslySetInnerHTML={shapesOf(icon.body)} />;
 }

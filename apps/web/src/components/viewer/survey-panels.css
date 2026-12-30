@@ -37,8 +37,6 @@ body #document-history-overlay { z-index: 45; }
 .survey-panel .layers-row.is-active:has(> .layers-row__select:active) { background: var(--pressed-2); }
 /* The marks for picked words paint their own hover. */
 .text-selection-action-bar__button { --state-fill-hover: transparent; }
-.app-trash-icon { color: var(--danger); }
-:is([disabled], [aria-disabled="true"]) .app-trash-icon { color: var(--disabled-ink); }
 .survey-panel .button-group { background: var(--surface-2); }
 .survey-panel .layers-panel .layers-panel__focus-switch { min-height: 40px; padding: 2px 4px; }
 .mobile-pdf-sheet .layers-panel .layers-panel__focus-switch { padding-inline: 0; }

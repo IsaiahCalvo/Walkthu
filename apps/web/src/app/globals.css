@@ -1155,6 +1155,11 @@ html[data-focus-ring="keyboard"]
   color: var(--on-accent, #131315);
 }
 
+/* Every trash can is red, as Survey's: on a bar, in a menu, on a row. One that
+   can't be used is as quiet as its button (ui/suite-icon.tsx names it). */
+.app-trash-icon { color: var(--danger); }
+:is([disabled], [aria-disabled="true"]) .app-trash-icon { color: var(--disabled-ink); }
+
 /* A coloured button that drops its fill when disabled (buttonClass in
    home-control-classes.ts: Save changes in Settings) takes the disabled ink.
    The rule above is outside Tailwind's layer, so it beats the button's own
