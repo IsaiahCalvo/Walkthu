@@ -13,8 +13,9 @@ import { useCallback, useEffect, useRef } from "react";
  *     taking the touch for a scroll (pointercancel) cancels it, so it never
  *     fires during a pan, a pinch or a drag.
  *   - A mouse never arms it: it has the right button.
- *   - Android Chrome sends its own `contextmenu` for a held finger; that one
- *     cancels the armed press so the menu opens once.
+ *   - Android Chrome sends its own `contextmenu` for a held finger. In a list
+ *     that one cancels the armed press, so the menu opens once. On the drawing
+ *     it is dropped (`isBrowserFingerPress`).
  */
 export const LONG_PRESS_MS = 380;
 export const LONG_PRESS_MOVE_CANCEL_PX = 10;
@@ -27,6 +28,16 @@ export type LongPress = { x: number; y: number; input: PressInput };
 /** May a contact of this pointer type arm the long press? */
 export function longPressMayArm(pointerType: string | undefined): pointerType is PressInput {
   return pointerType === "touch" || pointerType === "pen";
+}
+
+/**
+ * Android's own long press on the drawing. It comes later than ours and lets
+ * the finger wander further, so it opened a menu in the middle of a slow drag.
+ * On the drawing ours is the only one. A pen's is left alone: it can be the
+ * pen's own button.
+ */
+export function isBrowserFingerPress(event: MouseEvent): boolean {
+  return event.isTrusted && (event as PointerEvent).pointerType === "touch";
 }
 
 /** One press at a time. Timers are injected so tests run without a clock. */

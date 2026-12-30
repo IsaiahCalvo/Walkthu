@@ -191,8 +191,9 @@ export function useGlobalWorkspaceAudio({
   const transcriptTextLoadEnabled = workspaceAudioActive;
   const viewer = useViewerMode();
   const deletedRecordingsState = useGlobalWorkspaceDeletedRecordings({
-    // Signed-in only: a guest on a view link has no deleted list.
-    enabled: workspaceAudioActive && !(viewer.mode === "readonly" && viewer.invite !== true),
+    // Signed-in only: a guest on a view link, or with a file kept on this
+    // device, has no deleted list.
+    enabled: workspaceAudioActive && !viewer.deviceFile && !(viewer.mode === "readonly" && viewer.invite !== true),
     walkthroughId,
     onRestored: (restoredId, recording) => {
       onRestoreRecording?.(restoredId, recording);

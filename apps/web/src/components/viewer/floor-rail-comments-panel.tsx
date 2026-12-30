@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { dropKeptWords, keepWords, keptWordsKey, readKeptWords } from "@/lib/kept-words";
 import { createPortal } from "react-dom";
 import {
   COMMENT_MAX_CHARS,
@@ -34,6 +35,7 @@ import "./survey-panels.css";
 import { useSidePanelActionsHost } from "./side-panel-head";
 import { setMarksHidden } from "./marks-hidden";
 import type { SheetEntry } from "./floor-rail-model";
+import { LoadFailed } from "./load-failed";
 import { copyText } from "./make-share-link";
 import { buildMarkupRows, importedMarkKind, markupIcon, type MarkupRow } from "./markups/markups-model";
 import { useMarkupsSnapshot } from "./markups/markups-store";
@@ -48,6 +50,7 @@ import {
   deleteComment,
   editComment,
   postComment,
+  readCommentsAgain,
   setCommentResolved,
   useComments,
   type OpenCommentsRequest,
@@ -71,12 +74,16 @@ const CommentBox = forwardRef<
     submitLabel?: string;
     inline?: boolean;
     onSubmit: Submit;
+    /** Where words not sent yet are kept. */
+    keepKey: string;
     onCancel: () => void;
     onCanSubmit?: (can: boolean) => void;
   }
->(function CommentBox({ people, placeholder, initial = "", initialMentions = [], submitLabel, inline = false, onSubmit, onCancel, onCanSubmit }, ref) {
-  const [text, setText] = useState(initial);
-  const [picked, setPicked] = useState(() => people.filter((p) => initialMentions.includes(p.id)));
+>(function CommentBox({ people, placeholder, initial = "", initialMentions = [], submitLabel, inline = false, keepKey, onSubmit, onCancel, onCanSubmit }, ref) {
+  // Words left here by a reload, Back, or a phone that ended the app.
+  const [kept] = useState(() => readKeptWords(keepKey));
+  const [text, setText] = useState(kept?.text ?? initial);
+  const [picked, setPicked] = useState(() => people.filter((p) => (kept?.mentions ?? initialMentions).includes(p.id)));
   const [mention, setMention] = useState<ReturnType<typeof mentionQueryAt>>(null);
   const [active, setActive] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -103,15 +110,26 @@ const CommentBox = forwardRef<
     const body = text.trim();
     if (!body || busy) return;
     setBusy(true);
-    const ok = await onSubmit(body, mentionsInText(body, picked));
+    // The list of people can load after the words came back.
+    const named = [...picked, ...people.filter((p) => kept?.mentions?.includes(p.id) && !picked.includes(p))];
+    const ok = await onSubmit(body, mentionsInText(body, named));
     setBusy(false);
     if (!ok) return;
+    dropKeptWords(keepKey);
     setText("");
     setPicked([]);
     setMention(null);
   };
   useImperativeHandle(ref, () => ({ submit: () => void submit() }));
   useEffect(() => onCanSubmit?.(canSubmit), [canSubmit, onCanSubmit]);
+  useLayoutEffect(() => {
+    const mentions = [...new Set([...picked.map((p) => p.id), ...(kept?.mentions ?? [])])];
+    keepWords(keepKey, { text: text === initial ? "" : text, mentions });
+  }, [initial, keepKey, kept, picked, text]);
+  const cancel = () => {
+    dropKeptWords(keepKey);
+    onCancel();
+  };
 
   useLayoutEffect(() => {
     const area = areaRef.current;
@@ -164,7 +182,7 @@ const CommentBox = forwardRef<
             void submit();
           } else if (event.key === "Escape") {
             event.preventDefault();
-            onCancel();
+            cancel();
           }
         }}
       />
@@ -190,7 +208,7 @@ const CommentBox = forwardRef<
       ) : null}
       {inline ? null : (
         <div className="comments-box__actions">
-          <button type="button" className="comments-text-btn" onClick={onCancel}>
+          <button type="button" className="comments-text-btn" onClick={cancel}>
             Cancel
           </button>
           <button type="button" className="comments-text-btn comments-text-btn--primary" disabled={!canSubmit} onClick={() => void submit()}>
@@ -228,6 +246,8 @@ function CommentItem({ comment, people, peopleById, mine, canWrite, onReply, onR
   const { walkthroughId, id } = comment;
   const face = commentFace(comment.authorId, comment.authorId ? peopleById.get(comment.authorId) : null);
   const canChange = canWrite && !comment.pending;
+  // Only its author edits a comment. The same box as on the page.
+  const editKey = keptWordsKey(comment.authorId, walkthroughId, `edit-${id}`);
   const remove = async () => {
     const sure = await confirm({
       title: "Delete this comment?",
@@ -288,7 +308,14 @@ function CommentItem({ comment, people, peopleById, mine, canWrite, onReply, onR
         </span>
         {editing ? (
           <span className="comments-item__tools">
-            <button type="button" className="comments-text-btn" onClick={() => setEditing(false)}>
+            <button
+              type="button"
+              className="comments-text-btn"
+              onClick={() => {
+                dropKeptWords(editKey);
+                setEditing(false);
+              }}
+            >
               Cancel
             </button>
             <button type="button" className="comments-text-btn comments-text-btn--primary" disabled={!canSave} onClick={() => boxRef.current?.submit()}>
@@ -323,6 +350,7 @@ function CommentItem({ comment, people, peopleById, mine, canWrite, onReply, onR
           placeholder="Edit comment"
           initial={comment.body}
           initialMentions={comment.mentions}
+          keepKey={editKey}
           onCanSubmit={setCanSave}
           onCancel={() => setEditing(false)}
           onSubmit={async (body, mentions) => {
@@ -626,6 +654,7 @@ export function CommentsPanel({
               people={people}
               placeholder="Reply. Type @ to mention someone."
               submitLabel="Reply"
+              keepKey={keptWordsKey(userId, walkthroughId, `reply-${thread.id}`)}
               onCancel={() => setReplyingTo(null)}
               onSubmit={async (body, mentions) => {
                 const { annotationId, floorId, pageIndex } = thread;
@@ -689,6 +718,7 @@ export function CommentsPanel({
               people={people}
               placeholder="Add a comment. Type @ to mention someone."
               submitLabel="Post"
+              keepKey={keptWordsKey(userId, walkthroughId, `panel-${JSON.stringify(draft)}`)}
               onCancel={() => setDraft(null)}
               onSubmit={async (body, mentions) => {
                 const ok = await post({ body, mentions, ...draft, threadId: null });
@@ -701,7 +731,10 @@ export function CommentsPanel({
         {status === "loading" && threads.length === 0 ? (
           <PanelRowsSkeleton label="Loading comments…" />
         ) : status === "error" && threads.length === 0 ? (
-          <div className="comments-empty">Could not load comments. They show again when you are back online.</div>
+          <LoadFailed
+            words={navigator.onLine === false ? "Could not load comments. They show again when you are back online." : "Could not load comments."}
+            onRetry={() => readCommentsAgain(walkthroughId)}
+          />
         ) : threads.length === 0 && !draft ? (
           <div className="comments-empty">
             No comments yet.{canWrite ? " Pick a mark and press Comment, or comment on this page." : ""}

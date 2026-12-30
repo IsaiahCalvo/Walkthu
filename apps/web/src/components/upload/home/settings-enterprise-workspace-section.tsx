@@ -1,6 +1,6 @@
 "use client";
 
-import { orUnreachable } from "@/lib/server-reach";
+import { orUnreachable, refusalWords } from "@/lib/server-reach";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -98,7 +98,7 @@ export function EnterpriseWorkspaceSection({
       role: (target?.role ?? inviteRole) === "admin" ? "admin" : "member",
     }));
     if (!result.ok) {
-      setMessage(result.reason);
+      setMessage(refusalWords("Couldn’t send that invite", result));
       return;
     }
     if (!target) {
@@ -128,7 +128,7 @@ export function EnterpriseWorkspaceSection({
         memberId,
         role,
       }));
-      setMessage(result.ok ? "Role updated." : result.reason);
+      setMessage(result.ok ? "Role updated." : refusalWords("Couldn’t change that role", result));
       if (result.ok) {
         await onWorkspaceChanged?.();
         router.refresh();
@@ -142,7 +142,7 @@ export function EnterpriseWorkspaceSection({
         organizationId: workspace.id,
         inviteId,
       }));
-      setMessage(result.ok ? `Invite to ${email} cancelled. Its link no longer works.` : result.reason);
+      setMessage(result.ok ? `Invite to ${email} cancelled. Its link no longer works.` : refusalWords(`Couldn’t cancel the invite to ${email}`, result));
       if (result.ok) {
         setInviteLink(null);
         await onWorkspaceChanged?.();
@@ -163,7 +163,7 @@ export function EnterpriseWorkspaceSection({
         organizationId: workspace.id,
         memberId,
       }));
-      setMessage(result.ok ? "Member removed." : result.reason);
+      setMessage(result.ok ? "Member removed." : refusalWords(`Couldn’t remove ${email}`, result));
       if (result.ok) {
         await onWorkspaceChanged?.();
         router.refresh();

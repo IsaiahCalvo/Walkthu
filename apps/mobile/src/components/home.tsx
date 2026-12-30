@@ -4,7 +4,7 @@
 // Numbers come from src/phoneLayout.ts; each is Survey's (hub.css phone block).
 import { createContext, useContext, useRef, useState, type ComponentRef, type ComponentType, type ReactNode } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useScreenTop } from "./screenTop";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { Search, X } from "lucide-react-native";
@@ -145,11 +145,11 @@ export function HomeHeader({
   children?: ReactNode;
 }) {
   const styles = useStyles();
-  const insets = useSafeAreaInsets();
+  const top = useScreenTop();
   const avatarRef = useRef<ComponentRef<typeof View> | null>(null);
   const account = useContext(AccountAvatarContext);
   return (
-    <View style={[styles.header, { paddingTop: insets.top + HOME_HEADER.paddingVertical }]}>
+    <View style={[styles.header, { paddingTop: top + HOME_HEADER.paddingVertical }]}>
       <View style={styles.headerRow}>
         <View style={styles.titleWrap}>
           <TitleSwitch title={title} />

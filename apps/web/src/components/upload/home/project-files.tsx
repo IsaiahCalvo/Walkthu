@@ -8,6 +8,7 @@ import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
 import { searchedFor } from "@/components/clear-search";
 import { LABEL } from "./home-control-classes";
 import { HomeEmptyState } from "./home-empty-state";
+import { HomeIcon } from "./home-icons";
 import { fmtLongDate, fmtShortWhen } from "./home-formatters";
 import { useOfflineCopies } from "@/lib/desktop/offline-copies";
 import { useProjectPeople } from "./project-people";
@@ -211,7 +212,7 @@ export function ProjectFiles({
   const menuItems = (rows: ProjectAsset[]): RowMenuItem[] => {
     const why = reasons(rows);
     return [
-      ...(rows.length === 1 ? [{ key: "open", label: "Open" }] : []),
+      ...(rows.length === 1 ? [{ key: "open", label: "Open", icon: <HomeIcon name="document" /> }] : []),
       { key: "move", label: "Move to project…", icon: SELECT_ICONS.move, reason: why.move },
       { key: "copy", label: "Copy to project…", icon: SELECT_ICONS.copy, reason: why.copy },
       { key: "remove", label: "Remove from project", icon: SELECT_ICONS.remove, reason: why.remove },
@@ -373,7 +374,9 @@ export function ProjectFiles({
             <span>Edited</span>
             <span />
           </div>
-          <ul>
+          {/* On a phone the rows start under the heading and end under its
+              button: their inset is the press fill's, outside the column. */}
+          <ul className="phone:-mx-2.5">
             {shown.map((entry) => {
               const doc = documentsById?.get(entry.id);
               const name = doc?.name ?? entry.name;

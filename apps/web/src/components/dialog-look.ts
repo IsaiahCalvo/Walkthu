@@ -6,7 +6,7 @@
 export { buttonClass } from "./upload/home/home-control-classes";
 
 export const DIALOG_SCRIM =
-  "fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)]";
+  "dialog-scrim fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)]";
 
 const CARD_LOOK =
   "overflow-hidden rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] shadow-[var(--shadow-dialog)] [animation:wt-dialog-in_var(--motion-dialog)_var(--ease-out)]";
@@ -18,7 +18,7 @@ export const DIALOG_CARD = `w-full ${CARD_LOOK}`;
  * For a native <dialog>: centres it and paints the scrim behind it. The
  * caller adds its own width, such as w-[560px].
  */
-export const DIALOG_NATIVE = `fixed left-1/2 top-1/2 m-0 max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 p-0 backdrop:bg-[var(--scrim)] backdrop:[animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] ${CARD_LOOK}`;
+export const DIALOG_NATIVE = `dialog-native fixed left-1/2 top-1/2 m-0 max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 p-0 backdrop:bg-[var(--scrim)] backdrop:[animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] ${CARD_LOOK}`;
 
 export const DIALOG_HEAD =
   "flex items-start justify-between gap-3 px-[18px] pb-[14px] pt-[18px]";

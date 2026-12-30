@@ -39,6 +39,11 @@ name: published-app
       visible: "New / Import"
     commands:
       - takeScreenshot: 0-home-no-account
+      # Sign in is a row of the menu behind the Guest picture.
+      - tapOn: "Open account menu"
+      - extendedWaitUntil:
+          visible: "Sign in"
+          timeout: 30000
       - tapOn: "Sign in"
 - extendedWaitUntil:
     visible: "Welcome back"

@@ -45,12 +45,14 @@ import { authorChipText, type AuthorGroup } from "./mark-authors";
 import { bindSelectionToolbar, placeSelectionMenu, protectedSelection, selectionParts } from "./clear-menu-placement";
 import {
   computeSelectionQuickBarPosition,
+  fitSelectionQuickBar,
   selectionKeepOut,
   stepFontSize,
 } from "@/vendor/survey-viewer/src/utils/selectionQuickBar.js";
 import TextAlignGrid, { TextAlignGlyph } from "@/vendor/survey-viewer/src/components/TextAlignGrid";
 import useCoarsePointer from "@/vendor/survey-viewer/src/hooks/useCoarsePointer";
 import { useMenuFocus } from "@/vendor/survey-viewer/src/hooks/useMenuFocus";
+import { ownPressOnly } from "@/vendor/survey-viewer/src/utils/ownPress";
 import { textAlignButtonLabel } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
 import { leavingProps, useExitPresence } from "../use-exit-presence";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
@@ -329,6 +331,10 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
     };
   }, [visible]);
 
+  // What the phone's bar was last fitted to; a new render may hold other buttons.
+  const fittedRoomRef = useRef<number | null>(null);
+  useLayoutEffect(() => { fittedRoomRef.current = null; });
+
   // The frame moves with zoom and scroll, which fire no event the bar could
   // hear, so it follows the frame each frame while it shows.
   useLayoutEffect(() => {
@@ -357,9 +363,16 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           bindSelectionToolbar(bar, target);
         }
         parts ??= selectionParts(target);
+        const area = phoneRef.current ? occludedViewerBounds(target) : viewerBounds(target);
+        // Survey's phone bar gives up Duplicate first, then the count, when a
+        // picked link's words need the room.
+        const room = phoneRef.current ? area.right - area.left - 2 * MARGIN_PX : 0;
+        if (fittedRoomRef.current !== room) {
+          fitSelectionQuickBar(bar, room);
+          fittedRoomRef.current = room;
+        }
         const width = bar.offsetWidth;
         const height = bar.offsetHeight;
-        const area = phoneRef.current ? occludedViewerBounds(target) : viewerBounds(target);
         const bounds = phoneRef.current ? area : besideSidePanels(area, width + 2 * MARGIN_PX);
         const rect = protectedSelection(target, area, parts);
         if (!rect && target.getBoundingClientRect().width) {
@@ -487,6 +500,9 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   ) => (
     <button
       type="button"
+      data-selection-quick-duplicate={label === "Duplicate" ? "" : undefined}
+      data-selection-quick-delete={label === "Delete" ? "" : undefined}
+      data-selection-quick-more={label === "More" ? "" : undefined}
       className={`selection-quick-bar__button${pressed ? " is-open" : ""}`}
       data-tone-text={tone}
       aria-label={label}
@@ -745,6 +761,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         <div
           ref={barRef}
           className="selection-quick-bar"
+          {...ownPressOnly}
           data-survey-part=""
           data-selection-quick-bar=""
           data-visible={shown ? "true" : "false"}

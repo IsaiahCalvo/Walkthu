@@ -61,6 +61,7 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
   const [newName, setNewName] = useState("");
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState("");
+  const [listError, setListError] = useState<unknown>(null);
   const [sent, setSent] = useState<{ warning: string; openUrl: string } | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const nameField = useRef<HTMLInputElement>(null);
@@ -81,7 +82,7 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
         const response: Response = await fetch(`/api/suite/projects?${new URLSearchParams({
           walk: walkthroughId, offset: String(offset),
         })}`, { cache: "no-store" });
-        if (!response.ok) throw new Error(`projects answered ${response.status}`);
+        if (!response.ok) throw Object.assign(new Error("projects"), { status: response.status });
         const page = await response.json() as ProjectList;
         if (!current()) return;
         found.push(...page.projects.filter(({ role }) => role === "editor" || role === "owner"));
@@ -94,8 +95,10 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
         offset = page.nextOffset !== null && page.nextOffset > offset ? page.nextOffset : null;
       }
       setList("ready");
-    } catch {
-      if (current()) setList("failed");
+    } catch (error) {
+      if (!current()) return;
+      setListError(error);
+      setList("failed");
     }
   }, [walkthroughId]);
 
@@ -263,7 +266,7 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
               ) : null}
               {list === "failed" ? (
                 <div role="alert" className="mt-3 flex items-center justify-between gap-3 text-[12px] text-[var(--danger-text)]">
-                  Could not load your projects.
+                  {failureWords("Could not load your projects", listError)}
                   <button type="button" className={`${buttonClass("ghost")} shrink-0`} disabled={sending} onClick={() => void loadProjects()}>
                     Try again
                   </button>

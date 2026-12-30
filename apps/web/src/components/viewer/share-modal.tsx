@@ -14,7 +14,8 @@ import { ValueSelect } from "@/components/ui/value-select";
 import { HomeRowMenu, RowMoreButton, useRowMenu, type RowMenuAt, type RowMenuItem } from "@/components/upload/home/home-row-menu";
 import { HomeIcon } from "@/components/upload/home/home-icons";
 import { accountFace } from "@/lib/account-face";
-import { orUnreachable } from "@/lib/server-reach";
+import { orUnreachable, refusalWords } from "@/lib/server-reach";
+import { LoadFailed } from "./load-failed";
 import {
   inviteRoleLabel,
   inviteStatusDetail,
@@ -64,7 +65,7 @@ export function ShareModal(props: Props) {
 function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props) {
   const [access, setAccess] = useState<Access | null>(null);
   const [sort, setSort] = useState<AccessSort>("role");
-  const [linkCount, setLinkCount] = useState(0);
+  const [linkCount, setLinkCount] = useState<number | null>(0);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ text: string; error: boolean } | null>(null);
   const [inviting, setInviting] = useState(false);
@@ -84,6 +85,7 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
     };
   }, [returnFocusRef]);
 
+  const [loadFailed, setLoadFailed] = useState<string | null>(null);
   const load = useCallback(
     () => orUnreachable(listWalkthroughInvitesAction({ walkthroughId })),
     [walkthroughId],
@@ -95,7 +97,7 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
     void load().then((result) => {
       if (gone) return;
       if (result.ok) setAccess({ invites: result.invites, owner: result.owner ?? NO_OWNER });
-      else setStatus({ text: result.reason, error: true });
+      else setLoadFailed(refusalWords("Could not load who has access", result));
     });
     return () => {
       gone = true;
@@ -107,12 +109,12 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
   }
 
   /** One change to a person: the list, then a line that says what happened. */
-  async function act(run: () => Promise<{ ok: true; done: string } | { ok: false; reason: string }>) {
+  async function act(run: () => Promise<{ ok: true; done: string } | { ok: false; reason: string }>, what = "") {
     setBusy(true);
     setStatus(null);
     const result = await run();
     setBusy(false);
-    setStatus(result.ok ? { text: result.done, error: false } : { text: result.reason, error: true });
+    setStatus(result.ok ? { text: result.done, error: false } : { text: refusalWords(what, result), error: true });
   }
 
   function pick(target: AccessRowTarget, key: string) {
@@ -131,21 +133,21 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
         if (!result.ok) return result;
         putInvite(result.invite);
         return { ok: true, done: `Updated ${invite.email} to ${inviteRoleLabel(key)}.` };
-      });
+      }, "Could not change the role");
     } else if (key === "resend") {
       void act(async () => {
         const result = await orUnreachable(resendWalkthroughInviteAction({ inviteId: invite.id }));
         if (!result.ok) return result;
         putInvite(result.invite);
         return { ok: true, done: `Invite to ${invite.email} resent.` };
-      });
+      }, "Could not resend the invite");
     } else if (key === "remove") {
       void act(async () => {
         const result = await orUnreachable(removeWalkthroughInviteAction({ inviteId: invite.id }));
         if (!result.ok) return result;
         setAccess((now) => now && { ...now, invites: now.invites.filter((row) => row.id !== invite.id) });
         return { ok: true, done: invite.state === "joined" ? `Removed ${invite.email}.` : "Invite revoked." };
-      });
+      }, invite.state === "joined" ? `Could not remove ${invite.email}` : "Could not revoke the invite");
     }
   }
 
@@ -236,7 +238,9 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
                   );
                 })}
               </ul>
-            ) : status?.error ? null : (
+            ) : loadFailed ? (
+              <LoadFailed words={loadFailed} onRetry={() => { setLoadFailed(null); setRound((now) => now + 1); }} />
+            ) : (
               <p role="status" className="px-3 py-5 text-[12px] text-[var(--ink-muted)]">Loading people…</p>
             )}
             <GuestLinksSection key={linksRound} walkthroughId={walkthroughId} onLiveCount={setLinkCount} />

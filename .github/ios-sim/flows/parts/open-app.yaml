@@ -1,0 +1,18 @@
+# Opens the phone app and waits for READY. The iPhone's own "Open in Expo Go?"
+# can come a minute late on a slow Mac, and it stays over every screen until it
+# is answered: look for it the whole time.
+appId: host.exp.Exponent
+---
+- openLink: exp://127.0.0.1:8081
+- repeat:
+    times: 8
+    while:
+      notVisible: ${READY}
+    commands:
+      - extendedWaitUntil:
+          visible: ${"Open|" + READY}
+          timeout: 20000
+          optional: true
+      - tapOn:
+          text: "Open"
+          optional: true

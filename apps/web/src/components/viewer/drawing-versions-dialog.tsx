@@ -21,6 +21,7 @@ import { openWaitingTab } from "@/lib/waiting-tab";
 import type { DrawingVersion } from "@/lib/drawing-revisions";
 import { uploadDrawingRevision } from "@/lib/drawing-revision-upload";
 import { ListRowsSkeleton } from "@/components/skeleton/skeleton";
+import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
@@ -70,8 +71,8 @@ export function DrawingVersionsDialog({
       if (!live) return;
       if (result.ok) setVersions(result.versions);
       else setListError(result.reason);
-    }).catch(() => {
-      if (live) setListError("Couldn’t load drawing versions. Check your connection.");
+    }).catch((caught) => {
+      if (live) setListError(unplannedFailureWords("Couldn’t load drawing versions", caught));
     });
     return () => {
       live = false;
@@ -117,9 +118,9 @@ export function DrawingVersionsDialog({
   const open = async (assetId: string) => {
     setError(null);
     const tab = openWaitingTab("Drawing", "Opening this version…");
-    const result = await openDrawingVersionAction({ walkthroughId, floorId, assetId }).catch(() => ({
+    const result = await openDrawingVersionAction({ walkthroughId, floorId, assetId }).catch((caught: unknown) => ({
       ok: false as const,
-      reason: "Couldn’t open this version. Check your connection and try again.",
+      reason: unplannedFailureWords("Couldn’t open this version", caught),
     }));
     if (!result.ok) {
       tab?.close();

@@ -11,7 +11,7 @@ import { putPageCommentDown, requestPageComment, setPageCommentHint, usePagePins
  */
 export function placePageComment(walkthroughId: string): boolean {
   if (!requestPageComment(walkthroughId)) return false;
-  const touch = window.matchMedia?.("(pointer: coarse)").matches;
+  const touch = window.matchMedia?.("(pointer: coarse), (hover: none)").matches;
   setPageCommentHint(
     showToast(`${touch ? "Tap" : "Click"} the page where the comment goes.`, "info", { passThrough: true }),
   );

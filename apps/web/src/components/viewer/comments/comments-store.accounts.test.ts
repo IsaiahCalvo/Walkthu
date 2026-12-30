@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { editComment, getCommentsSnapshot, pendingCommentCount, postComment, resetCommentsStore, startComments, stopComments } from "./comments-store";
+import { editComment, getCommentsSnapshot, pendingCommentCount, postComment, readCommentsAgain, resetCommentsStore, startComments, stopComments } from "./comments-store";
 
 import { mapCommentRow } from "@/lib/annotation-comments";
 import { desktopHooks, type KeptComments } from "@/lib/desktop/desktop-app";
@@ -364,4 +364,16 @@ it("still takes a comment, and says why an edit can't be saved, once the token h
   online();
   await flush();
   expect(snapshot().comments).toHaveLength(2);
+});
+
+it("reads the comments again when asked, after they could not be read", async () => {
+  list.mockResolvedValueOnce({ data: null, error: new Error("500") });
+  await start();
+  expect(snapshot().status).toBe("error");
+  list.mockResolvedValue({ data: [row("A", "Back", "one")], error: null });
+  readCommentsAgain(walk);
+  expect(snapshot().status).toBe("loading");
+  await flush();
+  expect(snapshot().status).toBe("ready");
+  expect(snapshot().comments.map(c => c.body)).toEqual(["Back"]);
 });

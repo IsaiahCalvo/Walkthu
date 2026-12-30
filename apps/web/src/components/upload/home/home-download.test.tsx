@@ -81,7 +81,9 @@ describe("a project's Export", () => {
     expect(said.at(-1)).toBe("Exported Oak (1 item).zip without B. Try again for it.");
     saveBlob.mockReset();
     await exportProjectZip({ name: "Oak" }, docs, notice(said), async () => { throw new TypeError("Failed to fetch"); });
-    expect(said.at(-1)).toBe("Couldn’t export Oak. Check your connection and try again.");
+    expect(said.at(-1)).toBe("Couldn’t export Oak. We can’t reach the server. Check your connection and try again.");
+    await exportProjectZip({ name: "Oak" }, docs, notice(said), async () => new Response("", { status: 500 }));
+    expect(said.at(-1)).toBe("Couldn’t export Oak. The problem is on our side, not yours. Try again in a minute.");
     expect(saveBlob).not.toHaveBeenCalled();
   });
 });

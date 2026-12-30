@@ -4,7 +4,9 @@ import "./app/globals.css";
 import "./app/phone-fields.css";
 import "./app/project-page.css";
 import { SpaApp } from "./SpaApp";
+import { installAndroidCameraAsk } from "./lib/android-camera-ask";
 import { hearBack } from "./lib/back-layer";
+import { installMenuExits } from "./lib/exit-copy";
 import { installInputKindTracker } from "./lib/input-kind";
 import { restoreHomePage } from "./lib/last-home-page";
 import { installLiftMove } from "./lib/lift-move";
@@ -26,6 +28,7 @@ function render() {
 
 function renderInNativeShell() {
   installNativeShellWindow(window);
+  installAndroidCameraAsk(window);
   // Inside Walkthru's phone app (KAL-966): take native's session before
   // the first data request, which reads the sign-in cookie.
   void import("./utils/supabase/client")
@@ -37,6 +40,7 @@ function renderInNativeShell() {
 if (!redirectLegacySpa(window)) {
   installLiftMove();
   installInputKindTracker();
+  installMenuExits();
   hearBack();
   installStrayFileDropGuard(window);
   restoreHomePage(window);

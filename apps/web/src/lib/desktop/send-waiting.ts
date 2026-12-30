@@ -7,6 +7,7 @@ import { resendDrafts } from "@/components/viewer/pin-layer/draft-resend";
 import { flushPendingGlobalMedia } from "@/components/viewer/pin-layer/global-media-outbox";
 import { flushPendingMedia } from "@/components/viewer/pin-layer/media-upload-or-keep";
 import { flushPendingNodeChanges } from "@/components/viewer/pin-layer/node-change-outbox";
+import { onNodeChangeRefused } from "@/components/viewer/pin-layer/node-change-refusals";
 import { flushPendingNodes } from "@/components/viewer/pin-layer/node-outbox";
 import {
   flushPendingMarkChanges,
@@ -22,6 +23,7 @@ import {
   throwIfNoAnswer,
 } from "@/lib/device-walkthrough/annotation-saves";
 import { flushPendingRecordings } from "@/lib/pending-recordings";
+import { tellWorkRefused } from "@/lib/refused-work";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { areMarksShown, isViewerOpen } from "./marks-shown";
@@ -63,10 +65,17 @@ async function sendNodes(walkthroughId: string) {
         }),
       );
     },
-    onRefused: (pending, reason) => console.warn("[desktop] a waiting node was refused", pending.tempId, reason),
+    onRefused: (pending, reason) => {
+      console.warn("[desktop] a waiting node was refused", pending.tempId, reason);
+      tellWorkRefused(reason);
+    },
   });
   await resendDrafts(walkthroughId);
-  await flushPendingNodeChanges(walkthroughId);
+  // The walk's own notice isn't on screen to say it.
+  const stop = onNodeChangeRefused((event) => {
+    if (event.walkthroughId === walkthroughId && !isViewerOpen(walkthroughId)) tellWorkRefused(event.reason);
+  });
+  await flushPendingNodeChanges(walkthroughId).finally(stop);
 }
 
 async function sendMarks(walkthroughId: string) {
@@ -91,7 +100,10 @@ async function sendMarks(walkthroughId: string) {
         patches: [{ annotationId: saved.id, stroke: mark.editedStroke, revision: saved.revision + 1 }],
       });
     },
-    onRefused: (mark, reason) => console.warn("[desktop] a waiting mark was refused", mark.tempId, reason),
+    onRefused: (mark, reason) => {
+      console.warn("[desktop] a waiting mark was refused", mark.tempId, reason);
+      tellWorkRefused(reason);
+    },
   });
   if (countMarksToSend(walkthroughId) > 0 || areMarksShown(walkthroughId)) return;
   await flushPendingMarkChanges(walkthroughId, {
@@ -100,7 +112,8 @@ async function sendMarks(walkthroughId: string) {
     onRefused: (change, reason) => {
       console.warn("[desktop] a waiting mark edit was refused", change.mutationId, reason);
       // The viewer's words; this walk isn't open to say it itself.
-      showToast("A change made with no connection wasn’t saved, because someone else changed that annotation first.", "warn");
+      if (/unavailable|locked/i.test(reason)) tellWorkRefused(reason);
+      else showToast("A change made with no connection wasn’t saved, because someone else changed that annotation first.", "warn");
     },
   });
 }

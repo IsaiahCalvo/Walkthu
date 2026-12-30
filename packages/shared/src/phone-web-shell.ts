@@ -37,6 +37,13 @@
 // own sign-in when the page asks ("sign-in"), then opens the page again,
 // signed in, at the address the page named.
 //
+// Camera and microphone: on Android the web view's own question can go
+// unanswered (Expo Go drops it, and keeps its own yes besides), so with
+// caps.asks set the page has native ask first ("ask"). Native answers with
+// "ask-result", and only then does the page open the camera or microphone.
+// "photo" is a photo button, which opens the phone's camera app: Expo Go says no
+// to it, because it has nowhere to keep the new photo.
+//
 // Keyboard: the web engine on many Android phones does not tell the page that
 // the keyboard is up, so native says how much of the page it covers
 // ("keyboard"). The page keeps its size and moves what holds the field.
@@ -78,7 +85,11 @@ export type PhoneWebShellCaps = {
   authReturnTo?: string | null;
   /** Nobody is signed in, and native shows its sign-in when the page asks. */
   signIn?: boolean;
+  /** Native asks for the camera and microphone when the page needs one (Android). */
+  asks?: boolean;
 };
+
+export type ShellAskMedia = "camera" | "microphone" | "photo";
 
 export type WebToShellMessage =
   | { v: 1; type: "ready" }
@@ -90,6 +101,7 @@ export type WebToShellMessage =
   | { v: 1; type: "record"; action: RecordAction; walkthroughId: string }
   | ShellFileChunk
   | { v: 1; type: "open-auth"; id: string; url: string }
+  | { v: 1; type: "ask"; id: string; media: ShellAskMedia }
   /** next is the page to open once signed in; null for Home. */
   | { v: 1; type: "sign-in"; next: string | null }
   /** Settings > General > Appearance: the phone's clock and own sheets follow it. */
@@ -143,6 +155,8 @@ export type ShellToWebMessage =
   | { v: 1; type: "file-result"; id: string; ok: boolean }
   /** url is the address the sheet closed on; null when the person closed it. */
   | { v: 1; type: "auth-result"; id: string; url: string | null }
+  /** ok: the person let the app use what the page asked for. */
+  | { v: 1; type: "ask-result"; id: string; ok: boolean }
   /** The keyboard covers this many points of the page's foot; 0 when it is down. */
   | { v: 1; type: "keyboard"; height: number };
 
@@ -221,6 +235,10 @@ export function parseWebToShell(raw: unknown): WebToShellMessage | null {
       return isId(m.id) && typeof m.url === "string" && /^https:\/\//.test(m.url)
         ? { v: 1, type: "open-auth", id: m.id, url: m.url }
         : null;
+    case "ask":
+      return isId(m.id) && (m.media === "camera" || m.media === "microphone" || m.media === "photo")
+        ? { v: 1, type: "ask", id: m.id, media: m.media }
+        : null;
     case "sign-in":
       return { v: 1, type: "sign-in", next: isOwnPath(m.next) ? m.next : null };
     case "appearance":
@@ -259,8 +277,8 @@ export function parseShellToWeb(raw: unknown): ShellToWebMessage | null {
       message: typeof m.message === "string" && m.message ? m.message : null,
     };
   }
-  if (m.type === "file-result") {
-    return isId(m.id) ? { v: 1, type: "file-result", id: m.id, ok: m.ok === true } : null;
+  if (m.type === "file-result" || m.type === "ask-result") {
+    return isId(m.id) ? { v: 1, type: m.type, id: m.id, ok: m.ok === true } : null;
   }
   if (m.type === "auth-result") {
     if (!isId(m.id)) return null;
@@ -294,6 +312,7 @@ export function readPhoneWebShellCaps(value: unknown): PhoneWebShellCaps | null 
     files: caps.files === true,
     authReturnTo: typeof caps.authReturnTo === "string" && caps.authReturnTo ? caps.authReturnTo : null,
     signIn: caps.signIn === true,
+    asks: caps.asks === true,
   };
 }
 

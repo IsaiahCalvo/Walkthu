@@ -523,6 +523,14 @@ export function startComments(walkthroughId: string) {
   void load(walkthroughId, entry);
 }
 
+/** The panel's Try again, after a list that could not be read. */
+export function readCommentsAgain(walkthroughId: string) {
+  const entry = entries.get(walkthroughId);
+  if (!entry?.started) return;
+  update(walkthroughId, (s) => ({ ...s, status: "loading" }));
+  void load(walkthroughId, entry);
+}
+
 export function stopComments(walkthroughId: string) {
   const entry = entries.get(walkthroughId);
   if (!entry) return;

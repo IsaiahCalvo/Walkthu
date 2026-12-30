@@ -11,7 +11,7 @@ import {
   initialWalkthroughDetailsUrl,
   takePrefetchedWalkthroughDetails,
 } from "@/lib/walkthrough-open-warmup";
-import { openingPicture } from "./opening-picture";
+import { openingPicture, pageShapes } from "./opening-picture";
 import { WalkthroughLoading } from "./walkthrough-loading";
 import {
   WalkthroughGone,
@@ -70,6 +70,7 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
       : ({ status: "loading", walkthroughId } satisfies LoadState);
   const readyDetails =
     currentLoadState.status === "ready" ? currentLoadState.details : null;
+  const shapes = useMemo(() => (readyDetails ? pageShapes(readyDetails) : null), [readyDetails]);
   const restoredPreview = useMemo(
     () =>
       restoredPageKey && readyDetails
@@ -217,6 +218,7 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
   }
   return (
     <WalkthroughLoading
+      shapes={shapes}
       previewUrl={
         effectivePreviewState.status === "ready" && picture === "fit"
           ? effectivePreviewState.objectUrl

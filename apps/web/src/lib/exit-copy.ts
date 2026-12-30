@@ -17,7 +17,7 @@ import { MOTION_MS, prefersReducedMotion } from "@/lib/motion";
  * Under Reduce motion nothing is left: it goes at once, as before.
  *
  *  - dialog: the scrim fades and the card shrinks to 0.98, --motion-dialog-exit.
- *  - menu:   fades and slides back 8px toward its button, --motion-menu-exit.
+ *  - menu:   fades where it stands, --motion-menu-exit.
  */
 export type ExitKind = "dialog" | "menu";
 
@@ -25,6 +25,9 @@ const EXIT_MS: Record<ExitKind, number> = {
   dialog: MOTION_MS.dialogExit,
   menu: MOTION_MS.menuExit,
 };
+
+/** Nodes whose exit has played: the ref below and the watcher may both see one go. */
+const played = new WeakSet<HTMLElement>();
 
 /** Leaves a lifeless copy of `node` on screen for its exit; returns it. */
 export function playExitCopy(
@@ -41,6 +44,8 @@ export function playExitCopy(
   // A dialog its parent kept on screen while it left (dialogLeavingProps,
   // data-dialog-leaving) has already played its exit: never play it twice.
   if (node.matches("[data-dialog-leaving]") || node.querySelector("[data-dialog-leaving]")) return null;
+  if (played.has(node)) return null;
+  played.add(node);
   const copy = node.cloneNode(true) as HTMLElement;
   // Typed text lives in the property, not the attribute a copy carries.
   const from = [...node.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")];
@@ -102,4 +107,31 @@ export function useExitCopyRef<T extends HTMLElement>(kind: ExitKind, forward?: 
     },
     [kind],
   );
+}
+
+const MENU = '[role="menu"], [data-popover]';
+const NOT_HERE = '[data-leaving], [data-motion-state], [data-menu-exit="off"]';
+
+/**
+ * Every floating menu with no exit of its own (Survey's shared menus, and any
+ * of ours that is simply dropped) still leaves with one, found as it goes from
+ * the page (Survey's utils/menuExitWatcher.js). The observer runs before the
+ * next paint, so the menu never blinks. Installed once, in main.tsx.
+ */
+export function installMenuExits(root: HTMLElement = document.body): () => void {
+  if (typeof MutationObserver === "undefined") return () => {};
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      const parent = record.target as Element;
+      if (record.removedNodes.length === 0 || !parent.isConnected || parent.closest(NOT_HERE)) continue;
+      for (const node of record.removedNodes) {
+        if (!(node instanceof HTMLElement) || node.isConnected || !node.matches(MENU) || node.matches(NOT_HERE)) continue;
+        const copy = playExitCopy(node, "menu", { parent, next: record.nextSibling });
+        // A menu laid out in the page would push what stands after it.
+        if (copy && !/^(fixed|absolute)$/.test(getComputedStyle(copy).position)) copy.remove();
+      }
+    }
+  });
+  observer.observe(root, { childList: true, subtree: true });
+  return () => observer.disconnect();
 }

@@ -67,7 +67,7 @@ it("lists Categories with their Category Types under them", async () => {
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("My library");
   // The phone's header row shows the same title.
   expect(titles.at(-1)).toBe("My library");
-  expect(screen.getByTestId("library-status").textContent).toBe("Synced");
+  expect(screen.getByTestId("library-status").textContent).toBe("Up to date");
   expect(within(screen.getByRole("list", { name: "Camera Category Types" })).getByText("PTZ")).toBeTruthy();
   expect(screen.getByText("1 type")).toBeTruthy();
   expect(screen.queryByText("Gone")).toBeNull();
@@ -113,7 +113,7 @@ it("keeps a change made with no connection and says it is waiting", async () => 
     await new Promise((done) => setTimeout(done, 60));
   });
   expect(screen.getByText("Clock")).toBeTruthy();
-  expect(screen.getByTestId("library-status").textContent).toBe("No connection. 1 change will sync when you are back online.");
+  expect(screen.getByTestId("library-status").textContent).toBe("Offline. 1 change waiting.");
 });
 
 it("shows the Company library to a member, who may add but not rename others' entries", async () => {
@@ -126,4 +126,20 @@ it("shows the Company library to a member, who may add but not rename others' en
   fireEvent.click(screen.getByRole("button", { name: "More actions for Intercom" }));
   expect(screen.getByRole("menuitem", { name: "Add Category Type" }).getAttribute("aria-disabled")).not.toBe("true");
   expect(screen.getByRole("menuitem", { name: "Rename" }).getAttribute("aria-disabled")).toBe("true");
+});
+
+it("says a list that could not be read failed, not that it is empty, and reads it on Try again", async () => {
+  db.rows = [entry("a", "Camera")];
+  db.down = true;
+  await open();
+  expect(screen.getByText("Couldn’t load your library")).toBeTruthy();
+  expect(screen.queryByText("Your library is empty")).toBeNull();
+  expect(screen.getByRole("heading", { name: "Categories" })).toBeTruthy();
+  db.down = false;
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await new Promise((done) => setTimeout(done, 60));
+  });
+  expect(screen.getByText("Camera")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Categories1" })).toBeTruthy();
 });

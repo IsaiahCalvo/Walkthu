@@ -376,7 +376,7 @@ describe("usePdfExport", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("pdf-export-error").textContent).toContain(
-        "snapshot data is too large",
+        "marks are too large",
       ),
     );
     expect(mocks.importedSnapshot).toHaveBeenCalledTimes(1);

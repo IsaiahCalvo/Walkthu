@@ -173,7 +173,7 @@ function PhotoViewer({ photos, index, onIndex, nameOf, links, canDelete, onDelet
  */
 export function ProjectPhotos({ project, team, userId }: { project: ProjectEntry; team: ProjectTeam | null; userId: string | null }) {
   const toast = useHomeToast();
-  const { photos, links, failed, reload, add, remove } = useProjectPhotos(project.id);
+  const { photos, links, failed, reload, add, remove } = useProjectPhotos(project.id, userId);
   const canEdit = project.role !== "viewer";
   const [grouping, setGrouping] = useState<PhotoGrouping>(keptGrouping);
   const [filter, setFilter] = useState<PhotoFilter>(() => ({ ...EMPTY_FILTER, uploaders: [] }));
@@ -327,7 +327,7 @@ export function ProjectPhotos({ project, team, userId }: { project: ProjectEntry
           event.target.value = "";
         }} />
       ) : null}
-      {photos && (!nothing || adding > 0) ? (
+      {(photos ? !nothing : !failed) || adding > 0 ? (
         <div className="project-photos__bar">
           <div role="group" aria-label="Group photos by" className="photo-groupings">
             {GROUPINGS.map(({ key, label }) => (
@@ -342,7 +342,7 @@ export function ProjectPhotos({ project, team, userId }: { project: ProjectEntry
             onClick={(event) => setFilterAt(filterAt ? null : { anchor: event.currentTarget.getBoundingClientRect(), opener: event.currentTarget })}>
             <HomeIcon name="filter" size={12} />Filter
           </button>
-          <span className="photo-count tabular-nums">{shown.length} of {all.length}</span>
+          <span className="photo-count tabular-nums">{photos ? `${shown.length} of ${all.length}` : ""}</span>
           <span className="flex-1" />
           {adding > 0 ? <span className="photo-count" role="status">Adding {adding}…</span> : null}
           {canEdit ? (
@@ -368,8 +368,8 @@ export function ProjectPhotos({ project, team, userId }: { project: ProjectEntry
           </div>
         ) : null}
         {photos === null ? failed ? null : (
-          <Skeleton label="Loading photos…" className="photo-grid pt-11">
-            {[0, 1, 2, 3].map((key) => <SkeletonBlock key={key} w="100%" h={112} />)}
+          <Skeleton label="Loading photos…" className="photo-grid pt-12">
+            {[0, 1, 2, 3].map((key) => <SkeletonBlock key={key} h="auto" style={{ aspectRatio: "4 / 3" }} />)}
           </Skeleton>
         ) : nothing ? failed ? null : (
           <HomeEmptyState

@@ -7,6 +7,7 @@ const navigateTo = vi.fn();
 vi.mock("./navigation", () => ({ navigateTo: (to: string) => navigateTo(to), triggerRouterRefresh: vi.fn() }));
 
 import { SESSION_CHECK_UNAVAILABLE_MESSAGE } from "@/lib/auth-errors";
+import { clearDeviceWalkthroughsForTests, markDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import {
   AUTH_ACTIONS_MODULE,
   invokeServerAction,
@@ -136,4 +137,20 @@ it("a guest on a view link is never sent to sign in", async () => {
     ServerActionError,
   );
   expect(assign).not.toHaveBeenCalled();
+});
+
+// A guest's file is only on this device: asking the server about it could only
+// end on the sign-in page, which took the file off the screen (KAL-1018).
+it("never asks the server about a file kept on this device", async () => {
+  const asked = vi.spyOn(globalThis, "fetch");
+  markDeviceWalkthrough("w-device");
+  try {
+    await expect(invokeServerAction("app/actions/share-actions", "listDeleted", [{ walkthroughId: "w-device" }]))
+      .rejects.toThrow("only on this device");
+    await expect(invokeServerAction("app/actions/share-actions", "listDeleted", ["w-device"]))
+      .rejects.toThrow("only on this device");
+    expect(asked).not.toHaveBeenCalled();
+  } finally {
+    clearDeviceWalkthroughsForTests();
+  }
 });

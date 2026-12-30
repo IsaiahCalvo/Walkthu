@@ -22,6 +22,9 @@ export async function makeJobFile(walkthroughId: string, title: string): Promise
   };
 }
 
+/** On a phone the menu's last row ends at its foot: bring the words under it into view. */
+const showSelf = (words: HTMLElement | null) => words?.scrollIntoView?.({ block: "nearest" });
+
 /** Download job file (.kvjob): the Share menu's last row, for a move with no internet. */
 export function JobFileMenuItem({ walkthroughId, title, onDone }: {
   walkthroughId: string;
@@ -54,8 +57,8 @@ export function JobFileMenuItem({ walkthroughId, title, onDone }: {
         {busy ? <Spinner className="shrink-0" /> : <PackageRowIcon />}
         Download job file (.kvjob)
       </button>
-      {error ? <p role="alert" className="px-2.5 pb-1 text-[var(--danger-text)]">{error}</p> : null}
-      {warning ? <p role="status" data-testid="job-file-warning" className="px-2.5 pb-1 text-[var(--warn)]">{warning}</p> : null}
+      {error ? <p ref={showSelf} role="alert" className="scroll-mb-3 px-2.5 pb-1 text-[var(--danger-text)]">{error}</p> : null}
+      {warning ? <p ref={showSelf} role="status" data-testid="job-file-warning" className="scroll-mb-3 px-2.5 pb-1 text-[var(--warn)]">{warning}</p> : null}
     </div>
   );
 }

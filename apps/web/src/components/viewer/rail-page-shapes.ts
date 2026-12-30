@@ -36,22 +36,35 @@ export function publishRailPageShapes(
 
 let noted = new Map<string, Record<number, PdfPageSize>>();
 
+/** Each step draws the whole list again, so a set of 1,500 pages read one by
+ * one must not take 1,500 steps: that held the page still for minutes. */
+const NOTED_STEP_MS = 250;
+let nextStepAt = 0;
+
 /** The Survey page engine reads pages one at a time, so it notes each page's
- * size as it opens. Pages read together reach the panel in one step. A page
- * not read yet takes the shape of the first one read. */
+ * size as it opens. The first reaches the panel at once, the ones after it in
+ * steps. A page not read yet takes the shape of the first one read. */
 export function noteRailPageShape(floorId: string, pageIndex: number, size: PdfPageSize) {
   if (!(size.width > 0 && size.height > 0)) return;
-  if (!noted.size) queueMicrotask(publishNoted);
+  if (!noted.size) {
+    const wait = nextStepAt - Date.now();
+    if (wait > 0) setTimeout(publishNoted, wait);
+    else queueMicrotask(publishNoted);
+  }
   const floor = noted.get(floorId);
   if (floor) floor[pageIndex] = size;
   else noted.set(floorId, { [pageIndex]: size });
 }
 
+const sameShape = (a: PdfPageSize, b: PdfPageSize | undefined) => Boolean(b) && a.width === b!.width && a.height === b!.height;
+
 function publishNoted() {
   const batch = noted;
   noted = new Map();
+  nextStepAt = Date.now() + NOTED_STEP_MS;
   for (const [floorId, sizes] of batch) {
     const current = shapes.get(floorId);
+    if (current && Object.entries(sizes).every(([page, size]) => sameShape(size, railPageShape(shapes, floorId, Number(page))))) continue;
     publishRailPageShapes(
       floorId,
       current?.defaultPageSize ?? Object.values(sizes)[0],
@@ -86,5 +99,6 @@ export function useRailPageShapes(): ReadonlyMap<string, FloorShapes> {
 export function resetRailPageShapes() {
   shapes = new Map();
   noted = new Map();
+  nextStepAt = 0;
   for (const listener of listeners) listener();
 }

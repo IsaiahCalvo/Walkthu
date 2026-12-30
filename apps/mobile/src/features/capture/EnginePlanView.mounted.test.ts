@@ -379,3 +379,13 @@ it("sends each Counter number native built once, for the page to save as its own
     { floorId: "f1", pageIndex: 0, kind: "pen", stroke: stroke(3) },
   ]);
 });
+
+it("shows the phone's own plan until the page has drawn, never an empty screen", async () => {
+  const view = await mount(props({ standIn: h("img", { alt: "plan" }) }));
+  expect(view.container.querySelector("img")).not.toBeNull();
+  expect(view.container.querySelector("progress")).toBeNull();
+  await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+  expect(view.container.querySelector("img")).not.toBeNull();
+  await fromPage("page.firstPaint", { pageKey: "f:1" });
+  expect(view.container.querySelector("img")).toBeNull();
+});

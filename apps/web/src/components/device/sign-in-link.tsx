@@ -23,6 +23,17 @@ export function signInHref(view?: "create"): string {
 export function goSignIn() {
   // The phone app has its own sign-in screen.
   if (askShellToSignIn(hereAddress())) return;
+  openSignIn();
+}
+
+/** "Sign in to save to your account" on a kept file: that file moves in at
+ * once after the phone app's own sign-in. */
+export function signInToSave(id: string) {
+  if (askShellToSignIn(`/try?file=${id}`)) return;
+  openSignIn();
+}
+
+function openSignIn() {
   if (signInDialog.open) {
     signInDialog.open();
     return;

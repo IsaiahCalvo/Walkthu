@@ -43,7 +43,7 @@ describe("assertCombinedPdfExportSnapshotBounds", () => {
 
     expect(() => budget.consumeJson(first)).not.toThrow();
     expect(() => budget.consumeJson(second)).toThrow(
-      /snapshot data is too large/i,
+      /marks are too large/,
     );
   });
 
@@ -53,7 +53,7 @@ describe("assertCombinedPdfExportSnapshotBounds", () => {
     budget.consumeBytes(PDF_EXPORT_LIMITS.maxSnapshotJsonBytes - 1);
     expect(budget.remainingBytes).toBe(1);
     expect(() => budget.consumeBytes(2)).toThrow(
-      /snapshot data is too large/i,
+      /marks are too large/,
     );
     expect(budget.remainingBytes).toBe(1);
   });
@@ -97,6 +97,6 @@ describe("assertCombinedPdfExportSnapshotBounds", () => {
         },
         [],
       ),
-    ).toThrow(/snapshot data is too large/i);
+    ).toThrow(/marks are too large/);
   });
 });

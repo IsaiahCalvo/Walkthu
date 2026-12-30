@@ -1,6 +1,6 @@
 # The phone loses its connection: its own screens take over with the walk that
 # was opened, and the web screens come back with the connection.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: 4-connection
 ---
 - runFlow: parts/home.yaml

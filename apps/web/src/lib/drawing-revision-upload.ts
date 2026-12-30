@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadFailureReason } from "@/lib/unplanned-failure-words";
 import { EMPTY_FILE, TOO_LARGE_FILE, unreadablePdfReason } from "@/lib/plan-file-words";
 import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import {
@@ -99,7 +100,7 @@ export async function uploadDrawingRevision({
     ]);
   } catch (error) {
     await cancelDrawingRevisionAction(ref).catch(() => undefined);
-    return { ok: false, reason: error instanceof Error ? error.message : "Upload failed" };
+    return { ok: false, reason: uploadFailureReason("Couldn\u2019t upload the drawing", error) };
   }
 
   const finished = await finishDrawingRevisionAction({ ...ref, pageCount });

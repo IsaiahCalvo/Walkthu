@@ -193,7 +193,7 @@ describe("bulk actions", () => {
       fireEvent.click(screen.getByTestId("delete-selected-button"));
     });
     expect(card("b")).toBeTruthy();
-    expect((await screen.findByRole("alert")).textContent).toContain("Couldn’t move it to Archive");
+    expect((await screen.findByRole("alert")).textContent).toContain("Couldn’t move Bravo to Archive");
   });
 
   it("moves picked documents into another project, out of the one they were in", async () => {

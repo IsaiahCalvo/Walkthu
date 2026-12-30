@@ -52,6 +52,7 @@ import {
   type PdfPageGeometryPreparationResult,
 } from "./use-pdf-page-geometry";
 import { publishRailPageShapes } from "./rail-page-shapes";
+import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 
 // CRITICAL — set in the SAME module as <Document/> mount per react-pdf v10 docs.
 // CRITICAL — public/-hosted path NOT bundler-resolved; sidesteps the Turbopack
@@ -714,7 +715,7 @@ function PdfRendererSession({
             ? "This PDF isn’t available offline. Reconnect and try again."
             : /^(InvalidPDF|FormatError)/.test(error.name)
               ? "Couldn’t load PDF. The file may be damaged."
-              : "Couldn’t load PDF. Check your connection and try again."}
+              : unplannedFailureWords("Couldn’t load PDF", error)}
         </div>
         <button
           type="button"

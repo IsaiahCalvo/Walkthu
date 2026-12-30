@@ -35,7 +35,7 @@ jobs:
        (github.event.action != 'labeled' || github.event.label.name == 'ios-fingers'))
     # macOS 15 has free Macs more often than macOS 26, and has iOS 26 too.
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 65
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:4173
@@ -52,7 +52,9 @@ jobs:
           repository: isaiahcalvo/survey
           ref: main
           path: survey
-          sparse-checkout: .github/ios-sim/fingers
+          sparse-checkout: |
+            .github/ios-sim/fingers
+            .github/ios-sim/tools
 
       - name: Boot an iPhone
         run: |
@@ -73,7 +75,7 @@ jobs:
           npm ci --no-audit --no-fund > "$OUT/npm-install.log" 2>&1
           npm run build -w @walkthrough/shared
           (cd apps/web && npx vite build --outDir "$RUNNER_TEMP/web" --emptyOutDir > "$OUT/web-build.log" 2>&1) || { tail -40 "$OUT/web-build.log"; exit 1; }
-          FINGERS_PAGE="$PWD/survey/.github/ios-sim/fingers/page.js" WEB_DIST="$RUNNER_TEMP/web" STAND_IN_LOG="$OUT/stand-in.log" nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.txt" 2>&1 &
+          PAGE_SCRIPTS="$PWD/survey/.github/ios-sim/fingers/page.js:$PWD/survey/.github/ios-sim/tools/wire.js" WEB_DIST="$RUNNER_TEMP/web" STAND_IN_LOG="$OUT/stand-in.log" nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.txt" 2>&1 &
           for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:4173/try && break; sleep 1; done
 
       # Apple's test runner, as Appium packs it. One exact version, checked.
@@ -104,6 +106,13 @@ jobs:
         run: |
           # No film: filming slows this Mac, and the frames are the score.
           node survey/.github/ios-sim/fingers/run.mjs http://127.0.0.1:4173/try
+
+      - name: Every tool with a finger
+        if: success() || failure()
+        timeout-minutes: 20
+        run: |
+          curl -fsS http://127.0.0.1:8100/status > /dev/null || { echo "The driver is gone"; exit 1; }
+          node survey/.github/ios-sim/tools/run.mjs iphone "http://127.0.0.1:4173/try?toolsWalk=1"
 
       - name: Keep the results
         if: always() && env.OUT != ''

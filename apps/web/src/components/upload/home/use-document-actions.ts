@@ -8,6 +8,7 @@ import { lockedReason } from "@/lib/walkthrough-lock-copy";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { linkProjectWalk, moveProjectWalk, readProjectRoles, unlinkProjectWalk } from "@/lib/suite/project-client";
 import { planLimitWords } from "@/lib/purchase-ui";
+import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { archivedMessage, batchResultMessage, projectChangeMessage } from "./document-selection";
@@ -49,17 +50,24 @@ export function announceDocumentsArchived(ids: readonly string[]) {
 async function eachOf<T>(items: readonly T[], work: (item: T) => Promise<boolean>) {
   const done: T[] = [];
   let failed = 0;
+  let why: unknown = null;
   for (const item of items) {
     let ok = false;
     try {
       ok = await work(item);
-    } catch {
-      ok = false;
+    } catch (error) {
+      why ??= error;
     }
     if (ok) done.push(item);
     else failed += 1;
   }
-  return { done, failed };
+  return { done, failed, why };
+}
+
+/** What came of a batch, with the reason when none of it went through. */
+function resultWords(done: number, failed: number, words: { past: string; verb: string }, why: unknown) {
+  const said = batchResultMessage(done, failed, words);
+  return done ? said : unplannedFailureWords(said, why);
 }
 
 /** Roles that may take a document out of a project (the row rules' editors). */
@@ -150,14 +158,14 @@ export function useDocumentActions({
   }, [showToast]);
 
   /** An Undo that runs as one change, and says so when it fails. */
-  const undoing = useCallback((work: () => Promise<{ done: number; failed: number }>) => () => {
+  const undoing = useCallback((work: () => Promise<{ done: number; failed: number; why?: unknown }>) => () => {
     void run(async () => {
-      const { done, failed } = await work().catch(() => ({ done: 0, failed: 1 }));
+      const { done, failed, why } = await work().catch((error: unknown) => ({ done: 0, failed: 1, why: error }));
       onChanged?.();
       if (failed) {
         showToast({
           kind: "error",
-          text: done ? `Undo only partly worked: ${failed} couldn’t go back.` : "Couldn’t undo. Try again.",
+          text: done ? `Undo only partly worked: ${failed} couldn’t go back.` : unplannedFailureWords("Couldn’t undo", why),
         });
       }
     });
@@ -165,7 +173,7 @@ export function useDocumentActions({
 
   const restore = useCallback(async (docs: readonly DocumentRef[]) => {
     let reason = "";
-    const { done, failed } = await eachOf(docs, async (doc) => {
+    const { done, failed, why } = await eachOf(docs, async (doc) => {
       const result = await setDocumentArchived(doc.id, false);
       if (!result.ok) reason ||= planLimitWords(result.reason ?? "");
       return result.ok;
@@ -173,7 +181,7 @@ export function useDocumentActions({
     hide(done.map(({ id }) => id), false);
     onChanged?.();
     showToast(failed
-      ? { kind: "error", text: reason || batchResultMessage(done.length, failed, { past: "restored", verb: "restore" }) }
+      ? { kind: "error", text: reason || resultWords(done.length, failed, { past: "restored", verb: "restore" }, why) }
       : { text: done.length === 1 ? "Restored" : `Restored ${done.length} documents` });
   }, [hide, onChanged, showToast]);
 
@@ -184,7 +192,7 @@ export function useDocumentActions({
   const archive = useCallback((docs: readonly DocumentRef[]) => run(async () => {
     if (!docs.length) return;
     hide(docs.map(({ id }) => id), true);
-    const { done, failed } = await eachOf(docs, async (doc) => (await setDocumentArchived(doc.id, true)).ok);
+    const { done, failed, why } = await eachOf(docs, async (doc) => (await setDocumentArchived(doc.id, true)).ok);
     announceDocumentsArchived(done.map(({ id }) => id));
     const doneIds = new Set(done.map(({ id }) => id));
     hide(docs.filter(({ id }) => !doneIds.has(id)).map(({ id }) => id), false);
@@ -194,7 +202,7 @@ export function useDocumentActions({
         kind: "error",
         text: done.length
           ? `${archivedMessage(done.length)}. ${failed} couldn’t move.`
-          : failed === 1 ? "Couldn’t move it to Archive. Try again." : `Couldn’t move ${failed} documents to Archive. Try again.`,
+          : unplannedFailureWords(`Couldn’t move ${failed === 1 ? docs[0].name || "it" : `${failed} documents`} to Archive`, why),
         undo: done.length ? restoreUndo(done) : undefined,
         many: done.length > 1,
       });
@@ -308,7 +316,7 @@ export function useDocumentActions({
           if (joined) await unlinkProjectWalk(project.id, doc.id);
           return true;
         });
-        return { done: result.done.length, failed: result.failed };
+        return { done: result.done.length, failed: result.failed, why: result.why };
       }) : undefined;
       const message = done.length
         ? projectChangeMessage(mode, done.length, project.name)
@@ -334,7 +342,7 @@ export function useDocumentActions({
   const removeFromProject = useCallback((docs: readonly DocumentRef[], projectId: string) => run(async () => {
     if (!docs.length) return;
     hide(docs.map(({ id }) => id), true);
-    const { done, failed } = await eachOf(docs, async (doc) => {
+    const { done, failed, why } = await eachOf(docs, async (doc) => {
       await unlinkProjectWalk(projectId, doc.id);
       return true;
     });
@@ -348,11 +356,11 @@ export function useDocumentActions({
           return true;
         });
         hide(result.done.map(({ id }) => id), false);
-        return { done: result.done.length, failed: result.failed };
+        return { done: result.done.length, failed: result.failed, why: result.why };
       })
       : undefined;
     showToast(failed
-      ? { kind: "error", text: batchResultMessage(done.length, failed, { past: "removed", verb: "remove" }), undo, many: done.length > 1 }
+      ? { kind: "error", text: resultWords(done.length, failed, { past: "removed", verb: "remove" }, why), undo, many: done.length > 1 }
       : { text: done.length === 1 ? "Removed from the project" : `Removed ${done.length} documents from the project`, undo, many: done.length > 1 });
   }), [hide, onChanged, run, showToast, undoing]);
 

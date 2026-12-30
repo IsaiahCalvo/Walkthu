@@ -8,9 +8,12 @@ import { useSyncExternalStore } from "react";
  * whose short side is under 600 CSS px and whose main pointer is a finger is a
  * phone, upright or turned sideways. The size alone took computers for phones
  * (KAL-1056): Windows at 150% or 200% makes a laptop's screen that small in
- * CSS px, but its main pointer is a mouse. An iPad, a touch laptop and a
- * desktop window dragged narrow keep the desktop layout, so dragging a window
- * never swaps every control.
+ * CSS px, but its main pointer is a mouse. An Android phone with a pen (Galaxy
+ * Ultra) owns up to no finger at all, but nothing on it hovers, and a
+ * computer's mouse does. One with a Bluetooth mouse is a small touch screen as
+ * long as a phone's (9:5 or longer; laptops are 16:9 or squarer). An iPad, a
+ * touch laptop and a desktop window dragged narrow keep the desktop layout, so
+ * dragging a window never swaps every control.
  *
  * The rule is one media string, so the stylesheets and the code can never
  * disagree: CSS writes PHONE_LAYOUT_MEDIA verbatim in its `@media` rules and
@@ -26,11 +29,11 @@ export const PHONE_SCREEN_SHORT_SIDE_LIMIT = 600;
 
 /** The phone layout as a media query (screens only, never print). */
 export const PHONE_LAYOUT_MEDIA =
-  "screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse)";
+  "screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5)";
 
 /** Its exact opposite, for stylesheet rules that are desktop-only. */
 export const DESKTOP_LAYOUT_MEDIA =
-  "screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse))";
+  "screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) and (not (hover: none)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5))))";
 
 /** Is a screen of this size a phone's? Only for a browser with no matchMedia. */
 export function isPhoneScreen(width: unknown, height: unknown): boolean {

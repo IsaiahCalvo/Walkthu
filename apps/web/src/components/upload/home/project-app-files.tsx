@@ -59,7 +59,7 @@ export function ProjectAppFiles({
       </h3>
       {onImport && project.role !== "viewer" && files.some(({ sent }) => !sent) ? <p className="mb-1 text-[12px] leading-[1.4] text-[var(--ink-soft)]">{SURVEY_PDF_ONLY}</p> : null}
       {files.length ? (
-        <ul>
+        <ul className="phone:-mx-2.5">
           {files.map((file) => (
             <AppFileRow
               key={file.id}
@@ -77,12 +77,12 @@ export function ProjectAppFiles({
         </ul>
       ) : null}
       {sentFiles === "failed" ? (
-        <div role="alert" className={`flex min-h-11 items-center gap-3 px-2.5 py-1 ${PAGE_COUNT}`}>
+        <div role="alert" className={`flex min-h-11 items-center gap-3 px-2.5 py-1 phone:px-0 ${PAGE_COUNT}`}>
           <span>Could not load the files sent from {app}.</span>
           <button type="button" className={BUTTON} onClick={onRetrySent}>Try again</button>
         </div>
       ) : files.length ? null : (
-        <p className={`flex min-h-11 items-center px-2.5 py-1 ${PAGE_COUNT}`}>
+        <p className={`flex min-h-11 items-center px-2.5 py-1 phone:px-0 ${PAGE_COUNT}`}>
           {sentFiles === "loading" ? null : searching && total ? `No ${plural} match your search.` : nothing ?? `No ${plural} in this project yet.`}
         </p>
       )}

@@ -5,7 +5,7 @@ export type ProjectEntry = {
   /** This person made the project (projects.user_id): only they may delete
    * it. Absent when the server could not tell. */
   creator?: boolean;
-  /** What Project settings holds, on an opened project only. */
+  /** What Project settings holds. */
   description?: string;
   coverPath?: string;
 };

@@ -72,7 +72,7 @@ export async function readProjectTeams(projectIds: readonly string[], signal: Ab
   const db = createClient().schema("public");
   const ids = [...projectIds];
   const [owners, people, names, links] = await Promise.all([
-    db.from("projects").select("id,user_id").in("id", ids).abortSignal(signal),
+    db.from("projects").select("id,user_id,created_at").in("id", ids).abortSignal(signal),
     db.from("project_collaborators").select("*").in("project_id", ids).eq("status", "active").abortSignal(signal),
     Promise.resolve(db.rpc("project_people_names", { p_project_ids: ids }).abortSignal(signal)).then(({ data }) => data, () => null),
     db.from("project_walkthroughs").select("project_id,walkthrough_id").in("project_id", ids).abortSignal(signal),
@@ -97,11 +97,11 @@ export async function readProjectTeams(projectIds: readonly string[], signal: Ab
     addedAt: row.created_at ?? null,
   });
   const teams = new Map<string, ProjectTeam>();
-  for (const { id, user_id: owner } of (owners.data ?? []) as { id: string; user_id: string | null }[]) {
+  for (const { id, user_id: owner, created_at: made } of (owners.data ?? []) as { id: string; user_id: string | null; created_at?: string | null }[]) {
     const rows = ((people.data ?? []) as CollaboratorRow[]).filter((row) => row.project_id === id);
     teams.set(id, {
       members: [
-        ...(owner ? [member(owner, {}, true)] : []),
+        ...(owner ? [member(owner, { created_at: made }, true)] : []),
         ...rows.flatMap((row) => row.user_id && row.user_id !== owner ? [member(row.user_id, row, false)] : []),
       ],
       walks: linked.flatMap((link) => link.project_id === id && !away.has(link.walkthrough_id) ? [link.walkthrough_id] : []),

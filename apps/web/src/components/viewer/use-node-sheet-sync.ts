@@ -1,5 +1,6 @@
 "use client";
 
+import { unreachableReason } from "@/lib/server-reach";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { NodeSheetLink, NodeSheetSyncResult } from "@/app/actions/node-sheet-actions";
 import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
@@ -19,7 +20,7 @@ export type NodeSheetState =
   | { kind: "done"; lines: string[] }
   | { kind: "error"; text: string; connect?: boolean };
 
-const UNREACHABLE: NodeSheetSyncResult = { ok: false, reason: "Couldn't reach the server." };
+const unreachable = (): NodeSheetSyncResult => ({ ok: false, reason: unreachableReason() });
 const TICK_MS = 5_000;
 /** A Node change syncs once changes have stopped this long. */
 export const PUSH_AFTER_MS = 20_000;
@@ -155,9 +156,9 @@ export function useNodeSheetSync({ walkthroughId, enabled }: { walkthroughId: st
         if (signIn && !(await connect())) return;
         if (!timed) setState({ kind: "busy", text: make ? "Making the workbook…" : "Syncing with Excel…" });
         const actions = await import("@/app/actions/node-sheet-actions");
-        const sync = () => actions.syncNodeSheetAction(walkthroughId).catch(() => UNREACHABLE);
+        const sync = () => actions.syncNodeSheetAction(walkthroughId).catch(unreachable);
         const once = async (): Promise<NodeSheetSyncResult> => {
-          if (make) return actions.linkNodeSheetAction(walkthroughId).catch(() => UNREACHABLE);
+          if (make) return actions.linkNodeSheetAction(walkthroughId).catch(unreachable);
           let result = await sync();
           let broughtIn = 0;
           // Many Excel changes come in over several requests. One that saves
@@ -248,7 +249,7 @@ export function useNodeSheetSync({ walkthroughId, enabled }: { walkthroughId: st
   const stop = useCallback(async (): Promise<void> => {
     setState({ kind: "busy", text: "Stopping…" });
     const { unlinkNodeSheetAction } = await import("@/app/actions/node-sheet-actions");
-    const result = await unlinkNodeSheetAction(walkthroughId).catch(() => UNREACHABLE);
+    const result = await unlinkNodeSheetAction(walkthroughId).catch(unreachable);
     if (!result.ok) {
       setState({ kind: "error", text: result.reason });
       return;

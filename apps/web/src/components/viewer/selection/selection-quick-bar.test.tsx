@@ -34,6 +34,7 @@ function Harness({
   noMore = false,
   noComment = false,
   count,
+  link,
   children,
 }: {
   mark: QuickBarMark;
@@ -42,6 +43,7 @@ function Harness({
   noMore?: boolean;
   noComment?: boolean;
   count?: number;
+  link?: { goTo: string; onFollow?: () => void; onEdit?: () => void };
   onProperties?: () => void;
   children?: ReactNode;
 }) {
@@ -59,6 +61,7 @@ function Harness({
         onDuplicate={vi.fn()}
         onDelete={vi.fn()}
         count={count}
+        link={link}
         onComment={noComment ? undefined : vi.fn()}
         onProperties={onProperties}
         onMore={noMore ? undefined : onMore}
@@ -243,6 +246,32 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(names).toEqual(["Comment", "Duplicate", "Delete", "More"]);
   });
 
+  it("on a phone a picked link says where it goes, and Duplicate makes the room (KAL-1018)", async () => {
+    mockMatchMedia(true);
+    // Too wide with every button, and fits without Duplicate.
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this.dataset.tight?.includes("duplicate") ? 350 : 390;
+    });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.getAttribute("data-testid") === "viewer-viewport") return new DOMRect(0, 0, 390, 844);
+      if (this.getAttribute("data-testid") === "mark-frame") return new DOMRect(100, 200, 160, 120);
+      return new DOMRect(0, 0, 0, 0);
+    });
+    const link = { goTo: "Go to page 3", onFollow: vi.fn(), onEdit: vi.fn() };
+    const { rerender } = render(<Harness mark={penMark} link={link} />);
+    const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
+    await waitFor(() => expect(bar.dataset.tight).toBe("duplicate"));
+    expect(screen.getByRole("button", { name: "Go to page 3" }).textContent).toBe("Go to page 3");
+    // Its words set its width, on a phone and under a tablet's finger.
+    const wide = quickBarCss.match(/[^{}]*button--text\s*\{\s*width: auto;[^}]*\}/g) ?? [];
+    expect(wide.some((rule) => rule.includes('[data-phone="true"]'))).toBe(true);
+    expect(quickBarCss.split("(pointer: coarse) {").at(-1)).toMatch(/button--text \{ width: auto; \}/);
+    // The next mark needs less, and has Duplicate back.
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
+    rerender(<Harness mark={penMark} />);
+    await waitFor(() => expect(bar.dataset.tight).toBeUndefined());
+  });
+
   it("on a phone More opens the mark menu, so Properties and Edit text stay reachable", async () => {
     mockMatchMedia(true);
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
@@ -366,7 +395,7 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(quickBarCss).toMatch(/\.selection-quick-bar \{[^}]*-webkit-overflow-scrolling: touch;/s);
     expect(quickBarCss).toMatch(/\.selection-quick-bar__button \{[^}]*flex: 0 0 auto;/s);
     expect(quickBarCss).toMatch(/\.selection-quick-bar__popover \{[^}]*position: fixed;[^}]*z-index: 101;/s);
-    const phoneMedia = quickBarCss.match(/@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\), \(pointer: coarse\) \{[\s\S]*?\n\}/)?.[0];
+    const phoneMedia = quickBarCss.match(/@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\), screen and \(max-device-width: 599px\) and \(hover: none\), screen and \(max-device-height: 599px\) and \(hover: none\), screen and \(max-device-width: 599px\) and \(any-pointer: coarse\) and \(max-device-aspect-ratio: 5\/9\), screen and \(max-device-height: 599px\) and \(any-pointer: coarse\) and \(min-device-aspect-ratio: 9\/5\), \(pointer: coarse\) \{[\s\S]*?\n\}/)?.[0];
     expect(phoneMedia).toBeTruthy();
     expect(phoneMedia).toMatch(/\.selection-quick-bar__button \{[^}]*width: 44px;[^}]*height: 44px;/s);
   });

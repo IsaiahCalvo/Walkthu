@@ -254,7 +254,7 @@ export function AuthForms({
     // As Survey: a card opens with the cursor in its first empty field. Not on
     // a touch screen, where that throws the keyboard over half the page.
     const page = pageRef.current;
-    if (!page || window.matchMedia?.("(pointer: coarse)").matches) return;
+    if (!page || window.matchMedia?.("(pointer: coarse), (hover: none)").matches) return;
     if (document.activeElement instanceof HTMLInputElement) return;
     const fields = [...page.querySelectorAll<HTMLInputElement>("input:not([type=hidden], [type=checkbox])")];
     (fields.find((field) => !field.value) ?? fields[0])?.focus();

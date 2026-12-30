@@ -36,7 +36,8 @@ export function ownerWords(owner: WalkthroughOwner): { primary: string; secondar
 }
 
 /** "1 member · 0 pending · 2 share links", the words at the dialog's foot. */
-export function accessCountWords(members: number, pending: number, links: number): string {
+export function accessCountWords(members: number, pending: number, links: number | null): string {
   const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-  return `${count(members, "member")} · ${pending} pending · ${count(links, "share link")}`;
+  // Links that did not load are left out: "0 share links" would be a claim.
+  return `${count(members, "member")} · ${pending} pending${links === null ? "" : ` · ${count(links, "share link")}`}`;
 }

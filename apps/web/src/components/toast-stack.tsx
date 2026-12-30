@@ -70,6 +70,10 @@ const BOTTOM_BARS = "[data-toast-bottom-chrome]";
 /** Selectors of the bars a phone's toasts hang under. */
 const TOP_BARS = '[data-testid="viewer-toolbar"], [data-testid="tab-strip"], [data-toast-chrome]';
 
+/** A tab behind the open one keeps its bars laid out but hidden (Survey's isElementVisible). */
+const barsOnScreen = (doc: Document, bars: string) =>
+  Array.from(doc.querySelectorAll<HTMLElement>(bars)).filter((bar) => getComputedStyle(bar).visibility !== "hidden");
+
 /**
  * On a phone, where the stack's top goes: just under the lowest top bar on
  * screen (one that starts in the top half), and never under the status bar.
@@ -83,7 +87,7 @@ export function placeToastStack(host: HTMLElement, doc: Document = host.ownerDoc
     // A desk (Survey's ToastHost, #1788): lift the stack clear of any bar
     // along the bottom (the pinned tools bar), 12px above its top edge.
     let chromeTop = view.innerHeight;
-    for (const bar of Array.from(doc.querySelectorAll<HTMLElement>(BOTTOM_BARS))) {
+    for (const bar of barsOnScreen(doc, BOTTOM_BARS)) {
       const rect = bar.getBoundingClientRect();
       if (rect.height <= 0 || rect.width <= 0 || rect.top <= view.innerHeight / 2 || rect.bottom > view.innerHeight + 2) continue;
       chromeTop = Math.min(chromeTop, rect.top);
@@ -98,7 +102,7 @@ export function placeToastStack(host: HTMLElement, doc: Document = host.ownerDoc
   host.style.removeProperty("--toast-bottom");
   host.setAttribute("data-phone", "");
   let bottom = 0;
-  for (const bar of Array.from(doc.querySelectorAll<HTMLElement>(TOP_BARS))) {
+  for (const bar of barsOnScreen(doc, TOP_BARS)) {
     const rect = bar.getBoundingClientRect();
     if (rect.height <= 0 || rect.top > view.innerHeight / 2) continue;
     bottom = Math.max(bottom, rect.bottom);

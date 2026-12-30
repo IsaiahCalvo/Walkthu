@@ -12,6 +12,7 @@ import {
   DIALOG_TITLE,
   buttonClass, dialogLeavingProps } from "@/components/dialog-look";
 import { useModalTrap } from "@/lib/dialog-focus";
+import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 
 /** Rename a walkthrough from Home. `onSave` returns an error to show, or null. */
 export function RenameWalkthroughDialog({
@@ -53,9 +54,9 @@ export function RenameWalkthroughDialog({
     let failure: string | null;
     try {
       failure = await onSave(trimmed);
-    } catch {
+    } catch (error) {
       // A save that throws must not leave the dialog on "Saving…" (#1029).
-      failure = "Couldn’t save the name. Try again.";
+      failure = unplannedFailureWords("Couldn’t save the name", error);
     }
     setSaving(false);
     if (failure) setError(failure);

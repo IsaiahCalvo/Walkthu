@@ -26,7 +26,9 @@ import { AuthScreen, isSignInAnswer } from "@/features/auth/AuthScreen";
 import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
 import { WebShellScreen } from "@/features/webShell/WebShellScreen";
-import { BackOnlineBar } from "@/features/webShell/BackOnlineBar";
+import { BackOnlineBar, useBackOnline } from "@/features/webShell/BackOnlineBar";
+import { TopBarContext } from "@/components/screenTop";
+import { useOrphanedTake } from "@/features/capture/useOrphanedTake";
 import { withVoiceSettings } from "@/features/capture/recordingSettings";
 import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
 import { OrphanedRecordingBar } from "@/features/capture/OrphanedRecordingBar";
@@ -254,6 +256,9 @@ function AppShell() {
   const avatar = accountInitials(accountName, session?.user.email);
   const userId = session?.user.id ?? "";
 
+  const recordingBar = useOrphanedTake();
+  const backOnlineBar = useBackOnline(Boolean(PHONE_WEB_SHELL && shellOffline && session)) && !recordingBar;
+
   // Until fonts and the session have settled the splash stays up: nothing to draw.
   if (loading || (!fontsLoaded && !fontError)) return null;
 
@@ -265,7 +270,8 @@ function AppShell() {
         <StatusBar style={theme === "light" ? "dark" : "light"} />
         <AccountAvatarContext.Provider value={session ? { id: userId, initials: avatar } : null}>
           <OrphanedRecordingBar />
-          {PHONE_WEB_SHELL && shellOffline && session ? (
+          <TopBarContext.Provider value={recordingBar || backOnlineBar}>
+          {backOnlineBar ? (
             <BackOnlineBar
               onOpenFullApp={() => {
                 setActiveWalkthrough(null);
@@ -341,6 +347,7 @@ function AppShell() {
           )}
           <ToastHost top={toastTop} screen />
           <DialogHost />
+          </TopBarContext.Provider>
         </AccountAvatarContext.Provider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

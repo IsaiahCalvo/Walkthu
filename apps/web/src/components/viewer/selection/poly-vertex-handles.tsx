@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { polySideMidpoint, type EditablePoly } from "../stroke-layer/poly-edit";
-import { useTouchLongPress, type LongPress } from "../touch-long-press";
+import { isBrowserFingerPress, useTouchLongPress, type LongPress } from "../touch-long-press";
 import { GRAB_HANDLE_CURSOR } from "./handle-cursors";
 import {
   AddVertexGlyph,
@@ -132,6 +132,7 @@ export function PolyVertexHandles({
           onContextMenu={(event) => {
             event.preventDefault();
             event.stopPropagation();
+            if (isBrowserFingerPress(event.nativeEvent)) return;
             longPress.cancelForNativeMenu();
             const pointerType = (event.nativeEvent as PointerEvent).pointerType;
             onCornerMenu(

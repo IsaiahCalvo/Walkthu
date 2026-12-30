@@ -11,6 +11,9 @@ import { RenameWalkthroughDialog } from "./rename-walkthrough-dialog";
 import { failureReason, failureWords } from "@/vendor/survey-home/failureWords.js";
 import { afterUndoWindow } from "@/vendor/survey-home/undoWindow.js";
 
+/** "Copying…" gives way to what came of it. */
+const COPY_TOAST = "copy-projects";
+
 /** Survey's own words for what a role may not do. */
 export const PROJECT_OWNER_ONLY = "Only the project owner can do this";
 export const PROJECT_EDIT_ONLY = "Viewers can look but not change this project";
@@ -146,7 +149,7 @@ export function useProjectListActions({
   const duplicate = useCallback(async (entries: readonly ProjectEntry[], taken: readonly string[]) => {
     const names = [...taken];
     let done = 0;
-    showToast({ text: entries.length === 1 ? "Copying the project…" : `Copying ${entries.length} projects…`, duration: 60_000 });
+    showToast({ text: entries.length === 1 ? "Copying the project…" : `Copying ${entries.length} projects…`, duration: 60_000, replaces: COPY_TOAST });
     try {
       for (const entry of entries) {
         names.push((await duplicateProject(entry, names)).name);
@@ -154,9 +157,9 @@ export function useProjectListActions({
       }
       showToast({ text: done === 1
         ? "Project copied. Only you can see the copy until you share it."
-        : `${done} projects copied. Only you can see the copies until you share them.` });
+        : `${done} projects copied. Only you can see the copies until you share them.`, replaces: COPY_TOAST });
     } catch (error) {
-      showToast({ kind: "error", text: `${done ? `${done} of ${entries.length} copied. ` : ""}${failureWords("Couldn’t duplicate the projects", error, { alwaysSay: Boolean(done) })}` });
+      showToast({ kind: "error", text: `${done ? `${done} of ${entries.length} copied. ` : ""}${failureWords("Couldn’t duplicate the projects", error, { alwaysSay: Boolean(done) })}`, replaces: COPY_TOAST });
     }
     if (done) {
       forgetDropProjects();

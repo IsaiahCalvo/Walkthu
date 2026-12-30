@@ -316,7 +316,7 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
             return (
               <div key={member.userId} role="listitem" className={ROW}>
                 <MemberFace member={member} size={30} />
-                <span className="min-w-0 phone:col-end-4">
+                <span className="min-w-0 phone:col-start-2 phone:col-end-4">
                   <span className={NAME}>{name}{member.creator ? " · creator" : ""}</span>
                   {member.email && member.email !== name ? <span className={SUB}>{member.email}</span> : null}
                 </span>
@@ -344,7 +344,7 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
               <span aria-hidden="true" className="grid h-[30px] w-[30px] place-items-center rounded-full bg-[var(--bg-elev-3)] text-[11px] font-semibold text-[var(--ink)]">
                 {invite.target_email ? invite.target_email[0].toUpperCase() : "L"}
               </span>
-              <span className="min-w-0 phone:col-end-4">
+              <span className="min-w-0 phone:col-start-2 phone:col-end-4">
                 <span className={NAME}>{inviteName(invite)}</span>
                 <span className={SUB}>{invite.target_email ? `expires ${day(invite.expires_at)}` : inviteUrl(invite)}</span>
               </span>

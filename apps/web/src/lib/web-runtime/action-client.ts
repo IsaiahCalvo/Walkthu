@@ -1,5 +1,6 @@
 import { SESSION_CHECK_UNAVAILABLE_MESSAGE } from "@/lib/auth-errors";
 import { desktopHooks } from "@/lib/desktop/desktop-app";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { signedInAsSomeoneElse } from "@/lib/page-account";
 import { navigateTo, triggerRouterRefresh } from "./navigation";
 
@@ -58,6 +59,15 @@ const SIGNED_OUT_MESSAGE = "Your sign-in expired. Sign in again to keep saving."
 const OTHER_ACCOUNT_MESSAGE = "Someone else signed in here. Sign in again to keep saving.";
 
 const VIEW_LINK_MESSAGE = "This link is for viewing only.";
+
+const DEVICE_FILE_MESSAGE = "This file is only on this device. Sign in to use this.";
+
+/** The call is about a file kept on this device, which the server has never heard of. */
+function aboutDeviceFile(args: unknown[]): boolean {
+  return args.some((arg) => isDeviceWalkthrough(
+    arg && typeof arg === "object" ? (arg as { walkthroughId?: string }).walkthroughId : (arg as string),
+  ));
+}
 
 function onViewLink(): boolean {
   return window.location.pathname.startsWith("/shared/");
@@ -123,6 +133,9 @@ async function callServerAction<T>(
   if (moduleId !== AUTH_ACTIONS_MODULE && signedInAsSomeoneElse()) {
     throw new ServerActionError(OTHER_ACCOUNT_MESSAGE, { status: 401, isTransportError: true });
   }
+  // The server would only answer "sign in", and the person would lose the page
+  // they are on for it.
+  if (aboutDeviceFile(args)) throw new ServerActionError(DEVICE_FILE_MESSAGE, { status: 401 });
   const isSingleFormData =
     args.length === 1 && typeof FormData !== "undefined" && args[0] instanceof FormData;
 

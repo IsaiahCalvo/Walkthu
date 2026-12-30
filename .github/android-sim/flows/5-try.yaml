@@ -1,7 +1,7 @@
 # The real web app in the phone app's web view: a PDF opened again still shows,
 # the menus open, a flick runs on, a line is drawn and erased, and the keyboard
 # never covers a text box low on the page.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: 5-try
 ---
 - runFlow: parts/home.yaml

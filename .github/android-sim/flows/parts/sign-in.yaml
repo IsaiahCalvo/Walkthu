@@ -1,0 +1,11 @@
+# With no account, Sign in is a row of the menu behind the Guest picture, as in
+# Survey.
+appId: ${APP_ID}
+---
+- tapOn: "Open account menu"
+- extendedWaitUntil:
+    visible: "Sign in"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Sign in"

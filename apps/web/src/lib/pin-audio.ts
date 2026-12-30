@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadFailureReason } from "@/lib/unplanned-failure-words";
 import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import {
   createSignedUploadUrlForPinMediaAction,
@@ -169,8 +170,11 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
         xhr.status >= 200 && xhr.status < 300
           ? resolve()
           : reject(
-              new (xhr.status >= 500 || xhr.status === 408 || xhr.status === 429 ? Error : PutRefused)(
-                `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
+              Object.assign(
+                new (xhr.status >= 500 || xhr.status === 408 || xhr.status === 429 ? Error : PutRefused)(
+                  `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
+                ),
+                { status: xhr.status },
               ),
             );
       xhr.onerror = () =>
@@ -180,7 +184,7 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
       xhr.send(blob);
     });
   } catch (err) {
-    const reason = err instanceof Error ? err.message : "Upload failed";
+    const reason = uploadFailureReason("Couldn\u2019t upload the recording", err);
     await discardUpload(prep.mediaAssetId);
     return { ok: false, reason, code: "transport", ...(err instanceof PutRefused ? {} : { transient: true }) };
   }

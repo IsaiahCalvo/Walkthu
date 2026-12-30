@@ -224,4 +224,23 @@ describe("one toast clock (M8, Survey's TOAST_DURATION_MS)", () => {
     bar.remove();
     host.remove();
   });
+
+  it("leaves out the bars of a tab hidden behind the open one (KAL-1018)", () => {
+    // Every media question answers yes: a phone.
+    setReducedMotion(true);
+    const host = document.createElement("div");
+    const layer = document.createElement("div");
+    const header = document.createElement("header");
+    header.setAttribute("data-toast-chrome", "");
+    header.getBoundingClientRect = () => ({ top: 42, bottom: 97, left: 0, right: 393, width: 393, height: 55, x: 0, y: 42, toJSON: () => ({}) });
+    layer.append(header);
+    document.body.append(host, layer);
+    placeToastStack(host);
+    expect(host.style.getPropertyValue("--toast-chrome-bottom")).toBe("97px");
+    layer.style.visibility = "hidden";
+    placeToastStack(host);
+    expect(host.style.getPropertyValue("--toast-chrome-bottom")).toBe("");
+    layer.remove();
+    host.remove();
+  });
 });

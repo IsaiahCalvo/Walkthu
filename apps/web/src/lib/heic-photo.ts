@@ -28,6 +28,9 @@ export function jpegNameFor(fileName: string): string {
  */
 export const openPicture = reader.decodePicture as (blob: Blob, options?: ImageBitmapOptions) => Promise<ImageBitmap>;
 
+/** The picked photo, read once and held; rejects with `notHandedOver` when the phone gives no bytes. */
+export const holdPicture = reader.holdPicture as (file: Blob) => Promise<File>;
+
 /** Survey's words for a photo that is not whole, or null when it is. */
 export async function brokenPhotoReason(file: File): Promise<string | null> {
   let broken = false;

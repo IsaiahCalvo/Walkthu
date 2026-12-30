@@ -51,4 +51,20 @@ describe("pickImageToInsert", () => {
     pickImageToInsert("walk-1");
     expect(document.body.querySelector<HTMLInputElement>('input[type="file"]')!.accept).toMatch(/image\/heic.*\.heic/);
   });
+
+  // KAL-1018: a phone that names a pen "aimed" the photo, so nothing showed
+  // after one was taken or picked until the page was tapped.
+  it("waits for a click only when a mouse is the main pointer, not on a phone with a pen", () => {
+    const aimed = (matches: (query: string) => boolean) => {
+      vi.stubGlobal("matchMedia", (query: string) => ({ matches: matches(query) }));
+      const onPicked = vi.fn();
+      pickImageToInsert("walk-1", onPicked);
+      choose([new File(["x"], "a.png", { type: "image/png" })]);
+      vi.unstubAllGlobals();
+      return onPicked.mock.calls[0]?.[0];
+    };
+    expect(aimed((query) => query === "(hover: hover) and (pointer: fine)")).toBe(true);
+    // A Galaxy Ultra: some pointer is fine, nothing hovers.
+    expect(aimed((query) => /any-pointer: fine|hover: none/.test(query))).toBe(false);
+  });
 });

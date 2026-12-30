@@ -123,7 +123,7 @@ describe("buildAnnotatedPdfBlob", () => {
 
   it("rejects failed, oversized, and canceled source fetches", async () => {
     const source = await emptyPdfBytes();
-    await expect(buildAnnotatedPdfBlob({ sourceUrl: "/x", annotationsByPage: {}, fileName: "x" }, fetchReturning(source, { ok: false, status: 403 }))).rejects.toThrow(/Check your connection/);
+    await expect(buildAnnotatedPdfBlob({ sourceUrl: "/x", annotationsByPage: {}, fileName: "x" }, fetchReturning(source, { ok: false, status: 403 }))).rejects.toThrow(/You don’t have permission/);
     await expect(buildAnnotatedPdfBlob({ sourceUrl: "/x", annotationsByPage: {}, fileName: "x" }, fetchReturning(source, { declaredBytes: PDF_EXPORT_LIMITS.maxSourceBytes + 1 }))).rejects.toThrow(/too large/i);
     const controller = new AbortController();
     controller.abort();

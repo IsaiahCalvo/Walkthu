@@ -95,6 +95,9 @@ export function TextEditActions({
     <div
       ref={pairRef}
       data-text-edit-actions=""
+      // A control, not the page: without this the page takes the finger for a
+      // pan, and a touch never becomes the click both discs wait for.
+      data-pan-interactive="true"
       data-side={spot?.side}
       // The box keeps the caret, and the page never sees the press.
       onPointerDown={(event) => {

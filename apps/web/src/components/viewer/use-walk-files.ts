@@ -1,5 +1,6 @@
 "use client";
 
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { planDisplayName } from "@/lib/plan-display-name";
 import type { ExportNodePhoto, NodePhotoClient } from "@/lib/node-photo-export";
@@ -76,7 +77,7 @@ async function makePowerPoint({ walkthroughId, title, floors, buildFloor }: {
 }): Promise<WalkFile> {
   const { buildPowerPoint, renderPowerPointPlan, photoSlideImage } = await import("@/lib/pptx-export");
   const { response, notSent } = await fetchWalkFile(walkthroughId, "node-list?format=summary");
-  if (!response.ok) throw new Error("Could not load the node summary.");
+  if (!response.ok) throw new Error(failureWords("Could not make the PowerPoint", { status: response.status }));
   const nodes: Parameters<typeof buildPowerPoint>[2] = await response.json();
   const kept = await keptWalk(walkthroughId);
   const nodePhotos = await loadSlidePhotos(walkthroughId, nodes.flatMap((node) => (node.id ? [node.id] : [])), photoSlideImage, kept);
@@ -98,7 +99,7 @@ async function makePowerPoint({ walkthroughId, title, floors, buildFloor }: {
 async function makeWorkbook(walkthroughId: string): Promise<WalkFile> {
   const { response, notSent } = await fetchWalkFile(walkthroughId, "node-list?format=xlsx");
   if (!response.ok || !response.headers.get("Content-Type")?.startsWith(XLSX_CONTENT_TYPE)) {
-    throw new Error("Could not make the Excel file. Try again.");
+    throw new Error(failureWords("Could not make the Excel file", { status: response.status }));
   }
   if (notSent) showToast(notSent, "warn");
   return {

@@ -38,6 +38,7 @@ describe("phone web shell bridge", () => {
       files: false,
       authReturnTo: null,
       signIn: false,
+      asks: false,
     });
     expect(readPhoneWebShellCaps({ v: 1, session: { accessToken: "" }, recording: true })).toEqual({
       v: 1,
@@ -46,6 +47,7 @@ describe("phone web shell bridge", () => {
       files: false,
       authReturnTo: null,
       signIn: false,
+      asks: false,
     });
     expect(readPhoneWebShellCaps({ v: 1, session: null, files: true, authReturnTo: "walkthrough://drive" })).toMatchObject({
       files: true,
@@ -148,6 +150,18 @@ describe("phone web shell bridge", () => {
       message: null,
     });
     expect(parseShellToWeb("{}")).toBeNull();
+  });
+
+  it("carries the page's ask for the camera or microphone, and native's answer", () => {
+    const ask = { v: 1, type: "ask", id: "ask-1", media: "camera" };
+    expect(parseWebToShell(JSON.stringify(ask))).toEqual(ask);
+    expect(parseWebToShell({ ...ask, media: "photo" })).toEqual({ ...ask, media: "photo" });
+    expect(parseWebToShell({ ...ask, media: "contacts" })).toBeNull();
+    expect(parseShellToWeb({ v: 1, type: "ask-result", id: "ask-1", ok: true })).toEqual({
+      v: 1, type: "ask-result", id: "ask-1", ok: true,
+    });
+    expect(readPhoneWebShellCaps({ v: 1, session: null, asks: true })?.asks).toBe(true);
+    expect(readPhoneWebShellCaps({ v: 1, session: null })?.asks).toBe(false);
   });
 
   it("writes an event script that hands the page one message", () => {
