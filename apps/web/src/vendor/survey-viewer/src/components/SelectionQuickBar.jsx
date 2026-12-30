@@ -15,5 +15,7 @@ function viewerBounds() {
 }
 
 export function watchRightCardFrame(phone, setFrame) {
-  return watchFrame(setFrame, { phone, bounds: viewerBounds, card: () => document.querySelector('[data-signature-card]') });
+  // `slide` is Survey's own way of gliding with a side panel; here the card is
+  // glided by right-card-frame.ts, so it is always 0.
+  return watchFrame((frame) => setFrame({ ...frame, slide: 0 }), { phone, bounds: viewerBounds, card: () => document.querySelector('[data-signature-card]') });
 }

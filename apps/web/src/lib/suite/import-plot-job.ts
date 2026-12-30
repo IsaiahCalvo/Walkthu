@@ -6,6 +6,8 @@ import {
   type ImportJob, type ImportLeftOut, type ImportMedia, type ImportPage, type ImportPin,
 } from "./import-kvjob";
 import { pageCameFrom } from "./brought-media";
+import { openBroughtPdf } from "./brought-pdf";
+import { copyPageAlone } from "./copy-page-alone";
 import { strokeFromMarkup, type ImportMarkup } from "./import-marks";
 import { SUITE_UUID } from "./suite-transfer";
 import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
@@ -108,10 +110,9 @@ async function underlayPdf(source: z.infer<typeof underlay>, files: Record<strin
   const encoded = plotFileText(source.bytesBase64, files);
   const plan = await PDFDocument.create();
   if (source.kind === "pdf") {
-    const pdf = opened.get(encoded) ?? PDFDocument.load(decode(encoded)).then(uprightPageBoxes);
+    const pdf = opened.get(encoded) ?? openBroughtPdf(decode(encoded)).then(({ doc }) => uprightPageBoxes(doc));
     opened.set(encoded, pdf);
-    const [page] = await plan.copyPages(await pdf, [source.page - 1]);
-    plan.addPage(page);
+    await copyPageAlone(await pdf, plan, source.page - 1);
   } else {
     const bytes = decode(encoded);
     let image;
@@ -262,7 +263,7 @@ export async function parsePlotJob(blob: Blob, title: string): Promise<ImportJob
   title = title.trim().slice(0, 200) || "Plot drawing";
   const leftOut: ImportLeftOut = { pages: 0, media: 0, marks: 0 };
   if (new TextDecoder().decode(signature) === "%PDF-") {
-    const pdf = await PDFDocument.load(await blob.arrayBuffer());
+    const pdf = (await openBroughtPdf(new Uint8Array(await blob.arrayBuffer()))).doc;
     if (!pdf.getPageCount()) throw new Error("The Plot PDF has no pages.");
     return { title, pages: [{ title, file: pdfFile(blob, title), place: {}, pins: [], marks: [] }], leftOut };
   }

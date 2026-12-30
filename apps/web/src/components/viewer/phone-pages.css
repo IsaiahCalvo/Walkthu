@@ -63,6 +63,12 @@
   inset: 9px;
 }
 
+/* The page picture's own corner on a phone, as Survey's .mobile-page-preview. */
+[data-phone-pages] [data-page-picture],
+[data-phone-pages] [data-page-picture] > .overflow-hidden {
+  border-radius: 5px;
+}
+
 .phone-pages-actions {
   align-self: center;
   margin: 8px auto 4px;
@@ -96,6 +102,13 @@
 }
 
 /* A finger's 44px: the pad takes the pill's margin above and below. */
+.phone-pages-actions > i {
+  width: 1px;
+  height: 14px;
+  flex: 0 0 1px;
+  background: var(--bg-elev-3);
+}
+
 .phone-pages-actions > button::after {
   content: "";
   position: absolute;

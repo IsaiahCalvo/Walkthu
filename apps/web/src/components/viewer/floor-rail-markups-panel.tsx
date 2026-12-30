@@ -32,6 +32,8 @@ import "@/vendor/survey-viewer/src/sidebar/MarkupsPanel.css";
 import "./survey-panels.css";
 import { useLayers } from "./layers/layers-store";
 import { copyText } from "./make-share-link";
+import { needsSwatchHairline, whiteSwatchEdge } from "@/vendor/survey-viewer/src/utils/quickStylePresets";
+import "@/vendor/survey-viewer/src/styles/swatches.css";
 import { markNotePreview } from "@/vendor/survey-viewer/src/utils/markNote";
 import { setMarksHidden } from "./marks-hidden";
 
@@ -95,7 +97,7 @@ const MarkupRowButton = memo(
         }}
       >
         <span
-          className="markups-panel__dot"
+          className={`markups-panel__dot${needsSwatchHairline(row.color) ? " has-hairline" : ""}${whiteSwatchEdge(row.color)}`}
           style={{ background: row.color || "var(--text-3)" }}
           aria-hidden="true"
         />

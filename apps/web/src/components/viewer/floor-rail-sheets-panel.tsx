@@ -1155,8 +1155,8 @@ export function SheetsPanel({
                                 else openMenu(entry.key, { x: rect.left, y: rect.bottom, button });
                               }}
                             >
-                              <span className="grid h-5 w-5 place-items-center rounded-full bg-[color-mix(in_srgb,var(--bg-elev-3)_82%,transparent)] shadow-[0_0_0_1px_var(--border-1)] transition-[background-color,box-shadow] duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] group-hover/more:bg-[var(--bg-elev-3)] group-hover/more:shadow-[0_0_0_1px_var(--edge),0_1px_2px_rgba(0,0,0,0.3)] group-active/more:bg-[var(--pressed-2)] group-active/more:duration-0 group-focus-visible/more:shadow-[0_0_0_2px_var(--focus)] group-data-[open=true]/more:bg-[var(--bg-elev-3)] phone:h-7 phone:w-7 phone:bg-[var(--bg-elev-3)] pointer-coarse:h-7 pointer-coarse:w-7 motion-reduce:transition-none">
-                                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden fill="currentColor">
+                              <span className="grid h-5 w-5 place-items-center rounded-full bg-[color-mix(in_srgb,var(--bg-elev-3)_82%,transparent)] shadow-[0_0_0_1px_var(--border-1)] transition-[background-color,box-shadow] duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] group-hover/more:bg-[var(--bg-elev-3)] group-hover/more:shadow-[0_0_0_1px_var(--edge),0_1px_2px_rgba(0,0,0,0.3)] group-active/more:bg-[var(--pressed-2)] group-active/more:duration-0 group-focus-visible/more:shadow-[0_0_0_2px_var(--focus)] group-data-[open=true]/more:bg-[var(--bg-elev-3)] phone:h-7 phone:w-7 phone:bg-[var(--bg-elev-3)] phone:shadow-[0_1px_2px_rgba(0,0,0,0.3)] pointer-coarse:h-7 pointer-coarse:w-7 motion-reduce:transition-none">
+                                <svg className="h-[14px] w-[14px] phone:h-[18px] phone:w-[18px]" viewBox="0 0 24 24" aria-hidden fill="currentColor">
                                   <circle cx="5" cy="12" r="1.6" />
                                   <circle cx="12" cy="12" r="1.6" />
                                   <circle cx="19" cy="12" r="1.6" />
@@ -1211,21 +1211,23 @@ export function SheetsPanel({
             disabled={busy}
             onClick={() => pageActions.onInsertBlankPage?.(addAfterKey, "after")}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
+            <RailIcon name="plus" size={14} color="currentColor" />
             <span>Add</span>
           </button>
           {pageActions.onPastePages ? (
-            <button
-              type="button"
-              disabled={busy || !pageActions.pageClipboard}
-              onClick={() => void pageActions.onPastePages?.(addAfterKey, "after")}
-            >
-              <RailIcon name="paste" size={14} color="currentColor" />
-              <span>Paste</span>
-            </button>
+            <>
+              <i aria-hidden="true" />
+              <button
+                type="button"
+                disabled={busy || !pageActions.pageClipboard}
+                onClick={() => void pageActions.onPastePages?.(addAfterKey, "after")}
+              >
+                <RailIcon name="paste" size={14} color="currentColor" />
+                <span>Paste</span>
+              </button>
+            </>
           ) : null}
+          <i aria-hidden="true" />
           <button
             type="button"
             disabled={busy}
@@ -1244,15 +1246,18 @@ export function SheetsPanel({
             <RailIcon name="copy" size={14} color="currentColor" />
             <span>Copy</span>
           </button>
+          <i aria-hidden="true" />
           <button type="button" disabled={busy || !pickedLive.length || !pickedArePdf || !pageActions.onDuplicatePages} onClick={() => actOnPicked("duplicate")}>
             <RailIcon name="duplicate" size={14} color="currentColor" />
             <span>Duplicate</span>
           </button>
+          <i aria-hidden="true" />
           {/* A walkthrough keeps at least one page. */}
           <button type="button" disabled={busy || !pickedLive.length || pickedLive.length >= entries.length} onClick={() => actOnPicked("delete")}>
             <RailIcon name="trash" size={14} color="currentColor" />
             <span>Delete</span>
           </button>
+          <i aria-hidden="true" />
           <button
             type="button"
             aria-haspopup="menu"

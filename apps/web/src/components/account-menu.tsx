@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useCallback, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { signOutAction } from "@/app/auth/actions";
 import { accountMenuFooter } from "@/components/upload/home/account-menu-footer";
@@ -11,6 +11,7 @@ import { goSignIn } from "@/components/device/sign-in-link";
 import { accountFace, accountName, GUEST } from "@/lib/account-face";
 import { useBackLayer } from "@/lib/back-layer";
 import { offersDesktopApp } from "@/lib/desktop/desktop-app";
+import { useLightPopover } from "@/lib/dismiss-rules";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { usePhoneLayout } from "@/lib/phone-layout";
 
@@ -37,8 +38,8 @@ function besideSpot(button: HTMLElement, beside: AccountMenuBeside): CSSProperti
  * 8px over --motion-menu and fades out over --motion-menu-exit. Your picture,
  * name and email once; Settings / Account, Connected Storage, Keyboard
  * shortcuts (not on a phone), Help & support and Sign out, which asks first
- * in place; the version and build at the foot. A transparent scrim takes the
- * first press outside it, so that press only closes the menu. Keyboard:
+ * in place; the version and build at the foot. A press outside
+ * closes it and still does its own job (dismiss rules R1, KAL-1065). Keyboard:
  * focus goes to the first row, the arrows move, Escape or Tab out close it
  * with focus back on the button. With no account (`user: null`) it is the same
  * menu for "Guest", with Sign in where Sign out stands (KAL-1001).
@@ -75,17 +76,13 @@ export function AccountMenu({ user: account, renderFace, beside, status, onSetti
   const face = accountFace(user);
   const [spot, setSpot] = useState<CSSProperties | undefined>(undefined);
   const [versionLine, buildLine] = accountMenuFooter();
-  useEffect(() => {
-    if (!open) return;
-    function escape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        closeMenu();
-        trigger.current?.focus();
-      }
-    }
-    document.addEventListener("keydown", escape);
-    return () => document.removeEventListener("keydown", escape);
-  }, [open, closeMenu]);
+  useLightPopover(open, {
+    refs: [menuRef, trigger],
+    close: (reason) => {
+      closeMenu();
+      if (reason === "escape") trigger.current?.focus();
+    },
+  });
   const go = (run: () => void) => () => {
     closeMenu();
     run();
@@ -95,98 +92,82 @@ export function AccountMenu({ user: account, renderFace, beside, status, onSetti
     setOpen(true);
   };
   const menu = shown ? (
-    <>
-      {leaving ? null : (
-        <div
-          aria-hidden="true"
-          className="home-account-scrim"
-          data-plain-states=""
-          data-testid="account-menu-scrim"
-          onPointerDown={(event) => event.preventDefault()}
-          onClick={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            closeMenu();
-          }}
-        />
-      )}
-      <div
-        ref={leaving ? undefined : menuRef}
-        role={leaving ? undefined : "menu"}
-        aria-label="Account menu"
-        data-testid={leaving ? undefined : "account-menu"}
-        data-menu-motion={phone ? "" : "up"}
-        {...leavingProps(leaving)}
-        onKeyDown={menuKeys}
-        style={spot}
-        className="home-account-menu phone:bottom-auto! phone:left-auto! phone:right-0 phone:top-[calc(100%+8px)]"
-      >
-        <div className="home-account-menu__head">
-          <span aria-hidden="true" className="grid size-[34px] shrink-0 place-items-center rounded-full text-[13px] font-semibold"
-            style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
-          <span className="min-w-0">
-            <span className="block truncate text-[13px] font-semibold leading-[1.4]">{name}</span>
-            {!account || (user.email && user.email !== name) ? <span className="block truncate text-[11px] leading-[1.4] text-[var(--ink-muted)]">{account ? user.email : "Not signed in"}</span> : null}
-          </span>
-        </div>
-        {status}
-        <div className="home-account-menu__rows">
-          {onArchive ? (
-            <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row desk:hidden!"
-              onClick={go(onArchive)}>
-              <HomeIcon name="clock" /> Archive
-            </button>
-          ) : null}
-          <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(onSettings)}>
-            <HomeIcon name="settings" /> Settings / Account
-          </button>
-          {onStorage ? (
-            <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(onStorage)}>
-              <HomeIcon name="cloud" /> Connected Storage
-            </button>
-          ) : null}
-          {offersDesktopApp() ? (
-            <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row"
-              onClick={go(() => window.open("/desktop-app.html", "_blank", "noopener"))}>
-              <HomeIcon name="monitorDown" /> Get the desktop app
-            </button>
-          ) : null}
-          {/* Desktop only, as Survey's: a phone has no keys to list. */}
-          {phone ? null : (
-            <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row"
-              onClick={go(onShortcuts)}>
-              <HomeIcon name="keyboard" /> Keyboard shortcuts
-            </button>
-          )}
-          <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" data-help-menu-item=""
-            onClick={go(() => setHelpOpen(true))}>
-            <HomeIcon name="infoCircle" /> Help &amp; support
-          </button>
-          {!account ? (
-            <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(goSignIn)}>
-              <HomeIcon name="login" /> Sign in
-            </button>
-          ) : confirmSignOut ? (
-            <div className="home-signout-confirm" role="group" aria-label="Sign out of Walkthru?" data-testid="sign-out-confirm">
-              <div className="home-signout-confirm__copy">Sign out of Walkthru?</div>
-              <form action={signOutAction} className="home-signout-confirm__buttons">
-                <button type="button" data-plain-states="" onClick={() => setConfirmSignOut(false)}>Cancel</button>
-                <button type="submit" data-plain-states="" className="is-danger">Sign out</button>
-              </form>
-            </div>
-          ) : (
-            <button type="button" role="menuitem" data-plain-states="" data-danger="true" className="hub-menu-row is-danger"
-              onClick={() => setConfirmSignOut(true)}>
-              <HomeIcon name="signout" /> Sign out
-            </button>
-          )}
-        </div>
-        <div className="home-account-menu__foot" data-testid="account-menu-footer">
-          <span>{versionLine}</span>
-          <span>{buildLine}</span>
-        </div>
+    <div
+      ref={leaving ? undefined : menuRef}
+      role={leaving ? undefined : "menu"}
+      aria-label="Account menu"
+      data-testid={leaving ? undefined : "account-menu"}
+      data-menu-motion={phone ? "" : "up"}
+      {...leavingProps(leaving)}
+      onKeyDown={menuKeys}
+      style={spot}
+      className="home-account-menu phone:bottom-auto! phone:left-auto! phone:right-0 phone:top-[calc(100%+8px)]"
+    >
+      <div className="home-account-menu__head">
+        <span aria-hidden="true" className="grid size-[34px] shrink-0 place-items-center rounded-full text-[13px] font-semibold"
+          style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
+        <span className="min-w-0">
+          <span className="block truncate text-[13px] font-semibold leading-[1.4]">{name}</span>
+          {!account || (user.email && user.email !== name) ? <span className="block truncate text-[11px] leading-[1.4] text-[var(--ink-muted)]">{account ? user.email : "Not signed in"}</span> : null}
+        </span>
       </div>
-    </>
+      {status}
+      <div className="home-account-menu__rows">
+        {onArchive ? (
+          <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row desk:hidden!"
+            onClick={go(onArchive)}>
+            <HomeIcon name="clock" /> Archive
+          </button>
+        ) : null}
+        <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(onSettings)}>
+          <HomeIcon name="settings" /> Settings / Account
+        </button>
+        {onStorage ? (
+          <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(onStorage)}>
+            <HomeIcon name="cloud" /> Connected Storage
+          </button>
+        ) : null}
+        {offersDesktopApp() ? (
+          <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row"
+            onClick={go(() => window.open("/desktop-app.html", "_blank", "noopener"))}>
+            <HomeIcon name="monitorDown" /> Get the desktop app
+          </button>
+        ) : null}
+        {/* Desktop only, as Survey's: a phone has no keys to list. */}
+        {phone ? null : (
+          <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row"
+            onClick={go(onShortcuts)}>
+            <HomeIcon name="keyboard" /> Keyboard shortcuts
+          </button>
+        )}
+        <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" data-help-menu-item=""
+          onClick={go(() => setHelpOpen(true))}>
+          <HomeIcon name="infoCircle" /> Help &amp; support
+        </button>
+        {!account ? (
+          <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(goSignIn)}>
+            <HomeIcon name="login" /> Sign in
+          </button>
+        ) : confirmSignOut ? (
+          <div className="home-signout-confirm" role="group" aria-label="Sign out of Walkthru?" data-testid="sign-out-confirm">
+            <div className="home-signout-confirm__copy">Sign out of Walkthru?</div>
+            <form action={signOutAction} className="home-signout-confirm__buttons">
+              <button type="button" data-plain-states="" onClick={() => setConfirmSignOut(false)}>Cancel</button>
+              <button type="submit" data-plain-states="" className="is-danger">Sign out</button>
+            </form>
+          </div>
+        ) : (
+          <button type="button" role="menuitem" data-plain-states="" data-danger="true" className="hub-menu-row is-danger"
+            onClick={() => setConfirmSignOut(true)}>
+            <HomeIcon name="signout" /> Sign out
+          </button>
+        )}
+      </div>
+      <div className="home-account-menu__foot" data-testid="account-menu-footer">
+        <span>{versionLine}</span>
+        <span>{buildLine}</span>
+      </div>
+    </div>
   ) : null;
   return (
     <>

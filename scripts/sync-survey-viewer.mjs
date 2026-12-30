@@ -135,6 +135,7 @@ export const CONFIG = Object.freeze({
     "src/utils/measure/realLength.js",
     "src/utils/measure/segmentCaptions.js",
     "src/utils/radioGroupKeys.js",
+    "src/utils/selectionHandleVisibility.js",
     "src/utils/moveModifier.js",
     "src/utils/nativeTextDragSelection.js",
     "src/utils/pageAnchoredControls.js",
@@ -206,6 +207,7 @@ export const CONFIG = Object.freeze({
   // A path like these is Survey's own plumbing: it must be a shim.
   deny: /supabase|(^|\/)agent\/|collab|featureFlags|viewerShared/i,
   bareImports: [
+    "@cantoo/pdf-lib",
     "@dnd-kit/core",
     "@dnd-kit/sortable",
     "@dnd-kit/utilities",

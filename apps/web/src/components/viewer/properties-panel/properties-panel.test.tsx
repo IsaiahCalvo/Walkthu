@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { publishMarkups, resetMarkupsStore, setMarkupPageSize } from "../markups/markups-store";
@@ -155,6 +155,51 @@ describe("PropertiesPanel", () => {
     expect(screen.getByRole("textbox", { name: "Subject" })).toBeTruthy();
     expect(screen.getByRole("textbox", { name: "Note" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Grid" })).toBeTruthy();
+  });
+
+  it("gives a Counter a pin and a number, each with its own colour (KAL-1065)", () => {
+    const counter = {
+      ...mark,
+      stroke: {
+        ...mark.stroke, color: "#ffffff", shape: { kind: "ellipse", fillColor: "#ef4444" },
+        counter: { seriesId: "s", seriesName: "Count 1", seriesStart: 1, displayNumber: 1, numberColor: "#ffffff" },
+      },
+    } as unknown as AnnotationRecord;
+    act(() => {
+      setMarkupPageSize("f:0", { width: 600, height: 400 });
+      publishMarkups("w", { "f:0": [counter] }, new Set(["a"]));
+    });
+    const sent: unknown[] = [];
+    const listen = (event: Event) => sent.push((event as CustomEvent).detail.patch);
+    window.addEventListener("walkthrough.stroke.style.requested", listen);
+    render(<PropertiesPanel walkthroughId="w" />);
+    const section = (id: string) => document.querySelector<HTMLElement>(`[data-props-section="${id}"]`)!;
+    expect(section("stroke")).toBeNull();
+    fireEvent.click(within(section("pin")).getByRole("button", { name: /Blue/ }));
+    fireEvent.click(within(section("number")).getByRole("button", { name: /Black/ }));
+    window.removeEventListener("walkthrough.stroke.style.requested", listen);
+    expect(sent).toEqual([{ fillColor: "#0000ff", fillOpacity: 1 }, { color: "#000000" }]);
+  });
+
+  it("keeps the fill a drag raises from no fill, though its own previews already show one (KAL-1065)", () => {
+    const withFill = (shape: object) => ({ ...mark, stroke: { ...mark.stroke, shape: { kind: "rect", ...shape } } }) as unknown as AnnotationRecord;
+    const show = (record: AnnotationRecord) => act(() => {
+      setMarkupPageSize("f:0", { width: 600, height: 400 });
+      publishMarkups("w", { "f:0": [record] }, new Set(["a"]));
+    });
+    show(withFill({ fillColor: "none" }));
+    const sent: { phase?: string; patch: object }[] = [];
+    const listen = (event: Event) => sent.push((event as CustomEvent).detail);
+    window.addEventListener("walkthrough.stroke.style.requested", listen);
+    render(<PropertiesPanel walkthroughId="w" />);
+    const slider = screen.getByRole("slider", { name: "Fill opacity" });
+    fireEvent.input(slider, { target: { value: "20" } });
+    show(withFill({ fillColor: "#ffffff", fillOpacity: 0.2 }));
+    fireEvent.input(slider, { target: { value: "40" } });
+    fireEvent.pointerUp(slider);
+    window.removeEventListener("walkthrough.stroke.style.requested", listen);
+    expect(sent.at(-1)?.phase).not.toBe("preview");
+    expect(sent.at(-1)?.patch).toEqual({ fillColor: "#ffffff", fillOpacity: 0.4 });
   });
 
   it("keeps typed words with the mark they were typed for when the next press picks another", () => {

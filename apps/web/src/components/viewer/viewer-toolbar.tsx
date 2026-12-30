@@ -12,7 +12,7 @@ import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-cont
 import { usePhoneWidth } from "./use-phone-width";
 import { useSubRowExitGhost } from "./use-sub-row-exit-ghost";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
-import { setSignatureCardOpen, useSignatureCardOpen } from "@/vendor/survey-viewer/src/components/SignatureCard.jsx";
+import { setSignatureCardOpen, useSignatureCardOpen } from "@/vendor/survey-viewer/src/components/insertCardStore.js";
 import { AUDIO_NOTE_OPEN_EVENT } from "@/vendor/survey-viewer/src/utils/audioNote.js";
 import { ImageInsertButton } from "./image-insert-menu";
 import { PageCommentToolButton } from "./comments/page-comment-tool";
@@ -449,6 +449,7 @@ function ToolbarToolButton({
         onClick={() => onClick(tool.id)}
         data-morph-icon={morphGlyph[tool.id]}
         data-tool={tool.id}
+        data-tool-switch="true"
         aria-pressed={isActive}
         data-active={isActive}
         aria-label={name ?? tool.label}
@@ -475,6 +476,7 @@ function InsertActionButton({ label, icon, pressed, onClick }: {
         aria-pressed={pressed}
         data-active={pressed}
         data-tool={icon}
+        data-tool-switch="true"
         className={TOOL_BUTTON}
         onClick={onClick}
       >
@@ -789,6 +791,7 @@ export function ViewerToolbar({
         type="button"
         aria-label="Page scale"
         data-tool="measure-scale"
+        data-tool-switch="true"
         onClick={() => {
           window.dispatchEvent(
             new CustomEvent(MEASURE_SET_SCALE_EVENT, {
@@ -987,6 +990,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Draw"
+                    data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "draw"}
                     onClick={(event) => openGroup(drawTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
@@ -998,6 +1002,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Shapes"
+                    data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "shapes"}
                     onClick={(event) => openGroup(shapeTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
@@ -1009,6 +1014,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Text"
+                    data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "text"}
                     onClick={(event) => openGroup(textTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
@@ -1020,6 +1026,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Measure"
+                    data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "measure"}
                     onClick={(event) => {
                       if (isDepthMeasureKind(measureKindForTool(measureTool.id as MeasureToolId))) {
@@ -1039,6 +1046,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Insert"
+                    data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "insert"}
                     onClick={(event) => openGroup(lastInsertTool, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
@@ -1125,6 +1133,7 @@ export function ViewerToolbar({
                                       type="button"
                                       onClick={() => handleTextMarkupPick(button.kind)}
                                       data-tool={button.kind === "highlight" ? "text-highlight" : `text-${button.kind}`}
+                                      data-tool-switch="true"
                                       aria-pressed={isActive}
                                       data-active={isActive}
                                       aria-label={button.label}

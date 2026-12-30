@@ -88,14 +88,14 @@ export function NodeSearchPanel({ walkthroughId, entries, nodes, nodeTypes, onJu
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto text-[13px]">
-      <div className="grid gap-2 border-b border-[var(--rule)] p-3">
+      <div className="grid gap-2 border-b border-[var(--rule)] p-2 phone:px-4">
         <input
           type="search"
           aria-label="Search nodes"
           placeholder="Tag, category or location"
           value={query}
           onChange={(event) => { setQuery(event.target.value); setLimit(PAGE_SIZE); }}
-          className="min-h-10 min-w-0 rounded-md border border-[var(--rule)] bg-[var(--bg-elev-2)] px-2 text-base desk:text-[13px]"
+          className="h-[30px] min-w-0 rounded-[6px] border border-[var(--border-strong)] bg-[var(--panel-well)] px-[10px] text-[13px] text-[var(--text-1)] outline-none focus:border-[var(--text-3)] phone:h-[42px] phone:text-base"
         />
         <ValueSelect
           label="Filter nodes by category"
@@ -109,12 +109,12 @@ export function NodeSearchPanel({ walkthroughId, entries, nodes, nodeTypes, onJu
           onChange={(value) => { setCategory(value); setLimit(PAGE_SIZE); }}
         />
       </div>
-      <div role="status" className="px-3 pt-2 text-[12px] text-[var(--text-muted)]">
+      <div role="status" className="px-3 pt-2 text-[12px] text-[var(--text-muted)] phone:px-4">
         {!rows.length ? "No nodes on these pages." : !results.length ? "No matching nodes." :
           `${results.length} ${results.length === 1 ? "node" : "nodes"}`}
         {rows.length && !results.length ? <ClearSearch query={query} onClear={() => { setQuery(""); setLimit(PAGE_SIZE); }} /> : null}
       </div>
-      <ul aria-label="Matching nodes" className="p-1">
+      <ul aria-label="Matching nodes" className="p-1 phone:px-2">
         {results.slice(0, limit).map(({ node, name, location, page }) => (
           <li key={node.id}>
             <button

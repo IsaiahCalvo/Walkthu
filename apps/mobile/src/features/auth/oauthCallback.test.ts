@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOBILE_AUTH_CALLBACK, parseAuthCallback } from "./oauthCallback";
+import { kalvoeSignInStart, MOBILE_AUTH_CALLBACK, parseAuthCallback } from "./oauthCallback";
 
 describe("parseAuthCallback", () => {
   it("reads the one-time code", () => {
@@ -29,4 +29,12 @@ describe("parseAuthCallback", () => {
 it("accepts the provider's trailing slash and ignores a different path with a similar prefix", () => {
   expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}/?code=ok`)).toEqual({ kind: "code", code: "ok" });
   expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}-other?x=1&code=wrong`)).toBeNull();
+});
+
+it("starts Google and Microsoft on accounts.kalvoe.com, so the phone's question names Kal Voe (KAL-1059)", () => {
+  const rest = "/auth/v1/authorize?provider=google&redirect_to=walkthrough%3A%2F%2Fauth-callback&code_challenge=a";
+  expect(kalvoeSignInStart(`https://cvamwtpsuvxvjdnotbeg.supabase.co${rest}`)).toBe(`https://accounts.kalvoe.com${rest}`);
+  for (const other of [`http://127.0.0.1:54321${rest}`, `https://other.supabase.co${rest}`, "https://sso.example/start"]) {
+    expect(kalvoeSignInStart(other)).toBe(other);
+  }
 });

@@ -236,6 +236,8 @@ export function GlobalWorkspaceRail({
                 className={SIDE_STRIP_BUTTON}
                 aria-label={tab.label}
                 aria-pressed={isOpen}
+                // It opens a panel: one press, even while a menu's field has focus.
+                data-dismiss-opener="true"
                 data-tip={tab.label}
                 data-tip-side="left"
               >

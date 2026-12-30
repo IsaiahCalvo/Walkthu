@@ -33,6 +33,13 @@ describe("the rule for black pictures on Dark pages (KAL-1018)", () => {
   });
 });
 
+describe("what a page taken out of a PDF takes along (KAL-1055)", () => {
+  it("is Survey's copy, unedited", () => {
+    const bytes = read("../vendor/survey-look/pdfOwnPictures.js");
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(manifest.files["supabase/functions/_shared/suite/pdfOwnPictures.js"]);
+  });
+});
+
 describe("the sizes of the bars and rails (KAL-1023)", () => {
   it("come from the suite file, never typed here", () => {
     const css = read("./globals.css").toString("utf8");
