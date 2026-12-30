@@ -34,7 +34,7 @@ describe("phone touch sizes (#684)", () => {
   it("the tool pills' menu rows are 44px on a touch screen or a phone", () => {
     const css = readFileSync(join(root, "app/globals.css"), "utf8");
     expect(css).toMatch(
-      /@media \(pointer: coarse\), screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\) \{\s*html:root \{\s*--chrome-menu-row-h: 44px;/,
+      /@media \(pointer: coarse\), screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\), screen and \(max-device-width: 599px\) and \(any-pointer: coarse\) and \(max-device-aspect-ratio: 5\/9\), screen and \(max-device-height: 599px\) and \(any-pointer: coarse\) and \(min-device-aspect-ratio: 9\/5\) \{\s*html:root \{\s*--chrome-menu-row-h: 44px;/,
     );
   });
 

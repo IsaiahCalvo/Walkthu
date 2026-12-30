@@ -17,10 +17,10 @@ describe("the phone rule (Survey's layoutMode)", () => {
 
   it("is the same media string Survey uses", () => {
     expect(PHONE_LAYOUT_MEDIA).toBe(
-      "screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse)",
+      "screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5)",
     );
     expect(DESKTOP_LAYOUT_MEDIA).toBe(
-      "screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse))",
+      "screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5))))",
     );
   });
 
@@ -67,6 +67,33 @@ describe("the phone rule (Survey's layoutMode)", () => {
     expect(isPanelsOverlay()).toBe(false);
   });
 
+  it("names a phone with a pen or a mouse in every rule that names a phone", () => {
+    // A Galaxy Ultra's main pointer is its pen, so "(pointer: coarse)" says no
+    // there. A rule left without its second half gives it half a phone layout.
+    const web = join(__dirname, "../..");
+    const files = [join(web, "index.html")];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) {
+          if (name !== "vendor") walk(path);
+        } else if (name.endsWith(".css")) files.push(path);
+      }
+    };
+    walk(join(web, "src"));
+    for (const file of files) {
+      for (const [rule] of readFileSync(file, "utf8").matchAll(/@media[^{]*\{/g)) {
+        const count = (text: string) => rule.split(text).length - 1;
+        const where = `${file.slice(web.length)} ${rule}`;
+        for (const side of ["width", "height"]) {
+          expect(count(`(max-device-${side}: 599px) and (any-pointer: coarse)`), where)
+            .toBe(count(`(max-device-${side}: 599px) and (pointer: coarse)`));
+        }
+        expect(count("(not (pointer: coarse)) and (not ((any-pointer: coarse)"), where).toBe(count("(not (pointer: coarse))"));
+      }
+    }
+  });
+
   it("keeps every viewer stylesheet on the same string, never a window width", () => {
     const root = join(__dirname, "..");
     for (const file of [
@@ -98,9 +125,9 @@ describe("the phone rule (Survey's layoutMode)", () => {
     for (const file of files) {
       const source = readFileSync(file, "utf8");
       const where = file.slice(web.length);
-      expect(source, where).not.toMatch(/max-device-(width|height): 599px\)(?! and \(pointer: coarse\))/);
+      expect(source, where).not.toMatch(/max-device-(width|height): 599px\)(?! and \(pointer: coarse\)| and \(any-pointer: coarse\) and \((max|min)-device-aspect-ratio: )/);
       for (const [rule] of source.matchAll(/@media[^{]*min-device-height: 600px[^{]*\{/g)) {
-        expect(rule, where).toContain("screen and (not (pointer: coarse))");
+        expect(rule, where).toContain("screen and (not (pointer: coarse)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5))))");
       }
     }
   });

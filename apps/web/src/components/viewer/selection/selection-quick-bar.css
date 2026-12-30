@@ -463,7 +463,7 @@ button.selection-quick-bar__fill:focus-visible {
   .selection-quick-bar__font-option { height: 44px; }
 }
 
-@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), (pointer: coarse) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5), (pointer: coarse) {
   .selection-quick-bar { height: 48px; }
   .selection-quick-bar__group[data-annotation-color-trigger] { padding: 0; gap: 0; }
   .selection-quick-bar__button { width: 44px; height: 44px; }

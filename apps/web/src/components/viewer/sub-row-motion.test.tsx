@@ -86,7 +86,7 @@ describe("tool settings row entry (KAL-865)", () => {
     expect(chromeCss).toMatch(/@keyframes wt-subrow-in \{\s*from \{ opacity: 0; translate: 0px -8px; clip-path: inset\(8px 0px 0px 0px\); \}/);
     expect(chromeCss).toMatch(/@keyframes wt-subrow-drop-in \{\s*from \{\s*translate: 0 -100%;\s*\}\s*\}/);
     expect(chromeCss).toMatch(/@keyframes wt-subrow-lift-out \{\s*to \{\s*translate: 0 -100%;\s*\}\s*\}/);
-    const phone = chromeCss.match(/@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\) \{\n {2}\[data-testid="viewer-tool-subrow"\][\s\S]*?\n\}/)?.[0] ?? "";
+    const phone = chromeCss.match(/@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\), screen and \(max-device-width: 599px\) and \(any-pointer: coarse\) and \(max-device-aspect-ratio: 5\/9\), screen and \(max-device-height: 599px\) and \(any-pointer: coarse\) and \(min-device-aspect-ratio: 9\/5\) \{\n {2}\[data-testid="viewer-tool-subrow"\][\s\S]*?\n\}/)?.[0] ?? "";
     expect(phone).toContain("animation: wt-subrow-drop-in var(--motion-panel) var(--ease-out);");
     expect(phone).toContain("animation: wt-subrow-lift-out var(--motion-panel) var(--ease-out) forwards;");
   });

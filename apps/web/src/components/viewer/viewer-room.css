@@ -11,7 +11,7 @@
 
 /* Paired with the right rail's own phone classes: the suite's one phone rule
    (lib/phone-layout.ts), the screen's short side under 600 px. */
-@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   [data-viewer-scope][data-notes-rail] {
     --notes-rail-width: 0px;
   }
