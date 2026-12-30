@@ -9,11 +9,18 @@
 //          second time must show again, at the same height)
 //   tap    how long a tap took to reach the app
 //   picked what the phone handed over for a picked photo, and whether it opens
+//   got    the same file, the moment it came
 //   photos how many pictures stand on the pages
 (() => {
   const report = (kind, data) =>
     fetch("/measure", { method: "POST", keepalive: true, body: JSON.stringify({ kind, ...data }) }).catch(() => {});
   addEventListener("error", (event) => report("error", { message: event.message }));
+  // What the app itself says about a picture it could not open.
+  const warn = console.warn;
+  console.warn = (...said) => {
+    warn(...said);
+    if (/picture|photo/.test(String(said[0]))) report("said", { message: said.map(String).join(" "), cause: String(said.at(-1)?.cause ?? "") });
+  };
 
   // Six Letter pages, each with its number and a frame.
   const sixPages = () => {
@@ -58,7 +65,9 @@
   if (window.__walkthruNativeShell?.signIn) return;
   delete window.__walkthruNativeShell;
   window.ReactNativeWebView?.postMessage(JSON.stringify({ v: 1, type: "ready" }));
-  if (location.pathname === "/try") addEventListener("load", open);
+  // An address that names a file brings that one back by itself: a fresh plan
+  // over it would hide what a restart kept.
+  if (location.pathname === "/try" && !/[?&]file=/.test(location.search)) addEventListener("load", open);
 
   const round = (value) => Math.round(value * 10) / 10;
   const typing = "input:not([type=file]):not([type=range]):not([type=checkbox]), textarea, [contenteditable]:not([contenteditable=false])";
@@ -156,6 +165,8 @@
 
   document.addEventListener("click", ({ target }) => {
     if (target instanceof HTMLInputElement && target.type === "file") target.addEventListener("change", () => {
+      // First as it came: a file with no size or kind is the phone's doing.
+      for (const file of target.files ?? []) void report("got", { name: file.name, type: file.type, size: file.size });
       for (const file of target.files ?? []) void createImageBitmap(file).then(({ width, height }) => `${width}x${height}`, String)
         .then((opens) => report("picked", { name: file.name, type: file.type, size: file.size, opens }));
     }, { once: true, capture: true });

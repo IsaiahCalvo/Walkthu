@@ -332,7 +332,7 @@
     "src/utils/handleCursors.js": "33025b829a604e1dba6b104d7f501d9102e7c82bb6efec5510b0bca9cd91b8ad",
     "src/utils/handleStyle.js": "36bfbfb36fb489c1d2eba66de9776b2cc00da7303881672a4b752c842ce9d47e",
     "src/utils/hatchFill.js": "7f03c0c4d253ae18b1a98661e97fc72ad86349b087c5e5281e512229bc3b96bb",
-    "src/utils/heicPhoto.js": "c6a6824fc0313dde16351077cf6dbe11466d82e383b213748ccc4fe4864f3a6b",
+    "src/utils/heicPhoto.js": "8d57b565df9198f7436946c8e7d058acd583e4bec43ebaead4f27a9683fa680a",
     "src/utils/heicPixels.js": "5fe8dbcd38190461f9d396ee9b3963eb413aaf439d357391b99d309d6b707d1c",
     "src/utils/heldShapeAdjust.js": "50b7bfd962a4039911c7ed7bfc5f379d398725ef80024eaa1a989739b2def8b2",
     "src/utils/historyFeed.js": "99a19cdb34afaf10b2992fe51815a9f027e7c1aaa00ee826ffc313d8a3ed8d3c",

@@ -11,6 +11,10 @@ export const UNREADABLE_VISIO =
   "Walkthru can’t read that Visio drawing. Open it in Visio, save it again as .vsdx, and try that copy.";
 export const UNREADABLE_PICTURE =
   "Walkthru can’t read that picture. Save it again as a JPG and try that copy.";
+/** The phone named the photo but did not give it: the picture is not at fault. */
+export const PICTURE_NOT_HANDED_OVER = "Walkthru couldn’t get that photo from your device. Pick it again.";
+export const pictureProblem = (error: unknown) =>
+  (error as { notHandedOver?: boolean } | null)?.notHandedOver ? PICTURE_NOT_HANDED_OVER : UNREADABLE_PICTURE;
 export const UNREADABLE_EXCEL =
   "Walkthru can’t read that workbook. Open it in Excel, save it again, and try that copy.";
 /** Home takes more kinds of file than a walk that is open. */

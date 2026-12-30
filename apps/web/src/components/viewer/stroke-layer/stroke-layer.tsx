@@ -430,7 +430,7 @@ import {
   requestInsertImage,
   type InsertImageRequest,
 } from "@/lib/inserted-image";
-import { UNREADABLE_PICTURE } from "@/lib/plan-file-words";
+import { pictureProblem } from "@/lib/plan-file-words";
 import type { PageTextData } from "../floor-rail-pdf";
 import {
   DimensionMark,
@@ -2058,9 +2058,13 @@ export function StrokeLayer({
         return;
       }
       void imageFileToStrokeImage(detail.file)
-        .catch(() => null)
+        .catch((error: unknown) => {
+          console.warn("[insert-image] could not read the picture", error);
+          return { problem: pictureProblem(error) };
+        })
         .then((image) => {
-          if (!image) setHistoryError({ message: UNREADABLE_PICTURE, retryable: false });
+          if (!image) setHistoryError({ message: pictureProblem(null), retryable: false });
+          else if ("problem" in image) setHistoryError({ message: image.problem, retryable: false });
           else if (detail.aim) holdImage(image);
           else if (spot) placeHeldMark({ kind: "image", image }, spot);
         });
