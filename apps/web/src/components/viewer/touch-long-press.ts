@@ -93,44 +93,52 @@ export function useTouchLongPress(onFire: (press: LongPress) => void) {
     onFireRef.current = onFire;
   }, [onFire]);
   const firedRef = useRef(false);
-  const trackerRef = useRef<ReturnType<typeof createLongPressTracker> | null>(null);
-  useEffect(() => {
-    const tracker = createLongPressTracker({
-      onFire: (press) => {
-        firedRef.current = true;
-        onFireRef.current(press);
-      },
-    });
-    trackerRef.current = tracker;
-    const move = (event: PointerEvent) => tracker.move(event.clientX, event.clientY, event.pointerId);
-    const end = (event: PointerEvent) => tracker.end(event.pointerId);
-    // Any other contact (a second finger) ends the press.
-    const down = () => tracker.cancel();
-    window.addEventListener("pointermove", move, true);
-    window.addEventListener("pointerup", end, true);
-    window.addEventListener("pointercancel", end, true);
-    window.addEventListener("pointerdown", down, true);
-    return () => {
-      tracker.cancel();
-      trackerRef.current = null;
-      window.removeEventListener("pointermove", move, true);
-      window.removeEventListener("pointerup", end, true);
-      window.removeEventListener("pointercancel", end, true);
-      window.removeEventListener("pointerdown", down, true);
-    };
-  }, []);
+  const armedRef = useRef<{ cancel: () => void } | null>(null);
+  useEffect(() => () => armedRef.current?.cancel(), []);
 
   const onPointerDown = useCallback(
     (event: PointerLike) => {
       firedRef.current = false;
       // Only the first finger arms; a later one is the start of a pinch.
       if (!longPressMayArm(event.pointerType) || event.isPrimary === false) return;
-      trackerRef.current?.start(event.clientX, event.clientY, event.pointerType, event.pointerId);
+      armedRef.current?.cancel();
+      // The window is followed only while a press is held: every row of Home's
+      // list has this hook, and each listener would run on every mouse move.
+      const tracker = createLongPressTracker({
+        onFire: (press) => {
+          stop();
+          firedRef.current = true;
+          onFireRef.current(press);
+        },
+      });
+      const move = (moved: PointerEvent) => {
+        tracker.move(moved.clientX, moved.clientY, moved.pointerId);
+        if (!tracker.isArmed()) stop();
+      };
+      const end = (ended: PointerEvent) => {
+        tracker.end(ended.pointerId);
+        if (!tracker.isArmed()) stop();
+      };
+      const stop = () => {
+        armedRef.current = null;
+        tracker.cancel();
+        window.removeEventListener("pointermove", move, true);
+        window.removeEventListener("pointerup", end, true);
+        window.removeEventListener("pointercancel", end, true);
+        window.removeEventListener("pointerdown", stop, true);
+      };
+      window.addEventListener("pointermove", move, true);
+      window.addEventListener("pointerup", end, true);
+      window.addEventListener("pointercancel", end, true);
+      // Any other contact (a second finger) ends the press.
+      window.addEventListener("pointerdown", stop, true);
+      armedRef.current = { cancel: stop };
+      tracker.start(event.clientX, event.clientY, event.pointerType, event.pointerId);
     },
     [],
   );
   /** Call from onContextMenu: the browser's own long-press menu wins. */
-  const cancelForNativeMenu = useCallback(() => trackerRef.current?.cancel(), []);
+  const cancelForNativeMenu = useCallback(() => armedRef.current?.cancel(), []);
   const consumeClick = useCallback(() => {
     const fired = firedRef.current;
     firedRef.current = false;
