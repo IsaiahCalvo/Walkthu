@@ -384,10 +384,11 @@ async function buildWalkPackageZip(
   );
   const media: WalkPackageMediaInput[] = [];
   let unreadMedia = 0;
-  let largeAudio = 0;
+  const over = { photos: 0, recordings: 0 };
   let total = files.reduce((sum, { bytes }) => sum + bytes.length, 0);
-  // Recordings last, so a long one never takes a photo's room.
-  const entries = [...(input.media ?? [])].sort((a, b) => Number(a.kind === "audio") - Number(b.kind === "audio"));
+  // Photos first, then videos, then recordings, so a long one never takes a photo's room.
+  const order = ["photo", "video", "audio"];
+  const entries = [...(input.media ?? [])].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   for (const entry of entries) {
     if (!itemNodeIds.has(entry.nodeId)) continue;
     const bytes = await input.download(entry.storagePath);
@@ -395,8 +396,8 @@ async function buildWalkPackageZip(
       unreadMedia += 1;
       continue;
     }
-    if (entry.kind === "audio" && total + bytes.length > MAX_OPENED_BYTES) {
-      largeAudio += 1;
+    if (total + bytes.length > MAX_OPENED_BYTES) {
+      over[entry.kind === "audio" ? "recordings" : "photos"] += 1;
       continue;
     }
     total += bytes.length;
@@ -410,8 +411,8 @@ async function buildWalkPackageZip(
   if (unreadMedia) {
     notes.push(`${unreadMedia} ${unreadMedia === 1 ? "photo, video or recording" : "photos, videos or recordings"} could not be read, so ${unreadMedia === 1 ? "it is" : "they are"} left out. ${unreadMedia === 1 ? "It stays" : "They stay"} in Walkthru.`);
   }
-  if (largeAudio) {
-    notes.push(`${largeAudio} ${largeAudio === 1 ? "recording" : "recordings"} would make this file too big to open in Plot, so ${largeAudio === 1 ? "it is" : "they are"} left out. ${largeAudio === 1 ? "It stays" : "They stay"} in Walkthru.`);
+  for (const [count, one, many] of [[over.photos, "photo or video", "photos or videos"], [over.recordings, "recording", "recordings"]] as const) {
+    if (count) notes.push(`${count} ${count === 1 ? one : many} would make this file too big to open in Plot, so ${count === 1 ? "it is" : "they are"} left out. ${count === 1 ? "It stays" : "They stay"} in Walkthru.`);
   }
   const built = buildWalkPackage({ ...base, media, notes });
   const zip = new JSZip();
@@ -426,7 +427,7 @@ async function buildWalkPackageZip(
     zip,
     package: built.package,
     left: { ...built.left, plans: plansLeftOut },
-    mediaLeftOut: input.mediaUnreadable ? "all" : unreadMedia + largeAudio,
+    mediaLeftOut: input.mediaUnreadable ? "all" : unreadMedia + over.photos + over.recordings,
     toCut: redactions.length,
   };
 }
