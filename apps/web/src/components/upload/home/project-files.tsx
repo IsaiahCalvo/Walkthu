@@ -373,7 +373,9 @@ export function ProjectFiles({
             <span>Edited</span>
             <span />
           </div>
-          <ul>
+          {/* On a phone the rows start under the heading and end under its
+              button: their inset is the press fill's, outside the column. */}
+          <ul className="phone:-mx-2.5">
             {shown.map((entry) => {
               const doc = documentsById?.get(entry.id);
               const name = doc?.name ?? entry.name;

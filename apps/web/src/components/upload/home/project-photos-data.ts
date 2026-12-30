@@ -61,10 +61,17 @@ export async function downloadPhoto(photo: ProjectPhoto): Promise<Blob> {
   return data;
 }
 
+type PhotoRead = { id: string; photos: ProjectPhoto[]; links: { photo_id: string; item_id: string }[] };
+/** The last read of each project, by account: the tab opens on it and reads
+ * again, so going to Files and back doesn't empty the page. */
+const lastRead = new Map<string, PhotoRead>();
+
 /** One project's photos and their links, from Survey's own tables and bucket
  * (projectPhotosData.js). */
-export function useProjectPhotos(projectId: string) {
-  const [read, setRead] = useState<{ id: string; photos: ProjectPhoto[]; links: { photo_id: string; item_id: string }[] } | null>(null);
+export function useProjectPhotos(projectId: string, userId: string | null) {
+  const keep = `${userId ?? ""}:${projectId}`;
+  const [read, setRead] = useState<PhotoRead | null>(() => lastRead.get(keep) ?? null);
+  useEffect(() => { if (read?.id === projectId) lastRead.set(keep, read); }, [keep, projectId, read]);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [, setUrlsVersion] = useState(0);

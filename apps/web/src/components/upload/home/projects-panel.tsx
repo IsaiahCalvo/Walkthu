@@ -764,7 +764,7 @@ function ProjectsPanelBody({
                 </div>
                 <div className="flex min-w-0 max-w-full flex-[1_1_auto] flex-wrap items-center gap-2">
                   {loose ? null : (
-                    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={ICON_BUTTON} onClick={() => setSettingsFor(project)}>
+                    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={`${ICON_BUTTON} phone:-ml-[15px]`} onClick={() => setSettingsFor(project)}>
                       <HomeIcon name="settings" size={14} />
                     </button>
                   )}
