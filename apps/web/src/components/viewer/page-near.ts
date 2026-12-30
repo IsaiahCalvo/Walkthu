@@ -12,6 +12,7 @@ const waiting = new WeakMap<Element, Set<() => void>>();
 export function tellPageNear(page: Element, near: boolean) {
   if (nearness.get(page) === near) return;
   nearness.set(page, near);
+  page.toggleAttribute("data-page-far", !near);
   waiting.get(page)?.forEach((tell) => tell());
 }
 

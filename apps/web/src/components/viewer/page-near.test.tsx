@@ -15,7 +15,9 @@ describe("usePageNear", () => {
     expect(container.textContent).toBe("true");
     act(() => tellPageNear(page, false));
     expect(container.textContent).toBe("false");
+    expect(page.hasAttribute("data-page-far")).toBe(true);
     act(() => tellPageNear(page, true));
+    expect(page.hasAttribute("data-page-far")).toBe(false);
     expect(container.textContent).toBe("true");
   });
 
