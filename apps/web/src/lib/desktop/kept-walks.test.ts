@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { answerKey, fileKey, keepJson, openKept, readKeptJson, walkKey } from "./kept-store";
+import { answerKey, fileKey, keepJson, namesPath, openKept, readKeptJson, walkKey } from "./kept-store";
 import { createKeptWalks, filesIn, keepOnlyWalksOf, keptBytes, storedFile, type KeptWalksEnv } from "./kept-walks";
 
 const ORIGIN = window.location.origin;
@@ -35,6 +35,7 @@ function setUp(given: Partial<KeptWalksEnv> = {}) {
   let now = 1_000;
   const files: Record<string, string> = {};
   const details: Record<string, unknown> = {};
+  const names: Record<string, unknown> = {};
   const asked: string[] = [];
   const server = { on: true };
   const fetch = (async (input: RequestInfo | URL) => {
@@ -43,6 +44,8 @@ function setUp(given: Partial<KeptWalksEnv> = {}) {
     if (!server.on) throw new TypeError("Failed to fetch");
     const walk = /^\/api\/walkthroughs\/([^/]+)\/details$/.exec(url.pathname)?.[1];
     if (walk) return walk in details ? json({ details: details[walk] }) : json({}, 404);
+    const named = /^\/api\/walkthroughs\/([^/]+)\/names$/.exec(url.pathname)?.[1];
+    if (named && named in names) return json({ names: names[named] });
     if (url.pathname.endsWith("/annotations/all")) return json({ annotationsByPage: {} });
     const at = storedFile(url.href, ORIGIN);
     if (at && at in files) return new Response(files[at]);
@@ -55,7 +58,7 @@ function setUp(given: Partial<KeptWalksEnv> = {}) {
     await kept.opened(id);
     return kept.keep(id, now);
   };
-  return { kept, files, details, asked, server, has, open, tick: () => (now += 1_000) };
+  return { kept, files, details, names, asked, server, has, open, tick: () => (now += 1_000) };
 }
 
 beforeEach(() => vi.stubGlobal("caches", fakeCaches()));
@@ -172,5 +175,22 @@ describe("whose walks these are", () => {
     const cache = await openKept();
     await keepJson(cache, answerKey("/api/walkthroughs/home"), { a: 1 });
     expect(await readKeptJson(cache, "/__kept/answer/api/walkthroughs/home")).toEqual({ a: 1 });
+  });
+
+  it("keeps the names other apps know its things by, also when the server has none to give", async () => {
+    const node = (id: string, suiteDeviceId = id) => ({ id, suiteDeviceId });
+    const { kept, details, asked, names, open } = setUp();
+    details.w1 = { id: "w1", nodes: [node("n1")] };
+    expect(await open("w1")).toBe(true);
+    expect(await readKeptJson(await openKept(), answerKey(namesPath("w1")))).toBeNull();
+
+    names.w1 = { media: { p1: "job:photo-1" } };
+    details.w1 = { id: "w1", nodes: [node("n1"), node("n2", "n1")] };
+    asked.length = 0;
+    expect(await kept.refresh("w1", ["details"])).toBe(true);
+    expect(await kept.keep("w1", 0)).toBe(true);
+    // Two Nodes share an id, so the server is asked which was first; once.
+    expect(asked.filter((path) => path.includes("/names"))).toEqual(["/api/walkthroughs/w1/names?copies=1"]);
+    expect(await readKeptJson(await openKept(), answerKey(namesPath("w1")))).toEqual({ names: names.w1 });
   });
 });

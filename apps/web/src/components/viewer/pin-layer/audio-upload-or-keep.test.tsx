@@ -69,7 +69,7 @@ describe("audio put on a Node with no connection (KAL-1017)", () => {
     upload.mockResolvedValueOnce(saved);
     expect(await flushPendingMedia(walkthroughId, dispatch)).toBe(1);
     expect(upload).toHaveBeenLastCalledWith(
-      expect.objectContaining({ nodeId: "node-1", fileName: "recording-5.webm", fileType: "audio/webm", durationMs: 4200 }),
+      expect.objectContaining({ nodeId: "node-1", fileName: "recording-5.webm", fileType: "audio/webm", durationMs: 4200, fromMediaId: kept.localId }),
     );
     expect(await countPendingMedia(walkthroughId)).toBe(0);
     expect(dispatch.mock.calls.map(([action]) => action.type)).toEqual([

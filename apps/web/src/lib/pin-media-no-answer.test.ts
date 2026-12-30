@@ -74,6 +74,8 @@ describe("a photo upload that gets no clear answer", () => {
     expect(await listPendingMedia("w-503")).toHaveLength(1);
     expect(await flushPendingMedia("w-503", dispatch)).toBe(1);
     expect(await listPendingMedia("w-503")).toEqual([]);
+    // A job file made here while it waited knew it by this id.
+    expect(server.prep).toHaveBeenLastCalledWith(expect.objectContaining({ fromMediaId: "w-503-1" }));
   });
 
   it("does not add the photo twice when the last answer was lost", async () => {

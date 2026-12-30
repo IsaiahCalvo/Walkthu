@@ -19,12 +19,12 @@ type Outcome =
   | { state: "offline"; leftAssetId?: string }
   | { state: "refused"; reason: string };
 
-async function tryUpload(nodeId: string, file: File, kind: Kind, resumeAssetId?: string): Promise<Outcome> {
+async function tryUpload(nodeId: string, file: File, kind: Kind, resumeAssetId?: string, fromMediaId?: string): Promise<Outcome> {
   // A Node placed offline has no saved id yet: its files wait for it.
   if (isUnsavedNodeId(nodeId)) return { state: "offline", leftAssetId: resumeAssetId };
   let result: Awaited<ReturnType<typeof uploadPinMedia>>;
   try {
-    result = await uploadPinMedia({ nodeId, file, ...(resumeAssetId ? { resumeAssetId } : {}) });
+    result = await uploadPinMedia({ nodeId, file, ...(resumeAssetId ? { resumeAssetId } : {}), ...(fromMediaId ? { fromMediaId } : {}) });
   } catch {
     return { state: "offline" };
   }
@@ -175,7 +175,8 @@ export function flushPendingMedia(
         continue;
       }
       dispatch({ type: "MEDIA_UPLOAD_RETRY", pinId: nodeId, localId: media.localId });
-      const outcome = await tryUpload(nodeId, media.file, media.kind, media.leftAssetId);
+      // It keeps the id a job file made here meanwhile gave it (walk-on-device.ts).
+      const outcome = await tryUpload(nodeId, media.file, media.kind, media.leftAssetId, media.localId);
       if (outcome.state === "offline") {
         await noteLeftAsset(media.localId, outcome.leftAssetId);
         dispatch({ type: "MEDIA_UPLOAD_WAITING", pinId: nodeId, localId: media.localId });
