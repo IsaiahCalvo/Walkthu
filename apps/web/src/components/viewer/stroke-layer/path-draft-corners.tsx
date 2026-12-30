@@ -16,7 +16,7 @@ type Props = {
 export function PathDraftCorners({ draft, pageWidth, pageHeight, screenToLocal, onFinish }: Props) {
   const closed = closesRing(draft.tool);
   const ready = draft.tool !== "measure-angle" && draft.points.length >= minPathCorners(draft.tool);
-  const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+  const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse), (hover: none)").matches;
   // Survey draws a Length live, with no corner dots.
   if (draft.tool === "measure-length") return null;
   return draft.points.map((point, index) => {

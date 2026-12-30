@@ -4,7 +4,7 @@ import { pickedTextByPage, type PageTextPick } from "./text-selection-marks";
 const SETTLE_MS_FINE = 120;
 const SETTLE_MS_COARSE = 320;
 
-export const isCoarse = () => Boolean(window.matchMedia?.("(pointer: coarse)")?.matches);
+export const isCoarse = () => Boolean(window.matchMedia?.("(pointer: coarse), (hover: none)")?.matches);
 
 /** The live selection, when it is in this walk's own text layers. */
 export function ownRange(owner: string): Range | null {

@@ -38,7 +38,7 @@ const NOTE_TONE = {
 
 /** A touch keyboard has no Shift+Enter, so the hint stays off touch screens. */
 function hasKeyboard() {
-  return !window.matchMedia?.("(pointer: coarse)")?.matches;
+  return !window.matchMedia?.("(pointer: coarse), (hover: none)")?.matches;
 }
 
 export function ShareInviteDialog({

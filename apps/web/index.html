@@ -47,7 +47,7 @@
         border-bottom: 1px solid var(--border-1, #2c2c2f);
         background: var(--bg-chrome, #1c1c1e);
       }
-      @media (pointer: coarse), (max-width: 767px) {
+      @media (pointer: coarse), (max-width: 767px), (hover: none) {
         html[data-boot-frame="shell"] #root:empty::before {
           height: 44px;
         }
@@ -135,7 +135,7 @@
         margin-left: auto;
         border-left: 1px solid var(--rule, #2c2c2f);
       }
-      @media (pointer: coarse), (max-width: 767px) {
+      @media (pointer: coarse), (max-width: 767px), (hover: none) {
         #boot-frame .boot-strip {
           height: 44px;
         }

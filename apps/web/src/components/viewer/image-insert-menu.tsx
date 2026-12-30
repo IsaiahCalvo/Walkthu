@@ -43,7 +43,7 @@ function CameraGlyph() {
 
 /** True when the device's own camera app is the better way in. */
 function prefersNativeCamera() {
-  const coarse = window.matchMedia?.("(pointer: coarse)")?.matches ?? false;
+  const coarse = window.matchMedia?.("(pointer: coarse), (hover: none)")?.matches ?? false;
   const hover = window.matchMedia?.("(hover: hover)")?.matches ?? false;
   return typeof navigator.mediaDevices?.getUserMedia !== "function" || (coarse && !hover);
 }
