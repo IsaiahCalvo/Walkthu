@@ -35,7 +35,7 @@ async function send(headers: Record<string, string>) {
   render(<JobFileMenuItem walkthroughId="w1" title="Collier NYC" onDone={onDone} />);
   await act(async () => {});
   await act(async () => {
-    fireEvent.click(screen.getByRole("menuitem", { name: "Download job file (.kvjob)" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Save a copy of this document" }));
   });
   return onDone;
 }

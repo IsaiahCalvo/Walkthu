@@ -17,6 +17,7 @@ afterEach(() => {
 });
 
 const markupChromeCss = readFileSync(join(__dirname, "markup-chrome.css"), "utf8");
+const tabletTouchCss = readFileSync(join(__dirname, "../../app/tablet-touch.css"), "utf8");
 const viewerToolbarSrc = readFileSync(join(__dirname, "viewer-toolbar.tsx"), "utf8");
 const guestHomeSrc = readFileSync(join(__dirname, "../device/guest-home.tsx"), "utf8");
 const tabStripSrc = readFileSync(join(__dirname, "../tab-shell/tab-strip.tsx"), "utf8");
@@ -61,14 +62,14 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     expect(screen.getByRole("button", { name: "Zoom out" }).className).toContain("phone:h-11");
   });
 
-  it("gives an open file's tab strip 44px touch targets with no account too (#411, KAL-1001)", () => {
+  it("gives an open file the same tab strip with no account too (KAL-1001)", () => {
     // The Files button is gone: a file on this device opens as a tab, in the
-    // strip a signed-in walk has, and its pills wear one touch size.
+    // strip a signed-in walk has. A phone shows no strip.
     expect(guestHomeSrc).toContain("<TabStrip");
-    expect(tabStripSrc).toMatch(/pointer-coarse:h-11[^"]*max-md:h-11/);
+    expect(tabStripSrc).toMatch(/phone:hidden/);
   });
 
-  it("gives colour swatches and Width / Style / Endings pickers >=44px phone/coarse targets (#411)", () => {
+  it("draws colour swatches and Width / Style / Endings pickers at 44px on a phone (#411)", () => {
     render(
       <>
         <ColourCluster tool="line" color="#ff0000" opacity={1} onChange={() => {}} />
@@ -94,7 +95,7 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     expect(endsPill.className).toContain("chrome-pill");
 
     const phoneTouchMedia = markupChromeCss.match(
-      /@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\), screen and \(max-device-width: 599px\) and \(hover: none\), screen and \(max-device-height: 599px\) and \(hover: none\), screen and \(max-device-width: 599px\) and \(any-pointer: coarse\) and \(max-device-aspect-ratio: 5\/9\), screen and \(max-device-height: 599px\) and \(any-pointer: coarse\) and \(min-device-aspect-ratio: 9\/5\), \(pointer: coarse\) \{[\s\S]*?\n\}/,
+      /\(tablet-touch\.css\)\. \*\/\n@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\), screen and \(max-device-width: 599px\) and \(hover: none\), screen and \(max-device-height: 599px\) and \(hover: none\), screen and \(max-device-width: 599px\) and \(any-pointer: coarse\) and \(max-device-aspect-ratio: 5\/9\), screen and \(max-device-height: 599px\) and \(any-pointer: coarse\) and \(min-device-aspect-ratio: 9\/5\) \{[\s\S]*?\n\}/,
     )?.[0];
     expect(phoneTouchMedia).toBeTruthy();
     expect(phoneTouchMedia).toMatch(/\.chrome-pill \{[^}]*height: 44px;[^}]*min-height: 44px;/s);
@@ -103,7 +104,22 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
 
     const subRowBlock = viewerToolbarSrc.match(/data-testid="viewer-tool-subrow"[\s\S]{0,340}/)?.[0];
     expect(subRowBlock).toContain("phone:h-12");
-    expect(subRowBlock).toContain("pointer-coarse:h-12");
+    // A tablet's bar is the one shared height, as Survey's.
+    expect(subRowBlock).not.toContain("pointer-coarse:h-12");
+  });
+
+  it("keeps the computer's sizes on a tablet, with a finger's room round them (KAL-1054)", () => {
+    for (const look of [TOP_BAR_BUTTON, SIDE_STRIP_BUTTON, SIDE_PANEL_CLOSE]) {
+      expect(look).not.toMatch(/pointer-coarse:(?:min-)?[hw]-/);
+    }
+    expect(TOP_BAR_BUTTON).toContain("bar-zone");
+    expect(SIDE_STRIP_BUTTON).toContain("strip-zone");
+    expect(SIDE_PANEL_CLOSE).toContain("head-zone");
+    for (const zone of ["bar-zone", "rail-zone", "strip-zone", "head-zone", "tab-close-zone", "row-zone"]) {
+      expect(tabletTouchCss).toMatch(new RegExp(`\\.${zone}::after \\{\\s*inset:`));
+    }
+    expect(tabletTouchCss).toContain("--chrome-bar-h: 44px");
+    expect(tabletTouchCss).toContain("--chrome-tool-gap: 12px");
   });
 
   it("closes the open right rail on the back gesture, on a phone", async () => {

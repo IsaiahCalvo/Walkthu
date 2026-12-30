@@ -25,11 +25,11 @@ export function FitIcon({ mode }: { mode: FitMode }) {
 
 /** A button at the foot of the right rail: Survey's 24px box, 6px corners. */
 export const RAIL_BUTTON =
-  "flex h-6 w-6 items-center justify-center rounded-[6px] text-[var(--text-2)] phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 transition-[color,background-color] duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:hover:bg-[var(--hover)] enabled:hover:text-[var(--text-1)] enabled:active:bg-[var(--pressed)] active:transition-none disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)]";
+  "flex h-6 w-6 items-center justify-center rounded-[6px] text-[var(--text-2)] phone:h-11 phone:w-11 rail-zone transition-[color,background-color] duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:hover:bg-[var(--hover)] enabled:hover:text-[var(--text-1)] enabled:active:bg-[var(--pressed)] active:transition-none disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)]";
 
 /** A value in the foot you can click to type over: Survey's 20px field box. */
 export const RAIL_VALUE =
-  "box-content inline-flex h-5 shrink-0 items-center justify-center rounded-[6px] px-0.5 leading-none tabular-nums pointer-coarse:h-11 pointer-coarse:min-w-11";
+  "box-content inline-flex h-5 shrink-0 items-center justify-center rounded-[6px] px-0.5 leading-none tabular-nums rail-zone";
 
 /**
  * A slot as wide as the widest value it will show, so the rail never moves as
