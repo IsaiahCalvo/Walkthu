@@ -11,7 +11,7 @@ import { uploadPinMedia } from "@/lib/pin-media";
 import { uploadAndCreateWalkthrough, uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
 import { createClient } from "@/utils/supabase/client";
 import { BadJobFile, DAMAGED_JOB_FILE } from "./bad-job-file";
-import { broughtMarkId } from "./brought-media";
+import { broughtMarkId, broughtPageClientId } from "./brought-media";
 import { MAX_IMPORT_FILE_BYTES, parseImportKvjob, type ImportJob, type ImportMedia, type ImportPage, type ImportPlace } from "./import-kvjob";
 import { parsePlotJob } from "./import-plot-job";
 import { downloadPlotJob } from "./plot-job";
@@ -183,11 +183,12 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
     // Its own name comes last, so a walk whose import was cut short says so.
     const renamed = await renameWalkthroughAction({ walkthroughId, name: importingName(job.title) });
     if (!renamed.ok) throw new Error(renamed.reason);
-    const { error: nameError } = await db.from("floors").update({ name: job.pages[0].title }).eq("id", first.floorId);
+    const firstFrom = broughtPageClientId(job.pages[0].cameFrom);
+    const { error: nameError } = await db.from("floors").update({ name: job.pages[0].title, ...(firstFrom ? { client_id: firstFrom } : {}) }).eq("id", first.floorId);
     if (nameError) throw new Error("Could not name the first sheet.");
     const others = await fewAtOnce(job.pages.slice(1), async (page, index) => {
       const plan = await uploadFloorPlanToWalkthrough({
-        walkthroughId, floorName: page.title, levelIndex: index + 1, file: page.file, onProgress: () => {},
+        walkthroughId, floorName: page.title, levelIndex: index + 1, file: page.file, cameFrom: page.cameFrom, onProgress: () => {},
       });
       if (!plan.ok) throw new Error(plan.reason);
       pagesIn += 1;

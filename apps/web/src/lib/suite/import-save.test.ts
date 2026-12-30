@@ -3,13 +3,13 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import { fewAtOnce, importLocalWalkthrough, leftOutSentence, markBatches, pagePlace } from "./import-walkthrough";
 import { strokeFromMarkup } from "./import-marks";
-import { broughtMarkId } from "./brought-media";
+import { broughtMarkId, broughtPage } from "./brought-media";
 import { normalizeAnnotationMutation } from "@/lib/annotation-mutation";
 import { noteToPlainText } from "@/lib/node-list-export";
 import { writeWalkPackageZip } from "./walk-package-zip";
 
 const mocks = vi.hoisted(() => ({
-  insert: vi.fn(), first: vi.fn(), next: vi.fn(), remove: vi.fn(),
+  insert: vi.fn(), update: vi.fn(), first: vi.fn(), next: vi.fn(), remove: vi.fn(),
   library: vi.fn(), media: vi.fn(), audio: vi.fn(), note: vi.fn(), walkNote: vi.fn(), marks: vi.fn(), rename: vi.fn(),
 }));
 vi.mock("@/utils/supabase/client", () => ({
@@ -22,7 +22,7 @@ vi.mock("@/utils/supabase/client", () => ({
     } }),
     from: (table: string) => ({
       insert: (rows: unknown) => mocks.insert(table, rows),
-      update: () => ({ eq: async () => ({ error: null }) }),
+      update: (row: unknown) => { mocks.update(table, row); return { eq: async () => ({ error: null }) }; },
     }),
   }),
 }));
@@ -260,4 +260,16 @@ it("keeps each photo's and mark's id from the job file, so the way back finds th
   expect(mocks.audio.mock.calls.map(([{ fromMediaId }]) => fromMediaId)).toEqual(["m3"]);
   const saved = normalizeAnnotationMutation(mocks.marks.mock.calls[0][0]);
   expect(saved.ok && saved.value.operations).toMatchObject([{ annotationId: await broughtMarkId(WALK, "a1") }]);
+});
+
+it("keeps the page of the job each plan came from with its floor (KAL-1055)", async () => {
+  const zip = await JSZip.loadAsync(await walkPackage());
+  const pkg = JSON.parse(await zip.file("package.json")!.async("string"));
+  const [page] = pkg.pages;
+  pkg.pages.push({ ...page, pageId: "P02", title: "Second floor", source: { app: "walkthru", nativeId: "f2:0" } });
+  zip.file("package.json", JSON.stringify(pkg));
+  await importLocalWalkthrough(new Blob([await zip.generateAsync({ type: "arraybuffer" })]), "user");
+  const from = (nativeId: string) => ({ app: "walkthru", jobId: WALK, nativeId });
+  expect(mocks.update.mock.calls.filter(([name]) => name === "floors").map(([, row]) => broughtPage(row.client_id))).toEqual([from(page.source.nativeId)]);
+  expect(mocks.next.mock.calls.map(([{ cameFrom }]) => cameFrom)).toEqual([from("f2:0")]);
 });

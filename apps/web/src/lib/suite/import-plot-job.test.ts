@@ -16,7 +16,7 @@ async function drawing() {
   } });
   const placed = (sheetId: string, xIn: number, yIn: number) => ({ kind: "placed", sheetId, xIn, yIn });
   return new Blob([JSON.stringify({
-    kind: "plot.plt", version: 2, project: { name: "School" },
+    kind: "plot.plt", version: 2, project: { id: "job-1", name: "School" },
     files: { f1: base64(await pdf.save()), f2: base64(new Uint8Array([1, 2, 3])) },
     sections: [{ sheets: [
       {
@@ -61,7 +61,10 @@ it("brings each device's notes, place, photos and field marks (#1004)", async ()
     { tag: "CAM-2", building: "Gym", floor: "2" },
   ]);
   expect(pages[0].pins[0].media.map(({ kind, file }) => [kind, file.name, file.type, file.size])).toEqual([["photo", "door.jpg", "image/jpeg", 3]]);
+  // The sheet the plan is on, and that only its plan came (KAL-1055).
+  expect(pages.map((page) => page.cameFrom)).toEqual(["b01", "b02"].map((nativeId) => ({ app: "plot", jobId: "job-1", nativeId, part: "plan" })));
   expect(pages[0].marks).toHaveLength(1);
+  expect(pages[0].marks[0].id).toBe("s1");
   expect(pages[0].marks[0].stroke).toMatchObject({ color: "#d32f2f", shape: { kind: "rect" } });
   expect(pages[0].marks[0].stroke.points[2]).toEqual({ xPct: 0.5, yPct: 0.5 });
   // One photo Plot never had the file of, one mark of a kind Walkthru can't draw.

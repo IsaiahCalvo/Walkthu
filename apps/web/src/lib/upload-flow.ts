@@ -11,6 +11,7 @@ import {
   registerFloorAssetAction,
   type NewWalkthroughIds,
 } from "@/app/actions/walkthrough-upload-actions";
+import type { CameFrom } from "@/lib/suite/brought-media";
 import type { PdfFirstPagePreview } from "./pdf-first-page-preview";
 import { savePdfPageRastersInBackground } from "./pdf-page-rasters-background";
 import { planToStore } from "./plan-to-store";
@@ -326,12 +327,14 @@ export async function uploadFloorPlanToWalkthrough({
   floorName,
   levelIndex,
   file,
+  cameFrom,
   onProgress,
 }: {
   walkthroughId: string;
   floorName: string;
   levelIndex: number;
   file: File;
+  cameFrom?: CameFrom;
   onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
   const converted = await planToStore(file);
@@ -382,6 +385,7 @@ export async function uploadFloorPlanToWalkthrough({
     walkthroughId,
     floorName,
     levelIndex,
+    cameFrom,
     fileName: file.name,
     fileSize: file.size,
     fileType: file.type,

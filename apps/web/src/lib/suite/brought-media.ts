@@ -16,6 +16,37 @@ export function broughtMediaId(clientId: string | null | undefined): string | nu
 }
 
 /**
+ * The page of another app's job a plan was made from, kept in the floor's
+ * `client_id`. The walk names it when it goes back, so that app puts the walk on
+ * its own page and doesn't take its printed page in as a new drawing (KAL-1055).
+ * `part` is "plan" when only the plan on the page was brought, not the whole
+ * printed page: spots are then measured on that plan.
+ */
+export type CameFrom = { readonly app: "plot" | "survey" | "walkthru"; readonly jobId: string; readonly nativeId: string; readonly part?: "plan" };
+const PAGE_MARK = "job-page:";
+
+export function pageCameFrom(from: { app?: unknown; jobId?: unknown; nativeId?: unknown; part?: unknown }): CameFrom | undefined {
+  const { app, jobId, nativeId, part } = from;
+  const short = (value: unknown): value is string => typeof value === "string" && value.length > 0 && value.length <= 200;
+  if ((app !== "plot" && app !== "survey" && app !== "walkthru") || !short(jobId) || !short(nativeId)) return undefined;
+  return { app, jobId, nativeId, ...(part === "plan" ? { part } : {}) };
+}
+
+export function broughtPageClientId(from: CameFrom | undefined): string | null {
+  return from ? PAGE_MARK + JSON.stringify([from.app, from.jobId, from.nativeId, ...(from.part ? [from.part] : [])]) : null;
+}
+
+export function broughtPage(clientId: string | null | undefined): CameFrom | undefined {
+  if (!clientId?.startsWith(PAGE_MARK)) return undefined;
+  try {
+    const [app, jobId, nativeId, part] = JSON.parse(clientId.slice(PAGE_MARK.length)) as unknown[];
+    return pageCameFrom({ app, jobId, nativeId, part });
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * The id a mark from a job file gets in the walk made of it: a UUID (version 8)
  * from SHA-256 of these words. Survey's `stableId` (jobMarkupImport.js) makes the
  * same one from its own mark, so change both or neither.
