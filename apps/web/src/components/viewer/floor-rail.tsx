@@ -662,6 +662,9 @@ export function FloorRail({
                 onClick={() => pickTab(tab.id)}
                 aria-label={tab.label}
                 aria-pressed={isOpen}
+                // It opens a panel, so one press works even while a menu's
+                // field has focus (Survey's docs/DISMISS-RULES.md, R3).
+                data-dismiss-opener="true"
                 disabled={!hasPages && !isOpen}
                 data-tip={tab.label}
                 data-tip-side="right"
