@@ -1,6 +1,17 @@
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import type { ArchivedProject, ProjectEntry } from "./project-types";
 
+/** What each change says when the server has no words of its own (KAL-1018). */
+const NOT_DONE: Record<string, string> = {
+  "create-project": "Couldn’t create the project",
+  "new-walk": "Couldn’t create the document",
+  link: "Couldn’t add the document to the project",
+  unlink: "Couldn’t take the document out of the project",
+  "rename-project": "Couldn’t rename the project",
+  "archive-project": "Couldn’t move the project to Archive",
+  "restore-project": "Couldn’t restore the project",
+};
+
 async function changeProject(op: string, fields: Record<string, string>) {
   const response = await fetch("/api/suite/projects", {
     method: "POST",
@@ -11,7 +22,7 @@ async function changeProject(op: string, fields: Record<string, string>) {
     const detail = await response.json().catch(() => null);
     throw new Error(detail?.error ?? (response.status === 403
       ? "You need edit access to this project."
-      : failureWords("Could not save to the project.", { status: response.status })), { cause: response.status });
+      : failureWords(NOT_DONE[op] ?? "Couldn’t save to the project", { status: response.status })), { cause: response.status });
   }
   return response.status === 204 ? null : response.json();
 }
