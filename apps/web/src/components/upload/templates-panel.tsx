@@ -935,7 +935,8 @@ export function TemplatesPanel({
             ref={editorSectionRef}
             data-testid="template-editor-section"
             aria-label={selectedTemplate ? selectedTemplate.name : "Template"}
-            className={`min-w-0 overflow-hidden ${PAGE_CARD}`}
+            // On a phone the card ends with its last line, as Survey's.
+            className={`min-w-0 overflow-hidden ${phone ? "self-start" : ""} ${PAGE_CARD}`}
           >
             {!selectedTemplate ? (
               templates.length > 0 ? (
@@ -964,7 +965,7 @@ export function TemplatesPanel({
                   phone={phone}
                 />
 
-                <div className={phone ? "p-3" : "p-5"}>
+                <div className={phone ? "px-3 pt-1" : "p-5"}>
                   <TemplateCategoryGrid
                     nodeTypes={listedCategories}
                     filtered={categoryNeedle.length > 0}

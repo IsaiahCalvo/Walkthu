@@ -89,6 +89,19 @@ describe("TemplateCategoryGrid", () => {
     expect(props.onSelectType).toHaveBeenCalledWith("window");
   });
 
+  it("gives a phone's one line to the name or to Select, so no row moves", () => {
+    const { rerender } = render(<TemplateCategoryGrid {...gridProps({ phone: true })} />);
+    const name = () => screen.getByText("Categories");
+    expect(name().className).not.toContain("sr-only");
+    rerender(<TemplateCategoryGrid {...gridProps({ phone: true, selectMode: true, onStartSelect: vi.fn() })} />);
+    expect(name().className).toContain("sr-only");
+  });
+
+  it("tells a phone where to add the first Category", () => {
+    renderGrid({ phone: true, nodeTypes: [] });
+    expect(screen.getByText("No categories yet. Tap + to add one.")).toBeTruthy();
+  });
+
   it("hydrates drag handle accessibility IDs without a mismatch", async () => {
     const props = gridProps();
     const serverMarkup = renderToString(<TemplateCategoryGrid {...props} />);

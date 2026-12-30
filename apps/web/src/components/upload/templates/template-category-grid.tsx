@@ -232,9 +232,11 @@ export function TemplateCategoryGrid({
           and Add on the right. In Select mode the actions take
           Select's place in the same row, which wraps on a phone instead of
           scrolling sideways. */}
-      <div className="mb-3 flex min-h-[28px] flex-wrap items-center gap-1">
+      <div className={`flex min-h-[28px] flex-wrap items-center gap-1 ${phone ? "-mr-3 mb-1" : "mb-3"}`}>
         <p
-          className="mr-auto flex items-center gap-1.5 text-[11px] font-semibold"
+          // A phone's one line holds the name or the Select bar, not both
+          // (Survey's section head): the rows under it must not move.
+          className={`mr-auto flex items-center gap-1.5 text-[11px] font-semibold ${phone && selectMode ? "sr-only" : ""}`}
           style={{ color: "var(--ink-quiet)" }}
         >
           Categories
@@ -297,11 +299,16 @@ export function TemplateCategoryGrid({
       </div>
 
       {nodeTypes.length === 0 && !creating ? (
-        <div className="mb-2 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+        <div
+          className={phone ? "-mx-3 border-t border-[var(--rule)] px-3 py-3 text-center text-[13px]" : "mb-2 text-[12px]"}
+          style={{ color: "var(--ink-muted)" }}
+        >
           {filtered
             ? "No categories match your search."
             : readOnly
             ? "No categories in this template."
+            : phone
+            ? "No categories yet. Tap + to add one."
             : "No categories yet. Add one to set how its Nodes look."}
           {filtered && onClearSearch ? <ClearSearch query={query} onClear={onClearSearch} /> : null}
         </div>
@@ -318,8 +325,9 @@ export function TemplateCategoryGrid({
         <SortableContext items={nodeTypeIds} strategy={verticalListSortingStrategy}>
           <div
             ref={setSortableGridElement}
-            // Survey's Category list: one column, 6px apart.
-            className="grid grid-cols-[minmax(0,1fr)] gap-1.5"
+            // Survey's Category list: one column, 6px apart. On a phone the
+            // rows are lines in the card, from edge to edge.
+            className={`grid grid-cols-[minmax(0,1fr)] ${phone ? "-mx-3" : "gap-1.5"}`}
           >
             {categoryRows}
             {addRow}
@@ -453,7 +461,7 @@ function SortableTemplateCategoryRow({
       ref={ref}
       style={style}
       data-drag-lifted={isDragging ? "" : undefined}
-      className="overflow-hidden rounded-[6px] border border-[var(--rule)] bg-[var(--paper)]"
+      className={`overflow-hidden border-[var(--rule)] bg-[var(--paper)] ${phone ? "border-t" : "rounded-[6px] border"}`}
     >
       {/* The actions slide out from under the row's own corners. */}
       {swipeActions && !renaming ? <SwipeActionsRow actions={swipeActions} onExplain={onExplain}>{row}</SwipeActionsRow> : row}
@@ -513,7 +521,7 @@ function TemplateCategoryRow({
   const pressRenames = Boolean(onStartRename) && !selectMode && !phone;
   return (
     <div
-      className={`group relative flex min-h-10 min-w-0 items-center gap-1.5 pl-2 pr-1.5 text-left transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-12 ${renaming ? "py-1.5" : ""} ${
+      className={`group relative flex min-w-0 items-center text-left transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] ${phone ? "min-h-11 pl-1.5 pr-1" : "min-h-10 gap-1.5 pl-2 pr-1.5 pointer-coarse:min-h-12"} ${renaming ? "py-1.5" : ""} ${
         active ? "bg-[var(--bg-elev-3)]" : "bg-[var(--paper)]"
       }`}
       onContextMenu={
@@ -547,14 +555,14 @@ function TemplateCategoryRow({
           data-tip={open ? "Hide Types" : "Show Types"}
           data-tip-side="below"
           onClick={onToggleOpen}
-          className={`home-icon-btn relative grid shrink-0 cursor-pointer place-items-center rounded-[6px] text-[var(--ink-soft)] hover:text-[var(--ink)] ${phone ? "h-11 w-9" : "h-7 w-[22px] pointer-coarse:h-11 pointer-coarse:w-9"}`}
+          className={`home-icon-btn relative grid shrink-0 cursor-pointer place-items-center rounded-[6px] text-[var(--ink-soft)] hover:text-[var(--ink)] ${phone ? "h-11 w-[26px]" : "h-7 w-[22px] pointer-coarse:h-11 pointer-coarse:w-9"}`}
         >
           <span className={`flex transition-transform duration-[var(--motion-collapse)] ease-[var(--ease-state)] ${open ? "rotate-90" : ""}`}>
             <HomeIcon name="chevronRight" size={18} style={{ width: 18, height: 18 }} />
           </span>
         </button>
       ) : null}
-      <span data-drag-keep-fill className="pointer-events-none relative flex shrink-0">
+      <span data-drag-keep-fill className={`pointer-events-none relative flex shrink-0 ${phone ? "mx-1" : ""}`}>
         <NodePin
           type={{
             color: nodeType.color,
@@ -602,7 +610,7 @@ function TemplateCategoryRow({
         </span>
       )}
       {nodeType.category_types && !renaming ? (
-        <span className="pointer-events-none relative shrink-0 text-[11px] tabular-nums text-[var(--ink-muted)]" data-category-type-count="">
+        <span className="pointer-events-none relative shrink-0 text-[11px] tabular-nums text-[var(--ink-muted)] phone:pl-3 phone:text-[13px]" data-category-type-count="">
           {countLabel(typeCount, "type")}
         </span>
       ) : null}
@@ -667,7 +675,7 @@ function CategoryNameInput({
     done.current = true;
   };
   return (
-    <div className="min-w-0 flex-1">
+    <div className="min-w-0 flex-1 phone:ml-1 phone:mr-2">
       <input
         autoFocus
         aria-label="Category name"
@@ -742,7 +750,8 @@ function DragHandleButton({
       // Survey's DragRearrangeHandle (its Entities and Categories rows): a
       // 24px grip box, text-2 ink that darkens on hover, grab / grabbing.
       className={`inline-flex shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0 text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] ${
-        phone ? "h-11 w-11" : "h-7 w-6 pointer-coarse:h-11 pointer-coarse:w-11"
+        // Survey's phone grip: 32px wide, and faint beside the name.
+        phone ? "h-11 w-8 opacity-45" : "h-7 w-6 pointer-coarse:h-11 pointer-coarse:w-11"
       }`}
       style={{
         cursor: isDragging ? "grabbing" : "grab",
@@ -812,7 +821,7 @@ function CreateCategoryRow({
   }, [phone]);
   return (
     <div
-      className={`flex min-h-[42px] flex-col justify-center gap-1 rounded-[6px] border bg-[var(--bg-elev-3)] px-3 ${phone ? "py-2" : ""}`}
+      className={`flex min-h-[42px] flex-col justify-center gap-1 bg-[var(--bg-elev-3)] px-3 ${phone ? "border-t py-2" : "rounded-[6px] border"}`}
       style={{ borderColor: "var(--rule)" }}
     >
       <input
