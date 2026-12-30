@@ -36,3 +36,19 @@ it("keeps it open for two fingers", () => {
   send("pointerup", second);
   expect(end).not.toHaveBeenCalled();
 });
+
+it("keeps a new text box open when the page engine calls the first finger off and the second press is heard twice", () => {
+  endTypingUnlessPinch(send("pointerdown", first), end);
+  const press = send("pointerdown", second);
+  endTypingUnlessPinch(press, end);
+  send("pointercancel", first);
+  endTypingUnlessPinch(press, end);
+  send("pointercancel", second);
+  send("pointerup", first);
+  send("pointerup", second);
+  expect(end).not.toHaveBeenCalled();
+  // The next finger, alone, still ends it.
+  endTypingUnlessPinch(send("pointerdown", { ...first, pointerId: 3 }), end);
+  send("pointerup", { ...first, pointerId: 3 });
+  expect(end).toHaveBeenCalledTimes(1);
+});

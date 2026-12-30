@@ -24,6 +24,9 @@ export function endTypingUnlessPinch(event: PointerEvent, end: () => void) {
   };
   const onLift = (next: PointerEvent) => {
     if (next.pointerId !== event.pointerId) return;
+    // The page engine calls off the first finger as the second comes down, and
+    // that second press is heard once more after it: it is still no first one.
+    if (!alone && next.type === "pointercancel") return;
     letGo();
     if (alone) end();
   };

@@ -260,6 +260,7 @@
   margin-top: 12px;
   color: var(--text-2);
   font-size: 13px;
+  cursor: pointer;
 }
 
 .measure-scale__formats .measure-scale__label {
