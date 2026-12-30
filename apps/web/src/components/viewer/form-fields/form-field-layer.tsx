@@ -3,6 +3,7 @@
 import "./form-field-layer.css";
 import { useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from "react";
 import PdfjsFormLayer from "@/vendor/survey-viewer/src/components/PdfjsFormLayer.jsx";
+import { endUnlessPinch } from "@/lib/end-unless-pinch";
 import { requestAnnotationHistory } from "../stroke-layer/undo-command-bus";
 import { annotationHistoryDirection } from "../viewer-hotkeys";
 import type { PdfDocLike } from "../survey-engine/sheet-document";
@@ -65,7 +66,10 @@ export function FormFieldLayer({
     const leave = (event: PointerEvent) => {
       const focused = document.activeElement;
       if (!(focused instanceof HTMLElement) || !formRef.current?.contains(focused)) return;
-      if (!(event.target instanceof Node) || !formRef.current.contains(event.target)) focused.blur();
+      if (event.target instanceof Node && formRef.current.contains(event.target)) return;
+      endUnlessPinch(event, () => {
+        if (document.activeElement === focused) focused.blur();
+      });
     };
     document.addEventListener("pointerdown", leave, true);
     return () => document.removeEventListener("pointerdown", leave, true);

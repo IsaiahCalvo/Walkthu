@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { tidyCanvasMenu, type CanvasMenuItem } from "@/components/viewer/canvas-context-menu";
-import { besideSidePanels, keepOnScreenFit, occlusionInsets, placeHangingPopover, placeMenuAtPoint, placeSubmenu } from "./keep-on-screen";
+import { besideRightPanel, besideSidePanels, keepOnScreenFit, occlusionInsets, placeHangingPopover, placeMenuAtPoint, placeSubmenu } from "./keep-on-screen";
 
 const viewport = { width: 1280, height: 600 };
 const noop = () => undefined;
@@ -143,6 +143,19 @@ describe("besideSidePanels", () => {
     const wide = panel(200, 1400);
     expect(besideSidePanels(area, 300)).toEqual(area);
     wide.remove();
+  });
+
+  it("keeps off a panel that lies over the page in a narrow window", () => {
+    const node = document.createElement("aside");
+    node.setAttribute("data-viewer-occluder", "");
+    const rect = { left: 300, top: 0, right: 672, bottom: 900, width: 372, height: 900 } as DOMRect;
+    node.getClientRects = () => [rect] as unknown as DOMRectList;
+    node.getBoundingClientRect = () => rect;
+    document.body.append(node);
+    const narrow = { left: 48, top: 0, right: 672, bottom: 900 };
+    expect(besideRightPanel(narrow)).toBe(300);
+    expect(besideSidePanels(narrow, 200)).toEqual({ ...narrow, right: 300 });
+    node.remove();
   });
 
   it("passes over a panel left open in a tab behind", () => {
