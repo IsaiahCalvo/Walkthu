@@ -235,6 +235,9 @@ function ProjectsPanelBody({
   }, [project, transfersAttempt]);
 
   const detail = detailResult?.path === detailPath && "data" in detailResult ? detailResult.data : null;
+  // The list already gives the project's look, so its page opens at its full
+  // height; the opened project's own answer wins once it is in.
+  const { description, coverPath } = detail?.project ?? project ?? {};
   const detailFailed = detailResult?.path === detailPath && "error" in detailResult;
   // The server answers 403 or 404 for a project this account can't open:
   // trying again can't help, so say so and offer Home (#965).
@@ -748,7 +751,7 @@ function ProjectsPanelBody({
                 {/* The name keeps its whole width: where the buttons don't fit
                     beside it, they wrap under it (KAL-1001). */}
                 <div className="flex min-w-0 max-w-full flex-[999_1_auto] items-center gap-3.5 phone:basis-full">
-                  {detail?.project?.coverPath ? <ProjectCover path={detail.project.coverPath} /> : null}
+                  {coverPath ? <ProjectCover path={coverPath} /> : null}
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <h2 className={DETAIL_TITLE} aria-label={project.name}>
@@ -756,7 +759,7 @@ function ProjectsPanelBody({
                       </h2>
                       {loose ? <span className={`shrink-0 ${PAGE_COUNT}`}>Your Survey documents outside a project</span> : null}
                     </div>
-                    {detail?.project?.description ? <p data-project-description="" className="mt-0.5 truncate text-[12px] text-[var(--ink-muted)]">{detail.project.description}</p> : null}
+                    {description ? <p data-project-description="" className="mt-0.5 truncate text-[12px] text-[var(--ink-muted)]">{description}</p> : null}
                   </div>
                 </div>
                 <div className="flex min-w-0 max-w-full flex-[1_1_auto] flex-wrap items-center gap-2">

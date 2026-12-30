@@ -130,13 +130,14 @@ it("marks which owned projects this person made: a promoted co-owner may not del
     error: null,
   });
   // projects.user_id = me among the owned ones: only the first.
-  mocks.filter.in.mockResolvedValueOnce({ data: [{ id }], error: null });
+  mocks.filter.in.mockResolvedValueOnce({ data: [{ id, user_id: "user-1", description: "Doors", cover_path: "p/cover-1.jpg" }, { id: other, user_id: "user-2", description: null }], error: null });
   const response = await GET(new Request(url));
   expect(mocks.from).toHaveBeenCalledWith("projects");
-  expect(mocks.filter.eq).toHaveBeenCalledWith("user_id", "user-1");
+  expect(mocks.filter.in).toHaveBeenCalledWith("id", [id, other]);
+  // The description comes with the list, so an opened project has it at once.
   await expect(response.json()).resolves.toMatchObject({
     projects: [
-      { id, name: "Mine", role: "owner", creator: true },
+      { id, name: "Mine", role: "owner", creator: true, description: "Doors", coverPath: "p/cover-1.jpg" },
       { id: other, name: "Promoted", role: "owner", creator: false },
     ],
   });

@@ -193,15 +193,24 @@ export async function GET(request: Request): Promise<Response> {
   const pageRows = rows.slice(0, PAGE_SIZE);
   // Which of these this person made: only the maker may delete a project
   // (archive_project), not a member promoted to owner. Left out when it
-  // can't be read; Home then goes by the role.
-  const ownerIds = pageRows.filter(({ role }) => role === "owner").map(({ project_id: id }) => id);
-  const made = ownerIds.length
-    ? await db.from("projects").select("id").eq("user_id", user.id).in("id", ownerIds)
+  // can't be read; Home then goes by the role. The same rows hold the
+  // description and the cover, so a project opens with them in place and
+  // nothing moves down when the rest of the project arrives.
+  const looks = pageRows.length
+    ? await db.from("projects").select("id,user_id,description,cover_path").in("id", pageRows.map(({ project_id: id }) => id))
     : null;
-  const madeIds = made && !made.error ? new Set(((made.data ?? []) as { id: string }[]).map(({ id }) => id)) : null;
-  const projects: ProjectEntry[] = pageRows.map(({ project_id: id, name, role }) => ({
-    id, name, role, ...(madeIds ? { creator: madeIds.has(id) } : {}),
-  }));
+  const lookOf = looks && !looks.error
+    ? new Map(((looks.data ?? []) as { id: string; user_id?: string | null; description?: string | null; cover_path?: string | null }[]).map((row) => [row.id, row]))
+    : null;
+  const projects: ProjectEntry[] = pageRows.map(({ project_id: id, name, role }) => {
+    const look = lookOf?.get(id);
+    return {
+      id, name, role,
+      ...(lookOf && role === "owner" ? { creator: look?.user_id === user.id } : {}),
+      ...(look?.description ? { description: look.description } : {}),
+      ...(look?.cover_path ? { coverPath: look.cover_path } : {}),
+    };
+  });
   let linkedProjectId: string | undefined;
   if (walkId) {
     const { data: links, error } = await db.from("project_walkthroughs")

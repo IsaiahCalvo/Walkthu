@@ -127,3 +127,19 @@ it("shows the Company library to a member, who may add but not rename others' en
   expect(screen.getByRole("menuitem", { name: "Add Category Type" }).getAttribute("aria-disabled")).not.toBe("true");
   expect(screen.getByRole("menuitem", { name: "Rename" }).getAttribute("aria-disabled")).toBe("true");
 });
+
+it("says a list that could not be read failed, not that it is empty, and reads it on Try again", async () => {
+  db.rows = [entry("a", "Camera")];
+  db.down = true;
+  await open();
+  expect(screen.getByText("Couldn’t load your library")).toBeTruthy();
+  expect(screen.queryByText("Your library is empty")).toBeNull();
+  expect(screen.getByRole("heading", { name: "Categories" })).toBeTruthy();
+  db.down = false;
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await new Promise((done) => setTimeout(done, 60));
+  });
+  expect(screen.getByText("Camera")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Categories1" })).toBeTruthy();
+});

@@ -5,6 +5,7 @@ import { useConfirmDialog } from "@/components/confirm-dialog";
 import { createClient } from "@/utils/supabase/client";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { LIBRARY_KIND, LIBRARY_SCOPE, LIBRARY_WORDS, libraryOutline, manageRefusal, type LibraryEntry, type LibraryScope } from "@/vendor/survey-home/library/libraryModel.js";
+import { failureReason } from "@/vendor/survey-home/failureWords.js";
 import { libraryStatusLine, libraryStoreFor, type LibraryChange, type LibraryState } from "@/vendor/survey-home/library/libraryStore.js";
 import { FIELD, ICON_BUTTON, LABEL, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_COUNT, PAGE_HEAD_TITLE, PAGE_TITLE, buttonClass } from "./home-control-classes";
 import { HomeEmptyState } from "./home-empty-state";
@@ -61,6 +62,8 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
   const company = state.company;
   const scope = company ? view : LIBRARY_SCOPE.MINE;
   const outline = libraryOutline(state.entries, scope === LIBRARY_SCOPE.COMPANY ? { scope, companyId: company?.id } : { scope, userId });
+  // A list that could not be read is not an empty one (Survey's LibraryScreen).
+  const unread = outline.length === 0 && (!checked || state.status === "offline");
   const status = libraryStatusLine(state);
   const title = company ? "Library" : LIBRARY_WORDS.mine;
   useLayoutEffect(() => {
@@ -154,7 +157,7 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 phone:px-2.5 phone:pb-2.5 phone:pt-2">
         <div className={`${PAGE_CARD} overflow-hidden`} data-testid="library-card">
           <div className="flex items-center justify-between pb-0.5 pl-3.5 pr-2 pt-2.5">
-            <h2 className={LABEL}>Categories<span className={`ml-1.5 font-normal tabular-nums ${PAGE_COUNT}`}>{outline.length}</span></h2>
+            <h2 className={LABEL}>Categories<span className={`ml-1.5 font-normal tabular-nums ${PAGE_COUNT}`}>{unread ? null : outline.length}</span></h2>
             <button type="button" aria-label="Add Category" data-tip="Add Category" data-tip-side="below" className={`${ICON_BUTTON} [&_svg]:h-4! [&_svg]:w-4!`} onClick={() => field.current?.focus()}>
               <HomeIcon name="plus" size={16} />
             </button>
@@ -190,6 +193,15 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
                 </li>
               ))}
             </ul>
+          ) : checked && unread ? (
+            <HomeEmptyState
+              icon="library"
+              line="Couldn’t load your library"
+              description={failureReason({ message: "Failed to fetch" })}
+              actionLabel="Try again"
+              actionIcon={null}
+              onAction={() => void store?.refresh().catch(() => {})}
+            />
           ) : checked ? (
             scope === LIBRARY_SCOPE.COMPANY
               ? <HomeEmptyState icon="library" line="Nothing in the Company library yet" description="Categories your team adds show here. Add one above." />
