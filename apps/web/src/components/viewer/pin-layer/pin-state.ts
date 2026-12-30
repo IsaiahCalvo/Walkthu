@@ -7,6 +7,7 @@ import {
   type SettledChange,
 } from "./live-nodes";
 import { useReducer, type Dispatch } from "react";
+import { savedMarkId } from "../stroke-layer/stroke-layer-model";
 import type { ToolId } from "../viewer-toolbar";
 import type { NodeRecord, MediaRecord } from "@/lib/walkthroughs";
 import {
@@ -233,6 +234,8 @@ export type PinLayerAction =
   // 03.5-09j: optimistic tombstones for delete (replaces revalidatePath flow).
   | { type: "NODE_DELETED"; nodeId: string }
   | { type: "ANNOTATION_DELETED"; annotationId: string }
+  /** The marks there are now. One picked while it was being saved has its saved id since. */
+  | { type: "ANNOTATIONS_AVAILABLE"; annotationIds: readonly string[] }
   | { type: "MEDIA_DELETED"; pinId: string; mediaId: string }
   // Undo of a photo/video/audio delete: lift the tombstone and keep the row
   // visible even if it only lived in confirmedMedia.
@@ -662,6 +665,13 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       return applyLiveNodes(state, action.nodes);
     case "NODE_CHANGE_SETTLED":
       return settleNodeChange(state, action.nodeId, action.fields, action.updatedAt);
+    case "ANNOTATIONS_AVAILABLE": {
+      const available = new Set(action.annotationIds);
+      const renamed = (id: string) => (!available.has(id) && available.has(savedMarkId(id)) ? savedMarkId(id) : id);
+      const picked = [...state.selectedAnnotationIds];
+      if (picked.every((id) => renamed(id) === id)) return state;
+      return { ...state, selectedAnnotationIds: new Set(picked.map(renamed)) };
+    }
     case "ANNOTATION_DELETED": {
       const selectedNext = new Set(state.selectedAnnotationIds);
       selectedNext.delete(action.annotationId);

@@ -81,7 +81,7 @@ import {
 } from "./stroke-layer/measure-tool";
 import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
-import { isMarkOnItsWay } from "./stroke-layer/stroke-outbox";
+import { savedMarkId } from "./stroke-layer/stroke-layer-model";
 import { useMarkupsSnapshot } from "./markups/markups-store";
 import { groupStyle } from "./selection/group-style";
 import { usePickedPdfMarks, type PickSummary } from "./selection/pick-move";
@@ -576,8 +576,8 @@ export function ViewerToolbar({
     ? []
     : Object.values(markups.annotationsByPage).flat().filter((mark) => markups.selectedIds.has(mark.id)),
   [markups.annotationsByPage, markups.selectedIds, suiteMatch]);
-  const opacityMarks = pickedMarks.filter(({ id, stroke }) =>
-    !isMarkOnItsWay(id) && !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image && !stroke.counter);
+  const opacityMarks = pickedMarks.filter(({ stroke }) =>
+    !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image && !stroke.counter);
   // The PDF's own marks take the row's settings too, alone or with yours, as in
   // Survey: on a phone too, on its strip and in the "…" sheet.
   const pickedPdf = usePickedPdfMarks(activeViewer.walkthroughId ?? "");
@@ -1295,7 +1295,7 @@ export function ViewerToolbar({
           />
         ) : strokePicked && several && activeViewer.walkthroughId && !phonePickedOn ? (
           <GroupStyleRow
-            key={[...pickedMarks.map((mark) => mark.id), ...pickedPdf.ids].join(",")}
+            key={[...pickedMarks.map((mark) => savedMarkId(mark.id)), ...pickedPdf.ids].join(",")}
             group={several}
             onStyle={requestGroupStyle}
           />
@@ -1560,14 +1560,14 @@ function StrokeStyleFlyout({
           {fillable || (selectedStyle.kind === "pen" && !selectedStyle.shapeKind)
             || selectedStyle.kind === "highlighter" || isPickedLine(selectedStyle) ? (
               <SelectionOpacityPill
-                key={opacityMarks[0]?.id}
+                key={savedMarkId(opacityMarks[0]!.id)}
                 walkthroughId={activeWalkthroughId}
                 marks={opacityMarks}
                 kind={fillable ? "border" : "opacity"}
               />
           ) : null}
           {fillable && showsFillOpacity(selectedStyle.fillColor, selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY) ? (
-            <SelectionOpacityPill key={`fill:${opacityMarks[0]?.id}`} walkthroughId={activeWalkthroughId} marks={opacityMarks} kind="fill" />
+            <SelectionOpacityPill key={`fill:${savedMarkId(opacityMarks[0]!.id)}`} walkthroughId={activeWalkthroughId} marks={opacityMarks} kind="fill" />
           ) : null}
         </>
       ) : null}

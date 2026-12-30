@@ -3,10 +3,11 @@ import { buttonClass } from "./home-control-classes";
 import { HomeIcon, type HomeIconName } from "./home-icons";
 
 /** Survey's content-type colours (utils/contentTypeColors.js): a document's
- * glyph is blue, a template's purple, in an empty state's tile. */
+ * glyph is blue, a template's purple, in an empty state's tile. Deeper in
+ * light mode, where the pale ones hardly show on the grey tile. */
 const CONTENT_COLOUR: Partial<Record<HomeIconName, string>> = {
-  document: "#7ab7e6",
-  template: "#c293e6",
+  document: "var(--glyph-document)",
+  template: "var(--glyph-template)",
 };
 
 /**

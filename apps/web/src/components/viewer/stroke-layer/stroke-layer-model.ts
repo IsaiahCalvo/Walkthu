@@ -205,6 +205,10 @@ export type UndoneMarks = ReadonlyMap<string, AnnotationRecord | null>;
 /** The id a mark is saved under, also while it is still on its way. */
 export const savedMarkId = (id: string) => id.replace(/^optimistic-/, "");
 
+/** One mark, whether its first save has been answered between the two or not. */
+export const isSameMark = (a: string | null | undefined, b: string | null | undefined) =>
+  Boolean(a && b) && savedMarkId(a!) === savedMarkId(b!);
+
 /** The marks as they were before `changes`, which are in the order they were undone. */
 export function withUndoneMarks(
   annotationsByPage: Record<string, AnnotationRecord[]>,
