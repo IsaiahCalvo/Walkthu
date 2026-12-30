@@ -6,6 +6,7 @@ import {
   SNAP_MARK_HALF_PX,
   type SnapGuides,
 } from "./mark-snapping";
+import { SQUARE_GUIDE_STROKE_PX } from "@/vendor/survey-viewer/src/utils/squareSnap.js";
 
 const fmt = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -28,6 +29,10 @@ export function SnapGuidesLayer({ guides, screenToLocal }: { guides: SnapGuides;
     .join("");
   return (
     <g data-snap-guides="" pointerEvents="none">
+      {guides.square ? (
+        // A shape held at a square or circle (squareSnap.js): corner to corner.
+        <line data-square-guide="" {...guides.square} stroke={SNAP_GUIDE_COLOR} strokeWidth={SQUARE_GUIDE_STROKE_PX * k} />
+      ) : null}
       {guides.lines.map((line, index) => (
         <line
           key={index}
