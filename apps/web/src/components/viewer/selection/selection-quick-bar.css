@@ -467,7 +467,8 @@ button.selection-quick-bar__fill:focus-visible {
   .selection-quick-bar { height: 48px; }
   .selection-quick-bar__group[data-annotation-color-trigger] { padding: 0; gap: 0; }
   .selection-quick-bar__button { width: 44px; height: 44px; }
-  .selection-quick-bar__button--font { width: auto; }
+  .selection-quick-bar__button--font,
+  .selection-quick-bar__button--text { width: auto; }
   .selection-quick-bar__width,
   .selection-quick-bar__opacity,
   .selection-quick-bar__style { height: 44px; }
@@ -487,6 +488,21 @@ body:has(.selection-quick-bar[data-visible="true"][data-over-chip="true"]) [data
 .selection-quick-bar[data-phone="true"] .selection-quick-bar__button {
   width: 40px;
   height: 40px;
+}
+.selection-quick-bar[data-phone="true"] .selection-quick-bar__button--text {
+  width: auto;
+}
+
+/* Too narrow for the whole bar: what fitSelectionQuickBar (Survey's
+   utils/selectionQuickBar.js) says goes. More holds Duplicate and Delete. */
+.selection-quick-bar[data-tight~="duplicate"] [data-selection-quick-duplicate],
+.selection-quick-bar[data-tight~="delete"] [data-selection-quick-delete],
+.selection-quick-bar[data-tight~="count"] .selection-quick-bar__count,
+.selection-quick-bar[data-tight~="count"] .selection-quick-bar__count + .selection-quick-bar__divider {
+  display: none;
+}
+.selection-quick-bar[data-tight~="words"] .selection-quick-bar__button--text {
+  max-width: 84px;
 }
 
 /* It slides 8px away from the selection as it fades in (Survey
