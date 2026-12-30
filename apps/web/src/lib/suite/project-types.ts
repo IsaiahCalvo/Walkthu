@@ -31,6 +31,8 @@ export type ProjectList = {
   previousOffset: number | null;
   nextOffset: number | null;
   linkedProjectId?: string;
+  /** The walk's project, when it is in this person's own Archive. */
+  archivedProject?: { id: string; name: string };
   /** With ?survey=1 on the first page: your own Survey documents in no project. */
   looseSurveyCount?: number;
 };
