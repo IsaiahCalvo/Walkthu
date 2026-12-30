@@ -212,21 +212,35 @@ export async function GET(request: Request): Promise<Response> {
     };
   });
   let linkedProjectId: string | undefined;
+  let archivedProject: { id: string; name: string } | undefined;
   if (walkId) {
     const { data: links, error } = await db.from("project_walkthroughs")
       .select("project_id").eq("walkthrough_id", walkId).order("created_at");
     if (error) return fail(502);
-    linkedProjectId = links?.[0]?.project_id;
-    if (linkedProjectId && !projects.some(({ id }) => id === linkedProjectId)) {
-      const { data: linked } = await db.rpc("plot_my_projects").eq("project_id", linkedProjectId).maybeSingle();
-      if (linked) {
-        const { project_id: id, name, role } = linked as (typeof rows)[number];
-        projects.unshift({ id, name, role });
+    // The first of its projects this person can open: one in Archive, or no longer shared, is passed over.
+    for (const { project_id: linkId } of (links ?? []) as { project_id: string }[]) {
+      if (projects.some(({ id }) => id === linkId)) {
+        linkedProjectId = linkId;
+        break;
       }
+      const { data: linked } = await db.rpc("plot_my_projects").eq("project_id", linkId).maybeSingle();
+      if (!linked) continue;
+      const { project_id: id, name, role } = linked as (typeof rows)[number];
+      projects.unshift({ id, name, role });
+      linkedProjectId = id;
+      break;
+    }
+    // None: its project may be in your own Archive, where only its owner sees it (KAL-1055).
+    if (!linkedProjectId && links?.length) {
+      const { data: away } = await db.from("projects").select("id,name").eq("user_id", user.id)
+        .in("id", links.map(({ project_id: id }: { project_id: string }) => id))
+        .not("user_archived_at", "is", null).order("user_archived_at", { ascending: false }).limit(1);
+      const row = (away as { id: string; name: string | null }[] | null)?.[0];
+      if (row) archivedProject = { id: row.id, name: row.name?.trim() || "Untitled project" };
     }
   }
   return NextResponse.json({
-    projects, linkedProjectId,
+    projects, linkedProjectId, archivedProject,
     nextOffset: rows.length > PAGE_SIZE ? offset + PAGE_SIZE : null,
     previousOffset: offset > 0 ? Math.max(0, offset - PAGE_SIZE) : null,
     ...(loose && !loose.error ? { looseSurveyCount: loose.count ?? 0 } : {}),
