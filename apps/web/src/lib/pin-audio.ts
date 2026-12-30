@@ -98,6 +98,8 @@ export type UploadPinAudioArgs = {
   /** Length of the clip. A live recording knows it; a picked file is measured here. */
   durationMs?: number;
   onProgress?: (p: UploadProgress) => void;
+  /** Its id in the job file it came with. */
+  fromMediaId?: string;
 };
 
 /** Why this clip can never go up, or null. */
@@ -141,6 +143,7 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
     fileSize: blob.size,
     fileType: normalizedType,
     ...(durationMs !== null ? { durationMs } : {}),
+    ...(args.fromMediaId ? { fromMediaId: args.fromMediaId } : {}),
   });
   if (!prep.ok) {
     return { ok: false, reason: prep.reason, code: "server" };

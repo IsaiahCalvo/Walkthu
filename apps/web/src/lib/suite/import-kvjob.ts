@@ -72,7 +72,8 @@ const manifest = z.object({
 });
 
 export type ImportPlace = { building?: string; wing?: string; floor?: string };
-export type ImportMedia = { kind: "photo" | "video" | "audio"; file: File };
+/** mediaId: its id in the job file, kept so the app that sent it knows it again. */
+export type ImportMedia = { kind: "photo" | "video" | "audio"; file: File; mediaId?: string };
 export type ImportPin = ImportPlace & {
   tag: string;
   position: { x: number; y: number };
@@ -284,7 +285,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
       const parts = pieces.get(walkMarkId(annotation))!;
       const sheet = pages.get(annotation.pageId);
       const mark = sheet && strokeFromWalkMarkup(parts, whole);
-      if (mark && parts[0] === annotation) sheet.marks.push(mark);
+      if (mark && parts[0] === annotation) sheet.marks.push({ ...mark, id: walkMarkId(annotation) });
       if (mark) continue;
     }
     const mark = importMarkup.safeParse(annotation).data;
@@ -367,7 +368,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
       const name = entry.file.slice("media/".length);
       const list = found.get(owner) ?? [];
       found.set(owner, list);
-      list.push({ kind: entry.kind, file: new File([bytes], name, { type: mediaType(name, entry.kind) }) });
+      list.push({ mediaId: entry.mediaId, kind: entry.kind, file: new File([bytes], name, { type: mediaType(name, entry.kind) }) });
     }
     return found;
   }

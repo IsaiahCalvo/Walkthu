@@ -72,7 +72,8 @@ export type WalkMarkup = {
   link?: { kind: "url"; href: string } | { kind: "page"; pageId: string } | { kind: "area"; pageId: string; rect: LinkRect };
 };
 
-export type ImportMark = { kind: "pen" | "highlighter"; stroke: CanonicalAnnotationStroke };
+/** id: its id in the file. */
+export type ImportMark = { id?: string; kind: "pen" | "highlighter"; stroke: CanonicalAnnotationStroke };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
