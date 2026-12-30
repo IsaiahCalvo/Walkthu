@@ -2,6 +2,7 @@ import { countWrappedLines } from "@/components/viewer/stroke-layer/text-box-lay
 import { ANNOTATION_MUTATION_LIMITS, normalizeAnnotationStroke, type AnnotationPoint, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { LINK_FILL } from "@/lib/link-marks";
 import { cleanMarkWords } from "@/lib/mark-words";
+import { bentLineAsPolyline, bentLineMeasure } from "@/lib/measure/bent-line";
 import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import type { LinkRect, MarkCounter } from "@/lib/survey-tool-marks";
 import { textBoxPaddingPx, type TextFormat } from "@/lib/text-format";
@@ -336,11 +337,23 @@ export function strokeFromWalkMarkup(
     return checked.ok ? checked.value : null;
   };
   // Survey also measures a hatched area, an arrow and a bent line. Here the area and
-  // the arrow keep the measurement, the line its bend.
+  // the arrow keep the measurement, and the bent line is a polyline that keeps both.
   const { hatch: _hatch, startArrowheadStyle: _start, arrowheadStyle: _end, ...plain } = stroke?.shape ?? { kind: "line" as const };
-  const measured = stroke?.measure && { ...stroke, shape: { ...plain, kind: plain.kind === "arrow" ? "line" as const : plain.kind } };
+  const measured = stroke?.measure && (plain.midpoint && stroke.measure.kind === "length"
+    ? bentAndMeasured(stroke, plain.midpoint)
+    : { ...stroke, shape: { ...plain, kind: plain.kind === "arrow" ? "line" as const : plain.kind } });
   const kept = stroke && (save(stroke) ?? (measured && save(measured)) ?? save({ ...stroke, measure: undefined }));
   if (!kept) return null;
   const onWords = ["highlight", "underline", "strikeout", "squiggly"].includes(mark.shape);
   return { kind: look.highlighter || onWords ? "highlighter" : "pen", stroke: kept };
+}
+
+function bentAndMeasured(stroke: CanonicalAnnotationStroke, middle: AnnotationPoint): CanonicalAnnotationStroke {
+  const spot = ({ xPct, yPct }: AnnotationPoint) => ({ x: xPct, y: yPct });
+  const points = bentLineAsPolyline(spot(stroke.points[0]!), spot(stroke.points.at(-1)!), spot(middle))
+    .map(({ x, y }) => ({ xPct: clamp(x), yPct: clamp(y) }));
+  return {
+    ...stroke, points, geometry: { type: "centerline", segments: [points] },
+    shape: { kind: "polyline" }, measure: stroke.measure && bentLineMeasure(stroke.measure),
+  };
 }
