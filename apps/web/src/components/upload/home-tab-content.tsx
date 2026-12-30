@@ -89,6 +89,7 @@ import { LibraryPanel } from "./home/library-panel";
 import { importSource, type ImportSource } from "./home/import-source";
 import { NewDocumentPicker } from "./home/new-document-picker";
 import { useOtherAppWork } from "./home/use-other-app-work";
+import { documentIsOpen, forgetProjectUnderDocument } from "./home/project-under-document";
 import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
@@ -274,6 +275,9 @@ function HomeTab({
     if (window.location.pathname === "/") keepHomePage(homeSection);
   }, [homeSection]);
   const shownSection = homeSection === "settings" ? listSection : homeSection;
+  useEffect(() => {
+    if (shownSection !== "projects" && !documentIsOpen()) forgetProjectUnderDocument();
+  }, [shownSection]);
   // Asked for from an open walk: drawn over the walk, not over Home.
   const [overWalk, setOverWalk] = useState<{ which: HomeWindow; open: boolean } | null>(null);
   useHomeWindowAsked((which) => {

@@ -52,6 +52,7 @@ import { endedProjectMessage, useSharedProjectWatch } from "./shared-project-wat
 import { useEdgeSwipeBack } from "../templates/use-edge-swipe-back";
 import type { Walkthrough } from "./home-types";
 import { matchesSearch } from "@/lib/search-match";
+import { forgetProjectUnderDocument, keepProjectUnderDocument, projectUnderDocument } from "./project-under-document";
 import { TryAgainButton } from "@/components/try-again-button";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { searchedFor } from "@/components/clear-search";
@@ -83,8 +84,10 @@ function readOrder(): string[] {
 
 
 let askedForProject = false;
-/** The project that was open when the person left this page; asked once a page load. */
+/** The project that was open when the person left this page; the history entry is asked once a page load. */
 function projectBeforeLeaving(): ProjectEntry | null {
+  const under = projectUnderDocument();
+  if (under) return under;
   if (askedForProject || typeof window === "undefined") return null;
   askedForProject = true;
   return (window.history.state as { homeProject?: ProjectEntry } | null)?.homeProject ?? null;
@@ -328,6 +331,15 @@ function ProjectsPanelBody({
     />
   ) : null;
   const emptyText = noMatch ? "No projects match your search." : null;
+
+  const openProject = useRef<ProjectEntry | null>(null);
+  useEffect(() => {
+    openProject.current = !linkedProjectId && (twoPane || drilled) ? picked : null;
+  });
+  useEffect(() => {
+    forgetProjectUnderDocument();
+    return () => keepProjectUnderDocument(openProject.current);
+  }, []);
 
   function pick(entry: ProjectEntry) {
     keepProjectForBack(entry);
