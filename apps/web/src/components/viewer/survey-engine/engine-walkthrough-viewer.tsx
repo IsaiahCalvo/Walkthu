@@ -565,6 +565,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                       onSpaceTap={onSpaceTap}
                       viewportRef={viewportRef}
                       engineRef={engineRef}
+                      startPlace={nav.startPlace}
                       sheet={sheet}
                       pageLayout={shownLayout}
                       engineScale={engineScale}

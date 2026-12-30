@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { rememberLockChange } from "@/lib/walkthrough-lock-changes";
 import { documentListFileName, saveDocumentList } from "./export-list";
 import { contentsLine } from "./home-formatters";
+import { forgetTeams } from "@/lib/kept-teams";
 import { DocumentTeam } from "./document-team";
 import type { Walkthrough } from "./home-types";
 import { NewDocumentPicker } from "./new-document-picker";
@@ -118,6 +119,7 @@ describe("the documents list", () => {
 });
 
 describe("Team in the preview pane", () => {
+  beforeEach(forgetTeams);
   const me = { id: "me", displayName: "Sam Lee", email: "sam@example.com" };
 
   it("asks for the people only on your own shared document", async () => {
@@ -129,6 +131,23 @@ describe("Team in the preview pane", () => {
     rerender(<DocumentTeam walkthrough={{ id: "w-1", owner_id: "me", shared_by_me: true }} account={me} />);
     await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(2));
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["SLSam Lee (you)Owner", expect.stringContaining("ana")]);
+  });
+
+  it("asks once for a document that comes back within a minute, until Share is opened", async () => {
+    forgetTeams();
+    mocks.invites.mockReset().mockResolvedValue({ ok: true, invites: [{ id: "i1", email: "ana@example.com", state: "joined" }] });
+    const shared = <DocumentTeam walkthrough={{ id: "w-9", owner_id: "me", shared_by_me: true }} account={me} />;
+    const first = render(shared);
+    await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(2));
+    first.unmount();
+    const again = render(shared);
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(mocks.invites).toHaveBeenCalledTimes(1);
+    again.unmount();
+    forgetTeams();
+    render(shared);
+    expect(mocks.invites).toHaveBeenCalledTimes(2);
+    forgetTeams();
   });
 
   it("shows the owner and you on someone else's", () => {

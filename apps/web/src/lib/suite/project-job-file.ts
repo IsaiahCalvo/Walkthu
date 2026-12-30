@@ -6,8 +6,11 @@ import { walkPageId, type KvjobCloset, type KvjobItem, type KvjobLibraryEntry, t
  * Survey". The server makes one file for each document; this joins them. Each
  * page says which document it came from in `job`, so Survey files each one as
  * if it had been sent by itself, and Plot opens one job with every sheet.
+ * A duplicate of a walk comes after the walk it was made from, and names each
+ * device, photo and mark as that walk does (`job.copiedFrom`), so both apps
+ * bring in each one once, as the last of them has it (KAL-1055).
  */
-type JoinedPage = KvjobPage & { readonly job: { readonly suiteJobId: string; readonly name: string } };
+type JoinedPage = KvjobPage & { readonly job: Pick<KvjobPackage["job"], "suiteJobId" | "name" | "copiedFrom" | "gone"> };
 type JoinedPackage = Omit<KvjobPackage, "pages"> & { readonly pages: readonly JoinedPage[] };
 
 /** The biggest job file the transfer takes. */
@@ -17,13 +20,14 @@ const NOT_A_JOB = "One of the project's documents could not be read. Send it by 
 
 export async function joinJobFiles(files: readonly Blob[], project: { id: string; name: string }): Promise<Blob> {
   const { default: JSZip } = await import("jszip");
-  const opened = await Promise.all(files.map(async (file) => {
+  const read = await Promise.all(files.map(async (file) => {
     const zip = await JSZip.loadAsync(await file.arrayBuffer()).catch(() => { throw new Error(NOT_A_JOB); });
-    const read = async (name: string) => JSON.parse(await zip.file(name)?.async("string") ?? "null");
-    const pkg = await read("package.json") as KvjobPackage | null;
+    const json = async (name: string) => JSON.parse(await zip.file(name)?.async("string") ?? "null");
+    const pkg = await json("package.json") as KvjobPackage | null;
     if (!pkg) throw new Error(NOT_A_JOB);
-    return { zip, pkg, library: (await read("library.json") ?? []) as KvjobLibraryEntry[] };
+    return { zip, pkg, library: (await json("library.json") ?? []) as KvjobLibraryEntry[] };
   }));
+  const opened = [...read.filter(({ pkg }) => !pkg.job.copiedFrom), ...read.filter(({ pkg }) => pkg.job.copiedFrom)];
   const out = new JSZip();
   const pageCount = opened.reduce((sum, { pkg }) => sum + pkg.pages.length, 0);
   const pages: JoinedPage[] = [];
@@ -36,10 +40,16 @@ export async function joinJobFiles(files: readonly Blob[], project: { id: string
   // the person, once, what was left out.
   const walkNotes: string[] = [];
   const notes: string[] = [];
-  const usedIds = new Set<string>();
+  /** Each shared id in the file, and the walk it was first made in. */
+  const usedIds = new Map<string, string>();
+  const familyNames = new Map<string, Map<string, string>>();
+  const usedMedia = new Set<string>();
+  const familyNotes = new Map<string, Set<string>>();
+  const saidIn = (family: string) => familyNotes.get(family) ?? familyNotes.set(family, new Set()).get(family)!;
 
   for (const { zip, pkg, library: entries } of opened) {
-    const job = { suiteJobId: pkg.job.suiteJobId, name: pkg.job.name };
+    const { suiteJobId, name, copiedFrom, gone } = pkg.job;
+    const job = { suiteJobId, name, ...(copiedFrom ? { copiedFrom } : {}), ...(gone ? { gone } : {}) };
     const pageIds = new Map<string, string>();
     for (const page of pkg.pages) {
       const pageId = walkPageId(pages.length, pageCount);
@@ -52,10 +62,13 @@ export async function joinJobFiles(files: readonly Blob[], project: { id: string
     }
     // A device drawn in two documents keeps its shared id in the first; the
     // second goes by its own node's id, so no two items in the file share one.
-    const suiteIds = new Map<string, string>();
+    // A duplicate of the first is the same job, so there it stays the same device.
+    const family = copiedFrom ?? suiteJobId;
+    const suiteIds = familyNames.get(family) ?? new Map<string, string>();
+    familyNames.set(family, suiteIds);
     for (const item of pkg.items) {
-      const suiteId = usedIds.has(item.suiteId) ? item.source.nativeId : item.suiteId;
-      usedIds.add(suiteId);
+      const suiteId = suiteIds.get(item.suiteId) ?? ((usedIds.get(item.suiteId) ?? family) === family ? item.suiteId : item.source.nativeId);
+      usedIds.set(suiteId, family);
       suiteIds.set(item.suiteId, suiteId);
       items.push({ ...item, suiteId, pageId: pageIds.get(item.pageId) ?? item.pageId });
     }
@@ -66,12 +79,15 @@ export async function joinJobFiles(files: readonly Blob[], project: { id: string
     }
     for (const entry of pkg.media) {
       const bytes = zip.file(entry.file);
-      if (!bytes) continue;
+      if (!bytes || usedMedia.has(entry.mediaId)) continue;
+      usedMedia.add(entry.mediaId);
       out.file(entry.file, await bytes.async("uint8array"));
       media.push({ ...entry, suiteId: suiteIds.get(entry.suiteId) ?? entry.suiteId });
     }
     for (const entry of entries) if (!library.has(entry.entryId)) library.set(entry.entryId, entry);
-    if (pkg.job.note) walkNotes.push(`${pkg.job.name}: ${pkg.job.note}`);
+    // A duplicate has the first walk's note: once is enough.
+    if (pkg.job.note && !saidIn(family).has(pkg.job.note)) walkNotes.push(`${pkg.job.name}: ${pkg.job.note}`);
+    if (pkg.job.note) saidIn(family).add(pkg.job.note);
     for (const note of pkg.notes ?? []) notes.push(`${pkg.job.name}: ${note}`);
   }
 

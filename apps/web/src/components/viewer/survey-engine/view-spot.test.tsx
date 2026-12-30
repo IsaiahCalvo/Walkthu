@@ -1,114 +1,116 @@
 // @vitest-environment jsdom
-/** A reload comes back to the exact spot on the page, not to the top of it (KAL-1054). */
+/** A reload comes back to the exact spot and zoom, in every page layout (KAL-1054). */
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SurveyEngineHandle } from "@/vendor/survey-viewer";
+import type { ZoomMode } from "../zoom-controls-model";
 import type { SheetDocument } from "./sheet-document";
 import { readViewSpot, useViewSpot } from "./view-spot";
 
-const doc = { pageNumberOf: (key: string) => (key === "f:2" ? 3 : key === "f:3" ? 4 : 0) } as unknown as SheetDocument;
+const PAGES = ["f:0", "f:1", "f:2", "f:3"];
+const sheet = (keys = PAGES) => ({ pageKeyAt: (n: number) => keys[n - 1] ?? null }) as unknown as SheetDocument;
+const PLACE = { page: 3, x: 300, y: 410, fit: { scale: 0.7, w: 1000, h: 800 } };
 
-/** A 1000 x 800 view on page 3 (600 x 400), whose corner sits at 200, 5000 before any scroll. */
-function engineAt(scrollTop: number) {
-  const scroller = document.createElement("div");
-  const page = document.createElement("div");
-  page.className = "survey-pdfjs-page-div";
-  page.dataset.pageNumber = "3";
-  scroller.append(page);
-  document.body.append(scroller);
-  scroller.scrollTop = scrollTop;
-  const size = { page: 1 };
-  scroller.getBoundingClientRect = () => new DOMRect(0, 0, 1000, 800);
-  page.getBoundingClientRect = () =>
-    new DOMRect(200 - scroller.scrollLeft, 5000 * size.page - scroller.scrollTop, 600 * size.page, 400 * size.page);
-  Object.defineProperty(scroller, "scrollHeight", { get: () => 9000 * size.page });
-  return { engine: { element: scroller } as unknown as SurveyEngineHandle, scroller, size };
+function engineAt(place = PLACE) {
+  const element = document.createElement("div");
+  Object.defineProperty(element, "clientWidth", { value: 1000 });
+  document.body.append(element);
+  return { element, getPlace: () => place } as unknown as SurveyEngineHandle;
 }
 
-const mount = (engine: SurveyEngineHandle) =>
+/** Grid: the counter says page 4 while page 3 is in the middle of the view. */
+const mount = (engine: SurveyEngineHandle, zoomMode: ZoomMode = "fit-page", initialActivePageKey: string | null = "f:3", spread = "grid") =>
   renderHook(() =>
     useViewSpot({
       walkthroughId: "w",
+      initialActivePageKey,
       engineRef: { current: engine },
-      sheetRef: { current: doc },
-      activePageKeyRef: { current: "f:2" },
+      sheetRef: { current: sheet() },
+      activePageKeyRef: { current: "f:3" },
+      zoomModeRef: { current: zoomMode },
+      rowsRef: { current: { spread, scroll: "down" } },
     }),
   );
 
 describe("the spot a walk was left at", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    vi.stubGlobal("requestAnimationFrame", (run: () => void) => window.setTimeout(run, 16));
-  });
+  beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllGlobals();
     window.sessionStorage.clear();
     document.body.replaceChildren();
   });
 
-  function leaveAt(scrollTop: number) {
-    const { engine, scroller } = engineAt(scrollTop);
-    const hook = mount(engine);
-    act(() => hook.result.current.landOnSpot(engine, doc, "f:2", { refit: vi.fn(), onHeld: vi.fn() }));
-    scroller.dispatchEvent(new Event("scroll"));
+  function leave(zoomMode: ZoomMode = "fit-page") {
+    const engine = engineAt();
+    const hook = mount(engine, zoomMode);
+    act(() => hook.result.current.leaveSpot());
+    engine.element?.dispatchEvent(new Event("scroll"));
     act(() => vi.advanceTimersByTime(300));
     hook.unmount();
   }
 
-  it("keeps the middle of the view once scrolling rests, and shows it after a reload", () => {
-    leaveAt(4800);
-    expect(readViewSpot("w")).toEqual({ pageKey: "f:2", x: 0.5, y: 0.5 });
-    const { engine, scroller } = engineAt(4988);
-    const onHeld = vi.fn();
-    const hook = mount(engine);
-    act(() => hook.result.current.landOnSpot(engine, doc, "f:2", { refit: vi.fn(), onHeld }));
-    expect(scroller.scrollTop).toBe(4800);
+  it("keeps a fit with the zoom it had, and the engine opens there", () => {
+    leave();
+    const hook = mount(engineAt());
+    expect(hook.result.current.startPlace).toEqual({ page: 3, x: 300, y: 410, mode: "fitPage", fit: PLACE.fit });
+    expect(hook.result.current.openedAtSpot(sheet())).toBe(true);
+    const onSettled = vi.fn();
+    act(() => hook.result.current.settleAtSpot({ refit: vi.fn(), onSettled }));
     act(() => vi.advanceTimersByTime(1000));
-    expect(onHeld).toHaveBeenCalledWith("f:2");
+    expect(onSettled).toHaveBeenCalledExactlyOnceWith("f:3");
   });
 
-  it("writes nothing over the spot while the walk is still opening", () => {
-    leaveAt(4800);
-    const { engine, scroller } = engineAt(0);
-    mount(engine);
-    scroller.dispatchEvent(new Event("scroll"));
-    act(() => vi.advanceTimersByTime(300));
-    window.dispatchEvent(new Event("pagehide"));
-    expect(readViewSpot("w")?.y).toBe(0.5);
-  });
-
-  it("fits again and stays on the spot when the later pages' sizes come in", () => {
-    leaveAt(4800);
-    const { engine, scroller, size } = engineAt(4988);
-    const refit = vi.fn();
-    const hook = mount(engine);
-    act(() => hook.result.current.landOnSpot(engine, doc, "f:2", { refit, onHeld: vi.fn() }));
-    size.page = 2;
-    act(() => vi.advanceTimersByTime(40));
-    expect(refit).toHaveBeenCalledOnce();
-    expect(scroller.scrollTop).toBe(10_000);
-  });
-
-  it("lets go when the person scrolls, or the app jumps somewhere else", () => {
-    leaveAt(4800);
-    for (const go of ["wheel", "jump"]) {
-      const { engine, scroller } = engineAt(4988);
+  it("fits at once in a window of another size, and only once the walk stands in the same one", () => {
+    leave();
+    for (const [height, early] of [[800, 0], [600, 1]] as const) {
+      const engine = engineAt();
+      Object.defineProperty(engine.element, "clientHeight", { value: height });
+      const refit = vi.fn();
       const hook = mount(engine);
-      act(() => hook.result.current.landOnSpot(engine, doc, "f:2", { refit: vi.fn(), onHeld: vi.fn() }));
-      if (go === "wheel") window.dispatchEvent(new Event("wheel"));
-      else hook.result.current.leaveSpot();
-      scroller.scrollTop = 100;
+      act(() => hook.result.current.settleAtSpot({ refit, onSettled: vi.fn() }));
+      act(() => vi.advanceTimersByTime(10));
+      expect(refit).toHaveBeenCalledTimes(early);
       act(() => vi.advanceTimersByTime(1000));
-      expect(scroller.scrollTop).toBe(100);
+      expect(refit).toHaveBeenCalledOnce();
     }
   });
 
-  it("does not use the spot of another page", () => {
-    leaveAt(4800);
-    const { engine, scroller } = engineAt(4988);
-    const hook = mount(engine);
-    act(() => hook.result.current.landOnSpot(engine, doc, "f:3", { refit: vi.fn(), onHeld: vi.fn() }));
-    expect(scroller.scrollTop).toBe(4988);
+  it("keeps a zoom of your own by its number", () => {
+    leave("custom");
+    expect(mount(engineAt(), "custom").result.current.startPlace).toEqual({ page: 3, x: 300, y: 410, mode: "manual", scale: 0.7 });
+  });
+
+  it("fits anew when the pages stand another way than they did", () => {
+    leave();
+    expect(mount(engineAt(), "fit-page", "f:3", "double").result.current.startPlace).toEqual({ page: 3, x: 300, y: 410, mode: "fitPage", fit: undefined });
+  });
+
+  it("writes nothing over the spot while the walk is still opening", () => {
+    leave();
+    const engine = engineAt({ ...PLACE, page: 1 });
+    mount(engine);
+    engine.element?.dispatchEvent(new Event("scroll"));
+    act(() => vi.advanceTimersByTime(300));
+    window.dispatchEvent(new Event("pagehide"));
+    expect(readViewSpot("w")?.pageKey).toBe("f:2");
+  });
+
+  it("lets go when the person scrolls, or the app jumps somewhere else", () => {
+    leave();
+    for (const go of ["wheel", "jump"]) {
+      const hook = mount(engineAt());
+      const onSettled = vi.fn();
+      act(() => hook.result.current.settleAtSpot({ refit: vi.fn(), onSettled }));
+      if (go === "wheel") window.dispatchEvent(new Event("wheel"));
+      else hook.result.current.leaveSpot();
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onSettled).not.toHaveBeenCalled();
+    }
+  });
+
+  it("does not use the spot for another page, or when that page has moved", () => {
+    leave();
+    expect(mount(engineAt(), "fit-page", "f:1").result.current.startPlace).toBeNull();
+    expect(mount(engineAt()).result.current.openedAtSpot(sheet(["new", ...PAGES]))).toBe(false);
   });
 });

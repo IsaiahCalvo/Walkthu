@@ -63,6 +63,9 @@ export type WalkPackageNodeInput = {
   xPct: number;
   yPct: number;
   suiteDeviceId?: string | null;
+  /** In a duplicated walk: the node of the first walk this one is a copy of. */
+  copiedFrom?: string | null;
+  createdAt?: string | null;
   building?: string | null;
   wing?: string | null;
   floorLabel?: string | null;
@@ -122,6 +125,9 @@ export function namedByFirst<T extends { id: string; copied_from?: string | null
   });
 }
 
+/** A device the walk had and no longer has: the file leaves it out, but no copy of it takes its name (KAL-1055). */
+export type WalkPackageGoneNode = Pick<WalkPackageNodeInput, "id" | "suiteDeviceId" | "copiedFrom" | "createdAt"> & { deletedAt: string };
+
 export type WalkPackageInput = {
   /** note: the walk's own note from the Notes panel, as plain words (KAL-960). */
   walk: { id: string; name: string; address?: string | null; note?: string | null; copiedFrom?: string | null };
@@ -129,6 +135,7 @@ export type WalkPackageInput = {
   pages: readonly WalkPackagePageInput[];
   marks?: readonly WalkPackageMark[];
   nodes: readonly WalkPackageNodeInput[];
+  goneNodes?: readonly WalkPackageGoneNode[];
   categories: readonly WalkPackageCategoryInput[];
   pageLocations?: readonly WalkPackagePageLocation[];
   /** Node photos, videos and recordings to carry, oldest first. */
@@ -230,6 +237,8 @@ export type KvjobPackage = {
     readonly note?: string;
     /** The walk this one was duplicated from, so Survey knows its photos and marks (KAL-1055). */
     readonly copiedFrom?: string;
+    /** The devices deleted in this duplicate, by the name the first walk gave them: nobody else could tell. */
+    readonly gone?: readonly string[];
     readonly source: Source;
   };
   readonly pages: readonly KvjobPage[];
@@ -399,7 +408,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
       categoryEntryId: text(category.libraryEntryId),
     });
   }
-  const suiteIdByNodeId = resolveUniqueSuiteIds(eligible);
+  const { names: suiteIdByNodeId, gone } = resolveUniqueSuiteIds(eligible, input);
   const media = mediaOf(input.media ?? [], suiteIdByNodeId);
   const mediaIdsByNodeId = new Map<string, string[]>();
   for (const entry of media) {
@@ -433,7 +442,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
       name: text(input.walk.name) ?? "Walkthrough",
       ...(address ? { address } : {}),
       ...(walkNote ? { note: walkNote } : {}),
-      ...(input.walk.copiedFrom ? { copiedFrom: input.walk.copiedFrom } : {}),
+      ...(input.walk.copiedFrom ? { copiedFrom: input.walk.copiedFrom, ...(gone.length ? { gone } : {}) } : {}),
       source: { app: "walkthru", nativeId: input.walk.id },
     },
     pages,
@@ -454,18 +463,26 @@ export function buildWalkPackage(input: WalkPackageInput): {
 /**
  * Guarantees every item in one `.kvjob` export carries a distinct `suiteId`.
  * Normally each copied node already has its own `suite_device_id`, but pages
- * duplicated before that fix can still share one; keep the shared id on the
- * original node (matching `id === suiteDeviceId`, else the earliest non-added
- * page) and give colliding copies their own unique `node.id`.
+ * duplicated before that fix can still share one, and so do copies made with
+ * copy and paste; keep the shared id on the original node (matching
+ * `id === suiteDeviceId`, else the one made first, so a new copy never takes
+ * it) and give colliding copies their own unique `node.id`. A duplicated
+ * walk names each one as the first walk did (KAL-1055), so Survey and Plot
+ * find the copies they already have. An original that stays behind (deleted,
+ * or on a hidden page) keeps its name too: a copy that took it would land on
+ * the original's Block in Plot.
  */
 function resolveUniqueSuiteIds(
   entries: ReadonlyArray<{ node: WalkPackageNodeInput; pageOrderIndex: number }>,
-): Map<string, string> {
-  const byRequested = new Map<
-    string,
-    Array<{ node: WalkPackageNodeInput; pageOrderIndex: number }>
-  >();
-  for (const entry of entries) {
+  { nodes, goneNodes = [] }: Pick<WalkPackageInput, "nodes" | "goneNodes">,
+): { names: Map<string, string>; gone: string[] } {
+  type Named = { node: Pick<WalkPackageNodeInput, "id" | "suiteDeviceId" | "copiedFrom" | "createdAt"> & { pageIndex?: number; deletedAt?: string }; pageOrderIndex: number };
+  const byRequested = new Map<string, Named[]>();
+  const travels = new Set(entries.map(({ node }) => node.id));
+  const behind = [...nodes.filter((node) => !travels.has(node.id)), ...goneNodes]
+    .filter((node) => text(node.suiteDeviceId))
+    .map((node) => ({ node, pageOrderIndex: Number.MAX_SAFE_INTEGER }));
+  for (const entry of [...entries, ...behind]) {
     const requested = text(entry.node.suiteDeviceId) ?? entry.node.id;
     const list = byRequested.get(requested);
     if (list) list.push(entry);
@@ -473,27 +490,38 @@ function resolveUniqueSuiteIds(
   }
 
   const resolved = new Map<string, string>();
-  for (const [requested, group] of byRequested) {
-    if (group.length === 1) {
-      resolved.set(group[0]!.node.id, requested);
-      continue;
+  const gone: string[] = [];
+  for (const [requested, all] of byRequested) {
+    // Cut and pasted, a device is a new node made after the old one went: it is still that device.
+    const group = all.filter(({ node }) => !node.deletedAt
+      || all.some((other) => !other.node.deletedAt && Date.parse(other.node.createdAt ?? "") <= Date.parse(node.deletedAt!)));
+    const taken = new Set<string>();
+    const firstId = new Map<string, string>();
+    for (const { node } of group) {
+      const first = text(node.copiedFrom);
+      firstId.set(node.id, first && !taken.has(first) ? first : node.id);
+      taken.add(firstId.get(node.id)!);
     }
     const sorted = [...group].sort((a, b) => {
-      const aOwn = a.node.id === requested ? 0 : 1;
-      const bOwn = b.node.id === requested ? 0 : 1;
+      const aOwn = firstId.get(a.node.id) === requested ? 0 : 1;
+      const bOwn = firstId.get(b.node.id) === requested ? 0 : 1;
       if (aOwn !== bOwn) return aOwn - bOwn;
-      const aAdded = a.node.pageIndex > 1_000_000 ? 1 : 0;
-      const bAdded = b.node.pageIndex > 1_000_000 ? 1 : 0;
+      const aMade = a.node.createdAt ?? "";
+      const bMade = b.node.createdAt ?? "";
+      if (aMade && bMade && aMade !== bMade) return aMade < bMade ? -1 : 1;
+      const aAdded = (a.node.pageIndex ?? 0) > 1_000_000 ? 1 : 0;
+      const bAdded = (b.node.pageIndex ?? 0) > 1_000_000 ? 1 : 0;
       if (aAdded !== bAdded) return aAdded - bAdded;
       if (a.pageOrderIndex !== b.pageOrderIndex) return a.pageOrderIndex - b.pageOrderIndex;
-      return a.node.id.localeCompare(b.node.id);
+      return firstId.get(a.node.id)!.localeCompare(firstId.get(b.node.id)!);
     });
-    resolved.set(sorted[0]!.node.id, requested);
-    for (let i = 1; i < sorted.length; i += 1) {
-      resolved.set(sorted[i]!.node.id, sorted[i]!.node.id);
+    for (const [at, { node }] of sorted.entries()) {
+      const name = at === 0 ? requested : firstId.get(node.id)!;
+      if (travels.has(node.id)) resolved.set(node.id, name);
+      else if (node.deletedAt) gone.push(name);
     }
   }
-  return resolved;
+  return { names: resolved, gone };
 }
 
 /** The media of nodes that travel as items, each with its file in the package. */
