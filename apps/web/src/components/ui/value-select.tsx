@@ -96,7 +96,7 @@ export function ValueSelect<T extends string>({
         value={picked ? value : ""}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value as T)}
-        className={`min-h-11 w-full min-w-0 rounded-[6px] border-0 bg-[var(--hover)] px-2.5 text-[16px] font-medium text-[var(--text-2)] outline-none ${className}`}
+        className={`min-h-11 w-full min-w-0 rounded-[6px] border-0 bg-[var(--hover)] px-2.5 text-[13px] font-medium text-[var(--text-2)] outline-none ${className}`}
       >
         {picked ? null : <option value="" disabled>{placeholder}</option>}
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
