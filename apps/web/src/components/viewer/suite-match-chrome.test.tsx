@@ -81,7 +81,7 @@ describe("bottom pill (Nightly suite-match)", () => {
     const wrap = container.querySelector(".document-view-pill-wrap");
     expect(wrap?.getAttribute("data-phone-only")).toBe("true");
     expect(css).toMatch(
-      /@media screen and \(min-device-width: 600px\) and \(min-device-height: 600px\) \{\s*\.document-view-pill-wrap\[data-phone-only="true"\] \{\s*display: none;/,
+      /@media screen and \(min-device-width: 600px\) and \(min-device-height: 600px\), screen and \(not \(pointer: coarse\)\) \{\s*\.document-view-pill-wrap\[data-phone-only="true"\] \{\s*display: none;/,
     );
   });
 

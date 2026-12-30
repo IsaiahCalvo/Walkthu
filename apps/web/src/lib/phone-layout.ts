@@ -4,10 +4,13 @@ import { useSyncExternalStore } from "react";
  * Phone layout or desktop layout: the one decision, as Survey makes it
  * (Survey src/utils/layoutMode.js, owner 2026-10-13).
  *
- * The layout follows the size of the SCREEN, never the window width and never
- * touch: a screen whose short side is under 600 CSS px is a phone, upright or
- * turned sideways. An iPad, a touch laptop and a desktop window dragged narrow
- * keep the desktop layout, so dragging a window never swaps every control.
+ * The layout follows the size of the SCREEN, never the window width: a screen
+ * whose short side is under 600 CSS px and whose main pointer is a finger is a
+ * phone, upright or turned sideways. The size alone took computers for phones
+ * (KAL-1056): Windows at 150% or 200% makes a laptop's screen that small in
+ * CSS px, but its main pointer is a mouse. An iPad, a touch laptop and a
+ * desktop window dragged narrow keep the desktop layout, so dragging a window
+ * never swaps every control.
  *
  * The rule is one media string, so the stylesheets and the code can never
  * disagree: CSS writes PHONE_LAYOUT_MEDIA verbatim in its `@media` rules and
@@ -23,13 +26,13 @@ export const PHONE_SCREEN_SHORT_SIDE_LIMIT = 600;
 
 /** The phone layout as a media query (screens only, never print). */
 export const PHONE_LAYOUT_MEDIA =
-  "screen and (max-device-width: 599px), screen and (max-device-height: 599px)";
+  "screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse)";
 
 /** Its exact opposite, for stylesheet rules that are desktop-only. */
 export const DESKTOP_LAYOUT_MEDIA =
-  "screen and (min-device-width: 600px) and (min-device-height: 600px)";
+  "screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse))";
 
-/** Pure rule: is a screen of this size a phone? */
+/** Is a screen of this size a phone's? Only for a browser with no matchMedia. */
 export function isPhoneScreen(width: unknown, height: unknown): boolean {
   const w = Number(width);
   const h = Number(height);

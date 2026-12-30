@@ -7,6 +7,7 @@ import {
   fadeIn,
   glideBy,
   stopGlide,
+  stopGlides,
   type Box,
 } from "@/lib/layout-glide";
 import { MOTION_MS } from "@/lib/motion";
@@ -75,7 +76,7 @@ export function useHomeGlide({
     if (!before || before.key !== glideKey || !main) return;
 
     const controls = headControls(main);
-    controls.forEach(stopGlide);
+    stopGlides(controls);
     const controlsNow = controls.map((control) => [control, boxOf(control)] as const);
     for (const [control, now] of controlsNow) {
       const from = before.controls.get(control.dataset.homeControl ?? "");
@@ -87,7 +88,7 @@ export function useHomeGlide({
     const cards = Array.from(main.querySelectorAll<HTMLElement>("[data-home-card]"));
     // Measure the new layout at rest: a glide still running is not the slot.
     if (section) stopGlide(section);
-    cards.forEach(stopGlide);
+    stopGlides(cards);
     // Every slot is read before any glide starts, so none is read mid-glide.
     const sectionNow = section ? boxOf(section) : null;
     const cardsNow = cards.map((card) => [card, boxOf(card)] as const);

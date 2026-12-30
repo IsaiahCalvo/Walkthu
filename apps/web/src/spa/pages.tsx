@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { PHONE_WEB_SHELL_GUEST_PATH, SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { useReadAgainOnReturn } from "@/lib/read-again-on-return";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { authRedirect } from "@/lib/web-runtime/action-client";
 import Link from "@/lib/web-runtime/link";
 import {
@@ -131,7 +132,8 @@ export function HomeRoute({
     // Home (documents, templates) is drawn first and the fresh one replaces
     // it when it comes. Offline, the kept one stays up.
     const keptHome = readKeptHome(user.id);
-    if (keptHome) setState(keptHome);
+    // A Home already up holds what changed since: it only takes the fresh one.
+    if (keptHome) setState((up: any) => (up?.kind === "home" && up.user?.id === user.id ? up : keptHome));
     fetch("/api/_page-data/home", { credentials: "same-origin" })
       // A 503 (sign-in service stall) is no answer: keep the kept Home.
       .then((res) => {
@@ -158,6 +160,14 @@ export function HomeRoute({
   // Not a router refresh: that asks who is signed in again, and a bad line
   // right after sleep would draw the signed-out page.
   useReadAgainOnReturn(() => setAttempt((value) => value + 1), Boolean(user));
+
+  // Back from a walk, Home is the same Home: it asks for what changed meanwhile.
+  useEffect(() => {
+    if (!user) return;
+    return addWalkthroughEventListener("walkthrough.tab.activated", ({ detail }) => {
+      if (detail?.kind === "home" && detail.cached) setAttempt((value) => value + 1);
+    });
+  }, [user]);
 
   // Home's first load: the real menu and title with skeleton rows (Survey's HubLoading).
   // With no account the next screen is the welcome page, so no Home first.

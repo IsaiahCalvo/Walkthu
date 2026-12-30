@@ -38,6 +38,22 @@ export function stopGlide(node: Element) {
   });
 }
 
+/** stopGlide for a long list: one look at what is running, not one per row. */
+export function stopGlides(nodes: readonly Element[]) {
+  if (nodes.length === 0) return;
+  if (typeof document.getAnimations !== "function") {
+    nodes.forEach(stopGlide);
+    return;
+  }
+  const running = document.getAnimations().filter((anim) => anim.id === GLIDE_ID || anim.id === FADE_ID);
+  if (running.length === 0) return;
+  const wanted = new Set(nodes);
+  for (const anim of running) {
+    const target = (anim.effect as KeyframeEffect | null)?.target;
+    if (target && wanted.has(target)) anim.cancel();
+  }
+}
+
 /** Draws `node` shifted by (dx, dy) and slides it home. */
 export function glideBy(
   node: HTMLElement,

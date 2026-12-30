@@ -65,4 +65,7 @@ function siteFile(url) {
   return /\.[a-z0-9]+$/i.test(path) ? path.replace(/^\/+/, "") : "index.html";
 }
 
-module.exports = { isAppUrl, windowMayShow, newWindow, browserUserAgent, siteFile };
+/** A size no larger than the screen's free area: a full HD laptop at 200% is 960 by 540 (KAL-1056). */
+const fitScreen = (width, height, area) => ({ width: Math.min(width, area?.width || width), height: Math.min(height, area?.height || height) });
+
+module.exports = { isAppUrl, windowMayShow, newWindow, browserUserAgent, siteFile, fitScreen };

@@ -253,7 +253,7 @@ import {
   type LiveStroke,
 } from "./stroke-layer-model";
 import { useLiveStrokeState } from "./use-live-stroke-state";
-import { useAnnotationHistoryActions, type OfflineReplay } from "./use-annotation-history-actions";
+import { useAnnotationHistoryActions, useShowHistoryStep, type OfflineReplay } from "./use-annotation-history-actions";
 import {
   historyCommandForCreate,
   joinCreateCommands,
@@ -566,6 +566,15 @@ function savedCalloutLeaderPx(stroke: Pick<CanonicalAnnotationStroke, "geometry"
   return leader.map((point) => ({ x: point.xPct * page.w, y: point.yPct * page.h }));
 }
 
+function typedBoxInk(frame: TextBoxFrame) {
+  // Dark pages: black words typed on the page, and a black edge, show in soft
+  // white, as the mark will (dark-pages.css).
+  return {
+    "data-words-on-paper": frame.fill ? undefined : "",
+    "data-edge-ink": frame.border?.color,
+  };
+}
+
 /** An open text box looks like the mark it will be: its own border and fill. */
 function typedBoxLook(frame: TextBoxFrame) {
   const { border, fill } = frame;
@@ -856,6 +865,11 @@ export function StrokeLayer({
     onChangedElsewhere: showMarksAsSaved,
     offline: offlineReplayRef,
   });
+  const showHistoryStep = useShowHistoryStep({
+    setAnnotationPatch,
+    markAnnotationDeleted,
+    restoreAnnotationDeleted,
+  });
   useEffect(() => {
     if (!ownsActiveViewer) return;
     return registerViewerHistory(
@@ -874,12 +888,15 @@ export function StrokeLayer({
         return applyHistory(direction, step);
       },
       discardMutationRetryBeforeReplay,
+      (direction, command, back) =>
+        showHistoryStep(direction, command as AnnotationHistoryMutationCommand, back),
     );
   }, [
     applyHistory,
     discardMutationRetryBeforeReplay,
     ownsActiveViewer,
     registerViewerHistory,
+    showHistoryStep,
     walkthroughId,
   ]);
   const recordCreateHistory = useCallback(
@@ -7417,6 +7434,7 @@ function PageStrokeOverlay({
                 }
               }}
               data-mark-font=""
+              {...typedBoxInk(textBoxFrame(editKind, editedAnnotation.stroke.color, editedAnnotation.stroke.text.format))}
               style={{
                 ...markFontVars(editedAnnotation.stroke.text.format),
                 boxSizing: "border-box",
@@ -7502,6 +7520,7 @@ function PageStrokeOverlay({
             }}
             onKeyUp={(event) => event.stopPropagation()}
             data-mark-font=""
+            {...typedBoxInk(draftFrame)}
             style={{
               ...markFontVars(textStyle.textFormat),
               boxSizing: "border-box",
