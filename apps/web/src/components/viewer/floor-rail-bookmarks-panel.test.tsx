@@ -114,7 +114,6 @@ describe("BookmarksPanel", () => {
     renderPanel();
     openCreate();
     fireEvent.change(screen.getByLabelText("Bookmark name"), { target: { value: "Lobby" } });
-    fireEvent.click(screen.getByRole("button", { name: "Current page" }));
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
     expect(storedBookmarks()).toEqual([
       expect.objectContaining({
