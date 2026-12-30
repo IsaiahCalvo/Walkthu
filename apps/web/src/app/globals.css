@@ -2075,6 +2075,19 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   [aria-labelledby="settings-dialog-title"] [data-surface="settings"] {
     padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   }
+  /* Held sideways, the words and the X keep clear of the phone's camera. */
+  [aria-labelledby="settings-dialog-title"] > header {
+    padding-left: max(18px, var(--app-safe-left));
+    padding-right: max(18px, var(--app-safe-right));
+  }
+  aside[aria-label="Settings navigation"] {
+    padding-left: var(--app-safe-left);
+    padding-right: var(--app-safe-right);
+  }
+  [aria-labelledby="settings-dialog-title"] [data-surface="settings"] {
+    padding-left: max(24px, var(--app-safe-left));
+    padding-right: max(24px, var(--app-safe-right));
+  }
   button[aria-label="Close settings"] {
     position: relative;
   }

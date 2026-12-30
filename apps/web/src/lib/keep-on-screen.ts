@@ -10,6 +10,16 @@ export { installKeepOnScreen, keepOnScreenFit } from "@/vendor/survey-viewer/src
 const EDGE = 8;
 
 /**
+ * How close to each side of the window a menu may stand: 8px, and on a phone
+ * clear of the clock, the camera and the home bar too.
+ */
+export function screenEdges(): { left: number; top: number; right: number; bottom: number } {
+  const css = typeof document === "undefined" ? null : getComputedStyle(document.documentElement);
+  const edge = (side: string) => EDGE + (Number.parseFloat(css?.getPropertyValue(`--app-safe-${side}`) ?? "") || 0);
+  return { left: edge("left"), top: edge("top"), right: edge("right"), bottom: edge("bottom") };
+}
+
+/**
  * Where a card that hangs off a bar fits: on the side it asks for when that
  * fits, else on the other side when that fits, else on the roomier side,
  * scrolling. It also slides sideways to stay inside `bounds`.
