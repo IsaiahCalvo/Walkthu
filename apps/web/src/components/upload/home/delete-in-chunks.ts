@@ -1,4 +1,5 @@
 import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
+import { orUnreachable } from "@/lib/server-reach";
 
 /**
  * How many go in one call. The action checks each document by itself, up to
@@ -30,12 +31,7 @@ export async function deleteWalkthroughsInChunks(
   let reason: string | null = null;
   for (let at = 0; at < unique.length; at += DELETE_CHUNK) {
     const chunk = unique.slice(at, at + DELETE_CHUNK);
-    let result: Awaited<ReturnType<typeof deleteWalkthroughsAction>>;
-    try {
-      result = await remove(chunk);
-    } catch {
-      result = { ok: false, reason: "Check your connection and try again." };
-    }
+    const result = await orUnreachable(remove(chunk));
     if (result.ok) deleted.push(...chunk);
     else {
       failed.push(...chunk);

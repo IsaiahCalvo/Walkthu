@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateAccountSettingsAction } from "@/app/actions/account-actions";
 import { refreshSavedSettings } from "@/lib/account-settings-sync";
+import { orUnreachable, refusalWords } from "@/lib/server-reach";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { SettingsUser } from "./home-types";
@@ -27,9 +28,7 @@ export function useSavedPreferences(user: SettingsUser, onSaved?: (preferences: 
     setError(null);
     setPrefs((current) => ({ ...current, ...patch }));
     queue.current = queue.current.then(async () => {
-      const result = await updateAccountSettingsAction({ preferences: patch }).catch(
-        () => ({ ok: false as const, reason: "Check your connection and try again." }),
-      );
+      const result = await orUnreachable(updateAccountSettingsAction({ preferences: patch }));
       if (result.ok) {
         saved.current = result.preferences;
         onSaved?.(result.preferences);
@@ -37,7 +36,7 @@ export function useSavedPreferences(user: SettingsUser, onSaved?: (preferences: 
         await refreshSavedSettings();
         router.refresh();
       } else {
-        setError(result.reason);
+        setError(refusalWords("Couldn’t save that setting", result));
       }
       // A newer pick is still on its way: leave what it shows alone.
       if (turn === turns.current) setPrefs(saved.current);

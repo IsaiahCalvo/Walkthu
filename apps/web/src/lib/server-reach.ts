@@ -29,8 +29,11 @@ export const UNREACHABLE: Unreachable = {
  */
 /** The server's own fault keeps the work waiting too, but its words say so. */
 const OUR_FAULT: Unreachable = { ok: false, unreachable: true, reason: failureReason({ status: 500 }) };
-export const isServerFault = (error: unknown) =>
-  Number((error as { status?: unknown } | null | undefined)?.status) >= 500;
+export const isServerFault = (error: unknown) => {
+  // The project calls carry the status as the error's cause (lib/suite/project-client.ts).
+  const { status, cause } = (error ?? {}) as { status?: unknown; cause?: unknown };
+  return Number(status ?? cause) >= 500;
+};
 
 export function orUnreachable<T>(call: Promise<T>): Promise<T | Unreachable> {
   return call.then(
@@ -55,3 +58,9 @@ export function refusalWords(what: string, refused: { reason: string }): string 
 export function mayArrive(): boolean {
   return typeof navigator === "undefined" || navigator.onLine !== false;
 }
+
+/** What a change that waits on this device says. With a connection it is the server that didn't take it, and it is asked again (KAL-1018). */
+export const keptWords = (what: "mark" | "change") =>
+  mayArrive()
+    ? `Waiting for the server. The ${what} is kept on this device and saves by itself.`
+    : `No connection. The ${what} is kept on this device and saves when the connection is back.`;

@@ -149,7 +149,7 @@ describe("deleting from Home", () => {
     fireEvent.click(screen.getByRole("button", { name: "Delete test-plan-a101" }));
     await confirmDelete();
     expect(screen.getByRole("alert").textContent).toBe(
-      "Couldn’t delete: Check your connection and try again.",
+      "Couldn’t delete: We can’t reach the server. Check your connection and try again.",
     );
     expect(names()).toEqual(["test-plan-a101"]);
   });

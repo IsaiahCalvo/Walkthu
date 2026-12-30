@@ -7,6 +7,8 @@ import { ListRowsSkeleton } from "@/components/skeleton/skeleton";
 import { listArchivedDocuments, setDocumentArchived } from "@/app/actions/document-archive-actions";
 import { deleteTemplatesAction } from "@/app/actions/template-actions";
 import { deleteTemplateForeverAction, listArchivedTemplatesAction, restoreTemplatesAction } from "@/app/actions/template-archive-actions";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { archiveSuiteProject, listArchivedSuiteProjects, restoreSuiteProject } from "@/lib/suite/project-client";
 import {
@@ -196,7 +198,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
   useEffect(() => {
     let active = true;
     listArchivedDocuments().then((rows) => { if (active) setDocuments(rows); },
-      () => { if (active) setError("Couldn\u2019t load your archive. Check your connection and try again."); });
+      (error: unknown) => { if (active) setError(unplannedFailureWords("Couldn\u2019t load your archive", error)); });
     // Projects live in Survey's Archive; a server without it has none.
     Promise.resolve().then(listArchivedSuiteProjects).then((rows) => {
       if (!active) return;
@@ -336,13 +338,21 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
     const done: ArchiveEntry[] = [];
     let failed = 0;
     let reason = "";
+    let why: unknown;
+    let refused = "";
+    const broke = (error: unknown) => {
+      why ??= error;
+      return false;
+    };
     try {
       if (remove) {
         // 100 at a time, as the action takes (KAL-931 D13).
-        const gone = new Set(docs.length ? (await deleteWalkthroughsInChunks(docs.map(({ id }) => id))).deleted : []);
+        const chunks = docs.length ? await deleteWalkthroughsInChunks(docs.map(({ id }) => id)) : null;
+        if (chunks?.reason) refused = chunks.reason;
+        const gone = new Set(chunks?.deleted);
         for (const row of rows) {
           if (row.kind !== "template") continue;
-          const result = await deleteTemplateForeverAction(row.id).catch(() => ({ ok: false as const }));
+          const result = await deleteTemplateForeverAction(row.id).catch((error: unknown) => ({ ok: broke(error) }));
           if (result.ok) gone.add(row.id);
         }
         done.push(...rows.filter(({ id }) => gone.has(id)));
@@ -357,13 +367,13 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
             ? await restoreTemplatesAction([row.id]).then((result) => {
               if (!result.ok) reason = result.reason;
               return result.ok;
-            }, () => false)
+            }, broke)
             : row.kind === "project"
-            ? await restoreSuiteProject(row.id).then(() => true, () => false)
+            ? await restoreSuiteProject(row.id).then(() => true, broke)
             : await setDocumentArchived(row.id, false).then((result) => {
               if (!result.ok) reason = result.reason ?? reason;
               return result.ok;
-            }, () => false);
+            }, broke);
           if (ok) done.push(row);
           else failed += 1;
         }
@@ -372,6 +382,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
       setBusy(false);
     }
     const doneKeys = new Set(done.map(({ key }) => key));
+    const notDone = `Couldn’t ${remove ? "delete" : "restore"} ${one ? `“${rows[0].name}”` : countLabel(failed, noun)}`;
     setDocuments((previous) => previous?.filter(({ id }) => !doneKeys.has(`document:${id}`)) ?? null);
     setProjects((previous) => previous.filter(({ key }) => !doneKeys.has(key)));
     setTemplates((previous) => previous.filter(({ key }) => !doneKeys.has(key)));
@@ -391,6 +402,8 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
         ? `${done.length ? `Restored ${done.length}. ` : ""}${planLimitWords(reason)}`
         : one && !failed
         ? `${remove ? "Deleted" : "Restored"} “${rows[0].name}”`
+        : failed && !done.length && (why || refused)
+        ? refused ? failureWords(notDone, refused, { alwaysSay: true }) : unplannedFailureWords(notDone, why)
         : batchResultMessage(done.length, failed, remove
           ? { past: "deleted", verb: "delete", noun }
           : { past: "restored", verb: "restore", noun }),
