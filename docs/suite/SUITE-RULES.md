@@ -759,9 +759,12 @@ leaves out a row it has no use for, never moves one:
 3. Plot only: Issue Revision N…, the final PDF with its revision marked. Then
    Export PDF…, Print…, then the app's other files (PowerPoint, Excel, Visio…)
 4. Save to OneDrive…, Save to Google Drive…
-5. Download job file (.kvjob)
+5. Save a copy of this job (Plot, a .plt file), Save a copy of this document
+   (Survey and Walkthru, a .kvjob file)
 
-The word is "Export", never "Download", but for the job file.
+The word is "Export", never "Download". Row 5 says what the file is for (owner
+2026-12-30, on "Download job file" and "Save backup": what are they for?). It is
+one row, never two, and the file opens again in the app that saved it.
 
 - **Row 1** says what it does (owner 2026-12-30, KAL-1071: he pressed "Share…"
   and looked for Google Drive there). It opens Document access: people by email
@@ -772,10 +775,11 @@ The word is "Export", never "Download", but for the job file.
   project; Plot leaves it out, a job is always one document), its Project
   ("No project" first, then yours, then New project…), Cancel and Send. It says
   "Sending…" in the button and shows a failure in the window. A file sent with
-  no project is its sender's alone.
+  no project is its sender's alone. In Plot the window also has "No internet?
+  Save a file" (a .kvjob), since Survey and Walkthru can't open a .plt.
 - **Someone who can only view** (an invite as Viewer, or a public link) gets
   Export PDF… and Print…, and with an invite the other files too. Share, Send
-  and the job file stay with the people who can edit.
+  and the saved copy stay with the people who can edit.
 - **Export PDF…** opens one window: which pages, and Annotated, Flattened or
   Original where the app has them. It ends with the toast "Exported <file>". A copy
   with marks on a PDF the person brought is `X-annotated.pdf` (Survey,

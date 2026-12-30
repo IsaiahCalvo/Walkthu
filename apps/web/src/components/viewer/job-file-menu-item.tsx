@@ -25,7 +25,7 @@ export async function makeJobFile(walkthroughId: string, title: string): Promise
 /** On a phone the menu's last row ends at its foot: bring the words under it into view. */
 const showSelf = (words: HTMLElement | null) => words?.scrollIntoView?.({ block: "nearest" });
 
-/** Download job file (.kvjob): the Share menu's last row, for a move with no internet. */
+/** Save a copy of this document: the Share menu's last row, one .kvjob file that opens again in Walkthru, and in Survey and Plot with no internet. */
 export function JobFileMenuItem({ walkthroughId, title, onDone }: {
   walkthroughId: string;
   title: string;
@@ -55,7 +55,7 @@ export function JobFileMenuItem({ walkthroughId, title, onDone }: {
     <div className="flex flex-col text-xs">
       <button type="button" role="menuitem" className={SHARE_MENU_ROW} disabled={busy} aria-busy={busy} onClick={() => void download()}>
         {busy ? <Spinner className="shrink-0" /> : <PackageRowIcon />}
-        Download job file (.kvjob)
+        Save a copy of this document
       </button>
       {error ? <p ref={showSelf} role="alert" className="scroll-mb-3 px-2.5 pb-1 text-[var(--danger-text)]">{error}</p> : null}
       {warning ? <p ref={showSelf} role="status" data-testid="job-file-warning" className="scroll-mb-3 px-2.5 pb-1 text-[var(--warn)]">{warning}</p> : null}

@@ -22,7 +22,7 @@ it.each([1, 3])("warns that %s uncategorized Nodes stayed in Walkthru and still 
   } })));
   const onDone = vi.fn();
   render(<JobFileMenuItem walkthroughId="walk" title="Plan" onDone={onDone} />);
-  fireEvent.click(screen.getByRole("menuitem", { name: "Download job file (.kvjob)" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Save a copy of this document" }));
   const warning = await screen.findByTestId("job-file-warning");
   expect(warning.textContent).toContain(count === 1 ? "1 Node has no Category" : "3 Nodes have no Category");
   expect(warning.textContent).toContain("2 photos, videos or recordings");
