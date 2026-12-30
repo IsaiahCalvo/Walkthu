@@ -6498,7 +6498,7 @@ function PageStrokeOverlay({
         ...arrangeMenuItems(menuTargets, onMarkCommand),
         {
           label: "Arrange",
-          icon: "layers",
+          icon: "arrange",
           // Drawboard's four Arrange rows, with its keys; the whole pick moves.
           submenu: arrangeStackItems({
             // A lock does not hold a mark's place in the stack, as in Survey.

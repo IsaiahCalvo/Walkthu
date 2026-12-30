@@ -153,6 +153,7 @@ export declare const iconMoveTo: SuiteIconShape;
 export declare const iconPaste: SuiteIconShape;
 export declare const iconRotate: SuiteIconShape;
 export declare const iconGroup: SuiteIconShape;
+export declare const iconArrange: SuiteIconShape;
 export declare const iconUngroup: SuiteIconShape;
 export declare const iconFlipHorizontal: SuiteIconShape;
 export declare const iconFlipVertical: SuiteIconShape;
