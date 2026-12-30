@@ -468,12 +468,24 @@ export function HistoryPanel({
         ? "Nothing has been deleted."
         : filter === "me"
           ? "You haven’t changed anything here yet."
-          : "No changes yet. Marks and Nodes people add, move, change or delete show up here.";
+          : "No changes yet. Marks and Nodes people add, change or delete show up here.";
+
+  // Nothing has ever changed: no count, search, filters or colour key over an
+  // empty list, as Survey's (KAL-1076).
+  const nothingYet =
+    rows !== null &&
+    older === "none" &&
+    feed.items.length === 0 &&
+    !markFilter &&
+    statuses.length === 0 &&
+    filter === HISTORY_FILTERS[0].id &&
+    !query.trim();
 
   return (
     <div className={`dh-panel${phone ? " dh-panel--phone" : ""}`} data-testid="history-panel">
-      {headHost ? createPortal(head, headHost) : null}
+      {headHost && !nothingYet ? createPortal(head, headHost) : null}
       {anchors}
+      {nothingYet ? null : (
       <div className="dh-head">
         {headHost ? null : head}
         <div className="dh-chips" role="group" aria-label="Show">
@@ -522,6 +534,7 @@ export function HistoryPanel({
           </div>
         )}
       </div>
+      )}
       <div
         ref={listRef}
         className="dh-body"

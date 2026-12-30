@@ -117,7 +117,7 @@ function DrawingTab({
           }
           listeners?.onKeyDown?.(event);
         }}
-        className="-mt-[2px] h-[calc(100%+2px)] flex min-w-0 flex-1 cursor-grab items-center pt-[2px] pl-[19px] max-md:pl-1 max-sm:pl-1 text-left active:cursor-grabbing"
+        className="-mt-[2px] h-[calc(100%+2px)] flex min-w-0 flex-1 cursor-grab items-center pt-[2px] text-left active:cursor-grabbing"
       >
         {/* The name alone holds the hint, so it sits right under the words. */}
         <span className="min-w-0 flex-1 truncate" data-tip={name} data-tip-side="below">
