@@ -33,16 +33,18 @@ export const POPUP_CARD_STAGE_CLASS: Record<
 
 // One fill for the whole card, as Survey's: the header is not a darker well.
 export const POPUP_HEAD_CLASS =
-  "flex h-9 items-center pointer-coarse:min-h-11 gap-0.5 px-0.5 border-b-[1px] border-[var(--divider-on-surface)] select-none";
+  "@container flex h-9 items-center pointer-coarse:min-h-11 gap-0.5 px-0.5 border-b-[1px] border-[var(--divider-on-surface)] select-none";
 
 // 03.5-09 polish round 5: 15px → 13px to match the tighter card width.
 export const POPUP_TITLE_INPUT_CLASS =
-  "flex-1 min-w-0 text-ellipsis bg-transparent border-none outline-none text-[13px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
+  "flex-1 min-w-0 phone:-my-2.5 phone:py-2.5 text-ellipsis bg-transparent border-none outline-none text-[13px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
 
 // Survey's quick bar button: 32px, 5px corners. Hover and press come from
-// the shared state tints in globals.css, so no own hover fill here.
+// the shared state tints in globals.css, so no own hover fill here. On a small
+// phone the card narrows to the room beside the node: the buttons give up 8px
+// each there, or a Tag as short as "Node 2" reads "No…" (KAL-1018).
 export const POPUP_HEAD_BTN_CLASS =
-  "flex h-8 w-8 shrink-0 items-center pointer-coarse:h-11 pointer-coarse:w-11 justify-center rounded-[5px] text-[var(--text-on-surface-muted)] hover:text-[var(--text-on-surface)] transition-colors";
+  "flex h-8 w-8 shrink-0 items-center pointer-coarse:h-11 pointer-coarse:w-11 @max-[240px]:pointer-coarse:w-9 justify-center rounded-[5px] text-[var(--text-on-surface-muted)] hover:text-[var(--text-on-surface)] transition-colors";
 
 export const POPUP_BTN_GHOST_CLASS =
   "flex w-full items-center gap-1.5 px-2 py-1 text-left text-[12px] text-[var(--text-on-surface)] hover:bg-[var(--surface-hover)] transition-colors";

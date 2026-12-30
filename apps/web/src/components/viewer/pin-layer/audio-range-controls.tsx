@@ -235,7 +235,7 @@ export function AudioRangeControls({
           type="button"
           onClick={handleMarkOrEnd}
           data-testid="audio-range-toggle"
-          className={`inline-flex items-center justify-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors ${
+          className={`relative touch-hit inline-flex items-center justify-center gap-1 rounded px-2 py-1 text-[11px] phone:py-1.5 phone:text-[13px] font-medium transition-colors ${
             openRangeStartMs !== null
               ? "bg-[var(--destructive-bg)] text-[var(--danger-text)] hover:brightness-110"
               : "text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
