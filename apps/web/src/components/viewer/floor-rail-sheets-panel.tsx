@@ -343,6 +343,9 @@ const PLAN_FILE_ACCEPT =
 
 type MenuRow = { icon: RailIconName; label: string; onClick: () => void; off?: boolean; danger?: boolean };
 
+/** The half of a swapped row that is not in use: faded, and out of reach. */
+const awayWhen = (away: boolean) => (away ? { "data-away": "", "aria-hidden": true, inert: true } : {});
+
 function SheetPageMenu({
   menu,
   title,
@@ -583,8 +586,12 @@ export function SheetsPanel({
     held: boolean;
     open: string | null;
   }>({ keys: [], anchor: null, held: false, open: activePageKey });
+  // A phone has no Ctrl or Shift: Select in the bar under the pages turns taps
+  // into ticks, as Survey's and Drawboard's do (KAL-1065).
+  const [selectOn, setSelectOn] = useState(false);
+  const selecting = isPhone && selectOn && Boolean(pageActions);
   if (picking.open !== activePageKey) {
-    const follows = picking.keys.length < 2 && !picking.held;
+    const follows = !selecting && picking.keys.length < 2 && !picking.held;
     setPicking({
       ...picking,
       open: activePageKey,
@@ -592,7 +599,7 @@ export function SheetsPanel({
     });
   }
   const pickedLive = order.filter((key) => picking.keys.includes(key));
-  const picked = pickedLive.length ? pickedLive : activePageKey ? [activePageKey] : [];
+  const picked = pickedLive.length || selecting ? pickedLive : activePageKey ? [activePageKey] : [];
   const pick = (keys: string[], anchor: string | null = keys[keys.length - 1] ?? null, held = false) =>
     setPicking((current) => ({ ...current, keys, anchor, held }));
   useEffect(() => {
@@ -648,7 +655,7 @@ export function SheetsPanel({
   const lastTapRef = useRef<{ key: string; at: number } | null>(null);
   const clickPage = (entry: SheetEntry, event: React.MouseEvent<HTMLElement>) => {
     const { key } = entry;
-    if (pageActions && !isPhone && (event.metaKey || event.ctrlKey)) {
+    if (selecting || (pageActions && !isPhone && (event.metaKey || event.ctrlKey))) {
       pick(picked.includes(key) ? picked.filter((page) => page !== key) : [...picked, key], key);
       return;
     }
@@ -675,6 +682,18 @@ export function SheetsPanel({
     }
     pick([key], key, true);
     onJump(entry.floorId, entry.pageIndex);
+  };
+
+  const allPicked = selecting && pickedLive.length === order.length;
+  const leaveSelect = () => {
+    setSelectOn(false);
+    pick(activePageKey ? [activePageKey] : []);
+  };
+  const pickedArePdf = entries.every((entry) => !pickedLive.includes(entry.key) || entry.assetFormat === "pdf");
+  const actOnPicked = (act: "copy" | "duplicate" | "delete") => {
+    if (act === "copy") pageActions?.onCopyPages?.(pickedLive);
+    else if (act === "delete") pageActions?.onDeletePages(pickedLive);
+    else void pageActions?.onDuplicatePages?.(pickedLive).then((made) => made.length && pick(made));
   };
 
   // ---- Drag to a new place, as Survey: the page's own picture lifts and
@@ -976,9 +995,21 @@ export function SheetsPanel({
       {isPhone ? (
         // Survey's phone Pages (PagesPanel.jsx .mobile-pages-counter): the
         // open page's number in a box, then how many pages there are.
-        <div data-testid="phone-pages-counter" className="phone-pages-counter">
-          <span>{activeIndex >= 0 ? activeIndex + 1 : 1}</span>
-          <strong>/ {entries.length} {entries.length === 1 ? "page" : "pages"}</strong>
+        // Select swaps it for "Select all | 3 selected | Done".
+        <div className="phone-pages-swap">
+          <div data-testid="phone-pages-counter" className="phone-pages-counter" {...awayWhen(selecting)}>
+            <span>{activeIndex >= 0 ? activeIndex + 1 : 1}</span>
+            <strong>/ {entries.length} {entries.length === 1 ? "page" : "pages"}</strong>
+          </div>
+          {pageActions ? (
+            <div className="phone-pages-counter is-selecting" {...awayWhen(!selecting)}>
+              <button type="button" onClick={() => pick(allPicked ? [] : order, null)}>
+                {allPicked ? "Select none" : "Select all"}
+              </button>
+              <strong aria-live="polite">{pickedLive.length} selected</strong>
+              <button type="button" onClick={leaveSelect}>Done</button>
+            </div>
+          ) : null}
         </div>
       ) : null}
       <DndContext
@@ -1004,7 +1035,8 @@ export function SheetsPanel({
           >
             {shownEntries.map((entry, slot) => {
               const isOpen = entry.key === activePageKey;
-              const isPicked = isPhone ? isOpen : picked.includes(entry.key);
+              const isPicked = selecting || !isPhone ? picked.includes(entry.key) : isOpen;
+              const framed = selecting ? isPicked : isOpen;
               // The number this slot shows: a dropped page has its new one at once.
               const number = previewKeys ? slot + 1 : entry.sheetNumber;
               const ratio = sheetRatio(entry, thumbnailOf(entry), shapes);
@@ -1039,6 +1071,7 @@ export function SheetsPanel({
                         aria-roledescription={pageActions ? attributes["aria-roledescription"] : undefined}
                         aria-describedby={pageActions ? attributes["aria-describedby"] : undefined}
                         aria-current={isOpen ? "page" : undefined}
+                        aria-pressed={selecting ? isPicked : undefined}
                         data-selected={isPicked ? "" : undefined}
                         data-picked-row={isPicked && !isPhone && (picked.length > 1 || !isOpen) ? "" : undefined}
                         data-sheet-key={entry.key}
@@ -1080,18 +1113,23 @@ export function SheetsPanel({
                           className="relative block shrink-0 rounded-[2px] transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)]"
                           style={{
                             width: pictureWidth(ratio),
-                            boxShadow: isOpen ? undefined : "0 0 0 1px var(--border-1)",
-                            outline: isOpen ? `2px solid ${RAIL_ACCENT}` : undefined,
-                            outlineOffset: isOpen ? 1 : undefined,
+                            boxShadow: framed ? undefined : "0 0 0 1px var(--border-1)",
+                            outline: framed ? `2px solid ${RAIL_ACCENT}` : undefined,
+                            outlineOffset: framed ? 1 : undefined,
                           }}
                         >
                           <span className="absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full bg-[var(--bg-elev-3)] text-[10px] font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
                             {number}
                           </span>
+                          {selecting ? (
+                            <span className="phone-page-tick" data-on={isPicked ? "" : undefined} aria-hidden="true">
+                              {isPicked ? <RailIcon name="check" size={13} /> : null}
+                            </span>
+                          ) : null}
                           {pictureOf(entry)}
                         </span>
                       </button>
-                      {pageActions ? (
+                      {pageActions && !selecting ? (
                         // The page picture's own box again, over the card, so the button
                         // keeps to the picture's corner whatever the page's shape.
                         <div data-page-more-box="" className="pointer-events-none absolute inset-[5px] z-[2] flex items-center justify-center">
@@ -1165,8 +1203,9 @@ export function SheetsPanel({
       {isPhone && pageActions?.onInsertBlankPage && addAfterKey ? (
         // Survey's phone page bar (PagesPanel.jsx .mobile-pages-actions): Add
         // puts a blank page of the open page's size after it, Paste the cut or
-        // copied pages. Survey's Select has no Walkthru version yet.
-        <div role="toolbar" aria-label="Page actions" className="phone-pages-actions">
+        // copied pages, Select ticks several to act on together.
+        <div className="phone-pages-swap phone-pages-bar">
+        <div role="toolbar" aria-label="Page actions" className="phone-pages-actions" {...awayWhen(selecting)}>
           <button
             type="button"
             disabled={busy}
@@ -1187,6 +1226,47 @@ export function SheetsPanel({
               <span>Paste</span>
             </button>
           ) : null}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setMenu(null);
+              setSelectOn(true);
+              pick([]);
+            }}
+          >
+            <RailIcon name="listChecks" size={14} color="currentColor" />
+            <span>Select</span>
+          </button>
+        </div>
+        <div role="toolbar" aria-label="Selected pages actions" className="phone-pages-actions" {...awayWhen(!selecting)}>
+          <button type="button" disabled={busy || !pickedLive.length || !pickedArePdf || !pageActions.onCopyPages} onClick={() => actOnPicked("copy")}>
+            <RailIcon name="copy" size={14} color="currentColor" />
+            <span>Copy</span>
+          </button>
+          <button type="button" disabled={busy || !pickedLive.length || !pickedArePdf || !pageActions.onDuplicatePages} onClick={() => actOnPicked("duplicate")}>
+            <RailIcon name="duplicate" size={14} color="currentColor" />
+            <span>Duplicate</span>
+          </button>
+          {/* A walkthrough keeps at least one page. */}
+          <button type="button" disabled={busy || !pickedLive.length || pickedLive.length >= entries.length} onClick={() => actOnPicked("delete")}>
+            <RailIcon name="trash" size={14} color="currentColor" />
+            <span>Delete</span>
+          </button>
+          <button
+            type="button"
+            aria-haspopup="menu"
+            disabled={busy || !pickedLive.length}
+            onClick={(event) => {
+              const button = event.currentTarget;
+              const rect = button.getBoundingClientRect();
+              openMenu(pickedLive[0]!, { x: rect.left, y: rect.top, touch: true, button });
+            }}
+          >
+            <RailIcon name="moreHorizontal" size={14} color="currentColor" />
+            <span>More</span>
+          </button>
+        </div>
         </div>
       ) : null}
       {pageActions && menu && menuIndex >= 0 ? (
