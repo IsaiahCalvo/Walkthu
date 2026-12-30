@@ -5,7 +5,7 @@ import { accountsHref, signsInOnAccountsPage } from "./accounts-sign-in";
 
 afterEach(() => vi.restoreAllMocks());
 
-const asked = (href: string) => {
+const asked = (href: string): Record<string, string | undefined> => {
   const url = new URL(href);
   return { path: url.origin + url.pathname, ...Object.fromEntries(url.searchParams) };
 };
