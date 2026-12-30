@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "5ce402569e7278ba65d38d39af87eff0f9385119",
+  "surveyCommit": "c33241989a1e37aaa0140ff34d606a1879a3cbcf",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -170,7 +170,7 @@
     "src/components/PdfjsFormLayer.jsx": "11fb349ccff8ae2f39dac5e2a353754a28f7c6359b238f9c78113c1600c4303d",
     "src/components/PdfjsLinkLayer.jsx": "34999a3807fc286b2d69ff8c12f4cfbee74f979ef630aaae595089a119928f75",
     "src/components/PdfjsTextLayer.jsx": "b1e44e985d8be6a1e5496f030824310267e3c41b3f033396a75cdb8399568424",
-    "src/components/PdfjsViewerContainer.jsx": "1c78f179632ec53baca4b4c702cbbc531cf7cb30e1f4050b902e22bf952f834c",
+    "src/components/PdfjsViewerContainer.jsx": "22de81e93721b66a2727ac52e60061130c7b94403f0dc884f6b9d6c5d6a8f0df",
     "src/components/PhoneSignPanel.jsx": "dc0f42f823182d75a5cf13a41a86c03339c0eea69e7ee6829d821ef70adec495",
     "src/components/PinnedToolsDock.css": "710539d27309301274ab7b092a86a920055e3ba65f022b74b2f8e12a3e4edbb6",
     "src/components/PinnedToolsDock.jsx": "208a73b325de049e927723d128f25f4b62c2b80d6c3a49ca75d118f550d66708",
@@ -412,7 +412,7 @@
     "src/utils/pdfFormPaint.js": "362eb68de48483b1c87444511e85f71145844d317117797dfde928b397565ddf",
     "src/utils/pdfLineWeight.js": "5608c30a4b426e865cd7ca2ecc4940607512321f04aae98c57d9385963bb5df1",
     "src/utils/pdfPageCacheTrim.js": "b5bdf11c7285cca9a9e3c2bb2bf44cb885ad9d1b9b583e63a42c23c53e42c30c",
-    "src/utils/pdfPageColumn.js": "a5950c333755c8d78c44dab4724039f366240e11810f28685416bf38b63648a8",
+    "src/utils/pdfPageColumn.js": "da2c2c268ca1754cf930686112fde5478d0e173f027941cfab68c5300a1d41b9",
     "src/utils/pdfPagePresentation.js": "1bcbcba6a9cce92abaec63a9a9d33658d6810a5a4e39f6280df2c7dc3a16bdc4",
     "src/utils/pdfRasterDocKey.js": "6a08de0fbb1f299d24f1e817c3a629a9ae7668bf113ca78b7103cff276cfce9a",
     "src/utils/pdfRedactionAppearance.js": "eae82318836d0e4b5fcc0a809836dcc2eaf6908a75070ed8e5ba30bfa3b5ebda",
