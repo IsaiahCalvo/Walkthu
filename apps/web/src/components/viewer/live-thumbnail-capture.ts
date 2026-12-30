@@ -1,3 +1,4 @@
+import { fetchFile } from "@/lib/fetch-file";
 import {
   clientPointToLocalFraction,
   isQuarterTurn,
@@ -308,8 +309,7 @@ function loadSvgImage(svg: string): Promise<HTMLImageElement | null> {
 
 /** The picture's own bytes: the one on the page comes from another address, and would lock the canvas. */
 async function loadPinPicture(src: string): Promise<HTMLImageElement | null> {
-  // The browser may hold the answer the page got, which has no leave to be read.
-  const answer = await fetch(src).catch(() => fetch(src, { cache: "reload" })).catch(() => null);
+  const answer = await fetchFile(src).catch(() => null);
   if (!answer?.ok) return null;
   const url = URL.createObjectURL(await answer.blob());
   const image = new Image();
