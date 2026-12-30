@@ -28,4 +28,5 @@ export function snapDrawToSquare<P extends { x: number; y: number }>(
 export function squareGuide(
   box: { left: number; top: number; width: number; height: number; angle?: number },
   corner?: string,
+  mirrored?: boolean,
 ): SquareGuideLine;

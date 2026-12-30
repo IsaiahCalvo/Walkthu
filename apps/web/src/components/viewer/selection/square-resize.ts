@@ -83,7 +83,7 @@ export function settleSquareResize(
   };
   const nx = laid(bbox.left, bbox.width, anchor.x, next.scaleX);
   const ny = laid(bbox.top, bbox.height, anchor.y, next.scaleY);
-  const line = squareGuide({ left: nx.low, top: ny.low, width: nx.size, height: ny.size }, handle);
+  const line = squareGuide({ left: nx.low, top: ny.low, width: nx.size, height: ny.size }, handle, (next.scaleX < 0) !== (next.scaleY < 0));
   // The line turns with the shape, about the middle it had as the drag began.
   const a = turnPoint({ x: line.x1, y: line.y1 }, middle, angle);
   const b = turnPoint({ x: line.x2, y: line.y2 }, middle, angle);

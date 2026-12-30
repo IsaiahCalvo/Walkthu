@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "0b92ea25257a5403dce40f0a1a9639f0a688ad85",
+  "surveyCommit": "5ce402569e7278ba65d38d39af87eff0f9385119",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -460,7 +460,7 @@
     "src/utils/snapshotArea.js": "0475b48dc8f79f139f79830262eea66251c8536f66c5bce52ab2aecc2f770515",
     "src/utils/spaceKeyControls.js": "ddac49daf89ad6110acae5f51e45d197dd3dc234b84761c5b953cc52b5447477",
     "src/utils/spaceTapToggle.js": "80e4c6a4893d7be96cfc5fcb6a0024bf8108b83fc728b4f37231af6b37c7ad35",
-    "src/utils/squareSnap.js": "2265bbbaa3d7aae95e3f9a197e53374760642aaab5d5889dee8ed9accfcb2ae3",
+    "src/utils/squareSnap.js": "39b563b1545e0cdcf921625a2e5e52d6100e9244c9f4836fff0118db4a702b80",
     "src/utils/stylusPalmRejection.js": "b3aedb07eaf5ec59298cbc0272989b699cfb7e117743a9ee02b6ff97bd74ab59",
     "src/utils/svgBoundingBox.js": "de1f7532b9c777714a11fb2c5046fb423025ed44fa4c32f89fe7fb139f94d1bc",
     "src/utils/svgPathAttrs.js": "1d1e8678da5077e810ce48680a21cec88238fbcdb753979796d9e90546886c80",
