@@ -232,22 +232,29 @@ function dropDialogLifts(win: RevealWindow, keep: HTMLElement | null = null) {
   }
 }
 
-function liftDialog(field: HTMLElement, win: RevealWindow): number {
+/** How far the dialog that holds `field` is raised for the keyboard, or null when none is. */
+function plannedLift(field: HTMLElement, win: RevealWindow): { dialog: HTMLElement; shown: number; lift: number } | null {
   const dialog = field.closest(MOVES_ITSELF) ? null : field.closest<HTMLElement>(DIALOG);
-  dropDialogLifts(win, dialog);
-  if (!dialog) return 0;
+  if (!dialog) return null;
   const box = dialog.getBoundingClientRect();
   const shown = shownTranslateY(dialog, win);
   // A window that fills the screen scrolls inside; one something else already
   // moves with `translate` is left to it.
-  if (!(box.height > 0) || box.height > win.innerHeight * DIALOG_MAX_SHARE) return 0;
-  if (shown && !dialogLifts.has(dialog)) return 0;
+  if (!(box.height > 0) || box.height > win.innerHeight * DIALOG_MAX_SHARE) return null;
+  if (shown && !dialogLifts.has(dialog)) return null;
   const clear = visibleBottomPx(win);
   const want = Math.max(box.bottom - shown + DIALOG_GAP_PX, field.getBoundingClientRect().bottom - shown + 16) - clear;
   // Too tall for the room left (a small phone): the title may leave by the top
   // when that keeps the field and the button under it both in sight.
   const fits = want <= field.getBoundingClientRect().top - shown - DIALOG_LABEL_PX;
-  const lift = Math.round(Math.max(0, fits ? want : Math.min(want, box.top - shown - DIALOG_GAP_PX)));
+  return { dialog, shown, lift: Math.round(Math.max(0, fits ? want : Math.min(want, box.top - shown - DIALOG_GAP_PX))) };
+}
+
+function liftDialog(field: HTMLElement, win: RevealWindow): number {
+  dropDialogLifts(win, field.closest(MOVES_ITSELF) ? null : field.closest<HTMLElement>(DIALOG));
+  const plan = plannedLift(field, win);
+  if (!plan) return 0;
+  const { dialog, lift } = plan;
   if (lift === (dialogLifts.get(dialog) ?? 0)) return 0;
   if (lift) dialogLifts.set(dialog, lift);
   else dialogLifts.delete(dialog);
@@ -311,13 +318,16 @@ function giveListRooms(field: HTMLElement, win: RevealWindow) {
   if (field.closest(".phone-sheet, [data-keyboard-lifts]")) return;
   const clear = visibleBottomPx(win);
   if (!(clear < win.innerHeight - 1)) return;
+  // A dialog is raised too. Room for the part the raise already clears would
+  // push its buttons up over the field (KAL-1018).
+  const raised = plannedLift(field, win);
   for (let el = field.parentElement; el && el !== el.ownerDocument.body; el = el.parentElement) {
     if (keyboardPans.has(el)) return;
     const style = win.getComputedStyle(el);
     if (!/auto|scroll|overlay/.test(style.overflowY)) continue;
     const box = el.getBoundingClientRect();
     const held = listRooms.get(el);
-    const px = Math.ceil(box.bottom - clear);
+    const px = Math.ceil(box.bottom - (raised?.dialog.contains(el) ? raised.shown + raised.lift : 0) - clear);
     if (px <= (held?.px ?? 0)) continue;
     const room = held ?? { px: 0, padding: el.style.paddingBottom, maxHeight: el.style.maxHeight, from: el.scrollTop };
     const own = (Number.parseFloat(style.paddingBottom) || 0) - room.px;
