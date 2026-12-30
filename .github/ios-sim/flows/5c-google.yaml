@@ -48,7 +48,7 @@ name: 5c-google
 # Signed in, the app comes back to the drawing this account had open, or to the
 # test page when it had none.
 - extendedWaitUntil:
-    visible: "Open the walk|Record"
+    visible: "Open the walk|Start recording"
     timeout: 60000
 - assertNotVisible: "Welcome back"
 - takeScreenshot: 5c-back

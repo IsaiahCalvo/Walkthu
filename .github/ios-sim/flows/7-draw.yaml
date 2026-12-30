@@ -31,11 +31,12 @@ name: 7-draw
     visible: "Close"
     timeout: 60000
     optional: true
-# A press on the tip while it is still coming in is lost: press until it is gone.
+# The page can't be read while the tip stands over it, and the tip can drop out
+# of the list for a moment as it comes in: press until the page shows.
 - repeat:
-    times: 4
+    times: 6
     while:
-      visible: "Close"
+      notVisible: "Email.*"
     commands:
       - tapOn:
           text: "Close"
