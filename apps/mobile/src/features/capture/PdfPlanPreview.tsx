@@ -37,7 +37,7 @@ export function PdfPlanPreview({ plan, onReady, onError }: {
 
   return <View pointerEvents="none" style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}
     accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-    <WebView<object> ref={web} source={{ uri: source }} originWhitelist={[new URL(source).origin]}
+    <WebView<object> ref={web} textZoom={100} source={{ uri: source }} originWhitelist={[new URL(source).origin]}
       onShouldStartLoadWithRequest={(request) => isPreview(request.url)}
       onError={reportError} onHttpError={reportError} onMessage={({ nativeEvent }) => {
         const attempt = completion.current;

@@ -405,6 +405,9 @@ export function WebShellScreen({
           key={reloadKey}
           ref={webRef}
           testID="phone-web-shell"
+          // Android enlarges a page's words with the phone's own text size, the
+          // words drawn on a plan too. An iPhone does not (textZoom.test.ts).
+          textZoom={100}
           source={source}
           style={styles.web}
           containerStyle={styles.web}

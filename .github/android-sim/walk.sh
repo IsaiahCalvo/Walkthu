@@ -10,6 +10,9 @@ adb shell settings put global hide_error_dialogs 1
 # own "Try out your stylus" card, once, in place of the keyboard.
 adb shell settings put secure stylus_handwriting_enabled 0
 adb shell settings put secure show_ime_with_hard_keyboard 1
+# One of the phones is set to large text, as many people have it: the app's
+# words, and the words on a plan, must keep their size.
+[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 35 ] && adb shell settings put system font_scale 1.3
 adb shell cmd uimode night no > /dev/null; adb shell cmd uimode night yes > /dev/null
 # The phone reaches the machine's servers at its own 127.0.0.1.
 # A test phone that drops off for a second forgets this, so ask again each time.

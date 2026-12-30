@@ -140,7 +140,7 @@ function Search({ scope, pages, go, memory }: Props) {
     </View>
     {active && !error && <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}>
-      <WebView<object> key={retry} ref={web} source={{ uri: editor.href }} originWhitelist={[editor.origin]}
+      <WebView<object> key={retry} ref={web} textZoom={100} source={{ uri: editor.href }} originWhitelist={[editor.origin]}
         onShouldStartLoadWithRequest={req => trusted(req.url)}
         onHttpError={fail} onError={fail} onContentProcessDidTerminate={fail}
         onMessage={({ nativeEvent }) => {
