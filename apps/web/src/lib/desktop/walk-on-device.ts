@@ -11,9 +11,11 @@ import { listPendingMedia } from "@/lib/pending-media";
 import { REDACTIONS_PARAM } from "@/lib/suite/kvjob-redactions";
 import { packageResponse } from "@/lib/suite/package-response";
 import type { WalkPackageMark } from "@/lib/suite/walk-package";
+import type { WalkPackageZipInput } from "@/lib/suite/walk-package-zip";
 import type { AnnotationRecord, MediaRecord, NodeRecord, NoteRecord, TranscriptCueRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 import { noteToPlainText } from "@/lib/node-list-export";
-import { answerKey, fileKey, keptAt, openKept, readKeptJson } from "./kept-store";
+import { hasCopiedNodes, withNames, type WalkNames } from "@/lib/suite/walk-names";
+import { answerKey, fileKey, keptAt, namesPath, openKept, readKeptJson } from "./kept-store";
 
 // A walk's files made with no internet (KAL-1017). The desktop app, and a
 // browser where the walk was made available offline, keep the whole walk
@@ -26,6 +28,10 @@ export type DeviceWalk = {
   walk: WalkthroughDetails;
   /** A plan, photo, video or recording by where it is stored. */
   file: (storagePath: string) => Promise<Blob | null>;
+  /** What other apps know its things by. A walk kept before these were has none. */
+  names: WalkNames | null;
+  /** Its Nodes deleted here that the server still has. */
+  gone: NodeRecord[];
 };
 
 type Page = Record<string, AnnotationRecord[]>;
@@ -50,14 +56,18 @@ export async function walkOnDevice(walkthroughId: string): Promise<DeviceWalk | 
 
   const waiting = await listPendingMedia(walkthroughId).catch(() => []);
   const files = new Map(waiting.map((media) => [`waiting/${media.localId}`, media.file as Blob]));
-  return {
-    walk: withWaitingWork(kept, waiting.map((media): MediaRecord => ({
+  const walk = withWaitingWork(kept, waiting.map((media): MediaRecord => ({
       id: media.localId,
       kind: media.kind,
       node_id: media.nodeId,
       captured_at_ms: media.capturedAtMs ?? media.savedAt,
       storage_path: `waiting/${media.localId}`,
-    }))),
+    })));
+  const here = new Set(walk.nodes.map((node) => node.id));
+  return {
+    walk,
+    names: (await readKeptJson<{ names?: WalkNames }>(cache, answerKey(namesPath(walkthroughId))))?.names ?? null,
+    gone: kept.nodes.filter((node) => !here.has(node.id)),
     file: async (at) => files.get(at) ?? (await (await cache.match(fileKey(at)))?.blob()) ?? null,
   };
 }
@@ -169,7 +179,7 @@ async function cuesOf(walk: WalkthroughDetails): Promise<TranscriptCueRecord[]> 
   return context.transcriptCues.filter((cue) => cue.transcript_id === transcript.id);
 }
 
-async function jobFileResponse({ walk, file }: DeviceWalk, listRedactions: boolean): Promise<Response> {
+async function jobFileResponse({ walk, file, names, gone }: DeviceWalk, listRedactions: boolean): Promise<Response> {
   const text = (value: string | null | undefined) => (value ? value : undefined);
   const formValues: FormValueRow[] = [];
   for (const floor of walk.floors) {
@@ -180,7 +190,7 @@ async function jobFileResponse({ walk, file }: DeviceWalk, listRedactions: boole
   const unsent = new Map(walk.nodes.filter(({ id }) => id.startsWith(UNSAVED_NODE_ID_PREFIX)).map((node) => [node.id, node.suiteDeviceId]));
   const sentAs = (id: string) => unsent.get(id) ?? id;
   const used = new Set(walk.nodes.map((node) => node.nodeTypeId));
-  return packageResponse({
+  const input: WalkPackageZipInput = {
     walk: { id: walk.id, name: walk.name, address: walk.address, note: noteToPlainText(walk.walkthroughNotes ?? undefined) || null },
     floors: walk.floors,
     pageOrder: walk.pageOrder ?? null,
@@ -214,5 +224,12 @@ async function jobFileResponse({ walk, file }: DeviceWalk, listRedactions: boole
       const blob = await file(at);
       return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
     },
-  }, {}, { listRedactions });
+  };
+  // As the server does: the deleted ones matter only where devices share an id.
+  const copies = Boolean(names?.copiedFrom) || hasCopiedNodes(walk.nodes.filter((node) => !unsent.has(node.id)));
+  const deletedAt = new Date().toISOString();
+  return packageResponse(
+    names ? withNames(input, names, copies ? gone.map(({ id, suiteDeviceId }) => ({ id, suiteDeviceId, deletedAt })) : []) : input,
+    {}, { listRedactions },
+  );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { lazy, Suspense, type ComponentType } from "react";
+import { loadAgain } from "@/lib/load-again";
 
 type DynamicLoader<P> = () => Promise<{ default: ComponentType<P> } | ComponentType<P>>;
 
@@ -14,7 +15,7 @@ export default function dynamic<P extends Record<string, unknown> = Record<strin
   options?: DynamicOptions,
 ): ComponentType<P> {
   const LazyComponent = lazy(async () => {
-    const mod = await loader();
+    const mod = await loadAgain(loader);
     if (mod && typeof mod === "object" && "default" in mod) {
       return mod as { default: ComponentType<P> };
     }

@@ -9,6 +9,8 @@ import { readCuePages } from "@/lib/transcript-cue-pages";
 import { mapNodes, type RawNode } from "@/lib/walkthrough-read-model/details-mappers";
 import { loadSuiteFields, withSuiteFields } from "@/lib/walkthrough-read-model/suite-fields";
 import type { createClient } from "@/utils/supabase/server";
+import { hasCopiedNodes } from "./walk-names";
+import { NO_NODE_NAMES, loadNodeNames } from "./walk-names-load";
 import { namedByFirst, packageCategoryName, type WalkPackageMark } from "./walk-package";
 import { activeAsset, type WalkPackageFloor, type WalkPackageZipInput } from "./walk-package-zip";
 
@@ -112,7 +114,8 @@ export async function loadWalkPackageInput(
   }
   const madeAt = new Map((nodesResult.data ?? []).map((row) => [row.id, row.created_at]));
   const nodes = withSuiteFields(mapNodes(nodesResult.data ?? [], new Map()), suite.nodeFields);
-  const [categories, marks, formValues, firstNodes] = await Promise.all([
+  const named = Boolean(walk.copied_from) || hasCopiedNodes(nodes);
+  const [categories, marks, formValues, { copiedFrom, madeAt: namedAt, goneNodes }] = await Promise.all([
     loadCategories(
       supabase,
       [...new Set(nodes.map((node) => node.nodeTypeId).filter((id): id is string => Boolean(id)))],
@@ -120,7 +123,7 @@ export async function loadWalkPackageInput(
     ),
     loadPackageMarks(supabase, walkthroughId, Boolean(walk.copied_from), ownerId),
     loadFormValues(supabase, walkthroughId),
-    walk.copied_from ? loadFirstNodes(supabase, walkthroughId, ownerId) : new Map<string, string>(),
+    named ? loadNodeNames(supabase, walkthroughId, walk.copied_from, ownerId) : NO_NODE_NAMES,
   ]);
   const floors = (floorsResult.data as WalkPackageFloor[] | null) ?? [];
   const mayRead = (storagePath: string) =>
@@ -142,9 +145,11 @@ export async function loadWalkPackageInput(
     floors,
     pageOrder: parsePageOrder(walk.page_order),
     nodes: nodes.map((node) => ({
-      ...node, floorId: node.floor_id, nodeTypeId: node.nodeTypeId ?? null, copiedFrom: firstNodes.get(node.id), createdAt: madeAt.get(node.id),
+      ...node, floorId: node.floor_id, nodeTypeId: node.nodeTypeId ?? null, copiedFrom: copiedFrom.get(node.id),
+      createdAt: namedAt.get(node.id) ?? madeAt.get(node.id),
       notes: notesByNodeId.get(node.id),
     })),
+    goneNodes,
     categories,
     marks,
     layers: normalizeLayerState(walk.annotation_layers),
@@ -186,17 +191,6 @@ async function loadPackageMarks(supabase: SupabaseServerClient, walkthroughId: s
     marks.push(...rows);
     if (rows.length < pageSize) return namedByFirst(marks);
   }
-}
-
-/** For a duplicated walk, the first walk's node each one is a copy of. A database without the column has none kept. */
-async function loadFirstNodes(supabase: SupabaseServerClient, walkthroughId: string, ownerId?: string): Promise<Map<string, string>> {
-  const { data } = await readCuePages<{ id: string; copied_from: string }>((start, end) => {
-    const query = supabase.from("nodes").select("id,copied_from")
-      .eq("walkthrough_id", walkthroughId).is("deleted_at", null).not("copied_from", "is", null)
-      .order("id").range(start, end);
-    return ownerId ? query.eq("owner_id", ownerId) : query;
-  });
-  return new Map((data ?? []).map((row) => [row.id, row.copied_from]));
 }
 
 /** What people typed into the walk's PDF forms. The walk itself is checked first (RLS, or its owner). */

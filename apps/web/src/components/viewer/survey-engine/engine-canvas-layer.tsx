@@ -27,7 +27,7 @@ import { FormFieldsProvider } from "../form-fields/form-fields-provider";
 import { useIsReadonly } from "../viewer-mode";
 import type { ToolId } from "../viewer-toolbar";
 import { engineScaleToWalkthruScale } from "./coords";
-import { EngineViewer, type SheetPageInfo } from "./engine-viewer";
+import { EngineViewer, type EngineViewerProps, type SheetPageInfo } from "./engine-viewer";
 import type { SheetDocument } from "./sheet-document";
 import type { useEngineNavigation } from "./use-engine-navigation";
 
@@ -72,6 +72,7 @@ export function EngineCanvasLayer({
   onSpaceTap,
   viewportRef,
   engineRef,
+  startPlace,
   sheet,
   pageLayout,
   engineScale,
@@ -104,6 +105,7 @@ export function EngineCanvasLayer({
   onSpaceTap: () => void;
   viewportRef: RefObject<HTMLDivElement | null>;
   engineRef: MutableRefObject<SurveyEngineHandle | null>;
+  startPlace: EngineViewerProps["startPlace"];
   sheet: SheetDocument | null;
   pageLayout: { addedPages: readonly AddedPage[] };
   engineScale: number;
@@ -171,6 +173,7 @@ export function EngineCanvasLayer({
           textSelect={textSelect}
           selectionOwner={owner}
           engineRef={engineRef}
+          startPlace={startPlace}
           searchResultsByPage={searchResultsByPage}
           activeSearchResultId={activeSearchResultId}
           onDocumentLoaded={() => {

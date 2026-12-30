@@ -20,7 +20,7 @@ function setup(initialZoomMode: "fit-page" | "fit-width" | "custom", initialActi
   const engine = { magnificationModule, getZoomValue: () => 100, goToPage: vi.fn() };
   const engineRef = { current: engine } as unknown as Parameters<typeof useEngineNavigation>[0]["engineRef"];
   const sheetRef = {
-    current: { pageKeyAt: () => "f:0", pageNumberOf: () => 1 } as unknown as SheetDocument,
+    current: { pageKeyAt: () => "f:0", pageNumberOf: () => 1, turnAt: () => 0 } as unknown as SheetDocument,
   } as MutableRefObject<SheetDocument | null>;
   const hook = renderHook(() =>
     useEngineNavigation({
@@ -216,5 +216,26 @@ describe("engine opening fit", () => {
     act(() => vi.runAllTimers());
     expect(scroller.scrollTop).toBe(120);
     vi.unstubAllGlobals();
+  });
+
+  it("goes to the mark, the Node and the word on a page Page by page has hidden", async () => {
+    // jsdom measures every box as 0, as a browser does a hidden one.
+    const box = document.createElement("div");
+    box.dataset.surveyEnginePage = "";
+    box.dataset.pageKey = "f:0";
+    Object.assign(box.style, { width: "800px", height: "400px", left: "0px", top: "0px" });
+    document.body.append(box);
+    const { hook, engine } = setup("fit-page");
+    const focusPageRect = vi.fn((..._args: unknown[]) => true);
+    Object.assign(engine, { focusPageRect, getViewerContainer: () => null });
+    const nav = hook.result.current;
+    await act(() => nav.handleJumpToMark("f", 0, { xPct: 0.5, yPct: 0.5, wPct: 0.25, hPct: 0.25 }));
+    expect(focusPageRect).toHaveBeenLastCalledWith(1, { x: 300, y: 150, width: 150, height: 75 }, expect.anything());
+    await act(() => nav.handleJumpToNode("f", 0, { xPct: 0.5, yPct: 0.5 }));
+    expect(focusPageRect).toHaveBeenLastCalledWith(1, { x: 296, y: 146, width: 8, height: 8 }, expect.anything());
+    const word = { id: "r", floorId: "f", pageIndex: 0, sheetKey: "f:0", bounds: { x: 400, y: 200, width: 80, height: 16 } };
+    await act(() => nav.handleJumpToSearchResult(word as unknown as Parameters<typeof nav.handleJumpToSearchResult>[0]));
+    expect(focusPageRect).toHaveBeenLastCalledWith(1, { x: 300, y: 150, width: 60, height: 12 }, expect.anything());
+    box.remove();
   });
 });

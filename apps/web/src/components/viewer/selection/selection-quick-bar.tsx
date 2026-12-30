@@ -58,13 +58,13 @@ import { leavingProps, useExitPresence } from "../use-exit-presence";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { longPressMayArm } from "../touch-long-press";
 import "./selection-quick-bar.css";
+import { QUICK_BAR_MARGIN_PX as MARGIN_PX } from "./quick-bar-margin";
 import { liftScaleChipOverBar } from "./phone-bar-chip";
 import { MeasurementCard, type MeasureChanges, type PickedMeasure } from "./measurement-card";
 import { ACTION_GLYPHS } from "@/components/ui/action-icons";
 
 const QUICK_BAR_WIDTHS = [1, 2, 3, 4, 6, 8] as const;
 const QUICK_BAR_OPACITIES = [25, 50, 75, 100] as const;
-const MARGIN_PX = 10;
 type NativeLineStyle = NonNullable<WalkthroughStrokeStylePatch["lineStyle"]>;
 export type QuickBarStylePatch<S extends ImportedLineStyle = NativeLineStyle> = Omit<WalkthroughStrokeStylePatch, "lineStyle"> & {
   lineStyle?: S;

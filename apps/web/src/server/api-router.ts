@@ -28,6 +28,7 @@ import * as walkthroughDetailsRoute from "@/app/api/walkthroughs/[id]/details/ro
 import * as walkthroughDownloadRoute from "@/app/api/walkthroughs/[id]/download/route";
 import * as walkthroughFirstPagePreviewRoute from "@/app/api/walkthroughs/[id]/first-page-preview/route";
 import * as walkthroughKvjobRoute from "@/app/api/walkthroughs/[id]/kvjob/route";
+import * as walkthroughNamesRoute from "@/app/api/walkthroughs/[id]/names/route";
 import * as walkthroughNodeListRoute from "@/app/api/walkthroughs/[id]/node-list/route";
 import * as recordingAuthorizeUploadRoute from "@/app/api/walkthroughs/[id]/recordings/[recordingId]/authorize-upload/route";
 import * as recordingDeviceTraceRoute from "@/app/api/walkthroughs/[id]/recordings/[recordingId]/device-trace/route";
@@ -134,6 +135,7 @@ const API_ROUTES: RouteEntry[] = [
   compileRoute("/api/walkthroughs/[id]/download", walkthroughDownloadRoute),
   compileRoute("/api/walkthroughs/[id]/first-page-preview", walkthroughFirstPagePreviewRoute),
   compileRoute("/api/walkthroughs/[id]/kvjob", walkthroughKvjobRoute),
+  compileRoute("/api/walkthroughs/[id]/names", walkthroughNamesRoute),
   compileRoute("/api/walkthroughs/[id]/node-list", walkthroughNodeListRoute),
   compileRoute(
     "/api/walkthroughs/[id]/recordings/[recordingId]/authorize-upload",
