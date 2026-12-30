@@ -562,7 +562,7 @@ export function FloorRail({
               nodes={nodes}
               deviceFile={Boolean(deviceFile)}
               phone={isPhone}
-              userId={account?.user?.id ?? null}
+              userId={walkPerson?.id ?? null}
               isActive={!isCollapsed && onScreen}
               onJump={jump}
               onOpenMark={(row) => {
@@ -753,6 +753,8 @@ export function FloorRail({
             keepMounted
             expandable
             flush
+            // With History open, a tap on a mark shows that mark's lines.
+            pageLive={activeTab === "history"}
             // Survey's History names itself in its first row, and a swipe closes it.
             head={activeTab === "history" ? <></> : (
               <PhoneHubTabs
