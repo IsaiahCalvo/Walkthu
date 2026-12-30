@@ -112,6 +112,17 @@
   cursor: not-allowed;
 }
 
+.phone-pages-actions > [data-danger]:not(:disabled) svg {
+  color: var(--destructive);
+}
+
+.phone-pages-actions > i {
+  width: 1px;
+  height: 14px;
+  flex: 0 0 1px;
+  background: var(--bg-elev-3);
+}
+
 /* Select (Survey's .mobile-pages-swap): both versions of the row lie in one
    slot and cross-fade, so the bar never jumps to its new width. */
 .phone-pages-swap {
@@ -174,8 +185,10 @@
   place-items: center;
   box-sizing: border-box;
   color: var(--on-accent);
-  background: color-mix(in srgb, var(--text-primary) 82%, transparent);
-  border: 1.5px solid var(--bg-elev-3);
+  /* Not ticked: an empty ring. It sits on the page's own paper, so it is
+     light in both looks; a dark disc read as a chosen dot. */
+  background: color-mix(in srgb, #ffffff 88%, transparent);
+  border: 1.5px solid var(--edge);
   border-radius: 50%;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   pointer-events: none;

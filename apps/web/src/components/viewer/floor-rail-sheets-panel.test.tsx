@@ -164,7 +164,8 @@ describe("SheetsPanel", () => {
     const ticked = () => screen.getAllByRole("button", { name: /^Page \d$/ }).map((card) => card.getAttribute("aria-pressed"));
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     expect(ticked()).toEqual(["false", "false", "false"]);
-    expect(screen.queryByRole("button", { name: "Page 1 actions" })).toBeNull();
+    // Every page keeps its "...", as Survey's; its menu leaves the ticks alone.
+    expect(screen.getByRole("button", { name: "Page 1 actions" })).toBeTruthy();
     const bar = screen.getByRole("toolbar", { name: "Selected pages actions" });
     expect(within(bar).getByRole("button", { name: "Delete" })).toHaveProperty("disabled", true);
     fireEvent.click(screen.getByRole("button", { name: "Page 1" }));

@@ -688,7 +688,8 @@ export function SheetsPanel({
 
   const openMenu = (key: string, at: Omit<MenuState, "key" | "keys">) => {
     const several = picked.length > 1 && picked.includes(key);
-    if (!several) pick([key]);
+    // In a phone's Select mode the ticks stay: the menu is this page's alone.
+    if (!several && !selecting) pick([key]);
     setMenu({ ...at, key, ...(several ? { keys: picked } : {}) });
   };
   const lastTapRef = useRef<{ key: string; at: number } | null>(null);
@@ -1164,8 +1165,8 @@ export function SheetsPanel({
                           {pictureOf(entry)}
                         </span>
                       </button>
-                      {pageActions && !selecting ? (
-                        // The page picture's own box again, over the card, so the button
+                      {pageActions ? (
+                        // Shown in Select mode too, as Survey's (owner 2026-10-07). The page picture's own box again, over the card, so the button
                         // keeps to the picture's corner whatever the page's shape.
                         <div data-page-more-box="" className="pointer-events-none absolute inset-[5px] z-[2] flex items-center justify-center">
                           <div className="relative shrink-0" style={{ width: pictureWidth(ratio), aspectRatio: `${1 / ratio}` }}>
@@ -1251,7 +1252,9 @@ export function SheetsPanel({
             </svg>
             <span>Add</span>
           </button>
+          <i />
           {pageActions.onPastePages ? (
+            <>
             <button
               type="button"
               disabled={busy || !pageActions.pageClipboard}
@@ -1260,6 +1263,8 @@ export function SheetsPanel({
               <RailIcon name="paste" size={14} color="currentColor" />
               <span>Paste</span>
             </button>
+            <i />
+            </>
           ) : null}
           <button
             type="button"
@@ -1279,15 +1284,18 @@ export function SheetsPanel({
             <RailIcon name="copy" size={14} color="currentColor" />
             <span>Copy</span>
           </button>
+          <i />
           <button type="button" disabled={busy || !pickedLive.length || !pickedArePdf || !pageActions.onDuplicatePages} onClick={() => actOnPicked("duplicate")}>
             <RailIcon name="duplicate" size={14} color="currentColor" />
             <span>Duplicate</span>
           </button>
+          <i />
           {/* A walkthrough keeps at least one page. */}
-          <button type="button" disabled={busy || !pickedLive.length || pickedLive.length >= entries.length} onClick={() => actOnPicked("delete")}>
+          <button type="button" data-danger="" disabled={busy || !pickedLive.length || pickedLive.length >= entries.length} onClick={() => actOnPicked("delete")}>
             <RailIcon name="trash" size={14} color="currentColor" />
             <span>Delete</span>
           </button>
+          <i />
           <button
             type="button"
             aria-haspopup="menu"
