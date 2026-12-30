@@ -140,6 +140,8 @@ export type WalkPackageInput = {
   pageLocations?: readonly WalkPackagePageLocation[];
   /** Node photos, videos and recordings to carry, oldest first. */
   media?: readonly WalkPackageMediaInput[];
+  /** The ids of media the file could not take. Left off when the walk's media could not be read at all. */
+  mediaLeftOut?: readonly string[];
   /** Plain words about the file, such as a page that is a photo. */
   notes?: readonly string[];
   exportedAt: string;
@@ -246,6 +248,8 @@ export type KvjobPackage = {
   readonly closets?: readonly KvjobCloset[];
   readonly annotations: readonly WalkMarkup[];
   readonly media: readonly KvjobMedia[];
+  /** Media the walk has and this file doesn't: too big, or it could not be read. Without this list, one that is missing may still be in the walk. */
+  readonly mediaLeftOut?: readonly string[];
   readonly notes?: readonly string[];
 };
 
@@ -450,6 +454,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
     ...(closets.length ? { closets } : {}),
     annotations: marks.kept,
     media: media.map(({ nodeId: _nodeId, ...entry }) => entry),
+    ...(input.mediaLeftOut ? { mediaLeftOut: input.mediaLeftOut } : {}),
     ...(notes.length ? { notes } : {}),
   };
   return {

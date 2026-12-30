@@ -217,6 +217,7 @@ async function jobFileResponse({ walk, file, names, gone }: DeviceWalk, listReda
     layers: getLayersSnapshot(walk.id).layers,
     formValues,
     pageLocations: walk.pageLocations ?? [],
+    mediaMayMiss: true,
     media: [walk.nodeMedia, walk.nodeAudio].flatMap((lists) => Object.entries(lists).flatMap(([nodeId, list]) => list.map((media) => ({
       id: media.id, nodeId: sentAs(nodeId), kind: media.kind, capturedAtMs: Number(media.captured_at_ms), storagePath: media.storage_path,
     })))).sort((a, b) => a.capturedAtMs - b.capturedAtMs),

@@ -12,7 +12,7 @@ import type { FormValueRow } from "@/lib/form-values";
 import { writeFormValues } from "@/lib/pdf-export/form-values-export";
 import { drawPagePaper } from "@/lib/pdf-export/page-layout-export";
 import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
-import { broughtPage, type CameFrom } from "./brought-media";
+import { broughtMediaId, broughtPage, type CameFrom } from "./brought-media";
 import { openBroughtPdf } from "./brought-pdf";
 import { copyPageAlone } from "./copy-page-alone";
 import {
@@ -92,6 +92,8 @@ export type WalkPackageZipInput = {
   media?: readonly WalkPackageZipMedia[];
   /** The list of photos, videos and recordings itself could not be read; the file says so. */
   mediaUnreadable?: boolean;
+  /** The walk as one device keeps it: a photo added on another may not be in it, so the file can't say which ones are gone. */
+  mediaMayMiss?: boolean;
   /** A floor or media file's bytes by its storage path, or null when it can't be read. */
   download: (storagePath: string) => Promise<Uint8Array | null>;
   exportedAt?: string;
@@ -384,6 +386,7 @@ async function buildWalkPackageZip(
   );
   const media: WalkPackageMediaInput[] = [];
   let unreadMedia = 0;
+  const leftOut: { id: string; clientId?: string | null }[] = [];
   const over = { photos: 0, recordings: 0 };
   let total = files.reduce((sum, { bytes }) => sum + bytes.length, 0);
   // Photos first, then videos, then recordings, so a long one never takes a photo's room.
@@ -394,10 +397,12 @@ async function buildWalkPackageZip(
     const bytes = await input.download(entry.storagePath);
     if (!bytes) {
       unreadMedia += 1;
+      leftOut.push(entry);
       continue;
     }
     if (total + bytes.length > MAX_OPENED_BYTES) {
       over[entry.kind === "audio" ? "recordings" : "photos"] += 1;
+      leftOut.push(entry);
       continue;
     }
     total += bytes.length;
@@ -414,7 +419,9 @@ async function buildWalkPackageZip(
   for (const [count, one, many] of [[over.photos, "photo or video", "photos or videos"], [over.recordings, "recording", "recordings"]] as const) {
     if (count) notes.push(`${count} ${count === 1 ? one : many} would make this file too big to open in Plot, so ${count === 1 ? "it is" : "they are"} left out. ${count === 1 ? "It stays" : "They stay"} in Walkthru.`);
   }
-  const built = buildWalkPackage({ ...base, media, notes });
+  // Survey and Plot take a photo off a device once the walk has it no more, but never one that only didn't fit.
+  const mediaLeftOut = input.mediaUnreadable || input.mediaMayMiss ? undefined : leftOut.flatMap(({ id, clientId }) => [id, broughtMediaId(clientId)].filter((one): one is string => Boolean(one)));
+  const built = buildWalkPackage({ ...base, media, notes, mediaLeftOut });
   const zip = new JSZip();
   const redactions = input.listRedactions
     ? built.redactions.map(({ pageId, boxes }) => ({ file: `pages/${pageId}.pdf`, boxes }))
