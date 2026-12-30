@@ -92,11 +92,18 @@ export function followFrames(run: () => void): FrameFollower {
   const next = () => {
     if (stopped || frame !== null || rest !== null) return;
     if (performance.now() < awakeUntil) frame = window.requestAnimationFrame(look);
-    else rest = window.setTimeout(look, RESTING_MS);
+    else rest = window.setTimeout(glance, RESTING_MS);
   };
   const look = () => {
-    frame = rest = null;
+    frame = null;
     atEndOfFrame(runNow);
+    next();
+  };
+  // At rest no frame is being made. The box out of sight would ask for one, and
+  // the browser would draw the whole page again four times a second.
+  const glance = () => {
+    rest = null;
+    runNow();
     next();
   };
   const wake = () => {

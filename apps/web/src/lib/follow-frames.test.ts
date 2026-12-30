@@ -74,6 +74,24 @@ it("looks at the end of the frame, where the browser can tell of it, once for ea
   vi.unstubAllGlobals();
 });
 
+it("at rest looks without asking the browser for a frame", () => {
+  class Told {
+    observe() {}
+    disconnect() {}
+  }
+  vi.stubGlobal("ResizeObserver", Told);
+  const run = vi.fn();
+  follower = followFrames(run);
+  vi.advanceTimersByTime(1000);
+  const box = document.querySelector<HTMLElement>("body > [aria-hidden]")!;
+  const width = vi.spyOn(box.style, "width", "set");
+  run.mockClear();
+  vi.advanceTimersByTime(1000);
+  expect(run.mock.calls.length).toBeGreaterThanOrEqual(3);
+  expect(width).not.toHaveBeenCalled();
+  vi.unstubAllGlobals();
+});
+
 it("does nothing once stopped", () => {
   const run = vi.fn();
   follower = followFrames(run);
