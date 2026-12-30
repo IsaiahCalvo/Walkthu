@@ -362,6 +362,8 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --chrome-control: var(--kv-size-tool-button);
   --chrome-glyph: var(--kv-size-tool-icon);
   --chrome-gap: var(--kv-size-tool-gap);
+  /* Between two tools in the bar; a tablet's is wider (tablet-touch.css). */
+  --chrome-tool-gap: var(--kv-size-tool-gap);
   --chrome-colour-btn: 22px;
   --chrome-colour-gap: 4px;
   --chrome-field-radius: 10px;
@@ -1666,10 +1668,10 @@ html[data-theme="light"] select {
 }
 /* Set on the notice itself: on the viewer it restyled every page at each tool change. */
 [data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) > [data-load-failure="compact"] {
-  --viewer-notice-subrow: 36px;
+  --viewer-notice-subrow: var(--chrome-bar-h);
 }
 
-@media (pointer: coarse), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   [data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) > [data-load-failure="compact"] {
     --viewer-notice-subrow: 48px;
   }

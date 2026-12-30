@@ -54,7 +54,7 @@ describe("the Share menu's groups", () => {
       "Send to Survey", "Send to Plot", "|",
       "Export PDF…", "Print…", "Export PowerPoint (.pptx)", "Export Excel (.xlsx)", "Export node list (.csv)", "|",
       "Save to OneDrive…", "Save to Google Drive…", "|",
-      "Download job file (.kvjob)",
+      "Save a copy of this document",
     ]);
   });
 
@@ -114,7 +114,7 @@ describe("the Share menu's groups", () => {
     it("sends the document on with an invite to edit, and leaves who it is shared with to its owner", () => {
       const list = menuFor({ mode: "edit", editInvite: true });
       expect(list.slice(0, 2)).toEqual(["Send to Survey", "Send to Plot"]);
-      expect(list.at(-1)).toBe("Download job file (.kvjob)");
+      expect(list.at(-1)).toBe("Save a copy of this document");
       expect(list).not.toContain("Invite people or copy link…");
     });
 

@@ -33,7 +33,7 @@ import { SURVEY_PDF_ONLY } from "./project-app-files";
 import { OTHER_APPS, useOtherAppWork, type OtherApp } from "./use-other-app-work";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { TryAgainButton } from "@/components/try-again-button";
-import { QUICK_PAPERS, keepPaper, lastPaper, sheetPaths, sheetSize, type NewPaper, type QuickPaperId } from "@/vendor/survey-home/newImport.js";
+import { QUICK_PAPERS, driveWord, keepPaper, lastPaper, sheetPaths, sheetSize, type NewPaper, type QuickPaperId } from "@/vendor/survey-home/newImport.js";
 import { iconChevronLeft, iconChevronRight, iconMoreHorizontal, iconSendToPlot, iconUpload } from "@/vendor/survey-look/suiteIcons";
 import { readUnits } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
 
@@ -384,7 +384,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
                   onClick={() => fileInput.current?.click()} />
               </>}
               {offers("microsoft") && <ImportRow icon={<OneDriveLogo />} words="OneDrive / SharePoint" disabled={busy}
-                side={guest ? "Sign in" : microsoftConnected === false ? "Connect" : null}
+                side={driveWord({ signedIn: !guest, connected: microsoftConnected })}
                 onClick={guest ? signIn : openOneDrive} />}
               {offers("drive") && <GoogleDrivePicker disabled={busy} onSignIn={guest ? signIn : undefined} onPicked={picked} onPickerVisibility={(visible) => {
                 if (visible) dialog.current?.close();

@@ -45,7 +45,7 @@ export function TemplateDropup({
         onClick={toggle}
         disabled={disabled}
         data-open={open}
-        className="flex min-w-[64px] items-center gap-1 rounded-sm px-1 py-1 text-left transition-colors enabled:hover:bg-[var(--bg-elev-1)] disabled:cursor-not-allowed disabled:opacity-50"
+        className="row-zone flex min-w-[64px] items-center gap-1 rounded-sm px-1 py-1 text-left transition-colors enabled:hover:bg-[var(--bg-elev-1)] disabled:cursor-not-allowed disabled:opacity-50"
         title={activeTemplate?.name ?? "Template"}
       >
         <span className="truncate text-[10px] font-medium text-[var(--text-primary)]">

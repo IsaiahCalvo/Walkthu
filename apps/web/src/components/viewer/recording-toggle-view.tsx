@@ -121,7 +121,7 @@ export function RecordingToggleView({
               type="button"
               onClick={onEndElsewhere}
               disabled={isPending}
-              className="inline-flex h-7 items-center whitespace-nowrap rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[12px] font-medium text-[var(--text-secondary)] disabled:opacity-60 phone:h-11 phone:text-[13px] pointer-coarse:h-11"
+              className="inline-flex h-7 items-center whitespace-nowrap rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[12px] font-medium text-[var(--text-secondary)] disabled:opacity-60 phone:h-11 phone:text-[13px] bar-zone"
             >
               End it
             </button>
@@ -137,7 +137,7 @@ export function RecordingToggleView({
           data-tip={isUploading ? "Saving the recording" : "Start recording"}
           data-tip-side="below"
           // Busy keeps the button's size: a spinner sits where the word was.
-          className={`relative inline-flex h-7 items-center self-center rounded-[var(--kv-size-corner)] border border-[var(--accent)] bg-[var(--accent)] px-3 text-[length:var(--kv-size-tab-text)] font-medium text-[var(--on-accent)] phone:h-11 phone:px-2.5 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px] ${
+          className={`relative inline-flex h-7 items-center self-center rounded-[var(--kv-size-corner)] border border-[var(--accent)] bg-[var(--accent)] px-3 text-[length:var(--kv-size-tab-text)] font-medium text-[var(--on-accent)] phone:h-11 phone:px-2.5 phone:min-w-[44px] bar-zone ${
             isUploading ? "cursor-progress" : "disabled:opacity-60"
           }`}
         >
@@ -160,7 +160,7 @@ export function RecordingToggleView({
               type="button"
               onClick={isPaused ? onResume : onPause}
               disabled={isPending}
-              className="inline-flex h-7 items-center whitespace-nowrap rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[12px] font-medium text-[var(--text-secondary)] disabled:opacity-60 phone:h-11 phone:text-[13px] pointer-coarse:h-11"
+              className="inline-flex h-7 items-center whitespace-nowrap rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[12px] font-medium text-[var(--text-secondary)] disabled:opacity-60 phone:h-11 phone:text-[13px] bar-zone"
             >
               {isPaused ? "Resume" : "Pause"}
             </button>
@@ -170,7 +170,7 @@ export function RecordingToggleView({
             onClick={onStop}
             disabled={isPending}
             aria-label="Stop Walkthrough"
-            className="inline-flex h-7 items-center whitespace-nowrap rounded-md border border-[var(--danger-fill)] bg-[var(--danger-fill)] px-3 text-[12px] font-medium text-[var(--on-destructive)] disabled:opacity-60 phone:h-11 phone:text-[13px] pointer-coarse:h-11"
+            className="inline-flex h-7 items-center whitespace-nowrap rounded-md border border-[var(--danger-fill)] bg-[var(--danger-fill)] px-3 text-[12px] font-medium text-[var(--on-destructive)] disabled:opacity-60 phone:h-11 phone:text-[13px] bar-zone"
           >
             Stop<span className="whitespace-pre phone:hidden"> Walkthrough</span>
           </button>

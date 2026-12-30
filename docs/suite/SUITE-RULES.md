@@ -590,6 +590,7 @@ first, in all three repos.
 | Share, with Export inside it | Top bar, right side, one button. On a phone, at the foot of the left tool rail, above More (owner 2026-12-08) | Built. Phone: the rail foot, where the hand button was; the hand's choices (Annotate with, Hold to shape) are in More | Built | Built. At the right end of the tab strip across the top (KAL-908), with Issue inside it (KAL-1071). File's Export… keeps the format picker. |
 | Pinned tools: show or hide the pinned bar | Top bar, right side, left of Share. The pin icon below. | Built | Built | No pinned tools |
 | Pin a tool | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: Survey's own bar and picker (KAL-990), with Walkthru's Node tool in the list | No pinned tools |
+| A pin's own icons: Duplicate, Unpin, Settings (KAL-1066) | Press and hold a pin, or right-click it: one row of small icons beside the bar. A press only picks the pin. Hold, then move, changes the order (a mouse just drags). Duplicate leaves the row on the copy. Settings picks the pin and opens its tool's own settings: the drawer on a phone, the settings row on a computer. What is changed there is kept by that pin alone. | Built (`PinRow` in `PinnedToolsDock.jsx`) | Built: Survey's own bar | No pinned tools |
 | Your picture and account menu | Only at the bottom left: the foot of Home's rail and the foot of an open document's left rail. Never at the top right, in any app (owner 2026-12-24, KAL-999). | Built | Built | Built |
 | Toolbars: show or hide the tool bar, make it compact, Workspaces | Left rail, at the foot, over Keyboard shortcuts (owner 2026-12-24, KAL-999) | Built (`ToolbarsMenu.jsx`) | Built: Survey's own card | Built (`src/shell/rail-foot.ts`) |
 | Keyboard shortcuts | Left rail, at the foot, under Toolbars | Built | Built | Built |
@@ -689,6 +690,22 @@ line is resized.
   (the source), Walkthru's copy of that file, Plot
   `src/document/drawing-geometry.ts`.
 
+### A Callout's bend
+
+KAL-1069, as Drawboard: a short leg leaves the middle of the side of the box
+that faces the tip, straight out, then one straight line runs to the tip.
+
+- The leg is 18pt, shorter when the tip is close in front of it. Beside a
+  corner it stays long, so the line never runs along the box.
+- The bend follows the box and the tip: as the box fits its words, moves or
+  changes size, and as the tip moves.
+- A bend a person drags somewhere else stays where they put it. So does the
+  bend of every older Callout.
+- The rule is one file, `calloutBend.js`: Survey holds the source
+  (`src/utils/calloutBend.js`), Walkthru
+  (`apps/web/src/vendor/survey-viewer/src/utils/`) and Plot
+  (`src/vendor/survey-feel/`) carry it byte for byte.
+
 ### Hold to shape
 
 Draw with the Pen or Highlighter, keep holding for 450ms, and the sketch turns
@@ -759,9 +776,12 @@ leaves out a row it has no use for, never moves one:
 3. Plot only: Issue Revision N…, the final PDF with its revision marked. Then
    Export PDF…, Print…, then the app's other files (PowerPoint, Excel, Visio…)
 4. Save to OneDrive…, Save to Google Drive…
-5. Download job file (.kvjob)
+5. Save a copy of this job (Plot, a .plt file), Save a copy of this document
+   (Survey and Walkthru, a .kvjob file)
 
-The word is "Export", never "Download", but for the job file.
+The word is "Export", never "Download". Row 5 says what the file is for (owner
+2026-12-30, on "Download job file" and "Save backup": what are they for?). It is
+one row, never two, and the file opens again in the app that saved it.
 
 - **Row 1** says what it does (owner 2026-12-30, KAL-1071: he pressed "Share…"
   and looked for Google Drive there). It opens Document access: people by email
@@ -772,10 +792,11 @@ The word is "Export", never "Download", but for the job file.
   project; Plot leaves it out, a job is always one document), its Project
   ("No project" first, then yours, then New project…), Cancel and Send. It says
   "Sending…" in the button and shows a failure in the window. A file sent with
-  no project is its sender's alone.
+  no project is its sender's alone. In Plot the window also has "No internet?
+  Save a file" (a .kvjob), since Survey and Walkthru can't open a .plt.
 - **Someone who can only view** (an invite as Viewer, or a public link) gets
   Export PDF… and Print…, and with an invite the other files too. Share, Send
-  and the job file stay with the people who can edit.
+  and the saved copy stay with the people who can edit.
 - **Export PDF…** opens one window: which pages, and Annotated, Flattened or
   Original where the app has them. It ends with the toast "Exported <file>". A copy
   with marks on a PDF the person brought is `X-annotated.pdf` (Survey,
@@ -841,6 +862,7 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Annotations | A list led by a circle, a square and a triangle | `annotations` in `src/Icons.jsx` | `markups` in `floor-rail-icons.tsx` | `annotations` in `src/shell/icons.ts` |
 | Summary | Three lines and a spark | none | `actions` in `global-workspace-rail.tsx` | none |
 | Pinned tools | Lucide `pin` | Built | `PinIcon` in `pinned-tools-toggle.tsx` | none |
+| Settings of a pinned tool | A box with a drawer at its foot and an arrow up | `openDrawer` in `src/Icons.jsx` | Survey's own | none |
 | Line, Arrow, Polyline, Polygon, Rectangle, Circle, Cloud | Survey's own tool glyphs | Survey's own | `public/survey-icons/tools/` | `src/shell/icons.ts` |
 | Share (with Export) | Lucide `share-2`: three dots joined by two lines | Built | Built | `share` in `src/shell/icons.ts` |
 | Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button is `panelRight` |

@@ -98,6 +98,7 @@ export const CONFIG = Object.freeze({
     "src/utils/textSelectionQuickMenu.js",
     "src/utils/toolbarColourGroup.js",
     "src/utils/boxDragMove.js",
+    "src/utils/calloutBend.js",
     "src/utils/calloutGeometry.js",
     "src/utils/cutRedactions.js",
     "src/utils/pdfCutPages.js",
