@@ -125,6 +125,23 @@ describe("Comments panel", () => {
     expect(screen.queryByRole("textbox", { name: "Reply. Type @ to mention someone." })).toBeNull();
   });
 
+  it("keeps a half typed reply when the app goes, and forgets it on Cancel (KAL-1018)", async () => {
+    rows.push(row({ id: "22222222-2222-4222-8222-222222222222", body: "Open me" }));
+    const box = { name: "Reply. Type @ to mention someone." };
+    const open = async () => {
+      renderPanel();
+      await screen.findByText("Open me");
+      fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+      return (await screen.findByRole("textbox", box)) as HTMLTextAreaElement;
+    };
+    fireEvent.change(await open(), { target: { value: "Half typed" } });
+    cleanup();
+    expect((await open()).value).toBe("Half typed");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    cleanup();
+    expect((await open()).value).toBe("");
+  });
+
   it("resolves a thread into the Resolved list, says who, and takes it back", async () => {
     rows.push(row({ id: "22222222-2222-4222-8222-222222222222", body: "Open me" }));
     renderPanel();

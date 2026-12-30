@@ -60,7 +60,7 @@
 
 /* Survey's index.html: a phone's field never drops under 16px, where iOS
    zooms the page. */
-@media (pointer: coarse), screen and (max-device-width: 599px) and (pointer: coarse) {
+@media (pointer: coarse), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9) {
   [data-signature-title],
   [data-signature-name] {
     font-size: 16px !important;

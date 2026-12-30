@@ -1,0 +1,36 @@
+# The installed app keeps recording with the screen off, and keeps the whole take.
+appId: ${APP_ID}
+name: 8-screen-off
+---
+- runFlow: ../flows/parts/home.yaml
+- tapOn: "Record"
+- tapOn:
+    text: "While using the app"
+    optional: true
+# The app's own question, then Android's.
+- tapOn:
+    text: "Allow background"
+    optional: true
+- tapOn:
+    text: "Allow"
+    optional: true
+- extendedWaitUntil:
+    visible: "Recording: (recording|start worked)"
+    timeout: 20000
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: screen-off-a-while
+- extendedWaitUntil:
+    visible: "End the take"
+    timeout: 20000
+- takeScreenshot: 8-awake-again
+- tapOn: "End the take"
+- extendedWaitUntil:
+    visible: "Recording: (stop worked|idle)"
+    timeout: 30000
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: long-take-kept
+- takeScreenshot: 8-kept

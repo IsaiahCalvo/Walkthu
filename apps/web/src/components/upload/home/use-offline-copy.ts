@@ -11,6 +11,7 @@ import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import type { OfflineCopy } from "./walkthrough-card-menu";
 import type { HomeToastInput } from "./home-toast";
 import type { Walkthrough } from "./home-types";
+import { loadFailedWords } from "@/lib/unplanned-failure-words";
 
 /** Make available offline / Remove offline copy, in Survey's words
  * (offlineDocumentActions.js). */
@@ -36,7 +37,7 @@ export function useOfflineCopy(userId: string | undefined, showToast: (toast: Ho
     const kept = await makeAvailableOffline(userId, doc.id);
     showToast(kept
       ? { text: `${doc.name} is available offline on this device` }
-      : { kind: "error", text: "Couldn’t keep this document on this device. Check your connection and try again." });
+      : { kind: "error", text: loadFailedWords("Couldn’t keep this document on this device") });
   }, [copies, showToast, userId]);
 
   return {

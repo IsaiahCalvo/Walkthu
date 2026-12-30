@@ -85,7 +85,7 @@ describe("fetchBoundedPdfSnapshotRows", () => {
 
     await expect(fetchBoundedPdfSnapshotRows(request)).resolves.toHaveLength(1);
     await expect(fetchBoundedPdfSnapshotRows(request)).rejects.toThrow(
-      /snapshot data is too large/i,
+      /marks are too large/i,
     );
     expect(cancelSecond).toHaveBeenCalledTimes(1);
     expect(fetchImpl).toHaveBeenNthCalledWith(

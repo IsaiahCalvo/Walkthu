@@ -11,6 +11,7 @@ import { RenameWalkthroughDialog } from "./rename-walkthrough-dialog";
 import { failureReason, failureWords } from "@/vendor/survey-home/failureWords.js";
 import { afterUndoWindow } from "@/vendor/survey-home/undoWindow.js";
 
+/** "Copying…" gives way to what came of it. */
 const COPY_TOAST = "copy-projects";
 
 /** Survey's own words for what a role may not do. */

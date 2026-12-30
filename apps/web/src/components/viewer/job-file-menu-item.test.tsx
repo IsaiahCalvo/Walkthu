@@ -49,7 +49,7 @@ describe("JobFileMenuItem", () => {
     await act(async () => {
       fireEvent.click(row());
     });
-    expect(screen.getByRole("alert").textContent).toBe("Could not make the job file.");
+    expect(screen.getByRole("alert").textContent).toBe("Could not make the job file. The problem is on our side, not yours. Try again in a minute.");
   });
 });
 

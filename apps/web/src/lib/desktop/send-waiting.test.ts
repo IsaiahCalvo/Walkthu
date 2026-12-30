@@ -14,7 +14,7 @@ vi.mock("@/components/viewer/pin-layer/draft-resend", () => ({ resendDrafts: ser
 vi.mock("@/components/viewer/pin-layer/global-media-outbox", () => ({ flushPendingGlobalMedia: server.other }));
 vi.mock("@/components/viewer/pin-layer/media-upload-or-keep", () => ({ flushPendingMedia: server.other }));
 vi.mock("@/components/viewer/pin-layer/confirm-placed-node", () => ({ confirmPlacedNode: vi.fn() }));
-vi.mock("@/components/viewer/pin-layer/node-change-outbox", () => ({ flushPendingNodeChanges: server.other }));
+vi.mock("@/components/viewer/pin-layer/node-change-outbox", () => ({ flushPendingNodeChanges: server.other, dropPendingNodeChange: vi.fn() }));
 vi.mock("@/lib/pending-recordings", () => ({ flushPendingRecordings: server.other }));
 vi.mock("@/components/viewer/use-sync-status", async () => {
   const nodes = await import("@/components/viewer/pin-layer/node-outbox");
@@ -66,6 +66,17 @@ describe("sending what was made offline", () => {
     expect(await sendWaiting("w1")).toBe(2);
     expect(server.createNode).not.toHaveBeenCalled();
     expect(server.createMark).not.toHaveBeenCalled();
+  });
+
+  it("says how much the server refused after the share was taken away (KAL-1018)", async () => {
+    server.createNode.mockResolvedValue({ ok: false, reason: "Walkthrough not found." });
+    server.createMark.mockResolvedValue({ ok: false, reason: "Walkthrough unavailable." });
+    const said: string[] = [];
+    const hear = (event: Event) => said.push((event as CustomEvent<{ message: string }>).detail.message);
+    window.addEventListener("app-toast", hear);
+    expect(await sendWaiting("w1")).toBe(0);
+    await vi.waitFor(() => expect(said).toEqual(["2 changes made with no connection weren’t saved, because you can’t edit this document any more."]), 2000);
+    window.removeEventListener("app-toast", hear);
   });
 
   it("keeps the work when there is no answer", async () => {

@@ -6,6 +6,7 @@ import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 import { counterPageSize, counterPages, patchedCounter, resizedCounter, withCounterNumbers, type CountPatch } from "@/lib/counter-marks";
 import { buildCounterSeriesOrderUpdates } from "@/vendor/survey-viewer/src/utils/counterNumbering";
 import { getMarkupPageSize } from "../markups/markups-store";
+import { isMarkOnItsWay } from "../stroke-layer/stroke-outbox";
 import {
   COUNTER_REQUEST_EVENT,
   getCounterTool,
@@ -91,7 +92,7 @@ export function useCounterEdits({
 
   const save = useCallback((changes: Change[]) => {
     const { updateOne: one, updateMany: many, previewStrokes: preview } = live.current;
-    if (changes.length === 1 || changes.some(({ annotation }) => annotation.id.startsWith("optimistic-"))) {
+    if (changes.length === 1 || changes.some(({ annotation }) => isMarkOnItsWay(annotation.id))) {
       for (const { annotation, stroke } of changes) void one(annotation, stroke);
     } else if (changes.length > 0) {
       void many(changes);

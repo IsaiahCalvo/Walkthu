@@ -1,10 +1,12 @@
 "use client";
 
+import { uploadFailureReason } from "@/lib/unplanned-failure-words";
 import { seekableSound } from "@/vendor/survey-viewer/src/utils/seekableSound.js";
 import {
   attachWalkthroughRecordingStoragePathAction,
   createWalkthroughRecordingUploadUrlAction,
 } from "@/app/actions/audio-actions";
+import { unreachableReason } from "@/lib/server-reach";
 import { recordingBitsPerSecond } from "@/lib/recording-quality";
 
 // Web walkthrough-audio capture using the browser MediaRecorder API. The
@@ -60,7 +62,6 @@ export type UploadRecordingResult =
   | { ok: true; storagePath: string; sizeBytes: number; mimeType: string }
   | { ok: false; reason: string; retryable: boolean };
 
-const UNREACHABLE = "Couldn't reach the server.";
 export const DIFFERENT_COPY_ON_SERVER =
   "The walk already has a different copy of this recording. This one stays on this device; save it to keep it.";
 
@@ -102,7 +103,7 @@ export async function uploadWalkthroughRecording(args: {
       sizeBytes: blob.size,
     });
   } catch {
-    return { ok: false, reason: UNREACHABLE, retryable: true };
+    return { ok: false, reason: unreachableReason(), retryable: true };
   }
   if (!prep.ok) {
     // Already attached: an earlier try landed but its reply was lost (#598).
@@ -159,8 +160,9 @@ export async function uploadWalkthroughRecording(args: {
           xhr.status >= 200 && xhr.status < 300
             ? settle(null)
             : settle(
-                new Error(
-                  `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
+                Object.assign(
+                  new Error(`Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim()),
+                  { status: xhr.status },
                 ),
               );
         xhr.onerror = () => settle(new Error("Upload failed — check connection."));
@@ -172,7 +174,7 @@ export async function uploadWalkthroughRecording(args: {
         xhr.send(blob);
       });
     } catch (err) {
-      const reason = err instanceof Error ? err.message : "Upload failed.";
+      const reason = uploadFailureReason("Couldn\u2019t upload the recording", err);
       // A fresh upload link is asked for on the next try, so any failed PUT
       // (a dropped connection, an expired link, a storage hiccup) can retry.
       return { ok: false, reason, retryable: true };
@@ -186,7 +188,7 @@ export async function uploadWalkthroughRecording(args: {
       storagePath: prep.storagePath,
     });
   } catch {
-    return { ok: false, reason: UNREACHABLE, retryable: true };
+    return { ok: false, reason: unreachableReason(), retryable: true };
   }
   if (!finalize.ok) {
     return { ok: false, reason: finalize.reason, retryable: finalize.retryable === true };

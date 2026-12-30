@@ -552,6 +552,7 @@ export function PdfImportedAnnotationSelectionBox({
   fixed = false,
   onAngle,
   onDelete,
+  pickCount,
   onComment,
   onDuplicate,
   onMore,
@@ -573,6 +574,8 @@ export function PdfImportedAnnotationSelectionBox({
   fixed?: boolean;
   onAngle: (degrees:number)=>void;
   onDelete?: () => void;
+  /** How many are picked in all, when Nodes are picked with this mark. */
+  pickCount?: number;
   onComment?: () => void;
   onDuplicate?: () => void;
   onMore?: (point: {x: number; y: number; touch: boolean}) => void;
@@ -799,7 +802,7 @@ export function PdfImportedAnnotationSelectionBox({
         onPointerCancel={stopDrag}
       ><RotateGlyph angle={selectedAnnotation.rotation ?? 0} /></RotationHandle>}
       {(onDelete || onMore) && (
-        <SelectionQuickBar frameRef={ref} visible={showQuickBar} mark={mark} onStyle={onStyle}
+        <SelectionQuickBar frameRef={ref} visible={showQuickBar} count={pickCount} mark={mark} onStyle={onStyle}
           onComment={onComment} onDuplicate={onDuplicate} onMore={onMore}
           onDelete={onDelete} onProperties={onProperties} />
       )}

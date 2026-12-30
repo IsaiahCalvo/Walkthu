@@ -42,6 +42,7 @@ import { RecordingNote, RecordingToggleView } from "./recording-toggle-view";
 import { RecordingDockControl } from "./recording-dock-control";
 import { usePhoneDockStart } from "./phone-dock-store";
 import { recordingRoom } from "@walkthrough/shared";
+import { unreachableReason } from "@/lib/server-reach";
 import { recordingBitsPerSecond } from "@/lib/recording-quality";
 import { useBusyWork } from "./use-busy-work";
 import { useDeviceRecording } from "./use-device-recording";
@@ -52,7 +53,9 @@ import { createPortal } from "react-dom";
 // call turns that into a note.
 const UNREACHABLE = {
   ok: false as const,
-  reason: "Couldn't reach the server. Check the connection and try again.",
+  get reason() {
+    return unreachableReason();
+  },
 };
 
 // The device acts on Start, Pause and Resume at once; the server hears about

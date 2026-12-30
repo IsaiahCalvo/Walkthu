@@ -7,7 +7,7 @@
 // (phonePlanRouter.ts). When the page can't run here (no pack, another
 // bridge version, no PDF on the phone and no signal, a lost page process)
 // `onFallback` hands the screen back to the native PlanView.
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type Ref } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref } from "react";
 import { ActivityIndicator, Keyboard, Platform, View, type KeyboardEvent } from "react-native";
 import { WebView } from "react-native-webview";
 import {
@@ -113,6 +113,8 @@ export type EnginePlanViewProps = {
   onHistoryState?: (state: { canUndo: boolean; canRedo: boolean }) => void;
   onHaptic?: (kind: WebToNativePayloads["haptic"]["kind"]) => void;
   onFallback: (reason: EngineFallbackReason, detail?: string) => void;
+  /** The plan as the phone already has it (its page pictures, Nodes and marks), shown until the page has drawn. */
+  standIn?: ReactNode;
   /** The View card's zoom and fit, answered by the engine. */
   zoomControls?: Ref<PlanZoomControls | null>;
 };
@@ -514,8 +516,9 @@ export function EnginePlanView(props: EnginePlanViewProps) {
         />
       ) : null}
       {!painted ? (
-        <View pointerEvents="none" style={styles.cover}>
-          <ActivityIndicator color={colors.inkMuted} />
+        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          style={props.standIn ? styles.standIn : styles.cover}>
+          {props.standIn ?? <ActivityIndicator color={colors.inkMuted} />}
         </View>
       ) : null}
     </View>
@@ -525,5 +528,6 @@ export function EnginePlanView(props: EnginePlanViewProps) {
 // Plain style objects: nothing of React Native runs while this module loads.
 const styles = {
   fill: { flex: 1 },
+  standIn: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
   cover: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center" },
 } as const;

@@ -8,7 +8,7 @@ import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
 import { useHoldOpenWalk } from "@/lib/open-walk-lock";
 import { OpeningNameProvider, WalkthroughLoading } from "./walkthrough-loading";
 import { openLeftPanelWidth, rememberFirstPage, rememberFirstPagePlace } from "./first-page-height";
-import { laidOutPageBox, openingPicture, type PageBox } from "./opening-picture";
+import { laidOutPageBox, openingPicture, pageShapes, type PageBox } from "./opening-picture";
 import { selectedBootstrapPreview } from "./walkthrough-bootstrap-preview";
 
 type WalkthroughViewerComponent =
@@ -32,6 +32,7 @@ export function DeferredWalkthroughViewer(props: Props) {
   useHoldOpenWalk(props.initialData.id);
   const previewUrl = firstActivePreviewUrl(props.initialData);
   const [picture] = useState(() => openingPicture(props.initialData.id, props.initialData));
+  const [shapes] = useState(() => pageShapes(props.initialData));
   const noCover = previewUrl === null || picture === "no";
   const [handoffReady, setHandoffReady] = useState(noCover);
   // Once the page is laid out behind the cover its picture stands exactly on it.
@@ -135,6 +136,7 @@ export function DeferredWalkthroughViewer(props: Props) {
             walkthroughId={props.initialData.id}
             previewUrl={picture === "fit" || pageBox ? previewUrl : undefined}
             pageBox={pageBox}
+            shapes={shapes}
             onPreviewError={() => setHandoffReady(true)}
           />
         </div>

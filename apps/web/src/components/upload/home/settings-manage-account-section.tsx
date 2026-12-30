@@ -14,9 +14,9 @@ import { useSuiteCheckout, useSuitePlanLine, useSuitePlanSync, useTrialUsed } fr
 /** The plan by name, for the phone app (Survey's native-plan-status card). */
 function PlanName({ plan, company }: { plan: AccountPlan; company?: string }) {
   return (
-    <div data-testid="native-plan-status" className="rounded-[8px] p-4" style={{ border: "1px solid var(--border-strong)" }}>
-      <p className="text-[14px] font-bold">{PLAN_CONFIGS[plan].name}</p>
-      <p className="mt-1 text-[12px] text-[var(--text-3)]">{company ? `Through ${company}` : "Current plan"}</p>
+    <div data-testid="native-plan-status" className="rounded-[10px] border-2 border-[var(--accent)] bg-[var(--panel-well)] p-4">
+      <p className="mb-4 border-b border-[var(--rule)] pb-5 text-[14px] font-bold">{PLAN_CONFIGS[plan].name} plan</p>
+      <p className="text-[13px] text-[var(--text-3)]">{company ? `Through ${company}` : "Current plan"}</p>
     </div>
   );
 }

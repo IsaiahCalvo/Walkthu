@@ -67,7 +67,7 @@ describe("Walkthru's photo viewer wears Survey's look (KAL-925)", () => {
     const fail = () => {
       const lost = image();
       fireEvent.error(lost);
-      expect(screen.getByRole("alert")).toHaveTextContent("Couldn’t open this photo. Check your connection and try again.");
+      expect(screen.getByRole("alert")).toHaveTextContent("Couldn’t open this photo. Try again.");
       return lost;
     };
     const asked = (lost: HTMLElement) => {

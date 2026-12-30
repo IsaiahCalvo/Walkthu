@@ -10,13 +10,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HoldStill } from "@/components/hold-still";
 import { useAuthDialog } from "@/components/auth/auth-dialog";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
-import { DialogExitHost } from "@/components/dialog-presence";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { closeTabAndActivateFallback, closeTabsAndActivateFallback } from "@/components/tab-shell/tab-shell-close";
 import { GUEST_TABS_OWNER, loadTabsFromStorage, useTabState, type TabId } from "@/components/tab-shell/tab-state";
 import { TabStrip } from "@/components/tab-shell/tab-strip";
 import { useDisableNativeZoom } from "@/components/tab-shell/use-disable-native-zoom";
-import { homeLayerPresence, layerPresence, useLayerFadeOver } from "@/components/tab-shell/use-layer-fade-over";
+import { homeLayerPresence, layerPresence, screenSlidingOut, useLayerFadeOver } from "@/components/tab-shell/use-layer-fade-over";
 import { OpeningNameProvider, WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
 import { HomeIndex, type HomeDevice } from "@/components/upload/home/home-index";
 import type { HomeLabels } from "@/components/upload/home/home-labels";
@@ -29,7 +28,6 @@ import { NewDocumentDialog } from "@/components/upload/home/new-document-dialog"
 import { SurveyToasts, ToastsShownAboveProvider } from "@/components/viewer/survey-toasts";
 import { NewDocumentPicker } from "@/components/upload/home/new-document-picker";
 import { OverWalk, homeWindowOf } from "@/components/home-over-walk";
-import { SettingsView } from "@/components/upload/home/settings-view";
 import { saveBlob } from "@/components/viewer/export-download";
 import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
 import { useExitPresence } from "@/components/viewer/use-exit-presence";
@@ -62,7 +60,9 @@ import {
 } from "./device-home-parts";
 import { DevicePhoneHome } from "./device-phone-home";
 import { fileAddress, fileIdFromLocation } from "./file-address";
-import { goSignIn } from "./sign-in-link";
+import { GuestSettings } from "./guest-settings";
+import { goSignIn, signInToSave } from "./sign-in-link";
+import { loadFailedWords } from "@/lib/unplanned-failure-words";
 
 const Viewer = dynamic(
   () => import("@/components/viewer/walkthrough-viewer").then((mod) => mod.WalkthroughViewer),
@@ -360,7 +360,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
     setSampleBusy(true);
     const file = await sampleDrawing();
     if (file) await addFiles([file]);
-    else showToast({ kind: "error", text: "Couldn’t open the sample drawing. Check your connection and try again." });
+    else showToast({ kind: "error", text: loadFailedWords("Couldn’t open the sample drawing") });
     setSampleBusy(false);
   }, [addFiles, sampleBusy, showToast]);
 
@@ -382,6 +382,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
   const layersRef = useRef<HTMLDivElement>(null);
   const activeLayer = activeId ?? HOME_LAYER;
   const leavingLayer = useLayerFadeOver(activeLayer, layersRef, HOME_LAYER, files !== null);
+  const slidingOut = screenSlidingOut(leavingLayer, activeLayer, HOME_LAYER);
   const homeLayer = homeLayerPresence(HOME_LAYER, activeLayer, leavingLayer);
   const [storageAsked, setStorageAsked] = useState(false);
   const frame = useMemo(() => ({
@@ -424,6 +425,11 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
           >
             {phone ? (
               <DevicePhoneHome
+                overWalk={activeId !== null}
+                section={section}
+                onSection={setSection}
+                storageAsked={storageAsked}
+                onStorage={setStorageAsked}
                 files={files}
                 busy={busy}
                 onOpen={openFile}
@@ -471,7 +477,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
                     logTag="[device:viewer-load-failed]"
                   >
                     <OpeningNameProvider value={open.details.name}>
-                      <Viewer initialData={open.details} mode="edit" isActive={id === activeId} />
+                      <Viewer initialData={open.details} mode="edit" isActive={id === activeId || id === slidingOut} />
                     </OpeningNameProvider>
                   </DynamicLoadErrorBoundary>
                 ) : (
@@ -540,7 +546,6 @@ function GuestPages({
   // Settings opens over the page you were on.
   const [listSection, setListSection] = useState<Exclude<HomeSection, "settings">>(section === "settings" ? "home" : section);
   if (section !== "settings" && section !== listSection) setListSection(section);
-  const [settingsShown] = useExitPresence(section === "settings", DIALOG_EXIT_MS);
 
   const [importing, setImporting] = useState(false);
   const picker = storageAsked ? "storage" : importing ? "new" : null;
@@ -558,7 +563,7 @@ function GuestPages({
       if (key === "open") onOpen(row.id, row.name);
       else if (key === "rename") onRename(row.id, row.name);
       else if (key === "download") void onDownload([row]);
-      else if (key === "save") goSignIn();
+      else if (key === "save") signInToSave(row.id);
       else if (key === "delete") remove([row]);
     },
     onShare: () => ask(NEEDS_ACCOUNT),
@@ -613,19 +618,7 @@ function GuestPages({
           uploading={busy}
         /></HoldStill>
       </div>
-      {settingsShown ? (
-        <OverWalk on={overWalk}>
-        <DialogExitHost onBack={section === "settings" ? () => onSection(listSection) : undefined}>
-          <SettingsView
-            leaving={section !== "settings"}
-            user={null}
-            workspace={null}
-            onSignIn={goSignIn}
-            onClose={() => onSection(listSection)}
-          />
-        </DialogExitHost>
-        </OverWalk>
-      ) : null}
+      <GuestSettings open={section === "settings"} overWalk={overWalk} onClose={() => onSection(listSection)} />
       {pickerShown || picker ? (
         <OverWalk on={overWalk}>
         <NewDocumentPicker

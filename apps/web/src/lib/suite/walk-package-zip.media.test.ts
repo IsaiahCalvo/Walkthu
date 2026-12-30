@@ -134,3 +134,24 @@ describe("Send to Plot carries a device's recordings (#742)", () => {
     expect(pkg.notes?.join(" ")).toContain("1 photo or video would make this file too big to open in Plot, so it is left out. It stays in Walkthru.");
   }, 30_000);
 });
+
+describe("the file says which media it could not take (KAL-1055)", () => {
+  const whole = input();
+  const unread = async (path: string) => (path.endsWith("m-video.mp4") ? null : whole.download(path));
+  const leftOut = async (over: Partial<WalkPackageZipInput>) => (await open((await writeWalkPackageZip({ ...input(), ...over })).bytes)).pkg.mediaLeftOut;
+
+  it("names none when all went", async () => {
+    expect(await leftOut({})).toEqual([]);
+  });
+
+  it("names one that could not be read, by its own id and the id it came with from a job", async () => {
+    expect(await leftOut({ download: unread })).toEqual(["m-video"]);
+    const media = (whole.media ?? []).map((one) => (one.id === "m-video" ? { ...one, clientId: "job:v-first" } : one));
+    expect(await leftOut({ download: unread, media })).toEqual(["m-video", "v-first"]);
+  });
+
+  it("says nothing when the list itself may miss some", async () => {
+    expect(await leftOut({ media: [], mediaUnreadable: true })).toBeUndefined();
+    expect(await leftOut({ mediaMayMiss: true })).toBeUndefined();
+  });
+});

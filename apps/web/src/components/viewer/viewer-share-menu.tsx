@@ -1,7 +1,7 @@
 "use client";
 
 import { leavingProps, useExitPresence } from "./use-exit-presence";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { useBackLayer } from "@/lib/back-layer";
 import { watchLightPopover } from "@/lib/dismiss-rules";
@@ -32,11 +32,12 @@ import { useViewerSaveBack } from "./viewer-save-back";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { useIsDeviceFile, useViewerMode } from "./viewer-mode";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
-import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom, railMenuMaxHeight } from "./phone-rail-look";
+import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, useRailMenuPlace } from "./phone-rail-look";
 import "./phone-rail.css";
 import { useScrollEdges } from "./scroll-more-hint";
 import { FilePdfRowIcon, ListRowIcon, SHARE_MENU_ROW, ShareMenuSeparator, ShareRowIcon, SpreadsheetRowIcon } from "./share-menu-icons";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 
 type Props = {
@@ -63,8 +64,6 @@ export function ViewerShareMenu({
 }: Props) {
   const rail = placement === "rail";
   const [menuOpen, setMenuOpen] = useState(false);
-  const [railBottom, setRailBottom] = useState<number | null>(null);
-  const [railMaxHeight, setRailMaxHeight] = useState<number | null>(null);
   // On the phone the back gesture closes the menu first (Survey's useBackLayer).
   useBackLayer(rail && menuOpen, () => setMenuOpen(false));
   // The menu slides back up and fades on the menu exit time when it closes.
@@ -76,7 +75,7 @@ export function ViewerShareMenu({
   const csvPending = useRef(false);
   const [pendingFormat, setPendingFormat] = useState<"xlsx" | "csv" | null>(null);
   const csvBusy = pendingFormat !== null;
-  const [csvError, setCsvError] = useState<string | null>(null);
+  const [csvError, setCsvError] = useState<{ excel: boolean; words: string } | null>(null);
   const csvUrl = `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list`;
 
   async function exportNodeList(event: MouseEvent<HTMLAnchorElement>) {
@@ -86,14 +85,16 @@ export function ViewerShareMenu({
     csvPending.current = true;
     setPendingFormat(excel ? "xlsx" : "csv");
     setCsvError(null);
+    const what = excel ? "Could not make the Excel file" : "Could not export the node list";
     try {
       const { response, notSent } = await fetchWalkFile(walkthroughId, excel ? "node-list?format=xlsx" : "node-list");
       if (response.status === 401) {
-        setCsvError("Sign in to export the node list.");
+        setCsvError({ excel, words: excel ? "Sign in to export the Excel file." : "Sign in to export the node list." });
         return;
       }
       if (!response.ok || !response.headers.get("content-type")?.startsWith(excel ? XLSX_CONTENT_TYPE : "text/csv")) {
-        throw new Error("Node list download failed");
+        setCsvError({ excel, words: failureWords(what, { status: response.status }) });
+        return;
       }
       const filename = fileNameFrom(response.headers.get("content-disposition"))
         ?? nodeListFileName(title).replace(/\.csv$/, excel ? ".xlsx" : ".csv");
@@ -102,7 +103,7 @@ export function ViewerShareMenu({
       if (notSent) showToast(notSent, "warn");
       setMenuOpen(false);
     } catch (caught) {
-      setCsvError(unplannedFailureWords("Could not export the node list", caught));
+      setCsvError({ excel, words: unplannedFailureWords(what, caught) });
     } finally {
       csvPending.current = false;
       setPendingFormat(null);
@@ -179,11 +180,7 @@ export function ViewerShareMenu({
   }, [deviceFile, walkthroughId]);
 
   // Beside its button, however it was opened (a tap, or ?share=1 above).
-  useLayoutEffect(() => {
-    if (!rail || !menuOpen) return;
-    setRailBottom(railMenuBottom(triggerRef.current));
-    setRailMaxHeight(railMenuMaxHeight(triggerRef.current));
-  }, [menuOpen, rail]);
+  useRailMenuPlace(rail && menuShown, menuRef, triggerRef);
 
   // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
   // the menu and still does its job (R1), a press on the bare page only
@@ -243,10 +240,10 @@ export function ViewerShareMenu({
             // export menu does. A short screen scrolls the menu, not the page.
             // As wide as its longest row, as Survey's, so no label wraps
             // (#900); never wider than the screen.
-            // On the phone's rail it opens beside its button instead, bottom
-            // edges lined up, as Survey's phone rail menus do.
+            // On the phone's rail it opens beside its button instead
+            // (useRailMenuPlace), as Survey's phone rail menus do.
             data-placement={placement}
-            style={rail ? { left: RAIL_MENU_LEFT, bottom: railBottom ?? 8, maxHeight: railMaxHeight ?? undefined } : undefined}
+            style={rail ? { left: RAIL_MENU_LEFT } : undefined}
             className={`${rail
               ? "fixed max-w-[calc(100vw-60px)]"
               : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))] [&_.menu-row>svg]:h-3.5 [&_.menu-row>svg]:w-3.5 [&_.menu-row>svg]:text-[var(--text-3)]"
@@ -292,6 +289,7 @@ export function ViewerShareMenu({
                   {pendingFormat === "xlsx" ? <Spinner className="shrink-0" /> : <SpreadsheetRowIcon />}
                   Export Excel (.xlsx)
                 </a>
+                {csvError?.excel ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError.words}</p> : null}
                 <a
                   role="menuitem"
                   href={csvBusy ? undefined : csvUrl}
@@ -305,7 +303,7 @@ export function ViewerShareMenu({
                   {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <ListRowIcon />}
                   Export node list (.csv)
                 </a>
-                {csvError ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError}</p> : null}
+                {csvError && !csvError.excel ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError.words}</p> : null}
                 {/* Empty with the clouds off: its line goes with it. */}
                 <ShareMenuSeparator />
                 {/* As wide as its longest row can be, so the menu holds still when a row's words change. */}
@@ -339,6 +337,8 @@ export function ViewerShareMenu({
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             onClick={(_event) => {
+              // What failed last time is not news the next time it opens.
+              if (!menuOpen) setCsvError(null);
               setMenuOpen((open) => !open);
             }}
             className={`${rail ? PHONE_RAIL_BUTTON : TOP_BAR_BUTTON} relative`}

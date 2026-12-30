@@ -1,6 +1,6 @@
 # Record starts the phone's own recorder; Stop keeps the take, with the voice
 # settings. The emulator has no microphone, so its loudness proves nothing.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: 3-record
 ---
 - runFlow: parts/home.yaml

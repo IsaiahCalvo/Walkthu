@@ -92,7 +92,7 @@ export function TemplateEditorHeader({
               aria-label="Template name"
               aria-invalid={Boolean(shownHint) || undefined}
               aria-describedby={shownHint ? "template-rename-hint" : undefined}
-              className="inline-block w-auto max-w-full origin-left bg-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] focus:outline-none"
+              className={`block w-auto max-w-full origin-left bg-transparent p-0 pb-[2px] font-bold leading-[1.2] focus:outline-none ${phone ? "text-[18px]! tracking-[-0.4px]" : "text-[22px] tracking-[-0.6px]"}`}
               style={
                 {
                   borderBottom: `1px solid ${shownHint ? "var(--destructive)" : "var(--accent)"}`,
@@ -197,7 +197,8 @@ function DescriptionField({
           }
         }}
         onBlur={() => finish(true)}
-        className="mt-1 block w-full min-w-0 bg-transparent p-0 pb-[2px] text-[12px] leading-[1.5] outline-none placeholder:text-[var(--ink-quiet)] phone:text-[16px]"
+        // As tall as the words it stands in for, so nothing under it moves.
+        className="mt-1 block w-full min-w-0 bg-transparent p-0 pb-[2px] text-[12px] leading-[1.5] outline-none placeholder:text-[var(--ink-quiet)] pointer-coarse:h-[44px] phone:h-[44px] phone:text-[16px]"
         style={{ color: "var(--ink)", borderBottom: "1px solid var(--accent)" }}
       />
     );

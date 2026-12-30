@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
+import { OverWalk } from "@/components/home-over-walk";
 import { useExitPresence } from "@/components/viewer/use-exit-presence";
 import { useBackLayer } from "@/lib/back-layer";
 import type { DeviceWalkthrough } from "@/lib/device-walkthrough/model";
@@ -25,7 +26,7 @@ import { HomeEmptyState } from "@/components/upload/home/home-empty-state";
 import { relativeTime } from "@/components/upload/home/home-formatters";
 import { HomeRowMenu, useRowMenu } from "@/components/upload/home/home-row-menu";
 import { HomeSearchField } from "@/components/upload/home/home-search-field";
-import { EditorialSidebar } from "@/components/upload/home/home-sidebar";
+import { EditorialSidebar, ProfileMenu } from "@/components/upload/home/home-sidebar";
 import { sortHomeWalkthroughs, type HomeSort } from "@/components/upload/home/home-sort";
 import { useHomeToast, type HomeToast } from "@/components/upload/home/home-toast";
 import type { HomeSection, Walkthrough } from "@/components/upload/home/home-types";
@@ -50,11 +51,17 @@ import {
   useDeleteWithUndo,
   useFirstPagePictures,
 } from "./device-home-parts";
-import { SignInLink, goSignIn } from "./sign-in-link";
+import { GuestSettings } from "./guest-settings";
+import { goSignIn, signInToSave } from "./sign-in-link";
 
 const MENU_ITEMS = deviceMenuItems();
 
 export function DevicePhoneHome({
+  overWalk,
+  section,
+  onSection,
+  storageAsked,
+  onStorage,
   files,
   busy,
   onOpen,
@@ -62,6 +69,13 @@ export function DevicePhoneHome({
   onRename,
   onDelete,
 }: {
+  /** A walk is on screen: Settings and Connected Storage open over it. */
+  overWalk: boolean;
+  section: HomeSection;
+  onSection: (section: HomeSection) => void;
+  /** Connected Storage, asked for from the account menu, here or in a walk. */
+  storageAsked: boolean;
+  onStorage: (open: boolean) => void;
   /** Null while the device's list is still read. */
   files: DeviceWalkthrough[] | null;
   /** A picked file is being read in. */
@@ -72,7 +86,10 @@ export function DevicePhoneHome({
   /** Takes them off this device for good. */
   onDelete: (ids: string[]) => Promise<void> | void;
 }) {
-  const [section, setSection] = useState<HomeSection>("home");
+  // Settings opens over the page you were on.
+  const [listSection, setListSection] = useState<Exclude<HomeSection, "settings">>(section === "settings" ? "home" : section);
+  if (section !== "settings" && section !== listSection) setListSection(section);
+  const [storageShown] = useExitPresence(storageAsked, DIALOG_EXIT_MS);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const tabs = useHomeTabsNav();
   const toast = useHomeToast();
@@ -83,17 +100,17 @@ export function DevicePhoneHome({
   return (
     <div className="viewer-editorial relative flex h-full min-h-0 flex-col bg-[var(--paper-deep)] text-[13px] leading-[1.4] text-[var(--ink)]" data-testid="device-home">
       <EditorialSidebar
-        section={section}
-        onChange={setSection}
+        section={listSection}
+        onChange={onSection}
         walkthroughCount={files?.length ?? 0}
         phoneHeaderSlotRef={setSlot}
-        guest={<SignInLink className="flex h-7 items-center rounded-[6px] border border-[var(--accent)] px-3 text-[12px] font-bold leading-none text-[var(--accent)] relative after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']" />}
+        guest={<ProfileMenu user={null} onChange={onSection} onStorage={() => onStorage(true)} />}
       />
       {/* Documents stays mounted under the other tabs, as signed in: its
           search, its picks and a delete's Undo last. */}
       <DeviceDocuments
-        hidden={section !== "home"}
-        slot={section === "home" ? slot : null}
+        hidden={listSection !== "home"}
+        slot={listSection === "home" ? slot : null}
         files={files}
         busy={busy}
         onOpen={onOpen}
@@ -103,10 +120,22 @@ export function DevicePhoneHome({
         onProject={() => ask(PROJECTS_NEED_ACCOUNT)}
         toast={toast}
       />
-      {section === "projects" || section === "templates" || section === "archive" ? (
-        <DeviceSection key={section} section={section} slot={slot} ask={ask} onDocuments={() => setSection("home")} />
+      {listSection === "home" ? null : (
+        <DeviceSection key={listSection} section={listSection} slot={slot} ask={ask} onDocuments={() => onSection("home")} />
+      )}
+      {tabs ? <PhoneHomeTabs section={listSection} onChange={onSection} /> : null}
+      <GuestSettings open={section === "settings"} overWalk={overWalk} onClose={() => onSection(listSection)} />
+      {storageShown || storageAsked ? (
+        <OverWalk on={overWalk}>
+          <NewDocumentPicker
+            open={storageAsked}
+            storageOnly
+            onClose={() => onStorage(false)}
+            onFile={(file) => void onAddFile(file)}
+            onSignIn={goSignIn}
+          />
+        </OverWalk>
       ) : null}
-      {tabs ? <PhoneHomeTabs section={section} onChange={setSection} /> : null}
       {toast.node}
     </div>
   );
@@ -264,7 +293,7 @@ function DeviceDocuments({
           if (!menu) return;
           if (key === "open") onOpen(menu.row.id, menu.row.name);
           else if (key === "rename") onRename(menu.row.id, menu.row.name);
-          else if (key === "save") goSignIn();
+          else if (key === "save") signInToSave(menu.row.id);
           else remove([menu.row]);
         }}
       />

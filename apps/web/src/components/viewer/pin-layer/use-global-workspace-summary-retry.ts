@@ -4,6 +4,7 @@ import { useState } from "react";
 import { generateMeetingNotesForTranscriptAction } from "@/app/actions/meeting-note-actions";
 import type { UserPreferences } from "@/lib/user-preferences";
 import type { TranscriptInsightRecord, TranscriptRecord } from "@/lib/walkthroughs";
+import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 
 export type SummaryRetryState = {
   /** The recording has a transcript, but no engine wrote its Summary (#794). */
@@ -42,7 +43,7 @@ export function useGlobalWorkspaceSummaryRetry({
     if (!transcript?.recording_id || writing) return;
     const transcriptId = transcript.id;
     setRun({ transcriptId, error: null });
-    let error = "The Summary could not be written. Check your connection and retry.";
+    let error: string;
     try {
       const result = await generateMeetingNotesForTranscriptAction({
         walkthroughId,
@@ -56,8 +57,8 @@ export function useGlobalWorkspaceSummaryRetry({
         return;
       }
       error = (result.ok ? result.failureReason : result.reason) ?? "The Summary could not be written.";
-    } catch {
-      // Offline or the server is down: the line above says so.
+    } catch (caught) {
+      error = unplannedFailureWords("The Summary could not be written", caught);
     }
     setRun((now) => (now?.transcriptId === transcriptId ? { transcriptId, error } : now));
   }

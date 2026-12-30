@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -21,6 +22,7 @@ vi.mock("@/lib/device-walkthrough/store", async (original) => ({
 }));
 
 import type { DeviceWalkthrough } from "@/lib/device-walkthrough/model";
+import type { HomeSection } from "@/components/upload/home/home-types";
 import { DevicePhoneHome } from "./device-phone-home";
 
 const file = (id: string, name: string) => ({
@@ -34,10 +36,16 @@ const file = (id: string, name: string) => ({
 function show(files: DeviceWalkthrough[]) {
   const onDelete = vi.fn();
   const onOpen = vi.fn();
-  render(
-    <DevicePhoneHome files={files} busy={false}
-      onOpen={onOpen} onAddFile={() => {}} onRename={() => {}} onDelete={onDelete} />,
-  );
+  function Home() {
+    const [section, setSection] = useState<HomeSection>("home");
+    const [storage, setStorage] = useState(false);
+    return (
+      <DevicePhoneHome files={files} busy={false} overWalk={false} section={section} onSection={setSection}
+        storageAsked={storage} onStorage={setStorage}
+        onOpen={onOpen} onAddFile={() => {}} onRename={() => {}} onDelete={onDelete} />
+    );
+  }
+  render(<Home />);
   return { onDelete, onOpen };
 }
 
@@ -85,5 +93,28 @@ describe("Home in the phone app with no account", () => {
     expect(screen.getByText("No projects yet")).toBeTruthy();
     fireEvent.click(screen.getAllByRole("button", { name: "New project" })[0]);
     expect(screen.getByText(/Projects need a free account/)).toBeTruthy();
+  });
+
+  it("has a page behind every tab, Library too", () => {
+    show([]);
+    const tabs = within(screen.getByTestId("phone-home-tabs"));
+    for (const [tab, words] of [["Projects", "No projects yet"], ["Templates", "No templates yet"], ["Library", "Your library is empty"]]) {
+      fireEvent.click(tabs.getByRole("button", { name: tab }));
+      expect(screen.getByText(words)).toBeTruthy();
+    }
+  });
+
+  it("opens the account menu, Archive and Settings from the Guest face", async () => {
+    show([]);
+    const openMenu = () => fireEvent.click(screen.getByRole("button", { name: "Open account menu" }));
+    openMenu();
+    expect(screen.getByRole("menuitem", { name: "Sign in" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Archive" }));
+    expect(screen.getByText("Nothing in Archive")).toBeTruthy();
+    openMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Settings / Account" }));
+    expect(await screen.findByRole("dialog", { name: /Settings/ })).toBeTruthy();
+    // It stands over the page it was asked for from.
+    expect(screen.getByText("Nothing in Archive")).toBeTruthy();
   });
 });

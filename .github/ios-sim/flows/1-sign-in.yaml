@@ -4,12 +4,10 @@
 appId: host.exp.Exponent
 name: 1-sign-in
 ---
-- openLink: exp://127.0.0.1:8081
 - runFlow:
-    when:
-      visible: "Open"
-    commands:
-      - tapOn: "Open"
+    file: parts/open-app.yaml
+    env:
+      READY: "New / Import|Continue"
 - extendedWaitUntil:
     visible: "New / Import|Continue"
     timeout: 90000
@@ -20,7 +18,10 @@ name: 1-sign-in
       notVisible: "New / Import|Continue"
     commands:
       - stopApp
-      - openLink: exp://127.0.0.1:8081
+      - runFlow:
+          file: parts/open-app.yaml
+          env:
+            READY: "New / Import|Continue"
       - extendedWaitUntil:
           visible: "New / Import|Continue"
           timeout: 120000
@@ -33,6 +34,8 @@ name: 1-sign-in
 - extendedWaitUntil:
     visible: "New / Import"
     timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: 1-no-account
 # In Light the phone's own clock turns dark with the app.
 - runScript:
@@ -40,36 +43,43 @@ name: 1-sign-in
     env:
       SWITCH: look-light
 - stopApp
-- openLink: exp://127.0.0.1:8081
 - runFlow:
-    when:
-      visible: "Open"
-    commands:
-      - tapOn: "Open"
+    file: parts/open-app.yaml
+    env:
+      READY: "New / Import"
 - extendedWaitUntil:
     visible: "New / Import"
     timeout: 120000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 1-light
+- runFlow: parts/sign-in.yaml
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 1-welcome-light
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "New / Import"
+    timeout: 15000
 - runScript:
     file: switch.js
     env:
       SWITCH: look-dark
 - stopApp
-- openLink: exp://127.0.0.1:8081
 - runFlow:
-    when:
-      visible: "Open"
-    commands:
-      - tapOn: "Open"
+    file: parts/open-app.yaml
+    env:
+      READY: "New / Import"
 - extendedWaitUntil:
     visible: "New / Import"
     timeout: 120000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 1-dark-again
-- tapOn: "Sign in"
+- runFlow: parts/sign-in.yaml
 - extendedWaitUntil:
     visible: "Welcome back"
     timeout: 30000
@@ -80,7 +90,7 @@ name: 1-sign-in
     visible: "New / Import"
     timeout: 15000
 - assertNotVisible: "Welcome back"
-- tapOn: "Sign in"
+- runFlow: parts/sign-in.yaml
 - extendedWaitUntil:
     visible: "Welcome back"
     timeout: 30000

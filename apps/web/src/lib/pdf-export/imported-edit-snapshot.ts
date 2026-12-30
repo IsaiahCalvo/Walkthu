@@ -80,7 +80,7 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
     signal,
     byteBudget: activeBudget,
     fetchImpl: transport.fetchImpl,
-    failureMessage: "Could not load confirmed imported PDF edits for this PDF.",
+    failureMessage: "Could not load the edits to this PDF’s own marks.",
   });
   throwIfPdfExportAborted(signal);
   if (data.length > PDF_EXPORT_LIMITS.maxAnnotations) {
@@ -99,7 +99,7 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
       row.source_asset_id !== sourceAssetId ||
       !isImportedPdfAnnotationEditPageIndex(row.page_index)
     ) {
-      throw new PdfExportError("Confirmed imported PDF edits contain invalid data.");
+      throw new PdfExportError("Some edits to this PDF’s own marks could not be read.");
     }
     const parsed = parsePersistedImportedPdfAnnotationEdit({
       sourceId: row.source_annotation_id,
@@ -118,7 +118,7 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
       updatedAt: row.updated_at,
     });
     if (!parsed) {
-      throw new PdfExportError("Confirmed imported PDF edits contain invalid data.");
+      throw new PdfExportError("Some edits to this PDF’s own marks could not be read.");
     }
     if (!PDFJS_INDIRECT_ANNOTATION_ID.test(parsed.copySourceId ?? parsed.sourceId)) {
       throw new PdfExportError(
@@ -127,7 +127,7 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
     }
     const identity = `${row.page_index}:${parsed.sourceId}`;
     if (identities.has(identity)) {
-      throw new PdfExportError("Confirmed imported PDF edits contain duplicates.");
+      throw new PdfExportError("Some edits to this PDF’s own marks could not be read.");
     }
     identities.add(identity);
     return {

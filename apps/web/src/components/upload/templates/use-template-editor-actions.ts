@@ -51,7 +51,7 @@ import {
   pickUniqueRingColor,
 } from "./template-node-appearance";
 import { retryWhileOnline } from "@/lib/retry-while-online";
-import { isUnreachable, orUnreachable } from "@/lib/server-reach";
+import { isUnreachable, keptWords, orUnreachable, refusalWords } from "@/lib/server-reach";
 import { NAME_BLANK_HINT } from "./template-panel-model";
 import {
   flushPendingTemplateEdits,
@@ -347,6 +347,8 @@ export function useTemplateEditorActions({
 
   // Edits kept on this device while the connection was down: show them, and
   // send them now and whenever the connection comes back.
+  // Said once: the next edit that waits has nothing new to say (KAL-1018).
+  const toldKeptRef = useRef(false);
   useEffect(() => {
     let alive = true;
     const forget = (edit: PendingTemplateEdit, reason: string) => {
@@ -374,6 +376,7 @@ export function useTemplateEditorActions({
     };
     const flush = () => {
       void flushPendingTemplateEdits({ ...TEMPLATE_EDIT_ACTIONS, onRefused: forget }).then((sent) => {
+        if (sent > 0) toldKeptRef.current = false;
         if (alive && sent > 0) refreshRef.current();
       });
     };
@@ -419,7 +422,7 @@ export function useTemplateEditorActions({
     const result = await orUnreachable(listTemplateLibrarySharesAction());
     setLoadingIncomingShares(false);
     if (!result.ok) {
-      setError(result.reason);
+      setError(refusalWords("Couldn’t load the templates shared with you", result));
       return;
     }
     setIncomingShares(result.shares);
@@ -521,7 +524,7 @@ export function useTemplateEditorActions({
         ),
       );
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords("Couldn’t create that template", result));
         if (isTemplateLimitError(result.reason)) {
           setCreating(false);
           setNewName("");
@@ -584,7 +587,7 @@ export function useTemplateEditorActions({
       setError(null);
       const result = await orUnreachable(duplicateTemplatesAction(ids));
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords(ids.length === 1 ? "Couldn’t copy that template" : "Couldn’t copy those templates", result));
         return;
       }
       setSelectedTemplateIds([]);
@@ -605,7 +608,7 @@ export function useTemplateEditorActions({
         setError(null);
         const result = await orUnreachable(deleteTemplatesAction(ids));
         if (!result.ok) {
-          setError(result.reason);
+          setError(refusalWords(ids.length === 1 ? "Couldn’t delete that template" : "Couldn’t delete those templates", result));
           resolve([]);
           return;
         }
@@ -634,7 +637,7 @@ export function useTemplateEditorActions({
     startTransition(async () => {
       const result = await orUnreachable(restoreTemplatesAction(ids));
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords(ids.length === 1 ? "Couldn’t bring that template back" : "Couldn’t bring those templates back", result));
         return;
       }
       if (ids.length === 1) pickNewTemplate(ids[0]!);
@@ -671,7 +674,7 @@ export function useTemplateEditorActions({
       setError(null);
       const result = await orUnreachable(duplicateTemplateNodeTypesAction(ids));
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords(ids.length === 1 ? "Couldn’t copy that Category" : "Couldn’t copy those Categories", result));
         return;
       }
       setSelectedCategoryIds([]);
@@ -689,7 +692,7 @@ export function useTemplateEditorActions({
         setError(null);
         const result = await orUnreachable(deleteTemplateNodeTypesAction(ids));
         if (!result.ok) {
-          setError(result.reason);
+          setError(refusalWords(ids.length === 1 ? "Couldn’t delete that Category" : "Couldn’t delete those Categories", result));
           resolve(false);
           return;
         }
@@ -706,7 +709,7 @@ export function useTemplateEditorActions({
     startTransition(async () => {
       const result = await orUnreachable(restoreTemplateCategoriesAction({ templateId, ids }));
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords(ids.length === 1 ? "Couldn’t bring that Category back" : "Couldn’t bring those Categories back", result));
         return;
       }
       refreshEverywhere();
@@ -721,14 +724,15 @@ export function useTemplateEditorActions({
       setError(null);
       const result = await saveTemplateEdit({ kind: "category", id: typeId, fields: { categoryTypes: types } });
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords("Couldn’t save those Category Types", result));
         // A newer change is on its way: it says for itself whether it held.
         setAppearancePatches((prev) => (prev[typeId]?.category_types === types
           ? { ...prev, [typeId]: { ...prev[typeId], category_types: before } }
           : prev));
         return;
       }
-      if (!("queued" in result)) refreshEverywhere();
+      if ("queued" in result) tellKept();
+      else refreshEverywhere();
     });
   }
 
@@ -754,6 +758,10 @@ export function useTemplateEditorActions({
   useEffect(() => {
     noticeRef.current = onNotice;
   }, [onNotice]);
+  function tellKept() {
+    if (!toldKeptRef.current) noticeRef.current?.(keptWords("change"));
+    toldKeptRef.current = true;
+  }
 
   function confirmShareDialog(recipientEmail: string) {
     const dialog = shareDialog;
@@ -767,7 +775,7 @@ export function useTemplateEditorActions({
             : { kind: "category", nodeTypeId: id, recipientEmail },
         ));
         if (!result.ok) {
-          setError(result.reason);
+          setError(refusalWords(`Couldn’t share that ${dialog.kind === "template" ? "template" : "Category"}`, result));
           return;
         }
       }
@@ -808,7 +816,7 @@ export function useTemplateEditorActions({
               destinationTemplateId,
             }));
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords(`Couldn’t ${mode} ${dialog.nodeTypeIds.length === 1 ? "that Category" : "those Categories"}`, result));
         return;
       }
       setDestinationDialog(null);
@@ -823,7 +831,7 @@ export function useTemplateEditorActions({
       setError(null);
       const result = await orUnreachable(acceptTemplateLibraryShareAction({ shareId }));
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords("Couldn’t accept that template", result));
         return;
       }
       await refreshIncomingShares();
@@ -851,7 +859,7 @@ export function useTemplateEditorActions({
         destinationTemplateId,
       }));
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords("Couldn’t accept that Category", result));
         return;
       }
       setAcceptCategoryShareDialog(null);
@@ -924,7 +932,7 @@ export function useTemplateEditorActions({
         name: validated.value,
       });
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords("Couldn’t rename that template", result));
         setTemplateNamePatches((prev) => {
           if (!(tpl.id in prev)) return prev;
           const next = { ...prev };
@@ -938,7 +946,8 @@ export function useTemplateEditorActions({
         id: tpl.id,
         name: validated.value,
       });
-      if (!("queued" in result)) refreshEverywhere();
+      if ("queued" in result) tellKept();
+      else refreshEverywhere();
     });
     return true;
   }
@@ -977,7 +986,7 @@ export function useTemplateEditorActions({
     startTransition(async () => {
       const result = await saveTemplateEdit({ kind: "category", id: typeId, fields: { name } });
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords("Couldn’t rename that Category", result));
         setAppearancePatches((prev) => {
           const entry = prev[typeId];
           if (!entry || entry.name !== name) return prev;
@@ -991,7 +1000,8 @@ export function useTemplateEditorActions({
         return;
       }
       dispatchNodeTypeUpdate({ id: typeId, name });
-      if (!("queued" in result)) refreshEverywhere();
+      if ("queued" in result) tellKept();
+      else refreshEverywhere();
     });
     return true;
   }
@@ -1009,7 +1019,7 @@ export function useTemplateEditorActions({
         updateTemplateAction({ templateId: tpl.id, description: next }),
       );
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords("Couldn’t save that description", result));
         setTemplateDescriptionPatches((prev) => {
           if (!(tpl.id in prev)) return prev;
           const rest = { ...prev };
@@ -1078,7 +1088,7 @@ export function useTemplateEditorActions({
       if (!result.ok) {
         setPendingTypes((prev) => prev.filter((pendingType) => pendingType.id !== tempId));
         setSelectedTypeId((prev) => (prev === tempId ? "" : prev));
-        setError(result.reason);
+        setError(refusalWords("Couldn’t create that Category", result));
         return;
       }
       const realId = result.nodeTypeId;
@@ -1115,7 +1125,7 @@ export function useTemplateEditorActions({
         nodeTypeIds: orderedIds,
       });
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords("Couldn’t save that order", result));
         setCategoryOrderPatches((prev) => {
           const next = { ...prev };
           delete next[template.id];
@@ -1123,7 +1133,8 @@ export function useTemplateEditorActions({
         });
         return;
       }
-      if (!("queued" in result)) refreshEverywhere();
+      if ("queued" in result) tellKept();
+      else refreshEverywhere();
     });
   }
 
@@ -1186,7 +1197,8 @@ export function useTemplateEditorActions({
         iconMode: appearanceUpdate.patch.icon_mode,
         iconScale: appearanceUpdate.patch.icon_scale,
       });
-      if (!("queued" in result)) refreshEverywhere();
+      if ("queued" in result) tellKept();
+      else refreshEverywhere();
     });
   }
 

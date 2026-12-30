@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetBackLayersForTests } from "@/lib/back-layer";
 import { FloorRail } from "./floor-rail";
 import { PhoneMoreMenu, PhoneRailFoot } from "./phone-rail-foot";
-import { PHONE_RAIL_WIDTH, railMenuBottom, railMenuMaxHeight } from "./phone-rail-look";
+import { PHONE_RAIL_WIDTH, railMenuPlace } from "./phone-rail-look";
 import { setDrawInputSetting } from "./stroke-layer/draw-input-settings";
 
 vi.mock("./floor-rail-sheets-panel", () => ({ SheetsPanel: () => <div>Pages body</div> }));
@@ -247,21 +247,31 @@ describe("More at the rail's foot (Survey's phone More)", () => {
     surface.remove();
   });
 
-  it("lines a menu's bottom up with its button, never below 8px", () => {
+  it("lines a menu's bottom up with its button, never past 8px from the edge", () => {
     Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 });
     const button = document.createElement("button");
     vi.spyOn(button, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 790, 44, 50));
-    expect(railMenuBottom(button)).toBe(8);
-    expect(railMenuBottom(null)).toBeNull();
+    expect(railMenuPlace(button, 200)?.bottom).toBe(8);
+    expect(railMenuPlace(null, 200)).toBeNull();
   });
 
-  it("keeps a long rail menu under the top bar", () => {
+  it("grows a long menu down past its button before it scrolls, and keeps it under the top bar and over the foot bar", () => {
     const rail = document.createElement("div");
     rail.dataset.testid = "floor-rail-strip";
     const button = rail.appendChild(document.createElement("button"));
-    vi.spyOn(rail, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 92, 36, 600));
-    vi.spyOn(button, "getBoundingClientRect").mockReturnValue(new DOMRect(0, window.innerHeight - 110, 36, 36));
-    expect(railMenuMaxHeight(button)).toBe(window.innerHeight - 74 - 92 - 8);
-    expect(railMenuMaxHeight(document.createElement("button"))).toBeNull();
+    const dock = document.createElement("div");
+    dock.className = "mobile-pdf-dock";
+    document.body.append(dock);
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 667 });
+    vi.spyOn(rail, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 104, 36, 493));
+    vi.spyOn(button, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 452, 28, 28));
+    vi.spyOn(dock, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 597, 375, 70));
+    // Fits above the button: bottom edges lined up.
+    expect(railMenuPlace(button, 300)).toEqual({ bottom: 667 - 480, maxHeight: 480 - 112 });
+    // A little too tall: it grows down by what it lacks.
+    expect(railMenuPlace(button, 420)).toEqual({ bottom: 667 - 532, maxHeight: 420 });
+    // Too tall for the screen: all the room there is, then it scrolls.
+    expect(railMenuPlace(button, 700)).toEqual({ bottom: 667 - 589, maxHeight: 589 - 112 });
+    dock.remove();
   });
 });

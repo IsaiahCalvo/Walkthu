@@ -28,6 +28,9 @@ export function sendWalkTo(app: SendApp, projectId: string, walk: Pick<ProjectAs
   return sendJob(app, projectId, walk, () => makeOne(walk.id), toast);
 }
 
+/** "Sending to…" gives way to what came of it. */
+export const SEND_TOAST = "send";
+
 /** Every document in the project as one job, as Survey's project page sends it. */
 function sendWholeProject(app: SendApp, project: Pick<ProjectEntry, "id" | "name">, toast: (toast: HomeToastInput) => void) {
   return sendJob(app, project.id, project, () => makeProjectJobFile(project, makeOne), toast);
@@ -55,17 +58,17 @@ async function sendJob(
     const url = suiteTransferUrl(app, projectId, transfer);
     if (tab && !tab.closed) {
       tab.location.href = url;
-      toast({ kind: left ? "warn" : "ok", text: left || `Sent to ${name}` });
+      toast({ kind: left ? "warn" : "ok", text: left || `Sent to ${name}`, replaces: SEND_TOAST });
     } else {
       toast({
-        kind: left ? "warn" : "ok", text: `Sent to ${name}.${left ? ` ${left}` : ""}`, duration: 10_000,
+        kind: left ? "warn" : "ok", text: `Sent to ${name}.${left ? ` ${left}` : ""}`, duration: 10_000, replaces: SEND_TOAST,
         action: { label: `Open ${name}`, onClick: () => { window.open(url, "_blank", "noopener"); } },
       });
     }
     return true;
   } catch (error) {
     tab?.close();
-    toast({ kind: "error", text: failureWords(`Could not send to ${name}.`, error) });
+    toast({ kind: "error", text: failureWords(`Could not send to ${name}.`, error), replaces: SEND_TOAST });
     return false;
   }
 }

@@ -11,6 +11,7 @@ import {
   parseShellToWeb,
   readPhoneWebShellCaps,
   type ShellAppearance,
+  type ShellAskMedia,
   type ShellToWebMessage,
   type WebToShellMessage,
 } from "@walkthrough/shared";
@@ -43,7 +44,7 @@ export function tellNativeShellAppearance(appearance: ShellAppearance, win: Wind
 }
 
 /** The phone's answer to one request; null when none comes. */
-function answerTo<T extends "file-result" | "auth-result">(
+function answerTo<T extends "file-result" | "auth-result" | "ask-result">(
   win: Window,
   type: T,
   id: string,
@@ -63,6 +64,15 @@ function answerTo<T extends "file-result" | "auth-result">(
     const timer = win.setTimeout(() => finish(null), ANSWER_WAIT_MS);
     win.addEventListener(PHONE_WEB_SHELL_EVENT, onEvent);
   });
+}
+
+/** Has the phone ask for the camera or microphone. Null where the page asks by itself. */
+export function askThroughNativeShell(media: ShellAskMedia, win: Window = window): Promise<boolean> | null {
+  if (caps(win)?.asks !== true) return null;
+  const id = newId("ask");
+  const answer = answerTo(win, "ask-result", id);
+  post(win, { v: 1, type: "ask", id, media });
+  return answer.then((result) => result?.ok === true);
 }
 
 /** True when the phone app saves this page's files. */

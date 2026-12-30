@@ -44,6 +44,8 @@ export async function joinJobFiles(files: readonly Blob[], project: { id: string
   const usedIds = new Map<string, string>();
   const familyNames = new Map<string, Map<string, string>>();
   const usedMedia = new Set<string>();
+  // Only when every document says what it left out can the project say it.
+  const mediaLeftOut: string[] | null = opened.every(({ pkg }) => pkg.mediaLeftOut) ? opened.flatMap(({ pkg }) => pkg.mediaLeftOut ?? []) : null;
   const familyNotes = new Map<string, Set<string>>();
   const saidIn = (family: string) => familyNotes.get(family) ?? familyNotes.set(family, new Set()).get(family)!;
 
@@ -79,6 +81,7 @@ export async function joinJobFiles(files: readonly Blob[], project: { id: string
     }
     for (const entry of pkg.media) {
       const bytes = zip.file(entry.file);
+      if (!bytes) mediaLeftOut?.push(entry.mediaId);
       if (!bytes || usedMedia.has(entry.mediaId)) continue;
       usedMedia.add(entry.mediaId);
       out.file(entry.file, await bytes.async("uint8array"));
@@ -100,7 +103,7 @@ export async function joinJobFiles(files: readonly Blob[], project: { id: string
       ...(walkNotes.length ? { note: walkNotes.join("\n") } : {}),
       source: { app: "walkthru", nativeId: project.id },
     },
-    pages, items, ...(closets.length ? { closets } : {}), annotations, media, ...(notes.length ? { notes } : {}),
+    pages, items, ...(closets.length ? { closets } : {}), annotations, media, ...(mediaLeftOut ? { mediaLeftOut } : {}), ...(notes.length ? { notes } : {}),
   };
   out.file("package.json", JSON.stringify(joined));
   out.file("library.json", JSON.stringify([...library.values()]));

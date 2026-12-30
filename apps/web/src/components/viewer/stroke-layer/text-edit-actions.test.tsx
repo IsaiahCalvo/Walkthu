@@ -35,4 +35,9 @@ describe("the tick and cross of an open text box", () => {
     const pair = pairFor({ x: 100, y: 100, w: 200, h: 40 }, [{ x: 200, y: 300 }, { x: 200, y: 140 }]);
     expect(pair.dataset.side).toBe("above");
   });
+
+  it("keep a finger's tap from becoming a pan of the page", () => {
+    // The page's touch handling leaves alone what carries this mark (PdfjsViewerContainer).
+    expect(pairFor({ x: 100, y: 100, w: 200, h: 40 }).dataset.panInteractive).toBe("true");
+  });
 });

@@ -39,5 +39,5 @@ it("explains how to recover from a missing asset link without displaying a URL",
         storage_path: "private", original_filename: "Plan.pdf" }}
     />,
   );
-  expect(screen.getByRole("alert").textContent).toContain("reopen the drawing");
+  expect(screen.getByRole("alert").textContent).toContain("Reopen the drawing");
 });

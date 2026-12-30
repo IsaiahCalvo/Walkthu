@@ -12,7 +12,8 @@ import { ValueSelect } from "@/components/ui/value-select";
 import { isGuestLinkLive, type GuestLinkExpiry } from "@/lib/guest-links";
 import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
 import { LINK_PASSWORD_MAX, LINK_PASSWORD_MIN, typedLinkPassword } from "@/lib/link-password";
-import { orUnreachable } from "@/lib/server-reach";
+import { orUnreachable, refusalWords } from "@/lib/server-reach";
+import { LoadFailed } from "./load-failed";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useDefaultLinkExpiry } from "./use-default-link-expiry";
 import { DIALOG_INPUT, buttonClass } from "../dialog-look";
@@ -36,7 +37,7 @@ export function GuestLinksSection({
 }: {
   walkthroughId: string;
   /** The dialog's foot counts these. */
-  onLiveCount?: (count: number) => void;
+  onLiveCount?: (count: number | null) => void;
 }) {
   const editOn = useWebFeatureOn("guest-edit-links");
   const needsAccount = useGuestNeedsAccount(editOn);
@@ -51,6 +52,8 @@ export function GuestLinksSection({
   const [made, setMade] = useState<{ id: string; url: string; copied: boolean; hasPassword: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
   // The new link shows once, so it never lands out of sight below the fold.
   const madeRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -62,7 +65,8 @@ export function GuestLinksSection({
       orUnreachable(listShareLinksAction({ walkthroughId })),
       editOn ? orUnreachable(listGuestEditLinksAction({ walkthroughId })) : null,
     ]);
-    const failed = !view.ok ? view.reason : edit && !edit.ok ? edit.reason : null;
+    const refused = !view.ok ? view : edit && !edit.ok ? edit : null;
+    const failed = refused && refusalWords("Could not load the guest links", refused);
     const rows = [
       ...(view.ok ? view.active.map(viewLinkRow) : []),
       ...(edit?.ok ? edit.links.filter((link) => isGuestLinkLive(link)).map(editLinkRow) : []),
@@ -75,14 +79,15 @@ export function GuestLinksSection({
     void load().then(({ rows, failed }) => {
       if (gone) return;
       setLinks(rows);
-      setError(failed);
+      setLoadFailed(failed);
     });
     return () => {
       gone = true;
     };
-  }, [load]);
+  }, [load, round]);
 
-  const count = links.length;
+  // None when they did not load: the foot of the window then leaves them out.
+  const count = loadFailed ? null : links.length;
   useEffect(() => onLiveCount?.(count), [onLiveCount, count]);
 
   async function make() {
@@ -96,7 +101,7 @@ export function GuestLinksSection({
     const result = await makeShareLink({ walkthroughId, role, expiresIn, password: lock });
     setBusy(false);
     if (!result.ok) {
-      setError(result.reason);
+      setError(refusalWords("Could not make the guest link", result));
       return;
     }
     setPassword("");
@@ -114,7 +119,7 @@ export function GuestLinksSection({
     );
     setBusy(false);
     if (!result.ok) {
-      setError(result.reason);
+      setError(refusalWords("Could not turn the link off", result));
       return;
     }
     setMade((now) => (now?.id === link.id ? null : now));
@@ -175,6 +180,7 @@ export function GuestLinksSection({
         </div>
       ) : null}
       {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
+      {loadFailed ? <LoadFailed words={loadFailed} onRetry={() => { setLoadFailed(null); setRound((now) => now + 1); }} /> : null}
       {links.length ? (
         <ul className="grid gap-1 phone:gap-4">
           {links.map((link) => (

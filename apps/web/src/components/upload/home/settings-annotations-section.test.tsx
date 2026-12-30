@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import * as phoneLayout from "@/lib/phone-layout";
 import { readMarkSnapping } from "@/components/viewer/selection/mark-snapping";
 import { snapDrawnPoint } from "@/components/viewer/stroke-layer/draw-snap";
 import { snapRotationDegrees } from "@/components/viewer/selection/rotation";
@@ -14,6 +15,7 @@ import { AnnotationsSection } from "./settings-annotations-section";
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   localStorage.clear();
 });
 
@@ -85,4 +87,12 @@ it("keeps a text box at the size drawn once Fit text boxes to their text is off"
   const long = huggedTextBoxSizePx({ ...drawn, value: "line\n".repeat(30), keepSize: true });
   expect(long.width).toBe(300);
   expect(long.height).toBeGreaterThan(200);
+});
+
+it.each([[true, false], [false, true]])("speaks of Shift and Alt only where there are keys (phone: %s)", (phone, keys) => {
+  vi.spyOn(phoneLayout, "usePhoneLayout").mockReturnValue(phone);
+  render(<AnnotationsSection />);
+  expect(/Shift|Alt/.test(document.body.textContent ?? "")).toBe(keys);
+  expect(Boolean(screen.queryByText("Shift snap angle"))).toBe(keys);
+  expect(screen.getByText("Units")).toBeTruthy();
 });

@@ -302,8 +302,11 @@ export function PhoneSheet({
     const timer = window.setTimeout(() => {
       const sheet = sheetRef.current;
       if (!sheet || sheet.contains(document.activeElement)) return;
-      const first = sheet.querySelector<HTMLElement>("button:not(:disabled)") ?? sheet;
-      first.focus({ preventScroll: true });
+      // One you can see: the hub keeps its other panels in the page, hidden,
+      // and a hidden button takes no focus (History opened with none).
+      const first = tabStops(sheet).find((stop) => stop.tagName === "BUTTON");
+      first?.focus({ preventScroll: true });
+      if (!sheet.contains(document.activeElement)) sheet.focus({ preventScroll: true });
     }, 0);
     return () => {
       window.clearTimeout(timer);

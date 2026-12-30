@@ -18,7 +18,7 @@ export function createPdfExportSnapshotByteBudget(): PdfExportSnapshotByteBudget
       consumedBytes + bytes > PDF_EXPORT_LIMITS.maxSnapshotJsonBytes
     ) {
       throw new PdfExportError(
-        "The confirmed PDF snapshot data is too large to export safely.",
+        "This document’s marks are too large to export safely.",
       );
     }
     consumedBytes += bytes;
@@ -33,7 +33,7 @@ export function createPdfExportSnapshotByteBudget(): PdfExportSnapshotByteBudget
       try {
         bytes = new TextEncoder().encode(JSON.stringify(value)).byteLength;
       } catch {
-        throw new PdfExportError("The confirmed PDF snapshot data is invalid.");
+        throw new PdfExportError("Some of this document’s marks could not be read.");
       }
       consumeBytes(bytes);
     },
@@ -62,11 +62,11 @@ export function assertCombinedPdfExportSnapshotBounds(
         key === "photos" && Array.isArray(value) ? undefined : value),
     ).byteLength;
   } catch {
-    throw new PdfExportError("The confirmed PDF snapshot data is invalid.");
+    throw new PdfExportError("Some of this document’s marks could not be read.");
   }
   if (bytes > PDF_EXPORT_LIMITS.maxSnapshotJsonBytes) {
     throw new PdfExportError(
-      "The confirmed PDF snapshot data is too large to export safely.",
+      "This document’s marks are too large to export safely.",
     );
   }
 }

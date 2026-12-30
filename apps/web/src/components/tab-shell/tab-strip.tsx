@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import {
   closestCenter,
   DndContext,
@@ -336,12 +336,14 @@ export function TabStrip({
         />
       ) : null}
       {confirmDialog}
-      {renaming ? (
+      {/* On the page itself: a phone's bottom bar stood over its cover. */}
+      {renaming ? createPortal(
         <RenameWalkthroughDialog
           initialName={renaming.name}
           onSave={(name) => saveRename(renaming.walkthroughId, name, renaming.name)}
           onClose={() => setRenaming(null)}
-        />
+        />,
+        document.body,
       ) : null}
     </>
   );

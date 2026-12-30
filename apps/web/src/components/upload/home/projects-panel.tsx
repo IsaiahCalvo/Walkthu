@@ -32,7 +32,7 @@ import { inStoredOrder } from "./home-sortable";
 import { HomeIcon } from "./home-icons";
 import { ManageTeamDialog, type HomeAccount } from "./manage-team-dialog";
 import { ProjectSettingsDialog } from "./project-settings-dialog";
-import { APP_NAMES, SendProjectDialog, sendWalkTo, type SendApp } from "./project-send";
+import { APP_NAMES, SEND_TOAST, SendProjectDialog, sendWalkTo, type SendApp } from "./project-send";
 import { PLAN_LIMIT_MS, projectLimitFor, readProjectWalks } from "./project-data";
 import { useProjectTeams } from "./project-people";
 import { ProjectTeamColumn } from "./project-team";
@@ -235,6 +235,9 @@ function ProjectsPanelBody({
   }, [project, transfersAttempt]);
 
   const detail = detailResult?.path === detailPath && "data" in detailResult ? detailResult.data : null;
+  // The list already gives the project's look, so its page opens at its full
+  // height; the opened project's own answer wins once it is in.
+  const { description, coverPath } = detail?.project ?? project ?? {};
   const detailFailed = detailResult?.path === detailPath && "error" in detailResult;
   // The server answers 403 or 404 for a project this account can't open:
   // trying again can't help, so say so and offer Home (#965).
@@ -411,7 +414,7 @@ function ProjectsPanelBody({
   const send = (entry: ProjectEntry, app: SendApp) => {
     const walks = walksIn(entry);
     if (walks?.length === 1) {
-      toast.show({ text: `Sending to ${APP_NAMES[app]}…`, duration: 60_000 });
+      toast.show({ text: `Sending to ${APP_NAMES[app]}…`, duration: 60_000, replaces: SEND_TOAST });
       void sendWalkTo(app, entry.id, walks[0], toast.show);
     } else setSending({ project: entry, app });
   };
@@ -557,6 +560,11 @@ function ProjectsPanelBody({
   );
   const documentSearch = (
     <HomeSearchField label="Search documents" narrow compact={countInHeader} value={documentQuery} onChange={setDocumentQuery} />
+  );
+  const settingsButton = !project || loose ? null : (
+    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={`${ICON_BUTTON} phone:-my-2 phone:-mr-[15px]`} onClick={() => setSettingsFor(project)}>
+      <HomeIcon name="settings" size={14} />
+    </button>
   );
   const newInProject = project && !loose && project.role !== "viewer" && onFile ? (
     <button type="button" className={`${BUTTON_PRIMARY} ${countInHeader ? PHONE_CONTROL : ""}`} aria-label={uploading ? "Uploading…" : "New / Import in project"}
@@ -748,7 +756,7 @@ function ProjectsPanelBody({
                 {/* The name keeps its whole width: where the buttons don't fit
                     beside it, they wrap under it (KAL-1001). */}
                 <div className="flex min-w-0 max-w-full flex-[999_1_auto] items-center gap-3.5 phone:basis-full">
-                  {detail?.project?.coverPath ? <ProjectCover path={detail.project.coverPath} /> : null}
+                  {coverPath ? <ProjectCover path={coverPath} /> : null}
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <h2 className={DETAIL_TITLE} aria-label={project.name}>
@@ -756,15 +764,13 @@ function ProjectsPanelBody({
                       </h2>
                       {loose ? <span className={`shrink-0 ${PAGE_COUNT}`}>Your Survey documents outside a project</span> : null}
                     </div>
-                    {detail?.project?.description ? <p data-project-description="" className="mt-0.5 truncate text-[12px] text-[var(--ink-muted)]">{detail.project.description}</p> : null}
+                    {description ? <p data-project-description="" className="mt-0.5 truncate text-[12px] text-[var(--ink-muted)]">{description}</p> : null}
                   </div>
+                  {/* At the end of a phone's name line, so the buttons keep one line. */}
+                  {phone ? settingsButton : null}
                 </div>
                 <div className="flex min-w-0 max-w-full flex-[1_1_auto] flex-wrap items-center gap-2">
-                  {loose ? null : (
-                    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={ICON_BUTTON} onClick={() => setSettingsFor(project)}>
-                      <HomeIcon name="settings" size={14} />
-                    </button>
-                  )}
+                  {phone ? null : settingsButton}
                   {countInHeader ? null : newInProject}
                   {loose ? null : (
                     <>

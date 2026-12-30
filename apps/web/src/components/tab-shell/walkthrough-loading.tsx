@@ -3,7 +3,7 @@ import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading"
 import { paintWalkRails } from "@/lib/painted-rails";
 import { PhoneBackBar, usePhoneWalkFrame } from "@/components/viewer/phone-walk-frame";
 import { firstPageGap, firstPagePlace, openLeftPanelWidth } from "./first-page-height";
-import type { PageBox } from "./opening-picture";
+import { phonePageBox, type PageBox } from "./opening-picture";
 
 /** The walk that is opening, for the loading steps that are not told its name. */
 const OpeningNameContext = createContext<string | undefined>(undefined);
@@ -14,6 +14,7 @@ export function WalkthroughLoading({
   walkthroughId,
   previewUrl,
   pageBox: laidOut,
+  shapes,
   onPreviewError,
 }: {
   name?: string;
@@ -22,10 +23,16 @@ export function WalkthroughLoading({
   previewUrl?: string;
   /** Where the page itself stands, once it is laid out behind this frame. */
   pageBox?: PageBox | null;
+  /** The pages' shapes (pageShapes), which say where a phone puts the first. Null while unknown. */
+  shapes?: readonly number[] | null;
   onPreviewError?: () => void;
 }) {
   const phoneFrame = usePhoneWalkFrame();
-  const [shape, setShape] = useState(0);
+  const [loaded, setLoaded] = useState<{ width: number; height: number; frame: { width: number; height: number } } | null>(null);
+  const shape = loaded?.height ? loaded.width / loaded.height : 0;
+  // On a phone the picture waits until the pages are known: with more pages
+  // than the screen holds the first stands at the top, else in the middle.
+  const waits = Boolean(phoneFrame) && shapes === null;
   const known = useContext(OpeningNameContext);
   // No name yet (a link opened before anything is known) says "Opening…".
   const name = nameProp || known || "";
@@ -41,7 +48,10 @@ export function WalkthroughLoading({
     if (frame) setLastPlace(firstPagePlace(walkthroughId, { width: frame.clientWidth, height: frame.clientHeight }));
   }, [walkthroughId]);
   // Its picture may be of another shape by now: a new version of the drawing.
-  const pageBox = laidOut ?? (lastPlace && shape && sameShape(shape, lastPlace) ? lastPlace : null);
+  const pageBox =
+    laidOut ??
+    (lastPlace && shape && sameShape(shape, lastPlace) ? lastPlace : null) ??
+    (phoneFrame && shapes && shape && loaded ? phonePageBox(loaded.frame, loaded, shapes) : null);
   return (
     <div
       data-testid="walkthrough-viewer"
@@ -96,11 +106,11 @@ export function WalkthroughLoading({
                     "--panel-room": `${openLeftPanelWidth(walkthroughId)}px`,
                     "--page-gap": `calc((100% - var(--kv-size-tool-bar)) * ${firstPageGap(walkthroughId, shape)})`,
                     // Its size hangs on its shape, known once it has loaded.
-                    visibility: shape ? undefined : "hidden",
+                    visibility: shape && !waits ? undefined : "hidden",
                   } as React.CSSProperties)
             }
-            onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) =>
-              setShape(naturalHeight ? naturalWidth / naturalHeight : 0)}
+            onLoad={({ currentTarget: { naturalWidth: width, naturalHeight: height, parentElement } }) =>
+              setLoaded({ width, height, frame: { width: parentElement?.clientWidth ?? 0, height: parentElement?.clientHeight ?? 0 } })}
             onError={(event) => {
               event.currentTarget.hidden = true;
               onPreviewError?.();
@@ -108,6 +118,9 @@ export function WalkthroughLoading({
           />
         ) : null}
       </div>
+      {/* The bottom bar's own room, so the words, the picture and the rail
+          stand where they will once the bar is up. */}
+      {phoneFrame ? <div aria-hidden="true" data-testid="phone-opening-bar" className="phone-opening-bar" /> : null}
     </div>
   );
 }

@@ -101,7 +101,7 @@
   background: var(--pressed);
   transition-duration: 0s;
 }
-@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   .hub-menu__item { min-height: var(--sheet-menu-item-h); }
   .hub-menu__item > svg,
   .hub-menu__icon-gap { width: 16px; height: 16px; }

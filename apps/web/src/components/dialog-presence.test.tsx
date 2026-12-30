@@ -7,7 +7,7 @@ import { StrictMode, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DialogScrim } from "./dialog-presence";
 import { resetBackLayersForTests } from "@/lib/back-layer";
-import { playExitCopy } from "@/lib/exit-copy";
+import { installMenuExits, playExitCopy } from "@/lib/exit-copy";
 import { MOTION_MS } from "@/lib/motion";
 
 function setReducedMotion(reduce: boolean) {
@@ -117,6 +117,38 @@ describe("menus leave the same way (M4)", () => {
       vi.advanceTimersByTime(MOTION_MS.menuExit);
     });
     expect(copy.isConnected).toBe(false);
+  });
+
+  it("plays the exit of a floating menu that is simply dropped, once (Survey's pinned tools menus)", async () => {
+    const stop = installMenuExits();
+    const add = (style: string, attrs: Record<string, string> = {}) => {
+      const menu = document.createElement("div");
+      menu.setAttribute("role", "menu");
+      menu.setAttribute("style", style);
+      for (const [name, value] of Object.entries(attrs)) menu.setAttribute(name, value);
+      document.body.appendChild(menu);
+      return menu;
+    };
+    const copies = () => document.querySelectorAll("[data-exit-copy]").length;
+    add("position: fixed").remove();
+    await Promise.resolve();
+    expect(copies()).toBe(1);
+    act(() => {
+      vi.advanceTimersByTime(MOTION_MS.menuExit);
+    });
+    expect(copies()).toBe(0);
+    // The copy going is not a menu going, one that played its own exit is
+    // done, one laid out in the page or told to leaves at once.
+    await Promise.resolve();
+    expect(copies()).toBe(0);
+    const own = add("position: fixed");
+    own.remove();
+    playExitCopy(own, "menu");
+    add("position: static").remove();
+    add("position: fixed", { "data-menu-exit": "off" }).remove();
+    await Promise.resolve();
+    expect(copies()).toBe(1);
+    stop();
   });
 
   it("gives every menu and popover the menu entrance by default", () => {

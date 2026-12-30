@@ -35,7 +35,10 @@ export function erasedChanges(
     }
     if (now.stroke.locked || now.stroke.opacity <= 0) continue;
     const sameVersion = (now.revision ?? now.updated_at) === (before.revision ?? before.updated_at);
-    if (sameVersion || sameJson(now.stroke, before.stroke)) changes.push({ annotation: now, stroke });
+    // Its first save leaves out what is the usual ("solid"), so it reads
+    // differently: a first version under a new id is still the same ink.
+    const firstSave = before.id !== id && now.revision === 1;
+    if (sameVersion || firstSave || sameJson(now.stroke, before.stroke)) changes.push({ annotation: now, stroke });
   }
   return changes;
 }

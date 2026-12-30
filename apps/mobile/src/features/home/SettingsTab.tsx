@@ -4,6 +4,7 @@ import { ExternalLink, X } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import type { Session } from "@supabase/supabase-js";
+import { useScreenTop } from "@/components/screenTop";
 import { supabase } from "@/lib/supabase";
 import { mobileAppUrl } from "@/lib/env";
 import { connectedServices, linkedProviders, settingsLink, webSettings, type WebSettingsTab } from "./settingsLinks";
@@ -62,6 +63,7 @@ export function SettingsTab({
   const { colors, type, appearance, setAppearance } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
+  const top = useScreenTop();
   const reduceMotion = useReduceMotion();
   const [section, setSection] = useState<WebSettingsTab>("general");
   const opening = useRef(false);
@@ -247,7 +249,7 @@ export function SettingsTab({
         },
       ]}
     >
-      <View {...headerPan.panHandlers} style={[styles.header, { paddingTop: insets.top + 14, paddingLeft: insets.left + 18, paddingRight: insets.right + 18 }]}>
+      <View {...headerPan.panHandlers} style={[styles.header, { paddingTop: top + 14, paddingLeft: insets.left + 18, paddingRight: insets.right + 18 }]}>
         <Text accessibilityRole="header" style={styles.title}>Settings</Text>
         <Pressable
           accessibilityRole="button"

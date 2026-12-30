@@ -1,0 +1,36 @@
+# The installed app opens with no signal at all, and shows the walk it kept.
+appId: ${APP_ID}
+name: 9-start-offline
+---
+- runFlow: ../flows/parts/home.yaml
+- tapOn: "Open the walk"
+- extendedWaitUntil:
+    visible: "Kept: PDF, annotations, floor_assets, floors, .*nodes, notes, picture"
+    timeout: 60000
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: offline
+- runFlow:
+    file: ../flows/parts/reopen.yaml
+    env:
+      SEEN: "Documents.*"
+- takeScreenshot: 9-home
+- tapOn: "Stand-in walk.*"
+- extendedWaitUntil:
+    visible: "All nodes"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 35000
+    optional: true
+- takeScreenshot: 9-plan
+- tapOn: "All nodes"
+- extendedWaitUntil:
+    visible: "CAM-1.*"
+    timeout: 20000
+- takeScreenshot: 9-nodes
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: online

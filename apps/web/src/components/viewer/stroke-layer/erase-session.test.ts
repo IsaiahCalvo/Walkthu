@@ -28,6 +28,13 @@ describe("erasedChanges", () => {
     expect(erasedChanges([["mark", null]], started(temp), [mark()])).toEqual([{ annotation: mark(), stroke: null }]);
   });
 
+  it("still erases it when its first save leaves out the usual line style", () => {
+    const temp = mark({ id: "optimistic-mark", revision: undefined, updated_at: "drawn", stroke: { ...mark().stroke, lineStyle: "solid" } });
+    expect(erasedChanges([["mark", null]], started(temp), [mark()])).toEqual([{ annotation: mark(), stroke: null }]);
+    const moved = mark({ revision: 2, stroke: { ...mark().stroke, points: [{ xPct: 0.9, yPct: 0.2 }] } });
+    expect(erasedChanges([["mark", null]], started(temp), [moved])).toEqual([]);
+  });
+
   it("leaves a mark somebody else changed, locked or deleted", () => {
     const moved = mark({ revision: 2, stroke: { ...mark().stroke, points: [{ xPct: 0.9, yPct: 0.2 }] } });
     const locked = mark({ stroke: { ...mark().stroke, locked: true } });

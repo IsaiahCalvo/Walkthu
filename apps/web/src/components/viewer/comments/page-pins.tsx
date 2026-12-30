@@ -9,6 +9,7 @@
 import { swallowNextClick } from "@/components/phone-sheet/sheet-motion";
 import { keyboardClockValue } from "@/vendor/survey-viewer/src/mobile/keyboardViewport";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { dropKeptWords, keepWords, keptWordsKey, readKeptWords, type WordsPlace } from "@/lib/kept-words";
 import { createPortal } from "react-dom";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import {
@@ -218,7 +219,7 @@ function useBesidePin(anchor: string, width: number) {
 type BoxHandle = { submit: () => void; focus: () => void; startMention: () => void };
 
 /** A box that offers people after "@" and grows with its words. */
-function PinTextBox({ people, placeholder, initial = "", initialMentions = [], enterSaves = false, autoFocus = false, minHeight = 36, handle, onSubmit, onText }: {
+function PinTextBox({ people, placeholder, initial = "", initialMentions = [], enterSaves = false, autoFocus = false, minHeight = 36, handle, keepKey = null, keepPlace, onSubmit, onText }: {
   people: CommentPerson[];
   placeholder: string;
   initial?: string;
@@ -227,11 +228,16 @@ function PinTextBox({ people, placeholder, initial = "", initialMentions = [], e
   autoFocus?: boolean;
   minHeight?: number;
   handle?: RefObject<BoxHandle | null>;
+  /** Where words not sent yet are kept, and the spot they belong to. */
+  keepKey?: string | null;
+  keepPlace?: WordsPlace;
   onSubmit: (body: string, mentions: string[]) => Promise<boolean>;
   onText?: (text: string) => void;
 }) {
-  const [text, setText] = useState(initial);
-  const [picked, setPicked] = useState(() => people.filter((person) => initialMentions.includes(person.id)));
+  // Words left here by a reload, Back, or a phone that ended the app.
+  const [kept] = useState(() => readKeptWords(keepKey));
+  const [text, setText] = useState(kept?.text ?? initial);
+  const [picked, setPicked] = useState(() => people.filter((person) => (kept?.mentions ?? initialMentions).includes(person.id)));
   const [mention, setMention] = useState<ReturnType<typeof mentionQueryAt>>(null);
   const [active, setActive] = useState(0);
   const areaRef = useRef<HTMLTextAreaElement>(null);
@@ -243,6 +249,14 @@ function PinTextBox({ people, placeholder, initial = "", initialMentions = [], e
     setMention(mentionQueryAt(value, caret));
     setActive(0);
   };
+  // The list of people can load after the words came back.
+  const mentioned = () => [...picked, ...people.filter((person) => kept?.mentions?.includes(person.id) && !picked.includes(person))];
+  useLayoutEffect(() => {
+    if (!keepKey) return;
+    const mentions = [...new Set([...picked.map((person) => person.id), ...(kept?.mentions ?? [])])];
+    keepWords(keepKey, { text: text === initial ? "" : text, mentions, place: keepPlace });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the spot is compared by its parts
+  }, [initial, keepKey, kept, picked, text, keepPlace?.floorId, keepPlace?.pageIndex, keepPlace?.x, keepPlace?.y]);
   useLayoutEffect(() => {
     const area = areaRef.current;
     if (!area) return;
@@ -273,7 +287,8 @@ function PinTextBox({ people, placeholder, initial = "", initialMentions = [], e
   const submit = async () => {
     const body = text.trim();
     if (!body) return;
-    if (await onSubmit(body, mentionsInText(body, picked))) {
+    if (await onSubmit(body, mentionsInText(body, mentioned()))) {
+      dropKeptWords(keepKey);
       setText("");
       setPicked([]);
       setMention(null);
@@ -355,20 +370,25 @@ function PinTextBox({ people, placeholder, initial = "", initialMentions = [], e
 }
 
 /** The small box beside a new pin. */
-function PinComposer({ spot, people, onSave }: {
+function PinComposer({ place, people, keepKey, onSave }: {
   /** Where the new comment goes. */
-  spot: string;
+  place: WordsPlace;
+  keepKey: string;
   people: CommentPerson[];
   onSave: (body: string, mentions: string[]) => Promise<boolean>;
 }) {
   const tip = useTooltip();
   const { cardRef, setCard, style } = useBesidePin("draft", 320);
   const box = useRef<BoxHandle | null>(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() => readKeptWords(keepKey)?.text ?? "");
   const [busy, setBusy] = useState(false);
   // State lags a render, so a double press could send two: this blocks the second at once.
   const sending = useRef(false);
-  const discard = () => setPagePins({ draft: null });
+  const discard = () => {
+    dropKeptWords(keepKey);
+    setPagePins({ draft: null });
+  };
+  const spot = `${place.floorId}:${place.pageIndex}:${place.x}:${place.y}`;
   // Typing with the focus elsewhere goes into the box, never to a tool key.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -396,7 +416,7 @@ function PinComposer({ spot, people, onSave }: {
   };
   return createPortal(
     <div ref={setCard} role="dialog" aria-label="New comment" data-pin-card="new" className="pin-card" style={style}>
-      <PinTextBox handle={box} people={people} placeholder="Add a comment" autoFocus onSubmit={save} onText={setText} />
+      <PinTextBox handle={box} people={people} placeholder="Add a comment" autoFocus keepKey={keepKey} keepPlace={place} onSubmit={save} onText={setText} />
       <div className="pin-card__row" style={{ marginTop: 8, gap: 4 }}>
         <button type="button" className="pin-icon-btn" aria-label="Mention someone" {...tip("Mention someone", "below")} onClick={() => box.current?.startMention()}>
           @
@@ -464,6 +484,7 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
   }, [menuOpen]);
   const [editing, setEditing] = useState(false);
   const editBox = useRef<BoxHandle | null>(null);
+  const editKey = keptWordsKey(userId, walkthroughId, `edit-${comment.id}`);
   const nameOf = (id: string | null) => (id ? personLabel(people.find((person) => person.id === id)) : "Former member");
   const mine = Boolean(userId) && comment.authorId === userId;
   const close = () => setPagePins({ openId: null });
@@ -551,6 +572,7 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
               initial={comment.body}
               initialMentions={comment.mentions}
               autoFocus
+              keepKey={editKey}
               onSubmit={async (body, mentions) => {
                 const saved = tell(await editComment(walkthroughId, comment.id, body, mentions));
                 if (saved) setEditing(false);
@@ -558,7 +580,14 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
               }}
             />
             <div className="pin-card__row" style={{ justifyContent: "flex-end", gap: 4, marginTop: 6 }}>
-              <button type="button" className="pin-text-btn" onClick={() => setEditing(false)}>
+              <button
+                type="button"
+                className="pin-text-btn"
+                onClick={() => {
+                  dropKeptWords(editKey);
+                  setEditing(false);
+                }}
+              >
                 Cancel
               </button>
               <button type="button" className="pin-text-btn pin-text-btn--strong" onClick={() => editBox.current?.submit()}>
@@ -609,6 +638,7 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
             placeholder="Add a reply"
             enterSaves
             minHeight={32}
+            keepKey={keptWordsKey(userId, walkthroughId, `reply-${comment.id}`)}
             onSubmit={async (body, mentions) =>
               tell(
                 await postComment({
@@ -665,6 +695,26 @@ export function PagePins({ walkthroughId, live, canWrite, activeTool, onArm }: {
     if (!live) return;
     return () => setPagePins({ armedFor: null, draft: null, openId: null, moving: null });
   }, [live, walkthroughId]);
+
+  // A comment that was being typed when the page went comes back in its box,
+  // once its page is on screen: the box takes the keys, so it never opens over
+  // another page.
+  const newKey = keptWordsKey(userId, walkthroughId, "new");
+  useEffect(() => {
+    if (!live || !ready || getPagePins().draft) return;
+    const place = readKeptWords(newKey)?.place;
+    if (place) setPagePins({ draft: { walkthroughId, ...place, returned: true } });
+  }, [live, newKey, ready, walkthroughId]);
+  const [returnedSeen, setReturnedSeen] = useState(false);
+  const waitsForPage = Boolean(draft?.returned) && !returnedSeen;
+  useEffect(() => {
+    if (!waitsForPage) return;
+    const timer = window.setInterval(() => {
+      const pin = document.querySelector('[data-page-pin-anchor="draft"]')?.getBoundingClientRect();
+      if (pin && pin.top > 0 && pin.bottom < window.innerHeight && pin.right > 0 && pin.left < window.innerWidth) setReturnedSeen(true);
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [waitsForPage]);
 
   useEffect(() => {
     if (!live || !ready) return;
@@ -878,9 +928,10 @@ export function PagePins({ walkthroughId, live, canWrite, activeTool, onArm }: {
           ) : null}
         </PortalToPageWrapper>
       ))}
-      {draft ? (
+      {draft && !waitsForPage ? (
         <PinComposer
-          spot={`${draft.floorId}:${draft.pageIndex}:${draft.x}:${draft.y}`}
+          place={draft}
+          keepKey={newKey}
           people={people}
           onSave={async (body, mentions) => {
             const { floorId, pageIndex, x, y } = draft;

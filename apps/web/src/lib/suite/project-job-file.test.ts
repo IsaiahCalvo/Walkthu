@@ -88,3 +88,15 @@ it("a duplicate of a walk keeps the first walk's names, and each photo goes once
   expect(pkg.media.map((entry: { mediaId: string }) => entry.mediaId)).toEqual(["m-w1", "m-w3"]);
   expect(pkg.job.note).toBe("East: Gate code at the desk");
 });
+
+it("says which media were left out only when every document says it (KAL-1055)", async () => {
+  const leftOut = async (east: Record<string, unknown>, west: Record<string, unknown>) => {
+    const blob = await joinJobFiles([await jobFile("w1", "East", east), await jobFile("w2", "West", west)], { id: "project", name: "Harbor Tower" });
+    return JSON.parse(await (await JSZip.loadAsync(await blob.arrayBuffer())).file("package.json")!.async("string")).mediaLeftOut;
+  };
+  expect(await leftOut({ mediaLeftOut: ["big"] }, { mediaLeftOut: [] })).toEqual(["big"]);
+  expect(await leftOut({ mediaLeftOut: ["big"] }, {})).toBeUndefined();
+  // One a document lists and its file doesn't hold.
+  const media = [{ mediaId: "lost", kind: "photo", file: "media/lost.jpg", suiteId: "cam" }];
+  expect(await leftOut({ mediaLeftOut: [], media }, { mediaLeftOut: [] })).toEqual(["lost"]);
+});

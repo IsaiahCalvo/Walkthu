@@ -59,6 +59,28 @@ describe("validateUploadedWalkthroughObject", () => {
   });
 });
 
+describe("a PDF with bytes in front of its header", () => {
+  const check = (bytes: BlobPart[]) =>
+    validateUploadedWalkthroughObject({
+      supabase: supabaseWithBlob(new Blob(bytes, { type: "application/pdf" })),
+      storagePath: "owner/walkthroughs/walk/floors/plan.pdf",
+      maxBytes: 4096,
+      plan: "developer",
+      allowedMimeTypes: new Set(["application/pdf"]),
+    });
+
+  it("is taken, as PDF readers take it", async () => {
+    expect((await check(["%PDF-1.7\n"])).ok).toBe(true);
+    expect((await check(["\r\n\r\nscanned\n%PDF-1.7\n"])).ok).toBe(true);
+    expect((await check([" ".repeat(900), "%PDF-1.7\n"])).ok).toBe(true);
+  });
+
+  it("is refused when the header is past the first 1024 bytes, or not there", async () => {
+    expect((await check([" ".repeat(1100), "%PDF-1.7\n"])).ok).toBe(false);
+    expect((await check(["<html>Sign in to download plan.pdf</html>"])).ok).toBe(false);
+  });
+});
+
 describe("validateUploadedWalkthroughObjectRange", () => {
   const MP4_BYTES = new Uint8Array([
     0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70,

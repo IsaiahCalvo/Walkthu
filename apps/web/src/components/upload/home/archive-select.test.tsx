@@ -148,6 +148,23 @@ describe("Archive", () => {
     expect(document.querySelector("[data-archive-row='two']")!.getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("on a phone, one menu beside the search picks the type and the sort, as Survey's (KAL-1018)", async () => {
+    phoneLayout();
+    render(<ArchivePanel onRestore={vi.fn()} />);
+    await screen.findByText("Office");
+    expect(screen.queryByRole("button", { name: "Sort by Name" })).toBeNull();
+    const button = screen.getByRole("button", { name: "Show and sort Archive" });
+    expect(button.textContent).toBe("Most recently archived");
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "File" }));
+    expect(names()).toEqual(["Annex", "Office", "School"]);
+    expect(button.textContent).toBe("File");
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Projects" }));
+    expect(button.textContent).toBe("Projects");
+    expect(screen.getByText("No archived items of this type")).toBeTruthy();
+  });
+
   it("on a phone, Back leaves Select mode before it leaves the page (P4)", async () => {
     phoneLayout();
     render(<ArchivePanel onRestore={vi.fn()} />);

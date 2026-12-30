@@ -341,7 +341,15 @@ type MenuState = {
 const PLAN_FILE_ACCEPT =
   "application/pdf,image/png,image/jpeg,image/webp,image/heic,image/heif,.vsdx,.pdf,.png,.jpg,.jpeg,.webp,.heic";
 
-type MenuRow = { icon: RailIconName; label: string; onClick: () => void; off?: boolean; danger?: boolean };
+type MenuRow = {
+  icon: RailIconName;
+  label: string;
+  onClick?: () => void;
+  off?: boolean;
+  danger?: boolean;
+  /** The phone's More row: these take the menu's place, under a row that goes back. */
+  more?: MenuRow[][];
+};
 
 /** The half of a swapped row that is not in use: faded, and out of reach. */
 const awayWhen = (away: boolean) => (away ? { "data-away": "", "aria-hidden": true, inert: true } : {});
@@ -352,6 +360,7 @@ function SheetPageMenu({
   groups,
   disabled,
   onClose,
+  phone,
 }: {
   menu: MenuState;
   /** "Page 2", or "3 pages". */
@@ -359,8 +368,11 @@ function SheetPageMenu({
   groups: MenuRow[][];
   disabled: boolean;
   onClose: () => void;
+  phone: boolean;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const [inMore, setInMore] = useState(false);
+  const more = inMore ? groups.flat().find((row) => row.more)?.more : undefined;
   // What had focus when the menu opened (the page's options button), so Escape
   // can give focus back to it (Walkthru tester, Dec 8: focus fell to the page
   // body). Read once, at the first render: the effect below moves focus into
@@ -384,7 +396,7 @@ function SheetPageMenu({
   usePhoneBackLayer(true, onClose);
   useEffect(() => {
     ref.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
-  }, []);
+  }, [inMore]);
   const exitRef = useExitCopyRef("menu", ref);
 
   // Survey's own placing: beside the page from its "…" button, else at the
@@ -402,7 +414,14 @@ function SheetPageMenu({
         avoid: (card ? card.getBoundingClientRect() : null) as null,
         width: box.width,
         height: box.height,
-        bounds: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight },
+        // On a phone, between the top bar and the bottom one, as Survey's.
+        bounds: {
+          left: 0,
+          top: (phone && document.querySelector(".mobile-pdf-header")?.getBoundingClientRect().bottom) || 0,
+          right: window.innerWidth,
+          bottom:
+            (phone && document.querySelector(".mobile-pdf-dock")?.getBoundingClientRect().top) || window.innerHeight,
+        },
       });
       el.style.left = `${spot.left}px`;
       el.style.top = `${spot.top}px`;
@@ -411,11 +430,14 @@ function SheetPageMenu({
     place();
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
-  }, [menu]);
+  }, [menu, inMore, phone]);
   // Survey's menu row (13px words, 10px inset, 28px rows); finger-sized on touch.
+  // On a phone, its phone row: 15px words and 16px icons in the words' own colour.
   const item = `menu-row flex w-full items-center whitespace-nowrap rounded text-left disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] ${
-    menu.touch ? "min-h-[44px] text-[14px]" : "h-7"
+    phone ? "min-h-[44px] text-[15px] leading-5" : menu.touch ? "min-h-[44px] text-[14px]" : "h-7"
   }`;
+  const iconSize = phone ? 16 : 14;
+  const iconColor = phone ? "currentColor" : "var(--text-muted)";
   return createPortal(
     <div
       ref={exitRef}
@@ -426,25 +448,38 @@ function SheetPageMenu({
       data-touch-menu={menu.touch ? "" : undefined}
       style={{ left: menu.x, top: menu.y, minWidth: menu.touch ? 232 : 180, fontFamily: FONT_FAMILY }}
     >
-      <div className="px-2.5 pb-[2px] pt-1 text-[11px] font-semibold leading-[14px] text-[var(--text-muted)]">
-        {title}
-      </div>
-      {groups
+      {more ? (
+        <button type="button" role="menuitem" className={`${item} text-[var(--text-primary)]`} onClick={() => setInMore(false)}>
+          <RailIcon name="chevronLeft" size={iconSize} color={iconColor} />
+          {title}
+        </button>
+      ) : (
+        <div className="px-2.5 pb-[2px] pt-1 text-[11px] font-semibold leading-[14px] text-[var(--text-muted)]">
+          {title}
+        </div>
+      )}
+      {(more ?? groups)
         .filter((group) => group.length > 0)
         .map((group) => (
           <div key={group[0]!.label} role="none">
             <div className="my-1 h-px bg-[var(--border-1)]" />
-            {group.map(({ icon, label, onClick, off = false, danger = false }) => (
+            {group.map(({ icon, label, onClick, off = false, danger = false, more: opens }) => (
               <button
                 key={label}
                 type="button"
                 role="menuitem"
+                aria-haspopup={opens ? "menu" : undefined}
                 className={`${item} ${danger ? "text-[var(--danger-text)]" : "text-[var(--text-primary)]"}`}
                 disabled={disabled || off}
-                onClick={onClick}
+                onClick={opens ? () => setInMore(true) : onClick}
               >
-                <RailIcon name={icon} size={14} color={danger ? "var(--destructive)" : "var(--text-muted)"} />
+                <RailIcon name={icon} size={iconSize} color={danger ? "var(--destructive)" : iconColor} />
                 {label}
+                {opens ? (
+                  <span className="ml-auto grid place-items-center pl-3">
+                    <RailIcon name="chevronRight" size={iconSize} color="var(--text-muted)" />
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>
@@ -489,6 +524,10 @@ export function SheetsPanel({
 }) {
   const isPhone = usePhoneWidth();
   const tip = useTooltip();
+  // The cards are made the first time the panel shows, and stay from then on:
+  // a set of 1,500 pages must not be drawn for a list nobody has opened.
+  const [everShown, setEverShown] = useState(isActive);
+  if (isActive && !everShown) setEverShown(true);
   // The page being carried, and every page that comes with it.
   const [drag, setDrag] = useState<{ key: string; carried: string[] } | null>(null);
   useDragCursor(drag !== null);
@@ -649,7 +688,8 @@ export function SheetsPanel({
 
   const openMenu = (key: string, at: Omit<MenuState, "key" | "keys">) => {
     const several = picked.length > 1 && picked.includes(key);
-    if (!several) pick([key]);
+    // In a phone's Select mode the ticks stay: the menu is this page's alone.
+    if (!several && !selecting) pick([key]);
     setMenu({ ...at, key, ...(several ? { keys: picked } : {}) });
   };
   const lastTapRef = useRef<{ key: string; at: number } | null>(null);
@@ -824,124 +864,120 @@ export function SheetsPanel({
       });
     const turn = (direction: 1 | -1) =>
       run(() => (several ? onRotatePages?.(keys, direction) : onRotatePage?.(key, direction)));
-    return [
-      // Desktop: drag a page, or lift it with Space and use the arrows.
-      isPhone && !several
+    // Desktop: drag a page, or lift it with Space and use the arrows.
+    const move: MenuRow[] = isPhone && !several
+      ? [
+          {
+            icon: "chevronUp",
+            label: "Move up",
+            off: menuIndex === 0,
+            onClick: run(() => pageActions.onMovePage(key, order[menuIndex - 1]!, "before")),
+          },
+          {
+            icon: "chevronDown",
+            label: "Move down",
+            off: menuIndex >= entries.length - 1,
+            onClick: run(() => pageActions.onMovePage(key, order[menuIndex + 1]!, "after")),
+          },
+        ]
+      : [];
+    const copies: MenuRow[] = [
+      ...(onCutPages ? [{ icon: "cut" as const, label: "Cut", onClick: run(() => onCutPages(keys)) }] : []),
+      ...(onCopyPages && isPdf
+        ? [{ icon: "copy" as const, label: "Copy", onClick: run(() => onCopyPages(keys)) }]
+        : []),
+      ...(onPastePages
         ? [
-            {
-              icon: "chevronUp",
-              label: "Move up",
-              off: menuIndex === 0,
-              onClick: run(() => pageActions.onMovePage(key, order[menuIndex - 1]!, "before")),
-            },
-            {
-              icon: "chevronDown",
-              label: "Move down",
-              off: menuIndex >= entries.length - 1,
-              onClick: run(() => pageActions.onMovePage(key, order[menuIndex + 1]!, "after")),
-            },
+            { icon: "paste" as const, label: "Paste above", off: pasteOff, onClick: paste("before") },
+            { icon: "paste" as const, label: "Paste below", off: pasteOff, onClick: paste("after") },
           ]
-        : [],
-      [
-        ...(onCutPages ? [{ icon: "cut" as const, label: "Cut", onClick: run(() => onCutPages(keys)) }] : []),
-        ...(onCopyPages && isPdf
-          ? [{ icon: "copy" as const, label: "Copy", onClick: run(() => onCopyPages(keys)) }]
-          : []),
-        ...(onPastePages
-          ? [
-              { icon: "paste" as const, label: "Paste above", off: pasteOff, onClick: paste("before") },
-              { icon: "paste" as const, label: "Paste below", off: pasteOff, onClick: paste("after") },
-            ]
-          : []),
-        ...(isPdf && (several ? onDuplicatePages : onCopyPage)
-          ? [
-              {
-                icon: "duplicate" as const,
-                label: "Duplicate",
-                onClick: run(() => {
-                  if (several) void onDuplicatePages?.(keys).then((made) => made.length && pick(made));
-                  else onCopyPage?.(key);
-                }),
-              },
-            ]
-          : []),
-      ],
-      !several && onInsertBlankPage && isPdf
-        ? [
-            { icon: "plus", label: "Blank page above", onClick: run(() => onInsertBlankPage(key, "before")) },
-            { icon: "plus", label: "Blank page below", onClick: run(() => onInsertBlankPage(key, "after")) },
-            {
-              icon: "plus",
-              label: "Blank page, pick size…",
-              onClick: run(() => setBlankPicker({ key, index: menuIndex })),
-            },
-            ...(pageActions.canInsertTemplatePage
-              ? [{ icon: "plus" as const, label: "Template page below", onClick: run(() => setTemplatePicker(key)) }]
-              : []),
-          ]
-        : [],
-      isPdf && (several ? onRotatePages : onRotatePage)
-        ? [
-            { icon: "rotateLeft", label: "Rotate left", onClick: turn(-1) },
-            { icon: "rotateRight", label: "Rotate right", onClick: turn(1) },
-            ...(!several && onResetPage
-              ? [
-                  {
-                    icon: "reset" as const,
-                    label: "Reset",
-                    off: !pageActions.isPageTurned?.(key),
-                    onClick: run(() => onResetPage(key)),
-                  },
-                ]
-              : []),
-          ]
-        : [],
-      !several && versions
+        : []),
+      ...(isPdf && (several ? onDuplicatePages : onCopyPage)
         ? [
             {
-              icon: "plus",
-              label: "Upload new version…",
+              icon: "duplicate" as const,
+              label: "Duplicate",
               onClick: run(() => {
-                versionTargetRef.current = { floorId: entry.floorId, index: menuIndex };
-                versionInputRef.current?.click();
+                if (several) void onDuplicatePages?.(keys).then((made) => made.length && pick(made));
+                else onCopyPage?.(key);
               }),
             },
-            {
-              icon: "copy",
-              label: "Drawing versions…",
-              onClick: run(() => setVersionsFor({ floorId: entry.floorId, index: menuIndex, file: null })),
-            },
-            ...(planUpload?.state !== "uploading"
-              ? [
-                  {
-                    icon: "plus" as const,
-                    label: "Add plan file…",
-                    onClick: run(() => planFileInputRef.current?.click()),
-                  },
-                ]
-              : []),
           ]
-        : [],
-      !several && onSavePageLocation
-        ? [
-            {
-              icon: "edit",
-              label: "Building, Wing, Floor…",
-              onClick: run(() => setLocationEditor({ key, index: menuIndex })),
-            },
-          ]
-        : [],
-      [
-        {
-          icon: "trash",
-          label: "Delete",
-          danger: true,
-          // A walkthrough keeps at least one page.
-          off: entries.length <= keys.length,
-          onClick: run(() => pageActions.onDeletePages(keys)),
-        },
-      ],
+        : []),
     ];
+    const blanks: MenuRow[] = !several && onInsertBlankPage && isPdf
+      ? [
+          { icon: "plus", label: "Blank page above", onClick: run(() => onInsertBlankPage(key, "before")) },
+          { icon: "plus", label: "Blank page below", onClick: run(() => onInsertBlankPage(key, "after")) },
+          {
+            icon: "plus",
+            label: "Blank page, pick size…",
+            onClick: run(() => setBlankPicker({ key, index: menuIndex })),
+          },
+          ...(pageActions.canInsertTemplatePage
+            ? [{ icon: "plus" as const, label: "Template page below", onClick: run(() => setTemplatePicker(key)) }]
+            : []),
+        ]
+      : [];
+    const turns: MenuRow[] = isPdf && (several ? onRotatePages : onRotatePage)
+      ? [
+          { icon: "rotateLeft", label: "Rotate left", onClick: turn(-1) },
+          { icon: "rotateRight", label: "Rotate right", onClick: turn(1) },
+        ]
+      : [];
+    const reset: MenuRow[] = turns.length > 0 && !several && onResetPage
+      ? [{ icon: "reset", label: "Reset", off: !pageActions.isPageTurned?.(key), onClick: run(() => onResetPage(key)) }]
+      : [];
+    const files: MenuRow[] = !several && versions
+      ? [
+          {
+            icon: "plus",
+            label: "Upload new version…",
+            onClick: run(() => {
+              versionTargetRef.current = { floorId: entry.floorId, index: menuIndex };
+              versionInputRef.current?.click();
+            }),
+          },
+          {
+            icon: "copy",
+            label: "Drawing versions…",
+            onClick: run(() => setVersionsFor({ floorId: entry.floorId, index: menuIndex, file: null })),
+          },
+          ...(planUpload?.state !== "uploading"
+            ? [
+                {
+                  icon: "plus" as const,
+                  label: "Add plan file…",
+                  onClick: run(() => planFileInputRef.current?.click()),
+                },
+              ]
+            : []),
+        ]
+      : [];
+    const place: MenuRow[] = !several && onSavePageLocation
+      ? [
+          {
+            icon: "edit",
+            label: "Building, Wing, Floor…",
+            onClick: run(() => setLocationEditor({ key, index: menuIndex })),
+          },
+        ]
+      : [];
+    const remove: MenuRow[] = [
+      {
+        icon: "trash",
+        label: "Delete",
+        danger: true,
+        // A walkthrough keeps at least one page.
+        off: entries.length <= keys.length,
+        onClick: run(() => pageActions.onDeletePages(keys)),
+      },
+    ];
+    if (!isPhone || several) return [move, copies, blanks, [...turns, ...reset], files, place, remove];
+    // Survey's short phone menu (buildPageMenuItems, compact): the less used
+    // rows sit under More, so Delete shows on a 375x667 phone.
+    const more = [blanks, reset, files, place, move];
+    return [copies, [...turns, { icon: "moreHorizontal", label: "More", more }], remove];
   };
 
   return (
@@ -1033,7 +1069,7 @@ export function SheetsPanel({
             data-phone-pages={isPhone ? "" : undefined}
             className="flex flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar"
           >
-            {shownEntries.map((entry, slot) => {
+            {(everShown ? shownEntries : []).map((entry, slot) => {
               const isOpen = entry.key === activePageKey;
               const isPicked = selecting || !isPhone ? picked.includes(entry.key) : isOpen;
               const framed = selecting ? isPicked : isOpen;
@@ -1129,8 +1165,8 @@ export function SheetsPanel({
                           {pictureOf(entry)}
                         </span>
                       </button>
-                      {pageActions && !selecting ? (
-                        // The page picture's own box again, over the card, so the button
+                      {pageActions ? (
+                        // Shown in Select mode too, as Survey's (owner 2026-10-07). The page picture's own box again, over the card, so the button
                         // keeps to the picture's corner whatever the page's shape.
                         <div data-page-more-box="" className="pointer-events-none absolute inset-[5px] z-[2] flex items-center justify-center">
                           <div className="relative shrink-0" style={{ width: pictureWidth(ratio), aspectRatio: `${1 / ratio}` }}>
@@ -1253,7 +1289,7 @@ export function SheetsPanel({
           </button>
           <i aria-hidden="true" />
           {/* A walkthrough keeps at least one page. */}
-          <button type="button" disabled={busy || !pickedLive.length || pickedLive.length >= entries.length} onClick={() => actOnPicked("delete")}>
+          <button type="button" data-danger="" disabled={busy || !pickedLive.length || pickedLive.length >= entries.length} onClick={() => actOnPicked("delete")}>
             <RailIcon name="trash" size={14} color="currentColor" />
             <span>Delete</span>
           </button>
@@ -1281,6 +1317,7 @@ export function SheetsPanel({
           title={menu.keys ? `${menu.keys.length} pages` : `Page ${menuIndex + 1}`}
           groups={menuGroups()}
           disabled={busy}
+          phone={isPhone}
           onClose={closeMenu}
         />
       ) : null}

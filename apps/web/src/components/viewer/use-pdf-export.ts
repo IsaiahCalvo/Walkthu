@@ -26,7 +26,7 @@ import { createPdfExportSnapshotTransport } from "@/lib/pdf-export/snapshot-stre
 import {
   PdfExportError,
   PdfExportTimeoutError,
-  PLAN_FILE_FAILED,
+  planFileRefused,
 } from "@/lib/pdf-export/errors";
 import { pdfPasswordFor } from "@/lib/pdf-passwords";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
@@ -280,7 +280,7 @@ async function loadMakerNames(client: ReturnType<typeof createClient>, walkthrou
 /** A picture plan's own page, ready for its marks. */
 async function readPicturePlan(url: string, format: string, signal: AbortSignal): Promise<Uint8Array> {
   const response = await fetchFile(url, { signal });
-  if (!response.ok) throw new PdfExportError(PLAN_FILE_FAILED);
+  if (!response.ok) throw new PdfExportError(planFileRefused(response.status));
   const { picturePlanPdf } = await import("@/lib/pdf-export/picture-plan");
   return picturePlanPdf(new Uint8Array(await response.arrayBuffer()), format);
 }
@@ -509,7 +509,8 @@ export function usePdfExport({
       assertCombinedPdfExportSnapshotBounds(annotationsByPage, importedEdits);
       const formValues = await formValuesForExport(walkthroughId, target.assetId);
       if (runRef.current !== run || signal.aborted) return null;
-      marked ||= Object.keys(annotationsByPage).length > 0 || importedEdits.length > 0 || Boolean(walkNote) || formValues.length > 0;
+      // An answer in a form field is part of the form, not a mark (as Survey).
+      marked ||= Object.keys(annotationsByPage).length > 0 || importedEdits.length > 0 || Boolean(walkNote);
       const sourceUrl =
         deviceSource?.sourceUrl ??
         (sharedLink ? sharedPlanUrl(sharedLink, target.assetId) : null) ??

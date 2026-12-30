@@ -2,9 +2,11 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useConfirmDialog } from "@/components/confirm-dialog";
+import { serverWatch, useServerReached } from "@/lib/server-watch";
 import { createClient } from "@/utils/supabase/client";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { LIBRARY_KIND, LIBRARY_SCOPE, LIBRARY_WORDS, libraryOutline, manageRefusal, type LibraryEntry, type LibraryScope } from "@/vendor/survey-home/library/libraryModel.js";
+import { failureReason } from "@/vendor/survey-home/failureWords.js";
 import { libraryStatusLine, libraryStoreFor, type LibraryChange, type LibraryState } from "@/vendor/survey-home/library/libraryStore.js";
 import { FIELD, ICON_BUTTON, LABEL, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_COUNT, PAGE_HEAD_TITLE, PAGE_TITLE, buttonClass } from "./home-control-classes";
 import { HomeEmptyState } from "./home-empty-state";
@@ -17,7 +19,7 @@ import { PhoneHeaderRow } from "./phone-header";
 import { readMyCompany } from "./project-data";
 
 const NOTHING: LibraryState = { entries: [], outbox: [], company: null, serverRows: [], status: "idle", error: "" };
-const ROW = "group/row flex min-h-10 items-center gap-2 border-b border-[var(--rule)] py-1 pl-3.5 pr-2 transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] desk:hover:bg-[var(--bg-elev-2)]";
+const ROW = "group/row flex min-h-10 items-center gap-2 border-b border-[var(--rule)] py-1 pl-3.5 pr-2 transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] desk:hover:bg-[var(--bg-elev-2)] phone:py-0 pointer-coarse:py-0";
 
 /**
  * Library: My library, and the Company library once the person is in a
@@ -55,13 +57,25 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
     void store.ready().then(() => store.refresh()).catch(() => {}).finally(() => { if (live) setChecked(true); });
     return () => { live = false; };
   }, [store]);
+  // The server is back: read the list again, so nobody has to press anything.
+  const reached = useServerReached();
+  const wasReached = useRef(reached);
+  useEffect(() => {
+    if (reached && !wasReached.current) void store?.refresh().catch(() => {});
+    wasReached.current = reached;
+  }, [reached, store]);
   const { show } = toast;
   useEffect(() => { if (state.error) show({ kind: "warn", text: state.error }); }, [show, state.error]);
 
   const company = state.company;
   const scope = company ? view : LIBRARY_SCOPE.MINE;
   const outline = libraryOutline(state.entries, scope === LIBRARY_SCOPE.COMPANY ? { scope, companyId: company?.id } : { scope, userId });
-  const status = libraryStatusLine(state);
+  // A list that could not be read is not an empty one (Survey's LibraryScreen).
+  const unread = outline.length === 0 && (!checked || !reached || state.status === "offline");
+  const failed = unread && (!reached || state.status === "offline");
+  // The suite's save words (Survey's LibraryScreen).
+  const line = libraryStatusLine(state);
+  const status = line === "Syncing…" ? "Saving..." : line !== "Synced" ? line : !reached ? "Offline" : unread ? "Loading…" : "Up to date";
   const title = company ? "Library" : LIBRARY_WORDS.mine;
   useLayoutEffect(() => {
     onPhoneTitle?.(title);
@@ -140,7 +154,7 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
   return (
     <main data-home-docs="" className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--paper-deep)]" data-surface="home" data-surface-current="">
       {phoneHead ? <PhoneHeaderRow slot={phoneHeaderSlot} count={status} countTestId="library-status">{null}</PhoneHeaderRow> : null}
-      {phoneHead && !tabs ? null : (
+      {phoneHead && !tabs ? <div data-toast-chrome="" className="h-[11px] flex-none border-b border-[var(--rule)]" /> : (
         <header data-toast-chrome="" className={`${PAGE_HEAD} phone:px-3`}>
           {phoneHead ? null : (
             <div className={PAGE_HEAD_TITLE}>
@@ -154,8 +168,8 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 phone:px-2.5 phone:pb-2.5 phone:pt-2">
         <div className={`${PAGE_CARD} overflow-hidden`} data-testid="library-card">
           <div className="flex items-center justify-between pb-0.5 pl-3.5 pr-2 pt-2.5">
-            <h2 className={LABEL}>Categories<span className={`ml-1.5 font-normal tabular-nums ${PAGE_COUNT}`}>{outline.length}</span></h2>
-            <button type="button" aria-label="Add Category" data-tip="Add Category" data-tip-side="below" className={`${ICON_BUTTON} [&_svg]:h-4! [&_svg]:w-4!`} onClick={() => field.current?.focus()}>
+            <h2 className={LABEL}>Categories<span className={`ml-1.5 font-normal tabular-nums ${PAGE_COUNT}`}>{unread ? null : outline.length}</span></h2>
+            <button type="button" aria-label="Add Category" data-tip="Add Category" data-tip-side="below" className={`${ICON_BUTTON} phone:-my-0.5 pointer-coarse:-my-0.5 [&_svg]:h-4! [&_svg]:w-4!`} onClick={() => field.current?.focus()}>
               <HomeIcon name="plus" size={16} />
             </button>
           </div>
@@ -170,7 +184,7 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
               ref={field}
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
-              placeholder="New Category, for example Camera"
+              placeholder="New Category, such as Camera"
               aria-label={`New Category in ${LIBRARY_WORDS[scope]}`}
               maxLength={120}
               className={`h-7 min-w-0 flex-1 rounded-[6px] bg-[var(--paper-deep)] px-2.5 text-[13px] pointer-coarse:h-11 phone:h-11 phone:text-[16px] ${FIELD}`}
@@ -190,6 +204,15 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
                 </li>
               ))}
             </ul>
+          ) : failed ? (
+            <HomeEmptyState
+              icon="library"
+              line="Couldn’t load your library"
+              description={failureReason({ message: "Failed to fetch" })}
+              actionLabel="Try again"
+              actionIcon={null}
+              onAction={() => { serverWatch.ask(); void store?.refresh().catch(() => {}); }}
+            />
           ) : checked ? (
             scope === LIBRARY_SCOPE.COMPANY
               ? <HomeEmptyState icon="library" line="Nothing in the Company library yet" description="Categories your team adds show here. Add one above." />

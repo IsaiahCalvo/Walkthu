@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { UserIdentity } from "@supabase/supabase-js";
 import { connectDrive, driveCall, driveConnectionStatus, isDriveError, type DriveProvider } from "@/lib/microsoft-drive";
 import { createClient } from "@/utils/supabase/client";
+import { LoadFailed } from "@/components/viewer/load-failed";
 import { useConfirmDialog, type ConfirmOptions } from "@/components/confirm-dialog";
 import { SETTINGS_BUTTON_PRIMARY, SETTINGS_BUTTON_SM } from "./settings-row-primitives";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
@@ -121,11 +122,12 @@ export function ConnectedServices({ email }: { email: string }) {
     setDrives(next);
   }, []);
 
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let cancelled = false;
     load().catch(() => { if (!cancelled) setError("Could not load your linked accounts."); });
     return () => { cancelled = true; };
-  }, [load]);
+  }, [load, attempt]);
 
   async function act(row: AccountRow) {
     const company = COMPANIES.find(({ key }) => key === row.key);
@@ -179,13 +181,15 @@ export function ConnectedServices({ email }: { email: string }) {
     <section aria-labelledby="connected-services-heading">
       <h3 id="connected-services-heading" className="mb-4 text-[15px] font-bold tracking-[-0.02em] text-[var(--ink)]">Connected services</h3>
       <p className="-mt-2 mb-4 text-[12.5px] leading-[1.5] text-[var(--text-3)]">The accounts linked to your Kal Voe account.</p>
-      {error ? <p role="alert" className="mb-3 text-[12px] text-[var(--danger-text)]">{error}</p> : null}
+      {error && !identities ? (
+        <div className="-mx-3"><LoadFailed words={error} onRetry={() => { setError(""); setAttempt((value) => value + 1); }} /></div>
+      ) : error ? <p role="alert" className="mb-3 text-[12px] text-[var(--danger-text)]">{error}</p> : null}
       <div className="grid gap-3">
         {rows ? rows.map((row) => {
           const waits = waiting && busy === row.key;
           return (
           <div key={row.key} data-linked-account={row.key} data-state={row.state}
-            className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-3 transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--hover)]">
+            className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-3 max-[376px]:flex-col max-[376px]:items-stretch phone:bg-[var(--panel-well)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--hover)]">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[6px] border border-[var(--rule)] bg-[var(--bg-elev-3)]">
                 {row.key === "kalvoe" ? <span className="size-2.5 rounded-full bg-[var(--accent)]" /> : row.key === "microsoft" ? <MicrosoftMark /> : <GoogleMark />}
@@ -224,7 +228,7 @@ export function GuestServices({ onSignIn }: { onSignIn?: () => void }) {
       <h3 id="connected-services-heading" className="mb-4 text-[15px] font-bold tracking-[-0.02em] text-[var(--ink)]">Connected services</h3>
       <p className="-mt-2 mb-4 text-[12.5px] leading-[1.5] text-[var(--text-3)]">The accounts linked to your Kal Voe account.</p>
       <div data-linked-account="kalvoe" data-state="none"
-        className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-3">
+        className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-3 max-[376px]:flex-col max-[376px]:items-stretch phone:bg-[var(--panel-well)]">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[6px] border border-[var(--rule)] bg-[var(--bg-elev-3)]">
             <span className="size-2.5 rounded-full bg-[var(--accent)]" />

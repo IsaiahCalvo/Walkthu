@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { installKeepOnScreen } from "@/lib/keep-on-screen";
+import { installKeepOnScreen, screenEdges } from "@/lib/keep-on-screen";
 
 /** Mounted once in the root layout; see lib/keep-on-screen.ts. */
 export function KeepOnScreen() {
-  useEffect(() => installKeepOnScreen(), []);
+  useEffect(() => installKeepOnScreen({ edge: screenEdges }), []);
   return null;
 }

@@ -59,7 +59,7 @@ export async function fetchConfirmedFloorAnnotationSnapshot({
     signal,
     byteBudget: activeBudget,
     fetchImpl: transport.fetchImpl,
-    failureMessage: "Could not load confirmed annotations for this PDF.",
+    failureMessage: "Could not load the annotations for this PDF.",
   });
   throwIfPdfExportAborted(signal);
   if (data.length > PDF_EXPORT_LIMITS.maxAnnotations) {
@@ -82,11 +82,11 @@ export async function fetchConfirmedFloorAnnotationSnapshot({
       !Number.isInteger(row.version) ||
       Number(row.version) < 1
     ) {
-      throw new PdfExportError("Confirmed annotations contain invalid data.");
+      throw new PdfExportError("Some annotations could not be read.");
     }
     const normalized = normalizeAnnotationStroke(row.stroke);
     if (!normalized.ok) {
-      throw new PdfExportError("Confirmed annotations contain unsupported geometry.");
+      throw new PdfExportError("Some annotations could not be read.");
     }
     totalPoints += normalized.points;
     if (totalPoints > PDF_EXPORT_LIMITS.maxPoints) {

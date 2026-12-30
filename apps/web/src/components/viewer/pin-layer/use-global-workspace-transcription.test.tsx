@@ -88,7 +88,7 @@ describe("useGlobalWorkspaceTranscription", () => {
     render(<Harness />);
     act(() => screen.getByRole("button", { name: "Transcribe" }).click());
     await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent("Couldn't reach the server."),
+      expect(screen.getByRole("alert")).toHaveTextContent("We can’t reach the server. Check your connection and try again."),
     );
     expect(screen.getByTestId("status")).toHaveTextContent("failed");
   });

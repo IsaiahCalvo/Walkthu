@@ -4,6 +4,7 @@ import {
   assertWalkthroughStorageAvailable,
   type StorageQuotaClient,
 } from "@/lib/storage-quota";
+import { looksLikePdf } from "@/lib/device-cache/pdf-byte-cache";
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
 
 type StorageBucket = {
@@ -70,6 +71,9 @@ export type RangedUploadedObjectValidationResult =
       quarantine: boolean;
     };
 
+/** Enough of a file's start for mimeMatchesBytes. */
+export const FILE_HEAD_BYTES = 1024;
+
 const SVG_PREFIX_RE =
   /^\s*(<\?xml[^>]*\?>\s*)?(<!DOCTYPE\s+svg[^>]*>\s*)?<svg\b/i;
 
@@ -103,7 +107,7 @@ export async function validateUploadedWalkthroughObject(input: {
     if (!mimeType || !input.allowedMimeTypes.has(mimeType)) {
       return { ok: false, reason: "This kind of file can’t be added here." };
     }
-    headBytes = new Uint8Array(await blob.slice(0, 64).arrayBuffer());
+    headBytes = new Uint8Array(await blob.slice(0, FILE_HEAD_BYTES).arrayBuffer());
     if (!mimeMatchesBytes(mimeType, headBytes)) {
       return { ok: false, reason: "This file couldn’t be read. It may be damaged, or have the wrong ending in its name." };
     }
@@ -329,7 +333,11 @@ async function readCappedResponseBytes(response: Response, maxBytes: number) {
 }
 
 export function mimeMatchesBytes(mimeType: string, bytes: Uint8Array): boolean {
-  if (mimeType === "application/pdf") return startsWith(bytes, [0x25, 0x50, 0x44, 0x46]);
+  // Some scanners and mail programs put bytes in front. Readers take "%PDF-"
+  // anywhere in the first 1024 bytes.
+  if (mimeType === "application/pdf") {
+    return startsWith(bytes, [0x25, 0x50, 0x44, 0x46]) || looksLikePdf(bytes);
+  }
   if (mimeType === "image/png") {
     return startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   }

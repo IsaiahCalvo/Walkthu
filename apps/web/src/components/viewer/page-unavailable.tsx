@@ -4,7 +4,7 @@ export function PageUnavailable() {
     <div role="alert" className="rounded-md bg-[var(--bg-chrome)] px-4 py-3 text-[13px] text-[var(--text-primary)]">
       {typeof navigator !== "undefined" && navigator.onLine === false
         ? "This page isn’t available offline. Reconnect and reopen the drawing."
-        : "Couldn’t load this page. Check your connection and reopen the drawing."}
+        : "Couldn’t load this page. Reopen the drawing to try again."}
     </div>
   );
 }

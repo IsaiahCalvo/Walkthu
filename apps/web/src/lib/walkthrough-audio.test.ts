@@ -64,7 +64,7 @@ describe("walkthrough recorder upload", () => {
 
     await expect(handle.stopAndUpload()).resolves.toEqual({
       ok: false,
-      reason: "Couldn't reach the server.",
+      reason: "We can’t reach the server. Check your connection and try again.",
     });
     expect(actions.attachWalkthroughRecordingStoragePathAction).not.toHaveBeenCalled();
   });
@@ -87,7 +87,7 @@ describe("walkthrough recorder upload", () => {
 
     await expect(handle.stopAndUpload()).resolves.toEqual({
       ok: false,
-      reason: "Couldn't reach the server.",
+      reason: "We can’t reach the server. Check your connection and try again.",
     });
   });
 });

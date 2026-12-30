@@ -1,5 +1,6 @@
 "use client";
 
+import { tellWorkRefused } from "@/lib/refused-work";
 import { WALKTHROUGH_LOCKED } from "@/lib/walkthrough-lock-copy";
 import { askAccessNow } from "@/lib/use-access-watch";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
@@ -39,7 +40,7 @@ import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { noteMarksShown } from "@/lib/desktop/marks-shown";
 import { retryWhileOnline } from "@/lib/retry-while-online";
 import { beginSaveInFlight, endSaveInFlight } from "@/lib/saves-in-flight";
-import { mayArrive } from "@/lib/server-reach";
+import { keptWords, mayArrive } from "@/lib/server-reach";
 import { ServerActionError } from "@/lib/web-runtime/action-client";
 import type { Settle } from "@/lib/in-flight";
 import {
@@ -64,10 +65,6 @@ import {
   type SavedMark,
 } from "./stroke-outbox";
 
-const OFFLINE_MARK_NOTE =
-  "No connection. The mark is kept on this device and saves when the connection is back.";
-const OFFLINE_CHANGE_NOTE =
-  "No connection. The change is kept on this device and saves when the connection is back.";
 /** By then this tab reads what another one took off this device. */
 const OTHER_TAB_WROTE_MS = 300;
 const PENDING_MARK_TIMEOUT_NOTE = "Saving that annotation timed out. Try again.";
@@ -541,7 +538,7 @@ export function useStrokeAnnotationActions({
         };
         if (unreachable && !isDeviceWalkthrough(walkthroughId) && keepPendingMark(walkthroughId, kept)) {
           retryRef.current = null;
-          tellKept(OFFLINE_MARK_NOTE);
+          tellKept(keptWords("mark"));
           onCreateConfirmed?.(asSavedMark(kept), { historyGroupId: options?.historyGroupId ?? null, offline: true });
           return false;
         }
@@ -890,7 +887,7 @@ export function useStrokeAnnotationActions({
             }
           }
           retryRef.current = null;
-          tellKept(OFFLINE_CHANGE_NOTE);
+          tellKept(keptWords("change"));
           releaseGate();
           const rows = patches.map((patch) => keptRow(patch.annotationId, patch.revision, now, patch.stroke));
           noteOwnRevisions(rows);
@@ -1218,8 +1215,7 @@ export function useStrokeAnnotationActions({
       toldKeptRef.current = false;
       if (retryRef.current === retryPendingFlush) retryRef.current = null;
       setMutationError((current) =>
-        current?.message === OFFLINE_MARK_NOTE ||
-        current?.message === OFFLINE_CHANGE_NOTE ||
+        current?.kept ||
         current?.message === PENDING_MARK_TIMEOUT_NOTE ||
         current?.message === PENDING_CHANGE_TIMEOUT_NOTE
           ? null
@@ -1278,7 +1274,9 @@ export function useStrokeAnnotationActions({
         },
         onRefused: (change, reason) => {
           console.warn("[draw:canvas:pending-change-refused]", { mutationId: change.mutationId, reason });
-          if (!cancelled) changeRefused(change, true);
+          const barred = NO_LONGER_ALLOWED.test(reason);
+          if (barred) tellWorkRefused(reason);
+          if (!cancelled) changeRefused(change, !barred);
         },
       });
     const markTakenOff = (mark: PendingMark, saved: SavedMark) => {
@@ -1337,6 +1335,7 @@ export function useStrokeAnnotationActions({
         },
         onRefused: (mark, reason) => {
           console.warn("[draw:canvas:pending-mark-refused]", { tempId: mark.tempId, reason });
+          tellWorkRefused(reason);
           if (!cancelled) markRefused(mark);
         },
       })

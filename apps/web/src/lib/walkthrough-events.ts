@@ -226,6 +226,8 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.annotations.delete.requested": WalkthroughAnnotationSelectionPayload & {
     historyGroupId?: string | null;
   };
+  /** Ask for the whole pick to go, Nodes and marks, as the Delete key takes it. */
+  "walkthrough.pick.delete.requested": { walkthroughId: string };
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
   "walkthrough.pdfAnnotations.paste.requested": {
     walkthroughId: string;

@@ -81,6 +81,7 @@ import {
 } from "./stroke-layer/measure-tool";
 import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { isMarkOnItsWay } from "./stroke-layer/stroke-outbox";
 import { useMarkupsSnapshot } from "./markups/markups-store";
 import { groupStyle } from "./selection/group-style";
 import { usePickedPdfMarks, type PickSummary } from "./selection/pick-move";
@@ -576,7 +577,7 @@ export function ViewerToolbar({
     : Object.values(markups.annotationsByPage).flat().filter((mark) => markups.selectedIds.has(mark.id)),
   [markups.annotationsByPage, markups.selectedIds, suiteMatch]);
   const opacityMarks = pickedMarks.filter(({ id, stroke }) =>
-    !id.startsWith("optimistic-") && !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image && !stroke.counter);
+    !isMarkOnItsWay(id) && !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image && !stroke.counter);
   // The PDF's own marks take the row's settings too, alone or with yours, as in
   // Survey: on a phone too, on its strip and in the "…" sheet.
   const pickedPdf = usePickedPdfMarks(activeViewer.walkthroughId ?? "");

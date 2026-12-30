@@ -84,7 +84,7 @@ describe("ManageAccountSection", () => {
           <p>{templateLimitWords(1)}</p>
         </>,
       );
-      expect(screen.getByTestId("native-plan-status")).not.toBeNull();
+      expect(screen.getByTestId("native-plan-status").textContent).toMatch(/^\w+ planCurrent plan$/);
       expect(screen.getByText("You\u2019ve reached the limit of 1 template on the Free plan.")).not.toBeNull();
       expect(container.textContent).not.toMatch(/\$|upgrade|billing|pricing|checkout|per month|\/mo/i);
     } finally {

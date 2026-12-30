@@ -15,6 +15,7 @@ import {
 } from "react";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
 import { useBackLayer } from "@/lib/back-layer";
+import { screenEdges } from "@/lib/keep-on-screen";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 import { HomeIcon } from "./home-icons";
@@ -150,18 +151,24 @@ export function HomeRowMenu({
   useLayoutEffect(() => {
     const el = menuRef.current;
     if (!el || !open) return;
-    const { height, width: measured } = el.getBoundingClientRect();
-    const top = Math.max(8, Math.min(y, window.innerHeight - 8 - height));
+    const { height: full, width: measured } = el.getBoundingClientRect();
+    const side = screenEdges();
+    // Taller than the room: it scrolls.
+    const room = Math.max(0, window.innerHeight - side.top - side.bottom);
+    if (full > room) Object.assign(el.style, { maxHeight: `${room}px`, overflowY: "auto" });
+    const height = Math.min(full, room);
+    const top = Math.max(side.top, Math.min(y, window.innerHeight - side.bottom - height));
     el.style.top = `${top}px`;
     const realWidth = measured || width;
     const wanted = endX != null ? endX - realWidth : x;
-    el.style.left = `${Math.max(8, Math.min(wanted, window.innerWidth - realWidth - 8))}px`;
+    el.style.left = `${Math.max(side.left, Math.min(wanted, window.innerWidth - realWidth - side.right))}px`;
     setUp(top < y);
   }, [open, y, x, endX, touch, rows, width]);
 
   const reasonId = useId();
   if (!shown || !view.at) return null;
-  const left = Math.max(8, Math.min(view.at.endX != null ? view.at.endX - width : view.at.x, window.innerWidth - width - 8));
+  const side = screenEdges();
+  const left = Math.max(side.left, Math.min(view.at.endX != null ? view.at.endX - width : view.at.x, window.innerWidth - width - side.right));
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Tab") {

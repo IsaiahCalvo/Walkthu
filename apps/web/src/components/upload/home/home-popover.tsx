@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useBackLayer } from "@/lib/back-layer";
 import { registerModalLayer } from "@/lib/dismiss-rules";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
+import { screenEdges } from "@/lib/keep-on-screen";
 
 /**
  * A popover's last open value, kept for the menu exit time after it closes
@@ -68,13 +69,14 @@ export function HomePopover({
     const h = el.offsetHeight || 200;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    const side = screenEdges();
     let top = anchor.bottom + 6;
     // One that scrolls (Filter) stays under its button, as Survey's does: it
     // only grows to the room there. A plain one flips above.
     const scrolls = getComputedStyle(el).overflowY === "auto" && vh - top >= 240;
-    if (!scrolls && top + h > vh - 8) top = Math.max(8, anchor.top - h - 6);
+    if (!scrolls && top + h > vh - side.bottom) top = Math.max(side.top, anchor.top - h - 6);
     const wanted = align === "end" ? anchor.right - w : anchor.left;
-    const left = Math.max(8, Math.min(wanted, vw - w - 8));
+    const left = Math.max(side.left, Math.min(wanted, vw - w - side.right));
     setPos({ top, left });
   }, [anchor, align]);
 

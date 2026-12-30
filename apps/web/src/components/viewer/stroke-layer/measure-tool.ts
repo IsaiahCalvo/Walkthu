@@ -19,6 +19,7 @@ import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 import { convertMeasureDepth } from "@/vendor/survey-viewer/src/utils/measure/measureScale";
 import { SPLINE_STEP, sampleSplinePercent, splineStep } from "./poly-spline";
 import { fillFields } from "./shape-geometry";
+import { isMarkOnItsWay } from "./stroke-outbox";
 import type { StrokePoint } from "./stroke-path";
 
 /**
@@ -247,7 +248,7 @@ export function restampMeasurements(
   const changes: Array<{ annotation: AnnotationRecord; stroke: AnnotationStroke }> = [];
   for (const annotation of annotations) {
     const measure = annotation.stroke.measure;
-    if (!measure || annotation.id.startsWith("optimistic-")) continue;
+    if (!measure || isMarkOnItsWay(annotation.id)) continue;
     if (measure.ownScale ? !resetOwn : sameMeasureScale(measure.scale, scale)) continue;
     const next = copyAnnotationMeasure({ ...measure, scale });
     delete next.ownScale;

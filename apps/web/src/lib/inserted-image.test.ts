@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import {
   fitPixels,
   imageBytes,
+  imageFileToStrokeImage,
   imageMatrix,
   imageStroke,
   isStrokeImage,
@@ -84,5 +85,19 @@ describe("inserted images", () => {
     expect([...png.bytes.slice(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
     expect(imageBytes(JPEG_SRC)!.kind).toBe("jpeg");
     expect(imageBytes("nope")).toBeNull();
+  });
+});
+
+describe("a photo that is cut short", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("is refused, not placed with its missing part white", async () => {
+    vi.stubGlobal("createImageBitmap", vi.fn().mockRejectedValue(new Error("The source image could not be decoded.")));
+    // The <img> reader takes what is there; it must not be asked.
+    const image = vi.fn();
+    vi.stubGlobal("Image", image);
+    const photo = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16])], { type: "image/jpeg" });
+    await expect(imageFileToStrokeImage(photo)).rejects.toThrow("could not be decoded");
+    expect(image).not.toHaveBeenCalled();
   });
 });

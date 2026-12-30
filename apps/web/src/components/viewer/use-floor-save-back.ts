@@ -1,5 +1,6 @@
 "use client";
 
+import { unreachableReason } from "@/lib/server-reach";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import type { FloorDriveFailure, FloorDriveLink } from "@/app/actions/floor-drive-actions";
@@ -24,7 +25,7 @@ export type SaveBackState =
 
 export const SAVE_BACK_MINUTE_CHOICES = [1, 5, 15, 30, 60] as const;
 
-const UNREACHABLE: FloorDriveFailure = { ok: false, reason: "Couldn't reach the server." };
+const unreachable = (): FloorDriveFailure => ({ ok: false, reason: unreachableReason() });
 const CHECK_EVERY_MS = 15_000;
 // After a timed save fails for a reason that may pass (no signal, Microsoft
 // busy), wait this long before the timer tries again.
@@ -186,7 +187,7 @@ export function useFloorSaveBack({
       if (!floorId) return;
       setState({ kind: "busy", text: "Saving back to OneDrive…" });
       const actions = await import("@/app/actions/floor-drive-actions");
-      const opened = await actions.openFloorSaveBackAction(walkthroughId, floorId, { force }).catch(() => UNREACHABLE);
+      const opened = await actions.openFloorSaveBackAction(walkthroughId, floorId, { force }).catch(unreachable);
       if (!opened.ok) {
         if (opened.code === "not_connected" || opened.code === "reconnect") {
           if (timed) {
@@ -229,7 +230,7 @@ export function useFloorSaveBack({
       }
       const noted = await actions
         .floorSavedBackAction(walkthroughId, floorId, { eTag: item.eTag, cTag: item.cTag, name: item.name, webUrl: item.webUrl })
-        .catch(() => UNREACHABLE);
+        .catch(unreachable);
       if (!noted.ok) {
         setState({ kind: "error", text: noted.reason });
         return;
@@ -300,7 +301,7 @@ export function useFloorSaveBack({
     async (patch: { syncMinutes?: number; syncOff?: boolean }): Promise<void> => {
       if (!floorId) return;
       const { floorDriveSettingsAction } = await import("@/app/actions/floor-drive-actions");
-      const result = await floorDriveSettingsAction(walkthroughId, floorId, patch).catch(() => UNREACHABLE);
+      const result = await floorDriveSettingsAction(walkthroughId, floorId, patch).catch(unreachable);
       if (!result.ok) {
         setState({ kind: "error", text: result.reason });
         return;
@@ -353,7 +354,7 @@ export function useFloorSaveBack({
     if (!floorId) return;
     setState({ kind: "busy", text: "Unlinking…" });
     const { unlinkFloorDriveAction } = await import("@/app/actions/floor-drive-actions");
-    const result = await unlinkFloorDriveAction(walkthroughId, floorId).catch(() => UNREACHABLE);
+    const result = await unlinkFloorDriveAction(walkthroughId, floorId).catch(unreachable);
     if (!result.ok) {
       setState({ kind: "error", text: result.reason });
       return;

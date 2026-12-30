@@ -5,7 +5,7 @@ import { useBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import type { FloorRecord } from "@/lib/walkthroughs";
-import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom, railMenuMaxHeight } from "./phone-rail-look";
+import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, useRailMenuPlace } from "./phone-rail-look";
 import { setDrawInputSetting, useDrawInputSettings } from "./stroke-layer/draw-input-settings";
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { ViewerShareMenu } from "./viewer-share-menu";
@@ -128,8 +128,6 @@ export function PhoneMoreMenu({ walkthroughId, title }: { walkthroughId: string;
   const settings = useDrawInputSettings();
   const [open, setOpen] = useState(false);
   const [shown, leaving] = useExitPresence(open);
-  const [bottom, setBottom] = useState<number | null>(null);
-  const [maxHeight, setMaxHeight] = useState<number | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -137,6 +135,7 @@ export function PhoneMoreMenu({ walkthroughId, title }: { walkthroughId: string;
   const headingId = useId();
   const menuKeys = useMenuKeyboard({ open, menuRef, triggerRef, onClose: close });
   useBackLayer(open, close);
+  useRailMenuPlace(shown, menuRef, triggerRef);
 
   // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
   // it and still does its job, a press on the bare page only closes it (R2),
@@ -160,7 +159,7 @@ export function PhoneMoreMenu({ walkthroughId, title }: { walkthroughId: string;
           data-menu-motion="right"
           {...leavingProps(leaving)}
           onKeyDown={menuKeys}
-          style={{ left: RAIL_MENU_LEFT, bottom: bottom ?? 8, maxHeight: maxHeight ?? undefined }}
+          style={{ left: RAIL_MENU_LEFT }}
           className="phone-rail-menu fixed z-[90] w-max min-w-56 max-w-[calc(100vw-60px)] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-64px)] overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]"
         >
           {deviceFile ? (
@@ -260,11 +259,7 @@ export function PhoneMoreMenu({ walkthroughId, title }: { walkthroughId: string;
           aria-label="More document options"
           aria-haspopup="menu"
           aria-expanded={open}
-          onClick={(event) => {
-            setBottom(railMenuBottom(event.currentTarget));
-            setMaxHeight(railMenuMaxHeight(event.currentTarget));
-            setOpen((value) => !value);
-          }}
+          onClick={() => setOpen((value) => !value)}
           className={PHONE_RAIL_BUTTON}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">

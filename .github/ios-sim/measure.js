@@ -8,10 +8,19 @@
 //   page   where page 1 sits, and whether it has any ink (a page opened a
 //          second time must show again, at the same height)
 //   tap    how long a tap took to reach the app
+//   picked what the phone handed over for a picked photo, and whether it opens
+//   got    the same file, the moment it came
+//   photos how many pictures stand on the pages
 (() => {
   const report = (kind, data) =>
     fetch("/measure", { method: "POST", keepalive: true, body: JSON.stringify({ kind, ...data }) }).catch(() => {});
-  addEventListener("error", (event) => report("error", { message: event.message }));
+  addEventListener("error", (event) => report("error", { message: event.message, at: `${event.filename}:${event.lineno}:${event.colno}`, stack: String(event.error?.stack ?? "").slice(0, 600) }));
+  // What the app itself says about a picture it could not open.
+  const warn = console.warn;
+  console.warn = (...said) => {
+    warn(...said);
+    if (/picture|photo/.test(String(said[0]))) report("said", { message: said.map(String).join(" "), cause: String(said.at(-1)?.cause ?? "") });
+  };
 
   // Six Letter pages, each with its number and a frame.
   const sixPages = () => {
@@ -56,7 +65,9 @@
   if (window.__walkthruNativeShell?.signIn) return;
   delete window.__walkthruNativeShell;
   window.ReactNativeWebView?.postMessage(JSON.stringify({ v: 1, type: "ready" }));
-  if (location.pathname === "/try") addEventListener("load", open);
+  // An address that names a file brings that one back by itself: a fresh plan
+  // over it would hide what a restart kept.
+  if (location.pathname === "/try" && !/[?&]file=/.test(location.search)) addEventListener("load", open);
 
   const round = (value) => Math.round(value * 10) / 10;
   const typing = "input:not([type=file]):not([type=range]):not([type=checkbox]), textarea, [contenteditable]:not([contenteditable=false])";
@@ -137,7 +148,8 @@
   let seen = "";
   setInterval(() => {
     const canvas = document.querySelector('[data-page-number="1"] .survey-pdfjs-page-canvas');
-    if (!canvas?.width) return;
+    // Not while the app still lays the page out behind its "Opening" cover.
+    if (!canvas?.width || !canvas.height || !canvas.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     const small = new OffscreenCanvas(64, 64).getContext("2d");
     small.drawImage(canvas, 0, 0, 64, 64);
     const pixels = small.getImageData(0, 0, 64, 64).data;
@@ -151,6 +163,26 @@
     if (JSON.stringify(now) !== seen) report("page", now);
     seen = JSON.stringify(now);
   }, 1000);
+
+  document.addEventListener("click", ({ target }) => {
+    if (target instanceof HTMLInputElement && target.type === "file") target.addEventListener("change", () => {
+      // First as it came: a file with no size or kind is the phone's doing. The
+      // app reads it now; this page looks only after, so the two never ask at once.
+      for (const file of target.files ?? []) {
+        void report("got", { name: file.name, type: file.type, size: file.size, age: Date.now() - file.lastModified });
+        setTimeout(() => {
+          void createImageBitmap(file).then(({ width, height }) => `${width}x${height}`, String)
+            .then((opens) => report("picked", { name: file.name, type: file.type, size: file.size, age: Date.now() - file.lastModified, opens }));
+        }, 4000);
+      }
+    }, { once: true, capture: true });
+  }, true);
+  let photos = 0;
+  setInterval(() => {
+    const now = document.querySelectorAll("svg[data-stroke-layer-page] image").length;
+    if (now !== photos) report("photos", { count: now });
+    photos = now;
+  }, 500);
 
   let down = 0;
   addEventListener("pointerdown", () => { down = performance.now(); }, true);

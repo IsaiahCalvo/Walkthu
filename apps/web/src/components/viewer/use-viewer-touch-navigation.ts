@@ -25,7 +25,7 @@ type Options = {
   setZoomMode: (mode: "custom" | "fit-page") => void;
 };
 
-const MARK_DRAG_TARGETS = "[data-selection-handle], [data-poly-vertex], [data-add-vertex], [data-picked-ink]";
+const MARK_DRAG_TARGETS = "[data-selection-handle], [data-box-move-grip], [data-poly-vertex], [data-add-vertex], [data-picked-ink]";
 
 /** A touch on a handle, a vertex or the picked mark's body starts that mark's drag. */
 export function startsMarkDrag(target: EventTarget | null, host: ParentNode): boolean {

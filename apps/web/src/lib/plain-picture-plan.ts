@@ -1,7 +1,7 @@
-import { heicPhotoToJpeg, isHeicPhoto, openPicture } from "./heic-photo";
+import { heicPhotoToJpeg, holdPicture, isHeicPhoto, openPicture } from "./heic-photo";
 import { pictureByContent } from "./picture-kind";
 import { photoWithoutLocation } from "./photo-location";
-import { UNREADABLE_PICTURE } from "./plan-file-words";
+import { pictureProblem } from "./plan-file-words";
 
 /** Higher than a Node photo's: people zoom in on a plan. */
 const PLAN_JPEG_QUALITY = 0.92;
@@ -13,10 +13,10 @@ const PICTURE_NAME = /\.(png|jpe?g|heic|heif|webp)$/i;
  * read either, so the page and its Nodes went missing when the walk was sent.
  */
 export async function plainPicturePlan(picked: File): Promise<{ file: File } | { error: string }> {
-  const file = PICTURE_NAME.test(picked.name) ? await pictureByContent(picked) : picked;
-  const webp = /\.webp$/i.test(file.name);
-  if (!file.size) return { file };
+  if (!picked.size) return { file: picked };
   try {
+    const file = PICTURE_NAME.test(picked.name) ? await pictureByContent(await holdPicture(picked)) : picked;
+    const webp = /\.webp$/i.test(file.name);
     if (!webp && !isHeicPhoto(file)) {
       // The page draws a picture this way: one that fails here opens blank.
       if (PICTURE_NAME.test(file.name) && typeof createImageBitmap === "function") (await openPicture(file)).close();
@@ -26,7 +26,7 @@ export async function plainPicturePlan(picked: File): Promise<{ file: File } | {
     return { file: webp ? await webpToPng(file) : await heicPhotoToJpeg(file, PLAN_JPEG_QUALITY) };
   } catch (error) {
     console.warn("[plan-picture] could not be read", error);
-    return { error: UNREADABLE_PICTURE };
+    return { error: pictureProblem(error) };
   }
 }
 

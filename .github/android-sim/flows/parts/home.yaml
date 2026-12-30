@@ -1,5 +1,5 @@
 # Each walk starts on the test page, whatever the one before it left behind.
-appId: host.exp.exponent
+appId: ${APP_ID}
 ---
 - runScript:
     file: ../../../ios-sim/flows/switch.js

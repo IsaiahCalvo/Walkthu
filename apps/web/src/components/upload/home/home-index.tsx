@@ -48,6 +48,7 @@ import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage } from "./document-drag
 import { HomeRowMenu, type RowMenuAt, type RowMenuItem } from "./home-row-menu";
 import { SelectModeBar, SelectToggle, type SelectAction } from "./select-mode-bar";
 import { FileDropVeil } from "./file-drop-veil";
+import { DeviceFilesStrip } from "@/components/device/device-files-strip";
 import { SelectionPane } from "./selection-pane";
 import {
   BUTTON,
@@ -850,6 +851,7 @@ export function HomeIndex({
           data-testid="home-results"
         >
           {device && !isEmpty ? device.notice : null}
+          {!device && userId && onChanged ? <DeviceFilesStrip onSaved={onChanged} /> : null}
           {showListHeader ? (
             <LedgerHead
               density={density}

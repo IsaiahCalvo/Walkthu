@@ -20,7 +20,10 @@ import {
   normalizeTemplateIconFile,
 } from "./template-icon-upload";
 import { clearIconUpdate } from "./template-appearance-model";
-import { orUnreachable } from "@/lib/server-reach";
+import { orUnreachable, refusalWords } from "@/lib/server-reach";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
+
+const ICON_NOT_SAVED = "Couldn’t save that icon";
 
 type TemplateAppearancePatches = Record<string, Partial<NodeTypeRecord>>;
 
@@ -92,7 +95,7 @@ export function useTemplateIconUpload({
         ...cleared.actionPayload,
       }));
       if (!result.ok) {
-        setError(result.reason);
+        setError(refusalWords("Couldn’t clear that icon", result));
         return;
       }
       console.log("[templates] icon:cleared", { id: selectedType.id });
@@ -154,19 +157,19 @@ export function useTemplateIconUpload({
         }
       }
 
-      const signed = await createSignedUploadUrlForNodeTypeIconAction({
+      const signed = await orUnreachable(createSignedUploadUrlForNodeTypeIconAction({
         nodeTypeId: selectedType.id,
         fileName: uploadFile.name,
         fileSize: uploadFile.size,
         fileType: uploadFile.type,
-      });
+      }));
       if (!signed.ok) {
         console.log("[templates] icon:signed-url-rejected", {
           id: selectedType.id,
           sentType: uploadFile.type,
           reason: signed.reason,
         });
-        setError(signed.reason);
+        setError(refusalWords(ICON_NOT_SAVED, signed));
         return;
       }
       console.log("[templates] icon:signed-url-ok", {
@@ -181,21 +184,21 @@ export function useTemplateIconUpload({
           "Content-Type": uploadFile.type || "application/octet-stream",
         },
         body: uploadFile,
-      });
-      if (!upload.ok) {
-        setError(`Upload failed: ${upload.status}`);
+      }).catch((err: unknown) => err);
+      if (!(upload instanceof Response) || !upload.ok) {
+        setError(failureWords(ICON_NOT_SAVED, upload, { alwaysSay: true }));
         return;
       }
 
-      const saved = await updateTemplateNodeTypeAction({
+      const saved = await orUnreachable(updateTemplateNodeTypeAction({
         nodeTypeId: selectedType.id,
         iconStoragePath: signed.storagePath,
         iconOffsetX: 0,
         iconOffsetY: 0,
         iconScale: 1,
-      });
+      }));
       if (!saved.ok) {
-        setError(saved.reason);
+        setError(refusalWords(ICON_NOT_SAVED, saved));
         return;
       }
 

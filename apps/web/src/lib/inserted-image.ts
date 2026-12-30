@@ -5,7 +5,7 @@
 // other mark. The picture is kept inside the mark as a data URL, shrunk so
 // one mark stays well under the save limit.
 
-import { drawablePhoto, openPicture } from "@/lib/heic-photo";
+import { drawablePhoto, holdPicture, openPicture } from "@/lib/heic-photo";
 
 /** Longer side, in pixels, a picture is shrunk to. */
 export const INSERTED_IMAGE_MAX_PX = 1600;
@@ -142,9 +142,9 @@ async function decode(file: Blob): Promise<{ source: CanvasImageSource; width: n
       const bitmap = await openPicture(file);
       return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
     } catch (error) {
-      // Its end is missing: <img> would show the part there is, and grey.
-      if ((error as { cutOff?: boolean } | null)?.cutOff) throw error;
-      // Fall back to <img>.
+      // An <img> reads an SVG, which createImageBitmap can't. Of a photo that is
+      // cut short or damaged it would show the part there is, and grey.
+      if (!/svg/i.test(file.type || "")) throw error;
     }
   }
   const url = URL.createObjectURL(file);
@@ -178,7 +178,7 @@ export async function pictureToPng(file: Blob, maxPx: number): Promise<StrokeIma
 
 /** The picture as a PNG (kept for PNGs, which may be see-through) or JPEG, within the caps. */
 export async function imageFileToStrokeImage(picked: Blob): Promise<StrokeImage | null> {
-  const file = await drawable(picked);
+  const file = await drawable(await holdPicture(picked));
   if (!/^image\//i.test(file.type || "")) return null;
   const picture = await decode(file);
   let size = fitPixels(picture.width, picture.height);
@@ -229,9 +229,13 @@ export type InsertImageRequest = {
   aim?: boolean;
 };
 
-/** A mouse or pen can aim; on a finger-only screen a picture lands mid-page. */
+/**
+ * Only a mouse (or trackpad) as the main pointer aims: the picture waits on it for a click.
+ * On a phone or tablet it lands mid-page at once. "Has a pen" is no answer: on a phone with
+ * one, nothing showed after a photo was taken or picked (KAL-1018).
+ */
 function canAim(): boolean {
-  return typeof window.matchMedia === "function" && window.matchMedia("(any-pointer: fine)").matches;
+  return typeof window.matchMedia === "function" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
 
 /** The stroke layer of the walk on screen says which page takes a picture at a point. */

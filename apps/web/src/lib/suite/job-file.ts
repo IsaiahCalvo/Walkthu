@@ -1,3 +1,4 @@
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { fileNameFrom } from "@/components/viewer/export-download";
 import { fetchWalkFile } from "@/lib/walk-file-source";
 import type { MarkupBox } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
@@ -15,7 +16,9 @@ const ZIP = "application/zip";
  */
 export async function fetchJobFile(walkthroughId: string): Promise<{ blob: Blob; name: string | null; left: string; notSent: string }> {
   const { response, notSent } = await fetchWalkFile(walkthroughId, `kvjob?${REDACTIONS_PARAM}=list`);
-  if (!response.ok) throw new Error(response.status === 401 ? "Sign in, then try again." : "Could not make the job file.");
+  if (!response.ok) {
+    throw new Error(response.status === 401 ? "Sign in, then try again." : failureWords("Could not make the job file", { status: response.status }));
+  };
   const bytes = await response.arrayBuffer();
   const type = response.headers.get("content-type") ?? ZIP;
   // Rebuild the bytes as this realm's Blob: some runtimes (Node 22 under
