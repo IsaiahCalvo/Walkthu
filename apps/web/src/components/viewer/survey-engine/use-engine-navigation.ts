@@ -52,10 +52,27 @@ function boxOf(pageKey: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-survey-engine-page][data-page-key="${key}"]`);
 }
 
+/**
+ * A page box's own place and size, as engine-viewer.tsx writes them. Page by
+ * page hides every row but the one in front, and a hidden box measures 0: a
+ * mark, a Node or a word picked on another row landed at its page's corner.
+ */
+function boxPlace(box: HTMLElement) {
+  const written = (name: "left" | "top" | "width" | "height", shown: number) => {
+    const value = Number.parseFloat(box.style[name]);
+    return Number.isFinite(value) ? value : shown;
+  };
+  return {
+    left: written("left", box.offsetLeft),
+    top: written("top", box.offsetTop),
+    width: written("width", box.offsetWidth) || 1,
+    height: written("height", box.offsetHeight) || 1,
+  };
+}
+
 /** A point on a Walkthru page box (its own CSS px, upright) to engine page points. */
 function boxPointToEngine(box: HTMLElement, x: number, y: number, turn: number) {
-  const width = box.offsetWidth || 1;
-  const height = box.offsetHeight || 1;
+  const { width, height } = boxPlace(box);
   return fractionToEnginePoint(
     { xPct: x / width, yPct: y / height },
     { width: width * ENGINE_PT_PER_CSS_PX, height: height * ENGINE_PT_PER_CSS_PX },
@@ -123,12 +140,20 @@ export function useEngineNavigation({
   useEffect(() => {
     activePageKeyRef.current = activePageKey;
   }, [activePageKey]);
-  const { landOnSpot, leaveSpot } = useViewSpot({ walkthroughId, engineRef, sheetRef, activePageKeyRef });
   const openingRef = useRef({ zoomMode: initialZoomMode, zoomPct: initialZoomPct });
   const zoomModeRef = useRef(zoomMode);
   useEffect(() => {
     zoomModeRef.current = zoomMode;
   }, [zoomMode]);
+  const { startPlace, openedAtSpot, settleAtSpot, leaveSpot } = useViewSpot({
+    walkthroughId,
+    initialActivePageKey,
+    engineRef,
+    sheetRef,
+    activePageKeyRef,
+    zoomModeRef,
+    rowsRef,
+  });
 
   const handlePagesLoaded = useCallback((floorId: string, pageCount: number) => {
     setPdfPageCounts((prev) => updatePdfPageCounts(prev, floorId, pageCount));
@@ -260,6 +285,20 @@ export function useEngineNavigation({
       if (keptViewRef.current) returnToView(doc, engine, keptViewRef.current);
       return;
     }
+    // Survey's engine opened at the spot this tab left, zoom and all. It wants
+    // to be told once that the zoom is a fit, as Survey's PDFViewer does.
+    if (openedAtSpot(doc)) {
+      settleAtSpot({
+        // The engine's handle is made anew as the pages come in: ask today's.
+        refit: () => {
+          const now = engineRef.current;
+          if (zoomModeRef.current === "fit-page") now?.magnificationModule.fitToPage();
+          else if (now) askSavedZoom(now, { zoomMode: zoomModeRef.current, zoomPct: null });
+        },
+        onSettled: setActivePageKey,
+      });
+      return;
+    }
     // The view this tab last had: its zoom first, then its page.
     const opening = openingRef.current;
     askSavedZoom(engine, opening);
@@ -301,16 +340,10 @@ export function useEngineNavigation({
       // The engine's own opening fit has run by now and dropped the saved zoom.
       else if (openingRef.current === opening) askSavedZoom(engine, opening);
       engine.goToPage(landing);
-      landOnSpot(engine, doc, doc.pageKeyAt(landing), {
-        refit: () => {
-          if (zoomModeRef.current === "fit-page") engine.magnificationModule.fitToPage();
-          else if (zoomModeRef.current !== "custom") askSavedZoom(engine, { zoomMode: zoomModeRef.current, zoomPct: null });
-        },
-        onHeld: setActivePageKey,
-      });
+      leaveSpot();
     };
     requestAnimationFrame(land);
-  }, [engineRef, landOnSpot, liveScale, returnToView, sheetRef]);
+  }, [engineRef, leaveSpot, liveScale, openedAtSpot, returnToView, settleAtSpot, sheetRef]);
 
   // ---- Walkthru -> engine -------------------------------------------------
   const pageNumberOf = useCallback(
@@ -362,11 +395,12 @@ export function useEngineNavigation({
       if (!n || !box) return handleJump(floorId, pageIndex);
       const turn = sheetRef.current?.turnAt(n) ?? 0;
       setActivePageKey(key);
-      const from = boxPointToEngine(box, mark.xPct * box.offsetWidth, mark.yPct * box.offsetHeight, turn);
+      const { width, height } = boxPlace(box);
+      const from = boxPointToEngine(box, mark.xPct * width, mark.yPct * height, turn);
       const to = boxPointToEngine(
         box,
-        (mark.xPct + mark.wPct) * box.offsetWidth,
-        (mark.yPct + mark.hPct) * box.offsetHeight,
+        (mark.xPct + mark.wPct) * width,
+        (mark.yPct + mark.hPct) * height,
         turn,
       );
       return focusRect(n, {
@@ -387,11 +421,12 @@ export function useEngineNavigation({
       if (!n || !box) return handleJump(floorId, pageIndex);
       setActivePageKey(key);
       // Nodes keep page-rotation-aware fractions. pinJumpCenter measures the
-      // turned spot from the box's unturned corner, which sits offsetLeft /
-      // offsetTop into the turned frame (engine-viewer.tsx).
-      const center = pinJumpCenter(box, point);
-      const x = (box.offsetLeft + center.centerX) * ENGINE_PT_PER_CSS_PX;
-      const y = (box.offsetTop + center.centerY) * ENGINE_PT_PER_CSS_PX;
+      // turned spot from the box's unturned corner, which sits
+      // left / top into the turned frame (engine-viewer.tsx).
+      const place = boxPlace(box);
+      const center = pinJumpCenter(box, point, place);
+      const x = (place.left + center.centerX) * ENGINE_PT_PER_CSS_PX;
+      const y = (place.top + center.centerY) * ENGINE_PT_PER_CSS_PX;
       return focusRect(n, { x: x - 4, y: y - 4, width: 8, height: 8 }, LOCATE_FOCUS);
     },
     [focusRect, handleJump, pageNumberOf],
@@ -617,6 +652,7 @@ export function useEngineNavigation({
     onFitHeight,
     onKeepZoom,
     // engine callbacks
+    startPlace,
     keepView,
     onEnginePageChanged,
     onEngineZoomChanged,

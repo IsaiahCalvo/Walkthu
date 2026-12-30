@@ -25,9 +25,29 @@ export type SurveyEngineDocumentLoaded = {
   zoomValue: number;
 };
 
+/** The page point in the middle of the view, and the zoom with the room it was taken in. */
+export type SurveyEnginePlace = {
+  page: number;
+  x: number;
+  y: number;
+  fit: { scale: number; w: number; h: number };
+};
+
+/** Where a document opens. A zoom of your own has `scale`; a fit keeps the zoom it had in a room of the same size. */
+export type SurveyEngineStartPlace = {
+  page: number;
+  x?: number;
+  y?: number;
+  mode: "manual" | "fitPage" | "fitWidth" | "fitHeight";
+  scale?: number;
+  fit?: SurveyEnginePlace["fit"];
+};
+
 export type SurveyEngineProps = {
   id?: string;
   documentSource: SurveyEngineDocument | null;
+  /** Read once, when the engine mounts. */
+  startPlace?: SurveyEngineStartPlace | null;
   interactionMode?: "Pan" | "TextSelection" | string;
   mobileLongPressContextMenu?: boolean;
   textSelectionLayerActive?: boolean;
@@ -73,6 +93,7 @@ export type SurveyEngineHandle = {
   ) => boolean;
   getPageCount: () => number;
   getCurrentPage: () => number;
+  getPlace: () => SurveyEnginePlace | null;
   getSteppedPage: (step: number) => number | null;
   getZoomValue: () => number;
   getZoomGlideTarget: () => number | null;

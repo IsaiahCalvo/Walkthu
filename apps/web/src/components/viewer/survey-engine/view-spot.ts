@@ -3,32 +3,44 @@
 // The exact spot a walk was left at, for a reload. The session next door
 // (engine-session.ts) keeps the page and the zoom; landing on those alone put
 // the reader back at the top of the page, or a neighbour beside it in Across.
-// Kept as the page point in the middle of the view, so it still means the same
-// place when the window came back another size.
+// Survey's engine opens at the spot itself (`startPlace`), as Survey's own tabs
+// do (src/tabs/tabStrip.js, savedPlace): moving there after it had opened fitted
+// the zoom to the row in view, so a Grid came back 8% bigger (KAL-1054).
 
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
-import type { SurveyEngineHandle } from "@/vendor/survey-viewer";
+import type { SurveyEngineHandle, SurveyEnginePlace, SurveyEngineStartPlace } from "@/vendor/survey-viewer";
+import type { ZoomMode } from "../zoom-controls-model";
 import type { SheetDocument } from "./sheet-document";
 
-const PREFIX = "walkthrough.viewSpot.v1:";
+const PREFIX = "walkthrough.viewSpot.v2:";
 const SCROLL_REST_MS = 250;
-/** Frames to hold the spot while the engine lays out the zoom and the panels (about half a second). */
-const HOLD_FRAMES = 30;
+/** The engine lays out the zoom and the panels in this time. */
+const SETTLE_MS = 500;
+const FIT = { "fit-page": "fitPage", "fit-width": "fitWidth", "fit-height": "fitHeight" } as const;
 
 export type ViewSpot = {
+  /** The page the counter named, as the session keeps it. */
+  activePageKey: string;
+  /** The page in the middle of the view: a neighbour of it, in Double and Grid. */
   pageKey: string;
-  /** Shares of the page's drawn width and height, from its corner. Past 0 to 1 is beside the page. */
-  x: number;
-  y: number;
+  /** How the pages stood (`grid down`): a fit in one layout is no fit in another. */
+  rows: string;
+  place: SurveyEngineStartPlace;
 };
+
+/** How the pages stand, as the View card has it. */
+type PageRows = { spread: string; scroll: string };
+const nameOf = ({ spread, scroll }: PageRows) => `${spread} ${scroll}`;
+
+const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
 export function readViewSpot(walkthroughId: string): ViewSpot | null {
   if (typeof window === "undefined") return null;
   try {
-    const value = JSON.parse(window.sessionStorage.getItem(PREFIX + walkthroughId) ?? "null") as Record<string, unknown> | null;
-    if (!value || typeof value.pageKey !== "string") return null;
-    if (!Number.isFinite(value.x) || !Number.isFinite(value.y)) return null;
-    return { pageKey: value.pageKey, x: value.x as number, y: value.y as number };
+    const value = JSON.parse(window.sessionStorage.getItem(PREFIX + walkthroughId) ?? "null") as ViewSpot | null;
+    if (!value || typeof value.pageKey !== "string" || typeof value.activePageKey !== "string") return null;
+    const { page, x, y } = value.place ?? {};
+    return isNumber(page) && page >= 1 && isNumber(x) && isNumber(y) ? value : null;
   } catch {
     return null;
   }
@@ -42,53 +54,39 @@ function writeViewSpot(walkthroughId: string, spot: ViewSpot) {
   }
 }
 
-function boxes(engine: SurveyEngineHandle, pageNumber: number) {
-  const scroller = engine.element;
-  const page = scroller?.querySelector<HTMLElement>(`.survey-pdfjs-page-div[data-page-number="${pageNumber}"]`);
-  if (!scroller || !page) return null;
-  const view = scroller.getBoundingClientRect();
-  const box = page.getBoundingClientRect();
-  if (!(view.width > 0) || !(box.width > 0) || !(box.height > 0)) return null;
-  return { scroller, view, box };
+/** What the engine opens at: a zoom of your own by its number, a fit by its name and the size it had. */
+export function startPlaceOf({ page, x, y, fit }: SurveyEnginePlace, zoomMode: ZoomMode): SurveyEngineStartPlace {
+  return zoomMode === "custom" ? { page, x, y, mode: "manual", scale: fit.scale } : { page, x, y, mode: FIT[zoomMode], fit };
 }
 
-/** The page point in the middle of the view, or null while the page has no place. */
-export function spotInView(engine: SurveyEngineHandle, pageNumber: number, pageKey: string): ViewSpot | null {
-  const at = boxes(engine, pageNumber);
-  if (!at) return null;
-  return {
-    pageKey,
-    x: (at.view.left + at.view.width / 2 - at.box.left) / at.box.width,
-    y: (at.view.top + at.view.height / 2 - at.box.top) / at.box.height,
-  };
-}
-
-/** Scrolls so that page point is in the middle of the view again. */
-export function showSpot(engine: SurveyEngineHandle, pageNumber: number, spot: ViewSpot) {
-  const at = boxes(engine, pageNumber);
-  if (!at) return;
-  const across = at.box.left + spot.x * at.box.width - (at.view.left + at.view.width / 2);
-  const down = at.box.top + spot.y * at.box.height - (at.view.top + at.view.height / 2);
-  // Under a pixel is the browser's own rounding: asking again would never end it.
-  if (Math.abs(across) >= 1) at.scroller.scrollLeft += across;
-  if (Math.abs(down) >= 1) at.scroller.scrollTop += down;
-}
-
-/** Keeps the spot as the reader scrolls, and gives it back once after a reload. */
+/** Keeps the spot as the reader scrolls, and has the engine open there after a reload. */
 export function useViewSpot({
   walkthroughId,
+  initialActivePageKey,
   engineRef,
   sheetRef,
   activePageKeyRef,
+  zoomModeRef,
+  rowsRef,
 }: {
   walkthroughId: string | undefined;
+  /** The page this visit opens on. A link to another page wins over the spot. */
+  initialActivePageKey: string | null;
   engineRef: MutableRefObject<SurveyEngineHandle | null>;
   sheetRef: MutableRefObject<SheetDocument | null>;
   activePageKeyRef: MutableRefObject<string | null>;
+  zoomModeRef: MutableRefObject<ZoomMode>;
+  rowsRef: MutableRefObject<PageRows>;
 }) {
-  const [opening] = useState(() => (walkthroughId ? readViewSpot(walkthroughId) : null));
+  const [opening] = useState(() => {
+    const spot = walkthroughId ? readViewSpot(walkthroughId) : null;
+    if (!spot || spot.activePageKey !== initialActivePageKey) return null;
+    // The layout was changed in another walk since: the same spot, fitted anew.
+    if (spot.place.mode !== "manual" && spot.rows !== nameOf(rowsRef.current)) return { ...spot, place: { ...spot.place, fit: undefined } };
+    return spot;
+  });
   // Nothing is kept until the walk stands where it was left: the opening's own
-  // scrolls would write the top of the page over the spot.
+  // scrolls would write another place over the spot.
   const landedRef = useRef(false);
 
   useEffect(() => {
@@ -98,11 +96,11 @@ export function useViewSpot({
       window.clearTimeout(timer);
       timer = 0;
       const engine = engineRef.current;
-      const pageKey = activePageKeyRef.current;
-      const pageNumber = pageKey ? (sheetRef.current?.pageNumberOf(pageKey) ?? 0) : 0;
-      if (!landedRef.current || !engine || !pageKey || !pageNumber) return;
-      const spot = spotInView(engine, pageNumber, pageKey);
-      if (spot) writeViewSpot(walkthroughId, spot);
+      const activePageKey = activePageKeyRef.current;
+      if (!landedRef.current || !engine || !activePageKey || !engine.element?.clientWidth) return;
+      const place = engine.getPlace();
+      const pageKey = place ? sheetRef.current?.pageKeyAt(place.page) : null;
+      if (place && pageKey) writeViewSpot(walkthroughId, { activePageKey, pageKey, rows: nameOf(rowsRef.current), place: startPlaceOf(place, zoomModeRef.current) });
     };
     // A scroll event does not bubble, so it is caught on the way down.
     const onScroll = (event: Event) => {
@@ -117,61 +115,51 @@ export function useViewSpot({
       document.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("pagehide", keep);
     };
-  }, [activePageKeyRef, engineRef, sheetRef, walkthroughId]);
+  }, [activePageKeyRef, engineRef, rowsRef, sheetRef, walkthroughId, zoomModeRef]);
 
   const leaveRef = useRef<(() => void) | null>(null);
-  /** A jump somewhere else (a link, a Node, a word): the spot no longer holds the view. */
-  const leaveSpot = useCallback(() => leaveRef.current?.(), []);
+  /** The walk stands, or a jump goes somewhere else (a link, a Node, a word). */
+  const leaveSpot = useCallback(() => {
+    leaveRef.current?.();
+    landedRef.current = true;
+  }, []);
+
+  /** The page the spot was on still has its number: the engine opened there. */
+  const openedAtSpot = useCallback((doc: SheetDocument) => !!opening && doc.pageKeyAt(opening.place.page) === opening.pageKey, [opening]);
 
   /**
-   * The opening has landed on page `pageKey`: go on to the spot, and hold it
-   * while the zoom is laid out. The engine names a neighbour as the page in
-   * view while it settles (Double, Grid), so `onHeld` names the right one after.
-   * It also learns the sizes of the later pages only now, and a fit taken
-   * before that is a fit to the wrong pages: `refit` asks again.
+   * The engine opened at the spot. A window of another size needs its fit at
+   * once. In one of the same size the zoom is already right, and a fit asked
+   * for before the later pages' sizes are in is a fit to the wrong row, so it
+   * is asked for once they are. The engine also names a neighbour as the page
+   * in view while it settles (Double, Grid): `onSettled` names the right one,
+   * unless the person has moved by then.
    */
-  const landOnSpot = useCallback(
-    (
-      engine: SurveyEngineHandle,
-      doc: SheetDocument,
-      pageKey: string | null,
-      { refit, onHeld }: { refit: () => void; onHeld: (pageKey: string) => void },
-    ) => {
-      const pageNumber = opening && opening.pageKey === pageKey ? doc.pageNumberOf(opening.pageKey) : 0;
-      if (!opening || !pageNumber) {
-        landedRef.current = true;
-        return;
-      }
-      // Whatever the person does first wins over the spot.
+  const settleAtSpot = useCallback(
+    ({ refit, onSettled }: { refit: () => void; onSettled: (activePageKey: string) => void }) => {
+      if (!opening) return;
+      const { fit } = opening.place;
+      const view = engineRef.current?.element;
+      const sameRoom = !!fit && view?.clientWidth === fit.w && view.clientHeight === fit.h;
+      if (!sameRoom) window.setTimeout(refit, 0);
       const events = ["pointerdown", "wheel", "keydown", "touchstart"] as const;
       const leave = () => {
+        window.clearTimeout(timer);
         leaveRef.current = null;
         landedRef.current = true;
         events.forEach((name) => window.removeEventListener(name, leave, { capture: true }));
+        if (sameRoom) refit();
       };
+      const timer = window.setTimeout(() => {
+        leave();
+        onSettled(opening.activePageKey);
+      }, SETTLE_MS);
       leaveRef.current = leave;
       events.forEach((name) => window.addEventListener(name, leave, { capture: true, passive: true }));
-      let frames = 0;
-      let laidOut = "";
-      const hold = () => {
-        if (leaveRef.current !== leave) return;
-        if (sheetRef.current !== doc) return leave();
-        const size = `${engine.element?.scrollWidth} ${engine.element?.scrollHeight}`;
-        if (laidOut && size !== laidOut) refit();
-        laidOut = size;
-        showSpot(engine, pageNumber, opening);
-        if ((frames += 1) > HOLD_FRAMES) {
-          leave();
-          onHeld(opening.pageKey);
-          return;
-        }
-        requestAnimationFrame(hold);
-      };
-      hold();
     },
-    [opening, sheetRef],
+    [engineRef, opening],
   );
 
-  useEffect(() => leaveSpot, [leaveSpot]);
-  return { landOnSpot, leaveSpot };
+  useEffect(() => () => leaveRef.current?.(), []);
+  return { startPlace: opening?.place ?? null, openedAtSpot, settleAtSpot, leaveSpot };
 }
