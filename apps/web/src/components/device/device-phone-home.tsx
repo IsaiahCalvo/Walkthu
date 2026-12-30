@@ -52,7 +52,7 @@ import {
   useFirstPagePictures,
 } from "./device-home-parts";
 import { GuestSettings } from "./guest-settings";
-import { goSignIn } from "./sign-in-link";
+import { goSignIn, signInToSave } from "./sign-in-link";
 
 const MENU_ITEMS = deviceMenuItems();
 
@@ -293,7 +293,7 @@ function DeviceDocuments({
           if (!menu) return;
           if (key === "open") onOpen(menu.row.id, menu.row.name);
           else if (key === "rename") onRename(menu.row.id, menu.row.name);
-          else if (key === "save") goSignIn();
+          else if (key === "save") signInToSave(menu.row.id);
           else remove([menu.row]);
         }}
       />

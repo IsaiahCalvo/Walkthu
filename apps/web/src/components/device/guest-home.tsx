@@ -61,7 +61,7 @@ import {
 import { DevicePhoneHome } from "./device-phone-home";
 import { fileAddress, fileIdFromLocation } from "./file-address";
 import { GuestSettings } from "./guest-settings";
-import { goSignIn } from "./sign-in-link";
+import { goSignIn, signInToSave } from "./sign-in-link";
 
 const Viewer = dynamic(
   () => import("@/components/viewer/walkthrough-viewer").then((mod) => mod.WalkthroughViewer),
@@ -562,7 +562,7 @@ function GuestPages({
       if (key === "open") onOpen(row.id, row.name);
       else if (key === "rename") onRename(row.id, row.name);
       else if (key === "download") void onDownload([row]);
-      else if (key === "save") goSignIn();
+      else if (key === "save") signInToSave(row.id);
       else if (key === "delete") remove([row]);
     },
     onShare: () => ask(NEEDS_ACCOUNT),
