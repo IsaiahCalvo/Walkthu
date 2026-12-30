@@ -319,6 +319,16 @@ html[data-phone-dock][data-keyboard-open="true"] .phone-sheet[data-size="tall"] 
   max-height: calc(var(--app-viewport-height, 100dvh) - 56px);
 }
 
+/* A drawer stands on the keyboard, not on the dock behind it, so it takes back
+   the dock's height: on a small phone the results had no room under the field. */
+html[data-phone-dock][data-keyboard-open="true"] .phone-sheet[data-detent="standard"] {
+  height: min(448px, calc(var(--app-viewport-height, 100dvh) - 48px - env(safe-area-inset-top, 0px)));
+}
+
+html[data-phone-dock][data-keyboard-open="true"] .phone-sheet[data-detent="full"] {
+  height: calc(var(--app-viewport-height, 100dvh) - 8px - env(safe-area-inset-top, 0px));
+}
+
 /* Buttons pinned under the body, as a dialog's foot: they never scroll away. */
 .phone-sheet__foot {
   display: flex;

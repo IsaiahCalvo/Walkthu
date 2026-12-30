@@ -567,6 +567,31 @@
   overflow-clip-margin: 4px;
 }
 
+/* A phone on its side, or the keyboard up on a small one: the search, the
+   choices and the counts took the whole drawer, so Annotations showed no row at
+   all and History showed one. The panel scrolls as one piece there, and its
+   list takes the height its rows need. */
+@media (max-height: 499px) {
+  .mobile-pdf-sheet :is(.markups-panel, .mark-library, .dh-panel--phone) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .mobile-pdf-sheet :is(.markups-panel, .mark-library, .dh-panel--phone) > * { flex: none; }
+  .mobile-pdf-sheet :is(.markups-panel__list, .mark-library__body, .dh-body) {
+    min-height: auto;
+    overflow: visible;
+  }
+}
+html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel, .mark-library, .dh-panel--phone) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel, .mark-library, .dh-panel--phone) > * { flex: none; }
+html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel__list, .mark-library__body, .dh-body) {
+  min-height: auto;
+  overflow: visible;
+}
+
 /* A field drop-down's list, in the field's own type (Survey's ValueSelect.css). */
 .chrome-menu.value-select__menu--field [role="option"] {
   font-size: 13px;
