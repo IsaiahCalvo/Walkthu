@@ -59,7 +59,8 @@ it("is the app's only browser drop-down: nothing else draws a <select>", async (
   const drawn = readdirSync(root, { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".tsx") && !file.includes(".test.") && !file.startsWith("tracker-lab"))
     .filter((file) => /<select[\s>]/.test(readFileSync(join(root, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")));
-  expect(drawn).toEqual([join("ui", "value-select.tsx")]);
+  // New / Import draws a phone's own list under Survey's 13px words (newImport.css); a computer gets ValueSelect there too.
+  expect(drawn.sort()).toEqual([join("ui", "value-select.tsx"), join("upload", "home", "new-document-picker.tsx")]);
 });
 
 it("says the picked value to a screen reader, beside its name", () => {
