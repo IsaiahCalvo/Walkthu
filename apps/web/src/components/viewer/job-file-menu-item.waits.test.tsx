@@ -18,7 +18,7 @@ it("makes the job file only after this device's work has gone up, and says what 
   const fetchMock = vi.fn(async () => new Response("zip"));
   vi.stubGlobal("fetch", fetchMock);
   render(<JobFileMenuItem walkthroughId="walk" title="Plan" />);
-  const download = screen.getByRole("menuitem", { name: "Download job file (.kvjob)" });
+  const download = screen.getByRole("menuitem", { name: "Save a copy of this document" });
   fireEvent.click(download);
   expect(download.getAttribute("aria-busy")).toBe("true");
   expect(fetchMock).not.toHaveBeenCalled();
