@@ -133,6 +133,26 @@ describe("a mark out of Survey's job file", () => {
     expect(fromSurvey({ shape: "rectangle", points: open, groupId: "old", style: { dash: "dashed" } })).toMatchObject({ lineStyle: "dashed" });
   });
 
+  it("leaves plain words where they are when Survey keeps them further off the side of the box", () => {
+    const boxOf = (given: WalkMarkup["points"], style: object, page = { width: 1000, height: 800 }) => {
+      const read = strokeFromWalkMarkup([{
+        id: "t1", pageId: "P1", shape: "text", points: [given[0]!], box: given, text: "Confirm height with owner", color: "#ff0000",
+        style: { fontSize: 10.5, padding: 6, ...style },
+      }], { turnOf: () => 0, floorOf: () => FLOOR, sizeOf: () => page, sourceApp: "survey" })!.stroke.points;
+      return read.map(({ xPct, yPct }) => [xPct * page.width, yPct * page.height]);
+    };
+    const spots = [{ x: 0.2, y: 0.3 }, { x: 0.4, y: 0.3 }, { x: 0.4, y: 0.4 }, { x: 0.2, y: 0.4 }];
+    // Walkthru sets plain words 1.5 pt off the side, Survey 6: the box steps in 4.5 all round.
+    const [from, , to] = boxOf(spots, {});
+    [from![0], from![1], to![0], to![1]].forEach((value, i) => expect(value).toBeCloseTo([204.5, 244.5, 395.5, 315.5][i]!, 0));
+    // A turned box steps in along its own sides.
+    const turned = boxOf([{ x: 0.4, y: 0.3 }, { x: 0.4, y: 0.6 }, { x: 0.3, y: 0.6 }, { x: 0.3, y: 0.3 }], {});
+    [turned[0]![0], turned[0]![1], turned[2]![0], turned[2]![1]].forEach((value, i) => expect(value).toBeCloseTo([395.5, 244.5, 304.5, 475.5][i]!, 0));
+    // A box you can see keeps its size.
+    expect(boxOf(spots, { fill: "#ffee00" })[0]).toEqual([200, 240]);
+    expect(boxOf(spots, { border: "#111111", borderWidth: 1 })[0]).toEqual([200, 240]);
+  });
+
   it("keeps underlined words set to blend evenly", () => {
     for (const shape of ["underline", "strikeout", "squiggly"]) {
       expect(fromSurvey({ shape, text: "STAIR", points: open, boxes: [{ x: 0.2, y: 0.2, width: 0.4, height: 0.3 }], style: { opacity: 0.5, blend: "uniform" } }))
