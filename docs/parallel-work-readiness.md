@@ -171,8 +171,6 @@ the viewer shell, reducer-heavy pin state, or shared upload/settings shells.
   `recording-toggle-view.tsx`.
 - Share-modal expiry/revoke helpers and section rendering are split into
   `share-modal-model.ts` and `share-modal-sections.tsx`.
-- Popup compact-pill title UI now lives in
-  `apps/web/src/components/viewer/pin-layer/popup-pill-head.tsx`.
 - Popup full-stage tab strip UI now lives in
   `apps/web/src/components/viewer/pin-layer/popup-tab-strip.tsx`.
 - Popup floating positioning, portal lookup, scale factors, and transform

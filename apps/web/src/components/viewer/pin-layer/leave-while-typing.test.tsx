@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { updateNodeAction, upsertNodeNotesAction } from "@/app/actions/node-actions";
 import { draftKey, readDraft } from "./pin-draft-persistence";
-import { PopupPillHead } from "./popup-pill-head";
+import { PopupHeader } from "./popup-header";
 import { usePopupNotes } from "./use-popup-notes";
 
 vi.mock("@/app/actions/node-actions", () => ({
@@ -71,7 +71,7 @@ it("sends the note at once when the card closes, another device opens or the pag
 
 function tagBox(title = "Node 35") {
   const view = render(
-    <PopupPillHead walkthroughId="w" nodeId="n" initialTitle={title} freshFocus={false} onPlusClick={vi.fn()} dispatch={vi.fn()} />,
+    <PopupHeader walkthroughId="w" nodeId="n" initialTitle={title} freshFocus={false} dispatch={vi.fn()} />,
   );
   const input = screen.getByTestId("popup-title") as HTMLInputElement;
   act(() => input.focus());

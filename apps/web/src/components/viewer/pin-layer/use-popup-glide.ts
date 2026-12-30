@@ -15,22 +15,22 @@ const OUTSIDE = 90;
 
 /**
  * The Node card never jumps between its sizes (owner 2026-12-02; SUITE-RULES
- * Motion). Giving a new Node its Tag, tapping +, opening Notes, Audio or
- * Media, or adding the first file swaps the card's body and makes it taller
+ * Motion). Opening Notes, Audio or Media, or adding the first file swaps what
+ * lies under the card's header and makes it taller
  * in one frame, and Floating UI then moves it so its pin-facing edge stays by
  * the Node. Here:
  *
  *  - the taller or wider card opens from its old bounds to its new ones (a
  *    clip that folds away on --motion-panel), so the edge by the Node stays
- *    put and the far edges glide out; the pill's round ends turn into the
- *    card's corners on the same glide; when Floating UI moves the card a
+ *    put and the far edges glide out; when Floating UI moves the card a
  *    moment later the clip is re-aimed from the same old bounds, keeping its
  *    progress;
- *  - a smaller card (clearing its title turns it back into the pill) is the
+ *  - a smaller card (its last file or note is gone) is the
  *    same glide the other way: a lifeless copy of the old card stays drawn
  *    where it was and folds its clip from its old bounds to the new card's
  *    while it fades out, so the far edges glide in instead of snapping;
- *  - the new body fades in over the panel time;
+ *  - what is new in the card fades in over the panel time; what stays (the
+ *    header, with the cursor maybe in the Tag) does not blink;
  *  - the card fades in on the menu time when it opens, and when it closes it
  *    stays drawn, lifeless, while it fades out on the menu exit time.
  *
@@ -51,16 +51,16 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
   // The card's bounds as drawn before a stage change, read while React
   // renders the change (the DOM still shows the old stage).
   const committedStage = useRef(stage);
-  const before = useRef<{ stage: string; from: string; rect: DOMRect; copy: HTMLElement } | null>(null);
+  const before = useRef<{ stage: string; rect: DOMRect; copy: HTMLElement; had: Set<Element> } | null>(null);
   if (stage !== committedStage.current && before.current?.stage !== stage) {
     const card = cardRef.current;
     before.current = card && canGlide(card)
       ? {
           stage,
-          from: committedStage.current,
           rect: card.getBoundingClientRect(),
           // Only drawn if the new card is smaller on some side.
           copy: card.cloneNode(true) as HTMLElement,
+          had: new Set(card.children),
         }
       : null;
   }
@@ -74,7 +74,7 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
     if (!changed || !card || !old || old.stage !== stage || !canGlide(card)) return;
 
     for (const child of Array.from(card.children) as HTMLElement[]) {
-      if (child.tagName === "INPUT" || child.tagName.toLowerCase() === "svg") continue;
+      if (old.had.has(child) || child.tagName === "INPUT" || child.tagName.toLowerCase() === "svg") continue;
       fadeIn(child, MOTION_MS.panel);
     }
 
@@ -84,9 +84,6 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
     let fold: Animation | null = null;
     let folded = { top: 0, right: 0, bottom: 0, left: 0 };
     const ghost = rootRef.current && rootRef.current.isConnected ? lifeless(old.copy) : null;
-    // The pill is fully round: its corner is half its height.
-    const corner = (cardStage: string, height: number) =>
-      cardStage === "compact-pill" ? Math.round(height / 2 / factor) : CORNER;
     // The old card's copy folds from its own bounds to the new card's.
     const aimFold = (now: DOMRect) => {
       if (!ghost) return;
@@ -112,8 +109,8 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
       const { top, right, bottom, left } = next;
       fold = ghost.animate(
         [
-          { clipPath: `inset(-${OUTSIDE}px round ${corner(old.from, old.rect.height)}px)`, opacity: 1 },
-          { clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${corner(stage, now.height)}px)`, opacity: 0 },
+          { clipPath: `inset(-${OUTSIDE}px round ${CORNER}px)`, opacity: 1 },
+          { clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${CORNER}px)`, opacity: 0 },
         ],
         { duration: MOTION_MS.panel, easing: EASE_OUT, id: FOLD_ID, fill: "forwards" },
       );
@@ -179,8 +176,8 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
       shell.glide?.cancel();
       shell.glide = shell.node.animate(
         [
-          box(insets.top, insets.right, insets.bottom, insets.left, corner(old.from, old.rect.height)),
-          box(0, 0, 0, 0, corner(stage, now.height)),
+          box(insets.top, insets.right, insets.bottom, insets.left, CORNER),
+          box(0, 0, 0, 0, CORNER),
         ],
         { duration: MOTION_MS.panel, easing: EASE_OUT, fill: "forwards" },
       );
@@ -266,8 +263,8 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
       const out = shadow ? 0 : OUTSIDE;
       const edge = (inset: number) => (inset >= 0.5 ? inset : -out);
       const frames: Keyframe[] = [
-        { clipPath: `inset(${edge(top)}px ${edge(right)}px ${edge(bottom)}px ${edge(left)}px round ${corner(old.from, old.rect.height)}px)` },
-        { clipPath: `inset(${out ? `-${out}` : 0}px round ${corner(stage, now.height)}px)` },
+        { clipPath: `inset(${edge(top)}px ${edge(right)}px ${edge(bottom)}px ${edge(left)}px round ${CORNER}px)` },
+        { clipPath: `inset(${out ? `-${out}` : 0}px round ${CORNER}px)` },
       ];
       if (shadow) {
         // Chrome can run a clip-path animation off the main thread, but the

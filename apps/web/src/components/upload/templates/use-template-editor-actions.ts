@@ -799,14 +799,14 @@ export function useTemplateEditorActions({
       const mode = selectedMode ?? dialog.mode;
       const result =
         mode === "copy"
-          ? await copyTemplateNodeTypesAction({
+          ? await orUnreachable(copyTemplateNodeTypesAction({
               nodeTypeIds: dialog.nodeTypeIds,
               destinationTemplateId,
-            })
-          : await moveTemplateNodeTypesAction({
+            }))
+          : await orUnreachable(moveTemplateNodeTypesAction({
               nodeTypeIds: dialog.nodeTypeIds,
               destinationTemplateId,
-            });
+            }));
       if (!result.ok) {
         setError(result.reason);
         return;

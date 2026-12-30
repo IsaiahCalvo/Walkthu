@@ -1380,13 +1380,13 @@ function UndoRedoControls({
   return (
     <div className="flex items-center gap-1.5 phone:gap-0">
       {(["undo", "redo"] as const).map((direction) => {
+        // A press while something saves waits its turn, so the button stays on:
+        // what is being saved can be undone too.
         const available =
-          direction === "undo" ? availability.canUndo : availability.canRedo;
-        const disabled =
-          !walkthroughId ||
-          !ownsActiveViewer ||
-          availability.busy ||
-          !available;
+          direction === "undo"
+            ? availability.canUndo || availability.busy
+            : availability.canRedo;
+        const disabled = !walkthroughId || !ownsActiveViewer || !available;
         const label = direction === "undo" ? "Undo" : "Redo";
         const hint = disabled ? `Nothing to ${direction}` : label;
         return (

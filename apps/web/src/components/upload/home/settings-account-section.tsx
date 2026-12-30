@@ -1,5 +1,6 @@
 "use client";
 
+import { orUnreachable } from "@/lib/server-reach";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -200,7 +201,7 @@ export function AccountSection({
         setPassword(NO_PASSWORD);
       }
       if (nameChanged) {
-        const result = await updateDisplayNameAction(editedName);
+        const result = await orUnreachable(updateDisplayNameAction(editedName));
         if (!result.ok) {
           setProfileError(`${passwordTouched ? "Your password was changed. Your name was not saved." : "Couldn’t save:"} ${result.reason}`);
           return;

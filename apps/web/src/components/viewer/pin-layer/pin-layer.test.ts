@@ -839,9 +839,8 @@ describe("pin-layer-styles", () => {
 
 // ============================================================================
 // Phase 03.5-06 / 03.5-09g — computeStage + pickDefaultTab helpers
-// Pure functions — no React/DOM. Asserts the three-stage transition rules:
-//   - title empty + no content + no activeTab → "compact-pill"
-//   - title non-empty + no content + no activeTab → "compact-mid"
+// Pure functions — no React/DOM. Asserts the two sizes of the card:
+//   - no content + no activeTab → "compact-mid"
 //   - any content OR activeTab !== null → "full"
 // Plus the default-tab rule: notes wins on reopen with content.
 // ============================================================================
@@ -849,22 +848,9 @@ describe("pin-layer-styles", () => {
 import { computeStage, pickDefaultTab } from "./popup";
 
 describe("Phase 03.5-06 computeStage helper (D-01, D-03)", () => {
-  it("title empty + no content + no activeTab → 'compact-pill' (stage 1)", () => {
+  it("no content + no activeTab → 'compact-mid' (D-01 default)", () => {
     expect(
       computeStage({
-        titleEmpty: true,
-        hasMedia: false,
-        hasAudio: false,
-        hasNotes: false,
-        activeTab: null,
-      })
-    ).toBe("compact-pill");
-  });
-
-  it("title non-empty + no content + no activeTab → 'compact-mid' (stage 2 — D-01 default)", () => {
-    expect(
-      computeStage({
-        titleEmpty: false,
         hasMedia: false,
         hasAudio: false,
         hasNotes: false,
@@ -873,10 +859,9 @@ describe("Phase 03.5-06 computeStage helper (D-01, D-03)", () => {
     ).toBe("compact-mid");
   });
 
-  it("title empty + hasMedia=true → 'full' (any content forces full regardless of title)", () => {
+  it("hasMedia=true → 'full' (any content forces full)", () => {
     expect(
       computeStage({
-        titleEmpty: true,
         hasMedia: true,
         hasAudio: false,
         hasNotes: false,
@@ -885,10 +870,9 @@ describe("Phase 03.5-06 computeStage helper (D-01, D-03)", () => {
     ).toBe("full");
   });
 
-  it("title empty + activeTab='notes' → 'full' (any tab choice forces full even before typing)", () => {
+  it("activeTab='notes' → 'full' (any tab choice forces full)", () => {
     expect(
       computeStage({
-        titleEmpty: true,
         hasMedia: false,
         hasAudio: false,
         hasNotes: false,
@@ -900,7 +884,6 @@ describe("Phase 03.5-06 computeStage helper (D-01, D-03)", () => {
   it("hasNotes=true → 'full' (notes presence forces full regardless of other fields)", () => {
     expect(
       computeStage({
-        titleEmpty: false,
         hasMedia: false,
         hasAudio: false,
         hasNotes: true,
@@ -1172,12 +1155,6 @@ describe("popup-styles", () => {
     // the card opens from its old bounds on a clip glide (use-popup-glide.ts,
     // popup-width-glide.test.tsx). Colour and opacity transitions stay allowed.
     expect(POPUP_CARD_CLASS).not.toMatch(/transition-\[[^\]]*\bwidth\b[^\]]*\]|transition-all/);
-  });
-
-  // 03.5-09 polish round 5: pill 200 → 160, mid/full 280 → 220.
-  it("POPUP_CARD_STAGE_CLASS — compact-pill is 160px rounded-full", () => {
-    expect(POPUP_CARD_STAGE_CLASS["compact-pill"]).toContain("w-[160px]");
-    expect(POPUP_CARD_STAGE_CLASS["compact-pill"]).toContain("rounded-full");
   });
 
   it("POPUP_CARD_STAGE_CLASS — compact-mid + full share 220px width (Pitfall 7 mitigation)", () => {
