@@ -11,6 +11,7 @@ import { uploadPinMedia } from "@/lib/pin-media";
 import { uploadAndCreateWalkthrough, uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
 import { createClient } from "@/utils/supabase/client";
 import { BadJobFile, DAMAGED_JOB_FILE } from "./bad-job-file";
+import { broughtMarkId } from "./brought-media";
 import { MAX_IMPORT_FILE_BYTES, parseImportKvjob, type ImportJob, type ImportMedia, type ImportPage, type ImportPlace } from "./import-kvjob";
 import { parsePlotJob } from "./import-plot-job";
 import { downloadPlotJob } from "./plot-job";
@@ -110,11 +111,11 @@ export function leftOutSentence(left: LeftOut): string | null {
   return `The import left out ${list}.`;
 }
 
-async function sendMedia(nodeId: string, { kind, file }: ImportMedia): Promise<boolean> {
+async function sendMedia(nodeId: string, { kind, file, mediaId: fromMediaId }: ImportMedia): Promise<boolean> {
   try {
     const sent = kind === "audio"
-      ? await uploadPinAudio({ nodeId, blob: file, fileName: file.name, fileType: audioTypeFor(file) })
-      : await uploadPinMedia({ nodeId, file });
+      ? await uploadPinAudio({ nodeId, blob: file, fileName: file.name, fileType: audioTypeFor(file), fromMediaId })
+      : await uploadPinMedia({ nodeId, file, fromMediaId });
     return sent.ok;
   } catch {
     return false;
@@ -265,8 +266,15 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
     for (const media of pin.media) if (!(await sendMedia(id, media))) left.media += 1;
   });
   const floorOf = new Map(job.pages.map(({ id }, index) => [id, floorIds[index]!]));
+  // Survey works out the same id from the walk and its own mark, so a mark that goes back to it isn't added twice (KAL-1055).
+  const named = new Set<string>();
+  const markIds = await Promise.all(job.pages.map((page) => Promise.all(page.marks.map(({ id }) => {
+    if (!id || named.has(id)) return crypto.randomUUID();
+    named.add(id);
+    return broughtMarkId(walkthroughId, id);
+  }))));
   const marks = job.pages.flatMap((page, index) => page.marks.map(({ kind, stroke }, at): AnnotationMutationOperation => ({
-    type: "create", annotationId: crypto.randomUUID(), floorId: floorIds[index], pageIndex: 0, kind,
+    type: "create", annotationId: markIds[index]![at]!, floorId: floorIds[index], pageIndex: 0, kind,
     // Marks saved together have the same time, so their order is said. The top one is 0: the next mark drawn goes over it.
     stroke: withLinkTo({ ...stroke, stackOrder: at + 1 - page.marks.length }, floorOf),
   })));

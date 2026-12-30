@@ -20,6 +20,7 @@ type PackageMediaRow = {
   kind: "photo" | "video" | "audio";
   captured_at_ms: number;
   storage_path: string;
+  client_id?: string | null;
 };
 
 const BUCKET = "walkthrough-assets";
@@ -74,7 +75,7 @@ export async function loadWalkPackageInput(
   const readMedia = readCuePages<PackageMediaRow>((start, end) => {
     const query = supabase
       .from("media_assets")
-      .select("id,node_id,kind,captured_at_ms,storage_path")
+      .select("id,node_id,client_id,kind,captured_at_ms,storage_path")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .in("kind", ["photo", "video", "audio"])
@@ -157,6 +158,7 @@ export async function loadWalkPackageInput(
           kind: row.kind,
           capturedAtMs: Number(row.captured_at_ms),
           storagePath: row.storage_path,
+          clientId: row.client_id,
         }] : []),
     download: async (storagePath) => {
       if (!mayRead(storagePath)) return null;

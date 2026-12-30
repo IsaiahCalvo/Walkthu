@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import { fewAtOnce, importLocalWalkthrough, leftOutSentence, markBatches, pagePlace } from "./import-walkthrough";
 import { strokeFromMarkup } from "./import-marks";
+import { broughtMarkId } from "./brought-media";
 import { normalizeAnnotationMutation } from "@/lib/annotation-mutation";
 import { noteToPlainText } from "@/lib/node-list-export";
 import { writeWalkPackageZip } from "./walk-package-zip";
@@ -130,6 +131,8 @@ it("reads a walk's own job file back with every field (#743, #798)", async () =>
 it("makes new ids each time, so a second import can't touch the first (#743)", async () => {
   const blob = await walkPackage();
   await importLocalWalkthrough(blob, "user");
+  // The server gives every new walk its own id.
+  mocks.first.mockResolvedValue({ ok: true, walkthroughId: "10000000-0000-4000-8000-000000000002", floorId: FLOOR });
   await importLocalWalkthrough(blob, "user");
   const ids = [
     ...rowsOf("nodes").map(({ id }: { id: string }) => id),
@@ -249,4 +252,12 @@ it("keeps an import that is cut short plain to see, and says how far it has got 
   expect(said[0]).toBe("Adding page 1 of 6…");
   expect(said).toContain("Adding page 6 of 6…");
   expect(said.at(-1)).toBe("Adding photos, notes and marks…");
+});
+
+it("keeps each photo's and mark's id from the job file, so the way back finds them (KAL-1055)", async () => {
+  await importLocalWalkthrough(await walkPackage(), "user");
+  expect(mocks.media.mock.calls.map(([{ fromMediaId }]) => fromMediaId)).toEqual(["m1", "m2"]);
+  expect(mocks.audio.mock.calls.map(([{ fromMediaId }]) => fromMediaId)).toEqual(["m3"]);
+  const saved = normalizeAnnotationMutation(mocks.marks.mock.calls[0][0]);
+  expect(saved.ok && saved.value.operations).toMatchObject([{ annotationId: await broughtMarkId(WALK, "a1") }]);
 });
