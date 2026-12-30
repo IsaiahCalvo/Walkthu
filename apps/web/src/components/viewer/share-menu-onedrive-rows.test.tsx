@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-// Stable polish pass (Dec 8): "Make a live Excel node list" and "Choose a
-// location for live Excel" wore one icon, and the OneDrive rows used uneven
-// words. One icon for one thing: choosing a place wears a folder.
-import { cleanup, render, screen } from "@testing-library/react";
+// KAL-1071: the live Excel list is one row with one name, Plot's too. With no
+// workbook yet it asks where to keep a new one; with one, it syncs.
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SyncNodeListWithExcel } from "./sync-node-list-with-excel";
 import type { NodeSheetSync } from "./use-node-sheet-sync";
 
+vi.mock("@/components/upload/onedrive-save-dialog", () => ({ OneDriveSaveDialog: ({ heading }: { heading: string }) => <p>{heading}</p> }));
 vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => true }));
 
 afterEach(cleanup);
@@ -24,12 +24,21 @@ function sheet(): NodeSheetSync {
   };
 }
 
-describe("the Share menu's live Excel rows (#949)", () => {
-  it("wear two different icons", () => {
-    render(<SyncNodeListWithExcel sheet={sheet()} title="Plan" />);
-    const make = screen.getByRole("menuitem", { name: "Make a live Excel node list" }).querySelector("svg")!;
-    const choose = screen.getByRole("menuitem", { name: "Choose a location for live Excel" }).querySelector("svg")!;
-    expect(make.getAttribute("data-icon")).toBe("sheet");
-    expect(choose.getAttribute("data-icon")).toBe("folder-open");
+describe("the Share menu's live Excel row", () => {
+  it("asks where to keep a new workbook when there is none", async () => {
+    const without = sheet();
+    render(<SyncNodeListWithExcel sheet={without} title="Plan" />);
+    expect(screen.getAllByRole("menuitem").map((row) => row.textContent)).toEqual(["Sync Excel workbook"]);
+    fireEvent.click(screen.getByRole("menuitem"));
+    expect(await screen.findByText("Create a live Excel workbook")).toBeTruthy();
+    expect(without.run).not.toHaveBeenCalled();
+  });
+
+  it("syncs the workbook it has", () => {
+    const linked = { ...sheet(), link: { name: "Plan - nodes.xlsx", webUrl: null, lastSyncedAt: null } as NodeSheetSync["link"] };
+    render(<SyncNodeListWithExcel sheet={linked} title="Plan" />);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Sync Excel workbook" }));
+    expect(linked.run).toHaveBeenCalledWith(false);
+    expect(screen.queryByText("Create a live Excel workbook")).toBeNull();
   });
 });
