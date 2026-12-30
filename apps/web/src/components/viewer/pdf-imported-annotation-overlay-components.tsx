@@ -605,6 +605,7 @@ export function PdfImportedAnnotationSelectionBox({
     padding: pad,
     alwaysAllHandles: isCloud,
     suite: true,
+    phone,
   });
   const held = Boolean(capturedHandle);
   const modeToKey: Record<Exclude<ImportedAnnotationDragMode, "move" | "rotate">, "tl" | "mt" | "tr" | "mr" | "br" | "mb" | "bl" | "ml"> = {

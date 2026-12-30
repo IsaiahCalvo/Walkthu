@@ -6564,6 +6564,7 @@ function PageStrokeOverlay({
           screenToLocalScale: visualScreenToLocalScale,
           padding: groupPad,
           suite: true,
+          phone: phoneLook,
         })
       : null;
   const groupCenter = groupBox
@@ -6697,6 +6698,7 @@ function PageStrokeOverlay({
           padding: cloudFrame ? 0 : selectionPad,
           alwaysAllHandles: selectedStroke?.lineStyle === "cloud",
           suite: true,
+          phone: phoneLook,
         })
       : null;
   const selectedEdgeHandles = Boolean(selectedHandleSpec?.edges);

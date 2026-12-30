@@ -18,6 +18,10 @@ const EDGE_PILL_LONG_PX = 28;
 const EDGE_PILL_SHORT_PX = 8;
 const ROTATION_RADIUS_PX = 10;
 const MIN_TARGET_GAP_PX = 4;
+/** A phone's larger grabbers, as drawn (selection-handle-look.ts PHONE_*). */
+const PHONE_CORNER_RADIUS_PX = 8;
+const PHONE_PILL_SHORT_PX = 10;
+const PHONE_ROTATION_RADIUS_PX = 12;
 
 export type AdaptiveSelectionHandleSpec = {
   corners: ResizeCorner[];
@@ -51,6 +55,7 @@ export function getAdaptiveSelectionHandleSpec({
   padding = 0,
   alwaysAllHandles = false,
   suite = false,
+  phone = false,
 }: {
   bboxWidth: number;
   bboxHeight: number;
@@ -63,6 +68,8 @@ export function getAdaptiveSelectionHandleSpec({
    * to getSelectionHandleVisualMetrics here).
    */
   suite?: boolean;
+  /** The phone layout: its larger grabbers need more room (Survey's `phone`). */
+  phone?: boolean;
 }): AdaptiveSelectionHandleSpec {
   const rawScale =
     Number.isFinite(screenToLocalScale) && screenToLocalScale > 0
@@ -75,12 +82,11 @@ export function getAdaptiveSelectionHandleSpec({
   const boxW = width + pad * 2;
   const boxH = height + pad * 2;
 
-  const cornerR = HANDLE_RADIUS * rawScale;
+  const cornerRadiusPx = phone ? PHONE_CORNER_RADIUS_PX : HANDLE_RADIUS;
+  const cornerR = cornerRadiusPx * rawScale;
   const minGap = MIN_TARGET_GAP_PX * rawScale;
   const hPillW = EDGE_PILL_LONG_PX * rawScale;
-  const hPillH = EDGE_PILL_SHORT_PX * rawScale;
   const vPillH = EDGE_PILL_LONG_PX * rawScale;
-  const rotationR = ROTATION_RADIUS_PX * rawScale;
 
   const cornersFit =
     boxW >= cornerR * 2 + minGap && boxH >= cornerR * 2 + minGap;
@@ -99,9 +105,9 @@ export function getAdaptiveSelectionHandleSpec({
   const edgeHandleShape: "pill" | "dot" =
     allFit || !alwaysAllHandles ? "pill" : "dot";
 
-  const visualCornerR = HANDLE_RADIUS * visualScale;
+  const visualCornerR = cornerRadiusPx * visualScale;
   const visualMinGap = MIN_TARGET_GAP_PX * visualScale;
-  const visualRotR = ROTATION_RADIUS_PX * visualScale;
+  const visualRotR = (phone ? PHONE_ROTATION_RADIUS_PX : ROTATION_RADIUS_PX) * visualScale;
   const dotNeed = visualCornerR * 2 + visualMinGap;
   const outset =
     edgeHandleShape === "dot"
@@ -115,16 +121,14 @@ export function getAdaptiveSelectionHandleSpec({
     edgeHandleShape === "dot"
       ? visualCornerR + outset.y
       : allFit
-        ? (EDGE_PILL_SHORT_PX / 2) * visualScale
+        ? ((phone ? PHONE_PILL_SHORT_PX : EDGE_PILL_SHORT_PX) / 2) * visualScale
         : visualCornerR;
   const rotationOffset = Math.max(
     SELECTION_ROTATE_OFFSET_PX * visualScale,
     visualRotR + topHandleHalfHeight + visualMinGap,
   );
 
-  // Use raw scale for tier threshold matching Survey, visual scale for geometry.
-  void hPillH;
-  void rotationR;
+  // What shows is asked at the raw scale, as Survey; what is drawn uses the visual one.
 
   return {
     corners:
