@@ -418,7 +418,7 @@ import {
 } from "@/vendor/survey-viewer/src/utils/measure/measureFormat";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import { withStampFormat } from "@/lib/stamp-layout";
-import { endTypingUnlessPinch } from "./end-typing-unless-pinch";
+import { endUnlessPinch } from "@/lib/end-unless-pinch";
 import { stampBoxPx } from "./text-box-layout";
 import { PLACE_STAMP_EVENT, stampStroke, type PlaceStampRequest } from "./stamp-tool";
 import { holdImage, libraryMark, type HeldMark, type LibraryItem, type SavedItem } from "./held-mark";
@@ -4531,7 +4531,7 @@ function PageStrokeOverlay({
       // on the same press (#486).
       if (isTextToolActive && textDraftRef.current) {
         e.preventDefault();
-        endTypingUnlessPinch(e.nativeEvent, () => commitTextDraftRef.current());
+        endUnlessPinch(e.nativeEvent, () => commitTextDraftRef.current());
         return;
       }
       if (activeTool === "text" || activeTool === "callout") {
@@ -5855,7 +5855,7 @@ function PageStrokeOverlay({
       if (svgRef.current?.contains(target)) return;
       // Keep the draft open while adjusting font/color settings in the subrow.
       if (target.closest(TEXT_STYLE_CONTROLS)) return;
-      if (target.closest(PAGES)) endTypingUnlessPinch(event, () => commitTextDraftRef.current());
+      if (target.closest(PAGES)) endUnlessPinch(event, () => commitTextDraftRef.current());
       else commitTextDraftRef.current();
     };
     window.addEventListener("pointerdown", onOutsidePointerDown, true);
@@ -5945,7 +5945,7 @@ function PageStrokeOverlay({
       if (textEditInputRef.current?.contains(target)) return;
       if (target.closest(TEXT_STYLE_CONTROLS)) return;
       closingTextPressRef.current = event;
-      if (target.closest(PAGES)) endTypingUnlessPinch(event, () => commitTextEditRef.current());
+      if (target.closest(PAGES)) endUnlessPinch(event, () => commitTextEditRef.current());
       else commitTextEditRef.current();
     };
     window.addEventListener("pointerdown", onOutsidePointerDown, true);

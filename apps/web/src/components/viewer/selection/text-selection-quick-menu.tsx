@@ -22,6 +22,7 @@ import {
   unionClientRects,
 } from "@/vendor/survey-viewer/src/utils/textSelectionQuickMenu.js";
 import { MaskedToolIcon } from "../masked-tool-icon";
+import { useWheelThrough } from "@/lib/wheel-through";
 import type { PageTextPick } from "./text-selection-marks";
 import { isCoarse, ownRange, type LiveTextPick } from "./use-live-text-pick";
 import "./text-selection-quick-menu.css";
@@ -58,6 +59,7 @@ export function TextSelectionQuickMenu({
   const [pressing, setPressing] = useState(false);
   const [place, setPlace] = useState<ReturnType<typeof computeTextSelectionQuickMenuPosition>>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const wheelMenu = useWheelThrough(menuRef);
   const tip = useTooltip();
   const { picks, key, settled } = live;
   const keyRef = useRef(key);
@@ -198,7 +200,7 @@ export function TextSelectionQuickMenu({
   };
   return createPortal(
     <div
-      ref={menuRef}
+      ref={wheelMenu}
       className="text-selection-quick-menu"
       data-text-selection-quick-menu=""
       data-placement={place?.placement}

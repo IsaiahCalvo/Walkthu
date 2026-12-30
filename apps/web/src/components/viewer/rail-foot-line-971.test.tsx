@@ -68,9 +68,10 @@ describe("the rail's foot (#971, KAL-999)", () => {
     expect(actions.contains(screen.getByRole("button", { name: "Pinned tools" }))).toBe(true);
     expect(actions.className).not.toMatch(/border-[bt]/);
     expect([...actions.querySelectorAll("button")].map((button) => button.getAttribute("aria-label") ?? button.textContent)).toEqual([
+      // On top, so the two under it hold still when it comes and goes.
+      "Pinned tools",
       "Toolbars",
       "Keyboard shortcuts",
-      "Pinned tools",
     ]);
     const foot = document.querySelector("[data-presence-footer='collapsed']") as HTMLElement;
     expect(foot.className).toMatch(/(^|\s)border-t(\s|$)/);
