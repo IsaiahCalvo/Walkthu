@@ -5,6 +5,7 @@ import "./app/phone-fields.css";
 import "./app/project-page.css";
 import { SpaApp } from "./SpaApp";
 import { hearBack } from "./lib/back-layer";
+import { installMenuExits } from "./lib/exit-copy";
 import { installInputKindTracker } from "./lib/input-kind";
 import { restoreHomePage } from "./lib/last-home-page";
 import { installLiftMove } from "./lib/lift-move";
@@ -37,6 +38,7 @@ function renderInNativeShell() {
 if (!redirectLegacySpa(window)) {
   installLiftMove();
   installInputKindTracker();
+  installMenuExits();
   hearBack();
   installStrayFileDropGuard(window);
   restoreHomePage(window);

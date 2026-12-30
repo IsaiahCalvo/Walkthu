@@ -1944,8 +1944,8 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   pointer-events: none !important;
 }
 
-/* A menu or popover's exit (lib/exit-copy.ts): it fades and slides back 8px
-   toward its button, faster than it came, on the ease-in curve. */
+/* A menu or popover's exit (lib/exit-copy.ts): it fades where it stands, as
+   Survey's, faster than it came, on the ease-in curve. */
 [data-exit-copy="menu"][data-leaving] {
   animation: wt-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
   pointer-events: none !important;
@@ -1980,38 +1980,14 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
     transform: translateY(8px);
   }
 }
-@keyframes wt-pop-out {
-  to {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-}
-@keyframes wt-pop-out-up {
-  to {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
 @keyframes wt-pop-in-left {
   from {
     opacity: 0;
     transform: translateX(8px);
   }
 }
-@keyframes wt-pop-out-left {
-  to {
-    opacity: 0;
-    transform: translateX(8px);
-  }
-}
 @keyframes wt-pop-in-right {
   from {
-    opacity: 0;
-    transform: translateX(-8px);
-  }
-}
-@keyframes wt-pop-out-right {
-  to {
     opacity: 0;
     transform: translateX(-8px);
   }
@@ -2035,18 +2011,6 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   :where([data-popover][data-side="right"]) {
     animation-name: wt-pop-in-right;
   }
-}
-[data-exit-copy="menu"][data-popover][data-leaving] {
-  animation-name: wt-pop-out;
-}
-[data-exit-copy="menu"][data-popover][data-side="top"][data-leaving] {
-  animation-name: wt-pop-out-up;
-}
-[data-exit-copy="menu"][data-popover][data-side="left"][data-leaving] {
-  animation-name: wt-pop-out-left;
-}
-[data-exit-copy="menu"][data-popover][data-side="right"][data-leaving] {
-  animation-name: wt-pop-out-right;
 }
 
 /* The same exit for a dialog held in a DialogExitHost (a scrim this code

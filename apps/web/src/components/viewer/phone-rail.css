@@ -1,15 +1,10 @@
 /* A menu that opens beside the phone rail slides 8px out from the rail and
-   fades in, and goes back the same way, faster (SUITE-RULES Motion, menu:
-   "It slides 8px from the side it opens on"). The doubled attribute beats
+   fades in (SUITE-RULES Motion, menu: "It slides 8px from the side it opens
+   on"). It leaves by fading where it stands, as every menu. The doubled
+   attribute beats
    the shared drop-down rule in globals.css whatever the load order. */
 @keyframes wt-menu-in-right {
   from {
-    opacity: 0;
-    translate: -8px 0;
-  }
-}
-@keyframes wt-menu-out-right {
-  to {
     opacity: 0;
     translate: -8px 0;
   }
@@ -18,7 +13,7 @@
   animation-name: wt-menu-in-right;
 }
 [data-menu-motion][data-menu-motion="right"][data-leaving] {
-  animation-name: wt-menu-out-right;
+  animation-name: wt-menu-out;
 }
 
 /* The phone menu's own rows are the suite's menu rows (SUITE-RULES "Menu
