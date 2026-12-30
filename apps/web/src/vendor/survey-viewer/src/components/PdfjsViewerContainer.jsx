@@ -24,6 +24,7 @@
  * method or callback (PDFViewer assumes the handle never throws).
  */
 import { stepMountWindow } from '../utils/mountWindowStep.js';
+import { holdDragCursor } from '../reorder/dragCursor.js';
 import { TOOL_BAR_FOLD_EASE, TOOL_BAR_FOLD_MS } from '../utils/toolBarFold.js';
 import { holdViewersForLayoutMotion, isLayoutMotionQuiet, LAYOUT_MOTION_EVENT, VIEWER_EDGE_HOLD_EVENT, VIEWER_EDGE_SETTLE_EVENT, resolveEdgeHold } from '../utils/viewerMotion.js';
 import { registerAgentViewer } from '../agent/webmcp';
@@ -112,7 +113,8 @@ import {
   PAN_TEXT_CLICK_SLOP_PX, PAN_TEXT_HOVER_MS, PAN_TEXT_LEAVE_GRACE_MS, hasLivePdfTextSelection, isPanTextTarget,
   panTextLeaveWaits, panTextOwnsPress, resolvePanTextHover, resolvePanTextSelectionChange,
 } from '../utils/panTextSelect.js';
-import { createLongPressTracker, longPressMayArm, markLongPressEvent, pointerDrivesLongPress } from '../utils/touchLongPress.js';
+import { PRESS_HANDLE_SELECTOR, createLongPressTracker, dropsBrowserLongPress, longPressMayArm, markLongPressEvent, pointerDrivesLongPress } from '../utils/touchLongPress.js';
+import { isTypingTarget } from '../utils/listContextMenu.js';
 import {
   compensateScrollTopForRoom,
   computeTopOverlayInset,
@@ -179,7 +181,10 @@ const GAP = 16;
 const PAD = 20;
 const MOBILE_GAP = 12;
 const MOBILE_PAD_X = 14;
-const MOBILE_PAGE_MAX_WIDTH = 390;
+// Only for the phone's zoom-out floor: a quarter of the full width of a phone
+// held sideways is wider than a whole page that fits its height. It capped the
+// fits too, so Fit width filled half of a phone held sideways (KAL-1018).
+const MOBILE_FLOOR_PAGE_WIDTH = 390;
 const MIN_SCALE = 0.01;
 const MAX_SCALE = 40;
 // Physical iPhones terminate WKWebView's content process around 9-10x even
@@ -295,19 +300,19 @@ function resolveLayoutMetrics(isMobileSurface) {
         padX: MOBILE_PAD_X,
         padTop: 0,
         padBottom: 0,
-        maxPageWidth: MOBILE_PAGE_MAX_WIDTH,
+        floorPageWidth: MOBILE_FLOOR_PAGE_WIDTH,
       }
     : {
         gap: GAP,
         padX: PAD,
         padTop: 0,
         padBottom: 0,
-        maxPageWidth: null,
+        floorPageWidth: null,
       };
 }
-function getFitWidthForContainer(containerWidth, metrics) {
+function getFloorWidthForContainer(containerWidth, metrics) {
   const available = Math.max(1, Number(containerWidth) - metrics.padX * 2);
-  return metrics.maxPageWidth ? Math.min(available, metrics.maxPageWidth) : available;
+  return metrics.floorPageWidth ? Math.min(available, metrics.floorPageWidth) : available;
 }
 // Zoom-out floor: a quarter of fit width, Drawboard's (pdfZoomMath.js). The
 // height is no longer part of it; the argument stays for the callers. Callers
@@ -315,7 +320,7 @@ function getFitWidthForContainer(containerWidth, metrics) {
 // (a 5-column Grid fits below a quarter of one page's fit, KAL-707).
 function getMinimumScaleForLayout(dims, containerHeight, metrics, containerWidth) {
   return getWidthFitMinimumScale({
-    viewportWidth: getFitWidthForContainer(containerWidth, metrics),
+    viewportWidth: getFloorWidthForContainer(containerWidth, metrics),
     pageWidths: dims.filter((dim) => !dim.hidden).map((dim) => dim.w),
     absoluteMinimumScale: MIN_SCALE,
     maximumScale: MAX_SCALE,
@@ -1462,8 +1467,7 @@ function ViewportScrollbars({
       hoveredAxisRef.current = hovered;
       setHoveredAxis(hovered);
       showThenFade();
-      document.documentElement.style.removeProperty('cursor');
-      document.documentElement.style.removeProperty('user-select');
+      holdDragCursor(null);
     };
     window.addEventListener('pointermove', onPointerMove, true);
     window.addEventListener('pointerup', finishDrag, true);
@@ -1475,8 +1479,7 @@ function ViewportScrollbars({
       if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
       if (paintedTimerRef.current) clearTimeout(paintedTimerRef.current);
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
-      document.documentElement.style.removeProperty('cursor');
-      document.documentElement.style.removeProperty('user-select');
+      holdDragCursor(null);
     };
   }, [disabled, requestFrame, scrollerRef, showThenFade]);
 
@@ -1526,8 +1529,8 @@ function ViewportScrollbars({
       maxScroll: metrics.maxScroll,
     };
     setHoveredAxis(axis);
-    document.documentElement.style.cursor = 'grabbing';
-    document.documentElement.style.userSelect = 'none';
+    // The press is refused above, so no text gets picked on the way.
+    holdDragCursor('grabbing');
     showThenFade();
     if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
   };
@@ -2367,14 +2370,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           gap: metrics.gap,
           padTop: metrics.padTop,
           padBottom: metrics.padBottom,
-          maxPageWidth: metrics.maxPageWidth,
         }) : NaN;
         const fit = !hasViewport ? scaleRef.current : Number.isFinite(fitPageScale) && fitPageScale > 0
           ? Math.min(getMaximumScaleForLayout(sizes, isMobileSurface), Math.max(
             getMinimumScaleForLayout(spreadModeRef.current === 'single' ? sizes : [{ w: firstRowW }], el.clientHeight, metrics, cw),
             fitPageScale,
           ))
-          : Math.max(0.2, Math.min(2, getFitWidthForContainer(cw, metrics) / (sizes[0]?.w || 612)));
+          : Math.max(0.2, Math.min(2, getFloorWidthForContainer(cw, metrics) / (sizes[0]?.w || 612)));
         setScale(fit); scaleRef.current = fit; prevScaleRef.current = fit;
         phoneOpenFitScaleRef.current = hasViewport ? fit : null;
         setLiveZoom(1); liveZoomRef.current = 1;
@@ -6189,9 +6191,20 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // (which is the normal way to grab a handle by touch) armed the
     // long-press menu underneath instead of starting the transform.
     // A selected poly's side has its own long-press "Add point here" menu.
-    const onHandle = (target) => Boolean(target?.closest?.('[data-resize-handle], [data-rotation-handle], [data-handle-hit-pad], [data-poly-edge-hit]'));
+    const onHandle = (target) => Boolean(target?.closest?.(`${PRESS_HANDLE_SELECTOR}, [data-poly-edge-hit]`));
+    // The browser's own long press never opens a menu over a drag.
+    let landed = null;
+    let wander = 0;
+    const onBrowserPress = (event) => {
+      if (!el.contains(event.target) || isTypingTarget(event)) return;
+      if (!dropsBrowserLongPress(event, wander)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
 
     const onStart = (event) => {
+      landed = event.touches[0];
+      wander = 0;
       if (event.touches.length !== 1) { press.cancel(); return; }
       if (onHandle(event.target)) { press.cancel(); return; }
       const t = event.touches[0];
@@ -6204,6 +6217,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const onMove = (event) => {
       if (event.touches.length !== 1) { press.cancel(); return; }
       const t = event.touches[0];
+      if (landed) wander = Math.max(wander, Math.hypot(t.clientX - landed.clientX, t.clientY - landed.clientY));
       press.move(t.clientX, t.clientY);
     };
     const cancel = () => press.cancel();
@@ -6230,6 +6244,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     el.addEventListener('touchmove', onMove, { capture: true, passive: true });
     el.addEventListener('touchend', cancel, { capture: true, passive: true });
     el.addEventListener('touchcancel', cancel, { capture: true, passive: true });
+    window.addEventListener('contextmenu', onBrowserPress, true);
     el.addEventListener('pointerdown', onPenDown, { capture: true, passive: true });
     el.addEventListener('pointermove', onPenMove, { capture: true, passive: true });
     el.addEventListener('pointerup', onPenEnd, { capture: true, passive: true });
@@ -6240,6 +6255,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       el.removeEventListener('touchmove', onMove, true);
       el.removeEventListener('touchend', cancel, true);
       el.removeEventListener('touchcancel', cancel, true);
+      window.removeEventListener('contextmenu', onBrowserPress, true);
       el.removeEventListener('pointerdown', onPenDown, true);
       el.removeEventListener('pointermove', onPenMove, true);
       el.removeEventListener('pointerup', onPenEnd, true);
@@ -6335,7 +6351,6 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         gap: metrics.gap,
         padTop: metrics.padTop,
         padBottom: metrics.padBottom,
-        maxPageWidth: metrics.maxPageWidth,
       });
     }
     const before = scaleRef.current;
@@ -6764,7 +6779,6 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       gap: metrics.gap,
       padTop: metrics.padTop,
       padBottom: metrics.padBottom,
-      maxPageWidth: metrics.maxPageWidth,
     });
     const fill = Number(options.fill) > 0 ? Number(options.fill) : 0.4;
     const wanted = Math.min((bandW * fill) / w, (bandH * fill) / h);

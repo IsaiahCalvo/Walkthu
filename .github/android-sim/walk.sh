@@ -73,6 +73,9 @@ if [[ "$APP" = host.exp.exponent && "$failed" != *1-sign-in* ]]; then
   join
   adb shell am force-stop $APP
   maestro test -e APP_ID="$APP" -e LINK="$LINK" --test-output-dir "$OUT/7-tools" .github/android-sim/flows/parts/try.yaml > "$OUT/7-open.txt" 2>&1
+  # Maestro reads the screen as a screen reader does. The old web engine on these
+  # phones can end the page while one reads it, so it leaves before the walk.
+  adb shell am force-stop dev.mobile.maestro; adb shell am force-stop dev.mobile.maestro.test
   OUT="$OUT/7-tools" APP_ID=$APP timeout 1200 node survey/.github/ios-sim/tools/run.mjs android | tee "$OUT/7-tools.txt"
   [ "${PIPESTATUS[0]}" -ne 0 ] && failed="$failed 7-tools"
 fi

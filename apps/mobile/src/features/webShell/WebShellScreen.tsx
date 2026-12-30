@@ -8,7 +8,7 @@ import { ActivityIndicator, AppState, BackHandler, Keyboard, Linking, Platform, 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import NetInfo from "@react-native-community/netinfo";
-import Constants, { ExecutionEnvironment } from "expo-constants";
+import { isRunningInExpoGo } from "expo";
 import { AudioModule } from "expo-audio";
 import { Camera } from "expo-camera";
 import * as ExpoLinking from "expo-linking";
@@ -358,7 +358,7 @@ export function WebShellScreen({
         webRef.current?.injectJavaScript(phoneWebShellEventScript({ v: 1, type: "ask-result", id: message.id, ok }));
       // The web view keeps the camera app's photo in a folder Expo Go does not
       // share, and then opens nothing at all. The page offers the phone's photos.
-      if (message.media === "photo" && Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return answer(false);
+      if (message.media === "photo" && isRunningInExpoGo()) return answer(false);
       const asked = message.media === "microphone"
         ? AudioModule.requestRecordingPermissionsAsync()
         : Camera.requestCameraPermissionsAsync();

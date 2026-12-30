@@ -52,6 +52,7 @@ import {
 import TextAlignGrid, { TextAlignGlyph } from "@/vendor/survey-viewer/src/components/TextAlignGrid";
 import useCoarsePointer from "@/vendor/survey-viewer/src/hooks/useCoarsePointer";
 import { useMenuFocus } from "@/vendor/survey-viewer/src/hooks/useMenuFocus";
+import { ownPressOnly } from "@/vendor/survey-viewer/src/utils/ownPress";
 import { textAlignButtonLabel } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
 import { leavingProps, useExitPresence } from "../use-exit-presence";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
@@ -760,6 +761,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         <div
           ref={barRef}
           className="selection-quick-bar"
+          {...ownPressOnly}
           data-survey-part=""
           data-selection-quick-bar=""
           data-visible={shown ? "true" : "false"}
