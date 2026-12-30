@@ -9,7 +9,7 @@ import { JobFileMenuItem } from "./job-file-menu-item";
 vi.mock("@/lib/send-work-first", () => ({ sendWorkFirst: async () => "" }));
 
 const fetchMock = vi.fn();
-const row = () => screen.getByRole("menuitem", { name: "Download job file (.kvjob)" });
+const row = () => screen.getByRole("menuitem", { name: "Save a copy of this document" });
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);

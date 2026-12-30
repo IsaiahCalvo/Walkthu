@@ -57,7 +57,7 @@ export function ZoomPercentControl({
   );
 
   return (
-    <div className={`flex items-center ${railOpen ? "h-8 min-w-[92px] justify-center gap-0.5 px-1" : "flex-col gap-1"}`}>
+    <div className={`flex items-center ${railOpen ? "h-8 min-w-[92px] justify-center gap-0.5 px-1" : "rail-stack flex-col gap-1"}`}>
       {/* Tab follows the screen (#953): on the closed rail the buttons
           stand in a column, Zoom in on top; in a row, Zoom out leads. */}
       {railOpen ? zoomOut : zoomIn}

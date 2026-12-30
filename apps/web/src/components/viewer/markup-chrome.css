@@ -1142,10 +1142,10 @@
   height: 16px;
 }
 
-/* Phone and touch tap targets >=44px (#411): keep desktop chrome compact while
-   giving narrow phone viewports and coarse pointers 44px colour swatches and
-   Width / Style / Endings pickers. */
-@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5), (pointer: coarse) {
+/* A phone draws its colour swatches and Width / Style / Endings pickers at
+   44px (#411). A tablet keeps the computer's sizes, with a finger's room
+   round them (tablet-touch.css). */
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   .chrome-pill {
     height: 44px;
     min-height: 44px;

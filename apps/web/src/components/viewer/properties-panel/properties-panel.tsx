@@ -284,7 +284,7 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
           pinned
             ? "absolute inset-y-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] w-[260px] rounded-none border-y-0 border-r-0"
             : // 10px in from the plan's edges, under the tool's options row (Survey).
-              "absolute bottom-[10px] right-[calc(var(--notes-rail-width,48px)+10px)] top-[46px] w-[260px] rounded-[10px] shadow-[var(--shadow-popover)]"
+              "absolute bottom-[10px] right-[calc(var(--notes-rail-width,48px)+10px)] top-[calc(var(--chrome-bar-h)+10px)] w-[260px] rounded-[10px] shadow-[var(--shadow-popover)]"
         }`}
       >
         <header className="props-panel__header">

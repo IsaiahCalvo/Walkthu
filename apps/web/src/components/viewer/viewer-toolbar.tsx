@@ -90,6 +90,8 @@ import { isPickedLine, showsFillOpacity, type OpacityChannel } from "./suite-opa
 import { setLaserOn, toggleLaser, useLaserOn } from "./laser-switch";
 import { toggleRuler, useRulerOn } from "./ruler";
 import { MaskedToolIcon } from "./masked-tool-icon";
+import { OPEN_TOOL_SETTINGS_EVENT, showToolSettingsRow } from "@/vendor/survey-viewer/src/pinnedTools/toolSettingsEvent";
+import { useToolBarHidden } from "@/vendor/survey-viewer/src/utils/toolBarVisibility";
 
 export type ToolId =
   | "select"
@@ -766,7 +768,7 @@ export function ViewerToolbar({
   const mixedPick = !railColumn && (pickCount > 1 || pdfPaint.length > 0) && !pickedTool && !editingText;
   const selectOptionsOn = activeTool === "select" && ((!strokePicked && !pickedTool) || mixedPick || Boolean(selectedStrokeStyle?.textMark));
   const selectionButtons = (
-    <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex items-center gap-1.5">
+    <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex items-center gap-[var(--chrome-tool-gap)]">
       {SELECT_MODE_OPTIONS.map((option) => (
         <ToolButtonTooltip key={option.mode} label={`${option.label}  ${option.hint}`}>
           <button
@@ -895,6 +897,29 @@ export function ViewerToolbar({
     setSheetTab(tab);
     setMoreFor(sheetTool);
   };
+  // A pinned tool's Settings (KAL-1066). The pin arms its tool first, so on a
+  // phone the sheet is ready for it by name. On a computer the settings are the
+  // row under the tool bar: a hidden tool bar comes back and the row is pointed
+  // at, as the Counter's strip is on a phone.
+  const [toolBarHidden, setToolBarHidden] = useToolBarHidden();
+  useEffect(() => {
+    if (!activeViewer.isActive) return undefined;
+    const onAsk = (event: Event) => {
+      const { tool, keyboard } = (event as CustomEvent<{ tool: string; keyboard: boolean }>).detail;
+      if (isPhone && tool !== "counter") {
+        setSheetTab("shape");
+        setMoreFor(tool);
+        return;
+      }
+      const hidden = !isPhone && toolBarHidden;
+      if (hidden) setToolBarHidden(false);
+      window.setTimeout(() => showToolSettingsRow(document.querySelector("[data-testid=viewer-tool-subrow]"), {
+        wash: "var(--accent-bg)", keyboard,
+      }), hidden ? 240 : 40);
+    };
+    window.addEventListener(OPEN_TOOL_SETTINGS_EVENT, onAsk);
+    return () => window.removeEventListener(OPEN_TOOL_SETTINGS_EVENT, onAsk);
+  }, [activeViewer.isActive, isPhone, setToolBarHidden, toolBarHidden]);
   const sheetIsText = sheetTool === "text" || sheetTool === "callout";
   // A box open for typing, a new one still being placed included.
   const typingBox = editingText || (textTyping && sheetIsText);
@@ -958,7 +983,7 @@ export function ViewerToolbar({
         >
           <div
             data-testid="viewer-tool-row"
-            className={`flex items-center viewer-tool-groups${toolsInRail ? " flex-col gap-0" : " min-w-max gap-1.5"}${isReadonly ? " viewer-tool-groups--readonly" : ""}`}
+            className={`flex items-center viewer-tool-groups${toolsInRail ? " flex-col gap-0" : " min-w-max gap-[var(--chrome-tool-gap)]"}${isReadonly ? " viewer-tool-groups--readonly" : ""}`}
           >
             <ToolbarToolButton
               tool={panTool}
@@ -1056,7 +1081,7 @@ export function ViewerToolbar({
                   </button>
                 </ToolButtonTooltip>
                 <div className="relative flex shrink-0 items-center">
-                  <div ref={setToolSlot} className="flex items-center gap-1.5">
+                  <div ref={setToolSlot} className="flex items-center gap-[var(--chrome-tool-gap)]">
                     {selectOptionsOn && !isPhone ? (
                       <>
                         <span className="chrome-divider" aria-hidden="true" />
@@ -1080,7 +1105,7 @@ export function ViewerToolbar({
                           </button>
                         ) : null}
                         <span className="chrome-divider" aria-hidden="true" />
-                        <div className="flex items-center gap-1.5" data-chrome-strip="true" data-testid="viewer-set-tools">
+                        <div className="flex items-center gap-[var(--chrome-tool-gap)]" data-chrome-strip="true" data-testid="viewer-set-tools">
                           {/* Survey's Insert row, in its order (toolbarRows.js FIVE_GROUP_INSERT_IDS). */}
                           {activeGroup === "insert" && activeViewer.walkthroughId ? (
                             <PageCommentToolButton
@@ -1207,7 +1232,7 @@ export function ViewerToolbar({
       // while they fit, the row lets them show past its new end meanwhile.
       data-panel-glide-unclip
       data-testid="viewer-tool-subrow"
-      className="relative flex h-[var(--chrome-bar-h)] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-[var(--kv-size-tool-bar-pad)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2 pointer-coarse:h-12"
+      className="relative flex h-[var(--chrome-bar-h)] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-[var(--kv-size-tool-bar-pad)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2"
     >
       <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
@@ -1337,7 +1362,7 @@ export function ViewerToolbar({
     >
       {/* On a computer the two sides share the room, so the tools stand in the
           middle and hold still when the recording buttons come and go. */}
-      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-[calc(var(--chrome-bar-h)-1px)] grid-cols-[auto_minmax(0,1fr)_auto] desk:grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 px-[var(--kv-size-tool-bar-pad)] phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
+      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-[calc(var(--chrome-bar-h)-1px)] grid-cols-[auto_minmax(0,1fr)_auto] desk:grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 px-[var(--kv-size-tool-bar-pad)] phone:h-12 phone:gap-1 phone:px-1.5">
         <div className="viewer-toolbar-history flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
@@ -1391,7 +1416,7 @@ function UndoRedoControls({
       : { canUndo: false, canRedo: false, busy: false };
 
   return (
-    <div className="flex items-center gap-1.5 phone:gap-0">
+    <div className="flex items-center gap-[var(--chrome-tool-gap)] phone:gap-0">
       {(["undo", "redo"] as const).map((direction) => {
         // A press while something saves waits its turn, so the button stays on:
         // what is being saved can be undone too.
