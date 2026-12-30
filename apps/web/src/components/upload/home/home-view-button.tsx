@@ -47,7 +47,7 @@ export function ListViewButton({ density, onChange }: { density: HomeDensity; on
         }}
         // 24px to aim at, but no taller than the heads' line, so the heads
         // stay Survey's 8px + 11px line.
-        className="home-icon-btn -my-[5px] inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] [&_svg]:h-[14px] [&_svg]:w-[14px] pointer-coarse:-my-[15px] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px]"
+        className="touch-hit relative home-icon-btn -my-[5px] inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] [&_svg]:h-[14px] [&_svg]:w-[14px] phone:-my-[15px] phone:h-11 phone:w-11"
       >
         <ListViewGlyph tiles={density === "tiles"} />
       </button>

@@ -443,7 +443,7 @@ function MoreButton({
       data-tip="More"
       data-tip-side="below"
       // Home's one ⋯ (home-row-menu.tsx), placed on the card.
-      className={`${ROW_MORE_BUTTON} pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] phone:min-h-[44px] phone:min-w-[44px] ${hideOnPhone ? "phone:hidden" : ""} ${
+      className={`${ROW_MORE_BUTTON} phone:min-h-[44px] phone:min-w-[44px] ${hideOnPhone ? "phone:hidden" : ""} ${
         placement === "tile"
           ? "relative"
           : placement === "grid"
