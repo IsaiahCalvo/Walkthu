@@ -165,10 +165,15 @@
 
   document.addEventListener("click", ({ target }) => {
     if (target instanceof HTMLInputElement && target.type === "file") target.addEventListener("change", () => {
-      // First as it came: a file with no size or kind is the phone's doing.
-      for (const file of target.files ?? []) void report("got", { name: file.name, type: file.type, size: file.size });
-      for (const file of target.files ?? []) void createImageBitmap(file).then(({ width, height }) => `${width}x${height}`, String)
-        .then((opens) => report("picked", { name: file.name, type: file.type, size: file.size, opens }));
+      // First as it came: a file with no size or kind is the phone's doing. The
+      // app reads it now; this page looks only after, so the two never ask at once.
+      for (const file of target.files ?? []) {
+        void report("got", { name: file.name, type: file.type, size: file.size, age: Date.now() - file.lastModified });
+        setTimeout(() => {
+          void createImageBitmap(file).then(({ width, height }) => `${width}x${height}`, String)
+            .then((opens) => report("picked", { name: file.name, type: file.type, size: file.size, age: Date.now() - file.lastModified, opens }));
+        }, 4000);
+      }
     }, { once: true, capture: true });
   }, true);
   let photos = 0;
