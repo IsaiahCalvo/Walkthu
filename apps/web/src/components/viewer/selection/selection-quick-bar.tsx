@@ -27,6 +27,7 @@
 import { Fragment, useCallback, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { importedLineLabels, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { createPortal } from "react-dom";
+import { useWheelThrough } from "@/lib/wheel-through";
 import { watchLightPopover } from "@/vendor/survey-viewer/src/components/dismissRules";
 import { ColourCluster, EndingsCard, LineEndsSample, PillChevron, QuickColourDots, type ColourChange, type ColourChangeMeta } from "../markup-style-controls";
 import { MaskedToolIcon } from "../masked-tool-icon";
@@ -270,6 +271,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   hasAnyRef.current = hasAny;
   const touchPress = useRef(false);
   const barRef = useRef<HTMLDivElement | null>(null);
+  const wheelBar = useWheelThrough(barRef);
   const touchScreen = useCoarsePointer();
   const [place, setPlace] = useState<{ left: number; top: number; side: "above" | "below" } | null>(null);
   const [openCard, setOpenCard] = useState<Card | null>(null);
@@ -782,7 +784,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
     <>
       {createPortal(
         <div
-          ref={barRef}
+          ref={wheelBar}
           className="selection-quick-bar"
           {...ownPressOnly}
           data-survey-part=""
