@@ -48,7 +48,8 @@ export function ProjectDetailBody({
   selectedDocumentId?: string | null;
   project: ProjectEntry;
   detail: ProjectAssets | null;
-  failed: boolean;
+  /** Why it did not load, in words. */
+  failed: string | null;
   transfers: Transfers;
   /** How the read of the files sent here from the other apps went. */
   sentFiles?: "loading" | "failed" | "ready";
@@ -69,8 +70,8 @@ export function ProjectDetailBody({
   const [importError, setImportError] = useState<{ id: string; error: unknown } | null>(null);
   if (failed) {
     return (
-      <div role="alert" className="flex items-center gap-3 py-2">
-        <p className={PAGE_COUNT}>Could not load this project’s files.</p>
+      <div role="alert" className="grid justify-items-start gap-2 py-2">
+        <p className={PAGE_COUNT}>{failed}</p>
         <TryAgainButton className={BUTTON} onAgain={onRetry} />
       </div>
     );

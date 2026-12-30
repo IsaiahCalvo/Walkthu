@@ -117,7 +117,8 @@ export function ProjectListPane({
   headless?: boolean;
   projects: ProjectEntry[] | null;
   loading: boolean;
-  failed: boolean;
+  /** Why it did not load, in words. */
+  failed: string | null;
   /** Hides the list while one pane shows the picked project (phone or narrow window). */
   hiddenClass: string;
   pickedId: string | null;
@@ -155,7 +156,7 @@ export function ProjectListPane({
         {loading ? <PlaceholderRows count={6} rowClass={LIST_CARD_ROW} label="Loading projects…" /> : null}
         {failed ? (
           <div role="alert" className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
-            <p className={PAGE_COUNT}>Could not load projects.</p>
+            <p className={PAGE_COUNT}>{failed}</p>
             <TryAgainButton className={BUTTON} onAgain={onRetry} />
           </div>
         ) : null}

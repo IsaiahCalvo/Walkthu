@@ -52,11 +52,19 @@ import { endedProjectMessage, useSharedProjectWatch } from "./shared-project-wat
 import { useEdgeSwipeBack } from "../templates/use-edge-swipe-back";
 import type { Walkthrough } from "./home-types";
 import { matchesSearch } from "@/lib/search-match";
+import { TryAgainButton } from "@/components/try-again-button";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { searchedFor } from "@/components/clear-search";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
 type Loaded<T> = { path: string; data: T } | { path: string; error: true; status?: number };
+
+/** What did not load and why, or null. No status: nobody answered. */
+function notLoaded<T>(what: string, failed: boolean, result: Loaded<T> | null): string | null {
+  if (!failed) return null;
+  const status = result && "status" in result ? result.status : undefined;
+  return failureWords(what, status ? { status } : new TypeError("Failed to fetch"));
+}
 
 /** The open project rides on the page's own history entry, so Back from Survey ("Open in Survey") returns to it (Survey #2236). */
 function keepProjectForBack(entry: ProjectEntry | null) {
@@ -696,7 +704,7 @@ function ProjectsPanelBody({
         <ProjectListPane
           projects={shownProjects}
           loading={!list && !listFailed}
-          failed={listFailed}
+          failed={notLoaded("Could not load projects.", listFailed, listResult)}
           hiddenClass={showDetailOnPhone ? onePaneHidden : ""}
           pickedId={project?.id ?? null}
           emptyText={emptyText}
@@ -809,7 +817,7 @@ function ProjectsPanelBody({
                         <ProjectDetailBody
                           project={project}
                           detail={detail}
-                          failed={detailFailed}
+                          failed={notLoaded("Could not load this project’s files.", detailFailed, detailResult)}
                           transfers={ownTransfers?.list ?? []}
                           sentFiles={sentFiles}
                           onRetrySent={() => setTransfersAttempt((value) => value + 1)}
@@ -851,12 +859,12 @@ function ProjectsPanelBody({
                   <Link href="/" className={BUTTON} data-state-control>Go to Home</Link>
                 </div>
               ) : (
-                <div role="alert" className="flex items-center gap-3">
-                  <p className={PAGE_COUNT}>Could not load this project.</p>
-                  <button type="button" className={BUTTON} onClick={() => {
+                <div role="alert" className="grid justify-items-start gap-2">
+                  <p className={PAGE_COUNT}>{notLoaded("Could not load this project.", detailFailed, detailResult)}</p>
+                  <TryAgainButton className={BUTTON} onAgain={() => {
                     setDetailResult(null);
                     setDetailAttempt((value) => value + 1);
-                  }}>Try again</button>
+                  }} />
                 </div>
               )}
             </div>

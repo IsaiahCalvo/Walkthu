@@ -107,7 +107,7 @@ export function MoveToProjectDialog({
   const [list, setList] = useState<ProjectList | null>(() => (loadProjects === loadAllProjects ? lastProjects : null));
   const projects = useMemo(() => (list ? destinationProjects(list) : null), [list]);
   const names = useMemo(() => new Map((list?.projects ?? []).map((entry) => [entry.id, entry.name])), [list]);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
   const [destId, setDestId] = useState<string | null>(null);
@@ -145,9 +145,9 @@ export function MoveToProjectDialog({
       (read) => {
         if (!live) return;
         setList(read);
-        setLoadFailed(false);
+        setLoadFailed(null);
       },
-      () => { if (live) setLoadFailed(true); },
+      (failure: unknown) => { if (live) setLoadFailed(failureWords("Could not load projects.", failure)); },
     );
     return () => { live = false; };
   }, [loadProjects, attempt]);
@@ -212,9 +212,9 @@ export function MoveToProjectDialog({
           className="max-h-[200px] overflow-y-auto rounded-[6px] border border-[var(--rule)] phone:max-h-none phone:overflow-visible"
         >
           {loadFailed ? (
-            <div role="alert" className="flex items-center gap-2 p-3 text-[12px] text-[var(--ink-muted)]">
-              Could not load projects.
-              <TryAgainButton className={buttonClass("ghost", "xs")} onAgain={() => setAttempt((n) => n + 1)} />
+            <div role="alert" className="grid justify-items-start gap-2 p-3 text-[12px] text-[var(--ink-muted)]">
+              {loadFailed}
+              <TryAgainButton className={buttonClass("ghost")} onAgain={() => setAttempt((n) => n + 1)} />
             </div>
           ) : projects === null ? (
             <p role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">Loading projects…</p>
@@ -339,7 +339,7 @@ export async function loadAllProjects(): Promise<ProjectList> {
   let offset: number | null = 0;
   for (let page = 0; offset !== null && page < MAX_PAGES; page += 1) {
     const response = await fetch(`/api/suite/projects?offset=${offset}`, { cache: "no-store" });
-    if (!response.ok) throw new Error("Could not load projects.");
+    if (!response.ok) throw Object.assign(new Error(), { status: response.status });
     const list = (await response.json()) as ProjectList;
     projects.push(...(list.projects ?? []));
     offset = typeof list.nextOffset === "number" && list.nextOffset > offset ? list.nextOffset : null;
