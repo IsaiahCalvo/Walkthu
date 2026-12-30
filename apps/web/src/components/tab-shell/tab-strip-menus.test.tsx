@@ -43,7 +43,7 @@ describe("the tab right click menu", () => {
       "Close tab",
       "Close other tabs",
       "Close all tabs",
-      "Download",
+      "Export PDF",
       "Rename document",
     ]);
   });
@@ -65,7 +65,7 @@ describe("the tab right click menu", () => {
   it("brings the document forward and asks for its download", () => {
     const { onActivateWalkthrough } = renderStrip();
     openMenu("Roof");
-    fireEvent.click(screen.getByRole("menuitem", { name: "Download" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Export PDF" }));
     expect(onActivateWalkthrough).toHaveBeenCalledWith("b", 2);
     expect(takeWalkExportAsk("a")).toBe(false);
     expect(takeWalkExportAsk("b")).toBe(true);

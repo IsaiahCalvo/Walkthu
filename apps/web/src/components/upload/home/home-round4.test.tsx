@@ -404,7 +404,7 @@ describe("Select mode", () => {
     const actions = Array.from(bar.querySelectorAll("[data-select-action]")).map((button) => button.getAttribute("data-select-action"));
     expect(actions).toEqual(["duplicate", "move", "copy", "share", "delete"]);
     fireEvent.click(screen.getByTestId("select-action-more"));
-    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Download", "Add labels…", "Export list (CSV)"]);
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Export originals", "Add labels…", "Export list (CSV)"]);
     fireEvent.keyDown(screen.getByRole("menu", { name: "More actions" }), { key: "Escape" });
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.getByTestId("select-mode-bar")).toBeTruthy();
@@ -437,7 +437,7 @@ describe("Download", () => {
     const fetchMock = stubFetch();
     render(<Home />);
     fireEvent.click(screen.getByRole("button", { name: "More actions for Alpha" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Download" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Export original" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     await waitFor(() => expect(mocks.saveBlob).toHaveBeenCalled());
     expect(fetchMock.mock.calls[0][0]).toBe("/api/walkthroughs/a/download");
@@ -449,7 +449,7 @@ describe("Download", () => {
     render(<Home />);
     const footer = screen.getByTestId("walkthrough-preview-footer");
     const buttons = within(footer).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
-    expect(buttons).toEqual(["Open file", "Share", "Download"]);
+    expect(buttons).toEqual(["Open file", "Invite people or copy link", "Export original"]);
     const download = screen.getByTestId("walkthrough-preview-download");
     expect(download.className).toContain("w-7");
     await act(async () => { fireEvent.click(download); });
@@ -462,7 +462,7 @@ describe("Download", () => {
     fireEvent.click(screen.getByTestId("select-mode-toggle"));
     fireEvent.click(screen.getByTestId("select-all-box"));
     fireEvent.click(screen.getByTestId("select-action-more"));
-    await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: "Download" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: "Export originals" })); });
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
     expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual([
       "/api/walkthroughs/a/download",

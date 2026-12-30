@@ -1092,7 +1092,7 @@ function SharedViewEmpty({ view, onShowAll }: { view: HomeView; onShowAll?: () =
         icon={byMe ? "share" : "users"}
         line={byMe ? "Nothing shared yet" : "Nothing shared with you yet"}
         description={byMe
-          ? "Documents you share with others show here. To share one, open its More menu and choose Share."
+          ? "Documents you share with others show here. To share one, open its More menu and choose “Invite people or copy link…”."
           : "Documents others share with you show here."}
         secondaryLabel={onShowAll ? "Show all files" : undefined}
         onSecondary={onShowAll}

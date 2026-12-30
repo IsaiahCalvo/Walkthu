@@ -139,7 +139,7 @@ describe("useNodeSheetSync", () => {
     await advance(120_000);
     expect(nodeSheetChangedAction).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("menuitem", { name: "Sync node list with Excel" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Sync Excel workbook" }));
     expect(await screen.findByText("Synced. Nothing new came in from Excel.")).toBeTruthy();
   });
 });
