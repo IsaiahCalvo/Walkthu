@@ -258,11 +258,12 @@ export function ExportPdfDialog({
               <p className="xpdf-help">Comment threads are not drawn on the PDF. Turn this on to download them as a CSV file.</p>
             </div>
           ) : null}
-          {error && !busy ? <p className="xpdf-error" role="alert">{error}</p> : null}
         </div>
         <div className="xpdf-foot">
           {busy
             ? <span className="xpdf-busy" role="status"><Spinner /> Preparing export{progress ? ` ${progress}` : ""}…</span>
+            // In the summary's place, so the window never grows for it.
+            : error ? <span className="xpdf-summary is-error" role="alert">{error}</span>
             : <span className="xpdf-summary" aria-live="polite">{summary.charAt(0).toUpperCase() + summary.slice(1)}</span>}
           <button type="button" className={buttonClass("ghost")} onClick={close} disabled={busy}>Cancel</button>
           <button type="button" className={buttonClass("primary")} onClick={() => void run()} disabled={busy || blocked}>

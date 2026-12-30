@@ -17,7 +17,7 @@ import { signPaths, signedUrl } from "./project-photos-data";
 
 const FIELD_NAME = "text-[12px] font-semibold text-[var(--ink-soft)]";
 const COVER_BUTTON =
-  "grid h-[30px] w-[30px] cursor-pointer place-items-center rounded-full border border-[var(--edge)] bg-[var(--paper-deep)] text-[var(--ink)] hover:bg-[var(--hover-ground)] active:bg-[var(--pressed-ground)] pointer-coarse:h-11 pointer-coarse:w-11";
+  "touch-hit relative grid h-[30px] w-[30px] cursor-pointer place-items-center rounded-full border border-[var(--edge)] bg-[var(--paper-deep)] text-[var(--ink)] hover:bg-[var(--hover-ground)] active:bg-[var(--pressed-ground)] phone:h-11 phone:w-11";
 
 function RoleGuideDialog({ onClose }: { onClose: () => void }) {
   const cell = (can: boolean) => (

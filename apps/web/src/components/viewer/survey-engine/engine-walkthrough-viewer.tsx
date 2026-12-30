@@ -527,7 +527,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                 aria-hidden="true"
                 data-testid="viewer-tool-subrow-reserve"
                 data-viewer-top-reserve="true"
-                className="pointer-events-none invisible absolute inset-x-0 top-0 h-[var(--kv-size-tool-bar)] phone:h-11"
+                className="pointer-events-none invisible absolute inset-x-0 top-0 h-[calc(var(--chrome-bar-h)+1px)] phone:h-11"
               />
               {isPhone ? null : (
                 <div

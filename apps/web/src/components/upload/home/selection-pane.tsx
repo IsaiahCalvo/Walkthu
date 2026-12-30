@@ -11,7 +11,7 @@ import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 const PANE_ORDER = ["download", "move", "copy", "duplicate", "labels", "share", "delete"];
 
 const ICON_BUTTON =
-  "inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11";
+  "touch-hit relative inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] phone:h-11 phone:w-11";
 
 /**
  * The Preview pane while two or more documents are picked, Survey's
