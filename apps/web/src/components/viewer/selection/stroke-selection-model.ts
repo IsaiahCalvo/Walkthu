@@ -1,7 +1,7 @@
 import { boxTurnOf } from "@/lib/text-markup";
 import { counterBoxStroke, counterFromBox } from "@/lib/counter-marks";
 import { turnPoint } from "./rotation";
-import { calloutKnee, calloutTip, withCalloutLeader } from "../stroke-layer/callout-leader";
+import { calloutKneeAfter, calloutTip, withCalloutLeader } from "../stroke-layer/callout-leader";
 import {
   canonicalGeometry,
   visibleGeometry,
@@ -112,7 +112,7 @@ export function transformStroke(
       tip,
       pageWidth,
       pageHeight,
-      calloutKnee(stroke),
+      calloutKneeAfter({ ...stroke, geometry }, box.segments[0]!, tip, pageWidth, pageHeight),
     );
   }
   const nextGeometry = transformGeometry(

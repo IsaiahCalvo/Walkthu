@@ -233,11 +233,13 @@ import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
 import { roundPenFactors, variablePenInk, type LivePenSample } from "@/lib/markup-geometry/pen-width";
 import { type CanonicalAnnotationStroke, type StrokeGeometry } from "./geometry-eraser";
 import {
+  calloutBoxRing,
   calloutKnee,
+  calloutKneeAfter,
   draggedCalloutOrigin,
-  newCalloutKnee,
   calloutTip,
   withCalloutLeader,
+  withNewCalloutLeader,
 } from "./callout-leader";
 import {
   pointsToSvgPath,
@@ -559,20 +561,18 @@ function newCalloutPlace(tip: StrokePoint, end: StrokePoint, page: { w: number; 
   const tipPx = { x: tip.xPct * page.w, y: tip.yPct * page.h };
   const endPx = { x: end.xPct * page.w, y: end.yPct * page.h };
   const box = { ...draggedCalloutOrigin(tipPx, endPx, size, page), ...size };
-  const knee = newCalloutKnee(tipPx, box);
-  return { box, knee, points: newCalloutLeaderPx(tip, { xPct: knee.x / page.w, yPct: knee.y / page.h }, box, page) };
+  return { box, points: newCalloutLeaderPx(tip, box, page) };
 }
 
 function newCalloutLeaderPx(
   tip: StrokePoint,
-  knee: StrokePoint | undefined,
   box: { x: number; y: number; w: number; h: number },
   page: { w: number; h: number },
 ) {
   const ring = boxRing(box.x, box.y, box.w, box.h, page.w, page.h);
-  const stroke = withCalloutLeader(
+  const stroke = withNewCalloutLeader(
     { points: ring, geometry: { type: "centerline", segments: [ring] }, color: "", opacity: 1, widthPx: 1 } as CanonicalAnnotationStroke,
-    tip, page.w, page.h, knee,
+    tip, page.w, page.h,
   );
   return savedCalloutLeaderPx(stroke, page);
 }
@@ -2926,9 +2926,8 @@ function PageStrokeOverlay({
     /** Settings > Annotations, "Fit text boxes to their text" is off: the size drawn stays. */
     keepSize?: boolean;
     heightPx?: number;
-    /** Where a callout's arrow points, and its bend. */
+    /** Where a callout's arrow points. */
     tip?: StrokePoint;
-    knee?: StrokePoint;
   };
   const [textDraft, setTextDraftState] = useState<TextDraft | null>(null);
   const textDraftRef = useRef<TextDraft | null>(null);
@@ -4782,8 +4781,10 @@ function PageStrokeOverlay({
           const tip = calloutTip(stroke);
           if (tip) setTransformPreview({
             annotationId: transformSession.annotationId,
-            stroke: withCalloutLeader(stroke, transformSession.mode === "tip" ? point : tip,
-              pageRect.w, pageRect.h, transformSession.mode === "knee" ? point : calloutKnee(stroke)),
+            stroke: transformSession.mode === "knee"
+              ? withCalloutLeader(stroke, tip, pageRect.w, pageRect.h, point)
+              : withCalloutLeader(stroke, point, pageRect.w, pageRect.h,
+                  calloutKneeAfter(stroke, calloutBoxRing(stroke)!, point, pageRect.w, pageRect.h)),
           });
           return;
         }
@@ -5182,14 +5183,13 @@ function PageStrokeOverlay({
           if (drawPress) applyDrawPress(drawPress);
           return;
         }
-        const { box, knee } = newCalloutPlace(calloutPress.tip, end, pageRect);
+        const { box } = newCalloutPlace(calloutPress.tip, end, pageRect);
         setTextDraft({
           kind: "callout",
           xPct: box.x / pageRect.w,
           yPct: box.y / pageRect.h,
           value: "",
           tip: calloutPress.tip,
-          knee: { xPct: knee.x / pageRect.w, yPct: knee.y / pageRect.h },
         });
         return;
       }
@@ -5802,7 +5802,7 @@ function PageStrokeOverlay({
     };
     const shapeStroke =
       draft.kind === "callout" && draft.tip
-        ? withCalloutLeader(boxStroke, draft.tip, width, height, draft.knee)
+        ? withNewCalloutLeader(boxStroke, draft.tip, width, height)
         : boxStroke;
     onTextCreate({
       pageKey,
@@ -5989,11 +5989,14 @@ function PageStrokeOverlay({
     ...savedEdited,
     stroke: withStampFormat(savedEdited.stroke, stampBoxPx(savedEdited.stroke, pageRect.w, pageRect.h)),
   };
+  // As tall as the words typed so far, so the border and a callout's line go
+  // along with them as they will be saved.
   const fittedEditedStroke = editedAnnotation
     ? withFittedTextBoxHeight(
         editedAnnotation.stroke as CanonicalAnnotationStroke,
         pageRect.w,
         pageRect.h,
+        { value: textEdit?.value },
       )
     : null;
   const editedRing =
@@ -6036,9 +6039,9 @@ function PageStrokeOverlay({
       ? { ...editedAnnotation.stroke.text, value: textEdit.value }
       : null;
   const typedLeader = textDraft?.tip && draftBox
-    ? newCalloutLeaderPx(textDraft.tip, textDraft.knee, draftBox, pageRect)
+    ? newCalloutLeaderPx(textDraft.tip, draftBox, pageRect)
     : textEdit && editedAnnotation
-      ? savedCalloutLeaderPx(editedAnnotation.stroke, pageRect)
+      ? savedCalloutLeaderPx(fittedEditedStroke ?? editedAnnotation.stroke, pageRect)
       : [];
   // "Edit text" in the picked mark's settings.
   useEffect(() => {
@@ -7119,13 +7122,15 @@ function PageStrokeOverlay({
         ) : null}
         {shouldPaintAnnotations
           ? [...copyOrigins, ...annotations].map((a) => {
+              const editing = textEdit?.annotationId === a.id;
               return (
                 <DrawnMark
                   key={a.id}
                   annotation={a}
-                  stroke={previewStroke(a)}
+                  stroke={editing && fittedEditedStroke && a.stroke.text?.kind !== "stamp"
+                    ? (fittedEditedStroke as AnnotationStroke) : previewStroke(a)}
                   picked={selectedAnnotationIds.has(a.id)}
-                  editing={textEdit?.annotationId === a.id}
+                  editing={editing}
                   pageRect={pageRect}
                   pageSizePt={pageSizePt}
                   unitScale={cloudUnitScale}
@@ -7540,7 +7545,7 @@ function PageStrokeOverlay({
 
         {textDraft?.tip && draftBox && draftFrame ? (
           <CalloutLeader
-            points={newCalloutLeaderPx(textDraft.tip, textDraft.knee, draftBox, pageRect)}
+            points={newCalloutLeaderPx(textDraft.tip, draftBox, pageRect)}
             color={draftFrame.border?.color ?? textStyle.color}
             opacity={draftFrame.border?.opacity ?? textStyle.opacity}
             widthPx={draftFrame.border ? draftFrame.linePx : 1}
