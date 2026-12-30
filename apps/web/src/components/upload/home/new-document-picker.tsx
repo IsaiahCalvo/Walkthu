@@ -26,14 +26,13 @@ import { Spinner } from "@/components/spinner";
 import { DEVICE_PLAN_ACCEPT } from "@/components/device/device-files";
 import type { ImportSource } from "./import-source";
 import { GoogleDrivePicker } from "./google-drive-picker";
-import { HomeIcon } from "./home-icons";
-import { ImportRow, OneDriveLogo } from "./new-import-row";
+import { AppLogo, ImportRow, OneDriveLogo } from "./new-import-row";
 import { PaperTemplatesDialog, SIZE_OPTIONS } from "./paper-templates-dialog";
 import { SURVEY_PDF_ONLY } from "./project-app-files";
 import { OTHER_APPS, useOtherAppWork, type OtherApp } from "./use-other-app-work";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { QUICK_PAPERS, driveWord, keepPaper, lastPaper, sheetPaths, sheetSize, type NewPaper, type QuickPaperId } from "@/vendor/survey-home/newImport.js";
-import { iconChevronLeft, iconChevronRight, iconMoreHorizontal, iconSendToPlot, iconUpload } from "@/vendor/survey-look/suiteIcons";
+import { iconChevronLeft, iconChevronRight, iconMoreHorizontal, iconUpload } from "@/vendor/survey-look/suiteIcons";
 import { readUnits } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
 
 const OneDrivePicker = lateWindow(() => import("../onedrive-picker").then((module) => module.OneDrivePicker), "Couldn’t open OneDrive");
@@ -390,7 +389,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
                 else dialog.current?.showModal?.();
               }} />}
               {apps.map((name) => {
-                const row = <ImportRow key={name} icon={name === "Plot" ? iconSendToPlot : <HomeIcon name="sendToSurvey" size={18} />} words={name} aria-haspopup="true" disabled={busy}
+                const row = <ImportRow key={name} icon={<AppLogo app={name} />} words={name} aria-haspopup="true" disabled={busy}
                   side={<SuiteIcon icon={iconChevronRight} size={14} />}
                   onClick={(event) => { opener.current = event.currentTarget; show(name); }} />;
                 return early.has(name) ? row : <div key={name} className="new-import__late"><div>{row}</div></div>;

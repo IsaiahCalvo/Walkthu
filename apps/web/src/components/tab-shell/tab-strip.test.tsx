@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TabStrip } from "./tab-strip";
 import type { TabActions, TabId } from "./tab-state";
@@ -151,6 +151,27 @@ describe("TabStrip touch swipe and desktop wheel scrolling (#554)", () => {
 
     expect(actions.setActive).toHaveBeenCalledWith(4);
     expect(onActivateWalkthrough).toHaveBeenCalledWith("wt-4", 4);
+  });
+
+  it.each([
+    [220, "opens it"],
+    [600, "opens its menu"],
+  ])("a finger that rests on a tab for %ims and lifts %s", async (rest, what) => {
+    const { actions } = renderStrip({ activeIndex: 1 });
+    const button = screen.getByRole("button", { name: /^Pass150 .*Floor 2/ });
+    button.dispatchEvent(createTouchEvent("touchstart", 60, 12));
+    await new Promise((done) => setTimeout(done, rest));
+    // The browser sends no click the tab would hear once it has lifted.
+    await act(async () => {
+      button.dispatchEvent(createTouchEvent("touchend", 60, 12));
+    });
+    await waitFor(() => {
+      if (what === "opens it") expect(actions.setActive).toHaveBeenCalledWith(2);
+      else expect(screen.getByRole("menu", { name: /Floor 2 tab/ })).toBeTruthy();
+    });
+    expect(actions.reorderTabs).not.toHaveBeenCalled();
+    if (what === "opens it") expect(screen.queryByRole("menu")).toBeNull();
+    else expect(actions.setActive).not.toHaveBeenCalled();
   });
 
   it("keeps desktop mouse-wheel scrolling unblocked on the tab strip and tab titles", () => {

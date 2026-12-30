@@ -6,7 +6,7 @@ import { timeAgo } from "@/lib/time-ago";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { lateWindow } from "@/components/late-window";
 import type { NodeSheetSync } from "./use-node-sheet-sync";
-import { SHARE_MENU_DETAIL } from "./share-menu-icons";
+import { ExcelRowIcon, SHARE_MENU_DETAIL } from "./share-menu-icons";
 
 const SaveDialog = lateWindow(() => import("@/components/upload/onedrive-save-dialog").then((module) => module.OneDriveSaveDialog), "Couldn’t open OneDrive");
 
@@ -47,7 +47,7 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
     <div className="text-xs">
       <button type="button" role="menuitem" disabled={busy} aria-busy={busy} className={item}
         onClick={() => (link || !title ? void sheet.run(!link) : setChoose(true))}>
-        <SheetIcon className="h-4 w-4 shrink-0" />
+        <ExcelRowIcon />
         Sync Excel workbook
       </button>
       {choose && title ? (
@@ -101,14 +101,5 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
         </ul>
       ) : null}
     </div>
-  );
-}
-
-function SheetIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon="sheet">
-      <rect x="4" y="4" width="16" height="16" rx="2" />
-      <path d="M4 10h16M4 15h16M10 4v16" />
-    </svg>
   );
 }

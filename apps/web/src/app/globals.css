@@ -2565,6 +2565,10 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data
   transition: background-color var(--motion-state) var(--ease-state);
 }
 .hub-menu-row > svg { flex: none; width: 14px; height: 14px; }
+/* A logo is 2px bigger than a line icon and hangs over its slot, as in Survey's
+   menus, and it fades on a row that is off (KAL-1072). */
+.hub-menu-row > [data-logo] { flex: none; width: 16px; height: 16px; margin: -1px; }
+:is(:disabled, [aria-disabled="true"]) > [data-logo] { opacity: 0.45; }
 .hub-menu-row:not(.is-danger):not(:disabled):not([aria-disabled="true"]) > svg { color: var(--text-3); }
 .hub-menu-row.is-danger { color: var(--danger-text); }
 .hub-menu-row.is-danger > svg { color: var(--danger); }
@@ -2582,6 +2586,7 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data
 @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   .hub-menu-row { min-height: 44px; }
   .hub-menu-row > svg { width: 16px; height: 16px; }
+  .hub-menu-row > [data-logo] { width: 18px; height: 18px; }
 }
 
 /* The drop-down that picks one value (components/ui/value-select.tsx, Survey's

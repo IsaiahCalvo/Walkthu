@@ -22,8 +22,8 @@ it("draws Survey's glyph on each row", () => {
   );
   const row = (name: string) => screen.getByRole("menuitem", { name });
   const glyph = (name: string) => row(name).querySelector("svg")?.getAttribute("data-home-icon");
-  expect(glyph("Send to Survey")).toBe("sendToSurvey");
-  expect(glyph("Send to Plot")).toBe("sendToPlot");
+  expect(glyph("Send to Survey")).toBe("surveyApp");
+  expect(glyph("Send to Plot")).toBe("plotApp");
   expect(glyph("Rename")).toBe("edit");
   expect(glyph("Copy")).toBe("copy");
   expect(glyph("Paste")).toBe("paste");
