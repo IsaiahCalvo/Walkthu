@@ -204,7 +204,7 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
           </div>
 
           {/* The note under the list takes the list's empty room, so the window stays put. */}
-          <div className="flex min-h-[min(172px,30vh)] flex-1 flex-col">
+          <div className="flex min-h-[min(172px,calc(50vh-104px))] flex-1 flex-col">
           <div data-testid="access-list" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden px-2 pb-3 pt-1.5">
             {access ? (
               <ul className="flex flex-col gap-0.5" aria-label="People with access">
