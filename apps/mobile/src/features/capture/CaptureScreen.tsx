@@ -884,6 +884,11 @@ export function CaptureScreen({
     onActivatePage: activatePage,
     jump: pageJump,
   };
+  // Under the engine while it loads: only looked at, so it moves nothing and
+  // reads just the pages round the one in use.
+  const standInFrom = Math.max(0, pages.findIndex(page => page.pageIndex === pageIndex) - 2);
+  const standInColumn: PlanColumn = { ...planColumn, pages: pages.slice(standInFrom, standInFrom + 5), jump: null,
+    onCurrentPage: NOTHING, onActivatePage: () => false };
   // The page in use follows the page counted on screen whenever nothing is
   // held on it: no selection, open sheet, corners, text or unsaved change.
   const pageIdle = !pickedMark && !selectedNodeId && sheet === null && !corners.length && annotations.draft === null
@@ -2171,6 +2176,25 @@ export function CaptureScreen({
           onHistoryState={setEngineHistory}
           onHaptic={kind => { if (kind === "light") haptics.light(); }}
           onFallback={reason => setEngineOff(reason)}
+          // The phone's own plan, only to look at, till the engine has drawn:
+          // on a slow phone that took up to 30 s of empty screen.
+          standIn={<PlanView
+            sheet={activePage}
+            column={standInColumn}
+            paper={paper}
+            darkPages={darkPagesOn && pageLook.darkPages && enginePhoto === false}
+            marks={hideMarks ? NO_MARKS : annotations.visible}
+            floorId={floorId}
+            pageIndex={pageIndex}
+            nodes={pageNodes}
+            nodeTypes={nodeTypes}
+            selectedNodeId={null}
+            panOnly
+            revision={planRevision}
+            onTapPage={NOTHING}
+            onTapNode={NOTHING}
+            onMoveNode={NOTHING}
+          />}
           zoomControls={zoomControls}
         /> : <PlanView
           detailScope={floorId && currentFloor?.active_asset_id && sheet !== "pdf"
@@ -2931,6 +2955,7 @@ const RecordLevel = memo(function RecordLevel({ recorder }: { recorder: { getSta
 });
 
 const NO_MARKS: PlanMark[] = [];
+const NOTHING = () => {};
 const NO_NODES: LocalNode[] = [];
 // The page that glides away lets go of the zoom controls the new page takes.
 /** Survey's phone Pages grid: two columns, 12 apart. */
