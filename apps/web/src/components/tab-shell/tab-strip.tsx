@@ -267,11 +267,11 @@ export function TabStrip({
       data-testid="tab-strip"
       // A phone shows no tabs, as Survey's and Plot's: an open walk has Back in
       // its own header (phone-walk-frame.tsx).
-      className="viewer-editorial phone:hidden relative flex h-[33px] shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1"
+      className="viewer-editorial phone:hidden relative flex h-[33px] shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3"
     >
       <div
         ref={scroller}
-        className="relative flex h-8 min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain touch-manipulation pointer-coarse:h-11 max-md:h-11"
+        className="relative flex h-8 min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain touch-manipulation"
       >
         <TabPill
           tab={{ kind: "home" }}
