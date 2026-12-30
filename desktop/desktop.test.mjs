@@ -41,6 +41,13 @@ describe("what the desktop window may show", () => {
     expect(policy.siteFile(`${APP}/..%2f..%2fsecret.txt`)).toBe("index.html");
     expect(policy.siteFile(`${APP}/..%5c..%5csecret.txt`)).toBe("index.html");
   });
+
+  it("opens no larger than the screen: a full HD laptop at 200% is 960 by 540", () => {
+    const small = { x: 0, y: 0, width: 960, height: 500 };
+    expect(policy.fitScreen(1440, 900, small)).toEqual({ width: 960, height: 500 });
+    expect(policy.fitScreen(900, 600, small)).toEqual({ width: 900, height: 500 });
+    expect(policy.fitScreen(1440, 900, { width: 1920, height: 1040 })).toEqual({ width: 1440, height: 900 });
+  });
 });
 
 // A worker run against a made-up site and a made-up cache.

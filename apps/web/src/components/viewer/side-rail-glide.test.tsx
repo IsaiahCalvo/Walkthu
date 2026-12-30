@@ -134,7 +134,7 @@ describe("left Pages rail closes in one glide (KAL-865)", () => {
 
 describe("phone rails slide on the panel time (KAL-865)", () => {
   it("slides each rail in from its own edge and back out, transform only", () => {
-    const phone = globals.match(/@media screen and \(max-device-width: 599px\), screen and \(max-device-height: 599px\) \{\n {2}\[data-phone-rail[\s\S]*?\n\}/)?.[0] ?? "";
+    const phone = globals.match(/@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\) \{\n {2}\[data-phone-rail[\s\S]*?\n\}/)?.[0] ?? "";
     expect(phone).toContain('[data-phone-rail="left"][data-open="true"] {\n    animation: wt-rail-in-left var(--motion-panel) var(--ease-out);');
     expect(phone).toContain('[data-phone-rail="right"][data-open="true"] {\n    animation: wt-rail-in-right var(--motion-panel) var(--ease-out);');
     // Leaving is a little faster, on the ease-in curve (KAL-945 m2).

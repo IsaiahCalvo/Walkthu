@@ -20,10 +20,15 @@
     ) {
     fill: #e6e6e6;
   }
-  html[data-dark-pages="on"] svg[data-stroke-layer-page]
-    g:not(:has(> [data-text-frame]:not([fill="none"]), > [data-text-frame-cloud-fill]))
-    > foreignObject > [data-mark-font][style*="color: rgb(0, 0, 0)"] {
+  /* data-words-on-paper: drawn-mark.tsx, and the open box in stroke-layer.tsx.
+     Never `:has(...) ... [style*=]` here: a :has() rule that ends in [style]
+     makes the browser work out every styled thing again as each sheet comes
+     into view. */
+  html[data-dark-pages="on"] [data-words-on-paper][data-mark-font][style*="color: rgb(0, 0, 0)"] {
     color: #e6e6e6 !important;
+  }
+  html[data-dark-pages="on"] textarea:is([data-edge-ink="#000"], [data-edge-ink="#000000"], [data-edge-ink="black"]) {
+    outline-color: #e6e6e6 !important;
   }
   /* The PDF's own form boxes are page, not marks: dark like the page. */
   html[data-dark-pages="on"] [data-form-fields]

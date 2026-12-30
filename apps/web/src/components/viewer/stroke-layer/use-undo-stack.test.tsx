@@ -218,4 +218,55 @@ describe("useUndoStack", () => {
     expect(result.current.canUndo).toBe(false);
     expect(result.current.canRedo).toBe(false);
   });
+
+  // On a slow connection five presses took as long as five saves to be seen.
+  describe("shows the presses that wait behind a save", () => {
+    const step = (name: string) => ({ walkthroughId: "walk-1", undo: { name }, redo: { name } });
+    const setUp = () => {
+      const saves: Array<(ok: boolean) => void> = [];
+      const apply = vi.fn(
+        (_direction: string, saved: ReturnType<typeof step>) =>
+          new Promise<{ ok: true; command: typeof saved } | { ok: false }>((resolve) => {
+            saves.push((ok) => resolve(ok ? { ok, command: saved } : { ok }));
+          }),
+      );
+      const seen: string[] = [];
+      const show = (direction: string, shown: ReturnType<typeof step>, back: boolean) => {
+        seen.push(`${back ? "off" : "on"} ${direction} ${shown.undo.name}`);
+        return true;
+      };
+      const { result } = renderHook(() =>
+        useUndoStack({ walkthroughId: "walk-1", ownsActiveViewer: true, apply, show }),
+      );
+      for (const name of ["a", "b", "c"]) act(() => result.current.commit(step(name)));
+      return { apply, saves, seen, result };
+    };
+
+    it("each at once, and saves them in order", async () => {
+      const { apply, saves, seen, result } = setUp();
+      act(() => {
+        for (const way of ["undo", "undo", "undo", "redo"] as const) void result.current[way]();
+      });
+      expect(seen).toEqual(["on undo b", "on undo a", "on redo a"]);
+      await act(async () => saves.shift()!(true));
+      // One mark moved three times must not jump back at each answer.
+      expect(seen.slice(3)).toEqual(["on undo a", "on redo a"]);
+      for (const _ of [0, 1, 2]) await act(async () => saves.shift()!(true));
+      expect(apply.mock.calls.map(([way, saved]) => `${way} ${saved.undo.name}`)).toEqual([
+        "undo c", "undo b", "undo a", "redo a",
+      ]);
+      expect(seen.some((line) => line.startsWith("off"))).toBe(false);
+    });
+
+    it("and takes them off, newest first, when the one before them fails", async () => {
+      const { apply, saves, seen, result } = setUp();
+      act(() => {
+        for (const way of ["undo", "undo", "undo"] as const) void result.current[way]();
+      });
+      await act(async () => saves.shift()!(false));
+      expect(seen.slice(2)).toEqual(["off undo a", "off undo b", "off undo c"]);
+      expect(apply).toHaveBeenCalledTimes(1);
+      expect(result.current.canUndo).toBe(true);
+    });
+  });
 });

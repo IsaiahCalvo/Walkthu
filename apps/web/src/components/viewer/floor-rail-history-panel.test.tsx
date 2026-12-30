@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WalkHistoryRow } from "./history/walk-history";
 
-const mocks = vi.hoisted(() => ({ rows: [] as unknown[], asked: [] as Array<Record<string, unknown>>, bringBack: vi.fn() }));
+const mocks = vi.hoisted(() => ({ rows: [] as unknown[], since: [] as unknown[], asked: [] as Array<Record<string, unknown>>, bringBack: vi.fn() }));
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({
     from: () => {
@@ -16,7 +16,7 @@ vi.mock("@/utils/supabase/client", () => ({
         order: () => query,
         limit: async () => {
           mocks.asked.push(asked);
-          return { data: asked.since || asked.before ? [] : mocks.rows, error: null };
+          return { data: asked.since ? mocks.since : asked.before ? [] : mocks.rows, error: null };
         },
       };
       return query;
@@ -79,6 +79,7 @@ async function open(patch: Partial<Parameters<typeof HistoryPanel>[0]> = {}) {
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: false });
   mocks.rows = [];
+  mocks.since = [];
   mocks.asked = [];
   mocks.bringBack.mockReset().mockResolvedValue(null);
   onJump.mockReset();
@@ -155,6 +156,20 @@ describe("History in a walk (KAL-999)", () => {
     });
     expect(mocks.asked).toHaveLength(2);
     expect(mocks.asked[1]).toHaveProperty("since");
+  });
+
+  // The browser keeps your place in a list only while the line you are reading
+  // stays the same element. Drawn anew, it slid down by each line that came in.
+  it("keeps the line you are reading when a newer one comes in", async () => {
+    mocks.rows = [line({ occurred_at: new Date(Date.now() - 3_600_000).toISOString() })];
+    await open();
+    const reading = screen.getByTestId("history-line");
+    mocks.since = [line({ id: "r9", action_type: "delete", mark_ids: ["other"] })];
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    expect(screen.getAllByTestId("history-line")).toHaveLength(2);
+    expect(reading.isConnected).toBe(true);
   });
 
   it("says why a file kept on this device has none", async () => {

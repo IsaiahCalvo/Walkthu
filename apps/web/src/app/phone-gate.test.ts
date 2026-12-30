@@ -32,7 +32,7 @@ describe("a phone's browser and Walkthru", () => {
   });
 
   it("carries Survey's scripts unchanged", () => {
-    expect(sum("public/phone-gate.js")).toBe("03dd97ee85dd0190cf59839aea94c4abaadd32e60e72c93911199325e879d29c");
+    expect(sum("public/phone-gate.js")).toBe("2c0ac2b7a1c5a2eebab918ee3c5454078289cff93043f7117267974e9cc61738");
     expect(sum("public/get-app.js")).toBe("4c92344ccd1ae03e76285be226b3be5d799ba3bc51acfcfba45cbba04f7aaeca");
   });
 

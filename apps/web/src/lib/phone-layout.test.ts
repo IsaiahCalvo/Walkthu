@@ -17,10 +17,10 @@ describe("the phone rule (Survey's layoutMode)", () => {
 
   it("is the same media string Survey uses", () => {
     expect(PHONE_LAYOUT_MEDIA).toBe(
-      "screen and (max-device-width: 599px), screen and (max-device-height: 599px)",
+      "screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse)",
     );
     expect(DESKTOP_LAYOUT_MEDIA).toBe(
-      "screen and (min-device-width: 600px) and (min-device-height: 600px)",
+      "screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse))",
     );
   });
 
@@ -79,6 +79,29 @@ describe("the phone rule (Survey's layoutMode)", () => {
       const css = readFileSync(join(root, file), "utf8");
       expect(css, file).not.toMatch(/@media[^{]*\(max-width: (639|767)px\)/);
       expect(css, file).not.toMatch(/@media \(width < 40rem\)/);
+    }
+  });
+
+  it("never takes a small screen for a phone by its size alone (KAL-1056)", () => {
+    // A laptop at 200% has a 960 x 540 screen. Its main pointer is a mouse.
+    const web = join(__dirname, "../..");
+    const files = [join(web, "index.html"), join(web, "public/phone-gate.js")];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) {
+          if (name !== "vendor") walk(path);
+        } else if (name.endsWith(".css")) files.push(path);
+      }
+    };
+    walk(join(web, "src"));
+    for (const file of files) {
+      const source = readFileSync(file, "utf8");
+      const where = file.slice(web.length);
+      expect(source, where).not.toMatch(/max-device-(width|height): 599px\)(?! and \(pointer: coarse\))/);
+      for (const [rule] of source.matchAll(/@media[^{]*min-device-height: 600px[^{]*\{/g)) {
+        expect(rule, where).toContain("screen and (not (pointer: coarse))");
+      }
     }
   });
 

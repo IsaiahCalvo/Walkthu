@@ -58,28 +58,13 @@ function keepReplay(
   return kept ? rows : null;
 }
 
-export function useAnnotationHistoryActions({
-  walkthroughId,
-  setAnnotationPatch,
-  markAnnotationDeleted,
-  restoreAnnotationDeleted,
-  onFailure,
-  onSuccess,
-  onReconcileRows,
-  onChangedElsewhere,
-  offline,
-}: {
-  walkthroughId: string;
+type ShownMarks = {
   setAnnotationPatch: (annotationId: string, patch: OptimisticAnnotationPatch) => void;
   markAnnotationDeleted: (annotationId: string) => void;
   restoreAnnotationDeleted: (annotationId: string) => void;
-  onFailure?: (reason: string) => void;
-  onSuccess?: () => void;
-  onReconcileRows?: (rows: readonly AnnotationMutationRow[]) => void;
-  /** Someone else changed one of these marks: what is saved must be shown. */
-  onChangedElsewhere?: (annotationIds: string[]) => void;
-  offline?: { readonly current: OfflineReplay | null };
-}) {
+};
+
+function useShownChange({ setAnnotationPatch, markAnnotationDeleted, restoreAnnotationDeleted }: ShownMarks) {
   const applyOptimistic = useCallback(
     (change: AnnotationHistoryMutationCommand["undo"]["changes"][number]) => {
       if (change.operation.type === "delete") {
@@ -113,6 +98,47 @@ export function useAnnotationHistoryActions({
     },
     [markAnnotationDeleted, restoreAnnotationDeleted, setAnnotationPatch],
   );
+  return { applyOptimistic, rollback };
+}
+
+/**
+ * Shows a step on the page ahead of its save, or takes it back off. For a press
+ * that waits behind another one: the page answers at once, the save in its turn.
+ */
+export function useShowHistoryStep(marks: ShownMarks) {
+  const { applyOptimistic, rollback } = useShownChange(marks);
+  return useCallback(
+    (direction: "undo" | "redo", command: AnnotationHistoryMutationCommand, back: boolean) => {
+      for (const change of command[direction].changes) (back ? rollback : applyOptimistic)(change);
+    },
+    [applyOptimistic, rollback],
+  );
+}
+
+export function useAnnotationHistoryActions({
+  walkthroughId,
+  setAnnotationPatch,
+  markAnnotationDeleted,
+  restoreAnnotationDeleted,
+  onFailure,
+  onSuccess,
+  onReconcileRows,
+  onChangedElsewhere,
+  offline,
+}: {
+  walkthroughId: string;
+  onFailure?: (reason: string) => void;
+  onSuccess?: () => void;
+  onReconcileRows?: (rows: readonly AnnotationMutationRow[]) => void;
+  /** Someone else changed one of these marks: what is saved must be shown. */
+  onChangedElsewhere?: (annotationIds: string[]) => void;
+  offline?: { readonly current: OfflineReplay | null };
+} & ShownMarks) {
+  const { applyOptimistic, rollback } = useShownChange({
+    setAnnotationPatch,
+    markAnnotationDeleted,
+    restoreAnnotationDeleted,
+  });
   return useCallback(
     async (
       direction: "undo" | "redo",
