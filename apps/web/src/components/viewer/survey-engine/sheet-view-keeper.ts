@@ -17,6 +17,8 @@ export type KeptSheetView = {
   offset: { x: number; y: number } | null;
   /** The page's drawn size on screen then, in px. */
   size?: { width: number; height: number } | null;
+  /** The scroller's own place then. */
+  scroll?: { left: number; top: number } | null;
 };
 
 /** Whether a jump to a page can scroll yet: a page has its place and size. */
@@ -44,6 +46,7 @@ export function keepSheetView(engine: SurveyEngineHandle, doc: SheetDocument, pa
     zoomMode,
     offset: pageNumber ? pageOffset(engine, pageNumber) : null,
     size: pageNumber ? pageDrawnSize(engine, pageNumber) : null,
+    scroll: engine.element ? { left: engine.element.scrollLeft, top: engine.element.scrollTop } : null,
   };
 }
 
@@ -98,4 +101,27 @@ export function restorePageOffset(engine: SurveyEngineHandle, pageNumber: number
   if (!now || !scroller) return;
   scroller.scrollTop += now.y - offset.y;
   scroller.scrollLeft += now.x - offset.x;
+}
+
+/**
+ * The same for pages in rows (Double, Cover, Grid), where a page added before
+ * this one moves it to another place in its row. It keeps its place the way
+ * the pages run; the other way the row keeps its own, or the page's old edge
+ * would push half the row under an open side panel.
+ */
+export function restoreRowOffset(
+  engine: SurveyEngineHandle,
+  pageNumber: number,
+  /** No offset: the page read before is gone, so only the row's own place counts. */
+  kept: { offset: { x: number; y: number } | null; scroll: { left: number; top: number } },
+  across: boolean,
+) {
+  const now = pageOffset(engine, pageNumber);
+  const scroller = engine.element;
+  if (!now || !scroller) return;
+  if (across) scroller.scrollTop = kept.scroll.top;
+  else scroller.scrollLeft = kept.scroll.left;
+  if (!kept.offset) return;
+  if (across) scroller.scrollLeft += now.x - kept.offset.x;
+  else scroller.scrollTop += now.y - kept.offset.y;
 }

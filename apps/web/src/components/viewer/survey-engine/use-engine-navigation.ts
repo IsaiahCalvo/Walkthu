@@ -35,7 +35,7 @@ import { zoomGlideOn, zoomStepFactor } from "../use-viewer-zoom-controls";
 import type { ZoomMode } from "../zoom-controls-model";
 import { ENGINE_PT_PER_CSS_PX, fractionToEnginePoint } from "./coords";
 import type { SheetDocument } from "./sheet-document";
-import { hasPagesLaidOut, keepSheetView, nearestPageLeft, pageDrawnWidth, restorePageOffset, sameSpot, turnedOffset, type KeptSheetView } from "./sheet-view-keeper";
+import { hasPagesLaidOut, keepSheetView, nearestPageLeft, pageDrawnWidth, restorePageOffset, restoreRowOffset, sameSpot, turnedOffset, type KeptSheetView } from "./sheet-view-keeper";
 import { useViewSpot } from "./view-spot";
 
 /** How Survey goes to a Survey Marker or a mark (PDFViewer SURVEY_LOCATE_*): a fifth of the view, at most 3x the page fit. */
@@ -98,6 +98,11 @@ export function useEngineNavigation({
   walkthroughId?: string;
 }) {
   const spread = usePageSpread();
+  const scroll = usePageScroll();
+  const rowsRef = useRef({ spread, scroll });
+  useEffect(() => {
+    rowsRef.current = { spread, scroll };
+  }, [scroll, spread]);
   const [pdfPageCounts, setPdfPageCounts] = useState<PdfPageCounts>({});
   const [searchResults, setSearchResults] = useState<RailSearchResult[]>([]);
   const [activeSearchResultId, setActiveSearchResultId] = useState<string | null>(null);
@@ -211,11 +216,17 @@ export function useEngineNavigation({
           if (zooming() && tries < 59) return false;
           engine.goToPage(n);
           const offset = turned ?? (sameSpot(kept, doc, key) ? kept.offset : null);
-          if (!offset) {
+          const rows = rowsRef.current;
+          const inRow = !turned && kept.scroll && rows.spread !== "single" ? { offset, scroll: kept.scroll } : null;
+          if (!offset && !inRow) {
             keptViewRef.current = null;
             return true;
           }
-          restorePageOffset(engine, n, offset);
+          const putBack = () => {
+            if (inRow) restoreRowOffset(engine, n, inRow, rows.scroll === "across");
+            else if (offset) restorePageOffset(engine, n, offset);
+          };
+          putBack();
           // A zoom is laid out a few frames after it is asked for, and lands
           // the page itself then: put the spot back when the page's size changes.
           let width = pageDrawnWidth(engine, n);
@@ -223,7 +234,7 @@ export function useEngineNavigation({
           tries = 0;
           step(() => {
             const next = pageDrawnWidth(engine, n);
-            if (next !== width) restorePageOffset(engine, n, offset);
+            if (next !== width) putBack();
             width = next;
             frames += 1;
             if (frames < VIEW_SETTLE_FRAMES) return false;
@@ -522,7 +533,6 @@ export function useEngineNavigation({
   // again when the zoom is a fit, two frames later, once the engine has laid
   // the pages out (Survey's AppShell, viewCardBody's refit).
   const columns = useGridColumnsSetting();
-  const scroll = usePageScroll();
   const layout = `${spread}/${spread === "grid" ? columns : ""}/${scroll}`;
   const fittedLayoutRef = useRef(layout);
   useEffect(() => {
