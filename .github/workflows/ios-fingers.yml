@@ -50,7 +50,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: isaiahcalvo/survey
-          ref: main
+          ref: claude/project-thread-5bxqgc # until Survey 2874 is in
           path: survey
           sparse-checkout: |
             .github/ios-sim/fingers
