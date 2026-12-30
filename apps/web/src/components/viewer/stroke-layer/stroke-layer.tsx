@@ -3513,10 +3513,17 @@ function PageStrokeOverlay({
     };
   }, [isNearViewport, isTextHighlightActive, pageKey]);
 
-  // Keep selection handle scale synced with live zoom/resize without burning a
-  // 60fps requestAnimationFrame loop while the user sits idle on a selected mark.
+  // What keeps one size on the screen while the page is zoomed: a picked mark's
+  // handles, the cross and tick beside words being typed, a drawing's corners,
+  // the scale bar and the readings on the page. Without them no page listens.
+  const measures = canMutate && isActivePage && isMeasureTool(activeTool);
+  const hasReadings = useMemo(() => annotations.some((a) => a.stroke.measure), [annotations]);
+  const keepsScreenSize =
+    (showsPick && pickedInAll > 0) || drafting || measures || (hasReadings && isNearViewport);
+  // Follow live zoom/resize without burning a 60fps requestAnimationFrame loop
+  // while the user sits idle on a selected mark.
   useEffect(() => {
-    if (!showsPick || pickedInAll === 0) return;
+    if (!keepsScreenSize) return;
     let frame: number | null = null;
     let sampled = 0;
     const sample = () => {
@@ -3570,7 +3577,7 @@ function PageStrokeOverlay({
       window.removeEventListener("resize", scheduleSample);
       observer?.disconnect();
     };
-  }, [showsPick, pickedInAll]);
+  }, [keepsScreenSize]);
 
   useEffect(() => {
     const svg = svgRef.current;
