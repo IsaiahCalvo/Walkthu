@@ -204,6 +204,29 @@ describe("revealFocusedField", () => {
     dialog.remove();
   });
 
+  it("moves a tall window's head out of the way on a phone on its side, so its field shows (KAL-1018)", () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.getBoundingClientRect = () => ({ top: 16, bottom: 364, left: 0, right: 100, width: 100, height: 348, x: 0, y: 16, toJSON() {} }) as DOMRect;
+    const list = scroller(400, 150);
+    list.getBoundingClientRect = () => ({ top: 150, bottom: 300, left: 0, right: 100, width: 100, height: 150, x: 0, y: 150, toJSON() {} }) as DOMRect;
+    const emails = field(158, 248);
+    list.appendChild(emails);
+    dialog.appendChild(list);
+    document.body.appendChild(dialog);
+    emails.focus();
+    revealFocusedField();
+    // The field stays under the window's head, and the window rises until 64px of it show.
+    expect(list.scrollTop).toBe(0);
+    expect(dialog.style.translate).toBe("0 -54px");
+    releaseKeyboardRoom();
+    expect(dialog.style.translate).toBe("");
+    vi.unstubAllGlobals();
+    dialog.remove();
+  });
+
   it("raises a Node's pop-up with its note, and leaves the note's own box at its size (KAL-1018)", () => {
     vi.stubGlobal("innerHeight", 793);
     vi.stubGlobal("visualViewport", { height: 457, offsetTop: 0 });

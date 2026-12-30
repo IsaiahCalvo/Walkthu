@@ -166,6 +166,10 @@ export function revealAboveKeyboard(
   let needed = rect.bottom - gliding + lifted + margin - bottom;
   // Never push the field's top out of the strip above the keyboard.
   needed = Math.min(needed, rect.top - gliding + lifted - (top + margin));
+  // Nor under the head of the window whose list it scrolls in: with a short
+  // strip its first line shows, not its last. Both ride up with the window.
+  const list = field instanceof HTMLElement ? dialogList(field, win) : null;
+  if (list) needed = Math.min(needed, rect.top - gliding - (list.getBoundingClientRect().top + DIALOG_GAP_PX));
   let moved = 0;
   for (let el = field.parentElement; el && needed > 0.5; el = el.parentElement) {
     if (el === room) break;
@@ -205,6 +209,8 @@ const MOVES_ITSELF = ".phone-sheet, [data-pin-card]";
 const DIALOG_LABEL_PX = 32;
 const DIALOG_GAP_PX = 8;
 const DIALOG_MAX_SHARE = 0.7;
+/** As much of a tall text box as must show over the keys. */
+const FIELD_ROOM_PX = 64;
 const dialogLifts = new Map<HTMLElement, number>();
 
 function shownTranslateY(el: HTMLElement, win: RevealWindow): number {
@@ -232,27 +238,49 @@ function dropDialogLifts(win: RevealWindow, keep: HTMLElement | null = null) {
   }
 }
 
+/** The list a window's field scrolls in, if it has one. */
+function dialogList(field: HTMLElement, win: RevealWindow): HTMLElement | null {
+  const dialog = field.closest(MOVES_ITSELF) ? null : field.closest(DIALOG);
+  if (!dialog) return null;
+  for (let el = field.parentElement; el && dialog.contains(el); el = el.parentElement) {
+    if (scrollsY(el, win)) return el;
+  }
+  return null;
+}
+
+function setDialogLift(dialog: HTMLElement, win: RevealWindow, lift: number): number {
+  if (lift === (dialogLifts.get(dialog) ?? 0)) return 0;
+  if (lift) dialogLifts.set(dialog, lift);
+  else dialogLifts.delete(dialog);
+  moveDialog(dialog, win, -lift);
+  return lift;
+}
+
 function liftDialog(field: HTMLElement, win: RevealWindow): number {
   const dialog = field.closest(MOVES_ITSELF) ? null : field.closest<HTMLElement>(DIALOG);
   dropDialogLifts(win, dialog);
   if (!dialog) return 0;
   const box = dialog.getBoundingClientRect();
   const shown = shownTranslateY(dialog, win);
-  // A window that fills the screen scrolls inside; one something else already
-  // moves with `translate` is left to it.
-  if (!(box.height > 0) || box.height > win.innerHeight * DIALOG_MAX_SHARE) return 0;
-  if (shown && !dialogLifts.has(dialog)) return 0;
+  // One something else already moves with `translate` is left to it.
+  if (!(box.height > 0) || (shown && !dialogLifts.has(dialog))) return 0;
   const clear = visibleBottomPx(win);
+  // A window that fills the screen scrolls inside. On a phone on its side its
+  // head can leave the list no room over the keys: then the head goes up out of
+  // the way, as far as the field needs.
+  if (box.height > win.innerHeight * DIALOG_MAX_SHARE) {
+    const list = dialogList(field, win);
+    if (!list || !(clear < win.innerHeight - 1)) return 0;
+    const head = list.getBoundingClientRect().top - shown;
+    const room = DIALOG_GAP_PX + Math.min(field.getBoundingClientRect().height, FIELD_ROOM_PX) + 16;
+    return setDialogLift(dialog, win, Math.round(Math.max(0, Math.min(head + room - clear, head - DIALOG_GAP_PX))));
+  }
   const want = Math.max(box.bottom - shown + DIALOG_GAP_PX, field.getBoundingClientRect().bottom - shown + 16) - clear;
   // Too tall for the room left (a small phone): the title may leave by the top
   // when that keeps the field and the button under it both in sight.
   const fits = want <= field.getBoundingClientRect().top - shown - DIALOG_LABEL_PX;
   const lift = Math.round(Math.max(0, fits ? want : Math.min(want, box.top - shown - DIALOG_GAP_PX)));
-  if (lift === (dialogLifts.get(dialog) ?? 0)) return 0;
-  if (lift) dialogLifts.set(dialog, lift);
-  else dialogLifts.delete(dialog);
-  moveDialog(dialog, win, -lift);
-  return lift;
+  return setDialogLift(dialog, win, lift);
 }
 
 // A list that ends under the keyboard can't scroll its last fields above it.
