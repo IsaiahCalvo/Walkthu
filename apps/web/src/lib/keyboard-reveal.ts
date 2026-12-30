@@ -540,6 +540,14 @@ function showInList(target: HTMLElement, win: RevealWindow) {
   if (hidden > 0.5 && to > from) glideList(list, to);
 }
 
+/** The button that sends `form`, when it stands under `field` (Survey's formButtonBottom). */
+function formButton(field: HTMLElement, form: Element): HTMLElement | null {
+  if (!(form instanceof HTMLFormElement)) return null;
+  const button = form.querySelector<HTMLElement>('button[type="submit"], button:not([type]), input[type="submit"]');
+  const at = button?.getBoundingClientRect();
+  return button && at && at.height > 0 && at.bottom > field.getBoundingClientRect().bottom ? button : null;
+}
+
 function revealFieldOrHolder(field: HTMLElement, doc: Document | null): number {
   const holder = field.closest(`[${KEYBOARD_REVEAL_TARGET_ATTR}]`) ?? field.closest("form");
   if (holder && doc?.defaultView) {
@@ -550,6 +558,16 @@ function revealFieldOrHolder(field: HTMLElement, doc: Document | null): number {
     if (holder.getBoundingClientRect().height <= strip - 32) {
       if (holder instanceof HTMLElement) showInList(holder, win);
       return revealAboveKeyboard(holder, { glide: true });
+    }
+    const button = formButton(field, holder);
+    if (button) {
+      // A long form: the field with the button that sends it, when those two fit.
+      const list = dialogList(field, win);
+      const top = Math.max(win.visualViewport?.offsetTop ?? 0, list?.getBoundingClientRect().top ?? 0);
+      const from = field.getBoundingClientRect();
+      if (button.getBoundingClientRect().bottom - from.top <= visibleBottomPx(win) - top - 32) {
+        return revealAboveKeyboard(button, { glide: true });
+      }
     }
   }
   if (doc?.defaultView) showInList(field, doc.defaultView);

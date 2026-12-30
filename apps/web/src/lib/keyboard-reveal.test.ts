@@ -138,6 +138,30 @@ describe("keyboard room", () => {
 });
 
 describe("revealFocusedField", () => {
+  it("brings a long form's button up with the last field, but not with a field too far above it (KAL-1018)", async () => {
+    const at = (top: number, bottom: number) => () => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top, toJSON() {} }) as DOMRect;
+    const page = scroller(3000, 800);
+    const form = document.createElement("form");
+    form.getBoundingClientRect = at(-300, 560);
+    const first = document.createElement("input");
+    first.getBoundingClientRect = at(120, 160);
+    const last = document.createElement("input");
+    last.getBoundingClientRect = at(380, 420);
+    const save = document.createElement("button");
+    save.getBoundingClientRect = at(510, 554);
+    form.append(first, last, save);
+    page.appendChild(form);
+    document.body.appendChild(page);
+    vi.stubGlobal("innerHeight", 800);
+    vi.stubGlobal("visualViewport", { height: 440, offsetTop: 0 });
+    first.focus();
+    expect(revealFocusedField()).toBe(0);
+    last.focus();
+    expect(revealFocusedField()).toBe(554 + 16 - 440);
+    vi.unstubAllGlobals();
+    page.remove();
+  });
+
   it("keeps a form's submit button above the keyboard with its field", async () => {
     const page = scroller(3000, 800);
     const form = document.createElement("form");
