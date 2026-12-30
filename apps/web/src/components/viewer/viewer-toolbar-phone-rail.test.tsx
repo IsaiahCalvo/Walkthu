@@ -5,9 +5,9 @@
 // tools), and the top bar is Survey's one phone row. A desk keeps its bar.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resetBackLayersForTests } from "@/lib/back-layer";
+import { backLayerCount, resetBackLayersForTests } from "@/lib/back-layer";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { revealRailTools } from "./use-scroll-edge-fade";
@@ -21,12 +21,14 @@ vi.mock("./use-phone-width", () => ({
 
 let railBox: HTMLDivElement;
 
+const picked = vi.fn();
+
 function renderToolbar(activeTool: Parameters<typeof ViewerToolbar>[0]["activeTool"], withRail = true) {
   return render(
     <ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}>
       <ViewerToolbar
         activeTool={activeTool}
-        onToolChange={() => {}}
+        onToolChange={picked}
         actions={<span data-testid="actions" />}
         phoneToolRail={withRail ? railBox : undefined}
       />
@@ -35,6 +37,7 @@ function renderToolbar(activeTool: Parameters<typeof ViewerToolbar>[0]["activeTo
 }
 
 beforeEach(() => {
+  picked.mockClear();
   phone.on = true;
   railBox = document.createElement("div");
   railBox.dataset.testid = "rail-box";
@@ -75,6 +78,27 @@ describe("on a phone with the rail's tool column", () => {
     expect(within(railBox).queryByRole("button", { name: "Back to tool groups" })).toBeNull();
     fireEvent.click(within(railBox).getByRole("button", { name: "Shapes" }));
     expect(within(railBox).getByTestId("viewer-set-tools")).toBeTruthy();
+  });
+
+  it("Android's Back folds the open group's tools and keeps the tool; a tap on the group brings them back (KAL-1018)", async () => {
+    renderToolbar("pen");
+    expect(backLayerCount()).toBe(1);
+    await act(async () => {
+      window.history.back();
+      await new Promise((done) => setTimeout(done, 30));
+    });
+    expect(within(railBox).queryByTestId("viewer-set-tools")).toBeNull();
+    expect(picked).not.toHaveBeenCalled();
+    expect(backLayerCount()).toBe(0);
+    fireEvent.click(within(railBox).getByRole("button", { name: "Draw" }));
+    expect(within(railBox).getByTestId("viewer-set-tools")).toBeTruthy();
+    expect(picked).not.toHaveBeenCalled();
+  });
+
+  it("shuts the open group and goes back to Pan on a second tap, as Survey's rail (KAL-1018)", () => {
+    renderToolbar("pen");
+    fireEvent.click(within(railBox).getByRole("button", { name: "Draw" }));
+    expect(picked).toHaveBeenCalledWith("pan");
   });
 
   it("opens the rail tools' tips to the right, and Undo's below (KAL-948)", () => {

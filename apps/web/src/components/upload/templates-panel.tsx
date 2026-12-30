@@ -447,6 +447,9 @@ export function TemplatesPanel({
   // The system Back (and Android's back button) does the same: the open
   // template is one back layer under any sheet or menu on it (KAL-931).
   useBackLayer(phoneDetail, closeTemplateOnPhone);
+  // Select closes before the page it is on, as on the other Home pages.
+  useBackLayer(onePane && !phoneDetail && templateSelectMode, exitTemplateSelectMode);
+  useBackLayer(phoneDetail && categorySelectMode, exitCategorySelectMode);
 
   // The phone's two screens each start at the top, and the list comes back
   // where it was, with focus on the row that was opened.
