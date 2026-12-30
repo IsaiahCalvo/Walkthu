@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 import { canGlide, fadeIn } from "@/lib/layout-glide";
 import { EASE_OUT, MOTION_MS } from "@/lib/motion";
 import { isPhoneLayout } from "@/lib/phone-layout";
+import { phoneDockSelector } from "@/components/viewer/phone-dock-store";
 
 /**
  * Switching tabs fades the new tab's surface in over the old one, on
@@ -87,6 +88,15 @@ export function slideBetween(fromKey: string, toKey: string, homeKey?: string): 
   return null;
 }
 
+/**
+ * The walkthrough on its way back out to Home, or null. It counts as the one on
+ * screen until it is gone: its bars, Nodes and bottom dock hang on that, and
+ * taking them away as the slide began re-laid the page while it moved.
+ */
+export function screenSlidingOut(leavingKey: string | null, activeKey: string, homeKey: string): string | null {
+  return leavingKey !== null && slideBetween(leavingKey, activeKey, homeKey) === "pop" ? leavingKey : null;
+}
+
 function slideTime(slide: Slide): number | null {
   if (slide === "push") return MOTION_MS.screen;
   if (slide === "pop") return MOTION_MS.screenExit;
@@ -109,6 +119,7 @@ function slideLayers(slide: "push" | "pop", coming: HTMLElement, going: HTMLElem
       options,
     );
     going.animate(under, options);
+    slideDock(coming, slide, options);
     return;
   }
   // Back: the walkthrough leaves on top, so it is held above Home for the slide.
@@ -120,6 +131,17 @@ function slideLayers(slide: "push" | "pop", coming: HTMLElement, going: HTMLElem
     options,
   );
   coming.animate([...under].reverse(), options);
+  slideDock(going, slide, options);
+}
+
+/** The phone's bottom dock stands on the page body, outside its layer: it goes along. */
+function slideDock(layer: HTMLElement, slide: "push" | "pop", options: KeyframeAnimationOptions) {
+  const key = layer.dataset.tabLayer;
+  const dock = key ? document.querySelector<HTMLElement>(phoneDockSelector(key)) : null;
+  if (!dock) return;
+  dock.inert = slide === "pop";
+  const path = [{ transform: "translateX(0)" }, { transform: "translateX(100%)" }];
+  dock.animate(slide === "pop" ? path : path.reverse(), options);
 }
 
 /** The layer's look while it is the one on screen, the one leaving, or hidden. */

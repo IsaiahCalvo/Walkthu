@@ -9,7 +9,7 @@ import { MOTION_MS } from "@/lib/motion";
 const phone = vi.hoisted(() => ({ on: true }));
 vi.mock("@/lib/phone-layout", () => ({ isPhoneLayout: () => phone.on }));
 
-import { layerPresence, slideBetween, useLayerFadeOver } from "./use-layer-fade-over";
+import { layerPresence, screenSlidingOut, slideBetween, useLayerFadeOver } from "./use-layer-fade-over";
 
 function Layers({ homeDrawn }: { homeDrawn?: boolean }) {
   const [active, setActive] = useState("home");
@@ -62,6 +62,27 @@ describe("on a phone, Home and a walkthrough slide like two screens (KAL-963)", 
     expect(slideBetween("home", "w1")).toBeNull();
     phone.on = false;
     expect(slideBetween("home", "w1", "home")).toBeNull();
+  });
+
+  it("keeps a walkthrough on its way back to Home whole until it is gone", () => {
+    expect(screenSlidingOut("w1", "home", "home")).toBe("w1");
+    expect(screenSlidingOut("home", "w1", "home")).toBeNull();
+    expect(screenSlidingOut("w1", "w2", "home")).toBeNull();
+    expect(screenSlidingOut(null, "home", "home")).toBeNull();
+  });
+
+  it("moves the bottom dock, which stands outside its layer, along with the page", () => {
+    render(<Layers />);
+    const dock = document.createElement("nav");
+    dock.dataset.testid = "phone-viewer-dock";
+    dock.dataset.walkthroughId = "w1";
+    document.body.append(dock);
+    fireEvent.click(screen.getByText("go-w1"));
+    expect(fake.on(dock)[0].keyframes[0]).toMatchObject({ transform: "translateX(100%)" });
+    fireEvent.click(screen.getByText("go-home"));
+    expect(fake.on(dock).at(-1)?.keyframes[1]).toMatchObject({ transform: "translateX(100%)" });
+    expect(dock.inert).toBe(true);
+    dock.remove();
   });
 
   it("slides an opened walkthrough in from the right over Home, which drifts left and dims", () => {
