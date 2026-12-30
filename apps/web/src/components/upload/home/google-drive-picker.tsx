@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { DIALOG_HEAD, DIALOG_NATIVE, DIALOG_TITLE } from "@/components/dialog-look";
 import { createClient } from "@/utils/supabase/client";
+import { useBackLayer } from "@/lib/back-layer";
 import { useTabKeptIn } from "@/lib/dialog-focus";
 import { GoogleDriveSaveError, googleDriveToken, listGooglePdfs, openGooglePdf, signInCode, type GoogleDriveToken, type GooglePdf } from "@/lib/google-drive";
 import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microsoft-drive";
@@ -117,6 +118,8 @@ export function GoogleDrivePicker({ disabled, onSignIn, onPicked, onPickerVisibi
     onPickerVisibility(false);
     trigger.current?.focus();
   }
+
+  useBackLayer(open, close);
 
   function failure(error: unknown, signal: AbortSignal) {
     if (signal.aborted) return;

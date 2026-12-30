@@ -12,6 +12,7 @@ import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-cont
 import { usePhoneWidth } from "./use-phone-width";
 import { useSubRowExitGhost } from "./use-sub-row-exit-ghost";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { useBackLayer } from "@/lib/back-layer";
 import { setSignatureCardOpen, useSignatureCardOpen } from "@/vendor/survey-viewer/src/components/insertCardStore.js";
 import { AUDIO_NOTE_OPEN_EVENT } from "@/vendor/survey-viewer/src/utils/audioNote.js";
 import { ImageInsertButton } from "./image-insert-menu";
@@ -640,6 +641,14 @@ export function ViewerToolbar({
   // Only the tool in hand lights up, as in Survey.
   const groupLit = contextTool === activeTool;
 
+  // On the phone's rail, Back folds the open group's tools away and keeps the
+  // tool in hand, as Survey's; another tool, or its group's button, opens them.
+  const railRow = railColumn && activeGroup && activeGroup !== "node" ? `${activeGroup}:${activeTool}` : null;
+  const [foldedRow, setFoldedRow] = useState<string | null>(null);
+  if (foldedRow && foldedRow !== railRow) setFoldedRow(null);
+  const rowFolded = railRow !== null && foldedRow === railRow;
+  useBackLayer(railRow !== null && !rowFolded, () => setFoldedRow(railRow));
+
   // The laser catches every press on the plan, so picking a tool, by any way
   // or the same one again (handleClick), puts it down, as Survey's.
   const laserToolRef = useRef(activeTool);
@@ -741,8 +750,9 @@ export function ViewerToolbar({
   const measureTool =
     VIEWER_TOOLS.find((tool) => tool.id === lastMeasureTool) ?? MEASURE_TOOLS[0];
 
-  const setTools =
-    activeGroup === "draw"
+  const setTools = rowFolded
+    ? []
+    : activeGroup === "draw"
       ? DRAW_TOOLS
       : activeGroup === "shapes"
         ? SHAPE_TOOLS
@@ -948,8 +958,17 @@ export function ViewerToolbar({
   // tools, so nothing needs bringing back there.
 
   function openGroup(tool: ToolId, button: HTMLButtonElement, keyboard: boolean) {
+    if (pressedOpenGroup(button)) return;
     handleClick(tool);
     revealGroup(button, keyboard);
+  }
+
+  /** A second press on the rail's open group shuts it and goes back to Pan (Survey, owner 2026-10-01). */
+  function pressedOpenGroup(button: HTMLButtonElement) {
+    if (!railRow || laserOn || button.getAttribute("aria-pressed") !== "true") return false;
+    if (rowFolded) setFoldedRow(null);
+    else handleClick("pan");
+    return true;
   }
 
   function revealGroup(button: HTMLButtonElement, keyboard: boolean) {
@@ -1058,7 +1077,7 @@ export function ViewerToolbar({
                       if (isDepthMeasureKind(measureKindForTool(measureTool.id as MeasureToolId))) {
                         // Survey never starts a tool that asks a size first: its card
                         // opens when the tool itself is picked.
-                        if (activeGroup === "measure" && groupLit) return;
+                        if (pressedOpenGroup(event.currentTarget) || (activeGroup === "measure" && groupLit)) return;
                         holdRow("measure");
                         revealGroup(event.currentTarget, event.detail === 0);
                       } else openGroup(measureTool.id, event.currentTarget, event.detail === 0);

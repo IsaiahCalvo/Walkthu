@@ -1227,9 +1227,8 @@ function HomeTab({
         onClose={() => setSendTarget(null)} onLateNews={(text, kind) => showToast({ text, kind: kind === "error" ? "error" : "warn" })} />}
       {confirmDialog}
       {shownRename ? (
-        // It stays while it fades (leaving); on a phone Back closes it
-        // (components/dialog-presence.tsx).
-        <DialogExitHost onBack={renameTarget ? () => setRenameTarget(null) : undefined}>
+        // It stays while it fades (leaving).
+        <DialogExitHost>
           <RenameWalkthroughDialog
             key={shownRename.id}
             leaving={!renameTarget}

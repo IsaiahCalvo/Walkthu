@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type DragEvent } from "rea
 import Link from "next/link";
 import { lateWindow } from "@/components/late-window";
 import { DIALOG_BODY, DIALOG_HEAD, DIALOG_NATIVE, DIALOG_SUB, DIALOG_TITLE } from "@/components/dialog-look";
+import { useBackLayer } from "@/lib/back-layer";
 import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { SuiteIcon } from "@/components/ui/suite-icon";
@@ -197,6 +198,10 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
 
   // Opens as a modal and fades out on the dialog exit time (KAL-907 round 5).
   useNativeDialogPresence(dialog, open && !openMicrosoft);
+  // Android's Back: out of an app's list first, then out of the window.
+  const backCloses = open && !openMicrosoft && !openTemplates;
+  useBackLayer(backCloses, () => { if (!busy) onClose(); });
+  useBackLayer(backCloses && Boolean(app), () => { if (!busy) show(null); });
   // Focus starts on the first paper, so a phone brings up no keyboard.
   useEffect(() => {
     if (open) start.current?.focus({ preventScroll: true });

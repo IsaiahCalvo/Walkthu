@@ -5,6 +5,7 @@ import {
   formatRestoreTimeLeft,
   type AudioTranscriptionStatus,
 } from "@walkthrough/shared";
+import { useBackLayer } from "@/lib/back-layer";
 import { WalkthroughAudioPlayer } from "../walkthrough-audio-player";
 import { PanelEmptyLine } from "./panel-empty-line";
 import { GlobalWorkspaceDeletedRecordings } from "./global-workspace-deleted-recordings";
@@ -94,6 +95,7 @@ export function GlobalWorkspaceAudioTab({
   playRequest = null,
   onPlayRequestStarted,
 }: GlobalWorkspaceAudioTabProps) {
+  useBackLayer(confirmDeleteRecordingOpen, onCancelDeleteRecording);
   // A clicked transcript line moves the player to it (#567).
   const [seekRequest, setSeekRequest] = useState<{ ms: number } | null>(null);
   const canSeek =
