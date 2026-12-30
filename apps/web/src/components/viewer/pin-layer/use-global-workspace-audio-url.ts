@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getSignedReadUrlForRecordingAction } from "@/app/actions/audio-actions";
 import {
   PENDING_RECORDING_UPLOADED_EVENT,
   type PendingRecordingUploadedDetail,
 } from "@/lib/pending-recording-events";
+
+// A link lasts 15 minutes. One this young is kept when the Audio panel opens
+// again: a new one is a new file to the browser, so the sound stopped to load.
+const KEEP_LINK_MS = 5 * 60_000;
 
 export type GlobalWorkspaceAudioUrlState = {
   audioUrl: string | null;
@@ -24,6 +28,7 @@ export function useGlobalWorkspaceAudioUrl(
     audioError: string | null;
   } | null>(null);
   const [uploads, setUploads] = useState(0);
+  const goodLink = useRef<{ recordingId: string; uploads: number; at: number } | null>(null);
 
   // A take kept on this device (cut off by a reload, or made with no
   // connection) uploads after its row shows: ask for its audio again then.
@@ -39,9 +44,16 @@ export function useGlobalWorkspaceAudioUrl(
 
   useEffect(() => {
     if (!enabled || !recordingId) return;
+    const kept = goodLink.current;
+    if (
+      kept?.recordingId === recordingId &&
+      kept.uploads === uploads &&
+      Date.now() - kept.at < KEEP_LINK_MS
+    ) return;
     let cancelled = false;
     void getSignedReadUrlForRecordingAction({ recordingId }).then((result) => {
       if (cancelled) return;
+      goodLink.current = result.ok ? { recordingId, uploads, at: Date.now() } : null;
       setAnswer(
         result.ok
           ? { recordingId, audioUrl: result.signedReadUrl, audioError: null }
@@ -51,6 +63,7 @@ export function useGlobalWorkspaceAudioUrl(
       // A thrown action (server error, lost connection) must say so, not
       // leave the tab claiming there is no audio.
       if (cancelled) return;
+      goodLink.current = null;
       setAnswer({
         recordingId,
         audioUrl: null,

@@ -39,3 +39,25 @@ it("loads the audio once a take kept on this device has uploaded", async () => {
   await act(async () => announcePendingRecordingUploaded("a"));
   expect(result.current).toEqual({ audioUrl: "https://files/a", audioError: null });
 });
+
+it("keeps a young link when the Audio panel opens again, so the sound plays on", async () => {
+  read.mockReset();
+  read.mockResolvedValueOnce({ ok: true, signedReadUrl: "https://files/a?1" });
+  read.mockResolvedValueOnce({ ok: true, signedReadUrl: "https://files/a?2" });
+  const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+  const { result, rerender } = renderHook(({ open }) => useGlobalWorkspaceAudioUrl("a", open), {
+    initialProps: { open: true },
+  });
+  await waitFor(() => expect(result.current.audioUrl).toBe("https://files/a?1"));
+  rerender({ open: false });
+  rerender({ open: true });
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(result.current.audioUrl).toBe("https://files/a?1");
+
+  // Later the link is near its end: a new one is asked for.
+  now.mockReturnValue(1_000_000 + 6 * 60_000);
+  rerender({ open: false });
+  rerender({ open: true });
+  await waitFor(() => expect(result.current.audioUrl).toBe("https://files/a?2"));
+  now.mockRestore();
+});
