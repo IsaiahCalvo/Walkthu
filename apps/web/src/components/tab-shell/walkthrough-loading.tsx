@@ -2,7 +2,7 @@ import { createContext, useContext, useLayoutEffect, useState } from "react";
 import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
 import { paintWalkRails } from "@/lib/painted-rails";
 import { PhoneBackBar, usePhoneWalkFrame } from "@/components/viewer/phone-walk-frame";
-import type { PageBox } from "./opening-picture";
+import { isLetterShape, phonePageBox, type PageBox } from "./opening-picture";
 
 /** The walk that is opening, for the loading steps that are not told its name. */
 const OpeningNameContext = createContext<string | undefined>(undefined);
@@ -11,17 +11,25 @@ export const OpeningNameProvider = OpeningNameContext.Provider;
 export function WalkthroughLoading({
   name: nameProp,
   previewUrl,
-  pageBox,
+  pageBox: laidOut,
+  shapes,
   onPreviewError,
 }: {
   name?: string;
   previewUrl?: string;
   /** Where the page itself stands, once it is laid out behind this frame. */
   pageBox?: PageBox | null;
+  /** The pages' shapes (pageShapes), which say where a phone puts the first. Null while unknown. */
+  shapes?: readonly number[] | null;
   onPreviewError?: () => void;
 }) {
   const phoneFrame = usePhoneWalkFrame();
-  const [shape, setShape] = useState(0);
+  const [loaded, setLoaded] = useState<{ width: number; height: number; frame: { width: number; height: number } } | null>(null);
+  const shape = loaded?.height ? loaded.width / loaded.height : 0;
+  // On a phone the picture waits until the pages are known: with more pages
+  // than the screen holds the first stands at the top, else in the middle.
+  const waits = Boolean(phoneFrame) && shapes === null;
+  const pageBox = laidOut ?? (phoneFrame && shapes && shape && loaded ? phonePageBox(loaded.frame, loaded, shapes) : null);
   const known = useContext(OpeningNameContext);
   // No name yet (a link opened before anything is known) says "Opening…".
   const name = nameProp || known || "";
@@ -82,11 +90,11 @@ export function WalkthroughLoading({
                 : ({
                     "--page-gap": isLetterShape(shape) ? "2.5%" : "0.9%",
                     // Its size hangs on its shape, known once it has loaded.
-                    visibility: shape ? undefined : "hidden",
+                    visibility: shape && !waits ? undefined : "hidden",
                   } as React.CSSProperties)
             }
-            onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) =>
-              setShape(naturalHeight ? naturalWidth / naturalHeight : 0)}
+            onLoad={({ currentTarget: { naturalWidth: width, naturalHeight: height, parentElement } }) =>
+              setLoaded({ width, height, frame: { width: parentElement?.clientWidth ?? 0, height: parentElement?.clientHeight ?? 0 } })}
             onError={(event) => {
               event.currentTarget.hidden = true;
               onPreviewError?.();
@@ -109,15 +117,6 @@ export function WalkthroughLoading({
  */
 const PAGE_ROOM =
   "left-[68px] top-[calc(var(--kv-size-tool-bar)+var(--page-gap))] h-[calc(100%-var(--kv-size-tool-bar)-2*var(--page-gap))] w-[calc(100%-136px)] phone:left-[50px] phone:top-3.5 phone:h-[calc(100%-1.75rem)] phone:w-[calc(100%-4rem)]";
-
-/**
- * The engine keeps 16pt over and under a page: 2.5% of the height for a Letter
- * or A4 page, under 1% for a drawing sheet. The picture only knows its shape.
- */
-function isLetterShape(shape: number) {
-  const long = shape < 1 ? 1 / shape : shape;
-  return Math.abs(long - 11 / 8.5) < 0.01 || Math.abs(long - Math.SQRT2) < 0.01;
-}
 
 /** A page of another shape is another page, or this one turned: never stretched over it. */
 function sameShape(shape: number, box: PageBox) {
