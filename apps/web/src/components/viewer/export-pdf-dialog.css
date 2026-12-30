@@ -68,10 +68,12 @@
 @media (pointer: coarse) {
   .xpdf-modes > button, .xpdf-page { min-height: 44px; }
 }
-/* A phone shows it over the whole screen, as Survey does. */
+/* On a phone it stands on the bottom edge and is only as tall as what it
+   holds, as Survey's. */
 @media (max-width: 640px) {
-  .xpdf-card { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; }
-  .xpdf-head { padding-top: max(12px, env(safe-area-inset-top)); }
+  .dialog-scrim:has(> .xpdf-card) { align-items: flex-end; }
+  .xpdf-card { width: 100%; max-width: none; max-height: calc(100% - max(24px, env(safe-area-inset-top))); border: 0; border-radius: 16px 16px 0 0; }
+  .xpdf-head { padding-top: 12px; }
   .xpdf-foot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   .xpdf-page, .xpdf-input { min-height: 44px; }
   .xpdf-input { font-size: 16px; }
