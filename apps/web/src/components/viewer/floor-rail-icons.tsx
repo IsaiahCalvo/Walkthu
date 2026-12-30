@@ -60,7 +60,6 @@ const RAIL_ICONS = {
   trash: iconTrash,
   check: iconCheck,
   listChecks: iconListChecks,
-  moreHorizontal: iconMoreHorizontal,
   grip: iconGrip,
   markups: iconAnnotations,
   download: iconDownload,
