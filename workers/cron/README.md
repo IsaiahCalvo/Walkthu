@@ -1,5 +1,9 @@
 # Walkthru Nightly Cron Worker (`workers/cron`)
 
+> **Not deployed, and not needed.** Live, two scheduled jobs in the shared database (`pg_cron`:
+> `walkthru-audio-cleanup` and `walkthru-crash-summary`) call the same two routes at the same times
+> (checked 2026-12-30). Run one or the other, never both.
+
 Cloudflare Worker that triggers Walkthru's two nightly internal routes on `walkthru.kalvoe.com`:
 
 | Cron (UTC) | Route | Repeats |

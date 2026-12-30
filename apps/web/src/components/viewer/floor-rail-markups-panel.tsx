@@ -2,7 +2,8 @@
 
 import { saveBlob } from "./export-download";
 import { ClearSearch } from "@/components/clear-search";
-import { useEffect, useMemo, useState } from "react";
+import { useMadeRows, useRowSteps } from "@/components/upload/home/rows-in-steps";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { SheetEntry } from "./floor-rail-model";
 import { OWN_AUTHOR } from "@/lib/walkthrough-read-model/types";
 import { useAuthorNames } from "./comments/comments-store";
@@ -36,6 +37,122 @@ import { setMarksHidden } from "./marks-hidden";
 
 function PanelIcon({ name, size }: { name: string; size: number }) {
   return <Icon name={name} size={size} color="currentColor" className={undefined} style={undefined} />;
+}
+
+/** A row with its second line. Rows still to come hold this much room. */
+const ROW_HEIGHT = 40;
+
+type OpenRow = (row: MarkupRow, keys?: { add: boolean; toggle: boolean }) => void;
+type RowMenu = { row: MarkupRow; x: number; y: number };
+
+/** The list is read anew with each change, so a row is told by what it says. */
+function sameRow(a: MarkupRow, b: MarkupRow): boolean {
+  if (a === b) return true;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof MarkupRow>;
+  for (const key of keys) {
+    if (a[key] !== b[key] && JSON.stringify(a[key]) !== JSON.stringify(b[key])) return false;
+  }
+  return true;
+}
+
+const MarkupRowButton = memo(
+  function MarkupRowButton({
+    row,
+    author,
+    showLayer,
+    showPage,
+    openRow,
+    onMenu,
+  }: {
+    row: MarkupRow;
+    author: string;
+    showLayer: boolean;
+    showPage: boolean;
+    openRow: RefObject<OpenRow>;
+    onMenu: (menu: RowMenu) => void;
+  }) {
+    const meta = [row.text ? row.subject : null, row.measure?.name, author, showLayer ? row.layerName : null]
+      .filter(Boolean)
+      .join(" · ");
+    return (
+      <button
+        type="button"
+        className="markups-panel__row"
+        data-markup-row={row.id}
+        onClick={(event) => {
+          const toggles = event.metaKey || event.ctrlKey;
+          openRow.current(row, { add: toggles || event.shiftKey, toggle: toggles });
+        }}
+        onContextMenu={(event) => {
+          const point = listMenuPointFrom(event);
+          if (point) onMenu({ row, ...point });
+        }}
+      >
+        <span
+          className="markups-panel__dot"
+          style={{ background: row.color || "var(--text-3)" }}
+          aria-hidden="true"
+        />
+        <span className="markups-panel__main">
+          <span className="markups-panel__title">
+            {row.measure && !row.text.includes(row.measure.text) ? (
+              <>
+                <strong>{row.measure.text}</strong> {row.text}
+              </>
+            ) : (
+              row.text || row.subject || row.kindLabel
+            )}
+          </span>
+          <span className="markups-panel__meta">{meta}</span>
+          {row.note ? (
+            <span className="markups-panel__note" data-markup-note="">{markNotePreview(row.note)}</span>
+          ) : null}
+        </span>
+        {showPage ? <span className="markups-panel__page">p. {row.sheetNumber}</span> : null}
+      </button>
+    );
+  },
+  (a, b) =>
+    a.author === b.author && a.showLayer === b.showLayer && a.showPage === b.showPage && sameRow(a.row, b.row),
+);
+
+/** The groups, their rows drawn a step at a time: 5,000 held the app for half a second. */
+function MarkupGroups({
+  groups,
+  closed,
+  onToggle,
+  drawRow,
+}: {
+  groups: { key: string; label: string; rows: MarkupRow[] }[];
+  closed: ReadonlySet<string>;
+  onToggle: (key: string) => void;
+  drawRow: (row: MarkupRow) => ReactNode;
+}) {
+  const rowsOpen = groups.reduce((sum, group) => sum + (closed.has(group.key) ? 0 : group.rows.length), 0);
+  const made = useMadeRows(drawRow);
+  let room = useRowSteps(rowsOpen);
+  return groups.map((group) => {
+    const isOpen = !closed.has(group.key);
+    const drawn = isOpen ? group.rows.slice(0, room) : [];
+    room -= drawn.length;
+    const toCome = isOpen ? group.rows.length - drawn.length : 0;
+    return (
+      <div key={group.key} className="markups-panel__group" role="listitem">
+        <button
+          type="button"
+          className="markups-panel__group-head"
+          aria-expanded={isOpen}
+          onClick={() => onToggle(group.key)}
+        >
+          <PanelIcon name={isOpen ? "chevronDown" : "chevronRight"} size={14} />
+          <span>{group.label}</span>
+          <span className="markups-panel__count">{group.rows.length}</span>
+        </button>
+        {drawn.map(made)}
+        {toCome > 0 ? <div aria-hidden="true" style={{ height: toCome * ROW_HEIGHT }} /> : null}
+      </div>
+    );
+  });
 }
 
 /** What a click on a row asks for: the mark, and what is picked after it. */
@@ -81,7 +198,7 @@ export function MarkupsPanel({
   const [author, setAuthor] = useState<string | null>(null);
   const [layer, setLayer] = useState("");
   const [measuresOnly, setMeasuresOnly] = useState(false);
-  const [rowMenu, setRowMenu] = useState<{ row: MarkupRow; x: number; y: number } | null>(null);
+  const [rowMenu, setRowMenu] = useState<RowMenu | null>(null);
   const tip = useTooltip();
   const { layers: layerState } = useLayers(walkthroughId, isActive);
   const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set());
@@ -182,6 +299,27 @@ export function MarkupsPanel({
     else picked.add(row.id);
     onOpenMarkup(row, [...picked]);
   };
+
+  // The rows keep one handler, so a new mark draws its own row only.
+  const openRow = useRef<OpenRow>(open);
+  useEffect(() => {
+    openRow.current = open;
+  });
+  const showPage = groupBy !== "page";
+  const drawRow = useCallback(
+    (row: MarkupRow) => (
+      <MarkupRowButton
+        key={row.id}
+        row={row}
+        author={labelFor(row.authorId)}
+        showLayer={manyLayers}
+        showPage={showPage}
+        openRow={openRow}
+        onMenu={setRowMenu}
+      />
+    ),
+    [labelFor, manyLayers, showPage],
+  );
 
   return (
     <div className="markups-panel" data-testid="markups-panel">
@@ -359,66 +497,14 @@ export function MarkupsPanel({
             <ClearSearch query={query} onClear={() => setQuery("")} />
           </div>
         ) : null}
-        {groups.map((group) => {
-          const isOpen = !closed.has(group.key);
-          return (
-            <div key={group.key} className="markups-panel__group" role="listitem">
-              <button
-                type="button"
-                className="markups-panel__group-head"
-                aria-expanded={isOpen}
-                onClick={() => setClosed((current) => toggled(current, group.key))}
-              >
-                <PanelIcon name={isOpen ? "chevronDown" : "chevronRight"} size={14} />
-                <span>{group.label}</span>
-                <span className="markups-panel__count">{group.rows.length}</span>
-              </button>
-              {isOpen
-                ? group.rows.map((row) => {
-                    const meta = [row.text ? row.subject : null, row.measure?.name, labelFor(row.authorId), manyLayers ? row.layerName : null].filter(Boolean).join(" · ");
-                    return (
-                      <button
-                        key={row.id}
-                        type="button"
-                        className="markups-panel__row"
-                        data-markup-row={row.id}
-                        onClick={(event) => {
-                          const toggles = event.metaKey || event.ctrlKey;
-                          open(row, { add: toggles || event.shiftKey, toggle: toggles });
-                        }}
-                        onContextMenu={(event) => {
-                          const point = listMenuPointFrom(event);
-                          if (point) setRowMenu({ row, ...point });
-                        }}
-                      >
-                        <span
-                          className="markups-panel__dot"
-                          style={{ background: row.color || "var(--text-3)" }}
-                          aria-hidden="true"
-                        />
-                        <span className="markups-panel__main">
-                          <span className="markups-panel__title">
-                            {row.measure && !row.text.includes(row.measure.text) ? (
-                              <>
-                                <strong>{row.measure.text}</strong> {row.text}
-                              </>
-                            ) : (
-                              row.text || row.subject || row.kindLabel
-                            )}
-                          </span>
-                          <span className="markups-panel__meta">{meta}</span>
-                          {row.note ? (
-                            <span className="markups-panel__note" data-markup-note="">{markNotePreview(row.note)}</span>
-                          ) : null}
-                        </span>
-                        {groupBy === "page" ? null : <span className="markups-panel__page">p. {row.sheetNumber}</span>}
-                      </button>
-                    );
-                  })
-                : null}
-            </div>
-          );
-        })}
+        {/* A new filter is a new list, from its first rows. */}
+        <MarkupGroups
+          key={[query, [...kinds].sort().join(), author, layer, measuresOnly, groupBy].join("|")}
+          groups={groups}
+          closed={closed}
+          onToggle={(key) => setClosed((current) => toggled(current, key))}
+          drawRow={drawRow}
+        />
       </div>
       {rowMenu ? (
         <ListItemContextMenu

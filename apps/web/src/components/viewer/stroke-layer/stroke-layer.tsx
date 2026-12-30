@@ -6649,10 +6649,11 @@ function PageStrokeOverlay({
   onUpdateAnnotationRef.current = onUpdateAnnotation;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || shouldIgnoreViewerHotkeyTarget(event.target)) return;
       const step = turnScaleKeyStep(event);
       const target = turnKeysTarget.current;
+      // Every page listens, so what costs a look through the whole page comes last.
       if (!step || !target) return;
+      if (event.defaultPrevented || shouldIgnoreViewerHotkeyTarget(event.target)) return;
       // The keys belong to the pick even when this mark can't take them:
       // Cmd + Left / Right would otherwise send the browser Back / Forward.
       event.preventDefault();
