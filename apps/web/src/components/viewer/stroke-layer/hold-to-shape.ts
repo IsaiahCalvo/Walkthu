@@ -4,8 +4,10 @@
 import {
   SMART_INK_HOLD_MS,
   SMART_INK_STILL_PX,
+  createHoldWatch,
   fitStroke,
   fittedPreviewPoints,
+  keepFitOnPage,
   type StrokeFit,
 } from "@/vendor/survey-viewer/src/utils/holdToShape.js";
 
@@ -16,3 +18,5 @@ export type HeldShape = StrokeFit;
 
 export const fitHeldStroke = fitStroke;
 export const heldShapePreview = fittedPreviewPoints;
+export const watchForHold = createHoldWatch;
+export const keepHeldShapeOnPage = keepFitOnPage;

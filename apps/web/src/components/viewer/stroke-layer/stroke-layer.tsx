@@ -496,7 +496,7 @@ import {
   smoothTrailPath,
   trailWidths,
 } from "./eraser-look";
-import { HOLD_TO_SHAPE_MS, HOLD_TO_SHAPE_STILL_PX, fitHeldStroke, heldShapePreview, type HeldShape } from "./hold-to-shape";
+import { fitHeldStroke, heldShapePreview, keepHeldShapeOnPage, watchForHold, type HeldShape } from "./hold-to-shape";
 import { adjustHeldShape } from "@/vendor/survey-viewer/src/utils/heldShapeAdjust.js";
 import { useDrawInputSettings } from "./draw-input-settings";
 import { isPalmContact } from "./stylus-palm-rejection";
@@ -3194,18 +3194,14 @@ function PageStrokeOverlay({
   const { stylusOnly, holdToShape } = useDrawInputSettings();
   const [smartInkFit, setSmartInkFit] = useState<HeldShape | null>(null);
   const smartInkFitRef = useRef<HeldShape | null>(null);
-  const smartInkTimerRef = useRef<number | null>(null);
-  const smartInkAnchorRef = useRef<{ x: number; y: number } | null>(null);
+  const smartInkWatchRef = useRef<ReturnType<typeof watchForHold> | null>(null);
   // The shape as it snapped and where the pen was then (page px). Moving on
   // after the snap reshapes it, as Drawboard does (Survey heldShapeAdjust.js).
   const smartInkBaseRef = useRef<{ fit: HeldShape; grab: { x: number; y: number } } | null>(null);
   const smartInkInterruptedRef = useRef(false);
   const clearSmartInk = useCallback(() => {
-    if (smartInkTimerRef.current !== null) {
-      window.clearTimeout(smartInkTimerRef.current);
-      smartInkTimerRef.current = null;
-    }
-    smartInkAnchorRef.current = null;
+    smartInkWatchRef.current?.stop();
+    smartInkWatchRef.current = null;
     smartInkBaseRef.current = null;
     smartInkFitRef.current = null;
     setSmartInkFit(null);
@@ -4982,7 +4978,7 @@ function PageStrokeOverlay({
         onStrokePoint(snapsNow ? snapPoint(activeLiveStroke.points[0] ?? null, point, e) : point, e.pointerId);
         return;
       }
-      const samples = addFreehandSamples(e.nativeEvent, activeLiveStroke, point);
+      addFreehandSamples(e.nativeEvent, activeLiveStroke, point);
       pointCounterRef.current += 1;
       if (pointCounterRef.current % POINT_LOG_EVERY_N === 0) {
         console.log("[draw:canvas:stroke-point]", {
@@ -5002,24 +4998,20 @@ function PageStrokeOverlay({
           setSmartInkFit(next);
         }
       } else if (holdToShape && !smartInkInterruptedRef.current && !rulerEdgeRef.current && pageRect.w > 0 && pageRect.h > 0) {
-        const anchor = smartInkAnchorRef.current;
-        if (!anchor || samples.some((sample) =>
-          Math.hypot(sample.clientX - anchor.x, sample.clientY - anchor.y) >= HOLD_TO_SHAPE_STILL_PX
-        )) {
-          clearSmartInk();
-          smartInkAnchorRef.current = { x: e.clientX, y: e.clientY };
-          smartInkTimerRef.current = window.setTimeout(() => {
-            smartInkTimerRef.current = null;
-            const current = liveStrokeRef.current;
-            if (!current || current.pointerId !== e.pointerId || current.pageKey !== pageKey) return;
-            const points = current.points.map((pt) => ({ x: pt.xPct * pageRect.w, y: pt.yPct * pageRect.h }));
-            const fit = fitHeldStroke(points);
-            const grab = points.at(-1);
-            smartInkBaseRef.current = fit && grab ? { fit, grab } : null;
-            smartInkFitRef.current = fit;
-            setSmartInkFit(fit);
-          }, HOLD_TO_SHAPE_MS);
-        }
+        smartInkWatchRef.current ??= watchForHold(() => {
+          const current = liveStrokeRef.current;
+          if (!current || current.pointerId !== e.pointerId || current.pageKey !== pageKey) return false;
+          const points = current.points.map((pt) => ({ x: pt.xPct * pageRect.w, y: pt.yPct * pageRect.h }));
+          const fit = keepHeldShapeOnPage(
+            fitHeldStroke(points, { scale: 1 / visualScreenToLocalScale }), pageRect.w, pageRect.h);
+          const grab = points.at(-1);
+          if (!fit || !grab) return false;
+          smartInkBaseRef.current = { fit, grab };
+          smartInkFitRef.current = fit;
+          setSmartInkFit(fit);
+          return true;
+        });
+        smartInkWatchRef.current.move(e.clientX, e.clientY);
       }
     },
     [
@@ -5296,10 +5288,7 @@ function PageStrokeOverlay({
       } catch {
         /* ignore */
       }
-      const anchor = smartInkAnchorRef.current;
-      const snappedFit = holdToShape && (smartInkBaseRef.current || (anchor &&
-        Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) < HOLD_TO_SHAPE_STILL_PX))
-        ? smartInkFitRef.current : null;
+      const snappedFit = holdToShape ? smartInkFitRef.current : null;
       clearSmartInk();
       if (activeLiveStroke.shapeTool) {
         const released = eventToPercent(e);
@@ -5382,7 +5371,7 @@ function PageStrokeOverlay({
         });
         onStrokeEnd(e.pointerId, (stroke) => {
           const style = { color: baseStyle.color, widthPx: baseStyle.widthPx, lineStyle: "solid" } as const;
-          const shapeStroke = snappedFit.kind === "triangle"
+          const shapeStroke = "vertices" in snappedFit
             ? pathDraftStroke({
                 draft: { tool: "shape-polygon", points: snappedFit.vertices.map(toPercent) },
                 frame: { width: pageRect.w, height: pageRect.h },
