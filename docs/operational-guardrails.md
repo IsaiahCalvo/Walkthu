@@ -250,7 +250,8 @@ not hand-edit rollback SQL or drop durable state while capabilities may exist.
 Never expose signed upload tokens, paths, provider errors, or service keys in
 rollout logs.
 
-`/api/internal/audio-cleanup` runs daily from `vercel.json` and requires
+`/api/internal/audio-cleanup` runs nightly at 03:00 UTC from a scheduled job in
+the shared database (`pg_cron`, `walkthru-audio-cleanup`) and requires
 `CRON_SECRET`. Each invocation drains up to five bounded pages in reservation,
 recording-tombstone, then walkthrough-tombstone order and reports before/after
 backlog age/count metrics. Upload authorization does targeted cleanup for only

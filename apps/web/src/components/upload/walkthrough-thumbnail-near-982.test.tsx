@@ -69,6 +69,24 @@ describe("KAL-982 Home fetches a floor picture when its row is near the screen",
     expect(observers[0]!.options?.rootMargin).toBe("320px 0px");
   });
 
+  it("asks for the list's scroll box once for all the rows of one draw", () => {
+    const asked = vi.spyOn(window, "getComputedStyle");
+    const row = (id: string) => (
+      <div data-home-row="" key={id}>
+        <WalkthroughThumbnail walkthroughId={id} thumbnail={thumbnail} variant="row" />
+      </div>
+    );
+    const { container } = render(
+      <div style={{ overflowY: "auto" }}>
+        <div>{["a", "b", "c", "d"].map(row)}</div>
+      </div>,
+    );
+    expect(observers).toHaveLength(4);
+    for (const seen of observers) expect(seen.options?.root).toBe(container.firstElementChild);
+    expect(asked).toHaveBeenCalledTimes(2);
+    asked.mockRestore();
+  });
+
   it("loads the Preview pane's picture at once", () => {
     const { container } = render(
       <WalkthroughThumbnail walkthroughId="walk-982" thumbnail={thumbnail} variant="preview" priority />,

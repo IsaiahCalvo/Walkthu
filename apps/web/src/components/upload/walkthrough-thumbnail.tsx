@@ -275,13 +275,40 @@ function useLiveThumbnail(walkthroughId: string) {
   return live;
 }
 
+/** Scroll boxes found in this round of effects, by each box passed on the way. */
+let foundScrollBoxes: Map<HTMLElement, HTMLElement | null> | null = null;
+
 /** The box Home scrolls in. The 320px margin below only counts from the
- * observer's own root, so a list inside a scrolling box needs that box. */
+ * observer's own root, so a list inside a scrolling box needs that box.
+ *
+ * Reading a style inside a row that is off the screen makes the browser work the
+ * list out again, for every row that asks: with 900 files, Home's list took
+ * 2 seconds more to come back after a search. So the rows of one draw share
+ * one answer, and a row's own boxes, which never scroll, are not asked. */
 function scrollBoxOf(node: HTMLElement): HTMLElement | null {
-  for (let box = node.parentElement; box && box !== document.body; box = box.parentElement) {
-    if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box;
+  if (!foundScrollBoxes) {
+    foundScrollBoxes = new Map();
+    queueMicrotask(() => {
+      foundScrollBoxes = null;
+    });
   }
-  return null;
+  const passed: HTMLElement[] = [];
+  let found: HTMLElement | null = null;
+  const row = node.closest<HTMLElement>("[data-home-row]") ?? node;
+  for (let box = row.parentElement; box && box !== document.body; box = box.parentElement) {
+    const known = foundScrollBoxes.get(box);
+    if (known !== undefined) {
+      found = known;
+      break;
+    }
+    passed.push(box);
+    if (/auto|scroll/.test(getComputedStyle(box).overflowY)) {
+      found = box;
+      break;
+    }
+  }
+  for (const box of passed) foundScrollBoxes.set(box, found);
+  return found;
 }
 
 /** True while the box is near the screen (within 320px), when Survey's rows

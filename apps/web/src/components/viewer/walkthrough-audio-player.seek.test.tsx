@@ -95,4 +95,32 @@ describe("WalkthroughAudioPlayer seeking", () => {
     fireEvent.click(screen.getByRole("button", { name: "Set playback speed 2x" }));
     expect(screen.getByRole("button", { name: "Playback speed 2x" })).toBeTruthy();
   });
+
+  // Live, the sound started from a Node's spot went back to 0:00 and stopped
+  // when a new link to the same recording came in.
+  it.each([true, false])("keeps its place when the recording gets a new link (playing: %s)", (playing) => {
+    const { container, rerender } = render(<WalkthroughAudioPlayer src="a.webm?1" seedKey="r1" />);
+    fakeMedia(container);
+    const first = container.querySelector("audio")!;
+    Object.defineProperty(first, "paused", { configurable: true, get: () => !playing });
+    first.currentTime = 42;
+
+    rerender(<WalkthroughAudioPlayer src="a.webm?2" seedKey="r1" />);
+    const next = container.querySelector("audio")!;
+    expect(next).not.toBe(first);
+    const media = fakeMedia(container);
+    next.play = vi.fn(async () => {});
+    fireEvent.loadedMetadata(next);
+    expect(media.time()).toBe(42);
+    expect(next.play).toHaveBeenCalledTimes(playing ? 1 : 0);
+
+    // Another recording starts from its own beginning.
+    rerender(<WalkthroughAudioPlayer src="b.webm" seedKey="r2" />);
+    const other = container.querySelector("audio")!;
+    const otherMedia = fakeMedia(container);
+    other.play = vi.fn(async () => {});
+    fireEvent.loadedMetadata(other);
+    expect(otherMedia.time()).toBe(0);
+    expect(other.play).not.toHaveBeenCalled();
+  });
 });

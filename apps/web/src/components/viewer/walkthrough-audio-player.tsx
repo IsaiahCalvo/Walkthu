@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { formatDuration } from "./pin-layer/audio-recorder";
 
 import { deterministicEnvelope, PLAYBACK_RATES, type PlaybackRate } from "./pin-layer/audio-carousel-model";
@@ -67,7 +67,9 @@ export function WalkthroughAudioPlayer({
   const rafRef = useRef<number | null>(null);
   const rateRef = useRef<HTMLDivElement>(null);
   const attempt = useRef(0);
-  const waiting = useRef<{ ms: number; untilMs?: number } | null>(null);
+  // `still` only moves to the spot, for a sound that stood paused there.
+  const waiting = useRef<{ ms: number; untilMs?: number; still?: boolean } | null>(null);
+  const left = useRef<{ seedKey: string; ms: number; playing: boolean } | null>(null);
   // Where a marked range ends. Moving through the sound by hand, or playing
   // on once it has stopped, leaves the range.
   const stopAtMs = useRef<number | null>(null);
@@ -124,6 +126,16 @@ export function WalkthroughAudioPlayer({
     if (mended) URL.revokeObjectURL(mended.url);
   }, [mended]);
 
+  // Read as the old player goes, before the browser stops it.
+  useLayoutEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    return () => {
+      const at = audio.currentTime;
+      left.current = { seedKey, ms: at < PAST_ANY_END ? at * 1000 : 0, playing: !audio.paused };
+    };
+  }, [src, seedKey]);
+
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -131,12 +143,23 @@ export function WalkthroughAudioPlayer({
     setFailed(false);
     audio.pause();
     audio.currentTime = 0;
-    stopAtMs.current = null;
     setPlaying(false);
+    setRateOpen(false);
+    // A new link to the same recording goes on where the old one was. The Audio
+    // panel asks for one each time it opens, and the sound it had started from
+    // a Node's spot went back to 0:00 and stopped.
+    const from = left.current;
+    left.current = null;
+    if (from?.seedKey === seedKey) {
+      if (!waiting.current && (from.ms > 0 || from.playing)) {
+        waiting.current = { ms: from.ms, untilMs: stopAtMs.current ?? undefined, still: !from.playing };
+      }
+      return;
+    }
+    stopAtMs.current = null;
     setProgress(0);
     setCurrentMs(0);
     setDurationMs(0);
-    setRateOpen(false);
   }, [src, seedKey]);
 
   useEffect(() => {
@@ -262,6 +285,7 @@ export function WalkthroughAudioPlayer({
     waiting.current = null;
     seekToMs(from.ms);
     stopAtMs.current = from.untilMs ?? null;
+    if (from.still) return;
     const request = ++attempt.current;
     // A browser may refuse to start sound this long after the press. The
     // player then waits at the right spot for Play.

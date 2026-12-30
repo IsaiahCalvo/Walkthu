@@ -62,6 +62,30 @@ describe("MarkupsPanel", () => {
     window.localStorage.clear();
   });
 
+  it("draws a very long list a step at a time, and keeps a row through a change to another", async () => {
+    vi.useFakeTimers();
+    try {
+      registerMarkupsLoader("w", async () => {});
+      render(<MarkupsPanel walkthroughId="w" entries={[sheet("floor-1:0", 1), sheet("floor-1:1", 2)]} isActive onOpenMarkup={vi.fn()} />);
+      const marks = (page: number) => Array.from({ length: 100 }, (_, i) => mark(`p${page}-${i}`, {}, page));
+      const publish = (first: AnnotationRecord[]) =>
+        act(() => publishMarkups("w", { "floor-1:0": first, "floor-1:1": marks(1) }, new Set()));
+      publish(marks(0));
+      const drawn = () => document.querySelectorAll("[data-markup-row]").length;
+      expect(screen.getByTestId("markups-summary").textContent).toBe("200 annotations");
+      expect(drawn()).toBe(60);
+      for (let step = 0; step < 4; step++) await act(async () => vi.advanceTimersByTime(1));
+      expect(drawn()).toBe(200);
+
+      const kept = document.querySelector('[data-markup-row="p1-99"]');
+      publish(marks(0).slice(1));
+      expect(drawn()).toBe(199);
+      expect(document.querySelector('[data-markup-row="p1-99"]')).toBe(kept);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("asks for every sheet, lists marks live, totals readings and opens a picked row", async () => {
     const loader = vi.fn(async () => {});
     registerMarkupsLoader("w", loader);

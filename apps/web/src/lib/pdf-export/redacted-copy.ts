@@ -87,7 +87,8 @@ export async function permanentlyRedact(
   // A copy that says it is redacted must have every box cut out.
   if (found !== asked.size) throw new Error("Some of the redactions did not reach the PDF.");
   return applyPermanentPdfRedactions({
-    annotatedPdfBytes: await doc.save({ addDefaultPage: false }),
+    // Survey reads its page-mirror tag from the bytes, so nothing is packed.
+    annotatedPdfBytes: await doc.save({ addDefaultPage: false, useObjectStreams: false }),
     annotationsByPage,
     onProgress,
   });

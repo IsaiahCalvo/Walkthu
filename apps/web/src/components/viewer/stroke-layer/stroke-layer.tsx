@@ -254,6 +254,7 @@ import {
   isDrawingTool,
   isStrokeLayerTool,
   type LiveStroke,
+  type UndoneMarks,
 } from "./stroke-layer-model";
 import { useLiveStrokeState } from "./use-live-stroke-state";
 import { useAnnotationHistoryActions, useShowHistoryStep, type OfflineReplay } from "./use-annotation-history-actions";
@@ -670,6 +671,7 @@ export function StrokeLayer({
     removeOptimisticAnnotation,
     markAnnotationDeleted,
     restoreAnnotationDeleted,
+    showUndoneWhileSaving,
     setAnnotationPatch,
     selectAnnotation,
     changeSelection,
@@ -823,6 +825,7 @@ export function StrokeLayer({
   }, []);
   const clearHistoryError = useCallback(() => setHistoryError(null), []);
   const {
+    beginStep: beginHistoryStep,
     commit: commitViewerHistory,
     reconcile: reconcileViewerHistory,
     register: registerViewerHistory,
@@ -874,6 +877,7 @@ export function StrokeLayer({
     markAnnotationDeleted,
     restoreAnnotationDeleted,
   });
+  const lineUpHeldEditsRef = useRef(() => {});
   useEffect(() => {
     if (!ownsActiveViewer) return;
     return registerViewerHistory(
@@ -894,6 +898,7 @@ export function StrokeLayer({
       discardMutationRetryBeforeReplay,
       (direction, command, back) =>
         showHistoryStep(direction, command as AnnotationHistoryMutationCommand, back),
+      () => lineUpHeldEditsRef.current(),
     );
   }, [
     applyHistory,
@@ -952,12 +957,19 @@ export function StrokeLayer({
     [clearHistoryError, commitViewerHistory, reconcileAnnotationHistoryRows, walkthroughId],
   );
 
+  const beginSavingStep = useCallback(
+    (marks: UndoneMarks, historyGroupId: string | null) =>
+      beginHistoryStep({ groupId: historyGroupId, showUndone: (undone) => showUndoneWhileSaving(marks, undone) }),
+    [beginHistoryStep, showUndoneWhileSaving],
+  );
+
   const {
     handleStrokeFinalized,
     handleEraseAnnotation,
     handleDeleteAnnotations,
     handleStrokeUpdated,
     handlePartialErase,
+    lineUpHeldEdits,
     mutationError,
     retryMutation,
     reportPartialEraseRejected,
@@ -978,12 +990,16 @@ export function StrokeLayer({
     setAnnotationPatch,
     strokeStyles,
     mutationGate,
+    onSaveBegun: beginSavingStep,
     onCreateConfirmed: recordCreateConfirmed,
     onSavedMutationConfirmed: recordSavedMutationHistory,
     onOfflineRowsSaved: reconcileAnnotationHistoryRows,
     onChangedElsewhere: showMarksAsSaved,
     newMarkLayerIdRef,
   });
+  useLayoutEffect(() => {
+    lineUpHeldEditsRef.current = lineUpHeldEdits;
+  }, [lineUpHeldEdits]);
 
   const readMarksAgain = useLiveMarks({
     walkthroughId,
@@ -6681,10 +6697,11 @@ function PageStrokeOverlay({
   onUpdateAnnotationRef.current = onUpdateAnnotation;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || shouldIgnoreViewerHotkeyTarget(event.target)) return;
       const step = turnScaleKeyStep(event);
       const target = turnKeysTarget.current;
+      // Every page listens, so what costs a look through the whole page comes last.
       if (!step || !target) return;
+      if (event.defaultPrevented || shouldIgnoreViewerHotkeyTarget(event.target)) return;
       // The keys belong to the pick even when this mark can't take them:
       // Cmd + Left / Right would otherwise send the browser Back / Forward.
       event.preventDefault();

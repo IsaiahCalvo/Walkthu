@@ -544,6 +544,11 @@
 .markups-panel {
   line-height: normal;
 }
+/* Rows out of sight cost nothing until they are scrolled to. */
+.markups-panel__row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 40px;
+}
 
 /* A field drop-down's list, in the field's own type (Survey's ValueSelect.css). */
 .chrome-menu.value-select__menu--field [role="option"] {
