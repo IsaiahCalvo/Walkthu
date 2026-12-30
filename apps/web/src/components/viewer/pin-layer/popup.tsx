@@ -17,7 +17,6 @@ import {
   POPUP_TAIL_STROKE,
 } from "./popup-styles";
 import { PopupHeader } from "./popup-header";
-import { PopupPillHead } from "./popup-pill-head";
 import { NodeTypePicker } from "./node-type-picker";
 import { NodeSuiteRow } from "./node-suite-row";
 import { isWebFeatureOn } from "@/lib/release-channel";
@@ -260,16 +259,15 @@ export function Popup({
     [node.id, walkthroughId, dispatch],
   );
 
-  // ── Phase 03.5-06 (D-01, D-03): three-stage rendering ────────────────────
+  // ── Phase 03.5-06 (D-01, D-03): two sizes ───────────────────────────────
   // Computed every render — stage transitions are pure derivations of node
   // content + active tab state. recentNoteText is the in-session
   // cached notes text (pinReducer.recentNoteText.get(node.id)) — see
   // PopupProps doc above. Opening a tab forces stage = "full".
-  const titleEmpty = node.title.trim().length === 0;
   const hasMedia = nodeMedia.length + waitingMedia.length > 0;
   const hasAudio = nodeAudio.length + waitingAudio.length > 0;
   const hasNotes = !isNotesEmpty(recentNoteText ?? notes?.text ?? null);
-  const stage = computeStage({ titleEmpty, hasMedia, hasAudio, hasNotes, activeTab });
+  const stage = computeStage({ hasMedia, hasAudio, hasNotes, activeTab });
   const {
     context,
     floatingStyles,
@@ -333,76 +331,39 @@ export function Popup({
         data-popup-stage={stage}
         className={`${POPUP_CARD_CLASS} ${POPUP_CARD_STAGE_CLASS[stage]}`}
       >
-        {/* ── Stage 1 (compact-pill) — D-01: empty title + no content ──
-            Inline minimal header per PLAN-CHECK note 5: bypasses <PopupHeader>
-            so the rounded-full pill stays visually tight (no ⤢/✕ buttons).
-            The "+" button opens the local Notes tab (NOT a reducer action),
-            which forces computeStage → "full" on the next render.
-        */}
-        {stage === "compact-pill" && (
-          <PopupPillHead
-            walkthroughId={walkthroughId}
-            nodeId={node.id}
-            initialTitle={node.title}
-            freshFocus={freshFocus}
-            onPlusClick={() => {
-              dispatch({ type: "FRESH_NODE_CONSUMED" });
-              requestNotesFocus();
-              setActiveTab("notes");
-            }}
-            dispatch={dispatch}
-          />
-        )}
+        {/* One header for every size of the card. The card grows while the Tag
+            is being typed (someone else's photo lands, a tab opens), and a
+            header drawn anew would drop the cursor, so the next letters would
+            go to the plan as tool keys. */}
+        <PopupHeader
+          walkthroughId={walkthroughId}
+          nodeId={node.id}
+          initialTitle={node.title}
+          freshFocus={freshFocus}
+          dispatch={dispatch}
+          onDelete={onDelete}
+        />
+        <NodeTypePicker
+          walkthroughId={walkthroughId}
+          nodeId={node.id}
+          nodeTypeId={node.nodeTypeId}
+          nodeTypes={nodeTypes}
+          templates={templates}
+          dispatch={dispatch}
+        />
+        {suiteOn ? <NodeSuiteRow walkthroughId={walkthroughId} node={node} /> : null}
 
-        {/* ── Stage 2 (compact-mid) — D-01 default ── */}
         {stage === "compact-mid" && (
-          <>
-            <PopupHeader
-              walkthroughId={walkthroughId}
-              nodeId={node.id}
-              initialTitle={node.title}
-              freshFocus={freshFocus}
-              dispatch={dispatch}
-              onDelete={onDelete}
-            />
-            <NodeTypePicker
-              walkthroughId={walkthroughId}
-              nodeId={node.id}
-              nodeTypeId={node.nodeTypeId}
-              nodeTypes={nodeTypes}
-              templates={templates}
-              dispatch={dispatch}
-            />
-            {suiteOn ? <NodeSuiteRow walkthroughId={walkthroughId} node={node} /> : null}
-            <PopupIconRow
-              onNotes={() => selectPopupTab("notes")}
-              onAudio={() => selectPopupTab("audio")}
-              onMedia={() => selectPopupTab("media")}
-            />
-          </>
+          <PopupIconRow
+            onNotes={() => selectPopupTab("notes")}
+            onAudio={() => selectPopupTab("audio")}
+            onMedia={() => selectPopupTab("media")}
+          />
         )}
 
         {/* ── Stage 3 (full) — D-03: structured body with conditional sections ── */}
         {stage === "full" && (
           <>
-            <PopupHeader
-              walkthroughId={walkthroughId}
-              nodeId={node.id}
-              initialTitle={node.title}
-              freshFocus={freshFocus}
-              dispatch={dispatch}
-              onDelete={onDelete}
-            />
-            <NodeTypePicker
-              walkthroughId={walkthroughId}
-              nodeId={node.id}
-              nodeTypeId={node.nodeTypeId}
-              nodeTypes={nodeTypes}
-              templates={templates}
-              dispatch={dispatch}
-            />
-            {suiteOn ? <NodeSuiteRow walkthroughId={walkthroughId} node={node} /> : null}
-
             {/* 03.5-09g: tabbed body. Tab strip swaps the body between the
                 Notes editor, the Audio scrubber/uploader, and the Media
                 gallery. The popup width stays fixed; only the active tab's

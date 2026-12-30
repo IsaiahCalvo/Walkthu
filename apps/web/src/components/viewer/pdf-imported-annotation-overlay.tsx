@@ -169,6 +169,9 @@ type QueuedEdit =
 // One empty set, so that a drag in progress is not started afresh by each render.
 const NO_IDS: ReadonlySet<string> = new Set();
 
+/** Under the drawn marks at rest (z-5 in stroke-layer.tsx). */
+const IMPORTED_MARKS_Z = 4;
+
 export function PdfImportedAnnotationOverlay({
   sourcePageIndex,
   width,
@@ -1286,10 +1289,10 @@ export function PdfImportedAnnotationOverlay({
         left: 0,
         width,
         height,
+        // No z-index and no containment here: the marks and the handles below
+        // each take their own height among the page's layers.
         pointerEvents: "none",
-        zIndex: 60,
         overflow: "visible",
-        contain: "layout style",
       }}
       onPointerDownCapture={event => {
         pressedShapeRef.current = null;
@@ -1342,6 +1345,10 @@ export function PdfImportedAnnotationOverlay({
           : undefined
       }
     >
+      {/* Under what was drawn here (z-5 at rest, z-55 under a tool), as in
+          Survey and in the exported PDF: a mark drawn over a filled box that
+          came with the PDF shows and takes the press. */}
+      <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: IMPORTED_MARKS_Z, contain: "layout style" }}>
       {visibleAnnotations.map((annotation) => (
         <PdfImportedAnnotationItem
           key={annotation.id}
@@ -1380,6 +1387,9 @@ export function PdfImportedAnnotationOverlay({
           stopDrag={stopDrag}
         />
       ))}
+      </div>
+      {/* The picked mark's box and handles stay over everything drawn. */}
+      <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 60 }}>
       {pointSnap && lone ? (
         <svg aria-hidden="true" width={width} height={height} style={{ position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none", zIndex: 3 }}>
           <DrawSnapMark target={pointSnap.target} screenToLocal={pointSnap.screenToLocal}
@@ -1448,6 +1458,7 @@ export function PdfImportedAnnotationOverlay({
           stopDrag={stopDrag}
         />
       ) : null}
+      </div>
       {canEdit && menu && menuAnnotation && <ImportedShapeMenu {...menu} locked={Boolean(menuAnnotation.style?.locked)}
         selectionTarget={() => effectiveSelectedAnnotationIds.has(menuAnnotation.id)
           ? layerRef.current?.querySelector("[data-pdf-imported-annotation-selection-box]") ?? null : null}

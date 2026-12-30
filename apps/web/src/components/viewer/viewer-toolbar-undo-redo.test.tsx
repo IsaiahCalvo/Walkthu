@@ -11,7 +11,7 @@ import { ViewerToolbar } from "./viewer-toolbar";
 afterEach(cleanup);
 
 describe("ViewerToolbar undo and redo", () => {
-  it("requests only from the exact active viewer and disables while busy", () => {
+  it("requests only from the exact active viewer, also while something saves", () => {
     const requested = vi.fn();
     const remove = addWalkthroughEventListener(
       "walkthrough.annotations.history.requested",
@@ -46,18 +46,29 @@ describe("ViewerToolbar undo and redo", () => {
       walkthroughId: "walk-a",
       direction: "undo",
     });
+    // The first mark is still saving: a quick click must not be lost.
     act(() =>
       publishAnnotationHistoryState("walk-a", {
-        canUndo: true,
+        canUndo: false,
+        canRedo: false,
+        busy: true,
+      }),
+    );
+    expect((undo as HTMLButtonElement).disabled).toBe(false);
+    const redo = screen.getByRole("button", { name: "Redo" }) as HTMLButtonElement;
+    expect(redo.disabled).toBe(true);
+    act(() =>
+      publishAnnotationHistoryState("walk-a", {
+        canUndo: false,
         canRedo: true,
         busy: true,
       }),
     );
-    expect((undo as HTMLButtonElement).disabled).toBe(true);
-    expect(
-      (screen.getByRole("button", { name: "Redo" }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(true);
+    fireEvent.click(redo);
+    expect(requested).toHaveBeenLastCalledWith({
+      walkthroughId: "walk-a",
+      direction: "redo",
+    });
     remove();
   });
 

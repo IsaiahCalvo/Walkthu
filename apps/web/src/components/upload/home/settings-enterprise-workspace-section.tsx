@@ -1,5 +1,6 @@
 "use client";
 
+import { orUnreachable } from "@/lib/server-reach";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -91,11 +92,11 @@ export function EnterpriseWorkspaceSection({
   async function sendInvite(target?: { email: string; role: OrganizationRole }) {
     setMessage(null);
     setInviteLink(null);
-    const result = await inviteOrganizationMemberAction({
+    const result = await orUnreachable(inviteOrganizationMemberAction({
       organizationId: workspace.id,
       email: target?.email ?? inviteEmail,
       role: (target?.role ?? inviteRole) === "admin" ? "admin" : "member",
-    });
+    }));
     if (!result.ok) {
       setMessage(result.reason);
       return;
@@ -122,11 +123,11 @@ export function EnterpriseWorkspaceSection({
 
   function updateRole(memberId: string, role: OrganizationRole) {
     startTeamTransition(async () => {
-      const result = await updateOrganizationMemberRoleAction({
+      const result = await orUnreachable(updateOrganizationMemberRoleAction({
         organizationId: workspace.id,
         memberId,
         role,
-      });
+      }));
       setMessage(result.ok ? "Role updated." : result.reason);
       if (result.ok) {
         await onWorkspaceChanged?.();
@@ -137,10 +138,10 @@ export function EnterpriseWorkspaceSection({
 
   function cancelInvite(inviteId: string, email: string) {
     startTeamTransition(async () => {
-      const result = await cancelOrganizationInviteAction({
+      const result = await orUnreachable(cancelOrganizationInviteAction({
         organizationId: workspace.id,
         inviteId,
-      });
+      }));
       setMessage(result.ok ? `Invite to ${email} cancelled. Its link no longer works.` : result.reason);
       if (result.ok) {
         setInviteLink(null);
@@ -158,10 +159,10 @@ export function EnterpriseWorkspaceSection({
       danger: true,
     }))) return;
     startTeamTransition(async () => {
-      const result = await removeOrganizationMemberAction({
+      const result = await orUnreachable(removeOrganizationMemberAction({
         organizationId: workspace.id,
         memberId,
-      });
+      }));
       setMessage(result.ok ? "Member removed." : result.reason);
       if (result.ok) {
         await onWorkspaceChanged?.();

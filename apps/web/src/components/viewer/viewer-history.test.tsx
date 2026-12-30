@@ -244,6 +244,115 @@ describe("replayViewerHistoryStep", () => {
     expect(log).toEqual(["undo:older", "undo:move"]);
   });
 
+  /** Each replay waits until the test lets it end. */
+  function slowHandler(log: string[]) {
+    const ends: Array<(ok: boolean) => void> = [];
+    const handler: ViewerHistoryHandler = async (direction, cmd) => {
+      log.push(`${direction}:${(cmd.undo as { label: string }).label}`);
+      const ok = await new Promise<boolean>((done) => ends.push(done));
+      return ok ? { ok: true, command: cmd } : { ok: false };
+    };
+    const end = (ok = true) =>
+      act(async () => {
+        ends.shift()!(ok);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    return { handler, end };
+  }
+
+  it("counts every quick press, in order (KAL-1054)", async () => {
+    const log: string[] = [];
+    const { handler, end } = slowHandler(log);
+    const getApi = renderHistory({ node: handler });
+    act(() => {
+      for (const label of ["a", "b", "c"]) getApi().commit("node", command(label));
+    });
+    await press("undo");
+    await press("undo");
+    await press("undo");
+    await press("redo");
+    expect(log).toEqual(["undo:c"]);
+    await end();
+    await end();
+    await end();
+    await end();
+    expect(log).toEqual(["undo:c", "undo:b", "undo:a", "redo:a"]);
+  });
+
+  it("keeps a press and a step saved after it in the order they came", async () => {
+    const log: string[] = [];
+    const { handler, end } = slowHandler(log);
+    const getApi = renderHistory({ node: handler });
+    act(() => {
+      for (const label of ["a", "b"]) getApi().commit("node", command(label));
+    });
+    await press("undo");
+    await press("undo");
+    act(() => getApi().commit("node", command("new")));
+    await end();
+    await end();
+    expect(log).toEqual(["undo:b", "undo:a"]);
+    await press("undo");
+    expect(log.at(-1)).toBe("undo:new");
+    await end();
+  });
+
+  it("stops the presses in line when one of them could not be saved", async () => {
+    const log: string[] = [];
+    const { handler, end } = slowHandler(log);
+    const getApi = renderHistory({ node: handler });
+    act(() => {
+      for (const label of ["a", "b"]) getApi().commit("node", command(label));
+    });
+    await press("undo");
+    await press("undo");
+    await end(false);
+    expect(log).toEqual(["undo:b"]);
+    await press("undo");
+    expect(log).toEqual(["undo:b", "undo:b"]);
+    await end();
+  });
+
+  it("does not line up the repeats of a held key", async () => {
+    const log: string[] = [];
+    const { handler, end } = slowHandler(log);
+    const getApi = renderHistory({ node: handler });
+    act(() => {
+      for (const label of ["a", "b", "c"]) getApi().commit("node", command(label));
+    });
+    await act(async () => {
+      for (const repeat of [false, true, true, true]) {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true, repeat }));
+      }
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await end();
+    expect(log).toEqual(["undo:c"]);
+  });
+
+  it("takes back both marks when Undo is pressed twice while the second one saves", async () => {
+    const log: string[] = [];
+    const getApi = renderHistory({ annotation: recordingHandler(log, "annotation") });
+    act(() => getApi().commit("annotation", command("first")));
+    act(() => {
+      expect(getApi().mutationGate?.tryAcquire()).toBe(true);
+    });
+    await press("undo");
+    await press("undo");
+    await press("redo");
+    expect(log).toEqual([]);
+    await act(async () => {
+      getApi().mutationGate?.release();
+      getApi().commit("annotation", command("second"));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(log).toEqual([
+      "annotation:undo:second",
+      "annotation:undo:first",
+      "annotation:redo:first",
+    ]);
+  });
+
   it("puts back finished parts when a later part fails", async () => {
     const log: string[] = [];
     const handlers = new Map<ViewerHistoryKind, ViewerHistoryHandler>([

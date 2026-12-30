@@ -11,8 +11,7 @@
 // fill, a 1px line, 8px corners, the floating shadow. The width never
 // animates (SUITE-RULES Motion): it changes at once between stages, and the
 // card opens from its old bounds on a clip-path glide while the new body
-// fades in, both on --motion-panel (use-popup-glide.ts). Corners stay per
-// stage so the empty pill can stay round.
+// fades in, both on --motion-panel (use-popup-glide.ts).
 export const POPUP_CARD_CLASS =
   "z-10 bg-[var(--surface-card)] border border-[var(--divider-on-surface)] shadow-[var(--shadow-float)] text-[var(--text-on-surface)] overflow-hidden";
 
@@ -21,10 +20,9 @@ export const POPUP_CARD_CLASS =
 // the head's three buttons are 44px and its words are 16px, so the card is
 // wider to leave the Tag room ("Lobby camera" read "Lobby camer").
 export const POPUP_CARD_STAGE_CLASS: Record<
-  "compact-pill" | "compact-mid" | "full",
+  "compact-mid" | "full",
   string
 > = {
-  "compact-pill": "w-[160px] rounded-full",
   // Both narrow to the room on the node's side on a small screen (#1097).
   "compact-mid": "w-[220px] pointer-coarse:w-[288px] max-w-[var(--popup-max-w,none)] rounded-[8px]",
   // Capped to the room on the card's side (use-popup-floating-position.ts).
@@ -32,16 +30,6 @@ export const POPUP_CARD_STAGE_CLASS: Record<
   // notes editor, so the card scrolls instead (#692).
   "full": "w-[220px] pointer-coarse:w-[288px] max-w-[var(--popup-max-w,none)] rounded-[8px] flex flex-col max-h-[var(--popup-max-h,none)] [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:overscroll-contain",
 };
-
-// Phase 03.5-06: stage-1 inline minimal header. Bypasses <PopupHeader> so
-// stage 1 can render as a single rounded-full pill with title input + a
-// lone "+" button. Avoids expanding PopupHeader's API surface (PLAN-CHECK
-// note 5: + button sets local notesEditing=true, NOT a reducer action).
-export const POPUP_PILL_HEAD_CLASS =
-  "flex items-center gap-2 px-3 py-2 select-none";
-
-export const POPUP_PILL_PLUS_BTN_CLASS =
-  "flex h-6 w-6 shrink-0 items-center pointer-coarse:h-11 pointer-coarse:w-11 justify-center rounded-full text-[var(--text-on-surface-muted)] hover:text-[var(--text-on-surface)] transition-colors";
 
 // One fill for the whole card, as Survey's: the header is not a darker well.
 export const POPUP_HEAD_CLASS =

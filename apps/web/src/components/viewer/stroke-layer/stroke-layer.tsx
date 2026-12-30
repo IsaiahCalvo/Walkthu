@@ -6864,8 +6864,9 @@ function PageStrokeOverlay({
                 : isEraserTool
                   ? "crosshair"
                   : "default",
-          // Interaction sits above the full-page pin overlay (z-50), while
-          // imported PDF annotations remain authoritative above us (z-60).
+          // Interaction sits above the full-page pin overlay (z-50). The PDF's
+          // own marks lie under both heights (z-4); only the handles of a
+          // picked one are above (z-60).
           zIndex:
             canMutate &&
             (isDrawingToolActive ||

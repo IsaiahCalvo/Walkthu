@@ -1,4 +1,5 @@
 import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
+import { orUnreachable } from "@/lib/server-reach";
 import { restoreMediaAction } from "@/app/actions/media-actions";
 import { restoreNodeAction } from "@/app/actions/node-actions";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
@@ -60,11 +61,11 @@ async function bringBackMarks(walkthroughId: string, ids: readonly string[]): Pr
   if (error) return FAILED;
   const gone = data ?? [];
   if (gone.length === 0) return null;
-  const result = await mutateSavedAnnotationsAction({
+  const result = await orUnreachable(mutateSavedAnnotationsAction({
     walkthroughId,
     mutationId: crypto.randomUUID(),
     operations: gone.map((row) => ({ type: "restore", annotationId: row.id, expectedRevision: row.version })),
-  });
+  }));
   if (!result.ok) return typeof result.reason === "string" ? result.reason : FAILED;
   const saved = new Map(result.annotations.map((row) => [row.id, row]));
   const annotations = gone.map((row): AnnotationRecord => {

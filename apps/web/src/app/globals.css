@@ -1677,9 +1677,9 @@ html[data-theme="light"] select {
   }
 }
 
-/* The desktop View card fades beside the rail. */
+/* The desktop View card slides 8px out from the rail, and fades as it goes. */
 @keyframes wt-view-in {
-  from { opacity: 0; }
+  from { opacity: 0; translate: 8px 0; }
 }
 
 @keyframes wt-view-out {
@@ -1959,6 +1959,10 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 [data-exit-copy] * {
   pointer-events: none !important;
+}
+/* A copy starts every animation in it again: its rows stay as they stand. */
+[data-exit-copy="menu"] * {
+  animation: none !important;
 }
 
 /* Every menu and listed popover arrives the same way, at no specificity, so
