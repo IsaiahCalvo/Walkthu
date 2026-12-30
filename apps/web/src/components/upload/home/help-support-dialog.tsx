@@ -6,6 +6,7 @@ import { DialogCloseButton } from "@/components/dialog-close-button";
 import { DIALOG_CARD, DIALOG_FOOT, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE, buttonClass } from "@/components/dialog-look";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-info";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
@@ -75,6 +76,7 @@ export function HelpSupportDialog({ open, onClose }: { open: boolean; onClose: (
 }
 
 function HelpCard({ leaving, onClose }: { leaving: boolean; onClose: () => void }) {
+  const phone = usePhoneLayout();
   const card = useRef<HTMLDivElement>(null);
   const keepFocus = useDialogFocus(card);
   // The first control, the x, takes focus, as in every Survey dialog.
@@ -157,16 +159,19 @@ function HelpCard({ leaving, onClose }: { leaving: boolean; onClose: () => void 
           <p className="mt-3.5 text-[11px] text-[var(--ink-muted)]" data-help-version="">{accountMenuFooterLine()}</p>
         </div>
         <div className={DIALOG_FOOT}>
-          <button
-            type="button"
-            className={buttonClass("ghost")}
-            onClick={() => {
-              onClose();
-              window.dispatchEvent(new Event(OPEN_HOME_SHORTCUTS_EVENT));
-            }}
-          >
-            Keyboard shortcuts
-          </button>
+          {/* As in Survey: a phone has no keys to list. */}
+          {phone ? null : (
+            <button
+              type="button"
+              className={buttonClass("ghost")}
+              onClick={() => {
+                onClose();
+                window.dispatchEvent(new Event(OPEN_HOME_SHORTCUTS_EVENT));
+              }}
+            >
+              Keyboard shortcuts
+            </button>
+          )}
           <button type="button" className={buttonClass("primary")} onClick={onClose}>Done</button>
         </div>
       </div>
