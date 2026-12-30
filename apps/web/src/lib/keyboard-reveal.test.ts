@@ -363,6 +363,23 @@ describe("revealFocusedField", () => {
     dialog.remove();
   });
 
+  it("gives up the room over the field when Save needs it, on a phone on its side (KAL-1018)", () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.getBoundingClientRect = () => ({ top: 70, bottom: 349, left: 0, right: 100, width: 100, height: 279, x: 0, y: 70, toJSON() {} }) as DOMRect;
+    const name = field(185, 229);
+    dialog.appendChild(name);
+    document.body.appendChild(dialog);
+    name.focus();
+    revealFocusedField();
+    expect(dialog.style.translate).toBe("0 -173px");
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    dialog.remove();
+  });
+
   it("raises a Node's pop-up with its note, and leaves the note's own box at its size (KAL-1018)", () => {
     vi.stubGlobal("innerHeight", 793);
     vi.stubGlobal("visualViewport", { height: 457, offsetTop: 0 });

@@ -382,7 +382,9 @@ function raiseToFoot(field: HTMLElement, win: RevealWindow): boolean {
   const at = field.getBoundingClientRect();
   const top = at.top - shown - (list ? scrollGoal(list) - list.scrollTop : 0);
   const want = box.bottom - shown + DIALOG_GAP_PX - clear;
-  let lift = Math.round(Math.max(0, Math.min(want, top - DIALOG_LABEL_PX - DIALOG_GAP_PX)));
+  // The field keeps room for a label over it, unless the buttons need that too.
+  const most = top - DIALOG_GAP_PX;
+  let lift = Math.round(Math.max(0, want <= most ? want : Math.min(want, most - DIALOG_LABEL_PX)));
   // The buttons can't come up and the field shows already (Manage team's
   // search): the window keeps its title.
   if (lift < Math.round(want) && top + at.height + DIALOG_GAP_PX <= clear) {
