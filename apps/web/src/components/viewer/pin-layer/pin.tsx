@@ -5,7 +5,7 @@ import {
   viewRotationOf,
   type ViewRotation,
 } from "../page-view-rotation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch } from "react";
 import { nodeForClick } from "./nodes-here";
 import { usePinDrag } from "./pin-drag";
 import { isStrokeLayerTool } from "../stroke-layer/stroke-layer-model";
@@ -110,7 +110,7 @@ export type NodePickDrag = {
   cancel: () => void;
 };
 
-export function Pin({
+function PinComponent({
   pinId,
   title,
   xPct,
@@ -586,6 +586,25 @@ export function Pin({
     </div>
   );
 }
+
+/** What a Node needs to know of the tool in use. */
+const toolKind = (tool: PinProps["activeTool"]) =>
+  tool === "eraser" ? "eraser" : isStrokeLayerTool(tool) ? "marks" : "other";
+
+/**
+ * A walk can hold 1,500 Nodes, so one that looks and acts the same is not
+ * drawn again: going from one drawing tool to the next, or picking one Node,
+ * drew them all. The zoom only counts while a Node is held.
+ */
+export const Pin = memo(PinComponent, (previous, next) => {
+  const { activeTool, zoom, ...rest } = next;
+  return (
+    Object.keys(previous).length === Object.keys(next).length &&
+    (Object.keys(rest) as (keyof typeof rest)[]).every((key) => Object.is(previous[key], rest[key])) &&
+    toolKind(previous.activeTool) === toolKind(activeTool) &&
+    (!next.isDragging || previous.zoom === zoom)
+  );
+});
 
 function firstLetter(name: string | null | undefined): string {
   if (!name) return "";
