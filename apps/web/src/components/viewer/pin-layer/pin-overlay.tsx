@@ -28,6 +28,7 @@ import {
   type LassoMode, type LassoPoint,
 } from "@/vendor/survey-selection/lassoGeometry";
 import { unturnedScreenSize } from "../page-view-rotation";
+import { usePageNear } from "../page-near";
 import { Pin } from "./pin";
 import {
   canonicalToDisplayFraction,
@@ -1442,4 +1443,16 @@ export function arePinOverlayPropsEqual(
   );
 }
 
-export const PinOverlay = memo(PinOverlayComponent, arePinOverlayPropsEqual);
+const PinOverlayHeld = memo(PinOverlayComponent, arePinOverlayPropsEqual);
+
+/**
+ * A change of tool restyles every Node. On a page out of sight that waits
+ * until the page is near: with 1,500 Nodes it held the key press up.
+ */
+export const PinOverlay = memo(function PinOverlay({ overlayState, ...props }: PinOverlayProps) {
+  const near = usePageNear();
+  const [tool, setTool] = useState(overlayState.activeTool);
+  if (near && tool !== overlayState.activeTool) setTool(overlayState.activeTool);
+  const shown = near || tool === overlayState.activeTool ? overlayState : { ...overlayState, activeTool: tool };
+  return <PinOverlayHeld {...props} overlayState={shown} />;
+}, arePinOverlayPropsEqual);

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useFloating, autoUpdate, flip, offset, FloatingPortal } from "@floating-ui/react";
 import { HOVER_TOOLTIP_CLASS } from "./popup-styles";
 
@@ -12,7 +12,8 @@ export type PinHoverTooltipProps = {
   mediaCount: number;
 };
 
-export function PinHoverTooltip({
+// One for every Node on the walk, so it costs nothing until a Node is hovered.
+export const PinHoverTooltip = memo(function PinHoverTooltip({
   pinElement,
   visible,
   title,
@@ -59,8 +60,23 @@ export function PinHoverTooltip({
     };
   }, [pinElement, visible]);
 
+  if (!show || !visible) return null;
+
+  // Copy: D-39 / UI-SPEC §Copywriting §"Pin hover-preview tooltip".
+  // 0 media → title only; 1 → "{title} · 1 media"; N → "{title} · {N} media"
+  const text =
+    mediaCount === 0
+      ? title
+      : mediaCount === 1
+        ? `${title} · 1 media`
+        : `${title} · ${mediaCount} media`;
+
+  return <HoverChip pinElement={pinElement} text={text} />;
+});
+
+function HoverChip({ pinElement, text }: { pinElement: HTMLElement | null; text: string }) {
   const { refs, floatingStyles } = useFloating({
-    open: show,
+    open: true,
     whileElementsMounted: autoUpdate,
     placement: "top",
     middleware: [offset(8), flip({ padding: 8 })],
@@ -72,17 +88,6 @@ export function PinHoverTooltip({
     },
     [refs],
   );
-
-  if (!show || !visible) return null;
-
-  // Copy: D-39 / UI-SPEC §Copywriting §"Pin hover-preview tooltip".
-  // 0 media → title only; 1 → "{title} · 1 media"; N → "{title} · {N} media"
-  const text =
-    mediaCount === 0
-      ? title
-      : mediaCount === 1
-        ? `${title} · 1 media`
-        : `${title} · ${mediaCount} media`;
 
   return (
     <FloatingPortal>

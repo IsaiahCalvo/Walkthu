@@ -1640,18 +1640,19 @@ html[data-theme="light"] select {
 [data-popup-portal] > [data-load-failure="compact"] {
   top: calc(12px + var(--viewer-notice-subrow, 0px));
 }
-[data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) {
+/* Set on the notice itself: on the viewer it restyled every page at each tool change. */
+[data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) > [data-load-failure="compact"] {
   --viewer-notice-subrow: 36px;
 }
 
 @media (pointer: coarse), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
-  [data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) {
+  [data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) > [data-load-failure="compact"] {
     --viewer-notice-subrow: 48px;
   }
 }
 
 /* The phone's strip is Survey's 36px band (phone-rail.css). */
-[data-popup-portal]:has(> [data-phone-strip] > [data-testid="viewer-tool-subrow"]) {
+[data-popup-portal]:has(> [data-phone-strip] > [data-testid="viewer-tool-subrow"]) > [data-load-failure="compact"] {
   --viewer-notice-subrow: 36px;
 }
 

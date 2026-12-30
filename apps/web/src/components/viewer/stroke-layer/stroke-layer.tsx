@@ -265,6 +265,8 @@ import {
 } from "./annotation-history-mutation";
 import { useViewerHistory } from "../viewer-history";
 import { erasedChanges } from "./erase-session";
+import { whenNear } from "./far-page";
+import { tellPageNear } from "../page-near";
 import { advancePartialErase, type PartialErase } from "./partial-erase";
 import { useAnnotationMutationGate } from "./use-annotation-mutation-gate";
 import {
@@ -2490,7 +2492,7 @@ export function StrokeLayer({
           floorId={floorId}
           pageIndex={pageIndex}
         >
-          <PageStrokeOverlay
+          <PageStrokeOverlayWhenNear
             floorId={floorId}
             pageIndex={pageIndex}
             pageKey={pageKey}
@@ -2503,7 +2505,7 @@ export function StrokeLayer({
             penStyle={styleForTool(strokeStyles, activeTool)}
             highlighterStyle={highlighterStyle}
             textStyle={activeTool === "callout" ? strokeStyles.callout : strokeStyles.text}
-            annotations={shownByPage[pageKey] ?? []}
+            annotations={shownByPage[pageKey] ?? NO_MARKS}
             scaleRecord={scaleRecords[pageKey]}
             defaultScale={defaultScale}
             measureDepth={measureDepth}
@@ -2590,6 +2592,9 @@ type MarkCommand =
   | "unlock"
   | "group"
   | "ungroup";
+
+const NO_MARKS: AnnotationRecord[] = [];
+const PageStrokeOverlayWhenNear = whenNear<PageStrokeOverlayProps>(PageStrokeOverlay);
 
 type PageStrokeOverlayProps = {
   scaleRecord?: AnnotationRecord;
@@ -2775,7 +2780,11 @@ function PageStrokeOverlay({
   onMarkCommand,
   onNotice,
   walkthroughId,
-}: PageStrokeOverlayProps) {
+  onInUse,
+}: PageStrokeOverlayProps & {
+  /** Near, or with something half done on it: it has to follow the tool. */
+  onInUse: (inUse: boolean) => void;
+}) {
   // Draw order (Bring to front / Send to back): later marks paint and take
   // clicks on top.
   const annotations = useMemo(() => sortByStackOrder(pageAnnotations), [pageAnnotations]);
@@ -3091,6 +3100,8 @@ function PageStrokeOverlay({
   // move and resize them (selection/tool-press-rules.ts, Survey's own table).
   const picksOwn = canMutate && picksOwnGroup(activeTool);
   const drafting = pathDraft !== null || textDraft !== null || textEdit !== null;
+  const inUse = isNearViewport || drafting || calibrating || scalePrompt !== null || transformSession !== null || transformDragging;
+  useLayoutEffect(() => onInUse(inUse), [inUse, onInUse]);
   const grabsPick =
     picksOwn &&
     !drafting &&
@@ -3626,6 +3637,13 @@ function PageStrokeOverlay({
       window.visualViewport?.removeEventListener("resize", syncNear);
     };
   }, []);
+  // The Nodes on this page go by the same answer.
+  useLayoutEffect(() => {
+    const page = svgRef.current?.parentElement;
+    if (!page) return;
+    tellPageNear(page, isNearViewport);
+    return () => tellPageNear(page, true);
+  }, [isNearViewport]);
 
   const clientToPercent = useCallback(
     (clientX: number, clientY: number): StrokePoint | null => {
