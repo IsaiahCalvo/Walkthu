@@ -970,7 +970,8 @@ export function TemplatesPanel({
                     filtered={categoryNeedle.length > 0}
                     query={categoryQuery}
                     onClearSearch={() => setCategoryQuery("")}
-                    selectedTypeId={selectedType?.id ?? null}
+                    // On a phone a row is picked only while its look sheet is up.
+                    selectedTypeId={phone && !lookSheetOpen ? null : selectedType?.id ?? null}
                     creating={creatingType}
                     typeName={typeName}
                     pending={pending}
