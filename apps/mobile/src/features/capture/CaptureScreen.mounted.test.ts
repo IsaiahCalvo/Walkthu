@@ -666,6 +666,15 @@ it("preserves the saved photo and reports a failed audio link separately", async
   expect(screen.getByText(/saved on this device.*audio clip/i)).toBeTruthy();
 });
 
+it("has Record at the left of the dock and the Nodes at the right, as the web screens do", async () => {
+  await ready();
+  const names = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+  const [record, pages, nodes] = ["Start recording", "Pages", "All nodes"].map((name) => names.lastIndexOf(name));
+  expect(record).toBeGreaterThan(-1);
+  expect(record).toBeLessThan(pages);
+  expect(pages).toBeLessThan(nodes);
+});
+
 it("shows an actionable recording start failure and remains ready to retry", async () => {
   await ready();
   fx.start.mockResolvedValue({ executed: true, result: { ok: false, alert: "Allow microphone access" } });

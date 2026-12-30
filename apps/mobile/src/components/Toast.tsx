@@ -7,7 +7,7 @@
 // fades over 120ms. A tap, or a flick up, dismisses it.
 //
 // Show one from anywhere with `toast.show(...)` (components/toastStore.ts).
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AccessibilityInfo, Animated, LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TriangleAlert } from "lucide-react-native";
@@ -15,6 +15,7 @@ import { fonts, radii, shadowsFor } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { EASE_IN, EASE_OUT, MOTION_MS, TOAST_EXIT_SHIFT, TOAST_SHIFT, useReduceMotion } from "@/lib/motion";
 import { ICON_STROKE } from "@/phoneLayout";
+import { TOP_BAR_HEIGHT, TopBarContext } from "./screenTop";
 import { toastStore, type ToastItem, type ToastStore } from "./toastStore";
 import { firstAnnouncement, firstEntrance, useTopHost } from "./hostStack";
 import { TOAST_GUTTER, toastPlace, useToastChrome, type ToastPlace } from "./toastChrome";
@@ -54,6 +55,7 @@ export function ToastHost({ top: asked, store = toastStore, screen = false }: {
   // A screen's own top chrome (the viewer's header and tool strip, its rail)
   // places the screen's own host's stack while it shows (toastChrome.ts).
   const chrome = useToastChrome();
+  const topBar = useContext(TopBarContext);
   const place = toastPlace(asked, chrome, screen, kept);
   if (showing && asked !== "keep") lastShown = place;
   if (!items.length || !showing) return null;
@@ -62,7 +64,7 @@ export function ToastHost({ top: asked, store = toastStore, screen = false }: {
       pointerEvents="box-none"
       accessibilityLiveRegion="polite"
       style={[styles.host, {
-        top: insets.top + place.top + 8,
+        top: insets.top + (screen && topBar ? TOP_BAR_HEIGHT : 0) + place.top + 8,
         left: insets.left + place.left,
         right: insets.right + 16,
       }]}

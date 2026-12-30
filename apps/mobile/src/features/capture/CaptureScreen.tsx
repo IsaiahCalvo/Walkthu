@@ -63,6 +63,7 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { batchEligible } from "./markBatch";
+import { useScreenTop } from "@/components/screenTop";
 import { Button, IconButton, SectionLabel, Sheet, useFocusWhenOpen } from "@/components/ui";
 import { toast } from "@/components/toastStore";
 import { confirm } from "@/components/dialogStore";
@@ -175,6 +176,7 @@ export function CaptureScreen({
   const styles = useStyles();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   // Plan sheets stand on the dock (Survey), so the record pill and tools stay in view.
   const sheetDock = dockHeight(insets.bottom);
   const mountedRef = useRef(true);
@@ -1857,7 +1859,7 @@ export function CaptureScreen({
       <View style={styles.grow} accessibilityElementsHidden={sheet === "pages"}
         importantForAccessibility={sheet === "pages" ? "no-hide-descendants" : "auto"}>
       {/* Reserve the same space as Undo and Redo so the page control stays centered. */}
-      <View style={[styles.topBar, { paddingTop: insets.top }]}>
+      <View style={[styles.topBar, { paddingTop: screenTop }]}>
         <IconButton
           label="Back to documents"
           disabled={stoppingRecording || dirtyAdjustment}
@@ -2514,37 +2516,10 @@ export function CaptureScreen({
       {trackerOn ? <TrackerCard walkthroughId={walkthrough.id} recording={recording} /> : null}
 
       {/* Survey's phone dock: a 36px band with a glyph button on each side and
-          the pill in the middle. Walkthru's right side is Record: the field
-          app's main job, so it keeps its words. */}
+          the pill in the middle. Record stands at the left, as in the web
+          screens' dock (phone-viewer-dock.tsx), and keeps its words. */}
       <View style={[styles.bottomBar, { height: dockHeight(insets.bottom), paddingBottom: dockHeight(insets.bottom) - VIEWER.dockBar + 3 }]}>
         <View style={styles.dockSide}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="All nodes"
-            disabled={dirtyAdjustment}
-            hitSlop={7}
-            onPress={() => fromDock(openNodeList)}
-            style={({ pressed }) => [styles.notesButton, dirtyAdjustment && styles.dim, pressed && styles.pressed]}
-          >
-            <SurveyIcon name="nodes" size={VIEWER.dockGlyph} color={colors.ink} />
-          </Pressable>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={sheet === "pages" ? "Close panel" : tab}
-          accessibilityState={{ expanded: sheet === "pages" }}
-          accessibilityHint="Search, bookmarks, notes, media, audio and summary"
-          disabled={dirtyAdjustment}
-          hitSlop={7}
-          onPress={() => fromDock(() => setSheet(current => current === "pages" ? null : "pages"))}
-          style={({ pressed }) => [styles.categoryPill, dirtyAdjustment && styles.dim, pressed && styles.pressed]}
-        >
-          <SurveyIcon name={tabIcon[tab]} size={VIEWER.dockGlyph} color={colors.ink} />
-          <Text style={styles.categoryText}>{tab}</Text>
-          <SurveyIcon name="down" size={12} color={colors.inkMuted} />
-        </Pressable>
-
-        <View style={[styles.dockSide, styles.dockSideEnd]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={recording ? "Stop recording" : "Start recording"}
@@ -2568,6 +2543,33 @@ export function CaptureScreen({
                     ? "Starting…"
                     : "Record"}
             </Text>
+          </Pressable>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={sheet === "pages" ? "Close panel" : tab}
+          accessibilityState={{ expanded: sheet === "pages" }}
+          accessibilityHint="Search, bookmarks, notes, media, audio and summary"
+          disabled={dirtyAdjustment}
+          hitSlop={7}
+          onPress={() => fromDock(() => setSheet(current => current === "pages" ? null : "pages"))}
+          style={({ pressed }) => [styles.categoryPill, dirtyAdjustment && styles.dim, pressed && styles.pressed]}
+        >
+          <SurveyIcon name={tabIcon[tab]} size={VIEWER.dockGlyph} color={colors.ink} />
+          <Text style={styles.categoryText}>{tab}</Text>
+          <SurveyIcon name="down" size={12} color={colors.inkMuted} />
+        </Pressable>
+
+        <View style={[styles.dockSide, styles.dockSideEnd]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="All nodes"
+            disabled={dirtyAdjustment}
+            hitSlop={7}
+            onPress={() => fromDock(openNodeList)}
+            style={({ pressed }) => [styles.notesButton, dirtyAdjustment && styles.dim, pressed && styles.pressed]}
+          >
+            <SurveyIcon name="nodes" size={VIEWER.dockGlyph} color={colors.ink} />
           </Pressable>
         </View>
       </View>

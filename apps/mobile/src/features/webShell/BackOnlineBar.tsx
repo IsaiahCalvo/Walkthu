@@ -4,21 +4,16 @@ import NetInfo from "@react-native-community/netinfo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts } from "@/theme";
 import { makeStyles } from "@/appearance";
-import { useOrphanedTake } from "@/features/capture/useOrphanedTake";
 import { phoneIsBackOnline } from "./shellOffline";
 
 /**
  * Shown over the phone's own screens, which opened because the web screens
  * couldn't load offline, once the phone is back online (KAL-966 phase B2).
- * Waits while the "A recording is still on" bar holds the top.
+ * Waits while the "A recording is still on" bar holds the top (App.tsx).
  */
 export function BackOnlineBar({ onOpenFullApp }: { onOpenFullApp: () => void }) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const [online, setOnline] = useState(false);
-  const orphan = useOrphanedTake();
-  useEffect(() => NetInfo.addEventListener((state) => setOnline(phoneIsBackOnline(state))), []);
-  if (!online || orphan) return null;
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>
       <Text style={styles.label}>You’re back online.</Text>
@@ -31,6 +26,17 @@ export function BackOnlineBar({ onOpenFullApp }: { onOpenFullApp: () => void }) 
       </Pressable>
     </View>
   );
+}
+
+/** True once the phone is online again while its own screens stand in. */
+export function useBackOnline(standingIn: boolean): boolean {
+  const [online, setOnline] = useState(false);
+  useEffect(() => {
+    if (!standingIn) return;
+    const stop = NetInfo.addEventListener((state) => setOnline(phoneIsBackOnline(state)));
+    return () => { stop(); setOnline(false); };
+  }, [standingIn]);
+  return standingIn && online;
 }
 
 const useStyles = makeStyles((colors) => ({
