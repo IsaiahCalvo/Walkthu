@@ -12,6 +12,7 @@ import { installInputKindTracker } from "./lib/input-kind";
 import { restoreHomePage } from "./lib/last-home-page";
 import { installLiftMove } from "./lib/lift-move";
 import { installStrayFileDropGuard } from "./vendor/survey-viewer/src/utils/fileDrop.js";
+import { installFirstFrames } from "./vendor/survey-viewer/src/utils/safariFirstFrames.js";
 import { redirectLegacySpa } from "./lib/legacy-domain-redirect";
 import { adoptNativeShellSession, inNativeShell, lateNativeShell } from "./lib/native-shell-session";
 import { installNativeShellWindow } from "./lib/native-shell-window";
@@ -42,6 +43,7 @@ if (!redirectLegacySpa(window)) {
   installLiftMove();
   installInputKindTracker();
   installMenuExits();
+  installFirstFrames(window);
   hearBack();
   installStrayFileDropGuard(window);
   restoreHomePage(window);
