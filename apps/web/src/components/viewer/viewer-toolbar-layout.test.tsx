@@ -305,6 +305,10 @@ describe("ViewerToolbar Survey layout", () => {
       css.match(/\.viewer-tool-groups--readonly\s*\{([^}]*)\}/)?.[1] ?? "";
 
     expect(barRule).toContain("container-type: inline-size");
+    // Off on a computer: Safari holds no place in a list while one is on screen.
+    expect(css).toMatch(
+      /not \(pointer: coarse\)\) \{[^@]*\.viewer-toolbar-bar \{\s*container-type: normal;/,
+    );
     expect(editRule).toContain("50cqi");
     expect(editRule).not.toContain("50%");
 

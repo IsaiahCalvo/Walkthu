@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, type RefObject } from "react";
+import { holdDragCursor } from "@/vendor/survey-viewer/src/reorder/dragCursor.js";
 
 /**
  * The one glide every drag-to-reorder list moves on (docs/suite/SUITE-RULES.md,
@@ -57,26 +58,18 @@ const running = new WeakMap<HTMLElement, Animation>();
 let liftedCount = 0;
 
 /**
- * Grabbing for the whole drag, over anything: while `active`, <html> carries
- * `data-drag-cursor` and globals.css paints the grabbing cursor on every
- * element. An attribute on <html>, not `html:has([data-drag-lifted]) *`:
- * that rule made every node the page added or removed restyle the whole
- * document, a dropped frame at the end of every pinch on a phone.
+ * Grabbing for the whole drag, over anything. Survey's dragCursor.js marks only
+ * the element under the pointer: a rule over every element made the browser
+ * work the whole page out again when a drag began and when it ended.
  */
 export function useDragCursor(active: boolean) {
   useLayoutEffect(() => {
     if (!active || typeof document === "undefined") return;
-    const root = document.documentElement;
     liftedCount += 1;
-    root.setAttribute("data-drag-cursor", "");
+    holdDragCursor("grabbing");
     return () => {
       liftedCount = Math.max(0, liftedCount - 1);
-      if (liftedCount > 0) return;
-      // Taking it off restyles the whole page, so the drop is drawn first
-      // (Plot's drag-cursor.ts does the same).
-      requestAnimationFrame(() => setTimeout(() => {
-        if (liftedCount === 0) root.removeAttribute("data-drag-cursor");
-      }, 0));
+      if (liftedCount === 0) holdDragCursor(null);
     };
   }, [active]);
 }

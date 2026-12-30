@@ -1518,11 +1518,10 @@ input[type="checkbox"] {
 [data-drag-lifted] > :not([data-drag-keep-fill]) {
   border-color: transparent !important;
 }
-/* Grabbing for the whole drag, over anything. useDragCursor
-   (lib/drag-motion.ts) marks <html>; a `:has()` rule with a `*` after it
-   restyled the whole page on every node added or removed. */
-html[data-drag-cursor],
-html[data-drag-cursor] * {
+/* Grabbing for the whole drag, over anything. Only the element under the
+   pointer is marked (Survey's dragCursor.js): a rule with a `*` in it restyled
+   the whole page when a drag began and when it ended. */
+[data-drag-cursor="grabbing"] {
   cursor: grabbing !important;
 }
 /* Can be dragged. */

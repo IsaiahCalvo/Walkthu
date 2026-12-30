@@ -4,14 +4,20 @@ import { PDFHexString, PDFName, type PDFDict } from "pdf-lib";
  * Who made a mark, when, and what it is called. Acrobat and Bluebeam list
  * marks by these, as Survey's files say them (pdfAnnotationsPdfLib.js).
  */
-export type MarkMade = { kind: string; by?: string; at?: string };
+export type MarkMade = {
+  kind: string;
+  by?: string;
+  at?: string;
+  /** The mark's version in the walk, noted for the day the file comes back (returned-marks.ts). */
+  rev?: number;
+};
 
 /** People on the walk by account id, for the names in a file. */
 export type MakerNames = ReadonlyMap<string, string>;
 
-export function markMade(kind: string, record: { ownerId?: string; createdAt?: string }, names?: MakerNames): MarkMade {
+export function markMade(kind: string, record: { ownerId?: string; createdAt?: string; revision?: number }, names?: MakerNames): MarkMade {
   const by = record.ownerId ? names?.get(record.ownerId) : undefined;
-  return { kind, ...(by ? { by } : {}), ...(record.createdAt ? { at: record.createdAt } : {}) };
+  return { kind, ...(by ? { by } : {}), ...(record.createdAt ? { at: record.createdAt } : {}), ...(record.revision ? { rev: record.revision } : {}) };
 }
 
 /** D:YYYYMMDDHHmmSSZ, or null for something that is no date. */
