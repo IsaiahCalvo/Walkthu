@@ -9,7 +9,7 @@ import { readCuePages } from "@/lib/transcript-cue-pages";
 import { mapNodes, type RawNode } from "@/lib/walkthrough-read-model/details-mappers";
 import { loadSuiteFields, withSuiteFields } from "@/lib/walkthrough-read-model/suite-fields";
 import type { createClient } from "@/utils/supabase/server";
-import { packageCategoryName, type WalkPackageMark } from "./walk-package";
+import { namedByFirst, packageCategoryName, type WalkPackageMark } from "./walk-package";
 import { activeAsset, type WalkPackageFloor, type WalkPackageZipInput } from "./walk-package-zip";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -27,7 +27,7 @@ const BUCKET = "walkthrough-assets";
 // The same floor read the viewer makes (details.ts); the explicit FK avoids
 // PostgREST ambiguity when embedding floor assets.
 const FLOOR_SELECT =
-  "id,client_id,name,level_index,active_asset_id,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height,source_asset_id,deleted_at)";
+  "*,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height,source_asset_id,deleted_at)";
 const NODE_SELECT =
   "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id";
 
@@ -42,7 +42,8 @@ export async function loadWalkPackageInput(
 ): Promise<Omit<WalkPackageZipInput, "exportedAt"> | null> {
   const walkQuery = supabase
       .from("walkthroughs")
-      .select("id,name,address,page_order,annotation_layers")
+      // All of it: a database from before `copied_from` has no such column to name.
+      .select("*")
       .eq("id", walkthroughId)
       .is("deleted_at", null);
   const floorsQuery = supabase
@@ -95,7 +96,7 @@ export async function loadWalkPackageInput(
     walkQuery.maybeSingle(), floorsQuery, readNodes,
     loadSuiteFields({ supabase, walkthroughId, ownerId }), readMedia, readNotes, walkNoteQuery,
   ]);
-  const walk = walkResult.data as { id: string; name: string; address: string | null; page_order: unknown; annotation_layers: unknown } | null;
+  const walk = walkResult.data as { id: string; name: string; address: string | null; page_order: unknown; annotation_layers: unknown; copied_from?: string | null } | null;
   if (walkResult.error || !walk) return null;
   if (floorsResult.error || nodesResult.error) {
     throw new Error("The walk's pages or nodes could not be read.");
@@ -116,7 +117,7 @@ export async function loadWalkPackageInput(
       [...new Set(nodes.map((node) => node.nodeTypeId).filter((id): id is string => Boolean(id)))],
       ownerId,
     ),
-    loadPackageMarks(supabase, walkthroughId, ownerId),
+    loadPackageMarks(supabase, walkthroughId, Boolean(walk.copied_from), ownerId),
     loadFormValues(supabase, walkthroughId),
   ]);
   const floors = (floorsResult.data as WalkPackageFloor[] | null) ?? [];
@@ -133,7 +134,7 @@ export async function loadWalkPackageInput(
   return {
     // A walk note that can't be read is left out; the drawings still travel.
     walk: {
-      id: walk.id, name: walk.name, address: walk.address,
+      id: walk.id, name: walk.name, address: walk.address, copiedFrom: walk.copied_from,
       note: walkNoteResult.error ? null : noteToPlainText((walkNoteResult.data as { text: string }[] | null)?.[0]) || null,
     },
     floors,
@@ -168,20 +169,20 @@ export async function loadWalkPackageInput(
   };
 }
 
-async function loadPackageMarks(supabase: SupabaseServerClient, walkthroughId: string, ownerId?: string) {
-  const marks: WalkPackageMark[] = [];
+async function loadPackageMarks(supabase: SupabaseServerClient, walkthroughId: string, copied: boolean, ownerId?: string) {
+  const marks: (WalkPackageMark & { copied_from?: string | null })[] = [];
   const pageSize = 500;
   for (let offset = 0; ; offset += pageSize) {
     const query = supabase.from("annotations")
-      .select("id,floor_id,page_index,kind,stroke,created_at,deleted_at")
+      .select(`id,floor_id,page_index,kind,stroke,created_at,deleted_at${copied ? ",copied_from" : ""}`)
       .eq("walkthrough_id", walkthroughId).is("deleted_at", null)
       .order("created_at").order("id").range(offset, offset + pageSize - 1);
     if (ownerId) query.eq("owner_id", ownerId);
     const { data, error } = await query;
     if (error) throw new Error("The walk's drawn marks could not be read.");
-    const rows = (data ?? []) as WalkPackageMark[];
+    const rows = (data ?? []) as unknown as typeof marks;
     marks.push(...rows);
-    if (rows.length < pageSize) return marks;
+    if (rows.length < pageSize) return namedByFirst(marks);
   }
 }
 

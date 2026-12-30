@@ -70,11 +70,12 @@ export type WalkPackageFloor = {
   level_index: number;
   active_asset_id: string | null;
   client_id?: string | null;
+  copied_from?: string | null;
   floor_assets: readonly WalkPackageFloorAsset[];
 };
 
 export type WalkPackageZipInput = {
-  walk: { id: string; name: string; address?: string | null; note?: string | null };
+  walk: { id: string; name: string; address?: string | null; note?: string | null; copiedFrom?: string | null };
   floors: readonly WalkPackageFloor[];
   pageOrder: readonly PageOrderReference[] | null;
   nodes: readonly WalkPackageNodeInput[];
@@ -175,6 +176,7 @@ type PlannedPage = {
   sourceIndex: number;
   blank: boolean;
   cameFrom?: CameFrom;
+  copiedFromFloor?: string | null;
   blankSize?: { widthPt: number; heightPt: number };
   paper?: string;
 };
@@ -205,7 +207,7 @@ async function planPages(input: WalkPackageZipInput, notes: string[]): Promise<{
     }
     const count = source.kind === "pdf" ? source.doc.getPageCount() : 1;
     // A walk with one plan names its pages after the walk, so a rename shows (#376).
-    const base = { floorId: floor.id, assetId: asset.id, floorName: planDisplayName(input.walk.name, input.floors, floor), source };
+    const base = { floorId: floor.id, assetId: asset.id, floorName: planDisplayName(input.walk.name, input.floors, floor), source, copiedFromFloor: floor.copied_from };
     // A job's page is a plan of its own here. One whose drawing was changed for a file of more pages is not that page now.
     const cameFrom = count === 1 ? broughtPage(floor.client_id) : undefined;
     for (let pageIndex = 0; pageIndex < count; pageIndex += 1) {
@@ -346,6 +348,7 @@ async function buildWalkPackageZip(
     pages.push({
       floorId: page.floorId, floorName: page.floorName, pageIndex: page.pageIndex, ...size,
       ...(own ? { rotationDeg: own } : {}), fileExtension: extension, ...(page.cameFrom ? { cameFrom: page.cameFrom } : {}),
+      copiedFromFloor: page.copiedFromFloor,
     });
     if (raw) {
       files.push({ path: `pages/${pageId}.${extension}`, bytes: raw.bytes });

@@ -92,6 +92,17 @@ describe("writeWalkPackageZip", () => {
     ]);
   });
 
+  it("names a duplicated walk's pages and walk after the first one (KAL-1055)", async () => {
+    const base = await input();
+    const floors = base.floors.map((floor) => (floor.id === "f3" ? floor : { ...floor, copied_from: `first-${floor.id}` }));
+    const { pkg } = await open((await writeWalkPackageZip({ ...base, floors, walk: { ...base.walk, copiedFrom: "walk-0" } })).bytes);
+    expect(pkg.job.copiedFrom).toBe("walk-0");
+    expect(pkg.pages.map((page: { source: { nativeId: string } }) => page.source.nativeId)).toEqual([
+      "first-f1:0", "first-f1:1", "f3:0", "first-f2:0",
+    ]);
+    expect("copiedFrom" in (await open((await writeWalkPackageZip(base)).bytes)).pkg.job).toBe(false);
+  });
+
   it("follows the page order: moved, deleted, turned, copied and blank pages", async () => {
     const order: PageOrderReference[] = [
       { floorId: "f1", assetId: ASSET_A, pageIndex: 1_000_002, sourcePageIndex: 0, blank: true, widthPt: 612, heightPt: 792 },

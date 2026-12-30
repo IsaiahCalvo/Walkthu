@@ -3,6 +3,7 @@ import { normalizeAnnotationStroke } from "../annotation-mutation";
 import { describe, expect, it } from "vitest";
 import {
   buildWalkPackage,
+  namedByFirst,
   walkPackageFileName,
   walkPageId,
   type WalkPackageInput,
@@ -305,3 +306,10 @@ describe("the walk note in the job file (KAL-960)", () => {
   });
 });
 
+
+describe("the marks of a duplicated walk (KAL-1055)", () => {
+  it("go by the first walk's ids, and a second one of a mark by its own", () => {
+    expect(namedByFirst([{ id: "a", copied_from: "first" }, { id: "b", copied_from: "first" }, { id: "c", copied_from: null }, { id: "d" }]))
+      .toEqual([{ id: "first" }, { id: "b" }, { id: "c" }, { id: "d" }]);
+  });
+});
