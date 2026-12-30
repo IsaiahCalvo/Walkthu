@@ -2095,7 +2095,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   /* A window stands clear of the clock, the camera and the home bar, and
-     scrolls when it is taller than that. Export PDF fills the screen and keeps
+     scrolls when it is taller than that. Export PDF is a sheet and keeps
      its own margins. */
   .dialog-scrim:not(:has(> .xpdf-card)) {
     padding: max(16px, calc(8px + var(--app-safe-top))) max(16px, var(--app-safe-right)) max(16px, calc(8px + var(--app-safe-bottom))) max(16px, var(--app-safe-left));
