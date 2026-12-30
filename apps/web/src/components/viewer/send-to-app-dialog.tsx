@@ -17,7 +17,7 @@ import {
 import { DialogScrim } from "@/components/dialog-presence";
 import { Spinner } from "@/components/spinner";
 import { ValueSelect } from "@/components/ui/value-select";
-import { createSuiteProject, linkProjectWalk } from "@/lib/suite/project-client";
+import { createSuiteProject, linkProjectWalk, restoreSuiteProject } from "@/lib/suite/project-client";
 import { PROJECT_NAME_MAX, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { makeProjectJobFile } from "@/lib/suite/project-job-file";
 import { serverReached } from "@/lib/server-watch";
@@ -57,6 +57,9 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
   const [projectId, setProjectId] = useState(NO_PROJECT);
   /** The project the document is in, when this person can edit it. */
   const [ownProject, setOwnProject] = useState("");
+  /** Its project, when that one is in this person's Archive. */
+  const [away, setAway] = useState<{ id: string; name: string } | null>(null);
+  const [restoring, setRestoring] = useState(false);
   const [what, setWhat] = useState("document");
   const [newName, setNewName] = useState("");
   const [sending, setSending] = useState(false);
@@ -87,6 +90,7 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
         if (!current()) return;
         found.push(...page.projects.filter(({ role }) => role === "editor" || role === "owner"));
         setProjects([...found]);
+        if (offset === 0) setAway(page.archivedProject ?? null);
         // The project the walk is in already is the likely one.
         if (found.some(({ id }) => id === page.linkedProjectId)) {
           setOwnProject(page.linkedProjectId!);
@@ -135,9 +139,25 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
   // an answer yet.
   const ready = isNew ? Boolean(newName.trim()) : projectId !== NO_PROJECT || picked.current || list !== "loading";
 
+  // The crew's work is in that project: back in use, the send updates it there.
+  async function restore() {
+    if (!away || restoring || sending) return;
+    setRestoring(true);
+    setProblem("");
+    try {
+      await restoreSuiteProject(away.id);
+      picked.current = false;
+      await loadProjects();
+    } catch (error) {
+      setProblem(failureWords("Could not restore the project.", error));
+    } finally {
+      setRestoring(false);
+    }
+  }
+
   async function send(event: FormEvent) {
     event.preventDefault();
-    if (!ready || sending || sent) return;
+    if (!ready || sending || restoring || sent) return;
     // With no connection nothing goes out, so no tab comes up only to go again.
     const tab = serverReached() ? openWaitingTab(app, `Sending to ${app}…`) : null;
     setSending(true);
@@ -240,7 +260,7 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
                   { value: NEW_PROJECT, label: "New project…" },
                 ]}
                 value={whole ? ownProject : ready || isNew ? projectId : ""}
-                disabled={sending || whole}
+                disabled={sending || restoring || whole}
                 onChange={(value) => {
                   picked.current = true;
                   setProjectId(value);
@@ -263,6 +283,16 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
                     }}
                   />
                 </label>
+              ) : null}
+              {away ? (
+                <div data-testid="send-project-away" className="mt-3 flex items-center justify-between gap-3 text-[12px] text-[var(--ink-soft)]">
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
+                    This document’s project, “{away.name}”, is in Archive. Restore it to update the work that is there.
+                  </span>
+                  <button type="button" className={`${buttonClass("ghost")} shrink-0`} disabled={sending || restoring} aria-busy={restoring || undefined} onClick={() => void restore()}>
+                    {restoring ? <><Spinner />Restoring…</> : "Restore"}
+                  </button>
+                </div>
               ) : null}
               {list === "failed" ? (
                 <div role="alert" className="mt-3 flex items-center justify-between gap-3 text-[12px] text-[var(--danger-text)]">
@@ -287,7 +317,7 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
           ) : (
             <>
               <button type="button" className={buttonClass("ghost")} disabled={sending} onClick={onClose}>Cancel</button>
-              <button type="submit" className={`${buttonClass("primary")} min-w-[104px]`} data-next-step="" disabled={!ready || sending}>
+              <button type="submit" className={`${buttonClass("primary")} min-w-[104px]`} data-next-step="" disabled={!ready || sending || restoring}>
                 {sending ? <><Spinner />Sending…</> : "Send"}
               </button>
             </>
