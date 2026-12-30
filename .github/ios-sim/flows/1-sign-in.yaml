@@ -4,12 +4,10 @@
 appId: host.exp.Exponent
 name: 1-sign-in
 ---
-- openLink: exp://127.0.0.1:8081
 - runFlow:
-    when:
-      visible: "Open"
-    commands:
-      - tapOn: "Open"
+    file: parts/open-app.yaml
+    env:
+      READY: "New / Import|Continue"
 - extendedWaitUntil:
     visible: "New / Import|Continue"
     timeout: 90000
@@ -20,7 +18,10 @@ name: 1-sign-in
       notVisible: "New / Import|Continue"
     commands:
       - stopApp
-      - openLink: exp://127.0.0.1:8081
+      - runFlow:
+          file: parts/open-app.yaml
+          env:
+            READY: "New / Import|Continue"
       - extendedWaitUntil:
           visible: "New / Import|Continue"
           timeout: 120000
@@ -42,12 +43,10 @@ name: 1-sign-in
     env:
       SWITCH: look-light
 - stopApp
-- openLink: exp://127.0.0.1:8081
 - runFlow:
-    when:
-      visible: "Open"
-    commands:
-      - tapOn: "Open"
+    file: parts/open-app.yaml
+    env:
+      READY: "New / Import"
 - extendedWaitUntil:
     visible: "New / Import"
     timeout: 120000
@@ -70,12 +69,10 @@ name: 1-sign-in
     env:
       SWITCH: look-dark
 - stopApp
-- openLink: exp://127.0.0.1:8081
 - runFlow:
-    when:
-      visible: "Open"
-    commands:
-      - tapOn: "Open"
+    file: parts/open-app.yaml
+    env:
+      READY: "New / Import"
 - extendedWaitUntil:
     visible: "New / Import"
     timeout: 120000
