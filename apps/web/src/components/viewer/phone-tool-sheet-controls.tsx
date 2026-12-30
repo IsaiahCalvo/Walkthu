@@ -19,6 +19,8 @@ import {
   whiteSwatchEdge,
 } from "@/vendor/survey-viewer/src/utils/quickStylePresets";
 import "@/vendor/survey-viewer/src/styles/swatches.css";
+import type { ArrowheadStyle } from "@/lib/annotation-mutation";
+import { LineEndsSample } from "./markup-style-controls";
 import "./phone-tool-sheet.css";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -608,7 +610,8 @@ export type SheetPreviewProps = {
   /** In points. */
   width?: number;
   lineStyle?: string;
-  arrowhead?: boolean;
+  /** The heads picked for a line or an arrow. */
+  ends?: { start: ArrowheadStyle; end: ArrowheadStyle };
   shape?: "rect" | "ellipse" | "polygon";
   text?: CSSProperties | null;
 };
@@ -625,13 +628,30 @@ export function SheetPreview({
   fillOpacity = 1,
   width = 2,
   lineStyle,
-  arrowhead = false,
+  ends,
   shape = "rect",
   text = null,
 }: SheetPreviewProps) {
   const w = previewWidth(width);
   let body: ReactNode = null;
-  if (kind === "stroke" || kind === "line" || kind === "polyline") {
+  if (kind === "line" && ends) {
+    // The heads the mark will have, at its own sizes; a wide line is drawn at
+    // the most its heads leave room for (Survey's SheetPreview).
+    const lineW = Math.min(w, ends.start !== "none" || ends.end !== "none" ? 6 : 10);
+    body = (
+      <g transform="translate(40 0)" opacity={opacity} color={stroke}>
+        <LineEndsSample
+          start={ends.start}
+          end={ends.end}
+          width={240}
+          height={48}
+          strokeWidth={lineW}
+          dash={previewDash(lineStyle, lineW)}
+          cap={lineStyle === "dotted" ? "round" : "butt"}
+        />
+      </g>
+    );
+  } else if (kind === "stroke" || kind === "line" || kind === "polyline") {
     const d =
       kind === "line"
         ? "M40 24 H272"
@@ -651,9 +671,6 @@ export function SheetPreview({
           strokeLinejoin="round"
           strokeDasharray={previewDash(lineStyle, lineW)}
         />
-        {kind === "line" && arrowhead ? (
-          <path d={`M${272 + lineW * 2.4} 24 L${272 - lineW * 1.2} ${24 - lineW * 2} L${272 - lineW * 1.2} ${24 + lineW * 2} Z`} fill={stroke} />
-        ) : null}
       </g>
     );
   } else if (kind === "shape") {
