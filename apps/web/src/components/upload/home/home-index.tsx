@@ -21,6 +21,7 @@ import {
 } from "./home-filter-model";
 import { fmtLongDate, relativeTime } from "./home-formatters";
 import { useHomeGlide } from "./use-home-glide";
+import { RowsInSteps } from "./rows-in-steps";
 import { HomeRow, type RowHands } from "./home-row";
 import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
 import { DocumentListControl } from "./document-list-control";
@@ -901,18 +902,21 @@ export function HomeIndex({
             )
           ) : shownLayout === "grid" ? (
             <div className="home-tiles" data-home-tiles="">
-              {filtered.map((w) => (
+              <RowsInSteps rows={filtered}>
+                {(w) => (
                 <HomeRow
                   key={w.id}
                   {...rowOf(w)}
                   layout="grid"
                   meta={tileMeta(w)}
                 />
-              ))}
+                )}
+              </RowsInSteps>
             </div>
           ) : (
             <div className="grid" data-home-list="">
-              {filtered.map((w) => (
+              <RowsInSteps rows={filtered} rowHeight={50}>
+                {(w) => (
                 <HomeRow
                   key={w.id}
                   {...rowOf(w)}
@@ -926,7 +930,8 @@ export function HomeIndex({
                   hasCheck={bulkPicked}
                   swipe={phone && !selectMode && onWalkthroughAction ? bulk.swipeActions(w) : undefined}
                 />
-              ))}
+                )}
+              </RowsInSteps>
             </div>
           )}
 

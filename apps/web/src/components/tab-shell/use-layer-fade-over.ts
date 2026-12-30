@@ -146,6 +146,16 @@ export function layerPresence(key: string, activeKey: string, leavingKey: string
 }
 
 /**
+ * Firefox lays a skipped part out again for every box read in it (6 ms each,
+ * where the others do it once), so one look over the page's buttons with Home
+ * behind a walk held it still for seconds. There Home is only hidden.
+ */
+const SKIPS_WELL = typeof CSS === "undefined" || !CSS.supports?.("-moz-appearance", "none");
+
+/** What hides Home behind a walk, on top of `visibility`. */
+export const HOME_NOT_DRAWN = SKIPS_WELL ? ({ contentVisibility: "hidden" } as const) : undefined;
+
+/**
  * Home's layer. Behind a walk it is not laid out or styled at all: with 770
  * files its rows made every change to the whole page (a drag's cursor, a
  * panel) cost 40 ms where the walk alone costs 12. It keeps its rows, its
@@ -155,6 +165,6 @@ export function layerPresence(key: string, activeKey: string, leavingKey: string
 export function homeLayerPresence(key: string, activeKey: string, leavingKey: string | null) {
   const layer = layerPresence(key, activeKey, leavingKey);
   return layer.style.visibility === "hidden"
-    ? { ...layer, style: { ...layer.style, contentVisibility: "hidden" as const } }
+    ? { ...layer, style: { ...layer.style, ...HOME_NOT_DRAWN } }
     : layer;
 }

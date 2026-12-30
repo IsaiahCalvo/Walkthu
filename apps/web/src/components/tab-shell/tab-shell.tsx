@@ -23,7 +23,7 @@ import { OpeningNameProvider, WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughGone, WalkthroughLoadFailure } from "./walkthrough-load-failure";
 import { SharedWalkAccess } from "./shared-walk-access";
 import { closeTabAndActivateFallback, closeTabsAndActivateFallback } from "./tab-shell-close";
-import { homeLayerPresence, layerPresence, useLayerFadeOver } from "./use-layer-fade-over";
+import { HOME_NOT_DRAWN, homeLayerPresence, layerPresence, useLayerFadeOver } from "./use-layer-fade-over";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
 import { loadFailureWords } from "@/lib/desktop/desktop-app";
@@ -278,7 +278,7 @@ export function TabShell({ user, isNightly, children }: Props) {
           {heldHome ? (
             <div
               className="absolute inset-0 min-h-0 flex flex-col"
-              style={walkOverHome ? { visibility: "hidden", contentVisibility: "hidden" } : undefined}
+              style={walkOverHome ? { visibility: "hidden", ...HOME_NOT_DRAWN } : undefined}
               aria-hidden={walkOverHome || undefined}
               inert={walkOverHome}
             >
