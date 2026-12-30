@@ -42,7 +42,8 @@ import { usePhoneLayout } from "@/lib/phone-layout";
 import { phoneFootInset } from "@/lib/phone-foot-inset";
 import { dockedBarPosition, isSelectionBarDocked, useSelectionBarDocked } from "@/vendor/survey-viewer/src/utils/selectionBarDock";
 import { authorChipText, type AuthorGroup } from "./mark-authors";
-import { bindSelectionToolbar, placeSelectionMenu, protectedSelection, selectionParts } from "./clear-menu-placement";
+import { bindSelectionToolbar, isResizeGrabber, keepGrabberRoom, placeSelectionMenu, protectedSelection, selectionParts, type ScreenBox } from "./clear-menu-placement";
+import { getMoveModifierHeld } from "./move-modifier";
 import {
   computeSelectionQuickBarPosition,
   selectionKeepOut,
@@ -336,6 +337,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
     let frame = 0;
     let current: Element | null = null;
     let parts: Element[] | null = null;
+    const grabberRoom: ScreenBox = { left: 0, top: 0, right: 0, bottom: 0 };
     const observer = new MutationObserver(() => { parts = null; });
     const camera = new MutationObserver(() => position());
     const position = () => {
@@ -361,7 +363,9 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         const height = bar.offsetHeight;
         const area = phoneRef.current ? occludedViewerBounds(target) : viewerBounds(target);
         const bounds = phoneRef.current ? area : besideSidePanels(area, width + 2 * MARGIN_PX);
-        const rect = protectedSelection(target, area, parts);
+        const bare = parts.filter((part) => !isResizeGrabber(part));
+        const rect = keepGrabberRoom(protectedSelection(target, area, parts),
+          bare.length < parts.length ? protectedSelection(target, area, bare) : null, grabberRoom, getMoveModifierHeld());
         // No room beside the full properties panel: it holds the same settings,
         // so the bar steps aside rather than lie over it (as Survey's).
         const behindPanel = !phoneRef.current && bounds === area

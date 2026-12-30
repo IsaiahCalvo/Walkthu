@@ -65,6 +65,33 @@ export function protectedSelection(frame: Element, bounds: ScreenBox, elements =
   };
 }
 
+export const isResizeGrabber = (part: Element) =>
+  part.matches('[data-selection-handle]:not([data-selection-handle="rotate"]), [data-poly-vertex], [data-add-vertex]');
+
+/**
+ * Control held (to move, or to zoom with the wheel) takes the resize grabbers
+ * away. The bar keeps the room they had, or it hops down onto the frame and
+ * back up as the key is let go.
+ */
+export function keepGrabberRoom(
+  rect: ScreenBox | null,
+  /** The pick without its resize grabbers, or null while it shows none. */
+  bare: ScreenBox | null,
+  room: ScreenBox,
+  keyHeld: boolean,
+): ScreenBox | null {
+  if (!rect) return rect;
+  if (!bare && keyHeld) {
+    return { left: rect.left - room.left, top: rect.top - room.top, right: rect.right + room.right, bottom: rect.bottom + room.bottom };
+  }
+  const own = bare ?? rect;
+  room.left = own.left - rect.left;
+  room.top = own.top - rect.top;
+  room.right = rect.right - own.right;
+  room.bottom = rect.bottom - own.bottom;
+  return rect;
+}
+
 /** The closest clear position lies on a viewport or obstacle edge, or at the requested point. */
 export function clearPosition(bounds: ScreenBox, size: Size, desired: Point, obstacles: ScreenBox[], scrollable = false) {
   const edge = 8, gap = 4;
