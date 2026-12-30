@@ -9,6 +9,9 @@ follows the same rules as Survey's and Plot's:
   or a Cmd/Ctrl-click picks in a list.
 - `fileNameDisplay.js` (Survey `src/home/`): cuts a long file name in the
   middle so its end (a sheet's suffix) stays in view.
+- `newImport.js`, `newImport.css` (Survey `src/home/`): the New / Import window:
+  its four papers, the size picked last, which other apps it offers, and its
+  look (KAL-1067).
 - `paperTemplates.js` (Survey `src/home/`): the notebook, graph and music papers
   of New / Import, as line marks (KAL-1001).
 - `failureWords.js` (Survey `src/utils/`): the words for something that failed:
@@ -38,7 +41,7 @@ each other:
   one.
 - `utils/searchText.js`: how a search matches.
 
-Never edit the `.js` files here. Change them in Survey, then copy them:
+Never edit the `.js` and `.css` files here. Change them in Survey, then copy them:
 
     node scripts/sync-survey-home.mjs ../Survey
 
