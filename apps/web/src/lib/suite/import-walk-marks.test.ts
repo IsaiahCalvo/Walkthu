@@ -160,13 +160,17 @@ describe("a mark out of Survey's job file", () => {
     }
   });
 
-  it("keeps the measurement of an arrow, the bend of a bent line, and small or huge print", () => {
+  it("keeps the measurement of an arrow, the bend and the number of a bent line, and small or huge print", () => {
     const line = [{ x: 0.1, y: 0.1 }, { x: 0.6, y: 0.1 }];
     expect(fromSurvey({ shape: "arrow", points: line, measure: { kind: "length", scale }, style: { endHead: "openCircle" } }))
       .toMatchObject({ measure: { kind: "length" }, shape: { kind: "line" } });
     const bent = fromSurvey({ shape: "line", points: line, measure: { kind: "length", scale }, style: { dash: "dashed", midpoint: { x: 0.3, y: 0.2 } } });
-    expect(bent).toMatchObject({ lineStyle: "dashed", shape: { midpoint: { xPct: 0.3, yPct: 0.2 } } });
-    expect(bent?.measure).toBeUndefined();
+    expect(bent).toMatchObject({ lineStyle: "dashed", shape: { kind: "polyline" }, measure: { kind: "polylength", scale } });
+    expect(bent!.points).toHaveLength(25);
+    expect(bent!.points[0]).toEqual({ xPct: 0.1, yPct: 0.1 });
+    expect(bent!.points[12]!.xPct).toBeCloseTo(0.3);
+    expect(bent!.points[12]!.yPct).toBeCloseTo(0.2);
+    expect(bent!.points[24]).toEqual({ xPct: 0.6, yPct: 0.1 });
     expect(fromSurvey({ shape: "text", text: "A", box: open, style: { fontSize: 3 } })?.text?.fontSizePx).toBe(6);
   });
 

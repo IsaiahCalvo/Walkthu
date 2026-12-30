@@ -127,6 +127,23 @@ describe("a mark in the library", () => {
     if (was.counter) expect(counter).toMatchObject({ seriesId: "series-1", displayNumber: 4, seriesName: "Doors", pointerAngle: 225 });
   });
 
+  it("keeps the bend and the number of a line measured in Survey, and the number of a measured arrow", async () => {
+    const { payload } = libraryPayloadFromMarks([samples.measurement!], page)!;
+    const object = (payload.items[0] as unknown as { object: unknown }).object as { left: number; top: number; width: number; data: Record<string, unknown>; tool?: string };
+    const point = { x: page.width / 2, y: page.height / 2 };
+
+    object.tool = "arrow";
+    const [arrow] = (await marksFromLibrary(payload, { point, page })).marks;
+    expect(arrow!.stroke).toMatchObject({ shape: { kind: "line" }, measure: { kind: "length", label: "Run" } });
+    delete object.tool;
+
+    object.data.midpoint = { x: object.left + object.width / 2, y: object.top + 40 };
+    const [bent] = (await marksFromLibrary(payload, { point, page })).marks;
+    expect(bent!.stroke).toMatchObject({ shape: { kind: "polyline" }, measure: { kind: "polylength", label: "Run" } });
+    expect(bent!.stroke.points).toHaveLength(25);
+    expect(normalizeAnnotationStroke(bent!.stroke).ok).toBe(true);
+  });
+
   it.each(["top", "middle", "bottom"] as const)("keeps a callout's words at the %s", async (verticalAlign) => {
     const box = mark(boxRing(200, 200, 100, 80), { text: { kind: "callout", value: "See", fontSizePx: 16, format: { verticalAlign } } });
     const { placed } = await there([{ kind: "pen", stroke: withCalloutLeader(box.stroke, at(100, 120), page.width, page.height, at(160, 170)) }]);
