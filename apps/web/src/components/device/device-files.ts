@@ -15,16 +15,37 @@ export const DAMAGED_PDF = "Walkthru can’t read that PDF. It may be damaged. O
 export const NOT_KEPT = "This browser would not keep the file. Free some space, or leave private browsing, and try again.";
 export const NOT_READ = "Walkthru couldn’t read that file. Try again.";
 
-export function isPdfPick(file: Pick<File, "name" | "type">): boolean {
-  return file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+/** What the no-account Home takes: a PDF, and what Walkthru can turn into one, as Survey does (KAL-1016). */
+export const DEVICE_PLAN_ACCEPT = "application/pdf,.pdf,.vsdx,.jpg,.jpeg,.png,.webp,.heic,.heif";
+
+export function isPlanPick(file: Pick<File, "name" | "type">): boolean {
+  return file.type === "application/pdf" || /\.(pdf|vsdx|jpe?g|png|webp|heic|heif)$/i.test(file.name);
 }
 
-/** What was left out of a pick or a drop, or null when all were PDFs. */
+/** The picked plan as a PDF, the one kind this device keeps. A PDF comes back untouched. */
+export async function planAsPdf(picked: File): Promise<{ file: File } | { error: string }> {
+  if (picked.size === 0) return { error: EMPTY_FILE };
+  if (picked.type === "application/pdf" || /\.pdf$/i.test(picked.name)) return { file: picked };
+  if (picked.size > DEVICE_WALKTHROUGH_MAX_BYTES) return { error: `This file is over ${MAX_MB} MB, the most this browser keeps in one file.` };
+  try {
+    const { planToStore } = await import("@/lib/plan-to-store");
+    const plan = await planToStore(picked);
+    if ("error" in plan || /\.pdf$/i.test(plan.file.name)) return plan;
+    const { picturePlanPdf } = await import("@/lib/pdf-export/picture-plan");
+    const format = /\.png$/i.test(plan.file.name) ? "png" : "jpeg";
+    const bytes = await picturePlanPdf(new Uint8Array(await plan.file.arrayBuffer()), format);
+    return { file: new File([bytes as BlobPart], picked.name.replace(/\.[^.]*$/, ".pdf"), { type: "application/pdf" }) };
+  } catch {
+    return { error: NOT_READ };
+  }
+}
+
+/** What was left out of a pick or a drop, or null when all could be added. */
 export function skippedFilesText(skipped: readonly Pick<File, "name">[]): string | null {
   if (skipped.length === 0) return null;
   return skipped.length === 1
-    ? `Only PDFs can be added. “${skipped[0].name}” was skipped.`
-    : `Only PDFs can be added. ${skipped.length} files were skipped.`;
+    ? `Only PDFs, photos and Visio drawings can be added. “${skipped[0].name}” was skipped.`
+    : `Only PDFs, photos and Visio drawings can be added. ${skipped.length} files were skipped.`;
 }
 
 /** Why pdf.js refused the file, or null when the trouble says nothing about

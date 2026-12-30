@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "8320285ad2fc3d9b5bde316b56974e85f81099fa",
+  "surveyCommit": "2983d60751b017e5e4378aec125a9200c1edb273",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -492,7 +492,7 @@
     "src/utils/visio/safe-unzip.ts": "03ea635e8bba3ae9ae807417b984c181d5b9940a5555b6f3effec7630b1516b0",
     "src/utils/visio/svg-xml.ts": "b1521a6fab975af3e16f7003e9663558e32fc4ca619d948f67b59c2c997422ad",
     "src/utils/visio/visio-geometry.ts": "751c9d62d25158f2bc34d66689640ae645725cb44853d941baf63d268a8c5588",
-    "src/utils/visio/visio-page-import.ts": "4d0657af990b4b6c1c2f33090f632e23a7c87e0dc0fbea2e24f56640d3d680d8",
+    "src/utils/visio/visio-page-import.ts": "331b94aa5f8ee7cd538dfed5d2fb33bd4aaffefa7906cd296800b2cb8f5d57e5",
     "src/utils/visio/visio-read.ts": "78ef7042db8e9419f0b5bc7b81063b4b0fb2df5c62445e1919a422a08ea3ded1",
     "src/utils/wheelTail.js": "ce8d7a957ed29c86305b7a54b59897f566dd21f45cbd742433d9ce5d9063ba3c",
     "src/utils/workspaces.js": "e4fc6bf77fd039bc0b6f07ecd0f8a016666631d0abfd959deceb248856d3f46e",

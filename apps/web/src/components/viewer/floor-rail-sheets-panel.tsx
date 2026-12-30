@@ -338,7 +338,7 @@ type MenuState = {
 
 // What a new plan upload takes (the same as Home's and the empty walk's).
 const PLAN_FILE_ACCEPT =
-  "application/pdf,image/png,image/jpeg,image/heic,image/heif,.vsdx,.pdf,.png,.jpg,.jpeg,.heic";
+  "application/pdf,image/png,image/jpeg,image/webp,image/heic,image/heif,.vsdx,.pdf,.png,.jpg,.jpeg,.webp,.heic";
 
 type MenuRow = { icon: RailIconName; label: string; onClick: () => void; off?: boolean; danger?: boolean };
 
