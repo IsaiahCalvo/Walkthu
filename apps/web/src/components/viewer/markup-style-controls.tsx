@@ -1277,12 +1277,16 @@ export function LineEndsSample({
   width = 32,
   height = 20,
   strokeWidth = 1.4,
+  dash,
+  cap = "round",
 }: {
   start?: ArrowheadStyle;
   end?: ArrowheadStyle;
   width?: number;
   height?: number;
   strokeWidth?: number;
+  dash?: string;
+  cap?: "round" | "butt";
 }) {
   const y = height / 2;
   // A slash crosses the end by 3.59 line widths and its cap.
@@ -1293,7 +1297,7 @@ export function LineEndsSample({
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
       {from && to ? (
-        <line x1={from.x} y1={y} x2={to.x} y2={y} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" />
+        <line x1={from.x} y1={y} x2={to.x} y2={y} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap={cap} strokeDasharray={dash} />
       ) : null}
       {pathArrowheads([left, right], start, end, strokeWidth, null).map((part, index) =>
         part.type === "circle" ? (
