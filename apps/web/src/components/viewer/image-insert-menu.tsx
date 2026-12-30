@@ -5,14 +5,13 @@ import { createPortal } from "react-dom";
 import {
   DIALOG_BODY,
   DIALOG_CARD,
-  DIALOG_CLOSE,
   DIALOG_FOOT,
   DIALOG_HEAD,
   DIALOG_TITLE,
   buttonClass,
 } from "@/components/dialog-look";
+import { DialogCloseButton } from "@/components/dialog-close-button";
 import { DialogScrim } from "@/components/dialog-presence";
-import { CloseIcon } from "@/components/ui/action-icons";
 import { pickImageToInsert, requestInsertImage } from "@/lib/inserted-image";
 import { AnchoredLayer, DismissBarrier } from "./markup-style-controls";
 import { MaskedToolIcon } from "./masked-tool-icon";
@@ -261,9 +260,7 @@ function CameraDialog({
       <div role="dialog" aria-modal="true" aria-label="Take photo" data-testid="image-camera-dialog" data-state={state} className={`${DIALOG_CARD} max-w-[520px]`}>
         <div className={DIALOG_HEAD}>
           <h2 className={DIALOG_TITLE}>Take photo</h2>
-          <button type="button" aria-label="Close" className={DIALOG_CLOSE} onClick={onClose}>
-            <CloseIcon />
-          </button>
+          <DialogCloseButton onClick={onClose} />
         </div>
         <div className={DIALOG_BODY}>
           <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[8px] bg-[var(--paper-deep)]">
