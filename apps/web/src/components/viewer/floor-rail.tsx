@@ -434,7 +434,7 @@ export function FloorRail({
           pageActions={pageActions}
         />
       </div>
-      <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+      <div className={activeTab === "search" ? "search-drawer flex min-h-0 flex-1 flex-col" : "hidden"}>
         {!deviceFile && nodeTypes && onJumpToNode ? (
           <div role="group" aria-label="Search in" className="mx-2 mt-2 flex overflow-hidden rounded border phone:mx-4 border-[var(--border)]">
             {["PDF text", "Nodes"].map((label, index) => (

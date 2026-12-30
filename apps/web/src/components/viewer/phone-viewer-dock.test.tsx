@@ -303,14 +303,14 @@ describe("the look (phone-viewer-dock.css, phone-sheet.css)", () => {
     new RegExp(`(?:^|\\n\\s*\\n|\\}\\s*|\\*\\/\\s*)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
 
   it("a drawer takes back the dock's height while you type, and its panel scrolls as one piece when it is short", () => {
-    const typing = rule(sheetCss, 'html[data-phone-dock][data-keyboard-open="true"] .phone-sheet[data-detent="standard"]');
-    expect(typing).toMatch(/height: min\(448px/);
+    const typing = rule(sheetCss, 'html[data-phone-dock][data-keyboard-open="true"] .phone-sheet[data-detent="full"]');
+    expect(typing).toMatch(/height: calc\(var\(--app-viewport-height, 100dvh\) - 8px/);
     expect(typing).not.toMatch(/phone-dock-bar/);
     const panels = readFileSync(join(__dirname, "survey-panels.css"), "utf8");
     const short = panels.slice(panels.indexOf("@media (max-height: 499px)"));
     for (const from of ["", 'html[data-keyboard-open="true"] ']) {
-      expect(short).toContain(`${from}.mobile-pdf-sheet :is(.markups-panel, .mark-library, .dh-panel--phone) {`);
-      expect(short).toContain(`${from}.mobile-pdf-sheet :is(.markups-panel__list, .mark-library__body, .dh-body) {`);
+      expect(short).toContain(`${from}.mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) {`);
+      expect(short).toContain(`${from}.mobile-pdf-sheet :is(.markups-panel__list, .mark-library__body, .mobile-search-panel__results, .dh-body) {`);
     }
   });
 

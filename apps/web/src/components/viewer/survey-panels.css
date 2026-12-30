@@ -572,22 +572,24 @@
    all and History showed one. The panel scrolls as one piece there, and its
    list takes the height its rows need. */
 @media (max-height: 499px) {
-  .mobile-pdf-sheet :is(.markups-panel, .mark-library, .dh-panel--phone) {
+  .mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) {
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  .mobile-pdf-sheet :is(.markups-panel, .mark-library, .dh-panel--phone) > * { flex: none; }
-  .mobile-pdf-sheet :is(.markups-panel__list, .mark-library__body, .dh-body) {
+  .mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) > * { flex: none; }
+  .mobile-pdf-sheet .search-drawer .survey-panel { height: auto; }
+  .mobile-pdf-sheet :is(.markups-panel__list, .mark-library__body, .mobile-search-panel__results, .dh-body) {
     min-height: auto;
     overflow: visible;
   }
 }
-html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel, .mark-library, .dh-panel--phone) {
+html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel, .mark-library, .dh-panel--phone) > * { flex: none; }
-html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel__list, .mark-library__body, .dh-body) {
+html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) > * { flex: none; }
+html[data-keyboard-open="true"] .mobile-pdf-sheet .search-drawer .survey-panel { height: auto; }
+html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel__list, .mark-library__body, .mobile-search-panel__results, .dh-body) {
   min-height: auto;
   overflow: visible;
 }
