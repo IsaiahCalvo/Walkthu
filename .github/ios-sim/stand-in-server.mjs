@@ -330,7 +330,7 @@ const switches = {
   },
   online() {
     up();
-    if (ANDROID) return void phone("svc wifi enable; svc data enable");
+    if (ANDROID) return void phone("svc wifi enable; svc data enable; cmd wifi connect-network AndroidWifi open");
     internetUp();
   },
 };

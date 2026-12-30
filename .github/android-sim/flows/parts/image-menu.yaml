@@ -1,0 +1,12 @@
+# Insert, then Image: its small menu is open.
+appId: host.exp.exponent
+---
+- runFlow:
+    when:
+      notVisible: "Image.*"
+    commands:
+      - tapOn: "Insert"
+- tapOn: "Image.*"
+- extendedWaitUntil:
+    visible: "Take photo"
+    timeout: 20000

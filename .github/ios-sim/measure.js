@@ -8,6 +8,8 @@
 //   page   where page 1 sits, and whether it has any ink (a page opened a
 //          second time must show again, at the same height)
 //   tap    how long a tap took to reach the app
+//   picked what the phone handed over for a picked photo, and whether it opens
+//   photos how many pictures stand on the pages
 (() => {
   const report = (kind, data) =>
     fetch("/measure", { method: "POST", keepalive: true, body: JSON.stringify({ kind, ...data }) }).catch(() => {});
@@ -151,6 +153,19 @@
     if (JSON.stringify(now) !== seen) report("page", now);
     seen = JSON.stringify(now);
   }, 1000);
+
+  document.addEventListener("click", ({ target }) => {
+    if (target instanceof HTMLInputElement && target.type === "file") target.addEventListener("change", () => {
+      for (const file of target.files ?? []) void createImageBitmap(file).then(({ width, height }) => `${width}x${height}`, String)
+        .then((opens) => report("picked", { name: file.name, type: file.type, size: file.size, opens }));
+    }, { once: true, capture: true });
+  }, true);
+  let photos = 0;
+  setInterval(() => {
+    const now = document.querySelectorAll("svg[data-stroke-layer-page] image").length;
+    if (now !== photos) report("photos", { count: now });
+    photos = now;
+  }, 500);
 
   let down = 0;
   addEventListener("pointerdown", () => { down = performance.now(); }, true);

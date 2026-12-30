@@ -4,6 +4,7 @@ import "./app/globals.css";
 import "./app/phone-fields.css";
 import "./app/project-page.css";
 import { SpaApp } from "./SpaApp";
+import { installAndroidCameraAsk } from "./lib/android-camera-ask";
 import { hearBack } from "./lib/back-layer";
 import { installMenuExits } from "./lib/exit-copy";
 import { installInputKindTracker } from "./lib/input-kind";
@@ -27,6 +28,7 @@ function render() {
 
 function renderInNativeShell() {
   installNativeShellWindow(window);
+  installAndroidCameraAsk(window);
   // Inside Walkthru's phone app (KAL-966): take native's session before
   // the first data request, which reads the sign-in cookie.
   void import("./utils/supabase/client")

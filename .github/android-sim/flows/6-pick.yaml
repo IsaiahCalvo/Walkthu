@@ -1,5 +1,6 @@
-# Files off the phone: a photo goes on the page, and a PDF opens, both through
-# Android's own pickers.
+# Photos off the phone: the first Take photo makes Android ask for the camera,
+# the picture taken lands on the page, and one picked from the phone's own
+# photos does too.
 appId: host.exp.exponent
 name: 6-pick
 ---
@@ -17,43 +18,56 @@ name: 6-pick
     timeout: 2000
 - takeScreenshot: 6-insert
 - tapOn: "Image.*"
-- waitForAnimationToEnd:
-    timeout: 5000
+- extendedWaitUntil:
+    visible: "Take photo"
+    timeout: 20000
 - takeScreenshot: 6-image-picker
-- tapOn: "Upload image"
+- tapOn: "Take photo"
+- extendedWaitUntil:
+    visible: "(While using the app|Only this time|Allow)"
+    timeout: 30000
+- takeScreenshot: 6-camera-asks
+- tapOn: "(While using the app|Allow)"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: 6-camera
+# A slow phone answers late: the page then says to tap once more.
+- runFlow:
+    when:
+      visible: "The camera is ready.*"
+    commands:
+      - runFlow: parts/image-menu.yaml
+      - tapOn: "Take photo"
+# The camera app's own first questions.
+- tapOn:
+    text: "(NEXT|Next|Got it|While using the app)"
+    optional: true
+- extendedWaitUntil:
+    visible: "(Shutter.*|Take picture)"
+    timeout: 60000
+- takeScreenshot: 6-camera-app
+- tapOn: "(Shutter.*|Take picture)"
+- extendedWaitUntil:
+    visible: "(Done|OK)"
+    timeout: 40000
+- takeScreenshot: 6-taken
+- tapOn: "(Done|OK)"
+- extendedWaitUntil:
+    visible: "Insert"
+    timeout: 40000
 - waitForAnimationToEnd:
     timeout: 8000
+- takeScreenshot: 6-photo-taken-on-page
+- runFlow: parts/image-menu.yaml
+- tapOn: "Upload image"
+- extendedWaitUntil:
+    visible: "(Photo taken|IMG_0001).*"
+    timeout: 40000
 - takeScreenshot: 6-upload
-- tapOn:
-    text: "(Photo taken|IMG_0001).*"
-    optional: true
+- tapOn: "(Photo taken|IMG_0001).*"
+- extendedWaitUntil:
+    visible: "Insert"
+    timeout: 40000
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: 6-photo-on-page
-- runFlow:
-    when:
-      notVisible: "Take photo"
-    commands:
-      - tapOn:
-          text: "Image.*"
-          optional: true
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    text: "Take photo"
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 8000
-- takeScreenshot: 6-camera
-- tapOn:
-    text: "(While using the app|Allow)"
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 8000
-- takeScreenshot: 6-camera-2
-- tapOn:
-    text: "(Shutter.*|Take photo|Take picture)"
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 8000
-- takeScreenshot: 6-taken

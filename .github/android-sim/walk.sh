@@ -27,6 +27,17 @@ adb push .github/ios-sim/plan-page.jpg /sdcard/DCIM/Camera/IMG_0001.jpg 2> /dev/
 for f in "/sdcard/Download/Site plan.pdf" /sdcard/DCIM/Camera/IMG_0001.jpg; do
   adb shell "am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://$f'" > /dev/null
 done
+# The photo as the phone keeps it and as it hands it over: the same bytes.
+md5sum .github/ios-sim/plan-page.jpg; adb shell "ls -ln /sdcard/DCIM/Camera; md5sum /sdcard/DCIM/Camera/IMG_0001.jpg"
+adb shell "content query --uri content://media/external/images/media --projection _id:_data:_size:mime_type:width:height"
+# Some test phones start with no internet, and then none comes back in flow 4.
+online() { adb shell dumpsys connectivity | grep -q "NetworkAgentInfo.*&VALIDATED"; }
+for i in $(seq 1 20); do
+  online && break
+  [ $((i % 7)) -eq 0 ] && adb shell "svc wifi disable; svc wifi enable; cmd wifi connect-network AndroidWifi open" > /dev/null
+  sleep 3
+done
+online && echo "phone online after $i looks" || echo "phone has no internet"
 # The phone's own log from here on: it keeps only the last seconds itself.
 adb logcat -G 8M; adb logcat '*:I' > "$OUT/logcat.txt" 2>&1 &
 adb shell dumpsys webviewupdate | grep -i "current webview" | tee "$OUT/device.txt"
@@ -47,6 +58,9 @@ for flow in .github/android-sim/flows/*.yaml; do
   adb exec-out screencap -p > "$d/end.png"
   [ $rc -ne 0 ] && failed="$failed $name"
 done
+# Flow 6 takes a photo and picks one: both must stand on the page, and open.
+grep -E '"kind":"(picked|photos)"' "$OUT/measure.jsonl" | tail -20
+if [ "$(grep -c '"kind":"picked".*"opens":"[0-9]*x[0-9]*"' "$OUT/measure.jsonl")" -lt 2 ]; then failed="$failed 6-photos"; fi
 # Every tool of the web app with a finger, on the plan the flows above left open.
 if [[ "$failed" != *1-sign-in* ]]; then
   adb shell am force-stop $APP
