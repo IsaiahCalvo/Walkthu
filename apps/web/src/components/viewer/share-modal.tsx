@@ -1,5 +1,6 @@
 "use client";
 
+import { forgetTeams } from "@/lib/kept-teams";
 import { useCallback, useEffect, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -93,6 +94,7 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
   const [round, setRound] = useState(0);
   useEffect(() => {
     let gone = false;
+    forgetTeams();
     void load().then((result) => {
       if (gone) return;
       if (result.ok) setAccess({ invites: result.invites, owner: result.owner ?? NO_OWNER });

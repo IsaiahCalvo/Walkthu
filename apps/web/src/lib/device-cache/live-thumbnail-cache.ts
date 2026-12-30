@@ -125,9 +125,28 @@ function announceLiveThumbnail(walkthroughId: string) {
   }
 }
 
+const heard = new Set<(walkthroughId: string) => void>();
+let stopHearing: (() => void) | null = null;
+
 /** Calls back with the walkthrough id whenever any tab stores a new picture. */
 export function onLiveThumbnailChanged(callback: (walkthroughId: string) => void) {
   if (typeof window === "undefined") return () => {};
+  // One line to the other tabs for all of Home's rows: a line each took a
+  // fifth of a second to open and shut again with 1,000 files.
+  const own = (walkthroughId: string) => callback(walkthroughId);
+  heard.add(own);
+  stopHearing ??= hearLiveThumbnails((id) => {
+    for (const tell of [...heard]) tell(id);
+  });
+  return () => {
+    heard.delete(own);
+    if (heard.size > 0) return;
+    stopHearing?.();
+    stopHearing = null;
+  };
+}
+
+function hearLiveThumbnails(callback: (walkthroughId: string) => void) {
   const onLocal = (event: Event) => {
     const id = (event as CustomEvent<{ walkthroughId?: string }>).detail?.walkthroughId;
     if (typeof id === "string") callback(id);

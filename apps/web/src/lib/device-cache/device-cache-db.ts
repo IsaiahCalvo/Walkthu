@@ -130,6 +130,24 @@ function metaKey(store: DeviceCacheStoreName, entryKey: string) {
   return `${store}|${entryKey}`;
 }
 
+/** Reads asked for in one go (Home's rows ask for one each) share one transaction. */
+const readRounds = new WeakMap<IDBDatabase, Map<DeviceCacheStoreName, IDBTransaction>>();
+
+function readTransaction(db: IDBDatabase, store: DeviceCacheStoreName): IDBTransaction {
+  let round = readRounds.get(db);
+  if (!round) {
+    round = new Map();
+    readRounds.set(db, round);
+    queueMicrotask(() => readRounds.delete(db));
+  }
+  let tx = round.get(store);
+  if (!tx) {
+    tx = db.transaction([META_STORE, store], "readonly");
+    round.set(store, tx);
+  }
+  return tx;
+}
+
 export async function readDeviceCacheEntry<T>(
   store: DeviceCacheStoreName,
   owner: string,
@@ -140,7 +158,7 @@ export async function readDeviceCacheEntry<T>(
   if (!db) return null;
   return withTimeout(
     (async () => {
-      const tx = db.transaction([META_STORE, store], "readonly");
+      const tx = readTransaction(db, store);
       const [meta, value] = await Promise.all([
         requestResult(
           tx.objectStore(META_STORE).get(metaKey(store, entryKey)) as IDBRequest<

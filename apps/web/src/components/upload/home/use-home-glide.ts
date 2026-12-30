@@ -64,7 +64,9 @@ export function useHomeGlide({
 
   if (glideKey !== committedKey.current && pending.current?.key !== glideKey) {
     const main = mainRef.current;
-    pending.current = main && canGlide(main) ? snapshot(main, sectionRef.current, glideKey, committedResults.current) : null;
+    pending.current = main && canGlide(main)
+      ? snapshot(main, sectionRef.current, glideKey, committedResults.current, committedResults.current === resultsKind)
+      : null;
   }
 
   useLayoutEffect(() => {
@@ -85,7 +87,9 @@ export function useHomeGlide({
     }
 
     const section = sectionRef.current;
-    const cards = Array.from(main.querySelectorAll<HTMLElement>("[data-home-card]"));
+    // A change of kind fades the whole list, so its cards aren't measured.
+    const fades = before.results !== resultsKind;
+    const cards = fades ? [] : Array.from(main.querySelectorAll<HTMLElement>("[data-home-card]"));
     // Measure the new layout at rest: a glide still running is not the slot.
     if (section) stopGlide(section);
     stopGlides(cards);
@@ -98,7 +102,7 @@ export function useHomeGlide({
         : { left: 0, top: 0 };
     if (section) glideBy(section, shift.left, shift.top, MOTION_MS.collapse);
 
-    if (before.results !== resultsKind) {
+    if (fades) {
       const results = resultsRef.current;
       if (results) fadeIn(results, MOTION_MS.panel);
       return;
@@ -126,11 +130,12 @@ function snapshot(
   section: HTMLElement | null,
   key: string,
   results: string,
+  withCards: boolean,
 ): Snapshot {
   // Where each thing is drawn now, a running glide included, so a second
   // change mid-glide hands over from there.
   const cards = new Map<string, Box>();
-  for (const card of main.querySelectorAll<HTMLElement>("[data-home-card]")) {
+  if (withCards) for (const card of main.querySelectorAll<HTMLElement>("[data-home-card]")) {
     cards.set(card.dataset.homeCard ?? "", boxOf(card));
   }
   const controls = new Map<string, DOMRect>();

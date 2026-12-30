@@ -19,6 +19,7 @@ import { useInputKind } from "@/lib/input-kind";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { boxDragMoveKind } from "@/vendor/survey-viewer/src/utils/boxDragMove.js";
 import { modifierMoveZone } from "./selection/group-transform";
+import type { GripPress } from "./selection/handle-pair";
 import { MoveGrip } from "./selection/move-grip";
 import { getAdaptiveSelectionHandleSpec } from "./selection/selection-handle-visibility";
 import { dashCap } from "@/lib/line-dash";
@@ -489,7 +490,10 @@ function useLayerScale(child: RefObject<HTMLElement | null>) {
   return inverseScale;
 }
 
-/** A finger's Move grip for the PDF's own picked marks, as for your own (move-grip.tsx). */
+/**
+ * A finger's Move grip for the PDF's own picked marks that have no rotate
+ * handle, as for your own (move-grip.tsx).
+ */
 export function PdfImportedAnnotationMoveGrip({
   lead,
   frames,
@@ -559,6 +563,7 @@ export function PdfImportedAnnotationSelectionBox({
   userScale = 1,
   showQuickBar = false,
   capturedHandle,
+  movable = false,
   startDrag,
   moveDrag,
   stopDrag,
@@ -582,6 +587,8 @@ export function PdfImportedAnnotationSelectionBox({
   userScale?: number;
   showQuickBar?: boolean;
   capturedHandle?: ImportedAnnotationDragMode | "point";
+  /** It can move, so a finger gets a Move grip: beside the rotate handle (KAL-1063). */
+  movable?: boolean;
   startDrag: StartDrag;
   moveDrag: DragHandler;
   stopDrag: DragHandler;
@@ -651,6 +658,17 @@ export function PdfImportedAnnotationSelectionBox({
     return undefined;
   })();
   const frameLook = { suite: true, spacingPx: resizeSpacing, phone };
+  const finger = boxDragMoveKind(useInputKind()) === "grip";
+  const grip: GripPress | null = movable && boxed && finger
+    ? {
+        onPointerDown: (event) => {
+          if (event.button === 0) startDrag(event, selectedAnnotation, "move");
+        },
+        onPointerMove: moveDrag,
+        onPointerUp: stopDrag,
+        onPointerCancel: stopDrag,
+      }
+    : null;
   return (
     <div
       ref={ref}
@@ -756,13 +774,21 @@ export function PdfImportedAnnotationSelectionBox({
         data-tip=""
         className="selection-handle-hit"
         placeKey={[selectedBox.left, selectedBox.top, frameW, frameH, selectedAnnotation.rotation, visualScale, held].join()}
-        styleAt={(above) => ({
+        // KAL-968 (Drawboard): it hangs below the frame.
+        frame={{
+          top: { x: midX, y: frameTop },
+          bottom: { x: midX, y: frameBottom },
+          offset: handleSpec.rotationOffset,
+          scale: inverseScale,
+          handleScale: visualScale,
+          phone,
+          hidden: held,
+          turn: selectedAnnotation.rotation ?? 0,
+        }}
+        grip={grip}
+        styleAt={(point) => ({
           ...rotateHandleStyle(
-            {
-              x: midX,
-              // KAL-968 (Drawboard): the rotate grabber hangs below the frame.
-              y: above ? frameTop - handleSpec.rotationOffset : frameBottom + handleSpec.rotationOffset,
-            },
+            point,
             visualScale,
             { suite: true, spacingPx: handleSpec.rotationOffset / visualScale, phone },
           ),

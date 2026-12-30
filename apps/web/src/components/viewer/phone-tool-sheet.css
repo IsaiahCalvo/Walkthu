@@ -458,26 +458,21 @@
 }
 
 /* A line's ends, as Survey's Endings (LineEndingsPicker.css on its phone
-   sheet): five 44px heads and a chevron, then all ten, five to a row. */
+   sheet): all ten heads once, two rows of five from edge to edge. */
 .phone-tool-sheet__ends {
   padding: 4px 0;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
 }
 
-.phone-tool-sheet__ends.is-all {
-  max-width: 236px;
-}
-
 .phone-tool-sheet__ends > button {
-  width: 44px;
   height: 44px;
   padding: 0;
   display: grid;
   place-items: center;
   color: var(--text-2);
-  background: transparent;
+  background: rgba(127, 127, 127, 0.1);
   border: 0;
   border-radius: var(--radius-sm);
   -webkit-tap-highlight-color: transparent;
@@ -486,7 +481,6 @@
 
 .phone-tool-sheet__ends > button.is-active {
   color: var(--accent);
-  background: rgba(127, 127, 127, 0.1);
 }
 
 .phone-tool-sheet__ends > button:active {
@@ -497,14 +491,6 @@
 .phone-tool-sheet__ends > button:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
-}
-
-.phone-tool-sheet__ends-more svg {
-  transition: transform var(--motion-state) var(--ease-state);
-}
-
-.phone-tool-sheet__ends-more[aria-expanded="true"] svg {
-  transform: rotate(180deg);
 }
 
 /* The pen types sit in their own section, at the sheet's width. */
@@ -520,8 +506,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .phone-tool-sheet__seg > button,
-  .phone-tool-sheet__ends > button,
-  .phone-tool-sheet__ends-more svg {
+  .phone-tool-sheet__ends > button {
     transition: none;
   }
 }

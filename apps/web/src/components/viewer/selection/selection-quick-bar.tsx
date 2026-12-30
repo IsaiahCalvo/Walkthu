@@ -461,7 +461,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         ? p : { left, top, maxHeight, side: next.side });
     };
     updateCardPlace();
-    // "All endings" makes its card taller.
+    // A card's height can change while it is open.
     const size = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateCardPlace);
     if (cardRef.current) size?.observe(cardRef.current);
     window.addEventListener("resize", updateCardPlace);
