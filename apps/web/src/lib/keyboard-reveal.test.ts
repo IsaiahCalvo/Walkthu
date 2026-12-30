@@ -241,12 +241,34 @@ describe("revealFocusedField", () => {
     document.body.appendChild(card);
     note.focus();
     revealFocusedField();
-    expect(card.style.translate).toBe("0 -23px");
+    // The card's foot stops 8px over the keys; the note's own box scrolls the rest.
+    expect(card.style.translate).toBe("0 -21px");
     expect(box.style.maxHeight).toBe("");
     releaseKeyboardRoom();
     expect(card.style.translate).toBe("");
     vi.unstubAllGlobals();
     card.remove();
+  });
+
+  it("never raises a Node's pop-up so far that its field goes behind the bars (KAL-1018)", () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const row = document.createElement("div");
+    row.setAttribute("data-testid", "viewer-tool-subrow");
+    row.getBoundingClientRect = () => ({ top: 45, bottom: 81, left: 0, right: 800, width: 800, height: 36, x: 0, y: 45, toJSON() {} }) as DOMRect;
+    const card = document.createElement("div");
+    card.setAttribute("data-keyboard-lifts", "");
+    card.getBoundingClientRect = () => ({ top: 89, bottom: 277, left: 0, right: 100, width: 100, height: 188, x: 0, y: 89, toJSON() {} }) as DOMRect;
+    const tag = field(92, 131);
+    card.appendChild(tag);
+    document.body.append(row, card);
+    tag.focus();
+    revealFocusedField();
+    expect(card.style.translate).toBe("0 -7px");
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    card.remove();
+    row.remove();
   });
 
   it("leaves buttons and checkboxes alone", () => {
