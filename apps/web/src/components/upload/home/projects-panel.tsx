@@ -474,8 +474,8 @@ function ProjectsPanelBody({
     { key: "rename", label: "Rename", icon: SELECT_ICONS.rename, reason: projectActionReason(entry, "rename") },
     { key: "settings", label: "Project settings", icon: <HomeIcon name="settings" /> },
     { key: "duplicate", label: "Duplicate", icon: SELECT_ICONS.duplicate, reason: viewerReason(entry) },
-    { key: "survey", label: "Send to Survey", icon: <HomeIcon name="sendToSurvey" />, line: true, reason: sendReason(entry) },
-    { key: "plot", label: "Send to Plot", icon: <HomeIcon name="sendToPlot" />, reason: sendReason(entry) },
+    { key: "survey", label: "Send to Survey", icon: <HomeIcon name="surveyApp" />, line: true, reason: sendReason(entry) },
+    { key: "plot", label: "Send to Plot", icon: <HomeIcon name="plotApp" />, reason: sendReason(entry) },
     { key: "team", label: "Manage team", icon: <HomeIcon name="users" />, line: true },
     { key: "link", label: "Get link", icon: <HomeIcon name="link" />, reason: ownerReason(entry) },
     { key: "export", label: "Export", icon: SELECT_ICONS.download, line: true },
@@ -601,6 +601,7 @@ function ProjectsPanelBody({
       <button key={app} type="button" className={`${BUTTON} ${CARD_BUTTON} ${reason ? "cursor-not-allowed! border-[var(--border-1)]! text-[var(--disabled-ink)]!" : ""}`} aria-disabled={reason ? true : undefined}
         data-plain-states={reason ? "" : undefined} data-tip={reason ?? undefined} data-tip-side="below"
         onClick={() => reason ? toast.show({ text: reason }) : send(entry, app)}>
+        <HomeIcon name={app === "plot" ? "plotApp" : "surveyApp"} size={14} />
         Send to {APP_NAMES[app]}
       </button>
     );

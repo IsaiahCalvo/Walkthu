@@ -123,7 +123,7 @@ function AppFileRow({ app, file, project, selected, busy, importing, error, onIm
       className={`home-file-row relative ${selected ? "bg-[var(--bg-elev-3)]" : ""}`}
     >
       <div className="flex min-h-11 min-w-0 items-center gap-3 pl-[46px] pr-2.5 phone:flex-wrap phone:pl-2.5 phone:gap-y-1.5 phone:py-2">
-        <span aria-hidden="true" className="grid w-10 flex-none place-items-center text-[var(--ink-muted)]"><HomeIcon name="document" size={16} /></span>
+        <span aria-hidden="true" className="grid w-10 flex-none place-items-center text-[var(--ink-muted)]"><HomeIcon name={app === "Plot" ? "plotApp" : "surveyApp"} size={16} /></span>
         <span className="line-clamp-2 min-w-0 flex-1 text-[12px] leading-[16px] text-[var(--ink)] [overflow-wrap:anywhere] phone:text-[13px] phone:font-semibold" data-tip={file.name}>{file.name}</span>
         <span className="flex flex-none items-center gap-1.5 phone:w-full phone:pl-[52px]">
           <a data-state-control="" className={BUTTON} href={openHref(app, file, project.id)} target="_blank" rel="noreferrer">Open in {app}</a>

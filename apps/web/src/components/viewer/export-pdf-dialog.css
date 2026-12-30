@@ -2,8 +2,8 @@
    the same sizes, spacing and rows. */
 .xpdf-card { width: 560px; max-width: 94vw; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); box-shadow: var(--shadow-dialog); color: var(--text-1); animation: wt-dialog-in var(--motion-dialog) var(--ease-out); }
 .xpdf-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px 18px; border-bottom: 1px solid var(--border); }
-.xpdf-head-icon { flex: none; width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
-.xpdf-head-icon svg { width: 16px; height: 16px; }
+.xpdf-head-icon { flex: none; width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-3); color: var(--text-2); }
+.xpdf-head-icon svg { width: 20px; height: 20px; }
 .xpdf-title { flex: 1; min-width: 0; }
 .xpdf-h { margin: 0; font-size: 16px; font-weight: 700; line-height: normal; letter-spacing: -0.015em; }
 .xpdf-sub { margin-top: 2px; font-size: 12px; line-height: normal; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

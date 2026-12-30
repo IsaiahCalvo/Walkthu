@@ -28,9 +28,11 @@ import {
   announceWalkthroughRename,
   listenForWalkthroughRenamesInOtherTabs,
 } from "@/lib/walkthrough-rename-sync";
+import { heldTab, TAB_LIFT_MS } from "./held-tab";
 import { TabPill } from "./tab-pill";
 import { OpenDocumentsButton, TabContextMenu, type TabMenuAction, type TabMenuPoint } from "./tab-strip-menus";
 import { useConfirmDialog } from "@/components/confirm-dialog";
+import { swallowTrailingClick } from "@/lib/dismiss-rules";
 import { askForWalkExport } from "@/lib/walk-export-request";
 import {
   cancelTabFlip,
@@ -122,10 +124,11 @@ export function TabStrip({
   // The strip is up for the whole session: send renames an earlier visit kept.
   const ownRenames = !onRename;
   useEffect(() => (ownRenames ? resumePendingWalkthroughRenames() : undefined), [ownRenames]);
+  const liftedAt = useRef(0);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, {
-      activationConstraint: { delay: 160, tolerance: 5 },
+      activationConstraint: { delay: TAB_LIFT_MS, tolerance: 5 },
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
@@ -255,7 +258,24 @@ export function TabStrip({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  function finishReorder({ active, over }: DragEndEvent) {
+  function finishReorder(event: DragEndEvent) {
+    const { active, over } = event;
+    const held = heldTab(event, performance.now() - liftedAt.current);
+    if (held === "open") {
+      showWalkthrough(String(active.id));
+      return;
+    }
+    if (held === "menu") {
+      // Under the tab, not under the finger that is still leaving the glass.
+      const tab = active.rect.current.initial;
+      const finger = (event.activatorEvent as TouchEvent).touches[0];
+      swallowTrailingClick();
+      setMenu({
+        walkthroughId: String(active.id),
+        at: { x: finger?.clientX ?? tab?.left ?? 0, y: tab?.bottom ?? finger?.clientY ?? 0, returnFocus: null },
+      });
+      return;
+    }
     if (over && active.id !== over.id) {
       flushSync(() => actions.reorderTabs(String(active.id), String(over.id)));
     }
@@ -287,7 +307,10 @@ export function TabStrip({
           sensors={sensors}
           collisionDetection={closestCenter}
           modifiers={[withinTabList]}
-          onDragStart={() => cancelTabFlip(scroller.current)}
+          onDragStart={() => {
+            liftedAt.current = performance.now();
+            cancelTabFlip(scroller.current);
+          }}
           onDragEnd={finishReorder}
         >
           <SortableContext

@@ -45,6 +45,8 @@ import { deleteModeFor, deleteReasonFor, useDocumentsBulk } from "./documents-bu
 import { useDocumentLock } from "./use-document-lock";
 import { useOfflineCopy } from "./use-offline-copy";
 import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage } from "./document-drag";
+import { BrandLogo } from "@/components/ui/brand-logo";
+import { logoOneDrive } from "@/vendor/survey-look/brandLogos";
 import { HomeRowMenu, type RowMenuAt, type RowMenuItem } from "./home-row-menu";
 import { SelectModeBar, SelectToggle, type SelectAction } from "./select-mode-bar";
 import { FileDropVeil } from "./file-drop-veil";
@@ -788,7 +790,7 @@ export function HomeIndex({
                 disabled={uploading}
                 className={BUTTON}
               >
-                <OneDriveIcon />
+                <BrandLogo logo={logoOneDrive} size={14} />
                 OneDrive
               </button>
             ) : null}
@@ -1092,20 +1094,12 @@ function SharedViewEmpty({ view, onShowAll }: { view: HomeView; onShowAll?: () =
         icon={byMe ? "share" : "users"}
         line={byMe ? "Nothing shared yet" : "Nothing shared with you yet"}
         description={byMe
-          ? "Documents you share with others show here. To share one, open its More menu and choose Share."
+          ? "Documents you share with others show here. To share one, open its More menu and choose “Invite people or copy link…”."
           : "Documents others share with you show here."}
         secondaryLabel={onShowAll ? "Show all files" : undefined}
         onSecondary={onShowAll}
       />
     </div>
-  );
-}
-
-/** Microsoft's own OneDrive mark, as Survey's button shows it (the theme
- * never paints another maker's logo). */
-function OneDriveIcon() {
-  return (
-    <img src="/brand/onedrive-logo.svg" alt="" aria-hidden="true" width={17} height={12} className="h-3 w-[17px] object-contain" />
   );
 }
 

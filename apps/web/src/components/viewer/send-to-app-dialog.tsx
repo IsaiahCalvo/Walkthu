@@ -215,7 +215,7 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
         aria-modal="true"
         aria-labelledby="send-to-app-title"
         aria-busy={sending || undefined}
-        className={`${DIALOG_CARD} max-w-[400px]`}
+        className={`${DIALOG_CARD} max-w-[420px]`}
         onSubmit={(event) => void send(event)}
       >
         <div className={DIALOG_HEAD}>
@@ -302,7 +302,6 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
                   </button>
                 </div>
               ) : null}
-              {problem ? <p role="alert" className="mt-3 text-[12px] text-[var(--danger-text)]">{problem}</p> : null}
             </>
           )}
         </div>
@@ -316,6 +315,7 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
             </>
           ) : (
             <>
+              {problem ? <p role="alert" className="mr-1 min-w-0 flex-1 text-[12px] leading-4 text-[var(--danger-text)] [overflow-wrap:anywhere]">{problem}</p> : null}
               <button type="button" className={buttonClass("ghost")} disabled={sending} onClick={onClose}>Cancel</button>
               <button type="submit" className={`${buttonClass("primary")} min-w-[104px]`} data-next-step="" disabled={!ready || sending || restoring}>
                 {sending ? <><Spinner />Sending…</> : "Send"}

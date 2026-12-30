@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-look");
 /** Survey files copied in. Each may import only a package both apps have, or a STAND_IN, so the copy runs as it is. */
-export const FILES = Object.freeze(["src/styles/suite-tokens.css", "src/styles/contrastTheme.css", "src/utils/suiteIcons.js", "src/utils/lightInkPictures.js", "src/utils/glyphOnlyButtons.js", "supabase/functions/_shared/suite/pdfOwnPictures.js"]);
+export const FILES = Object.freeze(["src/styles/suite-tokens.css", "src/styles/contrastTheme.css", "src/utils/suiteIcons.js", "src/utils/brandLogos.js", "src/utils/lightInkPictures.js", "src/utils/glyphOnlyButtons.js", "supabase/functions/_shared/suite/pdfOwnPictures.js"]);
 /** What a copied file may import: `./darkPages.js` is Walkthru's own, beside the copy. */
 const ALLOWED_IMPORTS = ["react", "./darkPages.js"];
 
@@ -174,6 +174,15 @@ export interface SuiteIconShape {
   readonly body: string;
 }
 ${names.map((name) => `export declare const ${name}: SuiteIconShape;`).join("\n")}
+`);
+  const logos = await import(pathToFileURL(path.join(MIRROR_ROOT, "brandLogos.js")).href);
+  writeFileSync(path.join(MIRROR_ROOT, "brandLogos.d.ts"), `// Types for Survey's brandLogos.js, written by scripts/sync-survey-look.mjs.
+import type { SuiteIconShape } from "./suiteIcons";
+/** Another maker's logo: an address for an <img>. */
+export interface BrandLogoPicture {
+  readonly src: string;
+}
+${Object.entries(logos).map(([name, logo]) => `export declare const ${name}: ${logo.src ? "BrandLogoPicture" : "SuiteIconShape"};`).join("\n")}
 `);
   for (const { file, text } of await toolGlyphFiles()) writeFileSync(file, text);
   console.log(`Copied ${files.length} files from Survey ${manifest.surveyCommit.slice(0, 7)}.`);

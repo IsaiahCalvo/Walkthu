@@ -3,7 +3,7 @@ import { Spinner } from "@/components/spinner";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { saveBlob } from "./export-download";
 import { isExportRunning, startRunningExport, tellExportFailed, useIsExportRunning } from "./running-exports";
-import { PresentationRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
+import { PowerPointRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
 import { useWalkFiles } from "./use-walk-files";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
@@ -49,7 +49,7 @@ export function ExportPowerPointItem({ walkthroughId, title, floors, activeFloor
   return (
     <>
       <button type="button" role="menuitem" className={SHARE_MENU_ROW} disabled={busy} aria-busy={busy} onClick={() => void run()}>
-        {busy ? <Spinner className="shrink-0" /> : <PresentationRowIcon />}
+        {busy ? <Spinner className="shrink-0" /> : <PowerPointRowIcon />}
         Export PowerPoint (.pptx)
       </button>
       {error ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{error}</p> : null}

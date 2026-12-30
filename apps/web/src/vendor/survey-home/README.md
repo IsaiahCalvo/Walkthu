@@ -14,6 +14,8 @@ follows the same rules as Survey's and Plot's:
   look (KAL-1067).
 - `paperTemplates.js` (Survey `src/home/`): the notebook, graph and music papers
   of New / Import, as line marks (KAL-1001).
+- `saveToDrive.js`, `saveToDrive.css` (Survey `src/home/`): Save to OneDrive and
+  Save to Google Drive, the one small window (KAL-1073).
 - `failureWords.js` (Survey `src/utils/`): the words for something that failed:
   what failed, why, and what to do (KAL-1003).
 - `serverReachable.js` (Survey `src/utils/`): whether the server answers, not

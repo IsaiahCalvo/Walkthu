@@ -78,10 +78,10 @@ describe("the Share menu's groups", () => {
   it("gives every row an icon, so the words line up", () => {
     const menu = openMenu();
     for (const row of menu.querySelectorAll('[role="menuitem"]')) {
-      expect(row.querySelector("svg"), (row.textContent ?? "").trim()).not.toBeNull();
+      expect(row.querySelector("svg, img"), (row.textContent ?? "").trim()).not.toBeNull();
     }
-    expect(screen.getByRole("menuitem", { name: "Send to Survey" }).querySelector('[data-icon="clipboard-check"]')).not.toBeNull();
-    expect(screen.getByRole("menuitem", { name: "Send to Plot" }).querySelector('[data-icon="drafting-compass"]')).not.toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Send to Survey" }).querySelector('[data-icon="survey-app"]')).not.toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Send to Plot" }).querySelector('[data-icon="plot-app"]')).not.toBeNull();
   });
 
   it("is as wide as its longest row, never wider than the screen", () => {

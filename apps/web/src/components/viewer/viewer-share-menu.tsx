@@ -20,8 +20,8 @@ import { ShareModal } from "./share-modal";
 import { fetchWalkFile } from "@/lib/walk-file-source";
 import { useGuestSession } from "@/lib/use-guest-session";
 import { JobFileMenuItem } from "./job-file-menu-item";
-import { SaveToOneDriveItem } from "./save-to-onedrive-item";
-import { SaveToGoogleDriveItem } from "./save-to-google-drive-item";
+import { SaveToDriveRows, type SaveDrive } from "./save-to-drive-rows";
+import { lateWindow } from "@/components/late-window";
 import { SendToAppDialog, type SendTarget } from "./send-to-app-dialog";
 import { SendToAppRows } from "./send-to-app-rows";
 import { SaveBackToOneDrive } from "./save-back-to-onedrive";
@@ -35,10 +35,13 @@ import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, useRailMenuPlace } from "./phone-rail-look";
 import "./phone-rail.css";
 import { useScrollEdges } from "./scroll-more-hint";
-import { FilePdfRowIcon, ListRowIcon, SHARE_MENU_ROW, ShareMenuSeparator, ShareRowIcon, SpreadsheetRowIcon } from "./share-menu-icons";
+import { FilePdfRowIcon, CsvRowIcon, SHARE_MENU_ROW, ShareMenuSeparator, ShareRowIcon, ExcelRowIcon } from "./share-menu-icons";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
+
+// Loaded on first use: it brings the Microsoft and Google clients.
+const SaveWalkToDrive = lateWindow(() => import("./save-walk-to-drive").then((m) => m.SaveWalkToDrive), "Couldn’t open the save window");
 
 type Props = {
   walkthroughId: string;
@@ -72,6 +75,7 @@ export function ViewerShareMenu({
   const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title, finishWhenClosed: true });
   const [exportOpen, setExportOpen] = useState(false);
   const [sendTo, setSendTo] = useState<SendTarget | null>(null);
+  const [saveTo, setSaveTo] = useState<SaveDrive | null>(null);
   const csvPending = useRef(false);
   const [pendingFormat, setPendingFormat] = useState<"xlsx" | "csv" | null>(null);
   const csvBusy = pendingFormat !== null;
@@ -189,9 +193,8 @@ export function ViewerShareMenu({
   useEffect(() => {
     if (!menuOpen) return undefined;
     return watchLightPopover({
-      // A dialog a menu item opened (Save to OneDrive), and the list its
-      // Format opens, sit outside the menu but belong to it: closing the menu
-      // would close the dialog too.
+      // A dialog a menu item opened (the live Excel workbook's) sits outside
+      // the menu but belongs to it: closing the menu would close it too.
       contains: (target) =>
         Boolean(rootRef.current?.contains(target) || target.closest("[data-share-menu-dialog], .value-select-menu")),
       close: (_event, reason) => {
@@ -246,7 +249,7 @@ export function ViewerShareMenu({
             style={rail ? { left: RAIL_MENU_LEFT } : undefined}
             className={`${rail
               ? "fixed max-w-[calc(100vw-60px)]"
-              : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))] [&_.menu-row>svg]:h-3.5 [&_.menu-row>svg]:w-3.5 [&_.menu-row>svg]:text-[var(--text-3)]"
+              : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))] [&_.menu-row>svg:not([data-logo])]:h-3.5 [&_.menu-row>svg:not([data-logo])]:w-3.5 [&_.menu-row>svg]:text-[var(--text-3)] [&_.menu-row>[data-logo]]:-m-px"
             }${rail ? " phone-rail-menu" : ""} z-[90] w-max min-w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]`}
           >
             {/* One order in all three apps, a thin line between groups: share,
@@ -286,7 +289,7 @@ export function ViewerShareMenu({
                   onClick={exportNodeList}
                   className={`${SHARE_MENU_ROW} aria-disabled:cursor-progress`}
                 >
-                  {pendingFormat === "xlsx" ? <Spinner className="shrink-0" /> : <SpreadsheetRowIcon />}
+                  {pendingFormat === "xlsx" ? <Spinner className="shrink-0" /> : <ExcelRowIcon />}
                   Export Excel (.xlsx)
                 </a>
                 {csvError?.excel ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError.words}</p> : null}
@@ -300,7 +303,7 @@ export function ViewerShareMenu({
                   onClick={exportNodeList}
                   className={`${SHARE_MENU_ROW} aria-disabled:cursor-progress`}
                 >
-                  {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <ListRowIcon />}
+                  {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <CsvRowIcon />}
                   Export node list (.csv)
                 </a>
                 {csvError && !csvError.excel ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError.words}</p> : null}
@@ -308,10 +311,7 @@ export function ViewerShareMenu({
                 <ShareMenuSeparator />
                 {/* As wide as its longest row can be, so the menu holds still when a row's words change. */}
                 <div data-share-menu-group="" className="min-w-[234px]">
-                  <SaveToOneDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title}
-                    onDone={() => setMenuOpen(false)} />
-                  <SaveToGoogleDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title}
-                    onDone={() => setMenuOpen(false)} />
+                  <SaveToDriveRows onPick={(drive) => { setMenuOpen(false); setSaveTo(drive); }} />
                   {viewOnly ? null : <SaveBackToOneDrive saveBack={saveBack} />}
                   {viewOnly ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
                 </div>
@@ -367,6 +367,19 @@ export function ViewerShareMenu({
           onExport={(choice) => pdf.exportWalk("download", choice)}
           onClose={() => {
             setExportOpen(false);
+            triggerRef.current?.focus({ preventScroll: true });
+          }}
+        />
+      ) : null}
+      {saveTo ? (
+        <SaveWalkToDrive
+          drive={saveTo}
+          walkthroughId={walkthroughId}
+          floors={floors}
+          activeFloorId={activeFloorId}
+          title={title}
+          onClose={() => {
+            setSaveTo(null);
             triggerRef.current?.focus({ preventScroll: true });
           }}
         />

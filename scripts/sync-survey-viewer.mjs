@@ -150,6 +150,7 @@ export const CONFIG = Object.freeze({
     "src/utils/permanentPdfRedaction.js",
     "src/utils/polySpline.js",
     "src/utils/productionPaperInk.js",
+    "src/utils/responsiveToolbar.js",
     "src/utils/rotateGrabberRoom.js",
     "src/utils/rotationInputHelpers.js",
     "src/utils/snapGuides.js",

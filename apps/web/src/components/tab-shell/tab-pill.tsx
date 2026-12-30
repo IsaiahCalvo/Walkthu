@@ -2,6 +2,7 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { isBrowserFingerPress } from "@/components/viewer/touch-long-press";
 import { dragGlide, useDropGlide } from "@/lib/drag-motion";
 import { useRef } from "react";
 import type { TabMenuPoint } from "./tab-strip-menus";
@@ -87,6 +88,9 @@ function DrawingTab({
       }}
       onContextMenu={(event) => {
         event.preventDefault();
+        // Android's own long press comes while the finger still holds the tab;
+        // the strip opens the menu when it lifts (held-tab.ts).
+        if (isBrowserFingerPress(event.nativeEvent)) return;
         // The Menu key already opened it; the browser's own contextmenu event
         // that follows is not a second open.
         if (performance.now() - keyboardMenuAt.current < 600) return;

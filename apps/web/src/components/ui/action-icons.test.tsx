@@ -59,7 +59,7 @@ describe("one icon for one action (SUITE-RULES, KAL-931)", () => {
     };
     // Home's "Copy to project…" takes Survey's moveTo (menuIconFor maps
     // "copy to" there); Templates' "Copy…" keeps the copy sheets.
-    for (const name of [/^Duplicate$/, /^Move/, /^Share/, /^Delete/]) {
+    for (const name of [/^Duplicate$/, /^Move/, /^(Share|Invite people)/, /^Delete/]) {
       expect(glyph(home, name), String(name)).toBeTruthy();
       expect(glyph(templates, name), String(name)).toBe(glyph(home, name));
     }

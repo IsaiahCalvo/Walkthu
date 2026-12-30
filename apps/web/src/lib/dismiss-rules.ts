@@ -47,6 +47,9 @@ export const watchLightPopover = rules.watchLightPopover as (options: WatchOptio
 /** R2: is this press on the bare page area (nothing under it)? */
 export const isBarePagePress = rules.isBarePagePress as (event: Event) => boolean;
 
+/** Something opened as the finger left: the click still to come is not a press outside it. */
+export const swallowTrailingClick = () => rules.swallowRestOfPress({ type: "pointerup" });
+
 export const hasOpenLightPopover = rules.hasOpenLightPopover as () => boolean;
 
 type OpenLayer = { contains?: (target: Element) => boolean };
