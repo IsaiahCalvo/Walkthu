@@ -13,6 +13,8 @@ import {
 } from "@/app/actions/walkthrough-upload-actions";
 import type { CameFrom } from "@/lib/suite/brought-media";
 import type { PdfFirstPagePreview } from "./pdf-first-page-preview";
+import { isServerFault } from "./server-reach";
+import { unplannedFailureWords, uploadFailureReason } from "./unplanned-failure-words";
 import { savePdfPageRastersInBackground } from "./pdf-page-rasters-background";
 import { planToStore } from "./plan-to-store";
 import { blamesTheFile, EMPTY_FILE, TOO_LARGE_FILE, UNSUPPORTED_FILE, unreadablePdfReason } from "./plan-file-words";
@@ -85,8 +87,9 @@ function putSignedUpload({
         xhr.status >= 200 && xhr.status < 300
           ? resolve()
           : reject(
-              new Error(
-                `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
+              Object.assign(
+                new Error(`Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim()),
+                { status: xhr.status },
               ),
             ),
       );
@@ -140,8 +143,11 @@ export function shownReason(reason: string | null | undefined): string {
   return reason?.trim() ? reason : SAVE_FAILED_REASON;
 }
 
-const UNREACHABLE_REASON =
-  "Couldn\u2019t reach Walkthru to save this plan. Check your connection and try again.";
+/** No plain answer came back: the server's own fault, or no way to reach it. */
+function noAnswerReason(caught: unknown): string {
+  if (isServerFault(caught)) return unplannedFailureWords("Couldn\u2019t save this plan", caught);
+  return "Couldn\u2019t reach Walkthru to save this plan. Check your connection and try again.";
+}
 
 /** A picked plan, checked and ready to send. */
 export type ReadyPlan = { file: File; preview: PdfFirstPagePreview | null };
@@ -235,6 +241,11 @@ export async function sendNewWalkthrough(
   // Step 1: Server Action creates metadata rows + returns signed upload URL.
   // A thrown server action (lost connection, server error) must end as a
   // shown failure, not leave the upload card at 0% with no way out.
+  let caught: unknown = null;
+  const noAnswer = (error: unknown) => {
+    caught = error;
+    return null;
+  };
   const prep = await createSignedUploadUrlAction({
     fileName: file.name,
     fileSize: file.size,
@@ -248,9 +259,9 @@ export async function sendNewWalkthrough(
         }
       : undefined,
     ...(ids ? { ids } : {}),
-  }).catch(() => null);
+  }).catch(noAnswer);
   if (!prep) {
-    return { ok: false, reason: newWalkFailureReason(UNREACHABLE_REASON), code: ids ? "network" : "server" };
+    return { ok: false, reason: newWalkFailureReason(noAnswerReason(caught)), code: ids ? "network" : "server" };
   }
   if (!prep.ok) {
     return { ok: false, reason: shownReason(prep.reason), code: prep.gone ? "gone" : "server" };
@@ -294,17 +305,16 @@ export async function sendNewWalkthrough(
     await putSignedUploads(uploads.filter((upload) => upload.uploadUrl), signal);
   } catch (err) {
     if (!ids) await cancelFloorAssetUploadAction(asset).catch(() => {});
-    const reason = err instanceof Error ? err.message : "Upload failed";
-    return { ok: false, reason, code: "network" };
+    return { ok: false, reason: uploadFailureReason("Couldn\u2019t upload this plan", err), code: "network" };
   }
 
   // Step 3: Server Action registers the asset (sets floors.active_asset_id).
-  const finalize = await registerFloorAssetAction(ids ? { ...asset, keepWhenRefused: true } : asset).catch(() => null);
+  const finalize = await registerFloorAssetAction(ids ? { ...asset, keepWhenRefused: true } : asset).catch(noAnswer);
   if (!finalize?.ok) {
     if (!ids) await cancelFloorAssetUploadAction(asset).catch(() => {});
     return {
       ok: false,
-      reason: finalize ? shownReason(finalize.reason) : UNREACHABLE_REASON,
+      reason: finalize ? shownReason(finalize.reason) : noAnswerReason(caught),
       code: finalize || !ids ? "server" : "network",
     };
   }
@@ -440,7 +450,7 @@ export async function uploadFloorPlanToWalkthrough({
     }).catch(() => {});
     return {
       ok: false,
-      reason: err instanceof Error ? err.message : "Upload failed",
+      reason: uploadFailureReason("Couldn\u2019t upload this plan", err),
       code: "network",
     };
   }

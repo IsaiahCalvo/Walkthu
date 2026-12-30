@@ -27,10 +27,15 @@ export const UNREACHABLE: Unreachable = {
  * opens the sign-in page and hands back nothing (action-client.ts). Read as a
  * refusal, that dropped the change waiting on this device (KAL-977).
  */
+/** The server's own fault keeps the work waiting too, but its words say so. */
+const OUR_FAULT: Unreachable = { ok: false, unreachable: true, reason: failureReason({ status: 500 }) };
+export const isServerFault = (error: unknown) =>
+  Number((error as { status?: unknown } | null | undefined)?.status) >= 500;
+
 export function orUnreachable<T>(call: Promise<T>): Promise<T | Unreachable> {
   return call.then(
     (value) => value ?? UNREACHABLE,
-    () => UNREACHABLE,
+    (error: unknown) => (isServerFault(error) ? OUR_FAULT : UNREACHABLE),
   );
 }
 

@@ -17,6 +17,7 @@ import { ShareModal } from "@/components/viewer/share-modal";
 import { isPlanLimit, planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
 import { homeList, startDocument, waitingWords } from "@/lib/start-document";
 import { desktopHooks } from "@/lib/desktop/desktop-app";
+import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 import {
   NEW_WALK_REFUSED_EVENT,
   isNewWalk,
@@ -837,11 +838,11 @@ function HomeTab({
       const kept = await keepInProjects(result.walkthroughId, projectIdsOf(walkthrough));
       showToast(kept ? { text: "Duplicated", replaces: DUPLICATE_TOAST } : { kind: "error", text: NOT_IN_PROJECT, replaces: DUPLICATE_TOAST });
       router.refresh();
-    } catch {
+    } catch (error) {
       showToast({
         kind: "error",
         replaces: DUPLICATE_TOAST,
-        text: "Couldn’t duplicate: check your connection and try again.",
+        text: unplannedFailureWords("Couldn’t duplicate the document", error),
       });
     } finally {
       duplicatingRef.current = false;

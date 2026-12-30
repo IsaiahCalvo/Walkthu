@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadFailureReason } from "@/lib/unplanned-failure-words";
 import { seekableSound } from "@/vendor/survey-viewer/src/utils/seekableSound.js";
 import {
   attachWalkthroughRecordingStoragePathAction,
@@ -159,8 +160,9 @@ export async function uploadWalkthroughRecording(args: {
           xhr.status >= 200 && xhr.status < 300
             ? settle(null)
             : settle(
-                new Error(
-                  `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
+                Object.assign(
+                  new Error(`Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim()),
+                  { status: xhr.status },
                 ),
               );
         xhr.onerror = () => settle(new Error("Upload failed — check connection."));
@@ -172,7 +174,7 @@ export async function uploadWalkthroughRecording(args: {
         xhr.send(blob);
       });
     } catch (err) {
-      const reason = err instanceof Error ? err.message : "Upload failed.";
+      const reason = uploadFailureReason("Couldn\u2019t upload the recording", err);
       // A fresh upload link is asked for on the next try, so any failed PUT
       // (a dropped connection, an expired link, a storage hiccup) can retry.
       return { ok: false, reason, retryable: true };
