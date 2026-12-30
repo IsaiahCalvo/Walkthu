@@ -31,6 +31,11 @@
 :is([disabled], [aria-disabled="true"]) .app-trash-icon { color: var(--disabled-ink); }
 .survey-panel .button-group { background: var(--surface-2); }
 .survey-panel .layers-panel .layers-panel__focus-switch { min-height: 40px; padding: 2px 4px; }
+.mobile-pdf-sheet .layers-panel .layers-panel__focus-switch { padding-inline: 0; }
+/* The Annotations list's fields on a phone, at Survey's sizes: the words you
+   type at 16px, as every phone field, and the filters at the rows' size. */
+.mobile-pdf-sheet .markups-panel__search input { font-size: 16px; }
+.mobile-pdf-sheet .markups-panel__author .pill-select--field.pill-select--sm > button { height: 40px; min-height: 40px; font-size: 14px; }
 
 /* A row's right-click menu. */
 .hub-menu {
