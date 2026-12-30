@@ -1,31 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { visibleResizeCorners } from "./selection-handle-visibility";
+import { getAdaptiveSelectionHandleSpec } from "./selection-handle-visibility";
 
-describe("visibleResizeCorners", () => {
-  it("keeps all corners when their hit targets have room", () => {
-    expect(
-      visibleResizeCorners({
-        bbox: { left: 0, top: 0, width: 30, height: 30 },
-        screenToLocalScale: 1,
-      }),
-    ).toEqual(["tl", "tr", "bl", "br"]);
+const box = (width: number, height: number, more = {}) =>
+  getAdaptiveSelectionHandleSpec({ bboxWidth: width, bboxHeight: height, screenToLocalScale: 1, ...more });
+
+describe("which grabbers a picked box shows", () => {
+  it("shows all eight with room, then the corners, then one", () => {
+    expect(box(120, 120).resizeHandles).toHaveLength(8);
+    expect(box(30, 30).corners).toEqual(["tl", "tr", "bl", "br"]);
+    expect(box(30, 30).edges).toBe(false);
+    expect(box(4, 4).corners).toEqual(["br"]);
   });
 
-  it("uses one unambiguous handle when corner targets would overlap", () => {
-    expect(
-      visibleResizeCorners({
-        bbox: { left: 0, top: 0, width: 4, height: 4 },
-        screenToLocalScale: 1,
-      }),
-    ).toEqual(["br"]);
+  it("counts zoom in", () => {
+    expect(box(20, 20, { screenToLocalScale: 2 }).corners).toEqual(["br"]);
   });
 
-  it("accounts for inverse zoom when deciding whether targets fit", () => {
-    expect(
-      visibleResizeCorners({
-        bbox: { left: 0, top: 0, width: 20, height: 20 },
-        screenToLocalScale: 2,
-      }),
-    ).toEqual(["br"]);
+  it("counts the phone's larger grabbers, so four never cover a small mark (KAL-1065)", () => {
+    // A one-line Text box on a phone: room for four small grabbers, not for four phone ones.
+    expect(box(34, 18).corners).toHaveLength(4);
+    expect(box(34, 18, { phone: true }).corners).toEqual(["br"]);
+    expect(box(34, 24, { phone: true }).corners).toHaveLength(4);
   });
 });

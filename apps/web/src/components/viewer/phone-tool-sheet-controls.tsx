@@ -16,6 +16,7 @@ import {
   normaliseQuickColour,
   swatchCheckInk,
   swatchRingColour,
+  whiteSwatchEdge,
 } from "@/vendor/survey-viewer/src/utils/quickStylePresets";
 import "@/vendor/survey-viewer/src/styles/swatches.css";
 import "./phone-tool-sheet.css";
@@ -77,7 +78,7 @@ function SheetSwatch({ color, chosen, label, onPick }: { color: string; chosen: 
       style={{ borderRadius: "50%", "--hero-swatch-ring": swatchRingColour(color) } as CSSProperties}
       onClick={onPick}
     >
-      <span className={`hero-swatch__fill${needsSwatchHairline(color) ? " has-hairline" : ""}`} style={{ background: color }}>
+      <span className={`hero-swatch__fill${needsSwatchHairline(color) ? " has-hairline" : ""}${whiteSwatchEdge(color)}`} style={{ background: color }}>
         {chosen ? (
           <span className="hero-swatch__check" style={{ color: swatchCheckInk(color) }} aria-hidden="true">
             <ChosenCheck size={12} />
@@ -140,7 +141,7 @@ export function SheetSwatchRow({
         onClick={onCustom}
       >
         {customChosen && value ? (
-          <span className={`hero-swatch__fill${needsSwatchHairline(value) ? " has-hairline" : ""}`} style={{ background: value }}>
+          <span className={`hero-swatch__fill${needsSwatchHairline(value) ? " has-hairline" : ""}${whiteSwatchEdge(value)}`} style={{ background: value }}>
             <span className="hero-swatch__check" style={{ color: swatchCheckInk(value) }} aria-hidden="true">
               <ChosenCheck size={12} />
             </span>

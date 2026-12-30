@@ -608,7 +608,7 @@ export function PdfImportedAnnotationSelectionBox({
     screenToLocalScale: inverseScale,
     padding: pad,
     alwaysAllHandles: isCloud,
-    suite: true,
+    phone,
   });
   const held = Boolean(capturedHandle);
   const modeToKey: Record<Exclude<ImportedAnnotationDragMode, "move" | "rotate">, "tl" | "mt" | "tr" | "mr" | "br" | "mb" | "bl" | "ml"> = {

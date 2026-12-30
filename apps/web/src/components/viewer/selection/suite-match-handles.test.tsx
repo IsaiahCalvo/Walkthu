@@ -141,15 +141,12 @@ describe("Nightly suite-match: zoom", () => {
   });
 
   it("measures the rotate offset with the unclamped scale, as Survey", () => {
-    const spec = (suiteOn: boolean) =>
-      getAdaptiveSelectionHandleSpec({
-        bboxWidth: 2_000,
-        bboxHeight: 2_000,
-        screenToLocalScale: 5,
-        suite: suiteOn,
-      });
-    expect(spec(false).rotationOffset).toBe(144);
-    expect(spec(true).rotationOffset).toBe(180);
+    const spec = getAdaptiveSelectionHandleSpec({
+      bboxWidth: 2_000,
+      bboxHeight: 2_000,
+      screenToLocalScale: 5,
+    });
+    expect(spec.rotationOffset).toBe(180);
   });
 });
 

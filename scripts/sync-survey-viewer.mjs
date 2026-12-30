@@ -135,6 +135,7 @@ export const CONFIG = Object.freeze({
     "src/utils/measure/realLength.js",
     "src/utils/measure/segmentCaptions.js",
     "src/utils/radioGroupKeys.js",
+    "src/utils/selectionHandleVisibility.js",
     "src/utils/moveModifier.js",
     "src/utils/nativeTextDragSelection.js",
     "src/utils/pageAnchoredControls.js",
