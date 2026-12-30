@@ -1,7 +1,7 @@
 "use client";
 
 import { useBackLayer } from "@/lib/back-layer";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import { lateWindow } from "@/components/late-window";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
@@ -208,7 +208,10 @@ export function HomeIndex({
   const ownLabels = useHomeLabels(controlledLabels ? NO_ROWS : walkthroughs, (message) => labelErrorRef.current(message));
   const labels = controlledLabels ?? ownLabels;
   const [uncontrolledQuery, setUncontrolledQuery] = useState("");
-  const query = controlledQuery ?? uncontrolledQuery;
+  const typedQuery = controlledQuery ?? uncontrolledQuery;
+  // The letter shows at once and the list follows: taking hundreds of rows
+  // away in the same breath held the letter back (KAL-1054).
+  const query = useDeferredValue(typedQuery);
   const setQuery = onQueryChange ?? setUncontrolledQuery;
   const [cardMenu, setCardMenu] = useState<WalkthroughCardMenuState | null>(null);
   // Survey's row menu Copy and Paste (KAL-907 round 5).
@@ -758,7 +761,7 @@ export function HomeIndex({
           {/* A phone in Select mode: the Select bar takes the whole of this
               row, as Survey's does. */}
           {phone && selectMode ? null : (
-            <HomeSearchField shortcut compact={phone} label="Search documents" value={query} onChange={setQuery} controlKey="search" />
+            <HomeSearchField shortcut compact={phone} label="Search documents" value={typedQuery} onChange={setQuery} controlKey="search" />
           )}
           <div className={DOCUMENT_BUTTONS}>
             {!(phone && selectMode) && (
