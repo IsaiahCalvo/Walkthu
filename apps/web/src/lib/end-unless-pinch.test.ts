@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
-import { endTypingUnlessPinch } from "./end-typing-unless-pinch";
+import { endUnlessPinch } from "./end-unless-pinch";
 
 const end = vi.fn();
 beforeEach(() => end.mockReset());
@@ -16,12 +16,12 @@ const first = { pointerType: "touch", pointerId: 1, isPrimary: true };
 const second = { pointerType: "touch", pointerId: 2, isPrimary: false };
 
 it("ends the typing at once for a mouse", () => {
-  endTypingUnlessPinch(send("pointerdown", { pointerType: "mouse", pointerId: 9, isPrimary: true }), end);
+  endUnlessPinch(send("pointerdown", { pointerType: "mouse", pointerId: 9, isPrimary: true }), end);
   expect(end).toHaveBeenCalledTimes(1);
 });
 
 it("ends it for one finger when that finger lifts", () => {
-  endTypingUnlessPinch(send("pointerdown", first), end);
+  endUnlessPinch(send("pointerdown", first), end);
   send("pointerup", { ...first, pointerId: 7 });
   expect(end).not.toHaveBeenCalled();
   send("pointerup", first);
@@ -30,25 +30,35 @@ it("ends it for one finger when that finger lifts", () => {
 });
 
 it("keeps it open for two fingers", () => {
-  endTypingUnlessPinch(send("pointerdown", first), end);
-  endTypingUnlessPinch(send("pointerdown", second), end);
+  endUnlessPinch(send("pointerdown", first), end);
+  endUnlessPinch(send("pointerdown", second), end);
   send("pointerup", first);
   send("pointerup", second);
   expect(end).not.toHaveBeenCalled();
 });
 
 it("keeps a new text box open when the page engine calls the first finger off and the second press is heard twice", () => {
-  endTypingUnlessPinch(send("pointerdown", first), end);
+  endUnlessPinch(send("pointerdown", first), end);
   const press = send("pointerdown", second);
-  endTypingUnlessPinch(press, end);
+  endUnlessPinch(press, end);
   send("pointercancel", first);
-  endTypingUnlessPinch(press, end);
+  endUnlessPinch(press, end);
   send("pointercancel", second);
   send("pointerup", first);
   send("pointerup", second);
   expect(end).not.toHaveBeenCalled();
   // The next finger, alone, still ends it.
-  endTypingUnlessPinch(send("pointerdown", { ...first, pointerId: 3 }), end);
+  endUnlessPinch(send("pointerdown", { ...first, pointerId: 3 }), end);
   send("pointerup", { ...first, pointerId: 3 });
   expect(end).toHaveBeenCalledTimes(1);
+});
+
+it("ends all that one press would end", () => {
+  const other = vi.fn();
+  const press = send("pointerdown", first);
+  endUnlessPinch(press, end);
+  endUnlessPinch(press, other);
+  send("pointerup", first);
+  expect(end).toHaveBeenCalledTimes(1);
+  expect(other).toHaveBeenCalledTimes(1);
 });
