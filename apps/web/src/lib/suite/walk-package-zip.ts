@@ -50,6 +50,7 @@ export type WalkPackageZipMedia = {
   kind: "photo" | "video" | "audio";
   capturedAtMs: number;
   storagePath: string;
+  clientId?: string | null;
 };
 
 export type WalkPackageFloorAsset = {
@@ -389,7 +390,7 @@ async function buildWalkPackageZip(
     }
     total += bytes.length;
     const fileExtension = mediaExtension(entry.storagePath, entry.kind);
-    media.push({ id: entry.id, nodeId: entry.nodeId, kind: entry.kind, capturedAtMs: entry.capturedAtMs, fileExtension });
+    media.push({ id: entry.id, nodeId: entry.nodeId, clientId: entry.clientId, kind: entry.kind, capturedAtMs: entry.capturedAtMs, fileExtension });
     files.push({ path: `media/${entry.id}.${fileExtension}`, bytes });
   }
   if (input.mediaUnreadable) {

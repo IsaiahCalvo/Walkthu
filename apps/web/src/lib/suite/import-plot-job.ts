@@ -35,6 +35,7 @@ const plotDevice = z.object({
   jobAttachments: z.array(z.unknown()).max(1000).optional().catch(undefined),
 });
 const attachment = z.object({
+  mediaId: z.string().optional().catch(undefined),
   kind: z.enum(["photo", "video", "audio"]),
   file: z.string().regex(/^media\/[A-Za-z0-9][A-Za-z0-9._-]*$/),
   bytesBase64: z.string().min(1),
@@ -175,7 +176,7 @@ function attachedMedia(entries: readonly unknown[], files: Record<string, string
       const encoded = found && plotFileText(found.bytesBase64, files);
       if (!found || !encoded || encoded.length * 0.75 > MAX_IMPORT_FILE_BYTES) throw new Error("Not a file Walkthru can keep.");
       const name = found.file.slice("media/".length);
-      return [{ kind: found.kind, file: new File([decode(encoded)], name, { type: mediaType(name, found.kind) }) }];
+      return [{ ...(found.mediaId ? { mediaId: found.mediaId } : {}), kind: found.kind, file: new File([decode(encoded)], name, { type: mediaType(name, found.kind) }) }];
     } catch {
       leftOut.media += 1;
       return [];

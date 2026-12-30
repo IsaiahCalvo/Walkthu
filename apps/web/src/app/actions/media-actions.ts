@@ -4,6 +4,7 @@ import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import { randomUUID } from "node:crypto";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import { requireUser } from "@/lib/auth";
+import { broughtClientId } from "@/lib/suite/brought-media";
 import { dbErrorReason, missingRowReason } from "@/lib/db-error-reason";
 import { resolveR2ReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
@@ -23,6 +24,8 @@ export type CreateSignedUploadUrlForPinMediaInput = {
   fileType: string;
   /** Audio only: the clip's length, so the walk's Audio total counts it. */
   durationMs?: number;
+  /** The id this file had in the job file it came with, so the app that sent it knows it again. */
+  fromMediaId?: string;
 };
 export type CreateSignedUploadUrlForPinMediaResult =
   | {
@@ -164,7 +167,7 @@ export async function createSignedUploadUrlForPinMediaAction(
     node_id: node.id,
     kind: input.kind,
     storage_path: storagePath,
-    client_id: randomUUID(),
+    client_id: broughtClientId(input.fromMediaId) ?? randomUUID(),
     captured_at_ms: Date.now(),
     created_during_recording_id: activeRecording?.id ?? null,
     ...(input.kind === "audio" && audioDurationMs(input.durationMs) !== null

@@ -1,3 +1,4 @@
+import { broughtMediaId } from "@/lib/suite/brought-media";
 import { isClosetName } from "@/lib/suite/closet-names";
 import { sortByStackOrder, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { withCounterNumbers } from "@/lib/counter-marks";
@@ -85,6 +86,8 @@ export type WalkPackagePageLocation = {
 export type WalkPackageMediaInput = {
   id: string;
   nodeId: string;
+  /** `media_assets.client_id`: says the id a file had in the job file it came with. */
+  clientId?: string | null;
   kind: "photo" | "video" | "audio";
   capturedAtMs: number;
   /** The file's ending in the package, such as "jpg" or "mp4". */
@@ -477,14 +480,19 @@ function mediaOf(
 ): Array<KvjobMedia & { nodeId: string }> {
   const out: Array<KvjobMedia & { nodeId: string }> = [];
   const seen = new Set<string>();
+  const used = new Set(media.map(({ id }) => id));
   for (const entry of media) {
     const suiteId = suiteIdByNodeId.get(entry.nodeId);
     if (!suiteId || seen.has(entry.id)) continue;
     seen.add(entry.id);
+    // One that came with a job goes back under the id it had there, so that app doesn't add it twice.
+    const brought = broughtMediaId(entry.clientId);
+    const mediaId = brought && !used.has(brought) ? brought : entry.id;
+    used.add(mediaId);
     const extension = entry.fileExtension.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
     out.push({
       nodeId: entry.nodeId,
-      mediaId: entry.id,
+      mediaId,
       kind: entry.kind,
       file: `media/${entry.id}.${extension}`,
       capturedAt: new Date(Number.isFinite(entry.capturedAtMs) ? entry.capturedAtMs : 0).toISOString(),
