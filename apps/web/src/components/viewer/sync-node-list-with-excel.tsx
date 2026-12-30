@@ -54,7 +54,7 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
         </button>
       ) : null}
       {choose && title ? (
-        <SaveDialog heading="Create a live Excel workbook" defaultName={`${title} - nodes.xlsx`}
+        <SaveDialog heading="Create a live Excel workbook" formats={[{ value: "xlsx", label: "Excel", name: `${title} - nodes.xlsx` }]}
           saveFile={sheet.chooseDestination} onSaved={() => undefined} onClose={() => setChoose(false)} />
       ) : null}
       {link ? (
