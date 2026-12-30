@@ -166,6 +166,7 @@ export function SettingsView({
       <div
         ref={cardRef}
         role="dialog"
+        data-own-letter-spacing=""
         aria-modal="true"
         aria-labelledby="settings-dialog-title"
         onKeyDown={keepFocus}

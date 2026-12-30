@@ -520,6 +520,10 @@ html[data-theme="light"] {
 .viewer-editorial textarea,
 .viewer-editorial select {
   font-family: var(--viewer-font-sans) !important;
+}
+
+/* Settings opens over a walk too, and keeps Survey's spacing of its headings. */
+.viewer-editorial :not(:where(.pdfjsTextLayer *, [data-own-letter-spacing] *)) {
   letter-spacing: 0 !important;
 }
 
