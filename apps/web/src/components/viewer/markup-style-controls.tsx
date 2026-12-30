@@ -1289,13 +1289,13 @@ export function LineEndsSample({
   const inset = (style: ArrowheadStyle) => (style === "slash" ? Math.ceil(4.1 * strokeWidth) : 3);
   const left = { x: inset(start), y };
   const right = { x: width - inset(end), y };
-  const [from, to] = shaftBetweenHeads([left, right], start, end, strokeWidth);
+  const [from, to] = shaftBetweenHeads([left, right], start, end, strokeWidth, null);
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
       {from && to ? (
         <line x1={from.x} y1={y} x2={to.x} y2={y} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" />
       ) : null}
-      {pathArrowheads([left, right], start, end, strokeWidth).map((part, index) =>
+      {pathArrowheads([left, right], start, end, strokeWidth, null).map((part, index) =>
         part.type === "circle" ? (
           <circle key={index} cx={part.cx} cy={part.cy} r={part.r} fill="none" stroke="currentColor" strokeWidth={strokeWidth} />
         ) : (

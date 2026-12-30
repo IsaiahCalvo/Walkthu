@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ARROWHEAD_STYLES, normalizeAnnotationStroke } from "@/lib/annotation-mutation";
-import { arrowheadParts, calloutHeadParts, calloutHeadSize, pathArrowheads, shaftBetweenHeads } from "./arrowheads";
+import { arrowheadParts, calloutHeadParts, calloutHeadSize, calloutHeadStroke, pathArrowheads, shaftBetweenHeads } from "./arrowheads";
 import { cloudCommands, cloudPathData, cloudRing, isCloudStroke, sampleCloudCommands } from "./cloud";
 
 const square = [
@@ -100,6 +100,45 @@ describe("arrowheads", () => {
     const [solid] = calloutHeadParts("solidTriangle", { x: 100, y: 0 }, { x: 0, y: 0 }, 1);
     if (solid?.type !== "poly") throw new Error("expected a polygon");
     expect(Math.max(...solid.points.map((point) => point.x))).toBeCloseTo(100 + 16 / 3);
+  });
+
+  // KAL-1060: a head never takes more than 3/8 of its line, so a short arrow has a small one.
+  const headLength = (length: number, style: (typeof ARROWHEAD_STYLES)[number] = "vShape") => {
+    const [part] = pathArrowheads([{ x: 0, y: 0 }, { x: length, y: 0 }], "none", style, 2);
+    if (part?.type !== "poly") throw new Error("expected a polygon");
+    const xs = part.points.map((point) => point.x);
+    return Math.max(...xs) - Math.min(...xs);
+  };
+
+  it("grows a head with its line, then holds it", () => {
+    const sizes = [6, 12, 24, 48, 200, 400].map((length) => headLength(length));
+    for (let i = 1; i < sizes.length; i += 1) expect(sizes[i]).toBeGreaterThanOrEqual(sizes[i - 1]! - 1e-9);
+    for (const length of [6, 12, 24]) expect(headLength(length)).toBeLessThanOrEqual(length * 0.375 + 1e-9);
+    expect(headLength(12)).toBeCloseTo(headLength(6) * 2);
+    expect(headLength(400)).toBeCloseTo(headLength(200));
+  });
+
+  it("measures the whole run, not the last leg, and shows a sample at full size", () => {
+    const bent = [{ x: 0, y: 0 }, { x: 196, y: 0 }, { x: 200, y: 0 }];
+    expect(pathArrowheads(bent, "none", "vShape", 2)).toEqual(
+      pathArrowheads([{ x: 0, y: 0 }, { x: 200, y: 0 }], "none", "vShape", 2),
+    );
+    const short = [{ x: 0, y: 0 }, { x: 12, y: 0 }];
+    expect(pathArrowheads(short, "none", "vShape", 2, null)).toEqual(
+      arrowheadParts("vShape", short[1]!, short[0]!, 2),
+    );
+  });
+
+  it("keeps line between two heads", () => {
+    const line = [{ x: 0, y: 0 }, { x: 10, y: 0 }];
+    const [from, to] = shaftBetweenHeads(line, "solidTriangle", "solidTriangle", 3);
+    expect(to!.x - from!.x).toBeGreaterThan(2);
+  });
+
+  it("holds a callout's head to its leg, with a thinner outline", () => {
+    expect(calloutHeadSize(1, 1, 8)).toBeCloseTo(3);
+    expect(calloutHeadStroke([{ x: 0, y: 0 }, { x: 8, y: 0 }, { x: 90, y: 0 }], 0.5)).toBeCloseTo(0.75);
+    expect(calloutHeadStroke([{ x: 0, y: 0 }, { x: 80, y: 0 }], 0.5)).toBe(2);
   });
 });
 
