@@ -1,0 +1,109 @@
+/* A finger's room in the chrome round a drawing, Survey's way
+   (its styles/touchTargets.css). Buttons, glyphs and pills keep the computer's
+   sizes on every screen but a phone's (the outer rule is `desk:`).
+
+   1. Any screen with touch: an unseen zone grows the area a press lands on
+      into the free space round a control, never into its neighbour.
+   2. A tablet (touch first): taller bars and wider gaps, which the zones fill. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) and (not (hover: none)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5)))) {
+  @media (any-pointer: coarse) {
+    .bar-zone,
+    .rail-zone,
+    .strip-zone,
+    .head-zone,
+    .tab-close-zone,
+    .row-zone,
+    [data-testid="viewer-tool-subrow"] :is(.chrome-pill, .chrome-toggle, .chrome-text-toggle, .chrome-segmented > button) {
+      position: relative;
+    }
+
+    .bar-zone::after,
+    .rail-zone::after,
+    .strip-zone::after,
+    .head-zone::after,
+    .tab-close-zone::after,
+    .row-zone::after,
+    [data-testid="viewer-tool-subrow"] :is(.chrome-pill, .chrome-toggle, .chrome-text-toggle, .chrome-segmented > button)::after {
+      content: "";
+      position: absolute;
+    }
+
+    /* The bar's own height, and half the gap to each neighbour. */
+    .bar-zone::after {
+      inset: calc(50% - var(--chrome-bar-h) / 2) calc(var(--chrome-tool-gap) / -2);
+    }
+    [data-testid="viewer-tool-subrow"] :is(.chrome-pill, .chrome-toggle, .chrome-text-toggle)::after {
+      inset: calc(50% - var(--chrome-bar-h) / 2) -3px;
+    }
+    [data-testid="viewer-tool-subrow"] .chrome-segmented > button::after {
+      inset: calc(50% - var(--chrome-bar-h) / 2) 0;
+    }
+    [data-testid="viewer-tool-subrow"] {
+      --quick-style-hit-inset: calc(11px - var(--chrome-bar-h) / 2) calc(var(--chrome-colour-gap) / -2);
+    }
+    [data-testid="viewer-tool-subrow"] :is(.quick-style__dot, .quick-style__swatch)::after {
+      border-radius: 0;
+    }
+
+    /* Rails: 44px wide in the 48px rail, and half the gap each way. */
+    .strip-zone::after {
+      inset: -2px calc(50% - 22px);
+    }
+    .rail-zone::after {
+      inset: calc(var(--rail-zone-gap, 4px) / -2) calc(50% - 22px);
+    }
+
+    .row-zone::after {
+      inset: calc(50% - var(--chrome-bar-h) / 2) -4px;
+    }
+
+    .head-zone::after {
+      inset: calc(50% - var(--chrome-bar-h) / 2) -4px;
+    }
+    .tab-close-zone::after {
+      inset: calc(50% - 22px);
+    }
+  }
+
+  @media (pointer: coarse) {
+    html:root {
+      --chrome-bar-h: 44px;
+      --chrome-colour-gap: 18px;
+    }
+
+    /* Every row of a menu; the small ones carry their own height. */
+    [role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]) {
+      min-height: 44px !important;
+      box-sizing: border-box;
+    }
+
+    [data-testid="viewer-tool-subrow"] .quick-style--colours {
+      gap: var(--chrome-colour-gap);
+    }
+
+    /* Under your picture and History, and round the zoom and page buttons. */
+    .rail-stack {
+      gap: 22px;
+      --rail-zone-gap: 22px;
+    }
+    [data-presence-footer="collapsed"].rail-stack {
+      gap: 16px;
+      --rail-zone-gap: 16px;
+    }
+  }
+
+  /* A tablet on its side is too short for that gap. */
+  @media (pointer: coarse) and (max-height: 900px) {
+    .rail-stack:not([data-presence-footer]) {
+      gap: 14px;
+      --rail-zone-gap: 14px;
+    }
+  }
+
+  /* A 7-inch tablet held upright has no room for the wider gap between tools. */
+  @media (pointer: coarse) and (min-width: 680px) {
+    html:root {
+      --chrome-tool-gap: 12px;
+    }
+  }
+}

@@ -57,8 +57,10 @@ const OFFLINE_LABEL: Record<OfflineCopy, string> = {
 /**
  * One document's rows, in the one order all three apps use (KAL-1001):
  * Open, Details (a phone), Rename, Duplicate, Copy, Paste, Add label… / Edit
- * labels…, Download, Send to Survey, Send to Plot, Share, Move and Copy to
- * project, Lock, Make available offline, and Delete last behind a line. Each
+ * labels…, Export original, Send to Survey, Send to Plot, Invite people or copy
+ * link…, Move and Copy to project, Lock, Make available offline, and Delete last
+ * behind a line. Export original saves the plan file as it came, with no marks,
+ * so it is not called Export PDF as Survey's and Plot's rows are. Each
  * glyph is Survey's menuIconFor's; the
  * Send rows wear the app they go to (SUITE-RULES, "One icon for one thing").
  */
@@ -70,10 +72,10 @@ const ONE: Item[] = [
   { action: "clipboard-copy", label: "Copy", icon: "copy" },
   { action: "paste", label: "Paste", icon: "paste" },
   { action: "labels", label: "Add label…", icon: "tag" },
-  { action: "download", label: "Download", icon: "download" },
-  { action: "send-survey", label: "Send to Survey", icon: "sendToSurvey" },
-  { action: "send-plot", label: "Send to Plot", icon: "sendToPlot" },
-  { action: "share", label: "Share", icon: "share" },
+  { action: "download", label: "Export original", icon: "download" },
+  { action: "send-survey", label: "Send to Survey", icon: "surveyApp" },
+  { action: "send-plot", label: "Send to Plot", icon: "plotApp" },
+  { action: "share", label: "Invite people or copy link…", icon: "share" },
   { action: "move", label: "Move to project…", icon: "moveTo" },
   { action: "copy", label: "Copy to project…", icon: "moveTo" },
   { action: "lock", label: "Lock document", icon: "lock" },
@@ -85,8 +87,8 @@ const ONE: Item[] = [
 const MANY: Item[] = [
   { action: "duplicate", label: "Duplicate", icon: "duplicate" },
   { action: "labels", label: "Add labels…", icon: "tag" },
-  { action: "download", label: "Download", icon: "download" },
-  { action: "share", label: "Share", icon: "share" },
+  { action: "download", label: "Export originals", icon: "download" },
+  { action: "share", label: "Invite people or copy link…", icon: "share" },
   { action: "move", label: "Move to project…", icon: "moveTo" },
   { action: "copy", label: "Copy to project…", icon: "moveTo" },
   { action: "delete", label: "Delete", danger: true, icon: "trash" },

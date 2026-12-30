@@ -86,7 +86,7 @@ describe("Comments panel", () => {
     await waitFor(() => expect(screen.getByText(/No comments yet/)).toBeTruthy());
     // Survey's words, which fit a finger as well as a mouse (#685).
     expect(screen.getByText(/No comments yet/).textContent).toBe(
-      "No comments yet. Pick a mark and press Comment, or comment on this page.",
+      "No comments yet. Pick a mark and press Comment.Comment on this page",
     );
     act(() => requestOpenComments({ walkthroughId: W, annotationId: MARK, floorId: "f", pageIndex: 0 }));
     expect(onRequestShow).toHaveBeenCalled();
@@ -95,6 +95,20 @@ describe("Comments panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Post" }));
     await waitFor(() => expect(screen.getByText("Move this camera")).toBeTruthy());
     expect(rpc).toHaveBeenCalledWith("add_annotation_comment", expect.objectContaining({ p_annotation_id: MARK, p_body: "Move this camera" }));
+  });
+
+  it("puts the cursor back in the box when Comment is pressed again for the same mark", async () => {
+    renderPanel();
+    const ask = () => act(() => requestOpenComments({ walkthroughId: W, annotationId: MARK, floorId: "f", pageIndex: 0 }));
+    ask();
+    const box = await screen.findByLabelText<HTMLTextAreaElement>("Add a comment. Type @ to mention someone.");
+    fireEvent.change(box, { target: { value: "Move this" } });
+    box.blur();
+    expect(document.activeElement).not.toBe(box);
+    ask();
+    await waitFor(() => expect(document.activeElement).toBe(box));
+    expect(box.value).toBe("Move this");
+    expect(box.selectionStart).toBe(9);
   });
 
   it("opens a focused composer on the imported shape and restores only its thread on reload", async () => {

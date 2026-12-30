@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { walkthroughCanDelete } from "@/lib/walkthrough-read-model/delete-permissions";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import { BUTTON, BUTTON_DANGER, BUTTON_PRIMARY } from "./home-control-classes";
+import { HomeIcon } from "./home-icons";
 import type { WalkthroughCardAction } from "./walkthrough-card-menu";
 import type { Walkthrough } from "./home-types";
 
@@ -91,8 +92,8 @@ export function LinkedDocumentActions({ userId, onAction }: {
         <p className="my-1 text-[var(--ink-muted)]">These actions use the saved web copy. Sync any further changes first.</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={BUTTON_PRIMARY} disabled={busy} onClick={() => void choose("duplicate")}>Duplicate</button>
-          <button type="button" className={BUTTON} disabled={busy} onClick={() => void choose("send-survey")}>Send to Survey</button>
-          <button type="button" className={BUTTON} disabled={busy} onClick={() => void choose("send-plot")}>Send to Plot</button>
+          <button type="button" className={BUTTON} disabled={busy} onClick={() => void choose("send-survey")}><HomeIcon name="surveyApp" size={14} />Send to Survey</button>
+          <button type="button" className={BUTTON} disabled={busy} onClick={() => void choose("send-plot")}><HomeIcon name="plotApp" size={14} />Send to Plot</button>
           <button type="button" className={BUTTON_DANGER} disabled={busy || !target.can_delete}
             onClick={() => void choose("delete")}>Delete…</button>
         </div>

@@ -15,7 +15,8 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { setSignatureCardOpen, useSignatureCardOpen } from "@/vendor/survey-viewer/src/components/insertCardStore.js";
 import { AUDIO_NOTE_OPEN_EVENT } from "@/vendor/survey-viewer/src/utils/audioNote.js";
 import { ImageInsertButton } from "./image-insert-menu";
-import { PageCommentToolButton } from "./comments/page-comment-tool";
+import { PageCommentToolButton, placePageComment } from "./comments/page-comment-tool";
+import { usePagePins } from "./comments/page-pins-store";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import { MOTION_MS } from "@/lib/motion";
 import { StampPickerCard } from "./stamp-picker-card";
@@ -36,8 +37,10 @@ import {
 import { useViewerActiveState } from "./viewer-active-state";
 import { getStrokeStyleStore, textMarkOf, useStrokeStyles } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
+import { useMiddleUnderTools } from "./use-middle-under-tools";
 import { revealRailTools, revealToolStrip, useScrollEdgeFade } from "./use-scroll-edge-fade";
 import { usePhoneHeaderFit } from "./use-phone-header-fit";
+import { useToolRowPlace } from "./use-tool-row-place";
 import "./phone-rail.css";
 import type { ShapeToolId } from "./stroke-layer/shape-geometry";
 import {
@@ -90,6 +93,8 @@ import { isPickedLine, showsFillOpacity, type OpacityChannel } from "./suite-opa
 import { setLaserOn, toggleLaser, useLaserOn } from "./laser-switch";
 import { toggleRuler, useRulerOn } from "./ruler";
 import { MaskedToolIcon } from "./masked-tool-icon";
+import { OPEN_TOOL_SETTINGS_EVENT, showToolSettingsRow } from "@/vendor/survey-viewer/src/pinnedTools/toolSettingsEvent";
+import { useToolBarHidden } from "@/vendor/survey-viewer/src/utils/toolBarVisibility";
 
 export type ToolId =
   | "select"
@@ -351,7 +356,10 @@ const INSERT_TOOLS = VIEWER_TOOLS.filter((tool) => tool.id === "stamp" || INSERT
 /** What a group's button comes back to: never a tool that rides the words, nor the Counter (Survey). */
 const REMEMBERED_TEXT_TOOLS = TEXT_TOOLS.filter(({ id }) => id === "text" || id === "callout");
 const REMEMBERED_MEASURE_TOOLS = MEASURE_ROW.filter((id) => id !== "counter").map((id) => ({ id }));
-const REMEMBERED_INSERT_TOOLS = INSERT_ARMED_TOOLS.map((id) => ({ id }));
+/** Page comment stays armed too, though it rides on Pan. It comes first, as in Survey. */
+const REMEMBERED_INSERT_TOOLS: ReadonlyArray<{ id: ToolId | "page-comment" }> = [
+  { id: "page-comment" }, ...INSERT_ARMED_TOOLS.map((id) => ({ id })),
+];
 const insertTool = (id: ToolId) => INSERT_TOOLS.find((tool) => tool.id === id)!;
 
 /** The Text tools that ride the page's words, in Survey's order. */
@@ -557,7 +565,12 @@ export function ViewerToolbar({
   const lastShapeTool = useLastGroupTool(activeTool, SHAPE_TOOLS, "walkthru.last-shape-tool");
   const lastTextTool = useLastGroupTool(activeTool, REMEMBERED_TEXT_TOOLS, "walkthru.last-text-tool");
   const lastMeasureTool = useLastGroupTool(activeTool, REMEMBERED_MEASURE_TOOLS, "walkthru.last-measure-tool");
-  const lastInsertTool = useLastGroupTool(activeTool, REMEMBERED_INSERT_TOOLS, "walkthru.last-insert-tool");
+  const commentWalk = activeViewer.walkthroughId ?? null;
+  const commentReady = usePagePins((state) => commentWalk !== null && state.readyFor === commentWalk);
+  const commentArmed = usePagePins((state) => commentWalk !== null && state.armedFor === commentWalk);
+  const lastInsertTool = useLastGroupTool<ToolId | "page-comment">(
+    commentArmed ? "page-comment" : activeTool, REMEMBERED_INSERT_TOOLS, "walkthru.last-insert-tool",
+  );
   const signatureOpen = useSignatureCardOpen();
   const [stampShown, stampLeaving] = useExitPresence(activeTool === "stamp", MOTION_MS.panelExit);
   // A group's row held open on Pan until a tool is picked (Survey's toolRowHold).
@@ -766,7 +779,7 @@ export function ViewerToolbar({
   const mixedPick = !railColumn && (pickCount > 1 || pdfPaint.length > 0) && !pickedTool && !editingText;
   const selectOptionsOn = activeTool === "select" && ((!strokePicked && !pickedTool) || mixedPick || Boolean(selectedStrokeStyle?.textMark));
   const selectionButtons = (
-    <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex items-center gap-1.5">
+    <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex items-center gap-[var(--chrome-tool-gap)]">
       {SELECT_MODE_OPTIONS.map((option) => (
         <ToolButtonTooltip key={option.mode} label={`${option.label}  ${option.hint}`}>
           <button
@@ -824,6 +837,8 @@ export function ViewerToolbar({
   // when they have no room between the two sides (use-phone-header-fit.ts).
   const [headerGrid, setHeaderGrid] = useState<HTMLDivElement | null>(null);
   usePhoneHeaderFit(headerGrid, toolsInRail);
+  // Draw to Insert never move when another set of tools comes in (Survey).
+  const toolRowLeft = useToolRowPlace(headerGrid, !isPhone && !isReadonly);
   // Select's Box / Lasso / Text stand in the phone's strip, not the rail.
   const pickedTextMark = strokePicked ? selectedStrokeStyle?.textMark : undefined;
   const { wordsPicked } = useTextMarkFocus();
@@ -843,6 +858,7 @@ export function ViewerToolbar({
   // The options row scrolls sideways on a phone too: fade the side that
   // still hides options, as the tool row does (#520).
   const { ref: settingsFadeRef, style: settingsFadeStyle } = useScrollEdgeFade();
+  useMiddleUnderTools(settingsRow, toolRowLeft);
   const setSettingsRowRef = useCallback((node: HTMLDivElement | null) => {
     setSettingsRow(node);
     settingsFadeRef(node);
@@ -895,6 +911,29 @@ export function ViewerToolbar({
     setSheetTab(tab);
     setMoreFor(sheetTool);
   };
+  // A pinned tool's Settings (KAL-1066). The pin arms its tool first, so on a
+  // phone the sheet is ready for it by name. On a computer the settings are the
+  // row under the tool bar: a hidden tool bar comes back and the row is pointed
+  // at, as the Counter's strip is on a phone.
+  const [toolBarHidden, setToolBarHidden] = useToolBarHidden();
+  useEffect(() => {
+    if (!activeViewer.isActive) return undefined;
+    const onAsk = (event: Event) => {
+      const { tool, keyboard } = (event as CustomEvent<{ tool: string; keyboard: boolean }>).detail;
+      if (isPhone && tool !== "counter") {
+        setSheetTab("shape");
+        setMoreFor(tool);
+        return;
+      }
+      const hidden = !isPhone && toolBarHidden;
+      if (hidden) setToolBarHidden(false);
+      window.setTimeout(() => showToolSettingsRow(document.querySelector("[data-testid=viewer-tool-subrow]"), {
+        wash: "var(--accent-bg)", keyboard,
+      }), hidden ? 240 : 40);
+    };
+    window.addEventListener(OPEN_TOOL_SETTINGS_EVENT, onAsk);
+    return () => window.removeEventListener(OPEN_TOOL_SETTINGS_EVENT, onAsk);
+  }, [activeViewer.isActive, isPhone, setToolBarHidden, toolBarHidden]);
   const sheetIsText = sheetTool === "text" || sheetTool === "callout";
   // A box open for typing, a new one still being placed included.
   const typingBox = editingText || (textTyping && sheetIsText);
@@ -922,7 +961,15 @@ export function ViewerToolbar({
   // The rail column holds Pan, Select and the groups above the open group's
   // tools, so nothing needs bringing back there.
 
-  function openGroup(tool: ToolId, button: HTMLButtonElement, keyboard: boolean) {
+  /** On a phone a second tap on the open group closes it and goes back to Pan, as in Survey and Drawboard. */
+  function closeOpenGroup(group: NonNullable<typeof activeGroup>): boolean {
+    if (!toolsInRail || !groupLit || activeGroup !== group) return false;
+    handleClick("pan");
+    return true;
+  }
+
+  function openGroup(group: NonNullable<typeof activeGroup>, tool: ToolId, button: HTMLButtonElement, keyboard: boolean) {
+    if (closeOpenGroup(group)) return;
     handleClick(tool);
     revealGroup(button, keyboard);
   }
@@ -958,7 +1005,8 @@ export function ViewerToolbar({
         >
           <div
             data-testid="viewer-tool-row"
-            className={`flex items-center viewer-tool-groups${toolsInRail ? " flex-col gap-0" : " min-w-max gap-1.5"}${isReadonly ? " viewer-tool-groups--readonly" : ""}`}
+            style={toolRowLeft === null ? undefined : { marginLeft: toolRowLeft, marginRight: 0 }}
+            className={`flex items-center desk:mx-auto viewer-tool-groups${toolsInRail ? " flex-col gap-0" : " min-w-max gap-[var(--chrome-tool-gap)]"}${isReadonly ? " viewer-tool-groups--readonly" : ""}`}
           >
             <ToolbarToolButton
               tool={panTool}
@@ -991,9 +1039,10 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Draw"
+                    data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "draw"}
-                    onClick={(event) => openGroup(drawTool.id, event.currentTarget, event.detail === 0)}
+                    onClick={(event) => openGroup("draw", drawTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="draw-group" />
@@ -1003,9 +1052,10 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Shapes"
+                    data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "shapes"}
-                    onClick={(event) => openGroup(shapeTool.id, event.currentTarget, event.detail === 0)}
+                    onClick={(event) => openGroup("shapes", shapeTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="shapes-group" />
@@ -1015,9 +1065,10 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Text"
+                    data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "text"}
-                    onClick={(event) => openGroup(textTool.id, event.currentTarget, event.detail === 0)}
+                    onClick={(event) => openGroup("text", textTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="text-group" />
@@ -1027,16 +1078,17 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Measure"
+                    data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "measure"}
                     onClick={(event) => {
                       if (isDepthMeasureKind(measureKindForTool(measureTool.id as MeasureToolId))) {
                         // Survey never starts a tool that asks a size first: its card
                         // opens when the tool itself is picked.
-                        if (activeGroup === "measure" && groupLit) return;
+                        if (closeOpenGroup("measure") || (activeGroup === "measure" && groupLit)) return;
                         holdRow("measure");
                         revealGroup(event.currentTarget, event.detail === 0);
-                      } else openGroup(measureTool.id, event.currentTarget, event.detail === 0);
+                      } else openGroup("measure", measureTool.id, event.currentTarget, event.detail === 0);
                     }}
                     className={TOOL_BUTTON}
                   >
@@ -1047,16 +1099,31 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Insert"
+                    data-tool-group={true}
                     data-tool-switch="true"
                     aria-pressed={groupLit && activeGroup === "insert"}
-                    onClick={(event) => openGroup(lastInsertTool, event.currentTarget, event.detail === 0)}
+                    onClick={(event) => {
+                      if (lastInsertTool !== "page-comment") {
+                        openGroup("insert", lastInsertTool, event.currentTarget, event.detail === 0);
+                        return;
+                      }
+                      if (closeOpenGroup("insert") || isReadonly || (activeGroup === "insert" && groupLit)) return;
+                      // Where a page can't take a comment, the next tool of the row, as Survey's.
+                      if (!commentReady || !commentWalk) {
+                        openGroup("insert", INSERT_ARMED_TOOLS[0], event.currentTarget, event.detail === 0);
+                        return;
+                      }
+                      openInsertRow();
+                      placePageComment(commentWalk);
+                      revealGroup(event.currentTarget, event.detail === 0);
+                    }}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="insert-group" />
                   </button>
                 </ToolButtonTooltip>
                 <div className="relative flex shrink-0 items-center">
-                  <div ref={setToolSlot} className="flex items-center gap-1.5">
+                  <div ref={setToolSlot} className="flex items-center gap-[var(--chrome-tool-gap)]">
                     {selectOptionsOn && !isPhone ? (
                       <>
                         <span className="chrome-divider" aria-hidden="true" />
@@ -1080,7 +1147,7 @@ export function ViewerToolbar({
                           </button>
                         ) : null}
                         <span className="chrome-divider" aria-hidden="true" />
-                        <div className="flex items-center gap-1.5" data-chrome-strip="true" data-testid="viewer-set-tools">
+                        <div className="flex items-center gap-[var(--chrome-tool-gap)]" data-chrome-strip="true" data-testid="viewer-set-tools">
                           {/* Survey's Insert row, in its order (toolbarRows.js FIVE_GROUP_INSERT_IDS). */}
                           {activeGroup === "insert" && activeViewer.walkthroughId ? (
                             <PageCommentToolButton
@@ -1203,11 +1270,11 @@ export function ViewerToolbar({
       // A mask here also fades the bar's own fill and shows the page behind it.
       style={isPhone ? undefined : settingsFadeStyle}
       inert={textActionsOnStrip}
-      // Its tools glide to the row's new middle when a side panel opens;
-      // while they fit, the row lets them show past its new end meanwhile.
+      // Its settings stand under the tool icons, panel open or not, and give way
+      // only where a panel would cover them (.viewer-settings-row).
       data-panel-glide-unclip
       data-testid="viewer-tool-subrow"
-      className="relative flex h-[var(--chrome-bar-h)] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-[var(--kv-size-tool-bar-pad)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2 pointer-coarse:h-12"
+      className="viewer-settings-row relative flex h-[var(--chrome-bar-h)] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-[var(--kv-size-tool-bar-pad)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2"
     >
       <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
@@ -1335,9 +1402,9 @@ export function ViewerToolbar({
       // mobile-pdf-header: Survey's own cards (RailFlyout.jsx) stay below it.
       className={`viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]${activeViewer.isActive ? " mobile-pdf-header" : ""}`}
     >
-      {/* On a computer the two sides share the room, so the tools stand in the
-          middle and hold still when the recording buttons come and go. */}
-      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-[calc(var(--chrome-bar-h)-1px)] grid-cols-[auto_minmax(0,1fr)_auto] desk:grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 px-[var(--kv-size-tool-bar-pad)] phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
+      {/* On a computer use-tool-row-place.ts holds the tools where they are when
+          the set of tools changes or the recording buttons come and go. */}
+      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-[calc(var(--chrome-bar-h)-1px)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-[var(--kv-size-tool-bar-pad)] phone:h-12 phone:gap-1 phone:px-1.5">
         <div className="viewer-toolbar-history flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
@@ -1391,7 +1458,7 @@ function UndoRedoControls({
       : { canUndo: false, canRedo: false, busy: false };
 
   return (
-    <div className="flex items-center gap-1.5 phone:gap-0">
+    <div className="flex items-center gap-[var(--chrome-tool-gap)] phone:gap-0">
       {(["undo", "redo"] as const).map((direction) => {
         // A press while something saves waits its turn, so the button stays on:
         // what is being saved can be undone too.

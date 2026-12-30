@@ -133,8 +133,8 @@ export function WalkthroughPreviewPane({
         {onShare ? (
           <button
             type="button"
-            aria-label="Share"
-            data-tip="Share"
+            aria-label="Invite people or copy link"
+            data-tip="Invite people or copy link"
             data-tip-side="above"
             data-testid="walkthrough-preview-share"
             onClick={onShare}
@@ -146,8 +146,8 @@ export function WalkthroughPreviewPane({
         {onDownload ? (
           <button
             type="button"
-            aria-label="Download"
-            data-tip="Download"
+            aria-label="Export original"
+            data-tip="Export original"
             data-tip-side="above"
             data-testid="walkthrough-preview-download"
             data-home-download=""

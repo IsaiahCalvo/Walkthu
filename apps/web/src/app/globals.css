@@ -5,6 +5,7 @@
 /* Windows contrast themes, copied the same way. */
 @import "../vendor/survey-look/contrastTheme.css";
 @import "../vendor/survey-home/newImport.css";
+@import "../vendor/survey-home/saveToDrive.css";
 
 /* The suite's one phone rule (lib/phone-layout.ts, Survey's layoutMode): the
    screen's short side under 600 px and a finger as its main pointer. `phone:` and `desk:` follow the screen,
@@ -362,6 +363,8 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --chrome-control: var(--kv-size-tool-button);
   --chrome-glyph: var(--kv-size-tool-icon);
   --chrome-gap: var(--kv-size-tool-gap);
+  /* Between two tools in the bar; a tablet's is wider (tablet-touch.css). */
+  --chrome-tool-gap: var(--kv-size-tool-gap);
   --chrome-colour-btn: 22px;
   --chrome-colour-gap: 4px;
   --chrome-field-radius: 10px;
@@ -1666,10 +1669,10 @@ html[data-theme="light"] select {
 }
 /* Set on the notice itself: on the viewer it restyled every page at each tool change. */
 [data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) > [data-load-failure="compact"] {
-  --viewer-notice-subrow: 36px;
+  --viewer-notice-subrow: var(--chrome-bar-h);
 }
 
-@media (pointer: coarse), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   [data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) > [data-load-failure="compact"] {
     --viewer-notice-subrow: 48px;
   }
@@ -2562,6 +2565,10 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data
   transition: background-color var(--motion-state) var(--ease-state);
 }
 .hub-menu-row > svg { flex: none; width: 14px; height: 14px; }
+/* A logo is 2px bigger than a line icon and hangs over its slot, as in Survey's
+   menus, and it fades on a row that is off (KAL-1072). */
+.hub-menu-row > [data-logo] { flex: none; width: 16px; height: 16px; margin: -1px; }
+:is(:disabled, [aria-disabled="true"]) > [data-logo] { opacity: 0.45; }
 .hub-menu-row:not(.is-danger):not(:disabled):not([aria-disabled="true"]) > svg { color: var(--text-3); }
 .hub-menu-row.is-danger { color: var(--danger-text); }
 .hub-menu-row.is-danger > svg { color: var(--danger); }
@@ -2579,6 +2586,7 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data
 @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   .hub-menu-row { min-height: 44px; }
   .hub-menu-row > svg { width: 16px; height: 16px; }
+  .hub-menu-row > [data-logo] { width: 18px; height: 18px; }
 }
 
 /* The drop-down that picks one value (components/ui/value-select.tsx, Survey's

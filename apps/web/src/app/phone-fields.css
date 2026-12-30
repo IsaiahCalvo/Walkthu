@@ -15,4 +15,8 @@
   select {
     font-size: 16px;
   }
+  /* Survey's color picker sets its fields' size on the field itself. */
+  .phone-sheet input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]) {
+    font-size: max(16px, 1em) !important;
+  }
 }

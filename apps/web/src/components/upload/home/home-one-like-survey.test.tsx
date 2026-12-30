@@ -215,7 +215,7 @@ describe("Shared by me / Shared with me", () => {
     renderIndex({ view: "shared-by-me", walkthroughs: [rows[0], rows[2]], onViewChange });
     const empty = screen.getByTestId("home-view-empty");
     expect(within(empty).getByText("Nothing shared yet")).toBeTruthy();
-    expect(within(empty).getByText(/To share one, open its More menu and choose Share\./)).toBeTruthy();
+    expect(within(empty).getByText(/To share one, open its More menu and choose “Invite people or copy link…”\./)).toBeTruthy();
     // No "0 documents" and no Select over the notice.
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("");
     expect(screen.queryByTestId("select-mode-toggle")).toBeNull();
@@ -286,7 +286,7 @@ describe("Survey's search hint and Preview footer", () => {
     const pane = screen.getByTestId("walkthrough-preview");
     const footer = within(pane).getByTestId("walkthrough-preview-footer");
     const buttons = within(footer).getAllByRole("button");
-    expect(buttons.map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual(["Open file", "Share", "Download"]);
+    expect(buttons.map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual(["Open file", "Invite people or copy link", "Export original"]);
     expect(buttons[0].className).toContain("flex-1");
     expect(buttons[0].className).toContain("h-7");
     for (const square of buttons.slice(1)) {

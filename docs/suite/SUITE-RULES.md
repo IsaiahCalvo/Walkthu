@@ -590,9 +590,11 @@ first, in all three repos.
 | Share, with Export inside it | Top bar, right side, one button. On a phone, at the foot of the left tool rail, above More (owner 2026-12-08) | Built. Phone: the rail foot, where the hand button was; the hand's choices (Annotate with, Hold to shape) are in More | Built | Built. At the right end of the tab strip across the top (KAL-908), with Issue inside it (KAL-1071). File's Export… keeps the format picker. |
 | Pinned tools: show or hide the pinned bar | Top bar, right side, left of Share. The pin icon below. | Built | Built | No pinned tools |
 | Pin a tool | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: Survey's own bar and picker (KAL-990), with Walkthru's Node tool in the list | No pinned tools |
+| A pin's own icons: Duplicate, Unpin, Settings (KAL-1066) | Press and hold a pin, or right-click it: one row of small icons beside the bar. A press only picks the pin. Hold, then move, changes the order (a mouse just drags). Duplicate leaves the row on the copy. Settings picks the pin and opens its tool's own settings: the drawer on a phone, the settings row on a computer. What is changed there is kept by that pin alone. | Built (`PinRow` in `PinnedToolsDock.jsx`) | Built: Survey's own bar | No pinned tools |
 | Your picture and account menu | Only at the bottom left: the foot of Home's rail and the foot of an open document's left rail. Never at the top right, in any app (owner 2026-12-24, KAL-999). | Built | Built | Built |
 | Toolbars: show or hide the tool bar, make it compact, Workspaces | Left rail, at the foot, over Keyboard shortcuts (owner 2026-12-24, KAL-999) | Built (`ToolbarsMenu.jsx`) | Built: Survey's own card | Built (`src/shell/rail-foot.ts`) |
 | Keyboard shortcuts | Left rail, at the foot, under Toolbars | Built | Built | Built |
+| A document's left rail (KAL-1070) | One button for one job. Never a Home button: the Home tab does that. | Built | Built | Built. Panels that are two sides of one job share a button, with a tab for each in the panel: Blocks and Typicals, Closets and Links, Keynotes and Annotations. |
 | Home: the rail | Left: Documents, Projects, Templates; Archive and your picture at the foot. Your picture opens Survey's account menu: picture, name and email on top, then one row per place with its icon (Settings / Account, Connected Storage, Sign out). | Built | Built (KAL-917) | Built (KAL-917). Plot's Blocks and Typicals are tabs on its Templates page, beside Job templates. |
 | Get the desktop app (KAL-993) | The account menu, after Connected Storage, in a computer's browser only. It opens `/desktop-app.html`. | Built | Built | Built |
 | Home: make one | A "New" button at the top of each list card (New project, New template) | Built | New project (KAL-917) | New project, New template (KAL-917). A Block or Typical is still made inside a job. |
@@ -689,6 +691,22 @@ line is resized.
   (the source), Walkthru's copy of that file, Plot
   `src/document/drawing-geometry.ts`.
 
+### A Callout's bend
+
+KAL-1069, as Drawboard: a short leg leaves the middle of the side of the box
+that faces the tip, straight out, then one straight line runs to the tip.
+
+- The leg is 18pt, shorter when the tip is close in front of it. Beside a
+  corner it stays long, so the line never runs along the box.
+- The bend follows the box and the tip: as the box fits its words, moves or
+  changes size, and as the tip moves.
+- A bend a person drags somewhere else stays where they put it. So does the
+  bend of every older Callout.
+- The rule is one file, `calloutBend.js`: Survey holds the source
+  (`src/utils/calloutBend.js`), Walkthru
+  (`apps/web/src/vendor/survey-viewer/src/utils/`) and Plot
+  (`src/vendor/survey-feel/`) carry it byte for byte.
+
 ### Hold to shape
 
 Draw with the Pen or Highlighter, keep holding for 450ms, and the sketch turns
@@ -759,9 +777,12 @@ leaves out a row it has no use for, never moves one:
 3. Plot only: Issue Revision N…, the final PDF with its revision marked. Then
    Export PDF…, Print…, then the app's other files (PowerPoint, Excel, Visio…)
 4. Save to OneDrive…, Save to Google Drive…
-5. Download job file (.kvjob)
+5. Save a copy of this job (Plot, a .plt file), Save a copy of this document
+   (Survey and Walkthru, a .kvjob file)
 
-The word is "Export", never "Download", but for the job file.
+The word is "Export", never "Download". Row 5 says what the file is for (owner
+2026-12-30, on "Download job file" and "Save backup": what are they for?). It is
+one row, never two, and the file opens again in the app that saved it.
 
 - **Row 1** says what it does (owner 2026-12-30, KAL-1071: he pressed "Share…"
   and looked for Google Drive there). It opens Document access: people by email
@@ -772,14 +793,24 @@ The word is "Export", never "Download", but for the job file.
   project; Plot leaves it out, a job is always one document), its Project
   ("No project" first, then yours, then New project…), Cancel and Send. It says
   "Sending…" in the button and shows a failure in the window. A file sent with
-  no project is its sender's alone.
+  no project is its sender's alone. In Plot the window also has "No internet?
+  Save a file" (a .kvjob), since Survey and Walkthru can't open a .plt.
 - **Someone who can only view** (an invite as Viewer, or a public link) gets
   Export PDF… and Print…, and with an invite the other files too. Share, Send
-  and the job file stay with the people who can edit.
+  and the saved copy stay with the people who can edit.
 - **Export PDF…** opens one window: which pages, and Annotated, Flattened or
   Original where the app has them. It ends with the toast "Exported <file>". A copy
   with marks on a PDF the person brought is `X-annotated.pdf` (Survey,
   Walkthru); one with no marks, and every Plot file, is `X.pdf`.
+- **On Home and on a document's tab** a document's rows say the same: "Invite
+  people or copy link…" and "Export PDF", which saves the PDF with its marks at
+  once ("Export PDFs" for two or more). Walkthru's Home saves the plan file as
+  it came, with no marks, so its row says "Export original". The short buttons
+  on the Select bar and under a swipe say "Share". A Project's and a
+  Template's row stay "Share".
+- **The live Excel list** is one row, "Sync Excel workbook" (Walkthru, Plot),
+  with the rows that save to a drive. With no workbook yet, it asks which one,
+  or where to keep a new one.
 
 ### The New / Import window
 
@@ -802,6 +833,26 @@ screen on a phone:
 - Survey holds the source: `src/home/newImport.js` and `newImport.css`.
   Walkthru (`apps/web/src/vendor/survey-home/`) and Plot
   (`src/vendor/survey-feel/home/`) carry them byte for byte.
+
+### The save windows
+
+Owner, 2026-12-30 (KAL-1073): Save to OneDrive… and Save to Google Drive… open
+one small window, 420px wide, the same in all three apps:
+
+- The kind of file (PDF, PowerPoint…), the name with its ending beside it,
+  the pages where the app has a choice, and the folder: OneDrive › Survey. Save
+  works at once. Change opens the folders in the same window.
+- The folder picked last is kept on the device. SharePoint shows for a work
+  account only.
+- Not connected: the button connects, and what was typed stays. A problem, or
+  a name that is taken, shows beside the buttons.
+- OneDrive asks about a taken name (Save a copy, Overwrite). Google Drive
+  numbers it.
+- Send to Survey, Walkthru and Plot is 420px wide too, with its problem beside
+  the buttons and no empty gap.
+- Survey holds the source: `src/home/saveToDrive.js` and `saveToDrive.css`.
+  Walkthru (`apps/web/src/vendor/survey-home/`) and Plot
+  (`src/vendor/survey-feel/`) carry them byte for byte.
 
 ### Dialogs
 
@@ -841,6 +892,7 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Annotations | A list led by a circle, a square and a triangle | `annotations` in `src/Icons.jsx` | `markups` in `floor-rail-icons.tsx` | `annotations` in `src/shell/icons.ts` |
 | Summary | Three lines and a spark | none | `actions` in `global-workspace-rail.tsx` | none |
 | Pinned tools | Lucide `pin` | Built | `PinIcon` in `pinned-tools-toggle.tsx` | none |
+| Settings of a pinned tool | A box with a drawer at its foot and an arrow up | `openDrawer` in `src/Icons.jsx` | Survey's own | none |
 | Line, Arrow, Polyline, Polygon, Rectangle, Circle, Cloud | Survey's own tool glyphs | Survey's own | `public/survey-icons/tools/` | `src/shell/icons.ts` |
 | Share (with Export) | Lucide `share-2`: three dots joined by two lines | Built | Built | `share` in `src/shell/icons.ts` |
 | Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button is `panelRight` |
@@ -849,7 +901,27 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Arrange: what sits over what on the page | Two overlapping boxes, one brought to the front (Lucide `bring-to-front`). Never the Layers stack, which means Layers and Move to layer | `arrange` in `src/Icons.jsx`, on the mark menu | Survey's own | `bringFront` in `src/shell/menu-icons.ts` |
 | Pages | An open book | `pages` in `src/Icons.jsx` | Survey's own | `pages` in `src/shell/icons.ts` |
 | Get the desktop app | Lucide `monitor-down`: a screen with an arrow down | `monitorDown` in `src/Icons.jsx` | `monitorDown` in `home-icons.tsx` | `sMonitorDown` in `src/shell/icons.ts` |
-| Send to Survey, Send to Walkthru, Send to Plot | The app it goes to: Lucide `clipboard-check` (Survey), `footprints` (Walkthru), `drafting-compass` (Plot) | Words only where its menus show no icons | `walkthrough-card-menu.tsx` (Home card menu), `share-menu-icons.tsx` (Share menu) | To change: Send to Survey and Send to Walkthru in `src/shell/head-menus.ts` still use `share` |
+| Survey, Walkthru, Plot: wherever an app is named beside an icon (Send to…, New / Import, a project's files) | That app's own mark, as on its tab icon. Never a clipboard, footprints or a compass | `surveyApp`, `walkthruApp`, `plotApp` in `src/Icons.jsx` | `SurveyAppRowIcon` and the rest in `share-menu-icons.tsx`; `home-icons.tsx` | `surveyApp`, `walkthruApp` in `src/shell/suite-icons.ts` |
+| OneDrive, Google Drive, Google Sheets, Excel, PowerPoint, Visio, Google, Microsoft | The maker's own logo | `oneDrive`, `googleDrive`, `excel` and the rest in `src/Icons.jsx` | `BrandLogo` | `SUITE_LOGOS` in `src/shell/suite-icons.ts` |
+| A PDF, CAD or CSV file | Our own page with a band: PDF red, CAD indigo, CSV green | `filePdf`, `fileCsv` | `FilePdfRowIcon`, `CsvRowIcon` | `filePdf`, `fileCad`, `fileCsv` |
+
+### Logos
+
+Owner, 2026-12-30 (KAL-1072): "it needs to be the right icon for Survey, Plot,
+same thing for Walkthru, in all three apps", and one icon for each kind of file.
+
+- Every logo comes from one file, `src/utils/brandLogos.js`. Survey holds the
+  source: `brand/logos/` has each maker's own file, with where it came from and
+  its rules of use in the README there. `scripts/build-brand-logos.mjs` makes
+  the file; Walkthru (`apps/web/src/vendor/survey-look/`) and Plot
+  (`src/vendor/survey-feel/`) carry it byte for byte.
+- Never redraw, recolour, crop or turn a maker's logo, and never type one in by
+  hand. A new maker: get the file from the maker's own site first.
+- Adobe's PDF mark and Autodesk's marks need a licence, so PDF and CAD wear our
+  own page. Don't put theirs in.
+- A logo is drawn 2px over the icons beside it (16 in a 14 slot) and takes the
+  same room. It fades when its row is off.
+- Two rows for one maker share its logo (Export Excel, Sync Excel workbook).
 
 ## Shared words
 

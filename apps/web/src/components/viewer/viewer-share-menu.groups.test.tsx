@@ -54,7 +54,7 @@ describe("the Share menu's groups", () => {
       "Send to Survey", "Send to Plot", "|",
       "Export PDF…", "Print…", "Export PowerPoint (.pptx)", "Export Excel (.xlsx)", "Export node list (.csv)", "|",
       "Save to OneDrive…", "Save to Google Drive…", "|",
-      "Download job file (.kvjob)",
+      "Save a copy of this document",
     ]);
   });
 
@@ -78,10 +78,10 @@ describe("the Share menu's groups", () => {
   it("gives every row an icon, so the words line up", () => {
     const menu = openMenu();
     for (const row of menu.querySelectorAll('[role="menuitem"]')) {
-      expect(row.querySelector("svg"), (row.textContent ?? "").trim()).not.toBeNull();
+      expect(row.querySelector("svg, img"), (row.textContent ?? "").trim()).not.toBeNull();
     }
-    expect(screen.getByRole("menuitem", { name: "Send to Survey" }).querySelector('[data-icon="clipboard-check"]')).not.toBeNull();
-    expect(screen.getByRole("menuitem", { name: "Send to Plot" }).querySelector('[data-icon="drafting-compass"]')).not.toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Send to Survey" }).querySelector('[data-icon="survey-app"]')).not.toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Send to Plot" }).querySelector('[data-icon="plot-app"]')).not.toBeNull();
   });
 
   it("is as wide as its longest row, never wider than the screen", () => {
@@ -114,7 +114,7 @@ describe("the Share menu's groups", () => {
     it("sends the document on with an invite to edit, and leaves who it is shared with to its owner", () => {
       const list = menuFor({ mode: "edit", editInvite: true });
       expect(list.slice(0, 2)).toEqual(["Send to Survey", "Send to Plot"]);
-      expect(list.at(-1)).toBe("Download job file (.kvjob)");
+      expect(list.at(-1)).toBe("Save a copy of this document");
       expect(list).not.toContain("Invite people or copy link…");
     });
 

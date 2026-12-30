@@ -438,13 +438,6 @@ export const SAVE_FOLDER = "Walkthru";
  */
 export const UPLOAD_PIECE_BYTES = 320 * 1024 * 32;
 
-const saveSignals = new WeakMap<Uint8Array, AbortSignal>();
-
-/** Ties the next save of `bytes` to `signal`: aborting it stops that save. */
-export function stopSaveWith(bytes: Uint8Array, signal: AbortSignal) {
-  saveSignals.set(bytes, signal);
-}
-
 /**
  * Save `bytes` as a new file in OneDrive (`folder` under the drive's top).
  * A file with the same name stays; Microsoft numbers the new one.
@@ -459,7 +452,6 @@ export async function saveToOneDrive(
   }: { name: string; bytes: Uint8Array; folder?: string; signal?: AbortSignal },
   fetchImpl: typeof fetch = globalThis.fetch,
 ): Promise<{ name: string; webUrl: string | null } | { error: string; code?: string }> {
-  signal ??= saveSignals.get(bytes);
   if (signal?.aborted) return CANCELLED;
   const made = await driveCall<{ uploadUrl?: string }>(client, "driveCreate", { folder, title: name });
   if (isDriveError(made)) return made;

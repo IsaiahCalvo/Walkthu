@@ -13,6 +13,7 @@ import { DRIVE_ROW, FileIcon } from "../drive-views";
 import { BUTTON, BUTTON_PRIMARY, PAGE_COUNT } from "./home-control-classes";
 import { GoogleDriveLogo, ImportRow } from "./new-import-row";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { driveWord } from "@/vendor/survey-home/newImport.js";
 
 type Picker = { setVisible: (visible: boolean) => void };
 type PickerView = {
@@ -233,7 +234,7 @@ export function GoogleDrivePicker({ disabled, onSignIn, onPicked, onPickerVisibi
   return (
     <>
       <ImportRow ref={trigger} icon={<GoogleDriveLogo />} words="Google Drive" disabled={disabled}
-        aria-haspopup={guest ? undefined : "dialog"} side={guest ? "Sign in" : connected ? null : "Connect"}
+        aria-haspopup={guest ? undefined : "dialog"} side={driveWord({ signedIn: !guest, connected })}
         onClick={onSignIn ?? (() => launch())} />
       {open && createPortal(
         <dialog ref={dialog} aria-labelledby="google-drive-heading" className={`${DIALOG_NATIVE} w-[480px] max-h-[85dvh] overflow-hidden`} onKeyDown={keepTab}

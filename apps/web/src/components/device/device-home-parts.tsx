@@ -65,7 +65,7 @@ export function deviceMenuItems({ download = false }: { download?: boolean } = {
   return [
     { key: "open", label: "Open", icon: <HomeIcon name="document" /> },
     { key: "rename", label: "Rename", icon: <HomeIcon name="edit" /> },
-    ...(download ? [{ key: "download", label: "Download", icon: <HomeIcon name="download" /> }] : []),
+    ...(download ? [{ key: "download", label: "Export original", icon: <HomeIcon name="download" /> }] : []),
     { key: "save", label: "Sign in to save to your account", icon: <HomeIcon name="upload" /> },
     { key: "delete", label: "Delete from this device", icon: <HomeIcon name="trash" />, danger: true },
   ];
@@ -84,7 +84,7 @@ export function deviceSelectActions({ onDelete, onDownload }: {
     { key: "share", label: "Share", verb: "share", icon: SELECT_ICONS.share, ...off },
     { key: "delete", label: "Delete from this device", verb: "delete", icon: SELECT_ICONS.delete, danger: true, run: onDelete },
     ...(onDownload
-      ? [{ key: "download", label: "Download", verb: "download", icon: SELECT_ICONS.download, more: true, run: onDownload }]
+      ? [{ key: "download", label: "Export originals", verb: "download", icon: SELECT_ICONS.download, more: true, run: onDownload }]
       : []),
   ];
 }

@@ -41,6 +41,9 @@ it("connects, lists granted PDFs and downloads through sheet-sync without a Pick
 
   const onPickerVisibility = vi.fn();
   const { container } = render(<GoogleDrivePicker onPicked={picked} onPickerVisibility={onPickerVisibility} />);
+  // No word until the server has answered, then Connect, as in Survey and Plot (KAL-1067).
+  expect(screen.getByRole("button", { name: "Google Drive" })).toBeTruthy();
+  await act(async () => {});
   const connect = screen.getByRole<HTMLButtonElement>("button", { name: "Connect Google Drive" });
   expect(connect.disabled).toBe(false);
   await act(async () => {});
@@ -113,7 +116,7 @@ it("a click before the first answer never opens a sign-in tab, and an ended sign
     ? { data: null, error: { context: { status: 409, json: async () => ({ error: "Google needs you to connect again.", code: "reconnect" }) } } }
     : { data: null, error: { name: "FunctionsFetchError" } });
   render(<GoogleDrivePicker onPicked={vi.fn()} onPickerVisibility={vi.fn()} />);
-  fireEvent.click(screen.getByRole("button", { name: "Connect Google Drive" }));
+  fireEvent.click(screen.getByRole("button", { name: "Google Drive" }));
   expect(open).not.toHaveBeenCalled();
   const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
   dialog.open = true;

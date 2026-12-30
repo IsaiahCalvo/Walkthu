@@ -6,6 +6,7 @@ import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import { lockedReason } from "@/lib/walkthrough-lock-copy";
 import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import type { Walkthrough } from "./home-types";
+import { HomeIcon } from "./home-icons";
 import { useHomeToast } from "./home-toast";
 import { MoveToProjectDialog, type ProjectChangeMode } from "./move-to-project-dialog";
 import { SELECT_ICONS, type SelectAction } from "./select-mode-bar";
@@ -163,12 +164,12 @@ export function useDocumentsBulk({
         run: () => remove(docs, true),
       },
       ...(canDownload
-        ? [{ key: "download", label: "Download", verb: "download", icon: SELECT_ICONS.download, more: true, run: () => download(docs) }]
+        ? [{ key: "download", label: docs.length === 1 ? "Export original" : "Export originals", verb: "download", icon: SELECT_ICONS.download, more: true, run: () => download(docs) }]
         : []),
       ...(onLabels
         ? [{ key: "labels", label: "Add labels…", verb: "label", icon: SELECT_ICONS.label, more: true, run: (trigger?: HTMLElement) => onLabels(docs, trigger) }]
         : []),
-      { key: "export", label: "Export list (CSV)", verb: "export", icon: SELECT_ICONS.download, more: true, run: () => toast.show({ text: saveDocumentList(docs) }) },
+      { key: "export", label: "Export list (CSV)", verb: "export", icon: <HomeIcon name="fileCsv" />, more: true, run: () => toast.show({ text: saveDocumentList(docs) }) },
     ];
   }, [canDownload, download, duplicate, onLabels, remove, share, toast, userId]);
 

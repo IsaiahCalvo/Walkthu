@@ -172,6 +172,45 @@ describe("History in a walk (KAL-999)", () => {
     expect(reading.isConnected).toBe(true);
   });
 
+  // As Survey's: tap a mark with History open and the list is that mark's own.
+  const pick = async (...ids: string[]) => {
+    const mark = (id: string) => ({
+      id, floorId: "f1", pageIndex: 1, clientId: id, kind: "pen",
+      stroke: { points: [], color: "#ff0000", widthPx: 1, opacity: 1, shape: { kind: "rect" } },
+    }) as unknown as AnnotationRecord;
+    act(() => publishMarkups("w", { "f1:1": [mark("m1"), mark("m2")] }, new Set(ids)));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+  };
+
+  it("shows a picked mark's own lines, until it is put down", async () => {
+    await pick();
+    mocks.rows = [line({ id: "r2", mark_ids: ["m2"], action_type: "delete" }), line({ occurred_at: new Date(Date.now() - 600_000).toISOString() })];
+    await open();
+    expect(screen.getAllByTestId("history-line")).toHaveLength(2);
+    await pick("m1");
+    expect(screen.getByTestId("history-mark-filter").textContent).toBe("Showing history for this rectangle");
+    expect(screen.getByTestId("history-line").getAttribute("aria-selected")).toBe("true");
+    await pick();
+    expect(screen.queryByTestId("history-mark-filter")).toBeNull();
+    expect(screen.getAllByTestId("history-line")).toHaveLength(2);
+    await pick("m1");
+    fireEvent.click(screen.getByRole("button", { name: "Clear: show all history" }));
+    expect(screen.getAllByTestId("history-line")).toHaveLength(2);
+  });
+
+  it("keeps the list when a press on a line is what picked the mark", async () => {
+    await pick();
+    mocks.rows = [line({ id: "r2", mark_ids: ["m2"] }), line({ occurred_at: new Date(Date.now() - 600_000).toISOString() })];
+    await open();
+    fireEvent.click(screen.getAllByTestId("history-line")[1]!);
+    await pick("m1");
+    expect(screen.queryByTestId("history-mark-filter")).toBeNull();
+    expect(screen.getAllByTestId("history-line")).toHaveLength(2);
+    await pick();
+  });
+
   it("says why a file kept on this device has none", async () => {
     await open({ deviceFile: true });
     expect(screen.getByText(/History starts once this file is in an account/)).toBeTruthy();

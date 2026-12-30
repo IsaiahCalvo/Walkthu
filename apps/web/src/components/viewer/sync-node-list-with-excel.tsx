@@ -6,7 +6,7 @@ import { timeAgo } from "@/lib/time-ago";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { lateWindow } from "@/components/late-window";
 import type { NodeSheetSync } from "./use-node-sheet-sync";
-import { FolderRowIcon, SHARE_MENU_DETAIL } from "./share-menu-icons";
+import { ExcelRowIcon, SHARE_MENU_DETAIL } from "./share-menu-icons";
 
 const SaveDialog = lateWindow(() => import("@/components/upload/onedrive-save-dialog").then((module) => module.OneDriveSaveDialog), "Couldn’t open OneDrive");
 
@@ -18,8 +18,9 @@ function syncedAgo(at: string | null, now: number): string {
 }
 
 /**
- * Sync node list with Excel (flag `onedrive`, KAL-644 slice 4): one
- * live workbook per walkthrough in OneDrive › Walkthru. Node, Location and
+ * Sync Excel workbook, the name Plot uses too (KAL-1071; flag `onedrive`, KAL-644 slice 4): one
+ * live workbook per walkthrough, in the OneDrive folder picked the first time
+ * (OneDrive › Walkthru when the document has no name). Node, Location and
  * Notes changed in Excel come in; everything else is written from Walkthru.
  * It keeps in step on its own while the walk is open (KAL-756); the work
  * lives in useNodeSheetSync, which stays on while the menu is shut.
@@ -44,17 +45,13 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
 
   return (
     <div className="text-xs">
-      <button type="button" role="menuitem" disabled={busy} aria-busy={busy} onClick={() => void sheet.run(!link)} className={item}>
-        <SheetIcon className="h-4 w-4 shrink-0" />
-        {link ? "Sync node list with Excel" : "Make a live Excel node list"}
+      <button type="button" role="menuitem" disabled={busy} aria-busy={busy} className={item}
+        onClick={() => (link || !title ? void sheet.run(!link) : setChoose(true))}>
+        <ExcelRowIcon />
+        Sync Excel workbook
       </button>
-      {!link && title ? (
-        <button type="button" role="menuitem" disabled={busy || choose} className={item} onClick={() => setChoose(true)}>
-          <FolderRowIcon /> Choose a location for live Excel
-        </button>
-      ) : null}
       {choose && title ? (
-        <SaveDialog heading="Create a live Excel workbook" defaultName={`${title} - nodes.xlsx`}
+        <SaveDialog heading="Create a live Excel workbook" formats={[{ value: "xlsx", label: "Excel", name: `${title} - nodes.xlsx` }]}
           saveFile={sheet.chooseDestination} onSaved={() => undefined} onClose={() => setChoose(false)} />
       ) : null}
       {link ? (
@@ -104,14 +101,5 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
         </ul>
       ) : null}
     </div>
-  );
-}
-
-function SheetIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon="sheet">
-      <rect x="4" y="4" width="16" height="16" rx="2" />
-      <path d="M4 10h16M4 15h16M10 4v16" />
-    </svg>
   );
 }

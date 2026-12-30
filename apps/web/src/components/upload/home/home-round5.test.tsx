@@ -247,8 +247,8 @@ describe("phone layout (decision 13)", () => {
     const sheet = screen.getByTestId("phone-details-sheet");
     expect(within(sheet).getByRole("heading", { name: "Smith Job - A101 Level 2 Plan" })).toBeTruthy();
     expect(sheet.textContent).toContain("Pages");
-    expect(within(sheet).getByRole("button", { name: "Share" })).toBeTruthy();
-    expect(within(sheet).getByRole("button", { name: "Download" })).toBeTruthy();
+    expect(within(sheet).getByRole("button", { name: "Invite people or copy link" })).toBeTruthy();
+    expect(within(sheet).getByRole("button", { name: "Export original" })).toBeTruthy();
     fireEvent.click(within(sheet).getByRole("button", { name: "Open file" }));
     expect(onOpenWalkthrough).toHaveBeenCalledWith("w2", "Smith Job - A101 Level 2 Plan");
   });
