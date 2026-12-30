@@ -436,13 +436,13 @@ export function FloorRail({
       </div>
       <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
         {!deviceFile && nodeTypes && onJumpToNode ? (
-          <div role="group" aria-label="Search in" className="mx-3 mt-2 flex rounded-md bg-[var(--bg-elev-2)] p-1">
+          <div role="group" aria-label="Search in" className="mx-2 mt-2 flex overflow-hidden rounded border phone:mx-4 border-[var(--border)]">
             {["PDF text", "Nodes"].map((label, index) => (
               <button
                 key={label}
                 type="button"
                 aria-pressed={showNodes === (index === 1)}
-                className="min-h-9 flex-1 rounded text-[13px] aria-pressed:bg-[var(--bg-elev-3)] aria-pressed:font-medium"
+                className="h-[26px] flex-1 border-l border-[var(--border)] text-[12px] font-medium text-[var(--text-2)] first:border-l-0 hover:bg-[var(--hover)] active:bg-[var(--surface-0)] aria-pressed:bg-[var(--surface-3)] aria-pressed:font-semibold aria-pressed:text-[var(--text-1)] pointer-coarse:h-11 pointer-coarse:text-[14px]"
                 onClick={() => setSearchNodes(index === 1)}
               >
                 {label}
@@ -662,6 +662,9 @@ export function FloorRail({
                 onClick={() => pickTab(tab.id)}
                 aria-label={tab.label}
                 aria-pressed={isOpen}
+                // It opens a panel, so one press works even while a menu's
+                // field has focus (Survey's docs/DISMISS-RULES.md, R3).
+                data-dismiss-opener="true"
                 disabled={!hasPages && !isOpen}
                 data-tip={tab.label}
                 data-tip-side="right"

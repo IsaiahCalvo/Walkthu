@@ -125,6 +125,8 @@
     background-color var(--state-time) var(--state-ease),
     border-color var(--state-time) var(--state-ease);
 }
+/* The one button under an empty panel's words, as in Survey. */
+.panel-empty__btn { display: block; margin: 12px auto 0; }
 .hub-btn > svg { width: 11px; height: 11px; flex: none; }
 .hub-btn:not(:disabled):hover { background: var(--hover); }
 .hub-btn:not(:disabled):active { background: var(--pressed); transition-duration: 0s; }
@@ -517,7 +519,8 @@
   height: 42px;
   padding-left: 38px;
   color: var(--text-1);
-  font-size: 14px;
+  /* 16, as every field Survey shows on a phone. */
+  font-size: 16px;
 }
 .mobile-search-panel__results {
   display: flex;
