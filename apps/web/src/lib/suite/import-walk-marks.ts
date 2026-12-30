@@ -320,7 +320,8 @@ export function strokeFromWalkMarkup(
           lineStyle: look.dash, penType: look.penType, penWidths: pieces.length === 1 ? look.penWidths : undefined,
         });
     }
-    if (mark.rings) {
+    // Older Plot files have the pieces of an erased ink with no rings.
+    if (mark.rings || (mark.shape === "polygon" && pieces.length > 1)) {
       const polygons = pieces.map((piece) => (piece.rings ?? [piece.points]).map((ring) => ring.map(at)));
       return { ...base, points: polygons[0]![0]!, geometry: { type: "outline", polygons }, ...only({ penType: look.penType }) };
     }

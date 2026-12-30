@@ -87,6 +87,18 @@ describe("a Walkthru mark keeps its look through a job file", () => {
   });
 });
 
+it("puts erased ink from an older Plot file back together, though its pieces carry no rings", () => {
+  const box = (x: number) => [{ x, y: 0.2 }, { x: x + 0.1, y: 0.2 }, { x: x + 0.1, y: 0.4 }];
+  const piece = (id: string, x: number) => ({ kind: "markup", id, pageId: "P1", shape: "polygon", color: "#12ab34", points: box(x), style: { fill: "#12ab34" } });
+  const read = [piece("a1", 0.1), piece("a1:outline:1", 0.4), piece("a1:outline:2", 0.7)];
+  expect(read.every(isWalkMarkup)).toBe(true);
+  const back = strokeFromWalkMarkup(read as unknown as WalkMarkup[], {
+    turnOf: () => 0, floorOf: () => FLOOR, sizeOf: () => ({ width: 600, height: 400 }), sourceApp: "plot",
+  })?.stroke;
+  expect(back?.geometry).toMatchObject({ type: "outline" });
+  expect(back?.geometry?.type === "outline" && back.geometry.polygons).toHaveLength(3);
+});
+
 /** A mark as Survey writes it (surveyMarkup.js): rings left open, pictures with no colour. */
 function fromSurvey(mark: Record<string, unknown>) {
   const read = { kind: "markup", id: "s1", pageId: "P1", color: "#12ab34", points: [{ x: 0.2, y: 0.2 }], style: {}, ...mark };
