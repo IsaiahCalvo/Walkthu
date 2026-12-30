@@ -101,7 +101,7 @@ import {
   setPropertiesPanelOpen,
   type PropertiesApplyDetail,
 } from "../properties-panel/properties-panel-store";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { useViewportActivePageKey } from "./use-viewport-active-page-key";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
@@ -418,6 +418,7 @@ import {
 } from "@/vendor/survey-viewer/src/utils/measure/measureFormat";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import { withStampFormat } from "@/lib/stamp-layout";
+import { endTypingUnlessPinch } from "./end-typing-unless-pinch";
 import { stampBoxPx } from "./text-box-layout";
 import { PLACE_STAMP_EVENT, stampStroke, type PlaceStampRequest } from "./stamp-tool";
 import { holdImage, libraryMark, type HeldMark, type LibraryItem, type SavedItem } from "./held-mark";
@@ -436,6 +437,7 @@ import {
   imageFileToStrokeImage,
   imageStroke,
   requestInsertImage,
+  takePagePictures,
   type InsertImageRequest,
 } from "@/lib/inserted-image";
 import { pictureProblem } from "@/lib/plan-file-words";
@@ -527,6 +529,7 @@ const TEXT_STYLE_SHEET = '[data-testid="tool-settings-sheet"]';
 /** Font, size, colour and format: using them keeps an open text box open. */
 const TEXT_STYLE_CONTROLS =
   `[data-text-edit-actions], [data-tool-dock-popover], [data-annotation-color-trigger], [data-testid="viewer-tool-subrow"], ${TEXT_STYLE_SHEET}, [data-testid="tool-settings-sheet-backdrop"]`;
+const PAGES = '[data-testid="viewer-viewport"]';
 /** A path tool's press that moves this far draws by dragging, not by clicks. */
 const PATH_DRAG_PX = 10;
 
@@ -2092,7 +2095,11 @@ export function StrokeLayer({
     window.addEventListener("pointermove", onMove, true);
     window.addEventListener(INSERT_IMAGE_EVENT, onInsert);
     document.addEventListener("paste", onPaste);
+    const stopTaking = walkthroughId
+      ? takePagePictures({ walkthroughId, pageAt: (x, y) => pageSpotAt(x, y)?.svg ?? null })
+      : null;
     return () => {
+      stopTaking?.();
       window.removeEventListener("pointermove", onMove, true);
       window.removeEventListener(INSERT_IMAGE_EVENT, onInsert);
       document.removeEventListener("paste", onPaste);
@@ -3530,14 +3537,23 @@ function PageStrokeOverlay({
     };
   }, [isNearViewport, isTextHighlightActive, pageKey]);
 
-  // Keep selection handle scale synced with live zoom/resize without burning a
-  // 60fps requestAnimationFrame loop while the user sits idle on a selected mark.
+  // What keeps one size on the screen while the page is zoomed: a picked mark's
+  // handles, the cross and tick beside words being typed, a drawing's corners,
+  // the scale bar and the readings on the page. Without them no page listens.
+  const measures = canMutate && isActivePage && isMeasureTool(activeTool);
+  const hasReadings = useMemo(() => annotations.some((a) => a.stroke.measure), [annotations]);
+  const keepsScreenSize =
+    (showsPick && pickedInAll > 0) || drafting || measures || (hasReadings && isNearViewport);
+  // Follow live zoom/resize without burning a 60fps requestAnimationFrame loop
+  // while the user sits idle on a selected mark.
   useEffect(() => {
-    if (!showsPick || pickedInAll === 0) return;
+    if (!keepsScreenSize) return;
     let frame: number | null = null;
+    let sampled = 0;
     const sample = () => {
       frame = null;
       const nextScale = screenToLocalScale(svgRef.current);
+      sampled = nextScale;
       setVisualScreenToLocalScale((previous) =>
         Math.abs(previous - nextScale) > 0.001 ? nextScale : previous,
       );
@@ -3558,7 +3574,11 @@ function PageStrokeOverlay({
     window.addEventListener("resize", scheduleSample);
     const observer =
       typeof MutationObserver !== "undefined"
-        ? new MutationObserver(scheduleSample)
+        ? new MutationObserver(() => {
+            // The page was zoomed: size the grabbers again before it is painted.
+            // A frame later they swell and shrink back at every step.
+            if (Math.abs(screenToLocalScale(svgRef.current) - sampled) > 0.001) flushSync(sample);
+          })
         : null;
     if (observer && svgRef.current) {
       for (
@@ -3581,7 +3601,7 @@ function PageStrokeOverlay({
       window.removeEventListener("resize", scheduleSample);
       observer?.disconnect();
     };
-  }, [showsPick, pickedInAll]);
+  }, [keepsScreenSize]);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -4511,7 +4531,7 @@ function PageStrokeOverlay({
       // on the same press (#486).
       if (isTextToolActive && textDraftRef.current) {
         e.preventDefault();
-        commitTextDraftRef.current();
+        endTypingUnlessPinch(e.nativeEvent, () => commitTextDraftRef.current());
         return;
       }
       if (activeTool === "text" || activeTool === "callout") {
@@ -5835,7 +5855,8 @@ function PageStrokeOverlay({
       if (svgRef.current?.contains(target)) return;
       // Keep the draft open while adjusting font/color settings in the subrow.
       if (target.closest(TEXT_STYLE_CONTROLS)) return;
-      commitTextDraftRef.current();
+      if (target.closest(PAGES)) endTypingUnlessPinch(event, () => commitTextDraftRef.current());
+      else commitTextDraftRef.current();
     };
     window.addEventListener("pointerdown", onOutsidePointerDown, true);
     return () => window.removeEventListener("pointerdown", onOutsidePointerDown, true);
@@ -5924,7 +5945,8 @@ function PageStrokeOverlay({
       if (textEditInputRef.current?.contains(target)) return;
       if (target.closest(TEXT_STYLE_CONTROLS)) return;
       closingTextPressRef.current = event;
-      commitTextEditRef.current();
+      if (target.closest(PAGES)) endTypingUnlessPinch(event, () => commitTextEditRef.current());
+      else commitTextEditRef.current();
     };
     window.addEventListener("pointerdown", onOutsidePointerDown, true);
     return () => window.removeEventListener("pointerdown", onOutsidePointerDown, true);

@@ -1,5 +1,6 @@
 "use client";
 
+import { ValueSelect } from "@/components/ui/value-select";
 import {
   createContext, useContext, useEffect, useMemo, useState, type ReactNode,
 } from "react";
@@ -96,19 +97,17 @@ export function NodeSearchPanel({ walkthroughId, entries, nodes, nodeTypes, onJu
           onChange={(event) => { setQuery(event.target.value); setLimit(PAGE_SIZE); }}
           className="h-[30px] min-w-0 rounded-[6px] border border-[var(--border-strong)] bg-[var(--panel-well)] px-[10px] text-[13px] text-[var(--text-1)] outline-none focus:border-[var(--text-3)] phone:h-[42px] phone:text-base"
         />
-        <select
-          aria-label="Filter nodes by category"
+        <ValueSelect
+          label="Filter nodes by category"
           value={active}
-          onChange={(event) => { setCategory(event.target.value); setLimit(PAGE_SIZE); }}
-          className="h-[30px] min-w-0 rounded-[6px] border border-[var(--border)] bg-[var(--bg-chrome)] px-[10px] text-[13px] text-[var(--text-1)] phone:h-[42px] phone:text-base"
-        >
-          <option value="all">All categories ({matches.length})</option>
-          {[...nodeTypes, { id: "none", name: "No category" }].map(({ id, name }) =>
-            counts.has(id) || active === id ? (
-              <option key={id} value={id}>{name} ({counts.get(id) ?? 0})</option>
-            ) : null,
-          )}
-        </select>
+          options={[
+            { value: "all", label: `All categories (${matches.length})` },
+            ...[...nodeTypes, { id: "none", name: "No category" }]
+              .filter(({ id }) => counts.has(id) || active === id)
+              .map(({ id, name }) => ({ value: id, label: `${name} (${counts.get(id) ?? 0})` })),
+          ]}
+          onChange={(value) => { setCategory(value); setLimit(PAGE_SIZE); }}
+        />
       </div>
       <div role="status" className="px-3 pt-2 text-[12px] text-[var(--text-muted)] phone:px-4">
         {!rows.length ? "No nodes on these pages." : !results.length ? "No matching nodes." :

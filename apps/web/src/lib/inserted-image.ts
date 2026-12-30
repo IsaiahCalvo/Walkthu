@@ -238,6 +238,35 @@ function canAim(): boolean {
   return typeof window.matchMedia === "function" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
 
+/** The stroke layer of the walk on screen says which page takes a picture at a point. */
+export type PagePictureTaker = { walkthroughId: string; pageAt: (clientX: number, clientY: number) => Element | null };
+let pictureTaker: PagePictureTaker | null = null;
+
+export function takePagePictures(taker: PagePictureTaker): () => void {
+  pictureTaker = taker;
+  return () => {
+    if (pictureTaker === taker) pictureTaker = null;
+  };
+}
+
+/** The page under a point that a picture can go on; none on a walk you can only view. */
+export function pageForPicture(clientX: number, clientY: number): Element | null {
+  return pictureTaker?.pageAt(clientX, clientY) ?? null;
+}
+
+const DROP_STEP_PX = 24;
+
+/** Pictures dropped on a page land where they were let go; several step down and right. */
+export function dropPicturesOnPage(files: readonly File[], at: { clientX: number; clientY: number }) {
+  const taker = pictureTaker;
+  if (!taker) return;
+  files.forEach((file, index) => {
+    const step = { clientX: at.clientX + index * DROP_STEP_PX, clientY: at.clientY + index * DROP_STEP_PX };
+    // A step past the page's edge goes back to the spot itself.
+    requestInsertImage({ walkthroughId: taker.walkthroughId, file, at: taker.pageAt(step.clientX, step.clientY) ? step : at });
+  });
+}
+
 export function requestInsertImage(request: InsertImageRequest) {
   window.dispatchEvent(new CustomEvent<InsertImageRequest>(INSERT_IMAGE_EVENT, { detail: request }));
 }

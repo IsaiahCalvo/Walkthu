@@ -32,6 +32,7 @@ import {
 } from "./pin-layer-model";
 import { usePinElementRegistry } from "./use-pin-element-registry";
 import { usePinLayerDispatchRef } from "./use-pin-layer-dispatch-ref";
+import { usePinchKeepsPick } from "./use-pinch-keeps-pick";
 import {
   useAnnotationSelectionChangedEvent,
   useDirectMarkSelection,
@@ -263,6 +264,7 @@ export function PinLayer({
 
   useDirectMarkSelection(dispatch);
   useAnnotationSelectionChangedEvent(state.selectedAnnotationIds);
+  usePinchKeepsPick(state.selectedPinIds, dispatch);
   const pickingWords = useSelectionMode().textSelect;
   useSelectAllHotkey({
     dispatch,

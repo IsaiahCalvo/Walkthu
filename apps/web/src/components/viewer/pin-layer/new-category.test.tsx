@@ -2,7 +2,7 @@
 // KAL-1005: during a walk there was no way to make a Category. The Node
 // card's Category list ends with "New Category".
 import { useEffect, useState } from "react";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { NodeTypeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
@@ -47,11 +47,12 @@ function Card() {
   );
 }
 
-const list = () => screen.getByTestId("node-type-select") as HTMLSelectElement;
+const list = () => screen.getByTestId("node-type-select") as HTMLButtonElement;
 function askForName() {
-  const last = within(list()).getAllByRole("option").at(-1) as HTMLOptionElement;
+  fireEvent.click(list());
+  const last = screen.getAllByRole("option").at(-1)!;
   expect(last.textContent).toBe("New Category");
-  fireEvent.change(list(), { target: { value: last.value } });
+  fireEvent.click(last);
   return screen.getByRole("textbox", { name: "New Category name" });
 }
 
@@ -69,7 +70,7 @@ it("makes the Category in this walk, once, and picks it for the Node", async () 
   fireEvent.keyDown(field, { key: "Enter" });
   fireEvent.blur(field);
 
-  await waitFor(() => expect(list().selectedOptions[0].textContent).toBe("Intercom"));
+  await waitFor(() => expect(list().textContent).toBe("Intercom"));
   expect(create).toHaveBeenCalledTimes(1);
   expect(create).toHaveBeenCalledWith(expect.objectContaining({ walkthroughId: "w", name: "Intercom" }));
   expect(saveNodeChange).toHaveBeenCalledWith("w", "n", { nodeTypeId: "intercom" });
@@ -104,11 +105,13 @@ it("drops the name on Escape and leaves the Node card open", () => {
   fireEvent.change(field, { target: { value: "Intercom" } });
   // False: Escape was used here, so the card doesn't close on it.
   expect(fireEvent.keyDown(field, { key: "Escape" })).toBe(false);
-  expect(list().value).toBe("");
+  expect(list().textContent).toBe("No category");
   expect(create).not.toHaveBeenCalled();
 });
 
 it("isn't offered to someone who can only view", () => {
   render(<ViewerModeProvider value={{ mode: "readonly" } as never}><Card /></ViewerModeProvider>);
-  expect(within(list()).queryByRole("option", { name: "New Category" })).toBeNull();
+  fireEvent.click(list());
+  expect(list().disabled).toBe(true);
+  expect(screen.queryByRole("option", { name: "New Category" })).toBeNull();
 });

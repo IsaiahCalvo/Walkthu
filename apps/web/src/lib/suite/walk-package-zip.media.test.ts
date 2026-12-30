@@ -154,4 +154,25 @@ describe("the file says which media it could not take (KAL-1055)", () => {
     expect(await leftOut({ media: [], mediaUnreadable: true })).toBeUndefined();
     expect(await leftOut({ mediaMayMiss: true })).toBeUndefined();
   });
+
+  it("reads four files at a time and keeps them in order (KAL-1055)", async () => {
+    let now = 0;
+    let most = 0;
+    const ids = Array.from({ length: 10 }, (_, at) => `m-${at}`);
+    const base = input();
+    const { pkg } = await open((await writeWalkPackageZip(input({
+      media: ids.map((id, at) => ({ id, nodeId: "n1", kind: "photo", capturedAtMs: Date.UTC(2026, 11, 1, 9, at), storagePath: `photos/${id}.jpg` })),
+      download: async (path) => {
+        if (!path.startsWith("photos/")) return base.download(path);
+        now += 1;
+        most = Math.max(most, now);
+        // The first ones take the longest.
+        await new Promise((done) => setTimeout(done, 20 - Number(path.slice(9, 10))));
+        now -= 1;
+        return PNG;
+      },
+    }))).bytes);
+    expect(most).toBe(4);
+    expect(pkg.media.map((m: { mediaId: string }) => m.mediaId)).toEqual(ids);
+  });
 });

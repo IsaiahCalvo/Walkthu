@@ -173,6 +173,8 @@ import {
 } from '../utils/viewerSideOverlay.js';
 import { NO_BAND_RETURN, bandReturnStep } from '../utils/bandReturn.js';
 import { applyUniformLineWeight, isIgnoreLineWeightOn, uniformLineWeightKeySuffix, useIgnoreLineWeight } from '../utils/pdfLineWeight';
+import { useScreenDensity } from '../hooks/useScreenDensity.js';
+import { packPageSizes, unpackPageSizes } from '../utils/pageSizeRuns.js';
 import { rasterDocBasePrefix, rasterDocKey as buildRasterDocKey, rasterPageId } from '../utils/pdfRasterDocKey.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -217,7 +219,6 @@ const MOBILE_BASE_MAX_SCALE = 1.25;
 const DESKTOP_TILED_BACKDROP_SCALE = 2;
 const SETTLE_MS = 110;      // commit the gesture this long after the last wheel tick
 const ZOOM_OVERSHOOT_SETTLE_MS = 65; // snappy finger-lift settle when overshooting min/max zoom
-const DPR = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2);
 const PAN_START_EVENT = 'survey-pdfjs-pan-start';
 const PAN_END_EVENT = 'survey-pdfjs-pan-end';
 // A finger glide slowed under GLIDE_SHARPEN_SPEED: the deep-zoom tile may draw.
@@ -589,6 +590,7 @@ function markPageRasterShown(canvas) {
 
 const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH, renderScale, rotation, onRaster, isMobileSurface, rasterQueue, farDraws }) {
   const canvasRef = useRef(null);
+  const dpr = useScreenDensity();
   // Redraw when "Ignore PDF line weight" flips (it changes the cache key too).
   const [uniformLines] = useIgnoreLineWeight();
   const taskRef = useRef(null);
@@ -600,7 +602,7 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
   const tiled = renderScale > baseScaleLimit;
   const { want } = resolveWantedRasterScale({
     cssScale: tiled && !isMobileSurface ? Math.min(baseScale, DESKTOP_TILED_BACKDROP_SCALE) : baseScale,
-    dpr: DPR,
+    dpr,
     pageW,
     pageH,
     maxArea: isMobileSurface ? MOBILE_MAX_CANVAS_AREA : DESKTOP_MAX_CANVAS_AREA,
@@ -720,7 +722,7 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
     // whole set on screen at once never holds up this thread. True once the
     // page is dealt with; false leaves it to the draw below.
     const drawFar = async () => {
-      const scale = farRasterScale(pageW, pageH, want, DPR);
+      const scale = farRasterScale(pageW, pageH, want, dpr);
       if (!scale || !farDraws?.canDraw(pdf, pageIndex)) return false;
       const t0 = performance.now();
       const thumbScale = thumbRasterScale(pageW, pageH);
@@ -873,7 +875,7 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
       if (taskRef.current) { try { taskRef.current.cancel(); } catch { /* noop */ } }
       turn?.release();
     };
-  }, [pdf, pageIndex, pageW, pageH, want, rotation, tiled, onRaster, isMobileSurface, rasterQueue, farDraws, uniformLines]);
+  }, [pdf, pageIndex, pageW, pageH, want, dpr, rotation, tiled, onRaster, isMobileSurface, rasterQueue, farDraws, uniformLines]);
 
   // Hand the page bitmap back when the page leaves the mount window. React
   // clears canvasRef BEFORE this cleanup runs, so the element is captured at
@@ -957,6 +959,7 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
   // The generation of the render drawing into it now (0: none).
   const renderingRef = useRef(0);
   const [tile, setTile] = useState(null);
+  const dpr = useScreenDensity();
   // A new render callback when "Ignore PDF line weight" flips redraws the tile.
   const [uniformLines] = useIgnoreLineWeight();
 
@@ -1032,8 +1035,8 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
       const page = await pdf.getPage(pageIndex + 1);
       if (myGen !== genRef.current) return;
       const viewport = page.getViewport({ scale: targetScale, rotation: page.rotate + rotation });
-      const cw = Math.max(1, Math.round(vw * DPR));
-      const ch = Math.max(1, Math.round(vh * DPR));
+      const cw = Math.max(1, Math.round(vw * dpr));
+      const ch = Math.max(1, Math.round(vh * dpr));
       // Stop the previous draw first: it may be drawing into the same staging
       // canvas (pdf.js refuses a canvas still in use).
       if (taskRef.current) { try { taskRef.current.cancel(); } catch { /* noop */ } }
@@ -1043,7 +1046,7 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
       const ctx = off.getContext('2d', { alpha: false });
       if (isIgnoreLineWeightOn()) applyUniformLineWeight(ctx);
       renderingRef.current = myGen;
-      const transform = [DPR, 0, 0, DPR, -vx * DPR, -vy * DPR];
+      const transform = [dpr, 0, 0, dpr, -vx * dpr, -vy * dpr];
       // Page only, no baked annotation appearance — see PdfPageCanvas note.
       const task = page.render({ canvasContext: ctx, viewport, transform, annotationMode: pdfjsLib.AnnotationMode.DISABLE });
       task.onContinue = (resume) => requestAnimationFrame(resume);
@@ -1074,7 +1077,7 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
         if (isMobileSurface) releaseRasterCanvas(off);
       }
     }
-  }, [pdf, pageIndex, scale, rotation, liveZoomRef, interactionRef, glideSettlingRef, scrollerRef, isMobileSurface, dropTile, uniformLines]);
+  }, [pdf, pageIndex, scale, rotation, liveZoomRef, interactionRef, glideSettlingRef, scrollerRef, isMobileSurface, dropTile, uniformLines, dpr]);
 
   latestRenderRef.current = render;
   useEffect(() => {
@@ -1865,6 +1868,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   const pageGlideRef = useRef(null);
   const pageGlideHoldsPageRef = useRef(false);
   const dimsPtRef = useRef([]);
+  const pageSizesNowRef = useRef([]);
   // Spread views: the row stack (stack[i] is the row on its first page, other
   // pages hidden) and where each page sits in its row. Single: the stack is
   // the page list and place is null, so every sum below is unchanged.
@@ -2175,6 +2179,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // back in the same frame until they are all in or the reader moves.
   const startPlaceRef = useRef(startPlace);
   const startHeldRef = useRef(null);
+  // The list of page sizes with every sheet's own size in it, once asked for.
+  const lastSizesRef = useRef(null);
+  // The later sheets' sizes are still coming in (a page turned, copied or
+  // deleted changes the sizes too, and keeps its zoom).
+  const sizesArrivingRef = useRef(false);
   // The fit asked for right after a document loads keeps a saved spot where it is.
   // 'done': the page opened at the fit it had. 'fit': the window changed, so fit it again.
   const startFitRef = useRef(null);
@@ -2336,7 +2345,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         if (cancelled) return;
         const firstViewport = firstPage.getViewport({ scale: 1 });
         const firstSize = { w: firstViewport.width, h: firstViewport.height };
-        const sizes = Array.from({ length: pdf.numPages }, () => ({ ...firstSize }));
+        // Back after a reload: the sheets' own sizes as last seen, so the page
+        // stands in its place from the first draw. They are read again below.
+        const keptSizes = unpackPageSizes(startPlaceRef.current?.sizes, pdf.numPages);
+        const sizes = keptSizes || Array.from({ length: pdf.numPages }, () => ({ ...firstSize }));
+        sizes[0] = { ...firstSize };
         // A kept Double view opens fitted to its first pair, so page 2's own
         // size is read before the first layout (one extra page, Double only).
         if (spreadModeRef.current === 'double' && pdf.numPages >= 2) {
@@ -2435,9 +2448,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           }));
           if (cancelled) return;
           batch.forEach(({ pageNumber, size }) => { sizes[pageNumber - 1] = size; });
-          setPageSizes(sizes.slice());
+          sizesArrivingRef.current = true;
+          const next = sizes.slice();
+          if (end === pdf.numPages) lastSizesRef.current = next;
+          setPageSizes(next);
         }
-        requestAnimationFrame(() => { startHeldRef.current = null; });
+        if (pdf.numPages < 2) requestAnimationFrame(() => { startHeldRef.current = null; });
 
         try {
           const outline = await extractPdfOutlineBookmarks(pdf);
@@ -2583,6 +2599,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   }, [layout]);
 
   dimsPtRef.current = layout.dims;
+  pageSizesNowRef.current = pageSizes;
   stackPtRef.current = layout.stack;
   spreadPlaceRef.current = layout.place;
   widestPagePtRef.current = layout.widestPt;
@@ -3433,6 +3450,15 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     columnLandedRef.current = true;
     startHeldRef.current = { place: held.place, top: el.scrollTop, left: el.scrollLeft };
   }, [layout]);
+
+  // Let go of the kept place only once the last sizes are laid out. React lays
+  // them out after the frame that asked, and a Grid of mixed sizes came back
+  // 59 px to the side when the place was let go first.
+  useLayoutEffect(() => {
+    if (!lastSizesRef.current || pageSizes !== lastSizesRef.current) return;
+    lastSizesRef.current = null;
+    requestAnimationFrame(() => { startHeldRef.current = null; });
+  }, [pageSizes]);
 
   // Hold the page being read still when a mixed document's later page sizes
   // arrive after page 1 painted: across, the shared centre line, or in Across
@@ -4810,16 +4836,25 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     window.dispatchEvent(new Event(active ? PAN_START_EVENT : PAN_END_EVENT));
   }, [markMoving, scheduleRasterQuietPump]);
 
+  const panShieldRef = useRef(null);
   const updatePanPresentation = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
     const dragging = Boolean(panPointerRef.current);
     const armed = spacePanRef.current || interactionModeRef.current === 'Pan';
     el.dataset.spacePan = dragging ? 'dragging' : (armed ? 'armed' : 'off');
+    // The rules that reach every mark (the style block below) hang on
+    // data-pan-hand, which a drag leaves alone: on a sheet with 1,500 marks
+    // working out every element's look again held each grab and each let-go
+    // for ~190 ms. The closed hand is panShieldRef's, a sheet laid on top.
+    if (armed) el.dataset.panHand = 'true'; else delete el.dataset.panHand;
+    // It goes before the let-go's own click is aimed, so a click still finds
+    // the mark under it.
+    if (panShieldRef.current) panShieldRef.current.style.pointerEvents = dragging ? 'auto' : 'none';
     // Held Space pans from anywhere; the Pan tool lets a selection's grabbers
     // keep their own cursor (the style block below).
     el.dataset.panSource = spacePanRef.current ? 'space' : 'tool';
-    el.style.cursor = dragging ? 'grabbing' : (armed ? 'grab' : '');
+    el.style.cursor = armed ? 'grab' : '';
     // Pan over text: while the I-beam shows (or a Pan text selection is live)
     // no ancestor of the text may be user-select:none, or the browser refuses
     // or drops the selection. Presses that pan still preventDefault.
@@ -5718,7 +5753,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // panning. Never on an annotation carrier — Drawboard pans from an
       // unselected annotation, so that drag has to reach the scroller.
       const interactive = nativeTarget?.closest?.('[data-pan-interactive="true"]');
-      if (interactive && !(fingerActsAsPan(event) && interactive.hasAttribute('data-svg-annotation-layer'))) return true;
+      // The sheet the Comment tool lays over the page is a tool's, not a
+      // control: two fingers zoom through it, as with every other tool.
+      if (interactive && !interactive.hasAttribute('data-page-pins-layer')
+        && !(fingerActsAsPan(event) && interactive.hasAttribute('data-svg-annotation-layer'))) return true;
       // Pencil-only mode: a finger is the Pan tool, so the Text Select layer
       // is not its native target (an Apple Pencil still selects text).
       if (fingerActsAsPan(event)) return false;
@@ -6775,7 +6813,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   useLayoutEffect(() => {
     const el = scrollerRef.current;
     const fit = lastFitRef.current;
-    if (phoneLayout || !el || !fit || pageSizes.length < 2) return;
+    const arriving = sizesArrivingRef.current;
+    sizesArrivingRef.current = false;
+    if (!arriving || phoneLayout || !el || !fit) return;
     const s = scaleRef.current;
     const page = Math.max(0, (currentPageRef.current || 1) - 1);
     const landedAt = topAt(page, s) - Math.min(topInsetRef.current, el.clientHeight) - layoutMetricsRef.current.gap * s;
@@ -7567,11 +7607,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       getPlace: () => {
         const view = spotlightViewRef.current?.readView();
         const el = scrollerRef.current;
+        const sizes = view && packPageSizes(pageSizesNowRef.current);
         return view ? {
           page: view.page,
           x: Math.round(view.rect.x + view.rect.width / 2),
           y: Math.round(view.rect.y + view.rect.height / 2),
           fit: { scale: Math.round(scaleRef.current * 1e6) / 1e6, w: el.clientWidth, h: el.clientHeight },
+          ...(sizes ? { sizes } : {}),
         } : null;
       },
       // The scale a zoom glide is heading to (null when none plays): the next
@@ -8277,8 +8319,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         </>
       )}
       <style>{`
-        [data-mobile-pdf-surface]:not([data-space-pan='dragging']),
-        [data-mobile-pdf-surface]:not([data-space-pan='dragging']) > [data-pdfjs-content] { cursor: grab; }
+        [data-mobile-pdf-surface],
+        [data-mobile-pdf-surface] > [data-pdfjs-content] { cursor: grab; }
         :where([data-mobile-pdf-surface] .survey-pdfjs-page-div) { cursor: auto; }
         /* Pan is a selection mode (Drawboard): under the Pan TOOL a selected
            mark's grabbers still resize / turn / re-aim it, so they keep the
@@ -8286,20 +8328,19 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
            anywhere, so it keeps the hand everywhere. The :where() keeps this
            rule as weak as a plain "armed *" so the I-beam and link rules
            still win over it. */
-        [data-space-pan='armed'],
-        [data-space-pan='armed'] *:where(:not([data-pan-source='tool'] svg[data-svg-annotation-layer] :is([data-resize-handle], [data-handle-hit-pad], [data-line-grabber], [data-handle], [data-rotation-handle], [data-rotation-handle] *, [data-add-vertex], [data-add-vertex] *, [data-callout-handle-overlay] :is([data-callout-part='knee'], [data-callout-part='arrowTip'])))) { cursor: grab !important; }
+        [data-pan-hand],
+        [data-pan-hand] *:where(:not([data-pan-source='tool'] svg[data-svg-annotation-layer] :is([data-resize-handle], [data-handle-hit-pad], [data-line-grabber], [data-handle], [data-rotation-handle], [data-rotation-handle] *, [data-add-vertex], [data-add-vertex] *, [data-callout-handle-overlay] :is([data-callout-part='knee'], [data-callout-part='arrowTip'])))) { cursor: grab !important; }
         /* Pan opens links on a click, so a link shows the hand (utils/linkClickPolicy.js). */
-        [data-space-pan='armed'] :is([data-text-markup-link], [data-pdfjs-link-layer] a) { cursor: pointer !important; }
+        [data-pan-hand] :is([data-text-markup-link], [data-pdfjs-link-layer] a) { cursor: pointer !important; }
         /* Under the Pan tool a click goes into a form field, so it shows the
            text cursor, and the hand on a box, button or list (KAL-1001). */
-        [data-space-pan='armed'][data-pan-source='tool'] .pdfjsFormLayer section :is(input, textarea) { cursor: text !important; }
-        [data-space-pan='armed'][data-pan-source='tool'] .pdfjsFormLayer section :is(select, input[type='checkbox'], input[type='radio'], input[type='button'], a, button) { cursor: pointer !important; }
-        [data-space-pan='dragging'], [data-space-pan='dragging'] * { cursor: grabbing !important; }
+        [data-pan-hand][data-pan-source='tool'] .pdfjsFormLayer section :is(input, textarea) { cursor: text !important; }
+        [data-pan-hand][data-pan-source='tool'] .pdfjsFormLayer section :is(select, input[type='checkbox'], input[type='radio'], input[type='button'], a, button) { cursor: pointer !important; }
         /* docs/GESTURE-CONTRACT.md P7: with Pan (or Space) a press-drag pans and
            selects nothing, except under Pan once a mouse / pen has rested on
            text (data-pan-text, utils/panTextSelect.js - owner 2026-10-14,
            Drawboard parity). Fields and the text editor keep their own caret. */
-        :is([data-space-pan='armed'], [data-space-pan='dragging']):not([data-pan-text]) :not(input, textarea, select, [contenteditable='true'], [contenteditable='true'] *) {
+        [data-pan-hand]:not([data-pan-text]) :not(input, textarea, select, [contenteditable='true'], [contenteditable='true'] *) {
           -webkit-user-select: none !important;
           user-select: none !important;
         }
@@ -8376,6 +8417,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         </div>
       )}
     </div>
+    <div ref={panShieldRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, cursor: 'grabbing', pointerEvents: 'none' }} />
     <ViewportScrollbars
       scrollerRef={scrollerRef}
       previewMetrics={scrollbarPreviewMetrics}

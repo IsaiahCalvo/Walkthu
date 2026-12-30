@@ -1,4 +1,5 @@
 import { memo, useMemo } from "react";
+import { keepScreenSize } from "@/lib/keep-screen-size";
 import type { RailSearchResult, SearchRectangle } from "./floor-rail-model";
 
 const MAX_RENDERED_MATCHES_PER_PAGE = 140;
@@ -86,6 +87,7 @@ export const SearchHighlightOverlay = memo(function SearchHighlightOverlay({
           return (
             <div
               key={`${match.id}-${rectIndex}`}
+              ref={isActive ? keepScreenSize : undefined}
               data-search-highlight-rect
               data-active={isActive ? "true" : "false"}
               style={{

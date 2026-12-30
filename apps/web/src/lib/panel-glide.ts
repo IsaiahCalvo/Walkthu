@@ -36,6 +36,7 @@
  * Nothing plays under Reduce motion or without Web Animations (jsdom): the
  * change then lands at once.
  */
+import { followersLookNow } from "./follow-frames";
 import { canGlide } from "./layout-glide";
 import { EASE_OUT, MOTION_MS } from "./motion";
 
@@ -657,6 +658,7 @@ export function keepGlideThroughStalls(startedAt: number) {
         if (anim.startTime != null && Math.abs(Number(anim.startTime) - start) < 0.5) anim.startTime = start + late;
       }
       start += late;
+      followersLookNow();
     }
     if (now - start < MOTION_MS.panel) requestAnimationFrame(look);
     else guarded.delete(startedAt);

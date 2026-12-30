@@ -1,13 +1,18 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { MenuGlide } from "@/components/ui/menu-glide";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
 import { watchLightPopover } from "@/lib/dismiss-rules";
 import { usePhoneLayout } from "@/lib/phone-layout";
 
-export type ValueOption<T extends string = string> = { value: T; label: string };
+export type ValueOption<T extends string = string> = {
+  value: T;
+  label: string;
+  /** The heading its row stands under; rows of one group stand together. */
+  group?: string;
+};
 
 /**
  * The app's drop-down for picking one value, in place of a browser <select>
@@ -30,6 +35,7 @@ export function ValueSelect<T extends string>({
   size = "md",
   className = "",
   tip,
+  testId,
 }: {
   label: string;
   value: T | "";
@@ -41,6 +47,7 @@ export function ValueSelect<T extends string>({
   size?: "md" | "sm";
   className?: string;
   tip?: string;
+  testId?: string;
 }) {
   const phone = usePhoneLayout();
   const [at, setAt] = useState<{ left: number; top: number; bottom: number; width: number; host: HTMLElement } | null>(null);
@@ -93,13 +100,17 @@ export function ValueSelect<T extends string>({
     return (
       <select
         aria-label={label}
+        data-testid={testId}
         value={picked ? value : ""}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value as T)}
         className={`min-h-11 w-full min-w-0 rounded-[6px] border-0 bg-[var(--hover)] px-2.5 text-[13px] font-medium text-[var(--text-2)] outline-none ${className}`}
       >
         {picked ? null : <option value="" disabled>{placeholder}</option>}
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        {inGroups(options).map(({ group, rows }, index) => {
+          const list = rows.map((option) => <option key={option.value} value={option.value}>{option.label}</option>);
+          return group ? <optgroup key={index} label={group}>{list}</optgroup> : <Fragment key={index}>{list}</Fragment>;
+        })}
       </select>
     );
   }
@@ -127,6 +138,7 @@ export function ValueSelect<T extends string>({
         aria-haspopup="listbox"
         aria-expanded={open}
         data-value={value}
+        data-testid={testId}
         data-tip={tip}
         disabled={disabled}
         onClick={() => (open ? close(true) : show())}
@@ -154,27 +166,44 @@ export function ValueSelect<T extends string>({
           onKeyDown={onListKey}
         >
           <MenuGlide />
-          {options.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="option"
-              aria-selected={option.value === value}
-              data-plain-states=""
-              tabIndex={-1}
-              onClick={() => {
-                close(true);
-                if (option.value !== value) onChange(option.value);
-              }}
-            >
-              <span>{option.label}</span>
-            </button>
+          {inGroups(options).map(({ group, rows }, index) => (
+            <Fragment key={index}>
+              {group ? <div role="presentation" className="value-select-group">{group}</div>
+                : index ? <div role="separator" className="value-select-line" /> : null}
+              {rows.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="option"
+                  aria-selected={option.value === value}
+                  data-plain-states=""
+                  tabIndex={-1}
+                  onClick={() => {
+                    close(true);
+                    if (option.value !== value) onChange(option.value);
+                  }}
+                >
+                  <span>{option.label}</span>
+                </button>
+              ))}
+            </Fragment>
           ))}
         </div>,
         at.host,
       ) : null}
     </>
   );
+}
+
+/** Neighbouring rows with the same heading, together. */
+function inGroups<T extends string>(options: readonly ValueOption<T>[]) {
+  const groups: { group?: string; rows: ValueOption<T>[] }[] = [];
+  for (const option of options) {
+    const last = groups.at(-1);
+    if (last && last.group === option.group) last.rows.push(option);
+    else groups.push({ group: option.group, rows: [option] });
+  }
+  return groups;
 }
 
 /** Where `position: fixed` starts inside `host`: a transformed box is its own frame. */

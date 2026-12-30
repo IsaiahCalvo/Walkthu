@@ -208,6 +208,7 @@ export const CONFIG = Object.freeze({
   // A path like these is Survey's own plumbing: it must be a shim.
   deny: /supabase|(^|\/)agent\/|collab|featureFlags|viewerShared/i,
   bareImports: [
+    "@cantoo/pdf-lib",
     "@dnd-kit/core",
     "@dnd-kit/sortable",
     "@dnd-kit/utilities",

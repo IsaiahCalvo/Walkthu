@@ -59,7 +59,7 @@ beforeEach(() => {
   db.down = false;
   localStorage.clear();
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 it("lists Categories with their Category Types under them", async () => {
   db.rows = [entry("a", "Camera"), entry("b", "PTZ", { kind: "categoryType", parent_id: "a" }), entry("c", "Gone", { removed_at: "2026-12-02T00:00:00Z" })];
@@ -105,6 +105,7 @@ it("adds a Category, then renames and removes it", async () => {
 
 it("keeps a change made with no connection and says it is waiting", async () => {
   db.down = true;
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
   await open();
   const field = screen.getByRole("textbox", { name: "New Category in My library" });
   await act(async () => {

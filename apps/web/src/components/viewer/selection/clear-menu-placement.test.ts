@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { bindSelectionToolbar, clearPosition, placeClearOfPicked, placeSelectionMenu } from "./clear-menu-placement";
+import { bindSelectionToolbar, clearPosition, keepGrabberRoom, placeClearOfPicked, placeSelectionMenu } from "./clear-menu-placement";
 
 const canvas = { left: 100, top: 80, right: 700, bottom: 480 };
 const size = { width: 160, height: 36 };
@@ -78,4 +78,16 @@ describe("selection menu placement", () => {
     expect(placed.left + card.width).toBeLessThanOrEqual(mark.left);
     document.body.replaceChildren();
   });
+});
+
+it("keeps the resize grabbers' room while Control takes them away, and gives it up when a pick has none", () => {
+  const room = { left: 0, top: 0, right: 0, bottom: 0 };
+  const frame = { left: 100, top: 100, right: 200, bottom: 160 };
+  const withGrabbers = { left: 91, top: 91, right: 209, bottom: 169 };
+  expect(keepGrabberRoom(withGrabbers, frame, room, false)).toEqual(withGrabbers);
+  expect(keepGrabberRoom(frame, null, room, true)).toEqual(withGrabbers);
+  const zoomed = { left: 50, top: 80, right: 250, bottom: 200 };
+  expect(keepGrabberRoom(zoomed, null, room, true)).toEqual({ left: 41, top: 71, right: 259, bottom: 209 });
+  expect(keepGrabberRoom(frame, null, room, false)).toEqual(frame);
+  expect(keepGrabberRoom(frame, null, room, true)).toEqual(frame);
 });

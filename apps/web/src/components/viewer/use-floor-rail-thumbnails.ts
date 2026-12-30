@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   loadCachedPagePreview,
   storePagePreview,
 } from "@/lib/device-cache/page-preview-cache";
 import type { FloorRecord } from "@/lib/walkthroughs";
+import { useScreenDensity } from "@/vendor/survey-viewer/src/hooks/useScreenDensity";
 import { resolveActiveFloorAsset, type SheetEntry } from "./floor-rail-model";
 import {
   loadRailPdfPage,
   renderPdfThumbnail,
+  THUMBNAIL_MAX_DPR,
   thumbnailDpr,
   thumbnailScale,
   type PageTextData,
@@ -132,6 +134,11 @@ export function useFloorRailThumbnails({
   >({});
   const thumbnailsRef = useRef(thumbnails);
   const loadingThumbsRef = useRef<Set<string>>(new Set());
+  // A browser zoom, or a move to another screen, draws the pictures again: the
+  // rows in view ask once more (handleThumbnailVisible is a new function then).
+  const density = useScreenDensity(THUMBNAIL_MAX_DPR);
+  const densityRef = useRef(density);
+  const drawnForRef = useRef(new Map<string, number>());
   const caches = useMemo<FloorRailThumbnailCaches>(
     () => ({
       pdf: new Map<string, Promise<PdfDocumentLike>>(),
@@ -143,6 +150,9 @@ export function useFloorRailThumbnails({
   useEffect(() => {
     thumbnailsRef.current = thumbnails;
   }, [thumbnails]);
+  useLayoutEffect(() => {
+    densityRef.current = density;
+  }, [density]);
 
   useEffect(() => {
     return () => {
@@ -169,13 +179,14 @@ export function useFloorRailThumbnails({
       // An added page uses its source page's thumbnail: a copy shows it, a
       // blank page takes only its shape.
       const entry = sourceEntryOf(shown);
+      const loading = `${entry.key}@${density}`;
       if (
-        thumbnailsRef.current[entry.key] ||
-        loadingThumbsRef.current.has(entry.key)
+        (thumbnailsRef.current[entry.key] && drawnForRef.current.get(entry.key) === density) ||
+        loadingThumbsRef.current.has(loading)
       ) {
         return;
       }
-      loadingThumbsRef.current.add(entry.key);
+      loadingThumbsRef.current.add(loading);
       const deviceKey = deviceKeyFor(entry);
       // Shown at once, so the panel slides out filled, and never kept: the
       // device's picture or the draw below takes its place.
@@ -184,7 +195,7 @@ export function useFloorRailThumbnails({
         setThumbnails((current) => (current[entry.key] ? current : { ...current, [entry.key]: drawn }));
       }
       const loadThumbnail = async () => {
-        const railKey = deviceKey && { ...deviceKey, rail: true };
+        const railKey = deviceKey && { ...deviceKey, rail: density };
         const cached = railKey && (await previewCache.load(railKey, entry.pageIndex));
         if (cached) return cached;
         const small = !drawn && deviceKey ? await previewCache.load(deviceKey, entry.pageIndex) : null;
@@ -200,7 +211,8 @@ export function useFloorRailThumbnails({
       };
       loadThumbnail()
         .then((thumbnail) => {
-          if (!thumbnail) return;
+          if (!thumbnail || densityRef.current !== density) return;
+          drawnForRef.current.set(entry.key, density);
           setThumbnails((current) => {
             const next = { ...current, [entry.key]: thumbnail };
             thumbnailsRef.current = next;
@@ -211,10 +223,10 @@ export function useFloorRailThumbnails({
           // Keep the sheet usable if PDF.js cannot create a preview.
         })
         .finally(() => {
-          loadingThumbsRef.current.delete(entry.key);
+          loadingThumbsRef.current.delete(loading);
         });
     },
-    [caches.pdf, previewCache, renderThumbnail, viewerPictures],
+    [caches.pdf, density, previewCache, renderThumbnail, viewerPictures],
   );
 
   // A page whose own marks were changed is drawn again without them, and the
@@ -228,7 +240,7 @@ export function useFloorRailThumbnails({
     (shown: SheetEntry) => {
       const edits = pdfEditsRef.current.get(shown.key);
       if (!edits?.length || shown.assetFormat !== "pdf" || shown.blank) return;
-      const wanted = `${shown.assetId}|${editsKey(edits)}`;
+      const wanted = `${shown.assetId}|${density}|${editsKey(edits)}`;
       if (drawnRef.current.get(shown.key) === wanted) return;
       drawnRef.current.set(shown.key, wanted);
       const current = () => drawnRef.current.get(shown.key) === wanted;
@@ -242,7 +254,7 @@ export function useFloorRailThumbnails({
           if (current()) drawnRef.current.delete(shown.key);
         });
     },
-    [caches.pdf, drawEditedPage, previewCache],
+    [caches.pdf, density, drawEditedPage, previewCache],
   );
   useEffect(() => {
     pdfEditsRef.current = pdfEdits;

@@ -286,6 +286,24 @@ function mediaExtension(storagePath: string, kind: WalkPackageZipMedia["kind"]):
   return ext || { photo: "jpg", video: "mp4", audio: "webm" }[kind];
 }
 
+/** Files read at a time. A walk with hundreds of photos took minutes one by one. */
+const FILES_AT_ONCE = 4;
+
+/** Reads the files four at a time and gives them in their own order, so what fits stays the same. */
+async function* readAhead<T, B>(list: readonly T[], read: (one: T) => Promise<B>): AsyncGenerator<[T, B]> {
+  const reading: Promise<{ bytes: B } | { failed: unknown }>[] = [];
+  let next = 0;
+  for (const one of list) {
+    while (reading.length < FILES_AT_ONCE && next < list.length) {
+      reading.push(read(list[next]).then((bytes) => ({ bytes }), (failed: unknown) => ({ failed })));
+      next += 1;
+    }
+    const got = await reading.shift()!;
+    if ("failed" in got) throw got.failed;
+    yield [one, got.bytes];
+  }
+}
+
 /** The `.kvjob` file's bytes and its package. */
 export async function writeWalkPackageZip(
   input: WalkPackageZipInput,
@@ -391,10 +409,10 @@ async function buildWalkPackageZip(
   let total = files.reduce((sum, { bytes }) => sum + bytes.length, 0);
   // Photos first, then videos, then recordings, so a long one never takes a photo's room.
   const order = ["photo", "video", "audio"];
-  const entries = [...(input.media ?? [])].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
-  for (const entry of entries) {
-    if (!itemNodeIds.has(entry.nodeId)) continue;
-    const bytes = await input.download(entry.storagePath);
+  const entries = [...(input.media ?? [])]
+    .filter((entry) => itemNodeIds.has(entry.nodeId))
+    .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  for await (const [entry, bytes] of readAhead(entries, (one) => input.download(one.storagePath))) {
     if (!bytes) {
       unreadMedia += 1;
       leftOut.push(entry);

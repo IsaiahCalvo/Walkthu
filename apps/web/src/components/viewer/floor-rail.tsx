@@ -442,7 +442,7 @@ export function FloorRail({
                 key={label}
                 type="button"
                 aria-pressed={showNodes === (index === 1)}
-                className="h-[26px] flex-1 border-l border-[var(--border)] text-[12px] font-medium text-[var(--text-2)] first:border-l-0 hover:bg-[var(--hover)] active:bg-[var(--surface-0)] aria-pressed:bg-[var(--surface-3)] aria-pressed:font-semibold aria-pressed:text-[var(--text-1)] pointer-coarse:h-11 pointer-coarse:text-[14px]"
+                className="h-[26px] flex-1 border-l border-[var(--border)] text-[12px] font-medium text-[var(--text-2)] first:border-l-0 hover:bg-[var(--hover)] active:bg-[var(--pressed)] aria-pressed:bg-[var(--surface-3)] aria-pressed:active:bg-[var(--pressed-2)] aria-pressed:font-semibold aria-pressed:text-[var(--text-1)] pointer-coarse:h-11 pointer-coarse:text-[14px]"
                 onClick={() => setSearchNodes(index === 1)}
               >
                 {label}

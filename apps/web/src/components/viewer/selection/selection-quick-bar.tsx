@@ -37,12 +37,15 @@ import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import { TEXT_FONTS, type TextAlign } from "@/lib/text-format";
 import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
-import { besideSidePanels, occludedViewerBounds, placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
+import { standingParts } from "@/lib/standing-parts";
+import { followFrames, onCameraMove } from "@/lib/follow-frames";
+import { besideSidePanels, occludedViewerBounds, pinnedToolsRect, placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { phoneFootInset } from "@/lib/phone-foot-inset";
 import { dockedBarPosition, isSelectionBarDocked, useSelectionBarDocked } from "@/vendor/survey-viewer/src/utils/selectionBarDock";
 import { authorChipText, type AuthorGroup } from "./mark-authors";
-import { bindSelectionToolbar, placeSelectionMenu, protectedSelection, selectionParts } from "./clear-menu-placement";
+import { bindSelectionToolbar, isResizeGrabber, keepGrabberRoom, placeSelectionMenu, protectedSelection, selectionParts, type ScreenBox } from "./clear-menu-placement";
+import { getMoveModifierHeld } from "./move-modifier";
 import {
   computeSelectionQuickBarPosition,
   fitSelectionQuickBar,
@@ -336,14 +339,16 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   useLayoutEffect(() => { fittedRoomRef.current = null; });
 
   // The frame moves with zoom and scroll, which fire no event the bar could
-  // hear, so it follows the frame each frame while it shows.
+  // hear, so it follows the frame while anything moves.
   useLayoutEffect(() => {
     if (!visible) return;
-    let frame = 0;
+    let stopCamera = () => {};
     let current: Element | null = null;
     let parts: Element[] | null = null;
+    const grabberRoom: ScreenBox = { left: 0, top: 0, right: 0, bottom: 0 };
     const observer = new MutationObserver(() => { parts = null; });
-    const camera = new MutationObserver(() => position());
+    // Someone else moved the mark, or an undo did.
+    const moved = new MutationObserver(() => follower.wake());
     const position = () => {
       const target = frameRef.current;
       const bar = barRef.current;
@@ -355,11 +360,13 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           observer.observe(target.closest("[data-page-key]") ?? target, {
             childList: true, subtree: true, attributes: true, attributeFilter: ["data-picked-ink"],
           });
-          camera.disconnect();
-          for (let node: Element | null = target; node; node = node.parentElement) {
-            camera.observe(node, { attributes: true, attributeFilter: ["style", "transform"] });
-            if (node.matches('[data-testid="viewer-viewport"]')) break;
-          }
+          moved.disconnect();
+          moved.observe(target, { attributes: true, childList: true, subtree: true });
+          stopCamera();
+          stopCamera = onCameraMove(target, () => {
+            follower.wake();
+            position();
+          });
           bindSelectionToolbar(bar, target);
         }
         parts ??= selectionParts(target);
@@ -374,8 +381,14 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         const width = bar.offsetWidth;
         const height = bar.offsetHeight;
         const bounds = phoneRef.current ? area : besideSidePanels(area, width + 2 * MARGIN_PX);
-        const rect = protectedSelection(target, area, parts);
-        if (!rect && target.getBoundingClientRect().width) {
+        const bare = parts.filter((part) => !isResizeGrabber(part));
+        const rect = keepGrabberRoom(protectedSelection(target, area, parts),
+          bare.length < parts.length ? protectedSelection(target, area, bare) : null, grabberRoom, getMoveModifierHeld());
+        // No room beside the full properties panel: it holds the same settings,
+        // so the bar steps aside rather than lie over it (as Survey's).
+        const behindPanel = !phoneRef.current && bounds === area
+          && standingParts(".properties-panel").some((panel) => (panel as HTMLElement).offsetWidth > 0);
+        if (behindPanel || (!rect && target.getBoundingClientRect().width)) {
           if (bar.dataset.visible !== "false") bar.dataset.visible = "false";
           setPlace(null);
         } else {
@@ -395,6 +408,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
             const spot = shiftHeldRef.current ? null : computeSelectionQuickBarPosition({
               selectionRect: rect ?? target.getBoundingClientRect(),
               ...selectionKeepOut(turnGrabbers(target, parts)),
+              avoid: [pinnedToolsRect()],
               bounds,
               barWidth: width,
               barHeight: height,
@@ -419,12 +433,18 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         }
       }
     };
-    const follow = () => {
-      position();
-      frame = window.requestAnimationFrame(follow);
+    const follower = followFrames(position);
+    // The bar's own width: its settings load, or a card changes them.
+    const size = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(follower.wake);
+    if (barRef.current) size?.observe(barRef.current);
+    position();
+    return () => {
+      observer.disconnect();
+      moved.disconnect();
+      stopCamera();
+      size?.disconnect();
+      follower.stop();
     };
-    follow();
-    return () => { observer.disconnect(); camera.disconnect(); window.cancelAnimationFrame(frame); };
   }, [docked, frameRef, visible]);
 
   useLayoutEffect(() => {

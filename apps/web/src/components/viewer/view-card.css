@@ -122,7 +122,7 @@
 }
 
 .view-card-calm__cell:active:not([aria-disabled="true"]) {
-  background: var(--pressed);
+  background: var(--pressed-2);
   transition-duration: 0s;
 }
 
@@ -213,6 +213,10 @@
 .view-card-calm__tool:active {
   background: var(--pressed);
   transition-duration: 0s;
+}
+
+.view-card-calm__tool[data-on="true"]:active {
+  background: var(--pressed-2);
 }
 
 /* The cards beside it (Paper, Lines, Grid) are Survey's RailFlyout: its two

@@ -29,6 +29,9 @@ import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
 import { PIN_BODY, PIN_FACE, PIN_NO_AUTHOR, PIN_SIZE, placePinCard } from "@/vendor/survey-viewer/src/utils/pagePins";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { useExitCopyRef } from "@/lib/exit-copy";
+import { standingParts } from "@/lib/standing-parts";
+import { followFrames, onCameraMove } from "@/lib/follow-frames";
+import { keepScreenSize } from "@/lib/keep-screen-size";
 import { clientPointToLocalFraction, viewRotationOf } from "../page-view-rotation";
 import { pageRotation, parsePageKey, pinScreenStyle, toCanonical } from "../pin-layer/pin-coords";
 import { PortalToPageWrapper } from "../pin-layer/page-wrapper-portal";
@@ -119,6 +122,7 @@ function Pin({ pin, people, open, faded, canMove, passThrough, onPress }: {
     observer.observe(page, { attributes: true, attributeFilter: ["data-page-rotation", "data-view-rotation"] });
     return () => observer.disconnect();
   }, []);
+  useLayoutEffect(() => keepScreenSize(ref.current), []);
   const style: CSSProperties = {
     ...pinScreenStyle({ xPct: pin.x, yPct: pin.y }, turn.page),
     width: PIN_SIZE,
@@ -156,7 +160,7 @@ function Pin({ pin, people, open, faded, canMove, passThrough, onPress }: {
 }
 
 const visibleRects = (selector: string) =>
-  Array.from(document.querySelectorAll(selector), (element) => element.getBoundingClientRect()).filter(
+  standingParts(selector).map((element) => element.getBoundingClientRect()).filter(
     (rect) => rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < window.innerWidth,
   );
 
@@ -174,9 +178,8 @@ function useBesidePin(anchor: string, width: number) {
   // The card fades out as every pop-up does; it used to vanish in one frame (KAL-1018).
   const setCard = useExitCopyRef("menu", cardRef);
   useLayoutEffect(() => {
-    let frame = 0;
-    const tick = () => {
-      const pin = document.querySelector(`[data-page-pin-anchor="${anchor}"]`);
+    const beside = () => {
+      const [pin] = standingParts(`[data-page-pin-anchor="${anchor}"]`);
       if (pin) {
         const [view] = visibleRects('[data-testid="viewer-viewport"]');
         const next = placePinCard({
@@ -187,12 +190,27 @@ function useBesidePin(anchor: string, width: number) {
           rightEdge: Math.min(view?.right ?? window.innerWidth, ...visibleRects('[data-pinned-dock-shell="right"]').map((rect) => rect.left)),
           viewportHeight: roomBottom(),
         });
+        // Before this frame is drawn: by way of React the card came a frame late.
+        const card = cardRef.current;
+        if (card) {
+          card.style.left = `${next.left}px`;
+          card.style.top = `${next.top}px`;
+          card.style.width = `${next.width}px`;
+        }
         setPlace((now) => (now && now.left === next.left && now.top === next.top && now.width === next.width ? now : next));
       }
-      frame = requestAnimationFrame(tick);
     };
-    tick();
-    return () => cancelAnimationFrame(frame);
+    beside();
+    const follower = followFrames(beside);
+    const pin = document.querySelector(`[data-page-pin-anchor="${anchor}"]`);
+    const stopCamera = pin ? onCameraMove(pin, follower.wake) : () => {};
+    const size = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(follower.wake);
+    if (cardRef.current) size?.observe(cardRef.current);
+    return () => {
+      stopCamera();
+      size?.disconnect();
+      follower.stop();
+    };
   }, [anchor, width]);
   const style: CSSProperties = { left: place?.left ?? -9999, top: place?.top ?? -9999, width: place?.width ?? width };
   return { cardRef, setCard, style };

@@ -6,6 +6,7 @@ import {
 } from "@/vendor/survey-viewer/src/utils/moveModifier.js";
 
 export {
+  getMoveModifierHeld,
   isCopyDragEvent,
   isMacLikePlatform,
   isMoveModifierEvent,
