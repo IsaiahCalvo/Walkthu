@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchFile } from "@/lib/fetch-file";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { formatDuration } from "./pin-layer/audio-recorder";
 
@@ -32,7 +33,7 @@ export type WalkthroughAudioPlayerProps = {
 // gives an address for the same sound put right, or null when nothing was wrong.
 async function mendedAddress(src: string): Promise<string | null> {
   try {
-    const answer = await fetch(src);
+    const answer = await fetchFile(src);
     if (!answer.ok) return null;
     const sound = new Blob([await answer.arrayBuffer()], { type: "audio/webm" });
     const mended = await seekableSound(sound);

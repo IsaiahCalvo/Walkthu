@@ -188,8 +188,8 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     const sheet = await screen.findByRole("dialog", { name: "Line settings" });
     fireEvent.click(within(sheet).getByRole("radio", { name: "Dashed" }));
     expect(requests).toContainEqual({ lineStyle: "dashed" });
-    fireEvent.click(within(sheet).getByRole("button", { name: "All endings" }));
-    const ends = within(sheet).getByRole("group", { name: "All endings" });
+    const ends = within(sheet).getByRole("group", { name: "End ending" });
+    expect(within(ends).getAllByRole("button")).toHaveLength(10);
     fireEvent.click(within(ends).getByRole("button", { name: ENDING_NAMES.solidTriangle }));
     expect(requests).toContainEqual({ endArrowhead: "solidTriangle" });
     stop();

@@ -54,8 +54,8 @@ describe("AnnotationToolDock", () => {
     fireEvent.click(screen.getByRole("button", { name: "Square" }));
     expect(store.getState().shapes["shape-line"].startArrowhead).toBe("square");
     fireEvent.click(screen.getByRole("button", { name: "End" }));
-    fireEvent.click(screen.getByRole("button", { name: "All endings" }));
-    fireEvent.click(screen.getAllByRole("button", { name: "Diamond" })[0]!);
+    // Each head shows once.
+    fireEvent.click(screen.getByRole("button", { name: "Diamond" }));
     expect(store.getState().shapes["shape-line"].endArrowhead).toBe("diamond");
     // The pen's own style is untouched.
     expect(store.getState().pen.startArrowhead).toBeUndefined();

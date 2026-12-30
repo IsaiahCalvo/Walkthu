@@ -1,3 +1,4 @@
+import { fetchFile } from "@/lib/fetch-file";
 import {
   KEPT_WALKS,
   answerKey,
@@ -214,7 +215,7 @@ export function createKeptWalks(owner: string, given: Partial<KeptWalksEnv> = {}
     }
     let answer: Response;
     try {
-      answer = await env.fetch(link);
+      answer = await fetchFile(link, {}, env.fetch);
     } catch {
       return false;
     }

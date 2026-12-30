@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchFile } from "@/lib/fetch-file";
 import { useEffect, useMemo } from "react";
 import type { SheetEntry } from "./floor-rail-model";
 
@@ -74,7 +75,7 @@ export function usePageRasterBackfill({
                 )
               : null;
             if (cached) return new Blob([cached as BlobPart]);
-            const response = await fetch(target.signedUrl).catch(() => null);
+            const response = await fetchFile(target.signedUrl).catch(() => null);
             return response?.ok ? response.blob() : null;
           };
           await savePdfPageRasters(

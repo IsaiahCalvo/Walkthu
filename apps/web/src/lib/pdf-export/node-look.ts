@@ -1,6 +1,7 @@
 // How a Node looks in an exported plan: the ring, fill, letters and picture
 // its Category wears on the page (components/viewer/pin-layer/pin.tsx).
 
+import { fetchFile } from "@/lib/fetch-file";
 import { firstGrapheme } from "./unicode-text-appearance";
 
 /** The ring a Node with no Category wears on the page. */
@@ -116,7 +117,7 @@ export async function loadNodePictures(
 }
 
 async function readPicture(url: string, signal: AbortSignal) {
-  const response = await fetch(url, { signal });
+  const response = await fetchFile(url, { signal });
   if (!response.ok) return null;
   const { pictureToPng } = await import("@/lib/inserted-image");
   return pictureToPng(await response.blob(), PICTURE_PX);
