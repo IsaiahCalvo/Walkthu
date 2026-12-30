@@ -25,32 +25,32 @@ function Host() {
 describe("Home Download (E43)", () => {
   afterEach(() => { cleanup(); vi.useRealTimers(); saveBlob.mockReset(); });
 
-  it("says it is making the PDF, then that it is downloaded, in one toast", async () => {
+  it("says it is exporting, then that it is done, in one toast", async () => {
     vi.useFakeTimers();
     render(<Host />);
     let answer: (response: Response) => void = () => {};
     const run = downloadWalkthroughs([{ id: "1", name: "Level 1.pdf" }], (notice) => toast.show(notice),
       () => new Promise((resolve) => { answer = resolve; }));
     await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
-    expect(screen.getByRole("status").textContent).toBe("Making Level 1’s PDF…");
+    expect(screen.getByRole("status").textContent).toBe("Exporting Level 1…");
     await act(async () => { answer(file("Level 1.pdf")); await run; });
-    expect(screen.getByRole("status").textContent).toBe("Downloaded the PDF");
+    expect(screen.getByRole("status").textContent).toBe("Exported the original");
     expect(saveBlob).toHaveBeenCalledWith(expect.anything(), "Level 1.pdf");
     await act(async () => { await vi.advanceTimersByTimeAsync(3_500); });
     expect(screen.queryByRole("status")).toBeNull();
   });
 
-  it("counts several, names a picture a file, and says what failed", async () => {
+  it("counts several, never calls a picture a PDF, and says what failed", async () => {
     const said: string[] = [];
     const notify: DownloadNotice = (notice) => said.push(notice.text);
     const docs = [{ id: "1", name: "A" }, { id: "2", name: "B" }];
     await downloadWalkthroughs(docs, notify, async () => file("x.pdf"));
-    expect(said).toEqual(["Making A’s PDF (1 of 2)…", "Making B’s PDF (2 of 2)…", "Downloaded 2 PDFs"]);
+    expect(said).toEqual(["Exporting A (1 of 2)…", "Exporting B (2 of 2)…", "Exported 2 originals"]);
     said.length = 0;
     await downloadWalkthroughs([docs[0]], notify, async () => file("photo.jpg"));
-    expect(said.at(-1)).toBe("Downloaded the file");
+    expect(said.at(-1)).toBe("Exported the original");
     await downloadWalkthroughs([docs[0]], notify, async () => new Response("", { status: 500 }));
-    expect(said.at(-1)).toBe("Couldn’t download A. Try again.");
+    expect(said.at(-1)).toBe("Couldn’t export A. Try again.");
   });
 });
 

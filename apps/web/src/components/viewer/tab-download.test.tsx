@@ -33,7 +33,7 @@ describe("Download on a document's tab", () => {
     expect(pdf.exportWalk).not.toHaveBeenCalled();
     await act(async () => askForWalkExport("a"));
     expect(pdf.exportWalk).toHaveBeenCalledExactlyOnceWith("download");
-    expect(showToast).toHaveBeenCalledWith("Downloaded Lobby (annotated).pdf", "success");
+    expect(showToast).toHaveBeenCalledWith("Exported Lobby (annotated).pdf", "success");
   });
 
   it("waits until the document is in front, then runs once", async () => {

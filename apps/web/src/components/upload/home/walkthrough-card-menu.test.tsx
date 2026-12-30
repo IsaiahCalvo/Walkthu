@@ -48,7 +48,7 @@ describe("walkthrough card menu", () => {
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
     // The one order every app has (KAL-1001 A37): Open first,
     // Copy and Paste, Delete last behind a line.
-    expect(items).toEqual(["Open", "Rename", "Duplicate", "Copy", "Paste", "Add label…", "Download", "Send to Survey", "Send to Plot", "Share", "Move to project…", "Copy to project…", "Delete forever…"]);
+    expect(items).toEqual(["Open", "Rename", "Duplicate", "Copy", "Paste", "Add label…", "Export original", "Send to Survey", "Send to Plot", "Invite people or copy link…", "Move to project…", "Copy to project…", "Delete forever…"]);
     expect(screen.getByRole("menuitem", { name: "Paste" }).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
     expect(onWalkthroughAction).toHaveBeenCalledWith("rename", card);

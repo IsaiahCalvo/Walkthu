@@ -28,8 +28,8 @@ it("draws Survey's glyph on each row", () => {
   expect(glyph("Copy")).toBe("copy");
   expect(glyph("Paste")).toBe("paste");
   expect(glyph("Add label…")).toBe("tag");
-  expect(glyph("Download")).toBe("download");
-  expect(glyph("Share")).toBe("share");
+  expect(glyph("Export original")).toBe("download");
+  expect(glyph("Invite people or copy link…")).toBe("share");
   expect(glyph("Move to project…")).toBe("moveTo");
   expect(glyph("Copy to project…")).toBe("moveTo");
   expect(glyph("Delete forever…")).toBe("trash");

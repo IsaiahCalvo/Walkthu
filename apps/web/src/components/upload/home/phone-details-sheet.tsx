@@ -133,12 +133,12 @@ function DetailsCard({ w, leaving, nowMs, labels, onClose, onOpen, onShare, onDo
         <div className="home-details-foot">
           <button type="button" className="home-details-open" onClick={() => onOpen(w)}>Open file</button>
           {onShare ? (
-            <button type="button" className="home-details-icon" aria-label="Share" onClick={() => onShare(w)}>
+            <button type="button" className="home-details-icon" aria-label="Invite people or copy link" onClick={() => onShare(w)}>
               <HomeIcon name="share" size={18} />
             </button>
           ) : null}
           {onDownload ? (
-            <button type="button" className="home-details-icon" aria-label="Download" onClick={() => onDownload(w)}>
+            <button type="button" className="home-details-icon" aria-label="Export original" onClick={() => onDownload(w)}>
               <HomeIcon name="download" size={18} />
             </button>
           ) : null}

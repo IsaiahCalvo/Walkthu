@@ -164,7 +164,7 @@ export function useDocumentsBulk({
         run: () => remove(docs, true),
       },
       ...(canDownload
-        ? [{ key: "download", label: "Download", verb: "download", icon: SELECT_ICONS.download, more: true, run: () => download(docs) }]
+        ? [{ key: "download", label: docs.length === 1 ? "Export original" : "Export originals", verb: "download", icon: SELECT_ICONS.download, more: true, run: () => download(docs) }]
         : []),
       ...(onLabels
         ? [{ key: "labels", label: "Add labels…", verb: "label", icon: SELECT_ICONS.label, more: true, run: (trigger?: HTMLElement) => onLabels(docs, trigger) }]

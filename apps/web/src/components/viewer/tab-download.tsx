@@ -7,7 +7,7 @@ import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { usePdfExport } from "./use-pdf-export";
 
 /**
- * "Download" on a document's tab saves the marked-up PDF at once, as Survey's
+ * "Export PDF" on a document's tab saves the marked-up PDF at once, as Survey's
  * does, and says so in a toast. Draws nothing: the tab strip has no viewer, so
  * the document's own viewer does the work once it is up.
  */
@@ -32,7 +32,7 @@ export function TabDownload({
     const run = () => {
       if (!takeWalkExportAsk(walkthroughId)) return;
       void exportRef.current("download").then((built) => {
-        if (built) showToast(`Downloaded ${built.fileName}`, "success");
+        if (built) showToast(`Exported ${built.fileName}`, "success");
       });
     };
     run();
