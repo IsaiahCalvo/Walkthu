@@ -30,6 +30,7 @@ import { PIN_BODY, PIN_FACE, PIN_NO_AUTHOR, PIN_SIZE, placePinCard } from "@/ven
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { useExitCopyRef } from "@/lib/exit-copy";
 import { standingParts } from "@/lib/standing-parts";
+import { endUnlessPinch } from "@/lib/end-unless-pinch";
 import { followFrames, onCameraMove } from "@/lib/follow-frames";
 import { keepScreenSize } from "@/lib/keep-screen-size";
 import { clientPointToLocalFraction, viewRotationOf } from "../page-view-rotation";
@@ -822,7 +823,10 @@ export function PagePins({ walkthroughId, live, canWrite, activeTool, onArm }: {
     const onPointerDown = (event: PointerEvent) => {
       if (!getPagePins().openId || !(event.target instanceof Element)) return;
       if (event.target.closest('[data-pin-card], [data-page-pin-anchor], [role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"], [data-toast-stack]')) return;
-      setPagePins({ openId: null });
+      const { openId } = getPagePins();
+      endUnlessPinch(event, () => {
+        if (getPagePins().openId === openId) setPagePins({ openId: null });
+      });
     };
     window.addEventListener("keydown", onKeyDown, true);
     document.addEventListener("pointerdown", onPointerDown, true);

@@ -390,3 +390,39 @@ it("searches the accessible projects by literal name before taking a page", asyn
     projects: [{ id, name, role: "editor" }], nextOffset: null, previousOffset: null,
   });
 });
+
+const other = "00000000-0000-4000-8000-000000000012";
+/** A table's answers, whatever is asked of it. */
+const table = (answer: unknown) => {
+  const query: Record<string, unknown> = { then: (done: (value: unknown) => unknown) => Promise.resolve(answer).then(done) };
+  for (const name of ["select", "eq", "in", "is", "not", "order", "range", "limit"]) query[name] = vi.fn(() => query);
+  query.maybeSingle = async () => answer;
+  return query;
+};
+const askWalk = async ({ open, archived }: { open: string[]; archived: { id: string; name: string } | null }) => {
+  const own = table({ data: archived ? [archived] : [] });
+  mocks.rpc.mockImplementation(() => {
+    let one: string | null = null;
+    const list = table({ data: [] });
+    list.eq = (_column: string, value: string) => { one = value; return list; };
+    list.maybeSingle = async () => ({ data: one && open.includes(one) ? { project_id: one, name: "Open one", role: "owner" } : null });
+    return list;
+  });
+  mocks.from.mockImplementation((name: string) => name === "project_walkthroughs"
+    ? table({ data: [{ project_id: id }, { project_id: other }] }) : own);
+  const body = await (await GET(new Request(`${url}?walk=${id}`))).json();
+  return { body, own };
+};
+
+it("names a walk's project that is in your Archive", async () => {
+  const { body, own } = await askWalk({ open: [], archived: { id, name: "Corner Shop" } });
+  expect(body.linkedProjectId).toBeUndefined();
+  expect(body.archivedProject).toEqual({ id, name: "Corner Shop" });
+  expect(own.eq).toHaveBeenCalledWith("user_id", "user-1");
+});
+
+it("passes over a project in Archive for the next one the walk is in", async () => {
+  const { body } = await askWalk({ open: [other], archived: { id, name: "Corner Shop" } });
+  expect(body.linkedProjectId).toBe(other);
+  expect(body.archivedProject).toBeUndefined();
+});

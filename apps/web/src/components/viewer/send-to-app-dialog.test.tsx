@@ -223,3 +223,30 @@ it("sends the whole project: every document in it, in one job file", async () =>
   await waitFor(() => expect(upload).toHaveBeenLastCalledWith(expect.objectContaining({ projectId: "a", title: "Harbor Tower", sourceId: "a" })));
   open.mockRestore();
 });
+
+it("says the walk's project is in Archive, and Restore picks it", async () => {
+  const away = { id: "00000000-0000-4000-8000-000000000033", name: "Corner Shop" };
+  fetchMock.mockResolvedValueOnce(Response.json({ projects: [], previousOffset: null, nextOffset: null, archivedProject: away }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    .mockResolvedValueOnce(Response.json({
+      projects: [{ ...away, role: "owner" }], previousOffset: null, nextOffset: null, linkedProjectId: away.id,
+    }));
+  show();
+  expect((await screen.findByTestId("send-project-away")).textContent).toContain("“Corner Shop”, is in Archive");
+  expect(screen.getByRole("button", { name: "Project" }).textContent).toBe("No project");
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Restore" })); });
+  expect(JSON.parse(String(fetchMock.mock.calls[1]![1].body))).toEqual({ op: "restore-project", projectId: away.id });
+  await waitFor(() => expect(screen.getByRole("button", { name: "Project" }).textContent).toBe("Corner Shop"));
+  expect(screen.queryByTestId("send-project-away")).toBeNull();
+});
+
+it("keeps the send window as it was when the project can't be restored", async () => {
+  fetchMock.mockResolvedValueOnce(Response.json({
+    projects: [], previousOffset: null, nextOffset: null, archivedProject: { id: "00000000-0000-4000-8000-000000000033", name: "Corner Shop" },
+  })).mockResolvedValueOnce(Response.json({ error: "Only the project’s owner can restore it." }, { status: 403 }));
+  show();
+  const restore = await screen.findByRole("button", { name: "Restore" });
+  await act(async () => { fireEvent.click(restore); });
+  expect(screen.getByRole("alert").textContent).toContain("Only the project’s owner can restore it.");
+  expect((screen.getByRole("button", { name: "Send" }) as HTMLButtonElement).disabled).toBe(false);
+});

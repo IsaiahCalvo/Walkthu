@@ -159,7 +159,7 @@ export async function getWalkthroughsPage(
         : undefined;
       const rotation = thumbnailRotations.get(w.id);
       const floors = numberOrZero(w.floors_count);
-      const pages = knownPages(pageCounts.get(w.id), floors, Boolean(extras.openedAt?.has(w.id)));
+      const pages = knownPages(pageCounts.get(w.id), floors, Boolean(extras.openedAt?.has(w.id)), extras.createdAt.get(w.id));
       return {
         id: w.id,
         name: w.name,

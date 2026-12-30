@@ -125,12 +125,13 @@
 @media (hover: hover) {
   .measure-scale__chip:not(.is-active):hover {
     color: var(--text-1);
-    background: var(--hover);
+    background: var(--hover-ground);
   }
 }
 
 .measure-scale__chip:active {
   transform: scale(0.95);
+  background: var(--pressed-ground);
 }
 
 /* The current pick: white words on the raised surface (revision 5). */
@@ -138,6 +139,10 @@
   color: var(--text-1);
   font-weight: 600;
   background: var(--surface-3);
+}
+
+.measure-scale__chip.is-active:active {
+  background: var(--pressed-2);
 }
 
 .measure-scale__chip:focus-visible,
@@ -255,6 +260,7 @@
   margin-top: 12px;
   color: var(--text-2);
   font-size: 13px;
+  cursor: pointer;
 }
 
 .measure-scale__formats .measure-scale__label {

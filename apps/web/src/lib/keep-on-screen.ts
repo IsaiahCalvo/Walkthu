@@ -269,9 +269,13 @@ export function offPinnedTools<P extends { left: number; top: number }>(
   return beside && !over(beside) ? beside : first;
 }
 
+/** An open side panel: one that takes its room from the page, or, in a narrow
+ * window, one that lies over it (the mark's value is empty then). */
+const SIDE_PANELS = '[data-viewer-occluder="side"], [data-viewer-occluder=""]';
+
 /** The page area's right edge, or that of an open side panel that lies over it. */
 export function besideRightPanel(area: Box): number {
-  const boxes = standingParts('[data-viewer-occluder="side"]')
+  const boxes = standingParts(SIDE_PANELS)
     .filter((node) => inFrontTab(node) && node.getClientRects().length > 0)
     .map((node) => node.getBoundingClientRect());
   return area.right - occlusionInsets(area, boxes).right;
@@ -283,7 +287,7 @@ export function besideRightPanel(area: Box): number {
  * for `width` gives the whole area: over the panel is better than no bar.
  */
 export function besideSidePanels(area: Box, width: number): Box {
-  const boxes = standingParts('[data-viewer-occluder="side"], .properties-panel')
+  const boxes = standingParts(`${SIDE_PANELS}, .properties-panel`)
     .filter((node) => inFrontTab(node) && node.getClientRects().length > 0)
     .map((node) => node.getBoundingClientRect());
   if (!boxes.length) return area;

@@ -77,11 +77,23 @@ export async function loadPageCounts(
   return counts;
 }
 
+/** How long a new file's pictures may still be on their way. */
+const PICTURES_ON_THEIR_WAY_MS = 60_000;
+
 /**
  * The count, once it can be trusted. The pictures it is counted by are made
  * the first time a walkthrough is opened: until then, one page a plan may
  * only be the first of many (a duplicate of a three page file read "1 page").
+ * The same goes for the first minute of a new file, while they are being saved.
  */
-export function knownPages(counted: number | undefined, plans: number, opened: boolean): number | undefined {
-  return counted !== undefined && (opened || counted > plans) ? counted : undefined;
+export function knownPages(
+  counted: number | undefined,
+  plans: number,
+  opened: boolean,
+  createdAt?: string,
+  now = Date.now(),
+): number | undefined {
+  if (counted === undefined || counted > plans) return counted;
+  const isNew = createdAt !== undefined && now - Date.parse(createdAt) < PICTURES_ON_THEIR_WAY_MS;
+  return opened && !isNew ? counted : undefined;
 }
