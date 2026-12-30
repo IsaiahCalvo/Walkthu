@@ -281,6 +281,7 @@ import {
   type StrokeStepMeta,
   type SavedStrokeMutation,
 } from "./use-stroke-annotation-actions";
+import { isMarkOnItsWay, isPendingMarkId } from "./stroke-outbox";
 import { useLiveMarks } from "./use-live-marks";
 import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
@@ -534,7 +535,7 @@ function isEditableTextAnnotation(annotation: AnnotationRecord): boolean {
   return Boolean(
     text &&
       !annotation.stroke.locked &&
-      !annotation.id.startsWith("optimistic-"),
+      !isMarkOnItsWay(annotation.id),
   );
 }
 
@@ -1137,7 +1138,7 @@ export function StrokeLayer({
             previewStrokes(new Map(changes.map(({ annotation, stroke }) => [annotation.id, stroke])));
             return;
           }
-          if ((changes.length === 1 && !stepId) || changes.some(({ annotation }) => annotation.id.startsWith("optimistic-"))) {
+          if ((changes.length === 1 && !stepId) || changes.some(({ annotation }) => isMarkOnItsWay(annotation.id))) {
             for (const { annotation, stroke } of changes) void handleStrokeUpdated(annotation, stroke);
           } else if (changes.length > 0) {
             void handlePartialErase(changes, stepId);
@@ -1148,7 +1149,7 @@ export function StrokeLayer({
         if (selectedAnnotationIds.size !== 1) return;
         const annotationId = selectedAnnotationIds.values().next().value as
           string | undefined;
-        if (!annotationId || annotationId.startsWith("optimistic-")) return;
+        if (!annotationId || isMarkOnItsWay(annotationId)) return;
         const found = Object.entries(effectiveByPage)
           .flatMap(([pageKey, list]) => list.map((candidate) => ({ pageKey, candidate })))
           .find(({ candidate }) => candidate.id === annotationId);
@@ -1284,7 +1285,7 @@ export function StrokeLayer({
     const drawn = justDrawnRef.current;
     if (!drawn || drawn.tool !== activeTool || before.tool !== activeTool || before.style === toolStyle) return;
     const picked = pickedIdsRef.current;
-    if (picked.size !== 1 || !picked.has(drawn.id)) return;
+    if (picked.size !== 1 || !(picked.has(drawn.id) || picked.has(`optimistic-${drawn.id}`))) return;
     const patch = changedStylePatch(before.style, toolStyle);
     if (patch) dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId, patch });
   }, [activeTool, toolStyle, walkthroughId]);
@@ -1328,10 +1329,14 @@ export function StrokeLayer({
       replaceMarkSelection(walkthroughId, { nativeIds: [...shown] });
       const saved = await Promise.all(saves);
       // Saved, each has its real id. Name those to the rest of the viewer,
-      // unless something else was picked meanwhile. A refused one is gone
-      // from the page, so it leaves the pick too.
+      // unless something else was picked meanwhile. One kept on this device
+      // to send later stays picked under the id it shows under. A refused one
+      // is gone from the page, so it leaves the pick too.
       const real = shown.map((id) => id.replace(/^optimistic-/, ""));
-      const kept = saved.length === real.length ? real.filter((_, index) => saved[index]) : real;
+      const kept = saved.length === real.length
+        ? real.flatMap((id, index) =>
+            saved[index] ? [id] : isPendingMarkId(walkthroughId, shown[index]!) ? [shown[index]!] : [])
+        : real;
       const picked = pickedIdsRef.current;
       if (picked.size === real.length && real.every((id) => picked.has(id) || picked.has(`optimistic-${id}`))) {
         // The PDF's own marks copied with them stay picked.
@@ -1428,7 +1433,7 @@ export function StrokeLayer({
         dispatchWalkthroughEvent("walkthrough.pick.delete.requested", { walkthroughId });
         return;
       }
-      const saved = targets.filter((annotation) => !annotation.id.startsWith("optimistic-"));
+      const saved = targets.filter((annotation) => !isMarkOnItsWay(annotation.id));
       // The PDF's own marks in the pick go along, in the same Undo step.
       const stepId =
         walkthroughId && (command === "delete" || command === "duplicate") && pdfMarksPicked(walkthroughId) > 0 &&
@@ -1580,7 +1585,7 @@ export function StrokeLayer({
           const byId = new Map(pageMarks.map((annotation) => [annotation.id, annotation]));
           for (const { id, stackOrder } of restackSelection(pageMarks, picked, command, marksOverlap)) {
             const annotation = byId.get(id);
-            if (!annotation || annotation.id.startsWith("optimistic-")) continue;
+            if (!annotation || isMarkOnItsWay(annotation.id)) continue;
             changes.push({ annotation, stroke: { ...annotation.stroke, stackOrder } as AnnotationStroke });
           }
         }
@@ -1730,7 +1735,7 @@ export function StrokeLayer({
         .filter(
           (annotation) =>
             selectedAnnotationIds.has(annotation.id) &&
-            !annotation.id.startsWith("optimistic-") &&
+            !isMarkOnItsWay(annotation.id) &&
             !annotation.stroke.locked &&
             !annotation.stroke.textMarkup,
         ),
@@ -2255,7 +2260,7 @@ export function StrokeLayer({
       );
       const changes = detail.changes.flatMap(({ annotationId, stroke, paintOnly }) => {
         const annotation = byId.get(annotationId);
-        if (!annotation || annotation.id.startsWith("optimistic-") || annotation.stroke.locked) {
+        if (!annotation || isMarkOnItsWay(annotation.id) || annotation.stroke.locked) {
           return [];
         }
         if (!stroke || typeof stroke !== "object") return [];
@@ -2284,7 +2289,7 @@ export function StrokeLayer({
     [effectiveByPage],
   );
   const textMarksOnPick = useCallback(
-    (kind: TextMarkupKind, pick: PageTextPick) => marksOnPick(kind, pick).filter(({ id }) => !id.startsWith("optimistic-")),
+    (kind: TextMarkupKind, pick: PageTextPick) => marksOnPick(kind, pick).filter(({ id }) => !isMarkOnItsWay(id)),
     [marksOnPick],
   );
   const textKindsOnPick = useCallback(
@@ -2393,7 +2398,7 @@ export function StrokeLayer({
           (effectiveByPage[pick.pageKey] ?? []).flatMap((annotation) => {
             const { id, stroke } = annotation;
             const markup = stroke.textMarkup;
-            if (!markup || markup.kind === "redact" || stroke.locked || id.startsWith("optimistic-")) return [];
+            if (!markup || markup.kind === "redact" || stroke.locked || isMarkOnItsWay(id)) return [];
             const mark = { ...stroke, textMarkup: markup };
             if (!markTouchesPick(mark, pick.rects)) return [];
             return [{ annotation, stroke: markWithoutPick(mark, pick) }];
@@ -2445,11 +2450,11 @@ export function StrokeLayer({
           onMark={markPickedText}
           onRemove={(marks) =>
             removeFromWords(
-              marks.filter(({ id }) => !id.startsWith("optimistic-")).map((annotation) => ({ annotation, stroke: null })),
+              marks.filter(({ id }) => !isMarkOnItsWay(id)).map((annotation) => ({ annotation, stroke: null })),
             )
           }
           onLink={(strokes, replaced) => {
-            const saved = replaced.filter(({ id }) => !id.startsWith("optimistic-"));
+            const saved = replaced.filter(({ id }) => !isMarkOnItsWay(id));
             const stepId = saved.length > 0 ? crypto.randomUUID() : undefined;
             if (stepId) void handlePartialErase(saved.map((annotation) => ({ annotation, stroke: null })), stepId);
             placeOnWords(strokes, false, stepId);
@@ -3003,7 +3008,7 @@ function PageStrokeOverlay({
         !canMutate ||
         !text ||
         annotation.stroke.locked ||
-        annotation.id.startsWith("optimistic-")
+        isMarkOnItsWay(annotation.id)
       ) {
         return;
       }
@@ -3921,7 +3926,7 @@ function PageStrokeOverlay({
               (candidate) =>
                 candidate.id !== annotation.id &&
                 (multi ? selectedAnnotationIds.has(candidate.id) : mates!.has(candidate.id)) &&
-                !candidate.id.startsWith("optimistic-") &&
+                !isMarkOnItsWay(candidate.id) &&
                 !candidate.stroke.textMarkup &&
                 !candidate.stroke.locked,
             )
@@ -4035,7 +4040,7 @@ function PageStrokeOverlay({
           .filter(
             (annotation) =>
               source.selectedAnnotationIds.has(annotation.id) &&
-              !annotation.id.startsWith("optimistic-") &&
+              !isMarkOnItsWay(annotation.id) &&
               !annotation.stroke.textMarkup &&
               !annotation.stroke.locked,
           )
@@ -4067,7 +4072,7 @@ function PageStrokeOverlay({
       if (!canMutate || !suiteMatch) return;
       const members = annotations.filter(
         (candidate) =>
-          selectedAnnotationIds.has(candidate.id) && !candidate.id.startsWith("optimistic-"),
+          selectedAnnotationIds.has(candidate.id) && !isMarkOnItsWay(candidate.id),
       );
       if (members.length + pdfPick.count < 2) return;
       const fittedMembers = members.map((member) => ({
@@ -6622,7 +6627,7 @@ function PageStrokeOverlay({
       const next = applyMeasureEdit(mark, changes);
       return next === mark ? [] : [{ annotation, stroke: { ...annotation.stroke, measure: next.data.measure } }];
     });
-    if (saves.length === 1 || saves.some(({ annotation }) => annotation.id.startsWith("optimistic-"))) {
+    if (saves.length === 1 || saves.some(({ annotation }) => isMarkOnItsWay(annotation.id))) {
       for (const { annotation, stroke } of saves) onUpdateAnnotation(annotation, stroke);
     } else if (saves.length > 0) {
       void onPartialErase(saves, null);
@@ -6641,7 +6646,7 @@ function PageStrokeOverlay({
       onPreviewStrokes(new Map(changes.map(({ annotation, stroke }) => [annotation.id, stroke])));
       return;
     }
-    if ((changes.length === 1 && !stepId) || changes.some(({ annotation }) => annotation.id.startsWith("optimistic-"))) {
+    if ((changes.length === 1 && !stepId) || changes.some(({ annotation }) => isMarkOnItsWay(annotation.id))) {
       for (const { annotation, stroke } of changes) onUpdateAnnotation(annotation, stroke);
     } else if (changes.length > 0) {
       void onPartialErase(changes, stepId);
@@ -6659,7 +6664,7 @@ function PageStrokeOverlay({
     restylePickedPdfMarks(walkthroughId, null);
   };
   const groupAllowed =
-    suiteGroup && canMutate && groupBox && !groupMembers.some((member) => member.id.startsWith("optimistic-"))
+    suiteGroup && canMutate && groupBox && !groupMembers.some((member) => isMarkOnItsWay(member.id))
       ? groupHandlesAllowed(groupMembers.map((member) => member.stroke as CanonicalAnnotationStroke), pdfPick)
       : { resize: false, rotate: false };
   const paddedGroupBox = groupBox
@@ -6868,7 +6873,7 @@ function PageStrokeOverlay({
             selectedAnnotationIds.has(annotation.id) &&
             !annotation.stroke.locked &&
             !annotation.stroke.textMarkup &&
-            !annotation.id.startsWith("optimistic-"),
+            !isMarkOnItsWay(annotation.id),
         )
       : [];
   const zoneShown =

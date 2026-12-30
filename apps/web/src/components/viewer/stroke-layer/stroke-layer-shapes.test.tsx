@@ -6,6 +6,7 @@ import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { STAMP_FONT_PX } from "@/lib/stamp-layout";
 import { STAMP_COLOR, setPickedStamp } from "./stamp-tool";
 import { StrokeLayer } from "./stroke-layer";
+import { listPendingMarks } from "./stroke-outbox";
 import { HOLD_TO_SHAPE_MS } from "./hold-to-shape";
 import { registerTextPage, resetTextPages } from "../text-highlight/page-text-registry";
 import { useMarkupsSnapshot } from "../markups/markups-store";
@@ -327,6 +328,42 @@ describe("StrokeLayer shapes", () => {
       }
     },
   );
+
+  it("keeps a line drawn with no signal picked, and duplicates and deletes it there", async () => {
+    createAnnotationAction.mockRejectedValue(new TypeError("Failed to fetch"));
+    const walkthroughId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer walkthroughId={walkthroughId} floors={[{
+            id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [],
+          }]} pageCount={{ "floor-1": 1 }} activeTool="shape-line" annotationsByPage={{}} />
+        </div>
+      </ViewerActiveStateProvider>,
+    );
+    const picks = renderHook(() => useMarkupsSnapshot(walkthroughId)).result;
+    const svg = document.querySelector("[data-stroke-layer-page]")!;
+    fireEvent.pointerDown(svg, { pointerId: 1, clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(svg, { pointerId: 1, clientX: 700, clientY: 100 });
+    fireEvent.pointerUp(svg, { pointerId: 1, clientX: 700, clientY: 100 });
+    await waitFor(() => expect(listPendingMarks(walkthroughId)).toHaveLength(1));
+    await act(async () => {});
+    const drawn = listPendingMarks(walkthroughId)[0]!.tempId;
+    expect([...picks.current.selectedIds]).toEqual([drawn]);
+
+    const press = (name: string) => fireEvent.click(within(
+      screen.getByRole("toolbar", { name: "Selection actions", hidden: true }),
+    ).getByRole("button", { name, hidden: true }));
+    press("Duplicate");
+    await waitFor(() => expect(listPendingMarks(walkthroughId)).toHaveLength(2));
+    await act(async () => {});
+    const copy = listPendingMarks(walkthroughId).find(({ tempId }) => tempId !== drawn)!;
+    expect([...picks.current.selectedIds]).toEqual([copy.tempId]);
+    press("Delete");
+    await waitFor(() => expect(listPendingMarks(walkthroughId).map(({ tempId }) => tempId)).toEqual([drawn]));
+    window.localStorage.clear();
+  });
 
   it("fails closed when the mounted viewer is not exact-active", async () => {
     render(
