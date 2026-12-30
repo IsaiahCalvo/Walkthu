@@ -35,7 +35,7 @@ export type SettingsSection =
   | "subscription" | "company" | "crash-reports" | "privacy";
 
 // The strip's edge fade (globals.css, Settings): a picked section stays clear of it.
-const TAB_STRIP_FADE_PX = 36;
+const TAB_STRIP_FADE_PX = 64;
 
 export function SettingsView({
   user: openedUser,

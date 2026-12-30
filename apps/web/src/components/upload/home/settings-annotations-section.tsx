@@ -13,6 +13,7 @@ import {
   writeTextboxAutoFit,
   writeUnits,
 } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { Segment } from "./settings-controls-primitives";
 import { PrefRow, PrefSwitch, SettingsSection } from "./settings-row-primitives";
 
@@ -23,6 +24,7 @@ export function AnnotationsSection() {
   const [snapContent, setSnapContent] = useState(readSnapContent);
   const [snapAngle, setSnapAngle] = useState(readSnapAngle);
   const [units, setUnits] = useState(readUnits);
+  const phone = usePhoneLayout();
   const [autoFit, setAutoFit] = useState(readTextboxAutoFit);
   return (
     <>
@@ -30,7 +32,10 @@ export function AnnotationsSection() {
         <PrefRow
           title="Snapping"
           titleId="settings-pref-snapping"
-          description="Lines up marks with nearby annotations, pulls line ends onto other ends, and stops turns at right angles. Shift+S also turns it on and off. Hold Alt while dragging to skip it once."
+          description={`Lines up marks with nearby annotations, pulls line ends onto other ends, and stops turns at right angles.${
+            // A phone has no Shift or Alt.
+            phone ? "" : " Shift+S also turns it on and off. Hold Alt while dragging to skip it once."
+          }`}
         >
           <PrefSwitch checked={snapping} onChange={writeMarkSnapping} labelledBy="settings-pref-snapping" />
         </PrefRow>
@@ -45,19 +50,21 @@ export function AnnotationsSection() {
             labelledBy="settings-pref-snap-content"
           />
         </PrefRow>
-        <PrefRow
-          title="Shift snap angle"
-          titleId="settings-pref-snap-angle"
-          description="Hold Shift to keep lines, polygon sides and turns on these steps."
-        >
-          <Segment
-            size="sm"
-            labelledBy="settings-pref-snap-angle"
-            value={String(snapAngle)}
-            onChange={(angle) => setSnapAngle(writeSnapAngle(Number(angle)))}
-            options={SNAP_ANGLE_CHOICES.map((degrees) => ({ id: String(degrees), label: `${degrees}°` }))}
-          />
-        </PrefRow>
+        {phone ? null : (
+          <PrefRow
+            title="Shift snap angle"
+            titleId="settings-pref-snap-angle"
+            description="Hold Shift to keep lines, polygon sides and turns on these steps."
+          >
+            <Segment
+              size="sm"
+              labelledBy="settings-pref-snap-angle"
+              value={String(snapAngle)}
+              onChange={(angle) => setSnapAngle(writeSnapAngle(Number(angle)))}
+              options={SNAP_ANGLE_CHOICES.map((degrees) => ({ id: String(degrees), label: `${degrees}°` }))}
+            />
+          </PrefRow>
+        )}
         <PrefRow
           title="Units"
           titleId="settings-pref-units"
