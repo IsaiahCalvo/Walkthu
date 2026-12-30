@@ -1,23 +1,14 @@
 import { SuiteIcon } from "@/components/ui/suite-icon";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import {
-  iconCloudUpload,
-  iconDownload,
-  iconDriveUpload,
-  iconFilePdf,
-  iconFileSpreadsheet,
-  iconListRows,
-  iconPackage,
-  iconPresentation,
-  iconPrinter,
-  iconSendToPlot,
-  iconShare,
-} from "@/vendor/survey-look/suiteIcons";
+  logoCsv, logoExcel, logoGoogleDrive, logoOneDrive, logoPdf, logoPlot, logoPowerPoint, logoSurvey,
+} from "@/vendor/survey-look/brandLogos";
+import { iconDownload, iconPackage, iconPrinter, iconShare } from "@/vendor/survey-look/suiteIcons";
 
 /**
- * The Share menu's icons (#730, #900), one per row so the words line up. A
- * file wears its kind; Send to Survey and Send to Plot wear the app they go to
- * (SUITE-RULES, "One icon for one thing": Lucide clipboard-check and
- * drafting-compass). All but two come from Survey's icon file.
+ * The Share menu's icons (#730, #900), one per row so the words line up. An app,
+ * a drive and a kind of file each wear their logo, the same one in all three
+ * apps (KAL-1072; SUITE-RULES, "One icon for one thing").
  */
 /** Lines under a row: they start under its words, and never widen the menu. */
 export const SHARE_MENU_DETAIL =
@@ -48,49 +39,43 @@ export function ShareRowIcon() {
 }
 
 export function FilePdfRowIcon() {
-  return <SuiteIcon icon={iconFilePdf} className={ROW_ICON} data-icon="file-pdf" />;
+  return <BrandLogo logo={logoPdf} className={ROW_ICON} data-icon="file-pdf" />;
 }
 
 export function PrintRowIcon() {
   return <SuiteIcon icon={iconPrinter} className={ROW_ICON} data-icon="print" />;
 }
 
-export function PresentationRowIcon() {
-  return <SuiteIcon icon={iconPresentation} className={ROW_ICON} data-icon="presentation" />;
+export function PowerPointRowIcon() {
+  return <BrandLogo logo={logoPowerPoint} className={ROW_ICON} data-icon="powerpoint" />;
 }
 
-export function SpreadsheetRowIcon() {
-  return <SuiteIcon icon={iconFileSpreadsheet} className={ROW_ICON} data-icon="file-spreadsheet" />;
+export function ExcelRowIcon() {
+  return <BrandLogo logo={logoExcel} className={ROW_ICON} data-icon="excel" />;
 }
 
-export function ListRowIcon() {
-  return <SuiteIcon icon={iconListRows} className={ROW_ICON} data-icon="list" />;
+export function CsvRowIcon() {
+  return <BrandLogo logo={logoCsv} className={ROW_ICON} data-icon="file-csv" />;
 }
 
-export function CloudUploadRowIcon() {
-  return <SuiteIcon icon={iconCloudUpload} className={ROW_ICON} data-icon="cloud-upload" />;
+export function OneDriveRowIcon() {
+  return <BrandLogo logo={logoOneDrive} className={ROW_ICON} data-icon="onedrive" />;
 }
 
-export function DriveUploadRowIcon() {
-  return <SuiteIcon icon={iconDriveUpload} className={ROW_ICON} data-icon="drive-upload" />;
+export function GoogleDriveRowIcon() {
+  return <BrandLogo logo={logoGoogleDrive} className={ROW_ICON} data-icon="google-drive" />;
 }
 
 export function PackageRowIcon() {
   return <SuiteIcon icon={iconPackage} className={ROW_ICON} data-icon="package" />;
 }
 
-export function SendToSurveyIcon() {
-  return (
-    <svg {...ICON} strokeWidth={1.5} data-icon="clipboard-check">
-      <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
-      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-      <path d="m9 14 2 2 4-4" />
-    </svg>
-  );
+export function SurveyAppRowIcon() {
+  return <BrandLogo logo={logoSurvey} className={ROW_ICON} data-icon="survey-app" />;
 }
 
-export function SendToPlotIcon() {
-  return <SuiteIcon icon={iconSendToPlot} className={ROW_ICON} data-icon="drafting-compass" />;
+export function PlotAppRowIcon() {
+  return <BrandLogo logo={logoPlot} className={ROW_ICON} data-icon="plot-app" />;
 }
 
 /** A thin line between two groups of rows, as Survey's export menu has. Gone when the group under it is empty. */
