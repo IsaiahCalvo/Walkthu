@@ -118,3 +118,20 @@ it("the stylesheet hides a shut sheet and gives a flush body to the panels", () 
   expect(css).toMatch(/\.phone-sheet\[hidden\] \{\s*display: none;/);
   expect(css).toMatch(/\.phone-sheet\[data-flush\] \.phone-sheet__body \{[^}]*padding: 0;[^}]*\}/);
 });
+
+it("opens on a panel with no button of its own (History): focus still comes in, past the hidden panels' buttons", async () => {
+  // jsdom has no checkVisibility; the browser's says no for a panel put away.
+  const proto = HTMLElement.prototype as { checkVisibility?: () => boolean };
+  proto.checkVisibility = function (this: HTMLElement) {
+    return !this.closest('[style*="display: none"]');
+  };
+  render(
+    <PhoneSheet open onClose={() => {}} label="History" testId="hub" keepMounted head={<></>}>
+      <div style={{ display: "none" }}><button type="button">A hidden panel&apos;s</button></div>
+      <p>History starts once this file is in an account.</p>
+    </PhoneSheet>,
+  );
+  await act(() => new Promise((done) => setTimeout(done, 20)));
+  delete proto.checkVisibility;
+  expect(document.activeElement).toBe(sheet());
+});
