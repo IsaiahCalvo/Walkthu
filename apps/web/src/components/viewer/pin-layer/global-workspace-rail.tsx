@@ -9,6 +9,7 @@ import { PANEL_EXIT_MS, useExitPresence } from "../use-exit-presence";
 import { railHoldsOpenWidth } from "../rail-open-width";
 import "../side-panel-slide.css";
 import { usePhoneWidth } from "../use-phone-width";
+import { usePanelsOverlay } from "@/lib/phone-layout";
 import { PHONE_HUB_TAB_BUTTON, PHONE_HUB_TAB_ROW } from "../phone-hub-tabs";
 import { useViewerActiveState } from "../viewer-active-state";
 import {
@@ -131,6 +132,7 @@ export function GlobalWorkspaceRail({
   if (asLoaded && !open) setAsLoaded(false);
   const closeSheet = useCallback(() => onOpenChange(false), [onOpenChange]);
   const isPhone = usePhoneWidth();
+  const overlay = usePanelsOverlay();
   // A walk kept open in another tab never shows its sheet (as the hub).
   const viewerActive = useViewerActiveState();
   const onScreen = viewerActive.walkthroughId === null || viewerActive.isActive;
@@ -196,6 +198,9 @@ export function GlobalWorkspaceRail({
       <aside
         data-testid="global-workspace-panel"
         data-open={open}
+        // In a narrow window the open panel lies over the page: a mark's bar
+        // and the cards keep clear of it, as of the left one (floor-rail.tsx).
+        data-viewer-occluder={overlay && open ? "" : undefined}
         // Phone: the rail slides in from the right and back out (globals.css,
         // [data-phone-rail]); it hides only once it is off screen.
         data-phone-rail="right"

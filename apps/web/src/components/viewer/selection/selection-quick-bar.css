@@ -515,6 +515,7 @@ body:has(.selection-quick-bar[data-visible="true"][data-over-chip="true"]) [data
    utils/selectionQuickBar.js) says goes. More holds Duplicate and Delete. */
 .selection-quick-bar[data-tight~="duplicate"] [data-selection-quick-duplicate],
 .selection-quick-bar[data-tight~="delete"] [data-selection-quick-delete],
+.selection-quick-bar[data-tight~="author"] :is(.selection-quick-bar__group:has(> .selection-quick-bar__author), .selection-quick-bar__group:has(> .selection-quick-bar__author) + .selection-quick-bar__divider),
 .selection-quick-bar[data-tight~="count"] .selection-quick-bar__count,
 .selection-quick-bar[data-tight~="count"] .selection-quick-bar__count + .selection-quick-bar__divider {
   display: none;
