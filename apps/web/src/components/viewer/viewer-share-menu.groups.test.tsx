@@ -50,7 +50,7 @@ describe("the Share menu's groups", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
     expect(rows(screen.getByRole("menu", { name: "Share or export" }))).toEqual([
-      "Share…", "|",
+      "Invite people or copy link…", "|",
       "Send to Survey", "Send to Plot", "|",
       "Export PDF…", "Print…", "Export PowerPoint (.pptx)", "Export Excel (.xlsx)", "Export node list (.csv)", "|",
       "Save to OneDrive…", "Save to Google Drive…", "|",
@@ -65,7 +65,7 @@ describe("the Share menu's groups", () => {
       </ViewerModeProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
-    expect(rows(screen.getByRole("menu"))).toEqual(["Share…Needs an account", "|", "Print…"]);
+    expect(rows(screen.getByRole("menu"))).toEqual(["Invite people or copy link…Needs an account", "|", "Print…"]);
   });
 
   it("hides the line over the clouds when they are off", () => {
@@ -108,14 +108,14 @@ describe("the Share menu's groups", () => {
     it("exports and prints with an invite, and never shares, sends, copies or saves back", () => {
       const list = menuFor({ mode: "readonly", invite: true });
       expect(list.slice(0, 5)).toEqual(["Export PDF…", "Print…", "Export PowerPoint (.pptx)", "Export Excel (.xlsx)", "Export node list (.csv)"]);
-      expect(list.join(" ")).not.toMatch(/Share…|Send to|job file|Sync|Excel on|Save back/);
+      expect(list.join(" ")).not.toMatch(/Invite people or copy link…|Send to|job file|Sync|Excel on|Save back/);
     });
 
     it("sends the document on with an invite to edit, and leaves who it is shared with to its owner", () => {
       const list = menuFor({ mode: "edit", editInvite: true });
       expect(list.slice(0, 2)).toEqual(["Send to Survey", "Send to Plot"]);
       expect(list.at(-1)).toBe("Download job file (.kvjob)");
-      expect(list).not.toContain("Share…");
+      expect(list).not.toContain("Invite people or copy link…");
     });
 
     it("exports and prints on a public link, with nothing that needs an account", () => {
@@ -123,7 +123,7 @@ describe("the Share menu's groups", () => {
     });
 
     it("keeps every row on a locked document you own", () => {
-      expect(menuFor({ mode: "readonly", locked: true })[0]).toBe("Share…");
+      expect(menuFor({ mode: "readonly", locked: true })[0]).toBe("Invite people or copy link…");
     });
   });
 });

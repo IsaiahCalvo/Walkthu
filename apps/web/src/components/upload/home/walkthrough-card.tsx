@@ -8,7 +8,7 @@ import { contentsLine, fmtEditedTime, fmtLongDate, fmtSize, relativeTime } from 
 import type { Walkthrough } from "./home-types";
 import { DOCUMENT_ROW_BUTTON, DOCUMENT_ROW_GRID, DOCUMENT_PICTURE, DOCUMENT_FILE } from "./home-control-classes";
 import { DEFAULT_HOME_COLUMNS, DENSITY_ROW, homeLedgerColumns, type HomeDensity, type LedgerColumns } from "./home-columns";
-import { LabelCell } from "./home-label-bits";
+import { LabelCell, LabelChip } from "./home-label-bits";
 import type { AnchorRect } from "./home-popover";
 import { SelectCheckbox } from "./select-mode-bar";
 import { menuAtButton, ROW_MORE_BUTTON, type RowMenuAt } from "./home-row-menu";
@@ -207,7 +207,7 @@ export function WalkthroughCard({
               <span className="home-tile__meta">{meta ?? ([project || null, editedDate || null].filter(Boolean).join(" · ") || "\u00a0")}</span>
               {labels.length ? (
                 <span className="home-tile__tags">
-                  {labels.slice(0, 3).map((label) => <span key={label} className="home-tag-chip">{label}</span>)}
+                  {labels.slice(0, 3).map((label) => <LabelChip key={label} label={label} />)}
                 </span>
               ) : null}
             </span>
@@ -371,7 +371,7 @@ export function WalkthroughCard({
         </span>
         {labels.length ? (
           <span className="mt-1 hidden gap-1 overflow-hidden phone:flex" data-phone-labels="">
-            {labels.slice(0, 3).map((label) => <span key={label} className="home-tag-chip">{label}</span>)}
+            {labels.slice(0, 3).map((label) => <LabelChip key={label} label={label} />)}
           </span>
         ) : null}
       </span>

@@ -15,6 +15,7 @@ import {
   readHomeColumns,
   resetHomeListStores,
 } from "./home-columns";
+import { LabelCell, LabelPopover } from "./home-label-bits";
 import { labelCounts, parseLabelInput } from "./home-labels";
 import { homeFilterCount, passesHomeFilter, pickRailLabel, EMPTY_HOME_FILTER } from "./home-filter-model";
 import { sortHomeWalkthroughs } from "./home-sort";
@@ -347,6 +348,21 @@ describe("labels, as Survey's", () => {
     expect(document.querySelector("[data-home-view='all']")!.getAttribute("aria-current")).toBeNull();
     fireEvent.click(document.querySelector("[data-home-label='Review']")!);
     expect(onPick).toHaveBeenCalledWith("Review");
+  });
+
+  it("keeps the spelling a label already has, and stops one at 40 letters while it is typed", () => {
+    const onAdd = vi.fn();
+    render(<LabelPopover anchor={{ top: 0, left: 0, right: 0, bottom: 0 }} docs={[{ id: "a", name: "A" }]} labelsByDoc={new Map([["b", ["Electrical"]]])} onAdd={onAdd} onRemove={vi.fn()} onClose={vi.fn()} />);
+    const field = screen.getByLabelText("New labels") as HTMLInputElement;
+    fireEvent.change(field, { target: { value: `electrical, ${"x".repeat(50)}, Low voltage` } });
+    expect(field.value).toBe(`electrical, ${"x".repeat(40)}, Low voltage`);
+    fireEvent.submit(field.closest("form")!);
+    expect(onAdd).toHaveBeenCalledWith(["a"], ["Electrical", "x".repeat(40), "Low voltage"]);
+  });
+
+  it("gives a chip's words a box of their own, so a long one ends in dots", () => {
+    const { container } = render(<LabelCell labels={["Electrical", "Low voltage", "Doors"]} onOpen={vi.fn()} />);
+    expect([...container.querySelectorAll(".home-tag-chip > .home-tag-chip__text")].map((item) => item.textContent)).toEqual(["Electrical", "Low voltage"]);
   });
 
   it("says No labels yet when there are none", () => {

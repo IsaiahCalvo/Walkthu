@@ -31,6 +31,15 @@ export function parseLabelInput(text: string): string[] {
   return out;
 }
 
+/** What the label field holds while typing: a label stops at 40 letters there
+ * and then, so nothing is cut after Enter (Survey's limitTagInput). */
+export function limitLabelInput(text: string): string {
+  return text
+    .split(",")
+    .map((piece) => piece.slice(0, piece.length - piece.trimStart().length + LABEL_MAX_LENGTH))
+    .join(",");
+}
+
 export type LabelsByDoc = ReadonlyMap<string, readonly string[]>;
 
 /** The same empty list each time, so a row with no labels isn't drawn anew. */

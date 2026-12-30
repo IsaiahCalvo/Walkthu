@@ -10,7 +10,6 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { isMarkOnItsWay } from "../stroke-layer/stroke-outbox";
 import { usePickPresence } from "../selection/pick-presence";
 import { useSelectionMode } from "../selection/selection-mode";
 import { registerAreaSelect } from "../selection/area-select-press";
@@ -638,7 +637,7 @@ function PinOverlayComponent({
     return Array.from(pageWrapper.querySelectorAll<SVGGraphicsElement>("[data-annotation-id]"))
       .map((annotationEl) => {
         const id = annotationEl.dataset.annotationId;
-        if (!id || isMarkOnItsWay(id)) return null;
+        if (!id) return null;
         const geometry = annotationGeometryFromElement(annotationEl, localWidth, localHeight);
         if (geometry) {
           const bounds = polylineBounds(geometry.points, geometry.strokeWidth);
