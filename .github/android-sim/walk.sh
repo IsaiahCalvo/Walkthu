@@ -12,8 +12,9 @@ adb shell settings put secure stylus_handwriting_enabled 0
 adb shell settings put secure show_ime_with_hard_keyboard 1
 adb shell cmd uimode night no > /dev/null; adb shell cmd uimode night yes > /dev/null
 # The phone reaches the machine's servers at its own 127.0.0.1.
-adb reverse tcp:4173 tcp:4173
-adb reverse tcp:8081 tcp:8081
+# A test phone that drops off for a second forgets this, so ask again each time.
+join() { adb wait-for-device; adb reverse tcp:4173 tcp:4173; adb reverse tcp:8081 tcp:8081; }
+join
 adb install -r "$RUNNER_TEMP/expo-go.apk"
 # Expo Go's own floating Tools button stands over the app's Sign in: off, and
 # its first-time card counted as read.
@@ -47,7 +48,7 @@ for flow in .github/android-sim/flows/*.yaml; do
   name=$(basename "$flow" .yaml); d="$OUT/$name"; mkdir -p "$d"
   [[ "$failed" == *1-sign-in* ]] && continue
   for try in 1 2; do
-    rc=0
+    rc=0; join
     maestro test --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output "$flow" > "$d/out.txt" 2>&1 || rc=$?
     [ $rc -eq 0 ] && break
     cp "$d/out.txt" "$d/out-$try.txt"; adb exec-out screencap -p > "$d/end-$try.png"
@@ -63,9 +64,10 @@ grep -E '"kind":"(picked|photos)"' "$OUT/measure.jsonl" | tail -20
 if [ "$(grep -c '"kind":"picked".*"opens":"[0-9]*x[0-9]*"' "$OUT/measure.jsonl")" -lt 2 ]; then failed="$failed 6-photos"; fi
 # Every tool of the web app with a finger, on the plan the flows above left open.
 if [[ "$failed" != *1-sign-in* ]]; then
+  join
   adb shell am force-stop $APP
   maestro test --test-output-dir "$OUT/7-tools" .github/android-sim/flows/parts/try.yaml > "$OUT/7-open.txt" 2>&1
-  OUT="$OUT/7-tools" timeout 900 node survey/.github/ios-sim/tools/run.mjs android | tee "$OUT/7-tools.txt"
+  OUT="$OUT/7-tools" APP_ID=$APP timeout 1200 node survey/.github/ios-sim/tools/run.mjs android | tee "$OUT/7-tools.txt"
   [ "${PIPESTATUS[0]}" -ne 0 ] && failed="$failed 7-tools"
 fi
 kill %1 2> /dev/null
