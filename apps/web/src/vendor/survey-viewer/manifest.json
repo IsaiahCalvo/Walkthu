@@ -719,6 +719,7 @@
     "src/utils/selectionBarDock.d.ts",
     "src/utils/selectionQuickBar.d.ts",
     "src/utils/snapGuides.d.ts",
+    "src/utils/squareSnap.d.ts",
     "src/utils/swipeActions.d.ts",
     "src/utils/textMarkupRenderSpec.d.ts",
     "src/utils/textSelectionQuickMenu.d.ts",
