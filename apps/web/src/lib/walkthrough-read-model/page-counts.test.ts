@@ -61,4 +61,9 @@ it("doesn't call a file that was never opened one page long", () => {
   expect(knownPages(1, 1, true)).toBe(1);
   expect(knownPages(3, 1, false)).toBe(3);
   expect(knownPages(undefined, 1, true)).toBeUndefined();
+  // A file made seconds ago: its other pages' pictures are still being saved.
+  const now = Date.parse("2026-12-30T16:05:00Z");
+  expect(knownPages(1, 1, true, "2026-12-30T16:04:58Z", now)).toBeUndefined();
+  expect(knownPages(3, 1, true, "2026-12-30T16:04:58Z", now)).toBe(3);
+  expect(knownPages(1, 1, true, "2026-12-30T16:03:00Z", now)).toBe(1);
 });

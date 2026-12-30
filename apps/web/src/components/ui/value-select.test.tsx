@@ -61,3 +61,9 @@ it("is the app's only browser drop-down: nothing else draws a <select>", async (
     .filter((file) => /<select[\s>]/.test(readFileSync(join(root, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")));
   expect(drawn).toEqual([join("ui", "value-select.tsx")]);
 });
+
+it("says the picked value to a screen reader, beside its name", () => {
+  render(<ValueSelect label="Page size" value="b" options={options} onChange={vi.fn()} />);
+  const field = screen.getByRole("button", { name: "Page size" });
+  expect(document.getElementById(field.getAttribute("aria-describedby")!)?.textContent).toBe("Legal");
+});

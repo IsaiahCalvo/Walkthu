@@ -371,11 +371,13 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         }
         parts ??= selectionParts(target);
         const area = phoneRef.current ? occludedViewerBounds(target) : viewerBounds(target);
-        // Survey's phone bar gives up Duplicate first, then the count, when a
-        // picked link's words need the room.
-        const room = phoneRef.current ? area.right - area.left - 2 * MARGIN_PX : 0;
+        // A bar too wide for the page area gives up parts, as Survey's: who
+        // made the mark first, then Duplicate, the count and Delete. Beside an
+        // open panel in a narrow window it lay over the panel.
+        const clearArea = phoneRef.current ? area : besideSidePanels(area, 0);
+        const room = clearArea.right - clearArea.left - 2 * MARGIN_PX;
         if (fittedRoomRef.current !== room) {
-          fitSelectionQuickBar(bar, room);
+          if (phoneRef.current || bar.dataset.tight || bar.offsetWidth > room) fitSelectionQuickBar(bar, room);
           fittedRoomRef.current = room;
         }
         const width = bar.offsetWidth;
@@ -568,6 +570,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           <button
             type="button"
             className="selection-quick-bar__author"
+            data-selection-author-chip=""
             data-quick-bar-card="Who made these marks"
             aria-haspopup="dialog"
             aria-expanded={card === "Who made these marks"}
