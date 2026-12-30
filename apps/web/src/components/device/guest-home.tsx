@@ -10,7 +10,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HoldStill } from "@/components/hold-still";
 import { useAuthDialog } from "@/components/auth/auth-dialog";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
-import { DialogExitHost } from "@/components/dialog-presence";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { closeTabAndActivateFallback, closeTabsAndActivateFallback } from "@/components/tab-shell/tab-shell-close";
 import { GUEST_TABS_OWNER, loadTabsFromStorage, useTabState, type TabId } from "@/components/tab-shell/tab-state";
@@ -29,7 +28,6 @@ import { NewDocumentDialog } from "@/components/upload/home/new-document-dialog"
 import { SurveyToasts, ToastsShownAboveProvider } from "@/components/viewer/survey-toasts";
 import { NewDocumentPicker } from "@/components/upload/home/new-document-picker";
 import { OverWalk, homeWindowOf } from "@/components/home-over-walk";
-import { SettingsView } from "@/components/upload/home/settings-view";
 import { saveBlob } from "@/components/viewer/export-download";
 import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
 import { useExitPresence } from "@/components/viewer/use-exit-presence";
@@ -62,6 +60,7 @@ import {
 } from "./device-home-parts";
 import { DevicePhoneHome } from "./device-phone-home";
 import { fileAddress, fileIdFromLocation } from "./file-address";
+import { GuestSettings } from "./guest-settings";
 import { goSignIn } from "./sign-in-link";
 
 const Viewer = dynamic(
@@ -425,6 +424,11 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
           >
             {phone ? (
               <DevicePhoneHome
+                overWalk={activeId !== null}
+                section={section}
+                onSection={setSection}
+                storageAsked={storageAsked}
+                onStorage={setStorageAsked}
                 files={files}
                 busy={busy}
                 onOpen={openFile}
@@ -541,7 +545,6 @@ function GuestPages({
   // Settings opens over the page you were on.
   const [listSection, setListSection] = useState<Exclude<HomeSection, "settings">>(section === "settings" ? "home" : section);
   if (section !== "settings" && section !== listSection) setListSection(section);
-  const [settingsShown] = useExitPresence(section === "settings", DIALOG_EXIT_MS);
 
   const [importing, setImporting] = useState(false);
   const picker = storageAsked ? "storage" : importing ? "new" : null;
@@ -614,19 +617,7 @@ function GuestPages({
           uploading={busy}
         /></HoldStill>
       </div>
-      {settingsShown ? (
-        <OverWalk on={overWalk}>
-        <DialogExitHost onBack={section === "settings" ? () => onSection(listSection) : undefined}>
-          <SettingsView
-            leaving={section !== "settings"}
-            user={null}
-            workspace={null}
-            onSignIn={goSignIn}
-            onClose={() => onSection(listSection)}
-          />
-        </DialogExitHost>
-        </OverWalk>
-      ) : null}
+      <GuestSettings open={section === "settings"} overWalk={overWalk} onClose={() => onSection(listSection)} />
       {pickerShown || picker ? (
         <OverWalk on={overWalk}>
         <NewDocumentPicker
