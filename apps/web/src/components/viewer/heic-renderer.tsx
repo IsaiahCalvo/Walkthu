@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchFile } from "@/lib/fetch-file";
 import { useEffect, useState } from "react";
 import { redrawnPicture } from "@/lib/heic-photo";
 import { PageUnavailable } from "./page-unavailable";
@@ -16,7 +17,7 @@ export function HeicRenderer({ signedUrl, alt }: Props) {
 
     async function decode() {
       try {
-        const response = await fetch(signedUrl);
+        const response = await fetchFile(signedUrl);
         if (!response.ok) {
           throw new Error(
             `Failed to fetch HEIC: ${response.status} ${response.statusText}`,

@@ -3,6 +3,7 @@
 // Nodes and the photos come from the page they are already looking at. With no
 // connection a walk kept on this device is read the same way (walk-on-device.ts).
 
+import { fetchFile } from "@/lib/fetch-file";
 import { normalizeAnnotationStroke, sortByStackOrder } from "@/lib/annotation-mutation";
 import { noteToPlainText } from "@/lib/node-list-export";
 import type { NodePhotoClient } from "@/lib/node-photo-export";
@@ -78,7 +79,7 @@ export function sharedLinkExportSource(
 }
 
 /** Node photos through the link's own addresses, for lib/node-photo-export.ts. */
-export function sharedLinkPhotoClient(data: SharedLinkData, fetcher: typeof fetch = (...args) => fetch(...args)): NodePhotoClient {
+export function sharedLinkPhotoClient(data: SharedLinkData, fetcher: (url: string) => Promise<Response> = (url) => fetchFile(url)): NodePhotoClient {
   const photos = Object.values(data.nodeMedia).flat().filter((media) => media.signedUrl);
   const urls = new Map(photos.map((media) => [media.storage_path, media.signedUrl!]));
   return photoClientOf(photos, async (path) => {

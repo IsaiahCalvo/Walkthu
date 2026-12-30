@@ -10,6 +10,7 @@
 // renderer reports them, so the rail, the page order and the Nodes see the
 // same counts on both engines.
 
+import { fetchFile } from "@/lib/fetch-file";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { openPicture } from "@/lib/heic-photo";
 import { forgetPdfPassword, isPdfPasswordError, pdfPasswordFor, rememberPdfPassword } from "@/lib/pdf-passwords";
@@ -109,7 +110,7 @@ function fileIdentity(file: FloorFile) {
 }
 
 async function decodeImage(file: FloorFile): Promise<SheetImage> {
-  const response = await fetch(file.signedUrl);
+  const response = await fetchFile(file.signedUrl);
   if (!response.ok) throw Object.assign(new Error(`Image ${response.status}`), { status: response.status });
   const blob = await response.blob();
   const bitmap = await (file.asset.format === "heic" ? openPicture(blob) : createImageBitmap(blob));
