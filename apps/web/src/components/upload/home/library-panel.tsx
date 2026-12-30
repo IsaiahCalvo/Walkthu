@@ -173,7 +173,7 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
               ref={field}
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
-              placeholder="New Category, for example Camera"
+              placeholder="New Category, such as Camera"
               aria-label={`New Category in ${LIBRARY_WORDS[scope]}`}
               maxLength={120}
               className={`h-7 min-w-0 flex-1 rounded-[6px] bg-[var(--paper-deep)] px-2.5 text-[13px] pointer-coarse:h-11 phone:h-11 phone:text-[16px] ${FIELD}`}
