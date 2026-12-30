@@ -238,9 +238,9 @@ function dropDialogLifts(win: RevealWindow, keep: HTMLElement | null = null) {
   }
 }
 
-/** The list a window's field scrolls in, if it has one. */
+/** The list a field scrolls in inside its window or phone sheet, if it has one. */
 function dialogList(field: HTMLElement, win: RevealWindow): HTMLElement | null {
-  const dialog = field.closest(MOVES_ITSELF) ? null : field.closest(DIALOG);
+  const dialog = field.closest(".phone-sheet") ?? (field.closest(MOVES_ITSELF) ? null : field.closest(DIALOG));
   if (!dialog) return null;
   for (let el = field.parentElement; el && dialog.contains(el); el = el.parentElement) {
     if (scrollsY(el, win)) return el;
