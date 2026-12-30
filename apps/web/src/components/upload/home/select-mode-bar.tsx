@@ -242,7 +242,7 @@ export const SECTION_ICON_BUTTON =
  * (92% on a press), never a plate. A finger gets 44px round it without
  * moving the row. */
 const COUNT_SELECT_BUTTON =
-  "home-count-btn relative inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] [&>svg]:h-4 [&>svg]:w-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 phone:min-h-[44px] phone:min-w-[44px] phone:[&>svg]:h-[18px] phone:[&>svg]:w-[18px]";
+  "home-count-btn relative inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] [&>svg]:h-4 [&>svg]:w-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 phone:after:inset-0! phone:min-h-[44px] phone:min-w-[44px] phone:[&>svg]:h-[18px] phone:[&>svg]:w-[18px]";
 
 /** Select, and Done in its place while Select mode is on. `look="icon"` is
  * Survey's section-head toggle (Templates, its Categories): listChecks, and

@@ -123,5 +123,12 @@
   .photo-groupings { height: 44px; }
   .photo-viewer { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .photo-viewer-nav { width: 44px; height: 44px; margin-top: -22px; }
-  .photo-check::after { content: ""; position: absolute; width: 36px; height: 36px; }
+  .photo-check:not(.photo-tile-check) { position: relative; }
+  .photo-check::after, .photo-tile-download::after { content: ""; position: absolute; }
+  .photo-check::after { inset: -14px; }
+  .photo-tile-check::after { inset: -7px -8px -16px -7px; }
+  .photo-tile-download::after { inset: -4px -4px -8px -8px; }
+  .photo-filter-card { gap: 4px; }
+  .photo-filter-row { min-height: 40px; font-size: 13px; }
+  .photo-filter-date { height: 40px; }
 }
