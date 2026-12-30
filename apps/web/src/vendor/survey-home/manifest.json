@@ -1,5 +1,5 @@
 {
-  "surveyCommit": "f98114179163af4bf83a3737bad2522b7c3f15f2",
+  "surveyCommit": "dfd367e307cc1438a96829b9433f16f51e57c0b3",
   "files": {
     "src/home/accountName.js": "be4ac479442a804dd46285ce2a6a4b8dde60889bc71ff4e4e433b706b89347de",
     "src/home/countLabel.js": "ebd727fdd5988f249c9d8266fe58f281261f67147d6435c4cc297bb47d87aec6",
@@ -15,9 +15,9 @@
     "src/utils/userColors.js": "8ffe31b58b1d3addebbedfc9bdc0b10b4cde46790ddcfdb84263c0805676f1f6",
     "src/home/accessRows.js": "d0c3c28b7b686b4ee0af8a6e0364fa8c2b37decec348adbc3f556c24f54ca4db",
     "src/home/inviteSendSummary.js": "b5fbf45e8fead046a736f983d99988a3eb94b2d91b98ab7495da7f46839153c1",
-    "src/home/projectNameRules.js": "1b759537d58ab080aad2617c2c7cc2ec9b34f2f4f123dc18e55f94f802f6822d",
+    "src/home/projectNameRules.js": "20b7e6e81169095ee340c20560425a7127f8bdce62547fa15136f8dc605ad773",
     "src/library/libraryModel.js": "30e2db2283d302805e731f89c4e6f6c8dfff42d0d7933a1870e32ccf41385b61",
-    "src/library/libraryStore.js": "e74b6b026b8e5e986ea919d59fe98cb3ad3e121ebbb1657316904070fe059819",
+    "src/library/libraryStore.js": "eecf0615a331ffb699803de367835860b38d0f4fd1e00bd355fa7b1f4664cd79",
     "src/projectAccess/projectAccess.js": "735f25deca71eb31400fa578705c089959ee34aeb630c0d9606476972126a608",
     "src/projectItems/projectActivity.js": "11e1b37e56df0c58548adeac73b31bd288529cb8905efa29f228f01fdad3ac0e",
     "src/projectItems/projectItems.js": "76371856479b23ec30b438f0c0462ebdc95ea0b85adbe96e1fda561410638e65",
