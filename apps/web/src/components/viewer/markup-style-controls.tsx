@@ -1266,7 +1266,6 @@ export const ENDING_GRID: readonly ArrowheadStyle[] = [
   "diamond",
   "horizontalLine",
 ];
-export const ENDING_QUICK_FIXED = ENDING_GRID.slice(0, 4);
 
 /**
  * A short line with its two heads, as Survey's Ends pill and tiles draw it:
@@ -1317,8 +1316,7 @@ export function LineEndsSample({
 
 /**
  * Survey's Ends pill: the line with both heads and the word "Ends". It opens
- * Survey's Endings card: a Start / End switch, five quick heads and a chevron
- * for all of them.
+ * Survey's Endings card: a Start / End switch over all ten heads.
  */
 export function EndsPill({
   start,
@@ -1356,14 +1354,10 @@ export function EndingsCard({
   onChange: (side: "start" | "end", style: ArrowheadStyle) => void;
 }) {
   const [side, setSide] = useState<"start" | "end">("end");
-  const [expanded, setExpanded] = useState(false);
   const current = side === "start" ? start : end;
-  // The fifth quick tile is the current pick when it isn't one of the four
-  // fixed ones; otherwise the next head in the grid (Survey).
-  const fifth = ENDING_QUICK_FIXED.includes(current) ? ENDING_GRID[4]! : current;
-  const tile = (style: ArrowheadStyle, key: string) => (
+  const tile = (style: ArrowheadStyle) => (
     <button
-      key={key}
+      key={style}
       type="button"
       className={`endings__tile${style === current ? " is-current" : ""}`}
       aria-label={ENDING_NAMES[style]}
@@ -1393,25 +1387,9 @@ export function EndingsCard({
           ))}
         </div>
       </div>
-      <div className="endings__row" role="group" aria-label={side === "start" ? "Start ending" : "End ending"}>
-        {[...ENDING_QUICK_FIXED, fifth].map((style) => tile(style, `q-${style}`))}
-        <button
-          type="button"
-          className={`endings__more${expanded ? " is-open" : ""}`}
-          aria-label={expanded ? "Fewer endings" : "All endings"}
-          aria-expanded={expanded}
-          data-tip={expanded ? "Fewer endings" : "All endings"}
-          data-tip-side="below"
-          onClick={() => setExpanded((open) => !open)}
-        >
-          <PillChevron />
-        </button>
+      <div className="endings__grid" role="group" aria-label={side === "start" ? "Start ending" : "End ending"}>
+        {ENDING_GRID.map(tile)}
       </div>
-      {expanded ? (
-        <div className="endings__grid" role="group" aria-label="All endings">
-          {ENDING_GRID.map((style) => tile(style, `g-${style}`))}
-        </div>
-      ) : null}
     </div>
   );
 }

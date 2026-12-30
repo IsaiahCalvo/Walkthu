@@ -36,12 +36,10 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import {
   ENDING_GRID,
   ENDING_NAMES,
-  ENDING_QUICK_FIXED,
   LINE_STYLE_LABELS,
   LineEndsSample,
   ColourPickerSheet,
   MARKUP_WIDTHS,
-  PillChevron,
   PillLineSample,
   pagePxToPt,
   ptToPagePx,
@@ -691,10 +689,7 @@ function EndingsSection({
   onChange: (side: "start" | "end", style: ArrowheadStyle) => void;
 }) {
   const [side, setSide] = useState<"start" | "end">("end");
-  const [expanded, setExpanded] = useState(false);
   const current = side === "start" ? start : end;
-  // The fifth is the head in use when it isn't one of the four fixed ones.
-  const fifth = ENDING_QUICK_FIXED.includes(current) ? ENDING_GRID[4]! : current;
   const tile = (style: ArrowheadStyle) => (
     <button
       key={style}
@@ -725,22 +720,8 @@ function EndingsSection({
       }
     >
       <div className="phone-tool-sheet__ends" role="group" aria-label={side === "start" ? "Start ending" : "End ending"}>
-        {[...ENDING_QUICK_FIXED, fifth].map(tile)}
-        <button
-          type="button"
-          className="phone-tool-sheet__ends-more"
-          aria-label={expanded ? "Fewer endings" : "All endings"}
-          aria-expanded={expanded}
-          onClick={() => setExpanded((shown) => !shown)}
-        >
-          <PillChevron />
-        </button>
+        {ENDING_GRID.map(tile)}
       </div>
-      {expanded ? (
-        <div className="phone-tool-sheet__ends is-all" role="group" aria-label="All endings">
-          {ENDING_GRID.map(tile)}
-        </div>
-      ) : null}
     </SheetSection>
   );
 }
