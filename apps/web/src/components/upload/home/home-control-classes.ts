@@ -66,6 +66,9 @@ export const BUTTON = buttonClass("ghost");
 export const BUTTON_PRIMARY = buttonClass("primary");
 export const BUTTON_DANGER = buttonClass("danger");
 
+/** A button that stands on a page's card, off the page head: Survey's 36px on a phone. */
+export const CARD_BUTTON = "phone:h-9! phone:min-h-9! phone:text-[12px]!";
+
 // A page title and its count, as Survey's Documents, Templates and Archive
 // pages show them.
 export const PAGE_TITLE = "text-[20px] font-bold leading-5 tracking-[-0.6px] text-[var(--ink)]";

@@ -9,7 +9,7 @@ import { useReadAgainOnReturn } from "@/lib/read-again-on-return";
 import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { createClient } from "@/utils/supabase/client";
-import { BUTTON, BUTTON_PRIMARY, DETAIL_HEAD, DETAIL_TITLE, ICON_BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_TITLE, PAGE_HEAD_COUNT, PAGE_TITLE, PHONE_CONTROL, PHONE_HEAD, PHONE_HEAD_ACTIONS } from "./home-control-classes";
+import { BUTTON, BUTTON_PRIMARY, CARD_BUTTON, DETAIL_HEAD, DETAIL_TITLE, ICON_BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_TITLE, PAGE_HEAD_COUNT, PAGE_TITLE, PHONE_CONTROL, PHONE_HEAD, PHONE_HEAD_ACTIONS } from "./home-control-classes";
 import { HomeEmptyState } from "./home-empty-state";
 import { HomeSearchField } from "./home-search-field";
 import { NewImportWords } from "./new-import-words";
@@ -586,7 +586,7 @@ function ProjectsPanelBody({
   const sendButton = (entry: ProjectEntry, app: SendApp) => {
     const reason = sendReason(entry);
     return (
-      <button key={app} type="button" className={`${BUTTON} ${reason ? "cursor-not-allowed! border-[var(--border-1)]! text-[var(--disabled-ink)]!" : ""}`} aria-disabled={reason ? true : undefined}
+      <button key={app} type="button" className={`${BUTTON} ${CARD_BUTTON} ${reason ? "cursor-not-allowed! border-[var(--border-1)]! text-[var(--disabled-ink)]!" : ""}`} aria-disabled={reason ? true : undefined}
         data-plain-states={reason ? "" : undefined} data-tip={reason ?? undefined} data-tip-side="below"
         onClick={() => reason ? toast.show({ text: reason }) : send(entry, app)}>
         Send to {APP_NAMES[app]}
