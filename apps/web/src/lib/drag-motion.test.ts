@@ -74,17 +74,25 @@ describe("drag motion", () => {
 });
 
 describe("useDragCursor", () => {
-  it("marks <html> while any drag is lifted, and clears it once the last drop is drawn", async () => {
-    const root = document.documentElement;
+  it("marks only what is under the pointer while any drag is lifted, and nothing after the last", () => {
+    const marked = () => document.querySelectorAll('[data-drag-cursor="grabbing"]');
+    const [one, two] = [document.createElement("p"), document.createElement("p")];
+    document.body.append(one, two);
+    const over = (node: Element) => node.dispatchEvent(new Event("pointerover", { bubbles: true }));
     const a = renderHook(({ on }) => useDragCursor(on), { initialProps: { on: false } });
-    expect(root.hasAttribute("data-drag-cursor")).toBe(false);
+    over(one);
+    expect(marked()).toHaveLength(0);
     a.rerender({ on: true });
     const b = renderHook(() => useDragCursor(true));
-    expect(root.hasAttribute("data-drag-cursor")).toBe(true);
+    over(one);
+    over(two);
+    expect([...marked()]).toEqual([two]);
     a.rerender({ on: false });
-    expect(root.hasAttribute("data-drag-cursor")).toBe(true);
+    expect([...marked()]).toEqual([two]);
     b.unmount();
-    await vi.waitFor(() => expect(root.hasAttribute("data-drag-cursor")).toBe(false));
+    expect(marked()).toHaveLength(0);
     a.unmount();
+    one.remove();
+    two.remove();
   });
 });

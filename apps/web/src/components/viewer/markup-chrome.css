@@ -766,6 +766,18 @@
   .viewer-tool-groups {
     margin-inline-start: 0;
   }
+
+  .viewer-toolbar-bar {
+    container-type: normal;
+  }
+}
+
+/* Safari stops holding the reader's place in every list on the page (History,
+   Comments) while a query container is on screen. So the bar is one only where
+   it needs its measure: not on a computer (above), nor with its tools in the
+   phone's rail. */
+.viewer-toolbar-bar[data-tools-in-rail] {
+  container-type: normal;
 }
 
 /* Keep the real toolbars and rails live while PDF.js measures page 1, showing

@@ -119,6 +119,7 @@ function mapShape(
         color,
         strokeWidthPx,
         opacity,
+        shape: shapeKind,
         cloud: {
           kind: shapeKind,
           intensity: shape?.cloudIntensity ?? 2,
@@ -151,6 +152,7 @@ function mapShape(
         strokeWidthPx,
         opacity,
         ...(lineStyle ? { lineStyle } : {}),
+        shape: shapeKind,
         ...(shapeKind === "rect" ? { squareCorners: true as const } : {}),
       }];
     }
@@ -178,9 +180,8 @@ function mapShape(
     }];
   }
 
-  // Arrow heads and transformed rect/ellipse centerlines are already stored
-  // as exact canonical segments. /Line arrow endings and axis-aligned
-  // /Square or /Circle would change those pixels, so preserve them as /Ink.
+  // The drawing keeps the exact stored segments; the writer gives it the PDF
+  // kind of its shape (native-shape.ts). A curved line keeps its bend as ink.
   const paths = visibleLineSegments(source.stroke.geometry.segments, shape?.midpoint)
     .map((segment) => toPctPoints(segment))
     .filter((segment) => segment.length >= 2);
@@ -192,6 +193,7 @@ function mapShape(
     color,
     strokeWidthPx,
     opacity,
+    shape: shapeKind,
     ...(shapeKind === "rect" ? { squareCorners: true as const } : {}),
     ...(lineStyle ? { lineStyle } : {}),
     ...(lineStyle && isClosedShape(shapeKind) ? { closed: true as const } : {}),

@@ -22,6 +22,7 @@ import type {
   ExportAnnotation,
   ExportAnnotationsByPage,
 } from "./export-annotation";
+import { noteSentMarks } from "./returned-marks";
 import { shownPageBox, uprightPageBoxes } from "./upright-boxes";
 import { pdfDate } from "./mark-made";
 import { createNodeLabelLayout } from "./node-label-layout";
@@ -427,6 +428,13 @@ export async function bakeAnnotationsIntoPdf(
   }
   throwIfPdfExportAborted(options.signal);
   await appendNodeNotes(pdfDoc, nodeNotes, options.signal, options.walkNote, nodeKey, options.pageLayout?.numbers);
+  const layout = pageLayout ?? Array.from({ length: pageCount }, (_, index) => index);
+  noteSentMarks(pdfDoc, {
+    floorId: options.pageLayout?.floorId ?? "",
+    revisions: new Map(allAnnotations.flatMap(({ id, made }) => (made?.rev ? [[id, made.rev] as const] : []))),
+    pages: layout,
+    turns: layout.map((index) => rotations.get(index) ?? 0),
+  });
   // Pictures (Images on a page) are queued embeds: flushing writes them now so
   // the size preflight below is exact. Default-page insertion and
   // field appearance updates stay disabled so save cannot add objects after it.

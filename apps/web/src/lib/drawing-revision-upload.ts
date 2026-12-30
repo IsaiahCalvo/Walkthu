@@ -46,6 +46,12 @@ export async function uploadDrawingRevision({
     return { ok: false, reason: "SVG files aren’t supported. Use a PDF, PNG, JPG or HEIC file." };
   }
 
+  // This walk's own export, back from another PDF app.
+  const returned = ext === "pdf"
+    ? await (await import("./returned-drawing")).readReturnedDrawing(file, { walkthroughId, floorId })
+    : null;
+  if (returned) file = returned.file;
+
   let preview: PdfFirstPagePreview | null = null;
   if (ext === "pdf") {
     try {
@@ -97,6 +103,7 @@ export async function uploadDrawingRevision({
   }
 
   const finished = await finishDrawingRevisionAction({ ...ref, pageCount });
+  if (finished.ok) await returned?.changeMarks();
   if (finished.ok && pageCount > 1) {
     savePdfPageRastersInBackground(file, { walkthroughId, floorId, sourceAssetId: ref.assetId });
   }

@@ -1,15 +1,15 @@
 {
-  "surveyCommit": "a187656ecacb57abe31e5a7e84af39d3b7df97be",
+  "surveyCommit": "8f3edb205ffb2c97a078988d6372229a241964b9",
   "files": {
     "src/home/accountName.js": "be4ac479442a804dd46285ce2a6a4b8dde60889bc71ff4e4e433b706b89347de",
     "src/home/countLabel.js": "ebd727fdd5988f249c9d8266fe58f281261f67147d6435c4cc297bb47d87aec6",
     "src/home/documentSelection.js": "66c7b0de878b17a97e0458316f1b0e447504b449311cae049282e0466920b507",
     "src/home/fileNameDisplay.js": "40b132175314d11f34e578f85690baceaefeccc3a2047188c79609d5fe9bf296",
     "src/home/paperTemplates.js": "8859e25b1a87f3699733aa03271f85864379019efc9be1e4f922cc1b9d6574db",
-    "src/utils/failureWords.js": "89b650b6144be37d8cebea6a3aaf582cc0182f24465aece5dd3727abb40226c1",
+    "src/utils/failureWords.js": "634bf15ee7a667824cc610a2622254fa025769bbedfed06bfc691127c74c8aaa",
     "src/utils/quickOfflineAuth.js": "b4c354d3111c90280a58bef49260bed548d9b2085b4c1b0b4a2f6ea0fe287c42",
     "src/utils/serverReachable.js": "77d18d07a9e168c15e9fd05fd8881475de1bd76ce546b51593c44ef6cb4acd06",
-    "src/utils/signedInRequestGuard.js": "48ffae88ea33e16d814fed88db81a87483d5f8ab3c44e44ccfb5b920dbfa0eee",
+    "src/utils/signedInRequestGuard.js": "f32a93530f0bfddd0639fa7d052b3109c8cf09bc52307c1fb570b4bdd8d2536f",
     "src/utils/undoWindow.js": "19d032b4d6b8458533208fd61a205b5d9f6bb19dfdd60edf2c7b5d572b6a296e",
     "src/utils/userColors.js": "8ffe31b58b1d3addebbedfc9bdc0b10b4cde46790ddcfdb84263c0805676f1f6",
     "src/home/accessRows.js": "d0c3c28b7b686b4ee0af8a6e0364fa8c2b37decec348adbc3f556c24f54ca4db",

@@ -27,6 +27,9 @@ import { HATCH_LINE_WIDTH_PT, hatchSegments, type HatchPattern } from "@/lib/mar
 import { variableWidthPolygon } from "@/lib/markup-geometry/pen-types";
 import { PDFDict, PDFHexString, PDFName } from "pdf-lib";
 import { writeMarkMade } from "./mark-made";
+import { ARROWHEAD_TO_PDF_LINE_ENDING, nativeShapeEntries } from "./native-shape";
+
+export { ARROWHEAD_TO_PDF_LINE_ENDING } from "./native-shape";
 import { createNodeLabelLayout, ellipsizeNodeLabel, measureStandardPdfText, nodePinDiameterPt } from "./node-label-layout";
 import {
   getStandardTextFont,
@@ -247,20 +250,6 @@ const flippedCloud = (commands: CloudCommand[] | null) =>
 const flippedHead = (part: ArrowheadPart): ArrowheadPart =>
   part.type === "circle" ? { ...part, cy: -part.cy } : { ...part, points: part.points.map(flipped) };
 
-export const ARROWHEAD_TO_PDF_LINE_ENDING: Record<ArrowheadStyle, string> = {
-  none: "None",
-  solidTriangle: "ClosedArrow",
-  openTriangle: "ClosedArrow",
-  openCircle: "Circle",
-  vShape: "OpenArrow",
-  rOpenArrow: "ROpenArrow",
-  rClosedArrow: "RClosedArrow",
-  horizontalLine: "Butt",
-  diamond: "Diamond",
-  square: "Square",
-  slash: "Slash",
-};
-
 function resolveCalloutArrowhead(style: string | undefined): ArrowheadStyle {
   if (style && Object.prototype.hasOwnProperty.call(ARROWHEAD_TO_PDF_LINE_ENDING, style)) {
     return style as ArrowheadStyle;
@@ -454,11 +443,25 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
       .filter((value): value is string => Boolean(value))
       .join("\n"),
   });
+  const native =
+    annotation.shape && annotation.paths.length === 1 && pdfPaths[0]
+      ? nativeShapeEntries({
+          pdfDoc,
+          shape: annotation.shape,
+          path: pdfPaths[0],
+          rect,
+          color,
+          strokeWidth,
+          lineStyle: annotation.lineStyle,
+          cloudIntensity: annotation.cloud?.intensity,
+          heads: annotation.arrowheads,
+        })
+      : null;
+  if (native && fillColor) native.IC = fillColor;
   const dict = {
     Type: "Annot",
-    Subtype: "Ink",
+    ...(native ?? { Subtype: "Ink", InkList: inkList }),
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
-    InkList: inkList,
     C: color,
     Border: borderArray(strokeWidth),
     CA: opacity,
@@ -523,11 +526,22 @@ export const adaptPolygon: Adapter<ExportPolygon> = (annotation, ctx) => {
     }),
   });
 
+  const native = annotation.shape
+    ? nativeShapeEntries({
+        pdfDoc,
+        shape: annotation.shape,
+        path: bboxPoints,
+        closed: true,
+        rect,
+        color: stroke,
+        strokeWidth,
+        lineStyle: annotation.lineStyle,
+      })
+    : null;
   const dict: Record<string, unknown> = {
     Type: "Annot",
-    Subtype: "Polygon",
+    ...(native ?? { Subtype: "Polygon", Vertices: vertices }),
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
-    Vertices: vertices,
     C: stroke,
     Border: borderArray(strokeWidth),
     CA: opacity,
