@@ -63,6 +63,9 @@ export type WalkPackageNodeInput = {
   xPct: number;
   yPct: number;
   suiteDeviceId?: string | null;
+  /** In a duplicated walk: the node of the first walk this one is a copy of. */
+  copiedFrom?: string | null;
+  createdAt?: string | null;
   building?: string | null;
   wing?: string | null;
   floorLabel?: string | null;
@@ -454,9 +457,12 @@ export function buildWalkPackage(input: WalkPackageInput): {
 /**
  * Guarantees every item in one `.kvjob` export carries a distinct `suiteId`.
  * Normally each copied node already has its own `suite_device_id`, but pages
- * duplicated before that fix can still share one; keep the shared id on the
- * original node (matching `id === suiteDeviceId`, else the earliest non-added
- * page) and give colliding copies their own unique `node.id`.
+ * duplicated before that fix can still share one, and so do copies made with
+ * copy and paste; keep the shared id on the original node (matching
+ * `id === suiteDeviceId`, else the one made first, so a new copy never takes
+ * it) and give colliding copies their own unique `node.id`. A duplicated
+ * walk names each one as the first walk did (KAL-1055), so Survey and Plot
+ * find the copies they already have.
  */
 function resolveUniqueSuiteIds(
   entries: ReadonlyArray<{ node: WalkPackageNodeInput; pageOrderIndex: number }>,
@@ -474,23 +480,33 @@ function resolveUniqueSuiteIds(
 
   const resolved = new Map<string, string>();
   for (const [requested, group] of byRequested) {
+    const taken = new Set<string>();
+    const firstId = new Map<string, string>();
+    for (const { node } of group) {
+      const first = text(node.copiedFrom);
+      firstId.set(node.id, first && !taken.has(first) ? first : node.id);
+      taken.add(firstId.get(node.id)!);
+    }
     if (group.length === 1) {
       resolved.set(group[0]!.node.id, requested);
       continue;
     }
     const sorted = [...group].sort((a, b) => {
-      const aOwn = a.node.id === requested ? 0 : 1;
-      const bOwn = b.node.id === requested ? 0 : 1;
+      const aOwn = firstId.get(a.node.id) === requested ? 0 : 1;
+      const bOwn = firstId.get(b.node.id) === requested ? 0 : 1;
       if (aOwn !== bOwn) return aOwn - bOwn;
+      const aMade = a.node.createdAt ?? "";
+      const bMade = b.node.createdAt ?? "";
+      if (aMade && bMade && aMade !== bMade) return aMade < bMade ? -1 : 1;
       const aAdded = a.node.pageIndex > 1_000_000 ? 1 : 0;
       const bAdded = b.node.pageIndex > 1_000_000 ? 1 : 0;
       if (aAdded !== bAdded) return aAdded - bAdded;
       if (a.pageOrderIndex !== b.pageOrderIndex) return a.pageOrderIndex - b.pageOrderIndex;
-      return a.node.id.localeCompare(b.node.id);
+      return firstId.get(a.node.id)!.localeCompare(firstId.get(b.node.id)!);
     });
     resolved.set(sorted[0]!.node.id, requested);
     for (let i = 1; i < sorted.length; i += 1) {
-      resolved.set(sorted[i]!.node.id, sorted[i]!.node.id);
+      resolved.set(sorted[i]!.node.id, firstId.get(sorted[i]!.node.id)!);
     }
   }
   return resolved;

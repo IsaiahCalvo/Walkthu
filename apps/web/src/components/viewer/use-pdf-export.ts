@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchFile } from "@/lib/fetch-file";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/client";
@@ -278,7 +279,7 @@ async function loadMakerNames(client: ReturnType<typeof createClient>, walkthrou
 
 /** A picture plan's own page, ready for its marks. */
 async function readPicturePlan(url: string, format: string, signal: AbortSignal): Promise<Uint8Array> {
-  const response = await fetch(url, { signal });
+  const response = await fetchFile(url, { signal });
   if (!response.ok) throw new PdfExportError(PLAN_FILE_FAILED);
   const { picturePlanPdf } = await import("@/lib/pdf-export/picture-plan");
   return picturePlanPdf(new Uint8Array(await response.arrayBuffer()), format);

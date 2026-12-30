@@ -182,7 +182,9 @@ import {
   unionSelectionBox,
 } from "../selection/suite-selection-frame";
 import { isCopyDragEvent, useMoveModifierHeld } from "../selection/move-modifier";
+import type { GripPress } from "../selection/handle-pair";
 import { MoveGrip } from "../selection/move-grip";
+import { usePdfPickGrip } from "../selection/pdf-pick-grip";
 import {
   holdPick,
   holdPickOnEveryPage,
@@ -284,7 +286,7 @@ import { changeLayers, useLayers } from "../layers/layers-store";
 import { requestOpenComments } from "../comments/comments-store";
 import { styleForTool, textLineKind, useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
 import { turnPoint } from "../selection/rotation";
-import { RotationHandle } from "../selection/rotation-handle";
+import { RotationHandle, type HandleFrame } from "../selection/rotation-handle";
 import {
   SNAP_DISTANCE_PX,
   isSnappableStroke,
@@ -6678,7 +6680,12 @@ function PageStrokeOverlay({
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [heldPointerId]);
   const [textRangeHeld, setTextRangeHeld] = useState(false);
-  const selectionGesture = (transformSession !== null && transformDragging) || movedWithNodes || pdfPick.dragging || textRangeHeld;
+  const pdfGrip = usePdfPickGrip(walkthroughId, pageKey, (clientX, clientY) => {
+    const at = svgRef.current ? clientPointInSvg(svgRef.current, clientX, clientY) : null;
+    return at && { x: at.x / pageRect.w, y: at.y / pageRect.h };
+  });
+  const selectionGesture =
+    (transformSession !== null && transformDragging) || movedWithNodes || pdfPick.dragging || pdfGrip.dragging || textRangeHeld;
   // Survey w58: Cmd / Ctrl held hides the resize grabbers (rotate stays),
   // never pulling one out from under a resize already in progress.
   const modifierMove =
@@ -6869,6 +6876,53 @@ function PageStrokeOverlay({
   const gripBounds = gripShown
     ? modifierMoveZone(zoneBoxes, visualScreenToLocalScale, { minScreenPx: 0, padScreenPx: 0 })
     : null;
+  // The grip stands beside the turn handle, which draws both (KAL-1063). A
+  // pick with no turn handle has the grip alone.
+  const drawnGrip: GripPress | null = gripBounds
+    ? {
+        onPointerDown: (event) => {
+          const lead = zoneMarks[0];
+          if (event.button !== 0 || !lead) return;
+          beginTransform(event, lead, "move");
+          // The grip only moves: two taps on it never open a text box.
+          clearTouchTextTap();
+        },
+        onPointerMove: (event) => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>),
+        onPointerUp: (event) => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>),
+        onPointerCancel: (event) => handlePointerCancel(event),
+      }
+    : null;
+  // Several of the PDF's own marks and no drawing: this layer has their frame, so it has their grip.
+  const pdfGripShown = Boolean(
+    !drawnGrip && gripKind && isSelectTool && canSelect && selectedAnnotationIds.size === 0 && groupAllowed.rotate,
+  );
+  const grip = drawnGrip ?? (pdfGripShown ? pdfGrip.press : null);
+  const markHandlesShown = Boolean(
+    showsPick &&
+      canEditSelected &&
+      selectedAnnotation &&
+      selectedBBox &&
+      !selectedLocked &&
+      !suiteGroup &&
+      !pinDotOnly &&
+      selectedAnnotation.id !== textEdit?.annotationId,
+  );
+  const counterHandleShown = Boolean(
+    showsPick && canEditSelected && selectedAnnotation && selectedStroke?.counter && pinDotOnly && !selectedLocked && !suiteGroup,
+  );
+  const markTurns = !(selectedStroke?.textMarkup || selectedStroke?.text?.kind === "callout" || selectedPoly || selectedLine);
+  const groupHandlesShown = Boolean(showsPick && canSelect && paddedGroupBox && groupCenter && groupHandleSpec);
+  const turnHandleShown =
+    counterHandleShown || (markHandlesShown && markTurns) || (groupHandlesShown && groupAllowed.rotate);
+  const handleFrame = (box: { left: number; top: number; width: number; height: number }, offset: number): HandleFrame => ({
+    top: { x: box.left + box.width / 2, y: box.top },
+    bottom: { x: box.left + box.width / 2, y: box.top + box.height },
+    offset,
+    scale: visualScreenToLocalScale,
+    handleScale,
+    phone: phoneLook,
+    hidden: selectionGesture,
+  });
   // A press on the rotate grabber where it lies over a picked mark itself
   // (a tiny mark zoomed out) moves the pick while the key is held.
   const rotatePressOnMark = (event: ReactPointerEvent<HTMLElement>) => {
@@ -7924,6 +7978,9 @@ function PageStrokeOverlay({
           width={pageRect.w}
           height={pageRect.h}
           scale={handleScale}
+          screenScale={visualScreenToLocalScale}
+          phone={phoneLook}
+          grip={grip}
           hidden={selectionGesture}
           toPage={(clientX, clientY) => (svgRef.current ? clientPointInSvg(svgRef.current, clientX, clientY) : null)}
           pressOnMark={rotatePressOnMark}
@@ -8024,7 +8081,7 @@ function PageStrokeOverlay({
           {selectedPoly && vertexMenuLive ? (
             <VertexMenu poly={selectedPoly} pick={vertexPick} selectionTarget={() => selectionFrameRef.current} />
           ) : null}
-          {selectedStroke?.textMarkup || selectedStroke?.text?.kind === "callout" || selectedPoly || selectedLine ? null : (
+          {!markTurns ? null : (
           <RotationHandle
             angle={frameAngle}
             onAngle={angle => {
@@ -8038,18 +8095,12 @@ function PageStrokeOverlay({
             data-suite-handle=""
             className="selection-handle-hit"
             placeKey={rotatePlaceKey(paddedSelectedBBox!, frameAngle)}
-            styleAt={(above) => ({
-              ...rotateHandleStyle(
-                framePoint({
-                  x: paddedSelectedBBox!.left + paddedSelectedBBox!.width / 2,
-                  // KAL-968 (Drawboard): the rotate grabber hangs below the frame.
-                  y: above
-                    ? paddedSelectedBBox!.top - selectedRotationOffset
-                    : paddedSelectedBBox!.top + paddedSelectedBBox!.height + selectedRotationOffset,
-                }),
-                handleScale,
-                rotateLook,
-              ),
+            // KAL-968 (Drawboard): it hangs below the frame.
+            frame={handleFrame(paddedSelectedBBox!, selectedRotationOffset)}
+            toPage={framePoint}
+            grip={grip}
+            styleAt={(point) => ({
+              ...rotateHandleStyle(point, handleScale, rotateLook),
               ...(selectionGesture ? { opacity: 0 } : null),
             })}
             onPointerDown={(event) => {
@@ -8134,17 +8185,10 @@ function PageStrokeOverlay({
               data-suite-handle=""
               className="selection-handle-hit"
               placeKey={rotatePlaceKey(paddedGroupBox, 0)}
-              styleAt={(above) => ({
-                ...rotateHandleStyle(
-                  {
-                    x: paddedGroupBox.left + paddedGroupBox.width / 2,
-                    y: above
-                      ? paddedGroupBox.top - groupHandleSpec.rotationOffset
-                      : paddedGroupBox.top + paddedGroupBox.height + groupHandleSpec.rotationOffset,
-                  },
-                  handleScale,
-                  groupRotateLook,
-                ),
+              frame={handleFrame(paddedGroupBox, groupHandleSpec.rotationOffset)}
+              grip={grip}
+              styleAt={(point) => ({
+                ...rotateHandleStyle(point, handleScale, groupRotateLook),
                 ...(selectionGesture ? { opacity: 0 } : null),
               })}
               onPointerDown={(event) => {
@@ -8210,23 +8254,14 @@ function PageStrokeOverlay({
           }}
         />
       ) : null}
-      {gripBounds ? (
+      {drawnGrip && gripBounds && !turnHandleShown ? (
         <MoveGrip
+          {...drawnGrip}
           bounds={gripBounds}
           scale={visualScreenToLocalScale}
           handleScale={handleScale}
           phone={phoneLook}
           hidden={selectionGesture}
-          onPointerDown={(event) => {
-            const lead = zoneMarks[0];
-            if (event.button !== 0 || !lead) return;
-            beginTransform(event, lead, "move");
-            // The grip only moves: two taps on it never open a text box.
-            clearTouchTextTap();
-          }}
-          onPointerMove={(event) => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
-          onPointerUp={(event) => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
-          onPointerCancel={(event) => handlePointerCancel(event)}
         />
       ) : null}
       {moveZone ? (
