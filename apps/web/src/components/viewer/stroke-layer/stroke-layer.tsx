@@ -294,9 +294,12 @@ import {
   snapResize,
   strokeSnapBox,
   unionSnapBox,
+  withSquareGuide,
   type SnapBox,
   type SnapGuides,
 } from "../selection/mark-snapping";
+import { settleSquareResize, settlesSquare } from "../selection/square-resize";
+import { snapDrawToSquare, type SquareGate } from "@/vendor/survey-viewer/src/utils/squareSnap.js";
 import { SnapGuidesLayer } from "../selection/snap-guides-layer";
 import { isSnapToggleKey, writeMarkSnapping } from "../selection/mark-snapping";
 import {
@@ -2862,6 +2865,8 @@ function PageStrokeOverlay({
   );
   // Snapping (Survey): the guides showing what a dragged mark lined up with.
   const [snapGuides, setSnapGuides] = useState<SnapGuides | null>(null);
+  /** squareSnap.js's gate for the resize in hand (KAL-1061). */
+  const squareGateRef = useRef<SquareGate | null>(null);
   // Ctrl/Cmd held mid-move: the originals stay drawn and copies follow.
   const [copyDrag, setCopyDrag] = useState(false);
   // The mark under the pointer in Select or Pan gets Survey's blue glow.
@@ -3721,6 +3726,39 @@ function PageStrokeOverlay({
     },
     [drawSnapPoints, pageKey, pageRect.h, pageRect.w, pageSizePt, showDrawSnap, visualScreenToLocalScale],
   );
+  // A Rectangle, an Ellipse or a Cloud whose sides come close settles on a
+  // square or circle as it is drawn (Survey's squareSnap.js, KAL-1061). Shift
+  // holds a hard square by itself; Alt or the snapping switch draws freely.
+  const settleDrawnSquare = useCallback(
+    (
+      tool: string | undefined,
+      start: StrokePoint | undefined,
+      point: StrokePoint,
+      e: Pick<PointerEvent, "pointerType" | "altKey" | "shiftKey">,
+    ): { point: StrokePoint; guides: SnapGuides | null } => {
+      const settles = tool === "shape-rect" || tool === "shape-ellipse" || tool === "shape-cloud";
+      if (!settles || !start || pageRect.w <= 0 || pageRect.h <= 0 || e.shiftKey || e.altKey || !readMarkSnapping()) {
+        return { point, guides: null };
+      }
+      const from = { x: start.xPct * pageRect.w, y: start.yPct * pageRect.h };
+      const settled = snapDrawToSquare(
+        from,
+        { x: point.xPct * pageRect.w, y: point.yPct * pageRect.h },
+        {
+          pageWidth: pageRect.w,
+          pageHeight: pageRect.h,
+          unitsPerPx: visualScreenToLocalScale,
+          coarse: e.pointerType === "touch" || e.pointerType === "pen",
+        },
+      );
+      if (!settled.square) return { point, guides: null };
+      return {
+        point: { ...point, xPct: settled.point.x / pageRect.w, yPct: settled.point.y / pageRect.h },
+        guides: withSquareGuide(null, { x1: from.x, y1: from.y, x2: settled.point.x, y2: settled.point.y }),
+      };
+    },
+    [pageRect.h, pageRect.w, visualScreenToLocalScale],
+  );
   // Ruler (Nightly): a pen or highlighter line started just outside one of
   // its long edges runs along that edge, so it comes out straight.
   const rulerEdgeRef = useRef<RulerEdge | null>(null);
@@ -3912,6 +3950,7 @@ function PageStrokeOverlay({
           }
         : null;
       setSnapGuides(null);
+      squareGateRef.current = null;
       if (!groupMoveRef.current || !(multi || nodes)) onSelectAnnotation(annotation.id);
       setTransformDragging(false);
       transformAnnotationRef.current = annotation;
@@ -4845,6 +4884,7 @@ function PageStrokeOverlay({
         const snapping = snap?.box && snap.targets.length > 0 && !e.altKey && readMarkSnapping();
         const threshold = SNAP_DISTANCE_PX * visualScreenToLocalScale;
         let guides: SnapGuides | null = null;
+        let held = { heldX: false, heldY: false };
         if (snapping && transform.kind === "move") {
           const snapped = snapMove(snap.box!, transform.dx, transform.dy, snap.targets, threshold);
           transform = { kind: "move", dx: snapped.dx, dy: snapped.dy };
@@ -4876,6 +4916,24 @@ function PageStrokeOverlay({
             scaleY: across !== null && (handle === "ml" || handle === "mr") ? across : snapped.scaleY,
           };
           guides = snapped.guides;
+          held = snapped;
+        }
+        if (
+          transform.kind === "resize" &&
+          transformSession.mode === "resize" &&
+          !e.shiftKey && !e.altKey && readMarkSnapping() &&
+          settlesSquare(transformSession.initialStroke)
+        ) {
+          const settled = settleSquareResize(transformSession, transform, squareGateRef, {
+            pageWidth: pageRect.w,
+            pageHeight: pageRect.h,
+            unitsPerPx: visualScreenToLocalScale,
+            coarse: e.pointerType === "touch" || e.pointerType === "pen",
+            heldX: held.heldX,
+            heldY: held.heldY,
+          });
+          transform = settled.transform;
+          guides = withSquareGuide(guides, settled.square);
         }
         const group = groupMoveRef.current;
         const bounds = group ? group.bounds : movingBounds(transformSession.initialStroke);
@@ -4960,7 +5018,9 @@ function PageStrokeOverlay({
       if (activeLiveStroke.shapeTool) {
         if (!shapePressDrags(e)) return;
         setShapeConstrain(!snapsNow && e.shiftKey);
-        onStrokePoint(snapsNow ? snapPoint(activeLiveStroke.points[0] ?? null, point, e) : point, e.pointerId);
+        const settled = settleDrawnSquare(activeLiveStroke.shapeTool, activeLiveStroke.points[0], point, e);
+        setSnapGuides(settled.guides);
+        onStrokePoint(snapsNow ? snapPoint(activeLiveStroke.points[0] ?? null, point, e) : settled.point, e.pointerId);
         return;
       }
       const samples = addFreehandSamples(e.nativeEvent, activeLiveStroke, point);
@@ -5006,6 +5066,7 @@ function PageStrokeOverlay({
     [
       addFreehandSamples,
       annotations,
+      settleDrawnSquare,
       snapPoint,
       snapsNow,
       clientToPercent,
@@ -5286,8 +5347,9 @@ function PageStrokeOverlay({
         const released = eventToPercent(e);
         const end = released && snapsNow
           ? snapPoint(activeLiveStroke.points[0] ?? null, released, e)
-          : released;
+          : released && settleDrawnSquare(activeLiveStroke.shapeTool, activeLiveStroke.points[0], released, e).point;
         showDrawSnap(null);
+        setSnapGuides(null);
         setShapeConstrain(false);
         const dragged = shapePressDrags(e);
         shapePressRef.current = null;
@@ -5431,6 +5493,7 @@ function PageStrokeOverlay({
       showDrawSnap,
       shapePressDrags,
       pageSizePt,
+      settleDrawnSquare,
       snapPoint,
       snapsNow,
       beginTextEdit,
