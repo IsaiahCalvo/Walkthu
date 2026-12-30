@@ -35,7 +35,7 @@ import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, useRailMenuPlace } from "./phone-rail-look";
 import "./phone-rail.css";
 import { useScrollEdges } from "./scroll-more-hint";
-import { FilePdfRowIcon, ListRowIcon, SHARE_MENU_ROW, ShareMenuSeparator, ShareRowIcon, SpreadsheetRowIcon } from "./share-menu-icons";
+import { FilePdfRowIcon, CsvRowIcon, SHARE_MENU_ROW, ShareMenuSeparator, ShareRowIcon, ExcelRowIcon } from "./share-menu-icons";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
@@ -246,7 +246,7 @@ export function ViewerShareMenu({
             style={rail ? { left: RAIL_MENU_LEFT } : undefined}
             className={`${rail
               ? "fixed max-w-[calc(100vw-60px)]"
-              : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))] [&_.menu-row>svg]:h-3.5 [&_.menu-row>svg]:w-3.5 [&_.menu-row>svg]:text-[var(--text-3)]"
+              : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))] [&_.menu-row>svg:not([data-logo])]:h-3.5 [&_.menu-row>svg:not([data-logo])]:w-3.5 [&_.menu-row>svg]:text-[var(--text-3)] [&_.menu-row>[data-logo]]:-m-px"
             }${rail ? " phone-rail-menu" : ""} z-[90] w-max min-w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]`}
           >
             {/* One order in all three apps, a thin line between groups: share,
@@ -286,7 +286,7 @@ export function ViewerShareMenu({
                   onClick={exportNodeList}
                   className={`${SHARE_MENU_ROW} aria-disabled:cursor-progress`}
                 >
-                  {pendingFormat === "xlsx" ? <Spinner className="shrink-0" /> : <SpreadsheetRowIcon />}
+                  {pendingFormat === "xlsx" ? <Spinner className="shrink-0" /> : <ExcelRowIcon />}
                   Export Excel (.xlsx)
                 </a>
                 {csvError?.excel ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError.words}</p> : null}
@@ -300,7 +300,7 @@ export function ViewerShareMenu({
                   onClick={exportNodeList}
                   className={`${SHARE_MENU_ROW} aria-disabled:cursor-progress`}
                 >
-                  {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <ListRowIcon />}
+                  {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <CsvRowIcon />}
                   Export node list (.csv)
                 </a>
                 {csvError && !csvError.excel ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError.words}</p> : null}

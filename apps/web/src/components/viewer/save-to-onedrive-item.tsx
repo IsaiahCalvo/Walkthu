@@ -6,7 +6,7 @@ import type { FloorRecord } from "@/lib/walkthroughs";
 import { useCloudFilesOn } from "@/lib/use-cloud-files";
 import type { WalkFileFormat } from "@/lib/walk-file-formats";
 import { showSavedToast } from "./saved-to-drive-toast";
-import { CloudUploadRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
+import { OneDriveRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
 import { useWalkFiles } from "./use-walk-files";
 import { walkFileNames } from "./walk-file-names";
 
@@ -36,7 +36,7 @@ export function SaveToOneDriveItem({ walkthroughId, floors, activeFloorId, title
     <div className="text-xs">
       <button type="button" role="menuitem" className={SHARE_MENU_ROW}
         onClick={() => setOpen(true)}>
-        <CloudUploadRowIcon />
+        <OneDriveRowIcon />
         Save to OneDrive…
       </button>
       {open ? (

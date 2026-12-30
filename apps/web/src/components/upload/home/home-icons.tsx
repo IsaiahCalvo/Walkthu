@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { SuiteIcon } from "@/components/ui/suite-icon";
+import { logoCsv, logoPlot, logoSurvey } from "@/vendor/survey-look/brandLogos";
 import {
   iconAvailableOffline,
   iconCheck,
@@ -37,7 +39,6 @@ import {
   iconPaste,
   iconPlus,
   iconSearch,
-  iconSendToPlot,
   iconSettings,
   iconShare,
   iconSignout,
@@ -90,7 +91,6 @@ const SUITE_GLYPHS = {
   paste: iconPaste,
   duplicate: iconDuplicate,
   moveTo: iconMoveTo,
-  sendToPlot: iconSendToPlot,
   lock: iconLock,
   lockOpen: iconLockOpen,
   availableOffline: iconAvailableOffline,
@@ -99,6 +99,9 @@ const SUITE_GLYPHS = {
   library: iconLibrary,
 } as const;
 
+/** The app a row sends to, and a file's kind (KAL-1072). */
+const LOGOS = { surveyApp: logoSurvey, plotApp: logoPlot, fileCsv: logoCsv } as const;
+
 const STROKE = {
   stroke: "currentColor",
   strokeWidth: 1.5,
@@ -106,16 +109,10 @@ const STROKE = {
   strokeLinejoin: "round" as const,
 };
 
-/** The four Survey's file has no icon for. */
+/** The three Survey's file has no icon for. */
 const OWN_GLYPHS = {
   openExternal: <path {...STROKE} d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />,
   link: <path {...STROKE} d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />,
-  sendToSurvey: (
-    <g {...STROKE}>
-      <rect width="8" height="4" x="8" y="2" rx="1" />
-      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4" />
-    </g>
-  ),
   gridView: (
     <g {...STROKE} strokeWidth={2.25} strokeLinecap="butt">
       <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" />
@@ -126,7 +123,7 @@ const OWN_GLYPHS = {
   ),
 } satisfies Record<string, ReactNode>;
 
-export type HomeIconName = keyof typeof SUITE_GLYPHS | keyof typeof OWN_GLYPHS;
+export type HomeIconName = keyof typeof LOGOS | keyof typeof SUITE_GLYPHS | keyof typeof OWN_GLYPHS;
 
 /** One of Home's glyphs at `size` px (sized by the caller's CSS when size is left out). */
 export function HomeIcon({
@@ -140,6 +137,9 @@ export function HomeIcon({
   className?: string;
   style?: CSSProperties;
 }) {
+  if (name in LOGOS) {
+    return <BrandLogo logo={LOGOS[name as keyof typeof LOGOS]} size={size} className={className} style={style} data-home-icon={name} />;
+  }
   if (name in SUITE_GLYPHS) {
     return (
       <SuiteIcon

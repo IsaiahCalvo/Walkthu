@@ -27,9 +27,9 @@ function sheet(): NodeSheetSync {
 describe("the Share menu's live Excel rows (#949)", () => {
   it("wear two different icons", () => {
     render(<SyncNodeListWithExcel sheet={sheet()} title="Plan" />);
-    const make = screen.getByRole("menuitem", { name: "Make a live Excel node list" }).querySelector("svg")!;
+    const make = screen.getByRole("menuitem", { name: "Make a live Excel node list" }).querySelector("img")!;
     const choose = screen.getByRole("menuitem", { name: "Choose a location for live Excel" }).querySelector("svg")!;
-    expect(make.getAttribute("data-icon")).toBe("sheet");
+    expect(make.getAttribute("data-icon")).toBe("excel");
     expect(choose.getAttribute("data-icon")).toBe("folder-open");
   });
 });

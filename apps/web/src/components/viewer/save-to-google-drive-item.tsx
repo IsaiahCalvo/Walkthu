@@ -24,7 +24,7 @@ import { GOOGLE_SAVE_FOLDER, GoogleDriveSaveError, saveToGoogleDrive } from "@/l
 import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microsoft-drive";
 import { openSignInTab } from "@/lib/sign-in-tab";
 import { showSavedToast } from "./saved-to-drive-toast";
-import { DriveUploadRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
+import { GoogleDriveRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
 import { useWalkFiles } from "./use-walk-files";
 import { walkFileNames } from "./walk-file-names";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
@@ -143,7 +143,7 @@ export function SaveToGoogleDriveItem({ walkthroughId, floors, activeFloorId, ti
           setState({ kind: "idle" });
           setOpen(true);
         }}>
-        <DriveUploadRowIcon />
+        <GoogleDriveRowIcon />
         Save to Google Drive…
       </button>
       {open ? createPortal(
