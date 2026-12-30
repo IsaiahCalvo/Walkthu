@@ -20,6 +20,7 @@ import {
   type WalkPackageCategoryInput,
   type WalkPackageMediaInput,
   type WalkPackageMark,
+  type WalkPackageGoneNode,
   type WalkPackageNodeInput,
   type WalkPackagePageInput,
   type WalkPackagePageLocation,
@@ -79,6 +80,7 @@ export type WalkPackageZipInput = {
   floors: readonly WalkPackageFloor[];
   pageOrder: readonly PageOrderReference[] | null;
   nodes: readonly WalkPackageNodeInput[];
+  goneNodes?: readonly WalkPackageGoneNode[];
   marks?: readonly WalkPackageMark[];
   /** What people typed into the PDFs' own form fields. */
   formValues?: readonly FormValueRow[];
@@ -370,6 +372,7 @@ async function buildWalkPackageZip(
     walk: input.walk,
     pages,
     nodes: input.nodes,
+    goneNodes: input.goneNodes,
     marks: sent,
     categories: input.categories,
     pageLocations: input.pageLocations,
