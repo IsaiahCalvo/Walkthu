@@ -17,6 +17,7 @@ import { importHref } from "@/lib/suite/import-link";
 import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
 import type { ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers, SUITE_UUID } from "@/lib/suite/suite-transfer";
+import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 import { Spinner } from "@/components/spinner";
 import { DEVICE_PLAN_ACCEPT } from "@/components/device/device-files";
 import { BUTTON, PAGE_COUNT } from "./home-control-classes";
@@ -190,7 +191,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
     let active = true;
     accountDocuments(source, project).then(
       (rows) => { if (active) setEntries(rows); },
-      () => { if (active) setError("Could not load documents. Try again."); },
+      (failure) => { if (active) setError(unplannedFailureWords("Could not load documents", failure)); },
     );
     return () => { active = false; };
   }, [source, project, attempt]);

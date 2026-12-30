@@ -20,7 +20,7 @@ it("leaves Saving… and shows an error when the save throws (#1029)", async () 
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
   });
 
-  expect(screen.getByRole("alert").textContent).toBe("Couldn’t save the name. Try again.");
+  expect(screen.getByRole("alert").textContent).toBe("Couldn’t save the name. We can’t reach the server. Check your connection and try again.");
   expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();
   expect(onClose).not.toHaveBeenCalled();
 });
