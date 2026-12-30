@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "50902ddc3f90bf154037c51f56bf0ca9407ad7b9",
+  "surveyCommit": "959a94b38eb501dd2385045f44c059c67e90f7b7",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -358,7 +358,7 @@
     "src/utils/lineStyleOptions.js": "c0a3d0974c3144b883f3080d65e9deba9a946021a505012b10b7e86bdf730c06",
     "src/utils/linkClickPolicy.js": "d98ee9dadbb4bf434b0974818c4424f2d6354ef5b1e3cb6f4ed8de86ae29caee",
     "src/utils/linkMarkPaint.js": "987f8c089dbf361fad5d7ecc0556128db3bbcd8ab550869075319f881cdbc74b",
-    "src/utils/linkTool.js": "e6c313be7ca172ee53d33fcbcf18259106d95dd4fe5b30338146b7baf3eafded",
+    "src/utils/linkTool.js": "45c91850cf8bf1f0a213a8e8d1068bc5540507a2a93c4b7ed5da0d497e5b32d2",
     "src/utils/listContextMenu.js": "11ab84b66f031f2e8478c8a66951a3233052d1e51af2130fd15fbde428aa2597",
     "src/utils/liveZoomEvents.js": "5073ed8fa7308a02b8150bfa94d84b6cb6a3eb7906de7fcab2ef0a8536236463",
     "src/utils/loadoutTransition.js": "9dffff93c1031e63710a7bbf61fd0b9d1c073b63b7109b759a8e8580f7e306f2",
