@@ -913,7 +913,7 @@ export function ViewerToolbar({
       }
       const hidden = !isPhone && toolBarHidden;
       if (hidden) setToolBarHidden(false);
-      window.setTimeout(() => showToolSettingsRow(document.querySelector('[data-testid="viewer-tool-subrow"]'), {
+      window.setTimeout(() => showToolSettingsRow(document.querySelector("[data-testid=viewer-tool-subrow]"), {
         wash: "var(--accent-bg)", keyboard,
       }), hidden ? 240 : 40);
     };
