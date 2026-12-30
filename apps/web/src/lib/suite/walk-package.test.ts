@@ -278,6 +278,26 @@ describe("buildWalkPackage", () => {
     expect(copy.suiteId).toBe("7903aa0e-0000-4000-8000-000000000002");
     expect(copy.suiteId).not.toBe(original.suiteId);
   });
+
+  it("names the copied devices of a duplicated walk as the first walk did (KAL-1055)", () => {
+    const device = (id: string, more = {}) => ({ id, floorId: "f1", nodeTypeId: "door", title: "Door", pageIndex: 0, xPct: 0.3, yPct: 0.4, suiteDeviceId: "node-m", ...more });
+    const named = (nodes: ReturnType<typeof device>[]) =>
+      Object.fromEntries(buildWalkPackage(sampleWalk({ nodes })).package.items.map((item) => [item.source.nativeId, item.suiteId]));
+    // The device and two copies of it, all with the device's shared id.
+    expect(named([device("node-a"), device("node-m"), device("node-z")])).toEqual({ "node-a": "node-a", "node-m": "node-m", "node-z": "node-z" });
+    // The duplicate has new ids in another order, and one more copy made on the second visit.
+    expect(named([
+      device("dup-1", { copiedFrom: "node-z" }), device("dup-2", { copiedFrom: "node-a" }), device("dup-3", { copiedFrom: "node-m" }), device("dup-0"),
+    ])).toEqual({ "dup-1": "node-z", "dup-2": "node-a", "dup-3": "node-m", "dup-0": "dup-0" });
+    // No node has the shared id as its own: the one made first keeps it, not a copy made later with a lower id.
+    expect(named([
+      device("node-b", { suiteDeviceId: "shared", createdAt: "2026-12-30T08:00:00.12+00:00" }), device("node-a", { suiteDeviceId: "shared", createdAt: "2026-12-30T08:00:00.120001+00:00" }),
+    ])).toEqual({ "node-b": "shared", "node-a": "node-a" });
+    // Two with the same first one: the name goes to one of them.
+    expect(new Set(Object.values(named([
+      device("dup-1", { copiedFrom: "node-a" }), device("dup-2", { copiedFrom: "node-a" }), device("dup-3", { copiedFrom: "node-m" }),
+    ])))).toEqual(new Set(["node-a", "dup-2", "node-m"]));
+  });
 });
 
 describe("walk package names", () => {
