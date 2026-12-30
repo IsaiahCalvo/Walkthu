@@ -89,6 +89,8 @@ function scrollParent(element: HTMLElement | null): HTMLElement | null {
 }
 
 const ORDER_KEY = "walkthru.home.templates.order";
+/** One error at a time: a second try takes the place of what the first one said. */
+const TEMPLATE_ERROR_TOAST = "template-error";
 
 /** The list's own order, kept on this device as Survey keeps its. */
 function readTemplateOrder(): string[] {
@@ -314,7 +316,7 @@ export function TemplatesPanel({
   useEffect(() => {
     if (!error) return;
     if (isTemplateLimitError(error)) showTemplateLimit();
-    else showToast({ text: error, kind: "error" });
+    else showToast({ text: error, kind: "error", replaces: TEMPLATE_ERROR_TOAST });
     setError(null);
   });
 

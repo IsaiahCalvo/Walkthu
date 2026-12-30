@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useConfirmDialog } from "@/components/confirm-dialog";
+import { serverWatch, useServerReached } from "@/lib/server-watch";
 import { createClient } from "@/utils/supabase/client";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { LIBRARY_KIND, LIBRARY_SCOPE, LIBRARY_WORDS, libraryOutline, manageRefusal, type LibraryEntry, type LibraryScope } from "@/vendor/survey-home/library/libraryModel.js";
@@ -56,6 +57,13 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
     void store.ready().then(() => store.refresh()).catch(() => {}).finally(() => { if (live) setChecked(true); });
     return () => { live = false; };
   }, [store]);
+  // The server is back: read the list again, so nobody has to press anything.
+  const reached = useServerReached();
+  const wasReached = useRef(reached);
+  useEffect(() => {
+    if (reached && !wasReached.current) void store?.refresh().catch(() => {});
+    wasReached.current = reached;
+  }, [reached, store]);
   const { show } = toast;
   useEffect(() => { if (state.error) show({ kind: "warn", text: state.error }); }, [show, state.error]);
 
@@ -63,8 +71,11 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
   const scope = company ? view : LIBRARY_SCOPE.MINE;
   const outline = libraryOutline(state.entries, scope === LIBRARY_SCOPE.COMPANY ? { scope, companyId: company?.id } : { scope, userId });
   // A list that could not be read is not an empty one (Survey's LibraryScreen).
-  const unread = outline.length === 0 && (!checked || state.status === "offline");
-  const status = libraryStatusLine(state);
+  const unread = outline.length === 0 && (!checked || !reached || state.status === "offline");
+  const failed = unread && (!reached || state.status === "offline");
+  // The suite's save words (Survey's LibraryScreen).
+  const line = libraryStatusLine(state);
+  const status = line === "Syncing…" ? "Saving..." : line !== "Synced" ? line : !reached ? "Offline" : unread ? "Loading…" : "Up to date";
   const title = company ? "Library" : LIBRARY_WORDS.mine;
   useLayoutEffect(() => {
     onPhoneTitle?.(title);
@@ -193,14 +204,14 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
                 </li>
               ))}
             </ul>
-          ) : checked && unread ? (
+          ) : failed ? (
             <HomeEmptyState
               icon="library"
               line="Couldn’t load your library"
               description={failureReason({ message: "Failed to fetch" })}
               actionLabel="Try again"
               actionIcon={null}
-              onAction={() => void store?.refresh().catch(() => {})}
+              onAction={() => { serverWatch.ask(); void store?.refresh().catch(() => {}); }}
             />
           ) : checked ? (
             scope === LIBRARY_SCOPE.COMPANY
