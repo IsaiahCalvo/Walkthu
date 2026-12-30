@@ -743,7 +743,8 @@ export function HomeIndex({
           {/* "N files", Filter, Select: one line, each centred on the
               count's line (KAL-907 round 4). */}
           <div className={DOCUMENT_COUNT} data-testid="home-count-row">
-            <span data-testid="home-walkthrough-count" aria-live="polite" className="leading-[1.4]">
+            {/* Room for "88 selected", so Filter and Select stay put when the words change (Survey). */}
+            <span data-testid="home-walkthrough-count" aria-live="polite" className="whitespace-nowrap leading-[1.4] tabular-nums desk:min-w-[68px]">
               <CountWords label={headCount} />
             </span>
             {filterButton || selectToggle ? (

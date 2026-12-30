@@ -82,6 +82,9 @@ import { useViewerTopOverlayRef } from "@/vendor/survey-viewer/src/utils/viewerT
 import { registerPlanSnap } from "@/lib/plan-snap";
 import { sheetSnapLookup } from "./sheet-snap-index";
 
+/** How large a line of History shows its marks (Survey's focusHistoryMark). */
+const HISTORY_FOCUS = { fill: 0.4 };
+
 type Props = {
   initialData: WalkthroughDetails;
   isActive?: boolean;
@@ -300,6 +303,26 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     [handleJump, handleJumpToMark, mode, setActiveTool, walkthroughId],
   );
 
+  // Marks a line of History is about: all of them in view, at Survey's size for
+  // it, with the tool in use and what is picked left alone.
+  const handleShowMarks = useCallback(
+    (rows: MarkupRow[]) => {
+      const [first] = rows;
+      if (!first?.floorId) return;
+      const boxes = rows.flatMap((row) => row.box ?? []);
+      if (boxes.length === 0) return void handleJump(first.floorId, first.pageIndex);
+      const xPct = Math.min(...boxes.map((box) => box.xPct));
+      const yPct = Math.min(...boxes.map((box) => box.yPct));
+      void handleJumpToMark(first.floorId, first.pageIndex, {
+        xPct,
+        yPct,
+        wPct: Math.max(...boxes.map((box) => box.xPct + box.wPct)) - xPct,
+        hPct: Math.max(...boxes.map((box) => box.yPct + box.hPct)) - yPct,
+      }, HISTORY_FOCUS);
+    },
+    [handleJump, handleJumpToMark],
+  );
+
   const handleOpenImportedComment = useCallback(
     async ({ floorId, pageIndex, importedMark }: ImportedCommentTarget) => {
       const pageKey = `${floorId}:${pageIndex}`;
@@ -480,6 +503,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
               onJumpToSearchResult={handleJumpToSearchResult}
               onClearSearch={handleClearSearch}
               onOpenMarkup={handleOpenMarkup}
+              onShowMarks={handleShowMarks}
               onOpenImportedComment={handleOpenImportedComment}
               footerAction={mode === "edit" ? <ViewerRailActions /> : null}
               onPhoneToolRail={setPhoneToolRail}

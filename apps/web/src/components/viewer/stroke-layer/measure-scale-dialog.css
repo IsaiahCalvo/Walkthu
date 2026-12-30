@@ -288,7 +288,10 @@
   font-weight: 500;
 }
 
+.measure-scale__card .measure-scale__btn { min-width: 72px; }
+
 @media (pointer: coarse) {
+  .measure-scale__card .measure-scale__btn { height: 44px; }
   .measure-scale__select .chrome-pill,
   .measure-scale__menu .chrome-menu__option {
     min-height: 44px;

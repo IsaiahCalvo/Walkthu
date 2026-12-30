@@ -153,6 +153,12 @@ export function mountSaveToDrive({ body, foot }, o) {
     el('span', { class: 'save-drive__label' }, label), words, action);
   const fold = (key, ...inside) => {
     const node = el('div', { class: 'save-drive__fold', id: `${id}-${key}`, 'data-fold': key, inert: true }, el('div', {}, ...inside));
+    // In a window too short for it (a phone on its side), the window moves up as it opens.
+    if (typeof ResizeObserver === 'function') {
+      const grows = new ResizeObserver(() => { if (open === key) node.scrollIntoView({ block: 'nearest' }); });
+      grows.observe(node);
+      undo.push(() => grows.disconnect());
+    }
     return node;
   };
   const opener = (key, label) => el('button', {
@@ -176,7 +182,7 @@ export function mountSaveToDrive({ body, foot }, o) {
     oninput: () => { linkGo.disabled = !link.value.trim(); } });
   const linkGo = el('button', { type: 'submit', class: o.classes.button, disabled: true }, 'Open');
   const linkForm = el('form', { class: 'save-drive__link', onsubmit: (event) => { event.preventDefault(); void followLink(); } }, link, linkGo);
-  const list = el('ul', { class: 'save-drive__list', 'aria-label': 'Folders' });
+  const list = el('ul', { class: 'save-drive__list', 'aria-label': 'Folders', tabindex: -1 });
 
   const help = el('div', { class: 'save-drive__help' });
   // With a finger the focus rests on the window, so no keyboard comes up before the name is tapped.
@@ -305,6 +311,9 @@ export function mountSaveToDrive({ body, foot }, o) {
   }
 
   function enter(next) {
+    // The pressed row or step is about to go: the list keeps the focus, so the dialog never throws it to the name.
+    const at = document.activeElement;
+    if (at && (list.contains(at) || placeWords.contains(at))) list.focus({ preventScroll: true });
     way = next;
     if (here().save) good = way;
     find.value = '';

@@ -14,3 +14,4 @@ export function buildHistoryFeed(
 export function historyClockLabel(ms: number, now?: number): string;
 export function historyRangeLabel(firstMs: number, lastMs: number, now?: number): string;
 export function historyShortVerb(kind: string): string;
+export function historyTypeKey(value: unknown, annotation?: unknown): string;

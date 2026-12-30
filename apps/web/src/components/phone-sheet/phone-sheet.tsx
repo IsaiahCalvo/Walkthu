@@ -134,6 +134,7 @@ export function PhoneSheet({
   head,
   flush = false,
   undimmed = false,
+  pageLive = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -160,6 +161,8 @@ export function PhoneSheet({
   head?: ReactNode;
   /** The page behind keeps its full light, so a colour being picked shows true. */
   undimmed?: boolean;
+  /** The page above it stays in use: no dim, no tap-to-close cover (Survey's History sheet). */
+  pageLive?: boolean;
   /** The body has no padding and no scroll of its own: the panels in it scroll their lists. */
   flush?: boolean;
 }) {
@@ -327,11 +330,11 @@ export function PhoneSheet({
   // One layer of the dismiss stack (R5): a popover left open under the
   // sheet never takes the sheet's Escape; the sheet keeps its own handler.
   useEffect(() => {
-    if (!mounted) return undefined;
+    if (!mounted || pageLive) return undefined;
     return registerModalLayer({
       contains: (target) => Boolean(sheetRef.current?.contains(target)),
     });
-  }, [mounted]);
+  }, [mounted, pageLive]);
 
   /**
    * Moves the sheet to `target` height, gliding its top edge from where it
@@ -450,7 +453,7 @@ export function PhoneSheet({
       requestClose();
       return;
     }
-    if (event.key !== "Tab") return;
+    if (event.key !== "Tab" || pageLive) return;
     const sheet = sheetRef.current;
     const stops = tabStops(sheet);
     if (!sheet || stops.length === 0) {
@@ -679,7 +682,7 @@ export function PhoneSheet({
 
   return (
     <>
-      {mounted ? (
+      {mounted && !pageLive ? (
         <div
           className="phone-sheet-backdrop"
           data-undimmed={undimmed ? "" : undefined}
@@ -695,7 +698,7 @@ export function PhoneSheet({
         // Shut but kept in the page: no dialog for the page's Escape and
         // key rules to find, and nothing in it can be reached.
         role={mounted ? "dialog" : undefined}
-        aria-modal={mounted ? "true" : undefined}
+        aria-modal={mounted && !pageLive ? "true" : undefined}
         aria-label={label}
         tabIndex={-1}
         hidden={!mounted || undefined}

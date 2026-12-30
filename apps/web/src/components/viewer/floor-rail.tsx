@@ -83,6 +83,8 @@ type Props = {
   onJumpToSearchResult: (result: RailSearchResult, panelCloses: boolean) => void;
   onClearSearch?: () => void;
   onOpenMarkup?: (row: MarkupRow, pickedIds: string[]) => void;
+  /** History: brings marks into view without picking them. */
+  onShowMarks?: (rows: MarkupRow[]) => void;
   onOpenImportedComment?: (target: ImportedCommentTarget) => void;
   footerAction?: ReactNode;
   /** The walk's name, for a library stamp that writes the document's name. */
@@ -138,6 +140,7 @@ export function FloorRail({
   onJumpToSearchResult,
   onClearSearch,
   onOpenMarkup,
+  onShowMarks,
   onOpenImportedComment,
   footerAction,
   walkName = "",
@@ -565,9 +568,10 @@ export function FloorRail({
               userId={walkPerson?.id ?? null}
               isActive={!isCollapsed && onScreen}
               onJump={jump}
-              onOpenMark={(row) => {
-                if (onOpenMarkup) onOpenMarkup(row, [row.id]);
-                else if (row.floorId) onJump(row.floorId, row.pageIndex);
+              onShowMarks={(rows) => {
+                const [first] = rows;
+                if (onShowMarks) onShowMarks(rows);
+                else if (first?.floorId) onJump(first.floorId, first.pageIndex);
               }}
               onOpenNode={onJumpToNode}
             />
@@ -753,6 +757,8 @@ export function FloorRail({
             keepMounted
             expandable
             flush
+            // With History open, a tap on a mark shows that mark's lines.
+            pageLive={activeTab === "history"}
             // Survey's History names itself in its first row, and a swipe closes it.
             head={activeTab === "history" ? <></> : (
               <PhoneHubTabs

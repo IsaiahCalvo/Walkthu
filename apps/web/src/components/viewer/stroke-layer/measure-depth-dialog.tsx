@@ -104,10 +104,10 @@ export function MeasureDepthDialog({
           </div>
         </div>
         <div className="measure-scale__foot">
-          <button type="button" className={`${buttonClass("ghost")} min-w-[72px]`} onClick={onCancel}>
+          <button type="button" className={`${buttonClass("ghost")} measure-scale__btn`} onClick={onCancel}>
             Cancel
           </button>
-          <button type="submit" className={`${buttonClass("primary")} min-w-[72px]`} disabled={!depth}>
+          <button type="submit" className={`${buttonClass("primary")} measure-scale__btn`} disabled={!depth}>
             Use
           </button>
         </div>

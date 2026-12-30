@@ -13,6 +13,7 @@ import { CrashReporter } from "@/components/crash/crash-reporter";
 import DevLogger from "@/components/dev/dev-logger";
 import { FocusRingSource } from "@/components/focus-ring-source";
 import { KeepOnScreen } from "@/components/keep-on-screen";
+import { OwnContextMenu } from "@/components/own-context-menu";
 import { NightlyBrand } from "@/components/nightly/nightly-brand";
 import { NightlyGate } from "@/components/nightly/nightly-gate";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
@@ -269,6 +270,7 @@ function SpaShell() {
       <FocusRingSource />
       <KeepOnScreen />
       <TooltipHost />
+      <OwnContextMenu />
       {isNightly ? <NightlyBrand /> : null}
       {bootstrap?.isDev || user?.accountPlan === "developer" ? <DevLogger /> : null}
     </>

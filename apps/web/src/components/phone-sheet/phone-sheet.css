@@ -25,7 +25,9 @@
   }
 }
 
-.phone-sheet-backdrop[data-undimmed] {
+/* Only over another sheet, which dims the page already. Opened straight from
+   the settings strip there is none, so it dims by itself, as Survey's. */
+html:has(.phone-sheet-backdrop:not([data-undimmed], [data-phase="closing"])) .phone-sheet-backdrop[data-undimmed] {
   background: transparent;
 }
 

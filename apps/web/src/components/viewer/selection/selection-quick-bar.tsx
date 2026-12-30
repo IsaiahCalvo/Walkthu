@@ -520,7 +520,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
     label: string,
     icon: ReactNode,
     onActivate: (element: HTMLButtonElement, touch: boolean) => void,
-    { tone, pressed }: { tone?: "danger"; pressed?: boolean } = {},
+    { pressed }: { pressed?: boolean } = {},
   ) => (
     <button
       type="button"
@@ -528,7 +528,6 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       data-selection-quick-delete={label === "Delete" ? "" : undefined}
       data-selection-quick-more={label === "More" ? "" : undefined}
       className={`selection-quick-bar__button${pressed ? " is-open" : ""}`}
-      data-tone-text={tone}
       aria-label={label}
       aria-pressed={pressed}
       data-tip={label}
@@ -763,7 +762,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           {showComment && onComment ? button("Comment", "comment", onComment) : null}
           {showRotate && onRotate ? button("Edit rotation", "rotate", onRotate) : null}
           {showDuplicate && onDuplicate ? button("Duplicate", "duplicate", onDuplicate) : null}
-          {showDelete && onDelete ? button("Delete", "trash", onDelete, { tone: "danger" }) : null}
+          {showDelete && onDelete ? button("Delete", "trash", onDelete) : null}
         </div>
       ),
     });

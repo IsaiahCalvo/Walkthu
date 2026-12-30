@@ -217,7 +217,9 @@ export function sheetPreviewFor(values: ToolSheetValues, tab: ToolSheetTab): She
     opacity: values.opacity,
     width: widthPt,
     lineStyle: values.lineStyle,
-    arrowhead: kind === "line" && (values.tool === "shape-arrow" || (values.endArrowhead ?? "none") !== "none"),
+    ends: kind === "line" && (values.measure ? values.measureEnds : ENDS_TOOLS.has(values.tool))
+      ? { start: values.startArrowhead ?? "none", end: values.endArrowhead ?? "none" }
+      : undefined,
   };
 }
 
