@@ -1,6 +1,6 @@
 // Walkthru's types for Survey's saveToDrive.js (copied byte for byte; see README.md).
 export type SavePlace<Id = unknown> = { title: string; id: Id; save: boolean; search?: boolean; source?: string };
-export type SaveSource<Id = unknown> = { id: string; label: string; place?: SavePlace<Id>; link?: boolean };
+export type SaveSource<Id = unknown> = { id: string; label: string; place?: SavePlace<Id>; link?: boolean; hidden?: () => boolean };
 export type SaveProblem = Error & { kind?: "connect" | "taken" | "gone"; replace?: boolean };
 export type SaveToDriveOptions<Id = unknown, Made = unknown> = {
   drive: string;
