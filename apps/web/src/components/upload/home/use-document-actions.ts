@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { setDocumentArchived } from "@/app/actions/document-archive-actions";
-import { duplicateWalkthrough } from "./duplicate-walkthrough";
+import { duplicateWalkthrough, keepInProjects, NOT_IN_PROJECT } from "./duplicate-walkthrough";
 import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
 import { lockedReason } from "@/lib/walkthrough-lock-copy";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
@@ -83,7 +83,8 @@ export function keepHidden(hidden: ReadonlySet<string>, listedIds: readonly stri
  * - Delete moves to Archive (setDocumentArchived) with Undo, as Survey's
  *   Delete does; the rows leave the list at once and come back on Undo or a
  *   failure. Deleting forever happens only in Archive.
- * - Duplicate (duplicateWalkthrough), one after another.
+ * - Duplicate (duplicateWalkthrough), one after another. A copy stays in the
+ *   original's projects (keepInProjects).
  * - Move joins the picked project and leaves the ones it was in, with Undo;
  *   Copy duplicates, then links the copy (the suite projects route).
  * - Remove from project takes it out of the project, nothing else.
@@ -206,6 +207,7 @@ export function useDocumentActions({
     if (!docs.length) return;
     showToast({ text: docs.length === 1 ? `Duplicating “${docs[0].name}”…` : `Duplicating ${docs.length} documents…`, duration: 0, replaces: DUPLICATE_TOAST });
     let reason = "";
+    let loose = false;
     const { done, failed } = await eachOf(docs, async (doc) => {
       const result = await duplicateWalkthrough(doc.id);
       if (!result.ok) {
@@ -213,12 +215,15 @@ export function useDocumentActions({
         return false;
       }
       await copyLiveThumbnail(doc.id, result.walkthroughId).catch(() => {});
+      if (!(await keepInProjects(result.walkthroughId, doc.projectIds ?? []))) loose = true;
       return true;
     });
     if (done.length) onChanged?.();
     showToast(failed
       ? { kind: "error", replaces: DUPLICATE_TOAST, text: [batchResultMessage(done.length, failed, { past: "duplicated", verb: "duplicate" }), reason].filter(Boolean).join(". ") }
-      : { replaces: DUPLICATE_TOAST, text: done.length === 1 ? "Duplicated" : `Duplicated ${done.length} documents` });
+      : loose
+        ? { kind: "error", replaces: DUPLICATE_TOAST, text: NOT_IN_PROJECT }
+        : { replaces: DUPLICATE_TOAST, text: done.length === 1 ? "Duplicated" : `Duplicated ${done.length} documents` });
   }), [onChanged, run, showToast]);
 
   /**
