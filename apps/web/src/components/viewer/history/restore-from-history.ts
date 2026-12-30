@@ -1,4 +1,5 @@
 import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
+import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import { orUnreachable } from "@/lib/server-reach";
 import { restoreMediaAction } from "@/app/actions/media-actions";
 import { restoreNodeAction } from "@/app/actions/node-actions";
@@ -51,7 +52,19 @@ export async function bringBack(walkthroughId: string, row: WalkHistoryRow): Pro
   }
 }
 
+/** A big delete is one line in History, and the server takes this many marks at a time. */
 async function bringBackMarks(walkthroughId: string, ids: readonly string[]): Promise<string | null> {
+  const most = ANNOTATION_MUTATION_LIMITS.maxOperations;
+  for (let at = 0; at < ids.length; at += most) {
+    const problem = await bringBackSomeMarks(walkthroughId, ids.slice(at, at + most));
+    if (problem) {
+      return at === 0 ? problem : `Some marks came back, and up to ${ids.length - at} did not. Try again.`;
+    }
+  }
+  return null;
+}
+
+async function bringBackSomeMarks(walkthroughId: string, ids: readonly string[]): Promise<string | null> {
   const { data, error } = await createClient()
     .from("annotations")
     .select("id, walkthrough_id, floor_id, page_index, kind, stroke, version, updated_at, created_at, owner_id")

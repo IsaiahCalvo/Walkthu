@@ -2,7 +2,8 @@ import { counterRing } from "@/lib/counter-marks";
 import { fitPixels, imageFileToStrokeImage, isStrokeImage, type StrokeImage } from "@/lib/inserted-image";
 import { cleanMarkWords, isMarkNote, isMarkSubject } from "@/lib/mark-words";
 import { isHatchPattern } from "@/lib/markup-geometry/hatch";
-import type { MeasureScale } from "@/lib/measure/measure-scale";
+import { bentLineAsPolyline, bentLineMeasure } from "@/lib/measure/bent-line";
+import type { AnnotationMeasure, MeasureScale } from "@/lib/measure/measure-scale";
 import { TEXT_FONTS, type TextFormat, type TextLineStyle } from "@/lib/text-format";
 import {
   ARROWHEAD_STYLES,
@@ -261,10 +262,12 @@ function shapeStroke(object: SurveyObject, page: PageSizePt, type: string): Reco
       points = points.map((point) => turnPoint(point, pivot, angle));
       middle = middle && turnPoint(middle, pivot, angle);
     }
-    ring = points;
-    const arrow = type === "arrow" || object.tool === "arrow";
+    const bentMeasure = middle && record(data.measure).kind === "length";
+    ring = bentMeasure ? bentLineAsPolyline(points[0]!, points[1]!, middle!) : points;
+    // Only a line or a polyline can carry a length here, so a measured arrow is a line with its heads.
+    const arrow = !data.measure && (type === "arrow" || object.tool === "arrow");
     shape = {
-      kind: arrow ? "arrow" : "line",
+      kind: bentMeasure ? "polyline" : arrow ? "arrow" : "line",
       arrowheadStyle: arrowhead(data.arrowheadStyle) ?? (arrow ? "solidTriangle" : "none"),
       startArrowheadStyle: arrowhead(data.startArrowheadStyle) ?? "none",
       ...(middle && !data.measure ? { midpoint: toPage(middle, page) } : {}),
@@ -285,7 +288,7 @@ function shapeStroke(object: SurveyObject, page: PageSizePt, type: string): Reco
     shape,
     ...(lineStyle && lineStyle !== "solid" ? { lineStyle } : {}),
     ...(angle && (shape.kind === "rect" || shape.kind === "ellipse") ? { rotationDeg: ((angle % 360) + 360) % 360 } : {}),
-    ...(data.measure ? { measure: data.measure } : {}),
+    ...(data.measure ? { measure: shape.kind === "polyline" && record(data.measure).kind === "length" ? bentLineMeasure(data.measure as AnnotationMeasure) : data.measure } : {}),
   };
 }
 
