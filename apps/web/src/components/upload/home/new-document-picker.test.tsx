@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { keepWork } from "@/vendor/survey-home/newImport.js";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
@@ -129,5 +129,36 @@ it("keeps the size and turn picked, and takes one dropped file anywhere on the w
   fireEvent.drop(dialog, { dataTransfer: { types: ["Files"], files: [plan, plan] } });
   expect(screen.getByRole("alert", { hidden: true }).textContent).toBe("Choose one file at a time.");
   fireEvent.drop(dialog, { dataTransfer: { types: ["Files"], files: [plan] } });
-  expect(onFile).toHaveBeenCalledWith(plan, undefined);
+  expect(onFile).toHaveBeenCalledWith(plan, undefined, expect.any(Function));
+});
+
+it("stays open with the reason when a file is refused, and closes when one comes in", async () => {
+  const onClose = vi.fn();
+  const onFile = vi.fn(async (file: File, _project: string | undefined, refused: (words: string) => boolean) => {
+    if (file.name === "bad.pdf") refused("This file is empty.");
+  });
+  render(<NewDocumentPicker onClose={onClose} onFile={onFile} />);
+  const drop = (name: string) => fireEvent.drop(screen.getByRole("dialog", { hidden: true }), { dataTransfer: { types: ["Files"], files: [new File(["x"], name)] } });
+  drop("bad.pdf");
+  expect((await screen.findByRole("alert", { hidden: true })).textContent).toBe("This file is empty.");
+  expect(onClose).not.toHaveBeenCalled();
+  drop("plan.pdf");
+  await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+});
+
+it("can be closed while a file comes in, and leaves the reason to the page", async () => {
+  const onClose = vi.fn();
+  let finish = () => {};
+  let shown: boolean | undefined;
+  const onFile = (_file: File, _project: string | undefined, refused: (words: string) => boolean) =>
+    new Promise<void>((done) => { finish = () => { shown = refused("Couldn\u2019t save this plan."); done(); }; });
+  const { rerender } = render(<NewDocumentPicker onClose={onClose} onFile={onFile} />);
+  fireEvent.drop(screen.getByRole("dialog", { hidden: true }), { dataTransfer: { types: ["Files"], files: [new File(["x"], "plan.pdf")] } });
+  expect(screen.getByRole("status", { hidden: true }).textContent).toBe("Importing into Walkthru\u2026");
+  fireEvent.click(screen.getByRole("button", { name: /close/i, hidden: true }));
+  expect(onClose).toHaveBeenCalledTimes(1);
+  rerender(<NewDocumentPicker open={false} onClose={onClose} onFile={onFile} />);
+  await act(async () => { finish(); });
+  expect(shown).toBe(false);
+  expect(onClose).toHaveBeenCalledTimes(1);
 });

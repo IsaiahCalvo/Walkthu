@@ -25,7 +25,7 @@ import { HomeSkeleton } from "@/components/upload/home/home-skeleton";
 import { HomeToastProvider, useHomeToast } from "@/components/upload/home/home-toast";
 import type { HomeSection, Walkthrough } from "@/components/upload/home/home-types";
 import { SurveyToasts, ToastsShownAboveProvider } from "@/components/viewer/survey-toasts";
-import { NewDocumentPicker } from "@/components/upload/home/new-document-picker";
+import { NewDocumentPicker, type Refused } from "@/components/upload/home/new-document-picker";
 import { OverWalk, homeWindowOf } from "@/components/home-over-walk";
 import { saveBlob } from "@/components/viewer/export-download";
 import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
@@ -326,10 +326,12 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
   // ---- adding and deleting -------------------------------------------------
 
   const busyRef = useRef(false);
-  const addFiles = useCallback(async (picked: File[]) => {
+  const addFiles = useCallback(async (picked: File[], refused?: Refused) => {
     if (busyRef.current) return;
+    // New / Import shows the reason itself while it is open.
+    const say = (kind: "warn" | "error", text: string) => { if (!refused?.(text)) showToast({ kind, text }); };
     const skipped = skippedFilesText(picked.filter((file) => !isPlanPick(file)));
-    if (skipped) showToast({ kind: "warn", text: skipped });
+    if (skipped) say("warn", skipped);
     const plans = picked.filter(isPlanPick);
     if (!plans.length) return;
     busyRef.current = true;
@@ -339,7 +341,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
         const pdf = await planAsPdf(plan);
         const kept = "error" in pdf ? { ok: false as const, reason: pdf.error } : await keepPickedPdf(pdf.file);
         if (!kept.ok) {
-          showToast({ kind: "error", text: plans.length > 1 ? `“${plan.name}” was not added. ${kept.reason}` : kept.reason });
+          say("error", plans.length > 1 ? `“${plan.name}” was not added. ${kept.reason}` : kept.reason);
           continue;
         }
         await refreshFiles();
@@ -431,7 +433,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
                 files={files}
                 busy={busy}
                 onOpen={openFile}
-                onAddFile={(file) => addFiles([file])}
+                onAddFile={(file, refused) => addFiles([file], refused)}
                 onRename={askRename}
                 onDelete={forget}
               />
@@ -518,7 +520,7 @@ function GuestPages({
   onStorage: (open: boolean) => void;
   sample: HomeDevice["sample"];
   onOpen: (id: string, name: string) => void;
-  onAddFiles: (files: File[]) => Promise<void>;
+  onAddFiles: (files: File[], refused?: Refused) => Promise<void>;
   onRename: (id: string, name: string) => void;
   onDelete: (ids: string[]) => Promise<void>;
   onDownload: (docs: Walkthrough[]) => Promise<void>;
@@ -625,7 +627,7 @@ function GuestPages({
             setImporting(false);
             onStorage(false);
           }}
-          onFile={(file) => void onAddFiles([file])}
+          onFile={(file, _projectId, refused) => onAddFiles([file], refused)}
           existingNames={rows.map((row) => row.name)}
           onSignIn={goSignIn}
         />

@@ -87,7 +87,7 @@ import { ArchivePanel } from "./home/archive-panel";
 import { SendToAppDialog } from "@/components/viewer/send-to-app-dialog";
 import { LibraryPanel } from "./home/library-panel";
 import { importSource, type ImportSource } from "./home/import-source";
-import { NewDocumentPicker } from "./home/new-document-picker";
+import { NewDocumentPicker, type Refused } from "./home/new-document-picker";
 import { useOtherAppWork } from "./home/use-other-app-work";
 import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
@@ -661,11 +661,11 @@ function HomeTab({
 
   // The upload runs behind Home, as Survey's does: New / Import says
   // "Uploading…" while it does, and the document opens when it is ready.
-  async function handleUpload(file: File, projectId?: string, wanted?: () => boolean, oneOfMany = false): Promise<boolean> {
+  async function handleUpload(file: File, projectId?: string, wanted?: () => boolean, oneOfMany = false, refused?: Refused): Promise<boolean> {
     console.log("[home] upload:start", { name: file.name, size: file.size });
     setUploading(true);
     try {
-      return await runUpload(file, projectId, wanted, oneOfMany);
+      return await runUpload(file, projectId, wanted, oneOfMany, refused);
     } finally {
       setUploading(false);
     }
@@ -686,8 +686,8 @@ function HomeTab({
     }
   }
 
-  /** `wanted` false once the upload is done: it stays in the list, and says so, instead of opening. `oneOfMany`: the caller says how many went in, and a failure names its file. True when the document was made. */
-  async function runUpload(file: File, projectId?: string, wanted?: () => boolean, oneOfMany = false): Promise<boolean> {
+  /** `wanted` false once the upload is done: it stays in the list, and says so, instead of opening. `oneOfMany`: the caller says how many went in, and a failure names its file. `refused`: New / Import shows the reason itself while it is open. True when the document was made. */
+  async function runUpload(file: File, projectId?: string, wanted?: () => boolean, oneOfMany = false, refused?: Refused): Promise<boolean> {
     const retry = () => { void handleUpload(file, projectId, wanted, oneOfMany); };
     const started = await startDocument(file, {
       userId: user.id,
@@ -696,7 +696,7 @@ function HomeTab({
     });
     if (!started.ok) {
       const named = oneOfMany && !isPlanLimit(started.reason) ? `\u201c${file.name}\u201d: ${started.reason}` : started.reason;
-      reportUploadFailure(named, started.retry ? retry : undefined);
+      if (isPlanLimit(started.reason) || !refused?.(started.reason)) reportUploadFailure(named, started.retry ? retry : undefined);
       return false;
     }
     const { walkthroughId, name } = started;
@@ -1095,11 +1095,11 @@ function HomeTab({
         initialSource={importSource(shownPicker)}
         onClose={() => {
           setPicker(null);
-          if (importSource(picker)) selectHomeSection("home");
+          if (searchParams?.get("importSource")) selectHomeSection("home");
         }}
-        onFile={(file, projectId) => {
-          if (!importSource(picker)) selectHomeSection("home");
-          void handleUpload(file, projectId);
+        onFile={(file, projectId, refused) => {
+          selectHomeSection("home");
+          return handleUpload(file, projectId, undefined, false, refused);
         }}
         userId={user.id}
         existingNames={visibleWalkthroughs.map(({ name }) => name)}
