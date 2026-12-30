@@ -47,5 +47,12 @@ for flow in .github/android-sim/flows/*.yaml; do
   adb exec-out screencap -p > "$d/end.png"
   [ $rc -ne 0 ] && failed="$failed $name"
 done
+# Every tool of the web app with a finger, on the plan the flows above left open.
+if [[ "$failed" != *1-sign-in* ]]; then
+  adb shell am force-stop $APP
+  maestro test --test-output-dir "$OUT/7-tools" .github/android-sim/flows/parts/try.yaml > "$OUT/7-open.txt" 2>&1
+  OUT="$OUT/7-tools" timeout 900 node survey/.github/ios-sim/tools/run.mjs android | tee "$OUT/7-tools.txt"
+  [ "${PIPESTATUS[0]}" -ne 0 ] && failed="$failed 7-tools"
+fi
 kill %1 2> /dev/null
 if [ -n "$failed" ]; then echo "::error title=Android phone check::Failed:$failed"; exit 1; fi

@@ -2,8 +2,8 @@ name: Android phone check
 
 # Runs the phone app in Expo Go on a Pixel emulator, on GitHub's free Linux
 # machines: signing in, handing a file to the share sheet, picking a PDF and a
-# photo from the phone, recording, a lost connection, and the real web app's
-# taps, flick and keyboard (KAL-1018). The same stand-in server as the iPhone
+# photo from the phone, recording, a lost connection, the real web app's taps,
+# flick and keyboard, and every tool of it with a finger (KAL-1018). The same stand-in server as the iPhone
 # check (ios-sim.yml), so no account, token or live database is used.
 #
 # To run it: add the label `android-sim` to a pull request (again on each push
@@ -59,6 +59,13 @@ jobs:
       OUT: ${{ github.workspace }}/android-sim-out
     steps:
       - uses: actions/checkout@v6
+      - name: Survey's walk through every tool
+        uses: actions/checkout@v6
+        with:
+          repository: isaiahcalvo/survey
+          ref: main
+          path: survey
+          sparse-checkout: .github/ios-sim/tools
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -87,7 +94,7 @@ jobs:
           NEXT_PUBLIC_APP_URL: http://127.0.0.1:4173
         run: |
           (cd apps/web && npx vite build --outDir "$RUNNER_TEMP/web" --emptyOutDir > "$OUT/web-build.log" 2>&1)
-          PHONE=android WEB_DIST="$RUNNER_TEMP/web" MEASURE_LOG="$OUT/measure.jsonl" STAND_IN_LOG="$OUT/stand-in.log" \
+          PHONE=android PAGE_SCRIPTS="$PWD/survey/.github/ios-sim/tools/wire.js" WEB_DIST="$RUNNER_TEMP/web" MEASURE_LOG="$OUT/measure.jsonl" STAND_IN_LOG="$OUT/stand-in.log" \
             nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.out" 2>&1 &
           node scripts/pack-phone-plan.mjs --build
           cd apps/mobile

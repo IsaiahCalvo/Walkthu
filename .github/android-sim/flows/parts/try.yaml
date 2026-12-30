@@ -1,0 +1,8 @@
+# The real web app, open on its plan.
+appId: host.exp.exponent
+---
+- runFlow: home.yaml
+- tapOn: "Open the real web app"
+- extendedWaitUntil:
+    visible: "Pan"
+    timeout: 90000

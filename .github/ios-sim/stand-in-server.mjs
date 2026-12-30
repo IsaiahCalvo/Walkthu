@@ -26,8 +26,9 @@ const LOG = process.env.STAND_IN_LOG || "/tmp/stand-in.log";
 const page = readFileSync(new URL("./test-page.html", import.meta.url), "utf8");
 const WEB_DIST = process.env.WEB_DIST;
 const MEASURE_LOG = process.env.MEASURE_LOG || "/tmp/measure.jsonl";
-// FINGERS_PAGE: Survey's .github/ios-sim/fingers/page.js, for the pinch check (ios-fingers.yml).
-const measure = [new URL("./measure.js", import.meta.url), process.env.FINGERS_PAGE].filter(Boolean).map((file) => readFileSync(file, "utf8")).join("\n");
+// PAGE_SCRIPTS: Survey's scripts for the finger checks, with a colon between them
+// (.github/ios-sim/fingers/page.js for the pinch, tools/wire.js for the every-tool walk).
+const measure = [new URL("./measure.js", import.meta.url), ...(process.env.PAGE_SCRIPTS?.split(":") ?? [])].map((file) => readFileSync(file, "utf8")).join("\n");
 const TYPES = {
   ".css": "text/css",
   ".js": "text/javascript",
