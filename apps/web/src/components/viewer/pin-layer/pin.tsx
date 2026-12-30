@@ -5,7 +5,7 @@ import {
   viewRotationOf,
   type ViewRotation,
 } from "../page-view-rotation";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch } from "react";
 import { nodeForClick } from "./nodes-here";
 import { usePinDrag } from "./pin-drag";
 import { isStrokeLayerTool } from "../stroke-layer/stroke-layer-model";
@@ -147,6 +147,7 @@ export function Pin({
   const canDrag = dragEnabled && !readonly;
   const draggedRef = useRef(false);
   const draggingPickRef = useRef(false);
+  const heldAtRef = useRef<{ dx: number; dy: number } | null>(null);
 
   // Report the pin element to PinLayer so Popup + PinHoverTooltip can anchor to it.
   const reportMount = useCallback(
@@ -203,6 +204,26 @@ export function Pin({
     };
   }
 
+  function showHeldAt(dx: number, dy: number) {
+    const target = elRef.current;
+    if (!target) return;
+    const safeZoom = Math.max(zoom, 0.01);
+    const wrapper = target.closest<HTMLElement>("[data-page-key]");
+    const displayed = canonicalToDisplayFraction(
+      { xPct, yPct },
+      wrapper ? pageRotation(wrapper) : 0,
+    );
+    const move = screenDeltaToLocal(dx, dy, viewRotationOf(wrapper));
+    target.style.left = `calc(${displayed.xPct * 100}% + ${move.dx / safeZoom}px)`;
+    target.style.top = `calc(${displayed.yPct * 100}% + ${move.dy / safeZoom}px)`;
+  }
+
+  // The answer to its save can write the Node's own spot during a drag.
+  useLayoutEffect(() => {
+    const held = heldAtRef.current;
+    if (held) showHeldAt(held.dx, held.dy);
+  });
+
   usePinDrag(elRef, pinId, canDrag, {
     onDragStart: () => {
       draggedRef.current = true;
@@ -231,25 +252,17 @@ export function Pin({
       // — the user's "node not following cursor at different zoom" report).
       // Dividing by `zoom` puts the delta back in pre-transform pixels so
       // post-transform the pin tracks the cursor 1:1.
-      const safeZoom = Math.max(zoom, 0.01);
-      const target = elRef.current;
-      if (target) {
-        const wrapper = target.closest<HTMLElement>("[data-page-key]");
-        const displayed = canonicalToDisplayFraction(
-          { xPct, yPct },
-          wrapper ? pageRotation(wrapper) : 0,
-        );
-        const move = screenDeltaToLocal(dx, dy, viewRotationOf(wrapper));
-        target.style.left = `calc(${displayed.xPct * 100}% + ${move.dx / safeZoom}px)`;
-        target.style.top = `calc(${displayed.yPct * 100}% + ${move.dy / safeZoom}px)`;
-      }
+      heldAtRef.current = { dx, dy };
+      showHeldAt(dx, dy);
     },
     onDragCancel: () => {
+      heldAtRef.current = null;
       if (draggingPickRef.current) pickDrag?.cancel();
       else clearInlineStyles();
       dispatch({ type: "DRAG_ENDED" });
     },
     onDragEnd: async (_id, dx, dy) => {
+      heldAtRef.current = null;
       if (draggingPickRef.current) {
         const move = pageFractionOf(dx, dy);
         pickDrag?.end(move.dx, move.dy);

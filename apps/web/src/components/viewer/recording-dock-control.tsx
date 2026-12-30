@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
+import { readMicLevel, type MicLevel } from "./mic-level";
 import { formatElapsed } from "./recording-toggle-model";
 import { otherDevicesText } from "./recording-toggle-view";
 import { leavingProps, useExitPresence } from "./use-exit-presence";
@@ -44,7 +45,7 @@ export function RecordingDockControl({
   recordingElsewhere?: boolean;
   onEndElsewhere?: () => void;
   isPaused: boolean;
-  displayedLevel: number;
+  displayedLevel: MicLevel;
   elapsedMs: number;
   isPending: boolean;
   isUploading: boolean;
@@ -190,15 +191,31 @@ export function RecordingDockControl({
 }
 
 /** The native pill's three level bars (CaptureScreen.tsx RecordLevel). */
-function RecordLevel({ level, paused }: { level: number; paused: boolean }) {
+function RecordLevel({ level, paused }: { level: MicLevel; paused: boolean }) {
+  const barsRef = useRef<HTMLSpanElement>(null);
+  const live = typeof level === "function" && !paused;
+  useEffect(() => {
+    if (!live) return;
+    let frame = requestAnimationFrame(function draw() {
+      const now = readMicLevel(level);
+      Array.from(barsRef.current?.children ?? []).forEach((bar, index) => {
+        (bar as HTMLElement).style.height = barHeight(now, index);
+      });
+      frame = requestAnimationFrame(draw);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [level, live]);
+  const still = paused || typeof level === "function" ? 0 : level;
   return (
-    <span aria-hidden="true" className="phone-viewer-dock__record-level" data-paused={paused ? "" : undefined}>
+    <span ref={barsRef} aria-hidden="true" className="phone-viewer-dock__record-level" data-paused={paused ? "" : undefined}>
       {[0, 1, 2].map((bar) => (
-        <span
-          key={bar}
-          style={{ height: `${3 + 9 * Math.min(1, Math.max(0, (paused ? 0 : level) * 1.4 - bar * 0.25))}px` }}
-        />
+        // Live bars are drawn by the frame loop above; a new key hands them back when it stops.
+        <span key={live ? `live-${bar}` : bar} style={live ? undefined : { height: barHeight(still, bar) }} />
       ))}
     </span>
   );
+}
+
+function barHeight(level: number, bar: number) {
+  return `${3 + 9 * Math.min(1, Math.max(0, level * 1.4 - bar * 0.25))}px`;
 }

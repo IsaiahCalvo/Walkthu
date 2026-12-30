@@ -74,6 +74,7 @@ import { createNodeInTurn } from "./send-in-turn";
 import { liveTakeAt } from "../live-take-clock";
 import { dropPendingNode, keepPendingNode, nodeDropFields, removePendingNodeRecord, sendPendingNode } from "./node-outbox";
 import { confirmPlacedNode } from "./confirm-placed-node";
+import { nodeDrawKey } from "./saved-node-ids";
 import { shouldGuardPlacedNodeTap, swallowTapClickOnPlacedNode } from "./placed-node-tap-click";
 import type { PageLocationFields } from "./page-location-fields";
 import { isCtrlLassoPress } from "../selection/move-modifier";
@@ -1255,7 +1256,7 @@ function PinOverlayComponent({
         const optimistic = movedNodes?.get(n.id) ?? overlayState.optimisticPositions.get(n.id);
         return (
           <Pin
-            key={n.id}
+            key={nodeDrawKey(n.id)}
             pinId={n.id}
             title={n.title}
             xPct={optimistic?.xPct ?? n.xPct}

@@ -1,3 +1,4 @@
+import type { MicLevel } from "./mic-level";
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
 
 export function formatElapsed(ms: number): string {
@@ -35,9 +36,9 @@ export function displayedRecordingLevel({
   micLevel,
   isPaused,
 }: {
-  micLevel: number;
+  micLevel: MicLevel;
   isPaused: boolean;
-}) {
+}): MicLevel {
   return isPaused ? 0 : micLevel;
 }
 

@@ -20,6 +20,8 @@ import { ValueSelect } from "@/components/ui/value-select";
 import { createSuiteProject, linkProjectWalk } from "@/lib/suite/project-client";
 import { PROJECT_NAME_MAX, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { makeProjectJobFile } from "@/lib/suite/project-job-file";
+import { serverReached } from "@/lib/server-watch";
+import { openWaitingTab } from "@/lib/waiting-tab";
 import { suiteTransferUrl, uploadSuiteTransfer } from "@/lib/suite/suite-transfer";
 import { makeJobFile } from "./job-file-menu-item";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
@@ -133,9 +135,8 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
   async function send(event: FormEvent) {
     event.preventDefault();
     if (!ready || sending || sent) return;
-    // Reserve the tab during the click so browsers allow navigation after the upload.
-    const tab = window.open("about:blank", "_blank");
-    if (tab) tab.opener = null;
+    // With no connection nothing goes out, so no tab comes up only to go again.
+    const tab = serverReached() ? openWaitingTab(app, `Sending to ${app}…`) : null;
     setSending(true);
     setProblem("");
     try {

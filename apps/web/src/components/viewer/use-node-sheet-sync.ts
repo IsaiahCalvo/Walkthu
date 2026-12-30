@@ -141,7 +141,7 @@ export function useNodeSheetSync({ walkthroughId, enabled }: { walkthroughId: st
       const startedAt = Date.now();
       // Pressed after "connect": the tab opens in this very click (Safari
       // blocks one opened later), and the sign-in comes before the sync.
-      const tab = signIn ? openSignInTab() : undefined;
+      const tab = signIn ? openSignInTab("Microsoft") : undefined;
       try {
         const connect = async (): Promise<boolean> => {
           const mine = (connectRound.current += 1);

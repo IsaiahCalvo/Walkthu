@@ -29,10 +29,13 @@ export function usePinDrag(
   // at (0,0) with stale inline styles. With a ref, the closures inside the
   // effect always read the latest callbacks without re-attaching listeners.
   const handlersRef = useRef(handlers);
+  // The id too: a Node just placed gets its saved one while it may be dragged.
+  const pinIdRef = useRef(pinId);
 
   useEffect(() => {
     handlersRef.current = handlers;
-  }, [handlers]);
+    pinIdRef.current = pinId;
+  }, [handlers, pinId]);
 
   useEffect(() => {
     if (!enabled) {
@@ -43,7 +46,7 @@ export function usePinDrag(
       // CRITICAL: if pinRef is null when the effect runs, we never attach the
       // pointerdown listener, and the deps array won't re-trigger it later.
       // Surfacing this loud and early so we know to look at ref-callback timing.
-      console.warn("[pin:drag:effect] skip — pinRef.current is NULL at effect run", { pinId });
+      console.warn("[pin:drag:effect] skip — pinRef.current is NULL at effect run", { pinId: pinIdRef.current });
       return;
     }
 
@@ -67,7 +70,7 @@ export function usePinDrag(
       try {
         el!.setPointerCapture(pointerId);
       } catch (err) {
-        console.warn("[pin:drag:down] setPointerCapture failed", { pinId, cycle, err });
+        console.warn("[pin:drag:down] setPointerCapture failed", { pinId: pinIdRef.current, cycle, err });
       }
       cancelled = false;
       dragging = false;          // not yet — wait for move beyond threshold
@@ -100,12 +103,12 @@ export function usePinDrag(
       const dist2 = dx * dx + dy * dy;
       if (!dragging && dist2 > 9 /* 3px threshold — avoids mistaking click as drag */) {
         dragging = true;
-        handlersRef.current.onDragStart(pinId);
+        handlersRef.current.onDragStart(pinIdRef.current);
       }
       if (dragging) {
         lastDx = dx;
         lastDy = dy;
-        handlersRef.current.onDragMove(pinId, dx, dy);
+        handlersRef.current.onDragMove(pinIdRef.current, dx, dy);
       }
     }
 
@@ -115,12 +118,12 @@ export function usePinDrag(
       try {
         if (pointerId !== null) el!.releasePointerCapture(pointerId);
       } catch (err) {
-        console.warn("[pin:drag:up] releasePointerCapture failed", { pinId, cycle, err });
+        console.warn("[pin:drag:up] releasePointerCapture failed", { pinId: pinIdRef.current, cycle, err });
       }
       pointerId = null;
       if (dragging) {
         if (e.type === "pointercancel") handlersRef.current.onDragCancel();
-        else handlersRef.current.onDragEnd(pinId, lastDx, lastDy);
+        else handlersRef.current.onDragEnd(pinIdRef.current, lastDx, lastDy);
       }
       dragging = false;
     }
@@ -137,5 +140,5 @@ export function usePinDrag(
       el.removeEventListener("pointerdown", onDown);
       stopListening();
     };
-  }, [pinRef, pinId, enabled]);
+  }, [pinRef, enabled]);
 }

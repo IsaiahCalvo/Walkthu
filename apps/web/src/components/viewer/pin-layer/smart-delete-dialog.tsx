@@ -30,6 +30,10 @@ function plural(count: number, one: string) {
   return `${count} ${one}${count === 1 ? "" : "s"}`;
 }
 
+function inWords(things: readonly string[]) {
+  return things.length < 2 ? things.join("") : `${things.slice(0, -1).join(", ")} and ${things.at(-1)}`;
+}
+
 export function SmartDeleteDialog({
   open,
   nodeTitle,
@@ -83,7 +87,7 @@ export function SmartDeleteDialog({
           </p>
         ) : attachedContent.length > 0 ? (
           <p>
-            This Node has {attachedContent.join(", ")} attached to it.
+            This Node has {inWords(attachedContent)} attached to it.
           </p>
         ) : null}
       </div>

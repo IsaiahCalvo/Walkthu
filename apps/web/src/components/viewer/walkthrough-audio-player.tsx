@@ -185,8 +185,11 @@ export function WalkthroughAudioPlayer({
       const dur = isFinite(audio.duration) ? audio.duration : 0;
       const cur = audio.currentTime;
       onTimeUpdateMs?.(Math.floor(cur * 1000));
-      setProgress(dur > 0 ? cur / dur : 0);
-      setCurrentMs(Math.floor(cur * 1000));
+      // In the steps the bars and the clock show: a new value on every frame
+      // drew the panel 60 times a second and held up everything else.
+      const steps = barCount * 100;
+      setProgress(dur > 0 ? Math.floor((cur / dur) * steps) / steps : 0);
+      setCurrentMs(Math.floor(cur) * 1000);
       stopAtRangeEnd();
       rafRef.current = requestAnimationFrame(tick);
     }
