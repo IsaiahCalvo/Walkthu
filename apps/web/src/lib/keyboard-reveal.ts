@@ -211,6 +211,8 @@ const DIALOG_GAP_PX = 8;
 const DIALOG_MAX_SHARE = 0.7;
 /** As much of a tall text box as must show over the keys. */
 const FIELD_ROOM_PX = 64;
+/** Less than this under a window's list is its padding, not a row of buttons. */
+const FOOT_PX = 40;
 const dialogLifts = new Map<HTMLElement, number>();
 
 function shownTranslateY(el: HTMLElement, win: RevealWindow): number {
@@ -324,6 +326,33 @@ function liftDialog(field: HTMLElement, win: RevealWindow): number {
     : Number.POSITIVE_INFINITY;
   const lift = Math.round(Math.max(0, Math.min(most, fits ? want : Math.min(want, box.top - shown - DIALOG_GAP_PX))));
   return setDialogLift(dialog, win, lift);
+}
+
+/**
+ * A tall window whose buttons stand under its list (Invite) rises until they
+ * stand on the keyboard, as far as its field can go up, so the field and the
+ * button that sends it show together, as in Survey. Its title may leave by the
+ * top. False when that would leave the field covered, or there is no such foot.
+ */
+function raiseToFoot(field: HTMLElement, win: RevealWindow): boolean {
+  const dialog = field.closest(MOVES_ITSELF) ? null : field.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]');
+  const list = dialog && dialogList(field, win);
+  const clear = visibleBottomPx(win);
+  if (!dialog || !list || list === dialog || !(clear < win.innerHeight - 1)) return false;
+  const box = dialog.getBoundingClientRect();
+  const shown = shownTranslateY(dialog, win);
+  if (box.height <= win.innerHeight * DIALOG_MAX_SHARE || (shown && !dialogLifts.has(dialog))) return false;
+  if (box.bottom - list.getBoundingClientRect().bottom < FOOT_PX) return false;
+  showInList(field, win);
+  const at = field.getBoundingClientRect();
+  const top = at.top - shown - (scrollGoal(list) - list.scrollTop);
+  const want = box.bottom - shown + DIALOG_GAP_PX - clear;
+  const lift = Math.round(Math.max(0, Math.min(want, top - DIALOG_LABEL_PX - DIALOG_GAP_PX)));
+  if (top + Math.min(at.height, FIELD_ROOM_PX) - lift + DIALOG_GAP_PX > clear) return false;
+  dropDialogLifts(win, dialog);
+  watchDialogSize(dialog);
+  setDialogLift(dialog, win, lift);
+  return true;
 }
 
 // A list that ends under the keyboard can't scroll its last fields above it.
@@ -451,6 +480,7 @@ function isTypingField(el: Element | null): el is HTMLElement {
 export function revealFocusedField(doc: Document | null = typeof document !== "undefined" ? document : null): number {
   const field = doc?.activeElement ?? null;
   if (!isTypingField(field)) return 0;
+  if (doc?.defaultView && raiseToFoot(field, doc.defaultView)) return 0;
   if (doc?.defaultView) giveListRooms(field, doc.defaultView);
   const moved = revealFieldOrHolder(field, doc);
   return moved + (doc?.defaultView ? liftDialog(field, doc.defaultView) : 0);

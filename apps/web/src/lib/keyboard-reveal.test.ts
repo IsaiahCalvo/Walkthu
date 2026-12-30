@@ -204,7 +204,7 @@ describe("revealFocusedField", () => {
     dialog.remove();
   });
 
-  it("moves a tall window's head out of the way on a phone on its side, so its field shows (KAL-1018)", () => {
+  it("moves a tall window's head out of the way on a phone on its side, so its field and its buttons show (KAL-1018)", () => {
     vi.stubGlobal("innerHeight", 393);
     vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
     const dialog = document.createElement("div");
@@ -218,11 +218,23 @@ describe("revealFocusedField", () => {
     document.body.appendChild(dialog);
     emails.focus();
     revealFocusedField();
-    // The field stays under the window's head, and the window rises until 64px of it show.
+    // The window rises until the field, with its label, is at the top of the screen.
     expect(list.scrollTop).toBe(0);
-    expect(dialog.style.translate).toBe("0 -54px");
+    expect(dialog.style.translate).toBe("0 -118px");
     releaseKeyboardRoom();
     expect(dialog.style.translate).toBe("");
+    // With more room its buttons stand on the keyboard, and it goes no higher.
+    vi.stubGlobal("visualViewport", { height: 300, offsetTop: 0 });
+    emails.focus();
+    revealFocusedField();
+    expect(dialog.style.translate).toBe("0 -72px");
+    releaseKeyboardRoom();
+    // No buttons under its list: it rises until 64px of the field show.
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    dialog.getBoundingClientRect = () => ({ top: 16, bottom: 310, left: 0, right: 100, width: 100, height: 294, x: 0, y: 16, toJSON() {} }) as DOMRect;
+    revealFocusedField();
+    expect(dialog.style.translate).toBe("0 -54px");
+    releaseKeyboardRoom();
     vi.unstubAllGlobals();
     dialog.remove();
   });
