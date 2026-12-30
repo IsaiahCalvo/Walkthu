@@ -10,7 +10,8 @@ import type { OAuthProvider } from "@/lib/auth-redirect";
 import { authRedirect } from "@/lib/web-runtime/action-client";
 import { AuthForms, type AuthView } from "./auth-card";
 import { AUTH_NO_ACCOUNT } from "./auth-look";
-import { signInDialog } from "./sign-in-dialog-host";
+import { useAccountsHandOff } from "./accounts-sign-in";
+import { keepNoAccountChoice, signInDialog } from "./sign-in-dialog-host";
 
 type Card = { view?: AuthView; error?: string; notice?: string; justSignedUp?: boolean };
 
@@ -81,9 +82,17 @@ export function useAuthDialog({
     setCard(null);
     onDismiss?.();
   }, [onDismiss]);
+  // On kalvoe.com the dialog is the Kal Voe sign-in page (KAL-1057).
+  const onAccountsPage = useAccountsHandOff(card, {
+    next,
+    onLeave: () => {
+      keepNoAccountChoice();
+      close();
+    },
+  });
   const shown = useKeptWhileLeaving(card, DIALOG_EXIT_MS);
 
-  return shown && typeof document !== "undefined"
+  return shown && !onAccountsPage && typeof document !== "undefined"
     ? createPortal(
         <AuthDialog
           card={shown}

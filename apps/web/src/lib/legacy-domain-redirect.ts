@@ -1,4 +1,6 @@
 const CANONICAL_ORIGIN = "https://walkthru.kalvoe.com";
+// The first Vercel address is one of them (KAL-1057): its sign-in reached no other app.
+const LEGACY_HOSTS = ["walkthru.tools", "www.walkthru.tools", "walkthrough-ashen.vercel.app"];
 const AUTH_PARAMS = ["code", "state", "error", "token", "token_hash", "access_token", "refresh_token"];
 
 function hasAuthParams(params: URLSearchParams): boolean {
@@ -14,7 +16,7 @@ function isPathOrChild(pathname: string, prefix: string): boolean {
 // carries sign-in tokens stay, because the tokens were issued for this host.
 function isEligible(url: URL): boolean {
   return (
-    (url.hostname === "walkthru.tools" || url.hostname === "www.walkthru.tools") &&
+    LEGACY_HOSTS.includes(url.hostname) &&
     !url.pathname.startsWith("/auth/") &&
     !isPathOrChild(url.pathname, "/.well-known") &&
     !hasAuthParams(url.searchParams)

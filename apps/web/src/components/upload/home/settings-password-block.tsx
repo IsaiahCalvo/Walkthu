@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TurnstileWidget } from "@/components/auth/turnstile-widget";
 import type { PasswordChangeInput } from "@/lib/password-change";
 import { MIN_PASSWORD_LENGTH, passwordRules, type PasswordRuleId } from "@/lib/password-rules";
+import { accountsUrl, usesAccountsPage } from "@/vendor/survey-home/kalvoeAccounts";
 import { HomeIcon } from "./home-icons";
 
 // Survey's checklist words in the "i" box (authFlow.js passwordRequirements).
@@ -102,6 +103,25 @@ export function PasswordBlock({
   captchaKey: number;
   onSendResetLink: () => void;
 }) {
+  const [onAccountsPage] = useState(() => usesAccountsPage());
+  // On kalvoe.com a password is typed on the one Kal Voe sign-in page and nowhere else (KAL-1057).
+  if (onAccountsPage) {
+    return (
+      <>
+        <hr className="my-3 border-0 border-t border-[var(--border)]" />
+        <div role="group" aria-labelledby="settings-password-title" className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] p-4">
+          <div id="settings-password-title" className="text-[13px] font-semibold text-[var(--ink)]">Password</div>
+          <p className="mb-3 mt-0.5 text-[11px] text-[var(--text-3)]">One password for Survey, Walkthru and Plot.</p>
+          <a
+            href={accountsUrl("password")}
+            className="inline-flex cursor-pointer items-center rounded-[4px] py-0.5 text-[12px] font-semibold text-[var(--accent)] underline hover:text-[var(--accent-hover)] pointer-coarse:min-h-[44px]"
+          >
+            Change password
+          </a>
+        </div>
+      </>
+    );
+  }
   const field = (id: string, label: string, key: keyof PasswordChangeInput, autoComplete: string, placeholder?: string) => (
     <>
       <label htmlFor={id} className={LABEL}>{label}</label>
