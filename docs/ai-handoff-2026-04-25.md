@@ -192,7 +192,7 @@ When run alone, web typecheck has passed.
 
 Supabase is already linked to:
 
-- project ref: `whykqvjslxprlyztwcbp`
+- project: Walkthru's first one. Retired: Walkthru now uses the suite's shared database (see `docs/SIGN-IN.md`).
 
 ### 6.2 Applied migrations
 

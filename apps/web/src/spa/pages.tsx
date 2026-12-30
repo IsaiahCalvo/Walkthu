@@ -22,6 +22,7 @@ import { DeviceCacheReset } from "@/components/device-cache-reset";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import { Spinner } from "@/components/spinner";
+import { AccountsSignIn, signsInOnAccountsPage } from "@/components/auth/accounts-sign-in";
 import { AuthForms } from "@/components/auth/auth-card";
 import { formatAuthActionError } from "@/components/auth/auth-action-error";
 import {
@@ -267,7 +268,10 @@ function ShellSignIn() {
 }
 
 export function AuthRoute(props: { oauthProviders?: OAuthProvider[] } = {}) {
-  return inGuestShell() ? <ShellSignIn /> : <AuthPageRoute {...props} />;
+  const next = safeNextPath(useSearchParams().get("next") ?? undefined);
+  const [onAccountsPage] = useState(() => signsInOnAccountsPage(next));
+  if (inGuestShell()) return <ShellSignIn />;
+  return onAccountsPage ? <AccountsSignIn /> : <AuthPageRoute {...props} />;
 }
 
 function AuthPageRoute({ oauthProviders }: { oauthProviders?: OAuthProvider[] } = {}) {
