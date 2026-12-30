@@ -65,10 +65,11 @@ import {
   type SavedMark,
 } from "./stroke-outbox";
 
-const OFFLINE_MARK_NOTE =
-  "No connection. The mark is kept on this device and saves when the connection is back.";
-const OFFLINE_CHANGE_NOTE =
-  "No connection. The change is kept on this device and saves when the connection is back.";
+/** With a connection it is the server that didn't take it, and it is asked again (KAL-1018). */
+const keptNote = (what: "mark" | "change") =>
+  mayArrive()
+    ? `Waiting for the server. The ${what} is kept on this device and saves by itself.`
+    : `No connection. The ${what} is kept on this device and saves when the connection is back.`;
 /** By then this tab reads what another one took off this device. */
 const OTHER_TAB_WROTE_MS = 300;
 const PENDING_MARK_TIMEOUT_NOTE = "Saving that annotation timed out. Try again.";
@@ -542,7 +543,7 @@ export function useStrokeAnnotationActions({
         };
         if (unreachable && !isDeviceWalkthrough(walkthroughId) && keepPendingMark(walkthroughId, kept)) {
           retryRef.current = null;
-          tellKept(OFFLINE_MARK_NOTE);
+          tellKept(keptNote("mark"));
           onCreateConfirmed?.(asSavedMark(kept), { historyGroupId: options?.historyGroupId ?? null, offline: true });
           return false;
         }
@@ -891,7 +892,7 @@ export function useStrokeAnnotationActions({
             }
           }
           retryRef.current = null;
-          tellKept(OFFLINE_CHANGE_NOTE);
+          tellKept(keptNote("change"));
           releaseGate();
           const rows = patches.map((patch) => keptRow(patch.annotationId, patch.revision, now, patch.stroke));
           noteOwnRevisions(rows);
@@ -1219,8 +1220,7 @@ export function useStrokeAnnotationActions({
       toldKeptRef.current = false;
       if (retryRef.current === retryPendingFlush) retryRef.current = null;
       setMutationError((current) =>
-        current?.message === OFFLINE_MARK_NOTE ||
-        current?.message === OFFLINE_CHANGE_NOTE ||
+        current?.kept ||
         current?.message === PENDING_MARK_TIMEOUT_NOTE ||
         current?.message === PENDING_CHANGE_TIMEOUT_NOTE
           ? null
