@@ -30,6 +30,7 @@ import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { useExitCopyRef } from "@/lib/exit-copy";
 import { standingParts } from "@/lib/standing-parts";
 import { followFrames, onCameraMove } from "@/lib/follow-frames";
+import { keepScreenSize } from "@/lib/keep-screen-size";
 import { clientPointToLocalFraction, viewRotationOf } from "../page-view-rotation";
 import { pageRotation, parsePageKey, pinScreenStyle, toCanonical } from "../pin-layer/pin-coords";
 import { PortalToPageWrapper } from "../pin-layer/page-wrapper-portal";
@@ -120,6 +121,7 @@ function Pin({ pin, people, open, faded, canMove, passThrough, onPress }: {
     observer.observe(page, { attributes: true, attributeFilter: ["data-page-rotation", "data-view-rotation"] });
     return () => observer.disconnect();
   }, []);
+  useLayoutEffect(() => keepScreenSize(ref.current), []);
   const style: CSSProperties = {
     ...pinScreenStyle({ xPct: pin.x, yPct: pin.y }, turn.page),
     width: PIN_SIZE,
