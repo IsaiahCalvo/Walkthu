@@ -90,6 +90,9 @@ function projectBeforeLeaving(): ProjectEntry | null {
   return (window.history.state as { homeProject?: ProjectEntry } | null)?.homeProject ?? null;
 }
 
+/** Survey's 18px icons at the head of a phone's list, 44px under a finger. */
+const PHONE_TOOL = `${ICON_BUTTON} -my-1.5 [&_svg]:h-[18px]! [&_svg]:w-[18px]!`;
+
 /**
  * Home's Projects, built as Survey's (ProjectsFolderTree): on a desktop the
  * list of projects sits in a card on the left and the picked project fills a
@@ -539,8 +542,6 @@ function ProjectsPanelBody({
   const [filesToggleSlot, setFilesToggleSlot] = useState<HTMLElement | null>(null);
   const [filesBarSlot, setFilesBarSlot] = useState<HTMLElement | null>(null);
   const [filesPicked, setFilesPicked] = useState<number | null>(null);
-  const filesSelect = countInHeader && showDetailOnPhone
-    ? { toggle: filesToggleSlot, bar: filesBarSlot, onPicking: setFilesPicked } : null;
   // One pane with a project open: the back gesture, Android's Back and a
   // swipe in from the left edge return to the project list, as Templates'
   // open template does and Survey's projects list does (KAL-931 P4).
@@ -569,11 +570,11 @@ function ProjectsPanelBody({
     <button type="button" className={BUTTON} onClick={showAllProjects}>All projects</button>
   );
   const documentSearch = (
-    <HomeSearchField label="Search documents" narrow compact={countInHeader} value={documentQuery} onChange={setDocumentQuery} />
+    <HomeSearchField label="Search documents" placeholder={countInHeader ? "Search files" : undefined} narrow value={documentQuery} onChange={setDocumentQuery} />
   );
   const settingsButton = !project || loose ? null : (
-    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={`${ICON_BUTTON} phone:-my-2 phone:-mr-[15px]`} onClick={() => setSettingsFor(project)}>
-      <HomeIcon name="settings" size={14} />
+    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={countInHeader ? PHONE_TOOL : ICON_BUTTON} onClick={() => setSettingsFor(project)}>
+      <HomeIcon name="settings" size={countInHeader ? 18 : 14} />
     </button>
   );
   const newInProject = project && !loose && project.role !== "viewer" && onFile ? (
@@ -592,6 +593,20 @@ function ProjectsPanelBody({
       </button>
     );
   };
+  const filesSelect = countInHeader && showDetailOnPhone ? {
+    toggle: filesToggleSlot,
+    bar: filesBarSlot,
+    onPicking: setFilesPicked,
+    tools: project && !loose ? (
+      <>
+        {settingsButton}
+        <button type="button" aria-label="Manage team" aria-haspopup="dialog" className={PHONE_TOOL} onClick={() => openTeam(project)}>
+          <HomeIcon name="users" size={18} />
+        </button>
+      </>
+    ) : null,
+    sends: project && !loose ? <>{sendButton(project, "survey")}{sendButton(project, "plot")}</> : null,
+  } : null;
   const canRename = project !== null && !loose && projectActionReason(project, "rename") === null;
   const nameDraft = useProjectNameDraft(canRename ? project : null, projectActions.renameTo);
 
@@ -755,14 +770,24 @@ function ProjectsPanelBody({
                   a line above the name. The way back shows whenever one pane
                   shows (a phone, or a desktop window too narrow for two) or
                   a link opened this project; beside the list it hides. */}
+              {countInHeader ? (
+                // A phone's page head holds the name, the count and New /
+                // Import, so the card says none of it again, as Survey's.
+                // Settings, Team and Send stand at the head of the files.
+                loose || coverPath || description ? (
+                  <div className="flex min-w-0 shrink-0 items-center gap-3 px-2.5 pb-3 pt-[11px]" data-testid="project-detail-head">
+                    {coverPath ? <ProjectCover path={coverPath} /> : null}
+                    {loose ? <span className={PAGE_COUNT}>Your Survey documents outside a project</span> : null}
+                    {description ? <p data-project-description="" className="min-w-0 truncate text-[12px] text-[var(--ink-muted)]">{description}</p> : null}
+                  </div>
+                ) : null
+              ) : (
               <div className="@container shrink-0">
               <div className={DETAIL_HEAD} data-testid="project-detail-head">
-                {countInHeader ? null : (
-                  <nav aria-label="Breadcrumb" className={`flex shrink-0 items-center gap-2 ${linkedProjectId || !twoPane ? "" : "desk:hidden"}`}>
-                    {backToProjects}
-                    {linkedProjectId === project.id ? <span aria-current="page" className="sr-only">{project.name}</span> : null}
-                  </nav>
-                )}
+                <nav aria-label="Breadcrumb" className={`flex shrink-0 items-center gap-2 ${linkedProjectId || !twoPane ? "" : "desk:hidden"}`}>
+                  {backToProjects}
+                  {linkedProjectId === project.id ? <span aria-current="page" className="sr-only">{project.name}</span> : null}
+                </nav>
                 {/* The name keeps its whole width: where the buttons don't fit
                     beside it, they wrap under it (KAL-1001). */}
                 <div className="flex min-w-0 max-w-full flex-[999_1_auto] items-center gap-3.5 phone:basis-full">
@@ -770,18 +795,16 @@ function ProjectsPanelBody({
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <h2 className={DETAIL_TITLE} aria-label={project.name}>
-                        {canRename && !phone ? <ProjectNameField draft={nameDraft} /> : project.name}
+                        {canRename ? <ProjectNameField draft={nameDraft} /> : project.name}
                       </h2>
                       {loose ? <span className={`shrink-0 ${PAGE_COUNT}`}>Your Survey documents outside a project</span> : null}
                     </div>
                     {description ? <p data-project-description="" className="mt-0.5 truncate text-[12px] text-[var(--ink-muted)]">{description}</p> : null}
                   </div>
-                  {/* At the end of a phone's name line, so the buttons keep one line. */}
-                  {phone ? settingsButton : null}
                 </div>
                 <div className="flex min-w-0 max-w-full flex-[1_1_auto] flex-wrap items-center gap-2">
-                  {phone ? null : settingsButton}
-                  {countInHeader ? null : newInProject}
+                  {settingsButton}
+                  {newInProject}
                   {loose ? null : (
                     <>
                       {sendButton(project, "survey")}
@@ -792,18 +815,17 @@ function ProjectsPanelBody({
                       </button>
                     </>
                   )}
-                  {countInHeader ? null : (
-                    // Kept in place on the other tabs, so the heading never changes height.
-                    // Where the pane is too narrow for one row of buttons, the
-                    // search runs its width, as Survey's.
-                    <div className={`ml-auto flex min-w-0 flex-none items-center justify-end gap-2 @max-[820px]:ml-0 @max-[820px]:flex-[1_1_100%] ${tab !== "files" && !loose ? "invisible" : ""}`}>
-                      {documentSearch}
-                      {loose ? null : <ProjectViewSwitch view={view} onView={setView} />}
-                    </div>
-                  )}
+                  {/* Kept in place on the other tabs, so the heading never changes height.
+                      Where the pane is too narrow for one row of buttons, the
+                      search runs its width, as Survey's. */}
+                  <div className={`ml-auto flex min-w-0 flex-none items-center justify-end gap-2 @max-[820px]:ml-0 @max-[820px]:flex-[1_1_100%] ${tab !== "files" && !loose ? "invisible" : ""}`}>
+                    {documentSearch}
+                    {loose ? null : <ProjectViewSwitch view={view} onView={setView} />}
+                  </div>
                 </div>
               </div>
               </div>
+              )}
               <div className="project-page">
                 {loose ? null : <ProjectTabs value={tab} onChange={setTab} />}
                 <div className={loose ? "flex min-h-0 flex-1 flex-col overflow-y-auto" : "project-page__body"}>
@@ -813,7 +835,7 @@ function ProjectsPanelBody({
                     ) : tab === "activity" && !loose ? (
                       <ProjectActivity key={project.id} project={project} team={teamOf(project.id)} documents={detail?.walks ?? []} userId={userId} />
                     ) : (
-                      <div className="flex flex-1 flex-col px-3.5 py-2.5">
+                      <div className="flex flex-1 flex-col px-3.5 py-2.5 phone:px-2.5 phone:pt-1.5">
                         <ProjectDetailBody
                           project={project}
                           detail={detail}
@@ -845,7 +867,7 @@ function ProjectsPanelBody({
                       </div>
                     )}
                   </div>
-                  {loose ? null : <ProjectTeamColumn team={teamOf(project.id)} userId={userId} failed={teamFailed} onRetry={reloadTeams} />}
+                  {loose || countInHeader ? null : <ProjectTeamColumn team={teamOf(project.id)} userId={userId} failed={teamFailed} onRetry={reloadTeams} />}
                 </div>
               </div>
             </>
