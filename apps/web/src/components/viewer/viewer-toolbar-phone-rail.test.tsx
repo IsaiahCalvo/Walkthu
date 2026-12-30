@@ -147,13 +147,30 @@ describe("revealRailTools", () => {
     return el;
   }
 
-  it("scrolls the column down just enough to show the picked tool", () => {
+  function scroller() {
     const column = box(0, 300);
-    Object.defineProperty(column, "scrollHeight", { value: 600 });
+    Object.defineProperty(column, "scrollHeight", { value: 900 });
     Object.defineProperty(column, "clientHeight", { value: 300 });
-    column.scrollTop = 0;
-    revealRailTools(column, box(250, 200), box(380, 44));
-    expect(column.scrollTop).toBe(124);
+    column.scrollTo = ((to: ScrollToOptions) => { column.scrollTop = to.top ?? 0; }) as typeof column.scrollTo;
+    return column;
+  }
+
+  it("scrolls the column down until the whole group shows", () => {
+    const column = scroller();
+    revealRailTools(column, box(250, 200), box(253, 28));
+    expect(column.scrollTop).toBe(158);
+  });
+
+  it("keeps the icon over a group too tall to show whole", () => {
+    const column = scroller();
+    revealRailTools(column, box(250, 500), box(253, 28));
+    expect(column.scrollTop).toBe(210);
+  });
+
+  it("shows the picked tool when it is far down a tall group", () => {
+    const column = scroller();
+    revealRailTools(column, box(250, 500), box(700, 28));
+    expect(column.scrollTop).toBe(428);
   });
 
   it("leaves a column that fits alone", () => {
