@@ -70,3 +70,21 @@ it("keeps each document's IT closets on their own pages", async () => {
   const pkg = JSON.parse(await (await JSZip.loadAsync(await blob.arrayBuffer())).file("package.json")!.async("string"));
   expect(pkg.closets).toEqual([{ ...closets[0], pageId: "P04" }]);
 });
+
+it("a duplicate of a walk keeps the first walk's names, and each photo goes once (KAL-1055)", async () => {
+  const item = (id: string, tag: string, mediaIds: string[] = []) => ({ suiteId: id, tag, pageId: "P02", library: { categoryName: "Camera" }, mediaIds, source: { app: "walkthru", nativeId: `node-${tag}` } });
+  const job = { suiteJobId: "w2", name: "East (Copy)", copiedFrom: "w1", gone: ["door"], note: "Gate code at the desk" };
+  const media = [{ mediaId: "m-w1", kind: "photo", file: "media/m-w2.jpg", suiteId: "cam" }];
+  const other = { job: { suiteJobId: "w3", name: "West" } };
+  const blob = await joinJobFiles([
+    // The list from the server can have the duplicate first.
+    await jobFile("w2", "East (Copy)", { job, media, items: [item("cam", "C-1b", ["m-w1"]), item("new", "C-2")] }),
+    await jobFile("w1", "East", { job: { suiteJobId: "w1", name: "East", note: "Gate code at the desk" } }),
+    await jobFile("w3", "West", other),
+  ], { id: "project", name: "Harbor Tower" });
+  const pkg = JSON.parse(await (await JSZip.loadAsync(await blob.arrayBuffer())).file("package.json")!.async("string"));
+  expect(pkg.items.map((one: { suiteId: string; tag: string }) => [one.suiteId, one.tag])).toEqual([["cam", "C-1"], ["node-w3", "C-1"], ["cam", "C-1b"], ["new", "C-2"]]);
+  expect(pkg.pages.at(-1).job).toEqual({ suiteJobId: "w2", name: "East (Copy)", copiedFrom: "w1", gone: ["door"] });
+  expect(pkg.media.map((entry: { mediaId: string }) => entry.mediaId)).toEqual(["m-w1", "m-w3"]);
+  expect(pkg.job.note).toBe("East: Gate code at the desk");
+});

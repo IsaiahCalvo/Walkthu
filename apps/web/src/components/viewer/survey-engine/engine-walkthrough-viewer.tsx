@@ -30,6 +30,7 @@ import { useViewerPageOrder } from "../use-viewer-page-order";
 import { ViewerHistoryProvider } from "../viewer-history";
 import type { ImportedCommentTarget } from "@/lib/annotation-comments";
 import { useGroundTapClears } from "../selection/use-ground-tap-clears";
+import { usePickClearOfBars } from "../selection/use-pick-clear-of-bars";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import type { MarkupRow } from "../markups/markups-model";
 import { NodeDock } from "../node-dock";
@@ -267,6 +268,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     return { floorId: floor.id, name: fileName || "this document", why: failures[floor.id]!, picture: Boolean(asset && asset.format !== "pdf") };
   }, [failures, initialData.floors, name]);
   const nothingOpened = failedPdf !== null && openFloors.length === 0;
+  usePickClearOfBars(viewportRef);
   useEffect(() => (sheet ? registerOpenSheet(sheet) : undefined), [sheet]);
   const { keepView } = nav;
   useLayoutEffect(() => {
@@ -565,6 +567,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                       onSpaceTap={onSpaceTap}
                       viewportRef={viewportRef}
                       engineRef={engineRef}
+                      startPlace={nav.startPlace}
                       sheet={sheet}
                       pageLayout={shownLayout}
                       engineScale={engineScale}

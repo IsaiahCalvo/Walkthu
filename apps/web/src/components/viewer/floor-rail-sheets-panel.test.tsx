@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SheetsPanel,
@@ -103,6 +103,42 @@ describe("SheetsPanel", () => {
     expect(screen.getByTestId("sheets-list").hasAttribute("data-phone-pages")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
     expect(onInsertBlankPage).toHaveBeenCalledWith("floor-1:1", "after");
+  });
+
+  it("ticks several pages on a phone with Select, and acts on them all", () => {
+    vi.stubGlobal("matchMedia", vi.fn((query: string) => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    const onJump = vi.fn();
+    const onDeletePages = vi.fn();
+    const page = (key: string, sheetNumber: number) => sheet({ key, floorId: key, sheetNumber });
+    render(
+      <SheetsPanel
+        entries={[page("a:0", 1), page("b:0", 2), page("c:0", 3)]}
+        activePageKey="b:0"
+        thumbnails={{}}
+        onThumbnailVisible={vi.fn()}
+        onJump={onJump}
+        pageActions={{ onMovePage: vi.fn(), onDeletePages, onInsertBlankPage: vi.fn(), onCopyPages: vi.fn() }}
+      />,
+    );
+    const ticked = () => screen.getAllByRole("button", { name: /^Page \d$/ }).map((card) => card.getAttribute("aria-pressed"));
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    expect(ticked()).toEqual(["false", "false", "false"]);
+    expect(screen.queryByRole("button", { name: "Page 1 actions" })).toBeNull();
+    const bar = screen.getByRole("toolbar", { name: "Selected pages actions" });
+    expect(within(bar).getByRole("button", { name: "Delete" })).toHaveProperty("disabled", true);
+    fireEvent.click(screen.getByRole("button", { name: "Page 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Page 3" }));
+    expect(onJump).not.toHaveBeenCalled();
+    expect(ticked()).toEqual(["true", "false", "true"]);
+    expect(screen.getByText("2 selected")).toBeTruthy();
+    fireEvent.click(within(bar).getByRole("button", { name: "Delete" }));
+    expect(onDeletePages).toHaveBeenCalledWith(["a:0", "c:0"]);
+    fireEvent.click(screen.getByRole("button", { name: "Select all" }));
+    expect(within(bar).getByRole("button", { name: "Delete" })).toHaveProperty("disabled", true);
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(ticked()).toEqual([null, null, null]);
+    fireEvent.click(screen.getByRole("button", { name: "Page 3" }));
+    expect(onJump).toHaveBeenCalledWith("c:0", 0);
   });
 
   it("renders PDF thumbnails when available", () => {

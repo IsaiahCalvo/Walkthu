@@ -641,6 +641,18 @@ file. A new shared size is added here first.
 Its icons are 16px and its line samples 18px (18 and 20 under a finger), and
 the bar is 36px tall.
 
+### The Move and Rotate handles
+
+Owner, 2026-12-30 (KAL-1063): "the move and rotate handles need to be next to
+each other always". Under a finger a picked mark has a Move handle and a
+Rotate handle. They are one pair: the same size, on one line, 40px from middle
+to middle, below the mark. When a bar covers that spot, or it is off the
+screen, both go to the next free spot together, never one alone. A mark that
+can't turn (a line, a polygon, a Callout) has Move alone, in the middle. A
+mouse drags the mark itself, so it sees Rotate alone. Plot has no Move handle.
+Survey holds the source of the spots (`src/utils/moveGripRoom.js`); Walkthru
+carries it byte for byte.
+
 ### Text alignment
 
 - A Text box with no saved choice starts at the top left. A new
@@ -670,6 +682,20 @@ line is resized.
   (the source), Walkthru's copy of that file, Plot
   `src/document/drawing-geometry.ts`.
 
+### Hold to shape
+
+Draw with the Pen or Highlighter, keep holding for 450ms, and the sketch turns
+into a clean shape (KAL-1062). Keep holding and drag to size and turn it.
+
+- One reader for all three apps, from Survey: `src/utils/shapeReader.js` (what
+  the sketch is), `holdToShape.js` (when the pen rests) and
+  `heldShapeAdjust.js` (the drag after). Plain geometry, a few KB, works
+  offline. Walkthru and Plot carry them byte for byte.
+- It reads a line, an arrow, a box, an oval, a triangle, a diamond and figures
+  of five and six sides, at any turn. What it can't read stays ink.
+- A change to the reader keeps the scores in Survey's
+  `tests/shapeReader.test.mjs`: real strokes by 160 people.
+
 ### Icons come from one file
 
 Survey's `scripts/build-suite-icons.mjs` draws every icon in `src/Icons.jsx`
@@ -685,6 +711,28 @@ The same two tools in every app: the closed hand is **Pan** (M), the round
 arrow is **Rectangle Select** (V). Space held down pans from any tool, with
 the open hand cursor, then the closed hand while it drags. Rectangle Select
 has the plain arrow cursor over the page.
+
+### Square and circle snap
+
+Owner, 2026-12-30 (KAL-1061), after a recording of Drawboard: a shape should
+help you make a perfect square or circle, but never force it.
+
+- While you draw or resize a Rectangle, an Ellipse or a Cloud (a Survey Marker
+  too), and its sides come close to equal, it settles on the longer side. A
+  thin blue line from corner to corner shows while it is held. Pull on and it
+  lets go.
+- Close is 10 screen px with a mouse and 16 with a finger or a pen, and never
+  more than a tenth of the longer side. Zoom in for finer control.
+- A shape you left a little off square stays that way, and a side grabber pulls
+  a square free at once.
+- Alt draws freely, and the snapping switch (Shift+S) turns it off. Shift still
+  holds a hard square.
+- Lining up with another mark's edge wins. The free side then follows it.
+
+The rule and its numbers live in one file, `squareSnap.js`: Survey holds the
+source (`src/utils/squareSnap.js`), Walkthru
+(`apps/web/src/vendor/survey-viewer/src/utils/`) and Plot
+(`src/vendor/survey-feel/`) carry it byte for byte.
 
 ### The Share menu
 

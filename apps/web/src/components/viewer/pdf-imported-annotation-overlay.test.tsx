@@ -23,6 +23,7 @@ import { clearCopiedMarks } from "./stroke-layer/mark-clipboard";
 import { ImportedPdfAnnotationEditProvider } from "./pdf-imported-annotation-overlay-edit-context";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import { duplicatePickedPdfMarks, holdPick, pickedOn, removePickedPdfMarks, restylePickedPdfMarks } from "./selection/pick-move";
+import { usePdfPickGrip } from "./selection/pdf-pick-grip";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 import {
@@ -1989,28 +1990,69 @@ describe("PdfImportedAnnotationOverlay", () => {
       expect(at("b")[0]).toBe("100px");
     });
 
-    it("a finger's Move grip carries them all; a mouse has none", async () => {
-      saveAll();
+    describe("a finger's Move grip", () => {
       const { setPointerCapture, getBoundingClientRect } = Element.prototype;
-      Element.prototype.setPointerCapture = vi.fn();
-      Element.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 200, 200);
-      try {
-        renderEditable(<Page />);
-        expect(screen.queryByRole("button", { name: "Move" })).toBeNull();
-        cleanup();
-        document.documentElement.setAttribute("data-input-kind", "touch");
-        renderEditable(<Page />);
-        const grip = screen.getByRole("button", { name: "Move" });
-        const finger = { pointerType: "touch", pointerId: 3, isPrimary: true, button: 0 };
+      const finger = { pointerType: "touch", pointerId: 3, isPrimary: true, button: 0 };
+      const moveGrip = () => screen.queryByRole("button", { name: "Move" });
+      /** The mark layer draws the grip of several, beside the rotate handle of their frame. */
+      function LayerGrip() {
+        const { press } = usePdfPickGrip(WALKTHROUGH_ID, PAGE_KEY, (x, y) => ({ x: x / 200, y: y / 200 }));
+        return <div role="button" aria-label="Move" {...press} />;
+      }
+      const drag = (up = true) => {
+        const grip = moveGrip()!;
         fireEvent.pointerDown(grip, { ...finger, clientX: 80, clientY: 10 });
         fireEvent.pointerMove(grip, { ...finger, clientX: 100, clientY: 20 });
-        fireEvent.pointerUp(grip, { ...finger, clientX: 100, clientY: 20 });
-        expect([at("a"), at("b"), at("c")].map((spot) => spot[0])).toEqual(["40px", "120px", "20px"]);
-        await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
-      } finally {
+        if (up) fireEvent.pointerUp(grip, { ...finger, clientX: 100, clientY: 20 });
+      };
+      const lefts = () => [at("a"), at("b"), at("c")].map((spot) => spot[0]);
+      beforeEach(() => {
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 200, 200);
+        document.documentElement.setAttribute("data-input-kind", "touch");
+      });
+      afterEach(() => {
         document.documentElement.removeAttribute("data-input-kind");
         Object.assign(Element.prototype, { setPointerCapture, getBoundingClientRect });
-      }
+      });
+
+      it("is the mark layer's for several, and carries them all", async () => {
+        saveAll();
+        renderEditable(<Page />);
+        expect(moveGrip()).toBeNull();
+        cleanup();
+        renderEditable(<><Page /><LayerGrip /></>);
+        drag();
+        expect(lefts()).toEqual(["40px", "120px", "20px"]);
+        await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+      });
+
+      it("puts them back on Escape and keeps them picked", () => {
+        renderEditable(<><Page /><LayerGrip /></>);
+        drag(false);
+        expect(lefts()[0]).toBe("40px");
+        fireEvent.keyDown(window, { key: "Escape" });
+        expect(lefts()).toEqual(["20px", "100px", "20px"]);
+        expect(pickedOn(WALKTHROUGH_ID, "imported", PAGE_KEY).count).toBe(2);
+        expect(mocks.commit).not.toHaveBeenCalled();
+      });
+
+      it("stands beside the rotate handle of one mark, level with it", () => {
+        renderEditable(<PdfImportedAnnotationOverlay width={200} height={200} userScale={1} pageKey={PAGE_KEY}
+          activeTool="select" selectedAnnotationIds={new Set(["a"])} onAnnotationsChange={vi.fn()}
+          annotations={[annotation({ id: "a", subtype: "Square", left: 20, top: 20, width: 40, height: 40 })]} />);
+        const turn = screen.getByRole("button", { name: "Rotate imported PDF annotation" }).style;
+        const middle = (style: CSSStyleDeclaration) => [
+          Number.parseFloat(style.left) + Number.parseFloat(style.width) / 2,
+          Number.parseFloat(style.top) + Number.parseFloat(style.height) / 2,
+        ];
+        const [turnX, turnY] = middle(turn);
+        expect(middle(moveGrip()!.style)).toEqual([turnX! + 40, turnY]);
+        cleanup();
+        document.documentElement.removeAttribute("data-input-kind");
+        renderEditable(<Page />);
+        expect(moveGrip()).toBeNull();
+      });
     });
 
     it("Escape drops the pick", () => {

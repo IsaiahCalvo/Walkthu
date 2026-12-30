@@ -126,6 +126,8 @@ export async function sendWaitingAudio(
     fileName: file.name,
     fileType: file.type,
     durationMs: media.durationMs,
+    // It keeps the id a job file made here meanwhile gave it (walk-on-device.ts).
+    fromMediaId: localId,
   }).catch(() => OFFLINE);
   if (!result.ok && result.transient) {
     dispatch({ type: "MEDIA_UPLOAD_WAITING", pinId: nodeId, localId });

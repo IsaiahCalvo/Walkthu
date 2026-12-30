@@ -7,11 +7,10 @@ const rect = (left: number, top: number, width: number, height: number) =>
   ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top }) as DOMRect;
 
 /** A 100px mark on a page whose top left is the screen's, in a view from y 100. */
-function page(top: number, turnY: number | null) {
+function page(top: number) {
   return (
     <div data-testid="viewer-viewport">
       <div data-page="">
-        {turnY === null ? null : <i data-selection-handle="rotate" data-y={turnY} />}
         <MoveGrip
           bounds={{ left: 150, top, width: 100, height: 100, angle: 0, cx: 200, cy: top + 50 }}
           scale={1}
@@ -24,16 +23,16 @@ function page(top: number, turnY: number | null) {
   );
 }
 
-describe("the finger's move grip", () => {
+describe("the grip of a pick that can't turn", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
       if (this.getAttribute("data-testid") === "viewer-viewport") return rect(0, 100, 393, 640);
-      const y = Number(this.getAttribute("data-y"));
-      return y ? rect(188, y - 12, 24, 24) : rect(0, 0, 393, 793);
-    });
-    vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockImplementation(function (this: HTMLElement) {
-      return this.parentElement;
+      if (this.hasAttribute("data-box-move-grip")) {
+        const { left, top, width, height } = (this as HTMLElement).style;
+        return rect(...([left, top, width, height].map(Number.parseFloat) as [number, number, number, number]));
+      }
+      return rect(0, 0, 393, 793);
     });
   });
   afterEach(() => {
@@ -48,31 +47,26 @@ describe("the finger's move grip", () => {
     return [Number.parseFloat(left) + 18, Number.parseFloat(top) + 18];
   };
 
-  it("stands 36px above the pick", () => {
-    render(page(300, 436));
-    expect(spot()).toEqual([200, 264]);
+  it("stands in the middle, 36px below the pick", () => {
+    render(page(300));
+    expect(spot()).toEqual([200, 436]);
   });
 
-  it("goes beside the turn handle when the settings strip covers its top half", () => {
-    // The strip lies over the first 35px of the view: the middle of the grip is clear, its top is not.
+  it("goes above a pick at the foot of the view", () => {
+    render(page(620));
+    expect(spot()).toEqual([200, 584]);
+  });
+
+  it("goes above when a strip covers its lower half", () => {
+    // Its middle is clear, at 436; its foot is not.
     const strip = document.body.appendChild(document.createElement("div"));
-    document.elementsFromPoint = (_x, y) => (y < 135 ? [strip] : []);
+    document.elementsFromPoint = (_x, y) => (y > 445 && y < 500 ? [strip] : []);
     try {
-      render(page(180, 316));
-      expect(spot()).toEqual([244, 316]);
+      render(page(300));
+      expect(spot()).toEqual([200, 264]);
     } finally {
       strip.remove();
       Reflect.deleteProperty(document, "elementsFromPoint");
     }
-  });
-
-  it("steps aside when the turn handle has gone above", () => {
-    render(page(300, 264));
-    expect(spot()).toEqual([244, 264]);
-  });
-
-  it("goes below a pick at the top of the view", () => {
-    render(page(110, null));
-    expect(spot()).toEqual([200, 246]);
   });
 });

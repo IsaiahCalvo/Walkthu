@@ -14,7 +14,9 @@ describe("the turn handle's degree box", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     onAngle.mockReset();
-    render(<RotationHandle angle={20} onAngle={onAngle} aria-label="Rotate" placeKey="a" styleAt={() => ({})} />);
+    render(<RotationHandle angle={20} onAngle={onAngle} aria-label="Rotate" placeKey="a"
+      frame={{ top: { x: 50, y: 0 }, bottom: { x: 50, y: 100 }, offset: 36, scale: 1, handleScale: 1, phone: false, hidden: false }}
+      styleAt={() => ({})} />);
   });
   afterEach(() => {
     cleanup();

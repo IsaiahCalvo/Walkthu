@@ -9,7 +9,7 @@ import { draftKey, writeDraft } from "@/components/viewer/pin-layer/pin-draft-pe
 import { keepPendingMark, keepPendingMarkChange, type PendingMark } from "@/components/viewer/stroke-layer/stroke-outbox";
 import { dropPendingMedia, keepPendingMedia } from "@/lib/pending-media";
 import type { AnnotationRecord, WalkthroughDetails } from "@/lib/walkthroughs";
-import { answerKey, fileKey, keepJson, openKept } from "./kept-store";
+import { answerKey, fileKey, keepJson, namesPath, openKept } from "./kept-store";
 import { deviceWalkFile, walkOnDevice } from "./walk-on-device";
 
 const W = "w1";
@@ -104,6 +104,42 @@ describe("a walk read from this device", () => {
     expect(text).toContain('"a3"');
     expect(text).not.toContain("optimistic-");
     expect(createInputFor(listPendingNodes(W)[0]!)).toMatchObject({ clientId, sharedIdIsOut: true });
+  });
+
+  it("knows a photo, a page and a mark by the names other apps have for them", async () => {
+    const camera = { id: "camera", name: "Camera", color: "#f00", icon: null };
+    const device = (id: string, title: string, suiteDeviceId = id) => ({ ...node(id, title), nodeTypeId: "camera", suiteDeviceId });
+    const photo = (id: string) => ({ id, kind: "photo", node_id: "n1", captured_at_ms: 1, storage_path: `${id}.jpg` });
+    const points = [{ xPct: 0.1, yPct: 0.1 }, { xPct: 0.2, yPct: 0.2 }];
+    const line = { points, geometry: { type: "centerline", segments: [points] }, color: "#ff0000", opacity: 1, widthPx: 2, shape: { kind: "line" } };
+    const cache = await openKept();
+    await keepJson(cache, answerKey(`${path}/details?level=full`), {
+      details: {
+        ...details, nodeTypes: [camera], nodes: [device("n1", "Camera 1", "first-1"), device("n2", "Camera 2", "first-2"), device("n3", "Camera 3", "first-2")],
+        nodeMedia: { n1: [photo("p-own"), photo("p-brought")] },
+        floors: [{ ...details.floors[0], active_asset_id: "p1", floor_assets: [{ id: "p1", kind: "plan", format: "pdf", storage_path: "plan.pdf", original_filename: "plan.pdf" }] }],
+      },
+    });
+    await keepJson(cache, answerKey(`${path}/annotations/all`), { annotationsByPage: { "f1:0": [{ ...mark("m2"), updated_at: "2026-12-29T00:00:00.000Z", stroke: line }] } });
+    await keepJson(cache, answerKey(namesPath(W)), { names: {
+      copiedFrom: "w0", floors: { f1: { clientId: 'job-page:["plot","j1","s1"]', copiedFrom: "f0" } }, marks: { m2: "m0" }, media: { "p-brought": "job:photo-1" },
+      nodes: { n1: { copiedFrom: "first-1" }, n2: { copiedFrom: "first-2", createdAt: "2026-12-01" }, n3: { createdAt: "2026-12-02" } }, categories: { camera: "entry" }, goneNodes: [],
+    } });
+    const pdf = await PDFDocument.create();
+    pdf.addPage([200, 100]);
+    await cache.put(fileKey("plan.pdf"), new Response(new Uint8Array(await pdf.save())));
+    for (const id of ["p-own", "p-brought"]) await cache.put(fileKey(`${id}.jpg`), new Response(id));
+    // Deleted with no internet: its copy doesn't take its name, as in the server's file.
+    queueNodeChange(W, "n2", { deleted: true });
+
+    const zip = await JSZip.loadAsync(await (await deviceWalkFile(W, "kvjob"))!.arrayBuffer());
+    const job = JSON.parse(await zip.file("package.json")!.async("string"));
+    expect(job.job).toMatchObject({ copiedFrom: "w0", gone: ["first-2"] });
+    expect(job.items.map((item: { suiteId: string }) => item.suiteId)).toEqual(["first-1", "n3"]);
+    expect(job.pages[0].cameFrom).toEqual({ app: "plot", jobId: "j1", nativeId: "s1" });
+    expect(job.items[0].mediaIds).toEqual(["p-own", "photo-1"]);
+    expect(JSON.stringify(job)).toContain('"m0"');
+    expect(JSON.stringify(job)).toContain('"entry"');
   });
 
   it("isn't there when the walk, or its marks, aren't kept", async () => {

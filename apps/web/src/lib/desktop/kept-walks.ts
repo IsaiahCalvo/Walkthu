@@ -1,10 +1,12 @@
 import { fetchFile } from "@/lib/fetch-file";
+import { hasCopiedNodes } from "@/lib/suite/walk-names";
 import {
   KEPT_WALKS,
   answerKey,
   fileKey,
   keepJson,
   keptAt,
+  namesPath,
   openKept,
   readKeptJson,
   tellWorker,
@@ -33,7 +35,7 @@ export type KeptIndex = { owner: string; walks: Record<string, KeptWalk> };
 
 type RecordingRow = { id: string; storage_path: string | null };
 type TranscriptRow = { id: string; recording_id?: string | null; text?: string | null };
-type KeptDetails = { audioRecordings?: RecordingRow[]; transcripts?: TranscriptRow[] } & Record<string, unknown>;
+type KeptDetails = { nodes?: { id: string; suiteDeviceId?: string | null }[]; audioRecordings?: RecordingRow[]; transcripts?: TranscriptRow[] } & Record<string, unknown>;
 /** What of a walk a save changed: the walk itself, or the marks on its pages. */
 export type WalkPart = "details" | "marks";
 
@@ -142,7 +144,7 @@ export function createKeptWalks(owner: string, given: Partial<KeptWalksEnv> = {}
    * The worker keeps an answer on its way through too, but not in the app's
    * very first session, when it isn't answering yet.
    */
-  async function read(path: string, isRight: (value: unknown) => boolean = () => true): Promise<boolean> {
+  async function read(path: string, isRight: (value: unknown) => boolean = () => true, key = path): Promise<boolean> {
     const askedAt = env.now();
     try {
       const answer = await env.fetch(path);
@@ -150,7 +152,7 @@ export function createKeptWalks(owner: string, given: Partial<KeptWalksEnv> = {}
       const text = await answer.text();
       if (!isRight(JSON.parse(text))) return false;
       await (await env.open()).put(
-        answerKey(path),
+        answerKey(key),
         new Response(text, { headers: { "content-type": "application/json", "x-kept-at": String(askedAt) } }),
       );
       return true;
@@ -242,13 +244,22 @@ export function createKeptWalks(owner: string, given: Partial<KeptWalksEnv> = {}
 
   const running = new Map<string, Promise<boolean>>();
 
+  async function keptDetails(cache: Cache, id: string): Promise<KeptDetails[]> {
+    const { parts } = await newest(cache, id);
+    return Promise.all(parts.map(async (part) => ((await part.clone().json()) as { details: KeptDetails }).details));
+  }
+
+  /** Only the job file made here needs them, so a walk without them is still whole. */
+  async function keepNames(cache: Cache, id: string) {
+    const copies = (await keptDetails(cache, id)).some((part) => hasCopiedNodes(part.nodes ?? []));
+    await read(`${namesPath(id)}${copies ? "?copies=1" : ""}`, () => true, namesPath(id));
+  }
+
   /** Brings a kept walk's files up to its details. False when it had to stop. */
   async function keepFiles(id: string, isStopped: () => boolean): Promise<boolean> {
     const cache = await env.open();
-    const { parts } = await newest(cache, id);
-    if (parts.length === 0) return false;
-    const details: KeptDetails[] = [];
-    for (const part of parts) details.push(((await part.clone().json()) as { details: KeptDetails }).details);
+    const details = await keptDetails(cache, id);
+    if (details.length === 0) return false;
     const files = filesIn(details, origin);
     const recordings = details
       .flatMap((part) => part.audioRecordings ?? [])
@@ -329,6 +340,7 @@ export function createKeptWalks(owner: string, given: Partial<KeptWalksEnv> = {}
     /** Reads a walk again after a save. False when the server couldn't be reached. */
     async refresh(id: string, parts: readonly WalkPart[]): Promise<boolean> {
       for (const part of parts) if (!(await readPart(id, part))) return false;
+      if (parts.includes("details")) await keepNames(await env.open(), id);
       return true;
     },
 
@@ -358,6 +370,7 @@ export function createKeptWalks(owner: string, given: Partial<KeptWalksEnv> = {}
         const cache = await env.open();
         if ((await newest(cache, id)).at < since && !(await readPart(id, "details"))) return false;
         if (keptAt(await cache.match(answerKey(marksPath(id)))) < since && !(await readPart(id, "marks"))) return false;
+        if (keptAt(await cache.match(answerKey(namesPath(id)))) < Math.max(since, 1)) await keepNames(cache, id);
         for (let at = 0; ; ) {
           const now = (await newest(cache, id)).at;
           if (now <= at) return true;

@@ -1,17 +1,25 @@
 // Right after a release the site can serve the new page up to a minute before
 // all its files (seen live 2026-12-22, KAL-983): Walkthru then sat blank until
-// someone reloaded. Until the app has drawn, a missing file loads the page
-// again: soon, then every ten seconds for two minutes. Then it says so.
-// Survey's index.html and Plot's site-load-boot.js do the same. A file of its
-// own because the CSP blocks inline scripts; first in the head so it hears
+// someone reloaded. Until the app has drawn, a missing file is asked for every
+// two seconds and the page loads again as soon as it is there (KAL-1054; it
+// used to wait up to ten seconds more). After two minutes it says so.
+// Survey's index.html and Plot's site-load-boot.js do much the same. A file of
+// its own because the CSP blocks inline scripts; first in the head so it hears
 // every file after it.
 (function () {
   var KEY = "walkthru:boot-first-miss";
   var LOAD = /dynamically imported module|Importing a module script failed|Unable to preload/i;
   var waiting = false;
-  function starting() {
+  function empty() {
     var root = document.getElementById("root");
     return !root || root.childElementCount === 0;
+  }
+  // The workspace loads in a second step, after #root has its first content.
+  // Until it marks the page's stand-in frame done, the app has not started:
+  // a file missing then left the bars and rails up with nothing behind them.
+  function starting() {
+    var html = document.documentElement;
+    return empty() || (html.getAttribute("data-boot-frame") === "shell" && !html.hasAttribute("data-frame-ready"));
   }
   function say() {
     var root = document.getElementById("root");
@@ -37,7 +45,7 @@
   }
   // `bare`: the page's own stylesheet is missing, so the app draws with no
   // looks at all. That page is no use to anyone, drawn or not.
-  function miss(bare) {
+  function miss(file, bare) {
     if (waiting || !(bare || starting())) return;
     waiting = true;
     function again() { if (bare || starting()) window.location.reload(); }
@@ -55,10 +63,28 @@
       }
     } catch (error) { /* no memory between loads, so never loop */ }
     if (now - first > 120000) {
-      if (starting()) say();
+      if (empty()) say();
       return;
     }
-    setTimeout(again, now === first ? 1500 : 10000);
+    // Ten seconds on, the page loads again whatever the file answers: another
+    // one may be what is wrong.
+    var left = 5;
+    function ask() {
+      left -= 1;
+      if (!file || left <= 0) { again(); return; }
+      window.fetch(file, { method: "HEAD", cache: "no-store" }).then(function (answer) {
+        var page = /html/i.test(answer.headers.get("content-type") || "");
+        if (answer.ok && !page) again();
+        else setTimeout(ask, 2000);
+      }, function () { setTimeout(ask, 2000); });
+    }
+    setTimeout(ask, file ? (now === first ? 1500 : 2500) : now === first ? 1500 : 10000);
+  }
+  function named(error) {
+    var words = String((error && error.message) || "");
+    if (!LOAD.test(words)) return null;
+    var found = words.match(/https?:\/\/\S+/);
+    return { file: found ? found[0] : "" };
   }
   window.addEventListener("error", function (event) {
     var el = event.target;
@@ -67,9 +93,16 @@
     var file = el.tagName === "SCRIPT" ? el.src : sheet || (el.tagName === "LINK" && el.rel === "modulepreload") ? el.href : "";
     if (!file || file.indexOf(window.location.origin + "/") !== 0) return;
     // A sheet that a later step brings in is not the page's own.
-    miss(sheet && document.readyState !== "complete");
+    miss(file, sheet && document.readyState !== "complete");
   }, true);
   window.addEventListener("unhandledrejection", function (event) {
-    if (LOAD.test(String((event.reason && event.reason.message) || ""))) miss(false);
+    var gone = named(event.reason);
+    if (gone) miss(gone.file, false);
+  });
+  // A part that loads later and fails: the build tells of it here, also when
+  // the app catches the error itself.
+  window.addEventListener("vite:preloadError", function (event) {
+    var gone = named(event.payload);
+    if (gone) miss(gone.file, false);
   });
 })();

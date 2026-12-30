@@ -182,7 +182,9 @@ import {
   unionSelectionBox,
 } from "../selection/suite-selection-frame";
 import { isCopyDragEvent, useMoveModifierHeld } from "../selection/move-modifier";
+import type { GripPress } from "../selection/handle-pair";
 import { MoveGrip } from "../selection/move-grip";
+import { usePdfPickGrip } from "../selection/pdf-pick-grip";
 import {
   holdPick,
   holdPickOnEveryPage,
@@ -284,7 +286,7 @@ import { changeLayers, useLayers } from "../layers/layers-store";
 import { requestOpenComments } from "../comments/comments-store";
 import { styleForTool, textLineKind, useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
 import { turnPoint } from "../selection/rotation";
-import { RotationHandle } from "../selection/rotation-handle";
+import { RotationHandle, type HandleFrame } from "../selection/rotation-handle";
 import {
   SNAP_DISTANCE_PX,
   isSnappableStroke,
@@ -294,9 +296,12 @@ import {
   snapResize,
   strokeSnapBox,
   unionSnapBox,
+  withSquareGuide,
   type SnapBox,
   type SnapGuides,
 } from "../selection/mark-snapping";
+import { settleSquareResize, settlesSquare } from "../selection/square-resize";
+import { snapDrawToSquare, type SquareGate } from "@/vendor/survey-viewer/src/utils/squareSnap.js";
 import { SnapGuidesLayer } from "../selection/snap-guides-layer";
 import { isSnapToggleKey, writeMarkSnapping } from "../selection/mark-snapping";
 import {
@@ -490,7 +495,7 @@ import {
   smoothTrailPath,
   trailWidths,
 } from "./eraser-look";
-import { HOLD_TO_SHAPE_MS, HOLD_TO_SHAPE_STILL_PX, fitHeldStroke, heldShapePreview, type HeldShape } from "./hold-to-shape";
+import { fitHeldStroke, heldShapePreview, keepHeldShapeOnPage, watchForHold, type HeldShape } from "./hold-to-shape";
 import { adjustHeldShape } from "@/vendor/survey-viewer/src/utils/heldShapeAdjust.js";
 import { useDrawInputSettings } from "./draw-input-settings";
 import { isPalmContact } from "./stylus-palm-rejection";
@@ -2862,6 +2867,8 @@ function PageStrokeOverlay({
   );
   // Snapping (Survey): the guides showing what a dragged mark lined up with.
   const [snapGuides, setSnapGuides] = useState<SnapGuides | null>(null);
+  /** squareSnap.js's gate for the resize in hand (KAL-1061). */
+  const squareGateRef = useRef<SquareGate | null>(null);
   // Ctrl/Cmd held mid-move: the originals stay drawn and copies follow.
   const [copyDrag, setCopyDrag] = useState(false);
   // The mark under the pointer in Select or Pan gets Survey's blue glow.
@@ -3175,18 +3182,14 @@ function PageStrokeOverlay({
   const { stylusOnly, holdToShape } = useDrawInputSettings();
   const [smartInkFit, setSmartInkFit] = useState<HeldShape | null>(null);
   const smartInkFitRef = useRef<HeldShape | null>(null);
-  const smartInkTimerRef = useRef<number | null>(null);
-  const smartInkAnchorRef = useRef<{ x: number; y: number } | null>(null);
+  const smartInkWatchRef = useRef<ReturnType<typeof watchForHold> | null>(null);
   // The shape as it snapped and where the pen was then (page px). Moving on
   // after the snap reshapes it, as Drawboard does (Survey heldShapeAdjust.js).
   const smartInkBaseRef = useRef<{ fit: HeldShape; grab: { x: number; y: number } } | null>(null);
   const smartInkInterruptedRef = useRef(false);
   const clearSmartInk = useCallback(() => {
-    if (smartInkTimerRef.current !== null) {
-      window.clearTimeout(smartInkTimerRef.current);
-      smartInkTimerRef.current = null;
-    }
-    smartInkAnchorRef.current = null;
+    smartInkWatchRef.current?.stop();
+    smartInkWatchRef.current = null;
     smartInkBaseRef.current = null;
     smartInkFitRef.current = null;
     setSmartInkFit(null);
@@ -3721,6 +3724,39 @@ function PageStrokeOverlay({
     },
     [drawSnapPoints, pageKey, pageRect.h, pageRect.w, pageSizePt, showDrawSnap, visualScreenToLocalScale],
   );
+  // A Rectangle, an Ellipse or a Cloud whose sides come close settles on a
+  // square or circle as it is drawn (Survey's squareSnap.js, KAL-1061). Shift
+  // holds a hard square by itself; Alt or the snapping switch draws freely.
+  const settleDrawnSquare = useCallback(
+    (
+      tool: string | undefined,
+      start: StrokePoint | undefined,
+      point: StrokePoint,
+      e: Pick<PointerEvent, "pointerType" | "altKey" | "shiftKey">,
+    ): { point: StrokePoint; guides: SnapGuides | null } => {
+      const settles = tool === "shape-rect" || tool === "shape-ellipse" || tool === "shape-cloud";
+      if (!settles || !start || pageRect.w <= 0 || pageRect.h <= 0 || e.shiftKey || e.altKey || !readMarkSnapping()) {
+        return { point, guides: null };
+      }
+      const from = { x: start.xPct * pageRect.w, y: start.yPct * pageRect.h };
+      const settled = snapDrawToSquare(
+        from,
+        { x: point.xPct * pageRect.w, y: point.yPct * pageRect.h },
+        {
+          pageWidth: pageRect.w,
+          pageHeight: pageRect.h,
+          unitsPerPx: visualScreenToLocalScale,
+          coarse: e.pointerType === "touch" || e.pointerType === "pen",
+        },
+      );
+      if (!settled.square) return { point, guides: null };
+      return {
+        point: { ...point, xPct: settled.point.x / pageRect.w, yPct: settled.point.y / pageRect.h },
+        guides: withSquareGuide(null, { x1: from.x, y1: from.y, x2: settled.point.x, y2: settled.point.y }),
+      };
+    },
+    [pageRect.h, pageRect.w, visualScreenToLocalScale],
+  );
   // Ruler (Nightly): a pen or highlighter line started just outside one of
   // its long edges runs along that edge, so it comes out straight.
   const rulerEdgeRef = useRef<RulerEdge | null>(null);
@@ -3912,6 +3948,7 @@ function PageStrokeOverlay({
           }
         : null;
       setSnapGuides(null);
+      squareGateRef.current = null;
       if (!groupMoveRef.current || !(multi || nodes)) onSelectAnnotation(annotation.id);
       setTransformDragging(false);
       transformAnnotationRef.current = annotation;
@@ -4845,6 +4882,7 @@ function PageStrokeOverlay({
         const snapping = snap?.box && snap.targets.length > 0 && !e.altKey && readMarkSnapping();
         const threshold = SNAP_DISTANCE_PX * visualScreenToLocalScale;
         let guides: SnapGuides | null = null;
+        let held = { heldX: false, heldY: false };
         if (snapping && transform.kind === "move") {
           const snapped = snapMove(snap.box!, transform.dx, transform.dy, snap.targets, threshold);
           transform = { kind: "move", dx: snapped.dx, dy: snapped.dy };
@@ -4876,6 +4914,24 @@ function PageStrokeOverlay({
             scaleY: across !== null && (handle === "ml" || handle === "mr") ? across : snapped.scaleY,
           };
           guides = snapped.guides;
+          held = snapped;
+        }
+        if (
+          transform.kind === "resize" &&
+          transformSession.mode === "resize" &&
+          !e.shiftKey && !e.altKey && readMarkSnapping() &&
+          settlesSquare(transformSession.initialStroke)
+        ) {
+          const settled = settleSquareResize(transformSession, transform, squareGateRef, {
+            pageWidth: pageRect.w,
+            pageHeight: pageRect.h,
+            unitsPerPx: visualScreenToLocalScale,
+            coarse: e.pointerType === "touch" || e.pointerType === "pen",
+            heldX: held.heldX,
+            heldY: held.heldY,
+          });
+          transform = settled.transform;
+          guides = withSquareGuide(guides, settled.square);
         }
         const group = groupMoveRef.current;
         const bounds = group ? group.bounds : movingBounds(transformSession.initialStroke);
@@ -4960,10 +5016,12 @@ function PageStrokeOverlay({
       if (activeLiveStroke.shapeTool) {
         if (!shapePressDrags(e)) return;
         setShapeConstrain(!snapsNow && e.shiftKey);
-        onStrokePoint(snapsNow ? snapPoint(activeLiveStroke.points[0] ?? null, point, e) : point, e.pointerId);
+        const settled = settleDrawnSquare(activeLiveStroke.shapeTool, activeLiveStroke.points[0], point, e);
+        setSnapGuides(settled.guides);
+        onStrokePoint(snapsNow ? snapPoint(activeLiveStroke.points[0] ?? null, point, e) : settled.point, e.pointerId);
         return;
       }
-      const samples = addFreehandSamples(e.nativeEvent, activeLiveStroke, point);
+      addFreehandSamples(e.nativeEvent, activeLiveStroke, point);
       pointCounterRef.current += 1;
       if (pointCounterRef.current % POINT_LOG_EVERY_N === 0) {
         console.log("[draw:canvas:stroke-point]", {
@@ -4983,29 +5041,26 @@ function PageStrokeOverlay({
           setSmartInkFit(next);
         }
       } else if (holdToShape && !smartInkInterruptedRef.current && !rulerEdgeRef.current && pageRect.w > 0 && pageRect.h > 0) {
-        const anchor = smartInkAnchorRef.current;
-        if (!anchor || samples.some((sample) =>
-          Math.hypot(sample.clientX - anchor.x, sample.clientY - anchor.y) >= HOLD_TO_SHAPE_STILL_PX
-        )) {
-          clearSmartInk();
-          smartInkAnchorRef.current = { x: e.clientX, y: e.clientY };
-          smartInkTimerRef.current = window.setTimeout(() => {
-            smartInkTimerRef.current = null;
-            const current = liveStrokeRef.current;
-            if (!current || current.pointerId !== e.pointerId || current.pageKey !== pageKey) return;
-            const points = current.points.map((pt) => ({ x: pt.xPct * pageRect.w, y: pt.yPct * pageRect.h }));
-            const fit = fitHeldStroke(points);
-            const grab = points.at(-1);
-            smartInkBaseRef.current = fit && grab ? { fit, grab } : null;
-            smartInkFitRef.current = fit;
-            setSmartInkFit(fit);
-          }, HOLD_TO_SHAPE_MS);
-        }
+        smartInkWatchRef.current ??= watchForHold(() => {
+          const current = liveStrokeRef.current;
+          if (!current || current.pointerId !== e.pointerId || current.pageKey !== pageKey) return false;
+          const points = current.points.map((pt) => ({ x: pt.xPct * pageRect.w, y: pt.yPct * pageRect.h }));
+          const fit = keepHeldShapeOnPage(
+            fitHeldStroke(points, { scale: 1 / visualScreenToLocalScale }), pageRect.w, pageRect.h);
+          const grab = points.at(-1);
+          if (!fit || !grab) return false;
+          smartInkBaseRef.current = { fit, grab };
+          smartInkFitRef.current = fit;
+          setSmartInkFit(fit);
+          return true;
+        });
+        smartInkWatchRef.current.move(e.clientX, e.clientY);
       }
     },
     [
       addFreehandSamples,
       annotations,
+      settleDrawnSquare,
       snapPoint,
       snapsNow,
       clientToPercent,
@@ -5277,17 +5332,15 @@ function PageStrokeOverlay({
       } catch {
         /* ignore */
       }
-      const anchor = smartInkAnchorRef.current;
-      const snappedFit = holdToShape && (smartInkBaseRef.current || (anchor &&
-        Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) < HOLD_TO_SHAPE_STILL_PX))
-        ? smartInkFitRef.current : null;
+      const snappedFit = holdToShape ? smartInkFitRef.current : null;
       clearSmartInk();
       if (activeLiveStroke.shapeTool) {
         const released = eventToPercent(e);
         const end = released && snapsNow
           ? snapPoint(activeLiveStroke.points[0] ?? null, released, e)
-          : released;
+          : released && settleDrawnSquare(activeLiveStroke.shapeTool, activeLiveStroke.points[0], released, e).point;
         showDrawSnap(null);
+        setSnapGuides(null);
         setShapeConstrain(false);
         const dragged = shapePressDrags(e);
         shapePressRef.current = null;
@@ -5363,7 +5416,7 @@ function PageStrokeOverlay({
         });
         onStrokeEnd(e.pointerId, (stroke) => {
           const style = { color: baseStyle.color, widthPx: baseStyle.widthPx, lineStyle: "solid" } as const;
-          const shapeStroke = snappedFit.kind === "triangle"
+          const shapeStroke = "vertices" in snappedFit
             ? pathDraftStroke({
                 draft: { tool: "shape-polygon", points: snappedFit.vertices.map(toPercent) },
                 frame: { width: pageRect.w, height: pageRect.h },
@@ -5431,6 +5484,7 @@ function PageStrokeOverlay({
       showDrawSnap,
       shapePressDrags,
       pageSizePt,
+      settleDrawnSquare,
       snapPoint,
       snapsNow,
       beginTextEdit,
@@ -6615,7 +6669,12 @@ function PageStrokeOverlay({
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [heldPointerId]);
   const [textRangeHeld, setTextRangeHeld] = useState(false);
-  const selectionGesture = (transformSession !== null && transformDragging) || movedWithNodes || pdfPick.dragging || textRangeHeld;
+  const pdfGrip = usePdfPickGrip(walkthroughId, pageKey, (clientX, clientY) => {
+    const at = svgRef.current ? clientPointInSvg(svgRef.current, clientX, clientY) : null;
+    return at && { x: at.x / pageRect.w, y: at.y / pageRect.h };
+  });
+  const selectionGesture =
+    (transformSession !== null && transformDragging) || movedWithNodes || pdfPick.dragging || pdfGrip.dragging || textRangeHeld;
   // Survey w58: Cmd / Ctrl held hides the resize grabbers (rotate stays),
   // never pulling one out from under a resize already in progress.
   const modifierMove =
@@ -6806,6 +6865,53 @@ function PageStrokeOverlay({
   const gripBounds = gripShown
     ? modifierMoveZone(zoneBoxes, visualScreenToLocalScale, { minScreenPx: 0, padScreenPx: 0 })
     : null;
+  // The grip stands beside the turn handle, which draws both (KAL-1063). A
+  // pick with no turn handle has the grip alone.
+  const drawnGrip: GripPress | null = gripBounds
+    ? {
+        onPointerDown: (event) => {
+          const lead = zoneMarks[0];
+          if (event.button !== 0 || !lead) return;
+          beginTransform(event, lead, "move");
+          // The grip only moves: two taps on it never open a text box.
+          clearTouchTextTap();
+        },
+        onPointerMove: (event) => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>),
+        onPointerUp: (event) => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>),
+        onPointerCancel: (event) => handlePointerCancel(event),
+      }
+    : null;
+  // Several of the PDF's own marks and no drawing: this layer has their frame, so it has their grip.
+  const pdfGripShown = Boolean(
+    !drawnGrip && gripKind && isSelectTool && canSelect && selectedAnnotationIds.size === 0 && groupAllowed.rotate,
+  );
+  const grip = drawnGrip ?? (pdfGripShown ? pdfGrip.press : null);
+  const markHandlesShown = Boolean(
+    showsPick &&
+      canEditSelected &&
+      selectedAnnotation &&
+      selectedBBox &&
+      !selectedLocked &&
+      !suiteGroup &&
+      !pinDotOnly &&
+      selectedAnnotation.id !== textEdit?.annotationId,
+  );
+  const counterHandleShown = Boolean(
+    showsPick && canEditSelected && selectedAnnotation && selectedStroke?.counter && pinDotOnly && !selectedLocked && !suiteGroup,
+  );
+  const markTurns = !(selectedStroke?.textMarkup || selectedStroke?.text?.kind === "callout" || selectedPoly || selectedLine);
+  const groupHandlesShown = Boolean(showsPick && canSelect && paddedGroupBox && groupCenter && groupHandleSpec);
+  const turnHandleShown =
+    counterHandleShown || (markHandlesShown && markTurns) || (groupHandlesShown && groupAllowed.rotate);
+  const handleFrame = (box: { left: number; top: number; width: number; height: number }, offset: number): HandleFrame => ({
+    top: { x: box.left + box.width / 2, y: box.top },
+    bottom: { x: box.left + box.width / 2, y: box.top + box.height },
+    offset,
+    scale: visualScreenToLocalScale,
+    handleScale,
+    phone: phoneLook,
+    hidden: selectionGesture,
+  });
   // A press on the rotate grabber where it lies over a picked mark itself
   // (a tiny mark zoomed out) moves the pick while the key is held.
   const rotatePressOnMark = (event: ReactPointerEvent<HTMLElement>) => {
@@ -7861,6 +7967,9 @@ function PageStrokeOverlay({
           width={pageRect.w}
           height={pageRect.h}
           scale={handleScale}
+          screenScale={visualScreenToLocalScale}
+          phone={phoneLook}
+          grip={grip}
           hidden={selectionGesture}
           toPage={(clientX, clientY) => (svgRef.current ? clientPointInSvg(svgRef.current, clientX, clientY) : null)}
           pressOnMark={rotatePressOnMark}
@@ -7961,7 +8070,7 @@ function PageStrokeOverlay({
           {selectedPoly && vertexMenuLive ? (
             <VertexMenu poly={selectedPoly} pick={vertexPick} selectionTarget={() => selectionFrameRef.current} />
           ) : null}
-          {selectedStroke?.textMarkup || selectedStroke?.text?.kind === "callout" || selectedPoly || selectedLine ? null : (
+          {!markTurns ? null : (
           <RotationHandle
             angle={frameAngle}
             onAngle={angle => {
@@ -7975,18 +8084,12 @@ function PageStrokeOverlay({
             data-suite-handle=""
             className="selection-handle-hit"
             placeKey={rotatePlaceKey(paddedSelectedBBox!, frameAngle)}
-            styleAt={(above) => ({
-              ...rotateHandleStyle(
-                framePoint({
-                  x: paddedSelectedBBox!.left + paddedSelectedBBox!.width / 2,
-                  // KAL-968 (Drawboard): the rotate grabber hangs below the frame.
-                  y: above
-                    ? paddedSelectedBBox!.top - selectedRotationOffset
-                    : paddedSelectedBBox!.top + paddedSelectedBBox!.height + selectedRotationOffset,
-                }),
-                handleScale,
-                rotateLook,
-              ),
+            // KAL-968 (Drawboard): it hangs below the frame.
+            frame={handleFrame(paddedSelectedBBox!, selectedRotationOffset)}
+            toPage={framePoint}
+            grip={grip}
+            styleAt={(point) => ({
+              ...rotateHandleStyle(point, handleScale, rotateLook),
               ...(selectionGesture ? { opacity: 0 } : null),
             })}
             onPointerDown={(event) => {
@@ -8071,17 +8174,10 @@ function PageStrokeOverlay({
               data-suite-handle=""
               className="selection-handle-hit"
               placeKey={rotatePlaceKey(paddedGroupBox, 0)}
-              styleAt={(above) => ({
-                ...rotateHandleStyle(
-                  {
-                    x: paddedGroupBox.left + paddedGroupBox.width / 2,
-                    y: above
-                      ? paddedGroupBox.top - groupHandleSpec.rotationOffset
-                      : paddedGroupBox.top + paddedGroupBox.height + groupHandleSpec.rotationOffset,
-                  },
-                  handleScale,
-                  groupRotateLook,
-                ),
+              frame={handleFrame(paddedGroupBox, groupHandleSpec.rotationOffset)}
+              grip={grip}
+              styleAt={(point) => ({
+                ...rotateHandleStyle(point, handleScale, groupRotateLook),
                 ...(selectionGesture ? { opacity: 0 } : null),
               })}
               onPointerDown={(event) => {
@@ -8147,23 +8243,14 @@ function PageStrokeOverlay({
           }}
         />
       ) : null}
-      {gripBounds ? (
+      {drawnGrip && gripBounds && !turnHandleShown ? (
         <MoveGrip
+          {...drawnGrip}
           bounds={gripBounds}
           scale={visualScreenToLocalScale}
           handleScale={handleScale}
           phone={phoneLook}
           hidden={selectionGesture}
-          onPointerDown={(event) => {
-            const lead = zoneMarks[0];
-            if (event.button !== 0 || !lead) return;
-            beginTransform(event, lead, "move");
-            // The grip only moves: two taps on it never open a text box.
-            clearTouchTextTap();
-          }}
-          onPointerMove={(event) => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
-          onPointerUp={(event) => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
-          onPointerCancel={(event) => handlePointerCancel(event)}
         />
       ) : null}
       {moveZone ? (
