@@ -150,3 +150,20 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 });
+
+describe("Side panel buttons work with one press (KAL-1065)", () => {
+  it("lets their press through while a menu's field has focus", () => {
+    for (const file of ["floor-rail.tsx", "pin-layer/global-workspace-rail.tsx"]) {
+      expect(readFileSync(join(__dirname, file), "utf8"), file).toMatch(
+        /aria-label=\{tab\.label\}\s+aria-pressed=\{isOpen\}[\s\S]{0,260}data-dismiss-opener="true"/,
+      );
+    }
+  });
+
+  it("and so does every tool button's", () => {
+    const toolbar = readFileSync(join(__dirname, "viewer-toolbar.tsx"), "utf8");
+    const tools = toolbar.match(/<button\b[\s\S]*?>\n/g)!.filter((button) => /data-tool=|activeGroup === "\w+"\}/.test(button) && !button.includes("Back to tool groups"));
+    expect(tools.length).toBeGreaterThanOrEqual(9);
+    for (const button of tools) expect(button).toContain('data-tool-switch="true"');
+  });
+});

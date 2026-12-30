@@ -2,6 +2,7 @@ import { LineCapStyle, PDFArray, PDFDict, PDFName, PDFRef, degrees, rgb } from "
 import type { PDFDocument, PDFPage } from "pdf-lib";
 import { clearCutPages, dropPointersToCutPages } from "@/vendor/survey-viewer/src/utils/pdfCutPages.js";
 import { drawPaperOnPdfPage, pagePaperMarks } from "@/vendor/survey-viewer/src/utils/blankPagePaper.js";
+import { keepLayers, noteLayers } from "@/vendor/survey-look/pdfOwnPictures.js";
 import {
   addedPages,
   blankPageSizePt,
@@ -69,6 +70,8 @@ export function resolveExportPageRotations(
   );
 }
 
+const LAYER_PARTS = { PDFArray, PDFDict, PDFName };
+
 /** Where each added page landed, and which file page a copy was copied from. */
 export type PlacedExportPages = Map<number, { at: number; copyOf?: number }>;
 
@@ -110,7 +113,10 @@ export async function appendAddedExportPages(
       drawPagePaper(pdfDoc.addPage(turned ? [height, width] : [width, height]), added.paper);
       placed.set(added.pageIndex, { at: pdfDoc.getPageCount() - 1 });
     } else {
+      // The copy keeps the layers its maker switched off switched off.
+      noteLayers(LAYER_PARTS, pdfDoc);
       const [copy] = await pdfDoc.copyPages(pdfDoc, [added.sourcePageIndex]);
+      keepLayers(LAYER_PARTS, pdfDoc);
       pdfDoc.addPage(copy);
       placed.set(added.pageIndex, { at: pdfDoc.getPageCount() - 1, copyOf: added.sourcePageIndex });
     }

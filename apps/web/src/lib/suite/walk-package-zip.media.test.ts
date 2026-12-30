@@ -122,4 +122,15 @@ describe("Send to Plot carries a device's recordings (#742)", () => {
     expect(mediaLeftOut).toBe(1);
     expect(pkg.notes?.join(" ")).toContain("1 recording would make this file too big to open in Plot");
   }, 30_000);
+
+  it("leaves out the videos that would make the file too big, never a photo that fits", async () => {
+    const big = new Uint8Array(80 * 1024 * 1024);
+    const one = (id: string, kind: "photo" | "video") => ({ id, nodeId: "n1", kind, capturedAtMs: 0, storagePath: `u/${id}.${kind === "video" ? "mp4" : "jpg"}` });
+    const { package: pkg, mediaLeftOut } = await writeWalkPackageZip(input({
+      media: [one("v-1", "video"), one("v-2", "video"), one("p-1", "photo")], download: async (path) => (path.endsWith(".mp4") ? big : PNG),
+    }));
+    expect(pkg.media.map(({ mediaId }) => mediaId)).toEqual(["p-1", "v-1"]);
+    expect(mediaLeftOut).toBe(1);
+    expect(pkg.notes?.join(" ")).toContain("1 photo or video would make this file too big to open in Plot, so it is left out. It stays in Walkthru.");
+  }, 30_000);
 });

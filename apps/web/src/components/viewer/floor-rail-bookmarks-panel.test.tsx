@@ -87,7 +87,8 @@ function renderPanel(onJump = vi.fn(), pages = entries, pdfCache = new Map()) {
   return onJump;
 }
 
-const openCreate = () => fireEvent.click(screen.getByRole("button", { name: "Add bookmark" }));
+// The header's +. An empty panel shows a second "Add bookmark" under its words.
+const openCreate = () => fireEvent.click(screen.getAllByRole("button", { name: "Add bookmark" })[0]);
 const openNewFolder = () => {
   openCreate();
   fireEvent.click(screen.getByText("New folder"));

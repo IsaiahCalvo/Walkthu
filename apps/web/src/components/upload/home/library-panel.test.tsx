@@ -113,7 +113,7 @@ it("keeps a change made with no connection and says it is waiting", async () => 
     await new Promise((done) => setTimeout(done, 60));
   });
   expect(screen.getByText("Clock")).toBeTruthy();
-  expect(screen.getByTestId("library-status").textContent).toBe("No connection. 1 change will sync when you are back online.");
+  expect(screen.getByTestId("library-status").textContent).toBe("Offline. 1 change waiting.");
 });
 
 it("shows the Company library to a member, who may add but not rename others' entries", async () => {
