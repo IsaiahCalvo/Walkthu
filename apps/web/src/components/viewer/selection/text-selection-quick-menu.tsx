@@ -73,7 +73,17 @@ export function TextSelectionQuickMenu({
   useEffect(() => {
     let down: { x: number; y: number; key: string; onPage: boolean } | null = null;
     let timer = 0;
+    // Two fingers zoom, and a zoom keeps the words and their menu.
+    const fingers = new Set<number>();
     const onDown = (event: PointerEvent) => {
+      if (event.pointerType === "touch") {
+        if (event.isPrimary) fingers.clear();
+        fingers.add(event.pointerId);
+        if (fingers.size > 1) {
+          down = null;
+          return;
+        }
+      }
       if (event.button === 2 || menuRef.current?.contains(event.target as Node)) return;
       const viewer = (event.target as Element | null)?.closest?.("[data-survey-page-engine]");
       down = {
@@ -87,18 +97,19 @@ export function TextSelectionQuickMenu({
     const onUp = (event: PointerEvent) => {
       const start = down;
       down = null;
-      setPressing(false);
+      fingers.delete(event.pointerId);
+      setPressing(fingers.size > 0);
       if (!start?.key) return;
-      const moved =
-        event.type === "pointerup" && Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX;
-      if (moved) return;
+      const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX;
+      // Cancelled: the browser took the press for a scroll.
+      if (moved || event.type !== "pointerup") return;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         if (!ownRange(owner) || keyRef.current !== start.key) return;
         setDismissed(start.key);
         // A plain click on blank paper, or beside the page, lets the words go
         // as in Survey. A tool bar click keeps them: it marks them.
-        if (start.onPage && event.type === "pointerup") window.getSelection()?.removeAllRanges();
+        if (start.onPage) window.getSelection()?.removeAllRanges();
       }, 60);
     };
     const onContextMenu = (event: MouseEvent) => {

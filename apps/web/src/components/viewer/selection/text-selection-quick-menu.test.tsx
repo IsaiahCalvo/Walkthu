@@ -100,3 +100,20 @@ it("stays away from another walk's words", () => {
   pick();
   expect(menu()).toBeNull();
 });
+
+it("keeps the words and their menu when two fingers zoom", () => {
+  mount();
+  pick();
+  const finger = (type: string, pointerId: number) =>
+    act(() => void fireEvent(document.body, Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX: 10, clientY: 10 }), {
+      pointerType: "touch", pointerId, isPrimary: pointerId === 1,
+    })));
+  finger("pointerdown", 1);
+  finger("pointerdown", 2);
+  expect(menu()).toBeNull();
+  finger("pointerup", 1);
+  finger("pointerup", 2);
+  act(() => void vi.advanceTimersByTime(80));
+  expect(menu()!.dataset.visible).toBe("true");
+  expect(window.getSelection()!.toString()).toBe("SHEET ONE");
+});
