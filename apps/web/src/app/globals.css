@@ -274,6 +274,13 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --text-2: var(--text-secondary);
   --text-3: var(--text-muted);
   --text-disabled: var(--text-off);
+  --disabled-fill: var(--surface-2);
+  --accent-soft: var(--accent-bg);
+  --accent-soft-strong: color-mix(in srgb, var(--accent) 22%, transparent);
+  --shadow-color: rgba(0, 0, 0, 0.34);
+  --success: var(--ok);
+  --warning: var(--warn);
+  --radius-dialog: 10px;
   --danger: var(--destructive);
   --font-ui: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --ink-ring: rgba(255, 255, 255, 0.22);

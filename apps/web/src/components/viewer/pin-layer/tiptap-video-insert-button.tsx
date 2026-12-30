@@ -107,7 +107,7 @@ export function TipTapVideoInsertButton({ editor }: TipTapVideoInsertButtonProps
                 handleCancel();
               }
             }}
-            className={`h-7 rounded border border-[var(--divider-on-surface-quiet)] bg-[var(--surface)] px-2 text-[12px] text-[var(--text-on-surface)] outline-none ${FIELD_FOCUS}`}
+            className={`h-7 rounded border border-[var(--divider-on-surface-quiet)] bg-[var(--bg-elev-1)] px-2 text-[12px] text-[var(--text-on-surface)] outline-none ${FIELD_FOCUS}`}
           />
           {videoError && (
             <span role="alert" className="text-[11px] text-[var(--danger-text)]">

@@ -74,7 +74,7 @@ function PickedNodeControls({
       </button>
       <span
         aria-hidden="true"
-        className="h-4 w-px shrink-0 bg-[var(--border-subtle)]"
+        className="h-4 w-px shrink-0 bg-[var(--border-2)]"
       />
       <span className="shrink-0 text-[11px] text-[var(--text-secondary)]">
         Category
