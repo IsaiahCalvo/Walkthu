@@ -41,7 +41,8 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:4173
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
       NEXT_PUBLIC_SUPABASE_DB_SCHEMA: walkthru
-      NEXT_PUBLIC_RELEASE_CHANNEL: nightly
+      # The live app, not Nightly.
+      NEXT_PUBLIC_RELEASE_CHANNEL: stable
       NEXT_PUBLIC_APP_URL: http://127.0.0.1:4173
     steps:
       - uses: actions/checkout@v6

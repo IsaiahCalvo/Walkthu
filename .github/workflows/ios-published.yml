@@ -15,7 +15,7 @@ on:
     inputs:
       channel:
         type: choice
-        options: [nightly, production]
+        options: [production, nightly]
       mac:
         description: Which of GitHub's Macs to wait for. Pick the other when one has none free.
         type: choice
