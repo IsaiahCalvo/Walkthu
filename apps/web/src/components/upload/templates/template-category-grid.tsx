@@ -524,6 +524,7 @@ function TemplateCategoryRow({
       className={`group relative flex min-w-0 items-center text-left transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] ${phone ? "min-h-11 pl-1.5 pr-1" : "min-h-10 gap-1.5 pl-2 pr-1.5 pointer-coarse:min-h-12"} ${renaming ? "py-1.5" : ""} ${
         active ? "bg-[var(--bg-elev-3)]" : "bg-[var(--paper)]"
       }`}
+      data-held-menu=""
       onContextMenu={
         onOpenMenu && !renaming
           ? (event) => {

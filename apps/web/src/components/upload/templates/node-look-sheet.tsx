@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { PhoneSheet } from "@/components/phone-sheet";
 import { buttonClass } from "@/components/dialog-look";
 import { MOTION_MS, prefersReducedMotion } from "@/lib/motion";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 export const NOTHING_TO_SAVE_REASON = "Nothing to save yet. Change the look first.";
 
@@ -106,7 +107,7 @@ export function NodeLookSheet({
             : undefined
         }
       >
-        {pending ? "Saving…" : "Save"}
+        <BusyLabel busy={pending} doing="Saving…">Save</BusyLabel>
       </button>
     </>
   );

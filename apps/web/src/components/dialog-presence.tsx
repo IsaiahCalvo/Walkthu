@@ -6,6 +6,7 @@ import { useBackLayer } from "@/lib/back-layer";
 import { useModalTrap } from "@/lib/dialog-focus";
 import { registerModalLayer } from "@/lib/dismiss-rules";
 import { useExitCopyRef } from "@/lib/exit-copy";
+import { useDialogGrow } from "@/vendor/survey-viewer/src/hooks/useDialogGrow.js";
 
 /**
  * The one dialog scrim, and the dialog shell's rules with it (Survey's
@@ -24,6 +25,9 @@ import { useExitCopyRef } from "@/lib/exit-copy";
  *   backNavigation.js): `onBack`, else `onClose`, never while `busy` (the
  *   layer then stays, and the next back asks again). Without it, Back showed
  *   Home with the walkthrough's dialog still on top (KAL-1048).
+ * - A card that gets taller or shorter (a message comes) glides there with its
+ *   buttons (Survey's useDialogGrow). A card with a glide of its own inside
+ *   says so with data-own-glide.
  */
 export function DialogScrim({
   className = "",
@@ -41,10 +45,13 @@ export function DialogScrim({
   ref?: Ref<HTMLDivElement>;
 }) {
   const scrim = useRef<HTMLDivElement | null>(null);
+  const card = useRef<HTMLElement | null>(null);
   const exitRef = useExitCopyRef<HTMLDivElement>("dialog", ref);
   const setRef = useCallback(
     (node: HTMLDivElement | null) => {
       scrim.current = node;
+      const inside = node?.firstElementChild;
+      card.current = inside instanceof HTMLElement && !inside.hasAttribute("data-own-glide") ? inside : null;
       exitRef(node);
     },
     [exitRef],
@@ -59,6 +66,7 @@ export function DialogScrim({
     busyRef.current = busy;
   }, [onBack, onClose, busy]);
   useModalTrap(scrim);
+  useDialogGrow(card, true);
   const ownsEscape = Boolean(onClose);
   useEffect(
     () =>

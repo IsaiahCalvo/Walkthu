@@ -267,6 +267,7 @@ function CommentItem({ comment, people, peopleById, mine, canWrite, onReply, onR
     <div
       className={`comments-item${editing ? " is-editing" : ""}`}
       data-comment-id={id}
+      data-held-menu=""
       onContextMenu={(event) => {
         const point = editing ? null : listMenuPointFrom(event);
         if (point) setMenuPoint(point);

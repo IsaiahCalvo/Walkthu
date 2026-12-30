@@ -15,6 +15,7 @@ import { HomeDialog } from "./home-dialog";
 import { HomeIcon } from "./home-icons";
 import { loadMyCompany, readProjectSettings, saveProjectSettings } from "./project-data";
 import { signPaths, signedUrl } from "./project-photos-data";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 const FIELD_NAME = "text-[12px] font-semibold text-[var(--ink-soft)]";
 const COVER_BUTTON =
@@ -155,8 +156,7 @@ export function ProjectSettingsDialog({ project, onClose, onSaved }: {
             <button type="button" className={buttonClass("ghost")} disabled={busy} onClick={onClose}>{project.role === "viewer" ? "Close" : "Cancel"}</button>
             {project.role === "viewer" ? null : (
               <button type="submit" className={buttonClass("primary")} disabled={busy || !row || Boolean(problem)} aria-busy={busy || undefined}>
-                {busy ? <Spinner size={11} /> : null}
-                {busy ? "Saving…" : "Save"}
+                <BusyLabel busy={busy} doing="Saving…">Save</BusyLabel>
               </button>
             )}
           </>

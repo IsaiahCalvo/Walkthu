@@ -21,6 +21,7 @@ import {
   previousRecordingIndex,
   sectionsForMeetingNotes,
 } from "./global-workspace-model";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -190,7 +191,7 @@ export function GlobalWorkspaceMeetingNotesTab({
                     disabled={savingMeetingNotes}
                     className="rounded bg-[var(--accent)] px-2 py-1 text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-60"
                   >
-                    {savingMeetingNotes ? "Saving" : "Save"}
+                    <BusyLabel busy={savingMeetingNotes} doing="Saving">Save</BusyLabel>
                   </button>
                 </>
               ) : (

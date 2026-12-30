@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/dialog-look";
-import { Spinner } from "@/components/spinner";
 import { fetchJobFile } from "@/lib/suite/job-file";
 import { makeProjectJobFile } from "@/lib/suite/project-job-file";
 import { serverReached } from "@/lib/server-watch";
@@ -14,6 +13,7 @@ import { PlaceholderRows } from "./projects-panel-parts";
 import { HomeDialog } from "./home-dialog";
 import type { HomeToastInput } from "./home-toast";
 import { readProjectWalks } from "./project-data";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 export type SendApp = "survey" | "plot";
 export const APP_NAMES: Record<SendApp, string> = { survey: "Survey", plot: "Plot" };
@@ -116,7 +116,7 @@ export function SendProjectDialog({ project, app, toast, onClose }: {
         <>
           <button type="button" className={buttonClass("ghost")} disabled={busy} onClick={onClose}>Cancel</button>
           <button type="submit" className={buttonClass("primary")} disabled={busy || (!walk && !whole)} aria-busy={busy || undefined}>
-            {busy ? <Spinner size={11} /> : null}{busy ? "Sending…" : "Send"}
+            <BusyLabel busy={busy} doing="Sending…">Send</BusyLabel>
           </button>
         </>
       }

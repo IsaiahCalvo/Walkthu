@@ -95,6 +95,7 @@ const MarkupRowButton = memo(
         type="button"
         className="markups-panel__row"
         data-markup-row={row.id}
+        data-held-menu=""
         onClick={(event) => {
           const toggles = event.metaKey || event.ctrlKey;
           openRow.current(row, { add: toggles || event.shiftKey, toggle: toggles });

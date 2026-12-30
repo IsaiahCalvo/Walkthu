@@ -14,6 +14,7 @@ import { MultiDeviceSession } from "./multi-device-session";
 import { TimedTranscript } from "./global-workspace-transcript";
 import type { GlobalWorkspaceAudioTabState } from "./use-global-workspace-audio";
 import { TryAgainButton } from "@/components/try-again-button";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 const STATUS_LABEL: Record<AudioTranscriptionStatus, string> = {
   not_started: "Not started",
@@ -336,7 +337,7 @@ export function GlobalWorkspaceAudioTab({
                   disabled={savingTranscript}
                   className="rounded bg-[var(--accent)] px-2 py-1 text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-60"
                 >
-                  {savingTranscript ? "Saving" : "Save"}
+                  <BusyLabel busy={savingTranscript} doing="Saving">Save</BusyLabel>
                 </button>
               </div>
             ) : canEditTranscript && !transcriptTextError ? (

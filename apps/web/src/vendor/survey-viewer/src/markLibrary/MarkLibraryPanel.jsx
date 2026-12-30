@@ -63,6 +63,7 @@ import {
 } from './markLibraryModel.js';
 import './MarkLibraryPanel.css';
 import { loadFailedWords } from '../utils/loadFailedWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 const LAYOUTS = [
   { id: 'large', label: 'Large grid' },
@@ -133,6 +134,7 @@ function LibraryTile({
     <div
       className={`mark-library__tile mark-library__tile--${layout}${armed ? ' is-armed' : ''}${selected ? ' is-selected' : ''}`}
       data-mark-library-item={item.id}
+      data-held-menu=""
       onContextMenu={(event) => { event.preventDefault(); onMenu(item, { x: event.clientX, y: event.clientY }); }}
     >
       <button
@@ -405,6 +407,7 @@ export default function MarkLibraryPanel({ phone = false, headActionsHost = null
   });
 
   const status = stampsTab ? 'ready' : bucket.status;
+  useLoadAgainWhenBack(status === 'error', () => void markLibraryStore.refresh());
   const libraryLoading = status === 'loading' || status === 'idle';
   const libraryEmpty = !stampsTab && status === 'ready' && items.length === 0;
   const emptyText = (() => {

@@ -633,6 +633,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                     "data-archive-kind": entry.kind,
                     "aria-pressed": isPicked,
                     onClick: onRowClick(entry),
+                    "data-held-menu": "",
                     onContextMenu: onRowMenu(entry),
                     onMouseDown: (event: MouseEvent) => { if (event.shiftKey || event.metaKey || event.ctrlKey) event.preventDefault(); },
                   };

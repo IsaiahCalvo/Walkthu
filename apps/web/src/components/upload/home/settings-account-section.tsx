@@ -48,6 +48,7 @@ import {
   SettingsSectionHead,
 } from "./settings-row-primitives";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 /**
  * Walkthru keeps one display name; Survey's Profile shows it as First name
@@ -335,7 +336,7 @@ export function AccountSection({
           {profileNote ? <p role="status" className="mt-3 text-[12px] text-[var(--text-2)]">{profileNote}</p> : null}
           <div className="mt-5 flex gap-2">
             <button type="submit" disabled={!profileChanged || profilePending} aria-busy={profilePending || undefined} className={SETTINGS_BUTTON_PRIMARY}>
-              {profilePending ? "Saving…" : "Save changes"}
+              <BusyLabel busy={profilePending} doing="Saving…">Save changes</BusyLabel>
             </button>
             <button type="button" disabled={profilePending} onClick={() => setEditing(false)} className={SETTINGS_BUTTON}>
               Cancel
@@ -453,7 +454,7 @@ export function AccountSection({
               data-plain-states
               className={SETTINGS_DANGER_SM}
             >
-              {deletePending ? "Deleting account…" : "Delete account"}
+              <BusyLabel busy={deletePending} doing="Deleting account…">Delete account</BusyLabel>
             </button>
           </PrefRow>
           {deleteError ? (

@@ -122,6 +122,7 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
     <div
       className={`${ROW} ${type ? "pl-[34px]!" : ""} ${menu?.row?.id === entry.id ? "bg-[var(--bg-elev-2)]" : ""}`}
       data-library-entry={entry.id}
+      data-held-menu=""
       onContextMenu={(event) => {
         event.preventDefault();
         openMenu(entry, { x: event.clientX, y: event.clientY, touch: phone, fromPointer: true });

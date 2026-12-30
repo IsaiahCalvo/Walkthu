@@ -42,6 +42,7 @@ import {
   PICK_ON, buttonClass } from "../home/home-control-classes";
 import { SortableRow, SortableRows } from "../home/home-sortable";
 import { ClearSearch } from "@/components/clear-search";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 /** A description is one line under the template's name. */
 export const MAX_TEMPLATE_DESCRIPTION_LENGTH = 200;
@@ -272,8 +273,7 @@ export function CreateTemplateForm({
             // Busy keeps the button's size: the spinner takes the icon's place.
             className={buttonClass("primary")}
           >
-            {pending ? <BusySpinner /> : null}
-            {pending ? "Creating\u2026" : "Create"}
+            <BusyLabel busy={pending} doing="Creating…">Create</BusyLabel>
           </button>
         </div>
       </div>
@@ -637,6 +637,7 @@ function TemplateListItem({
   return (
     <div
       className="group relative min-w-0"
+      data-held-menu=""
       onContextMenu={
         showMenu
           ? (event) => {

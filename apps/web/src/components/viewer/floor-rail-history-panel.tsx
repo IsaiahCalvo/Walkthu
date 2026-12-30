@@ -32,6 +32,7 @@ import { historyPageNumbers, newestLifeLines, nodeIdOf, toFeedRow, type FeedRow,
 import { buildMarkupRows, markupKind, type MarkupRow } from "./markups/markups-model";
 import { useMarkupsSnapshot } from "./markups/markups-store";
 import { useSidePanelActionsHost } from "./side-panel-head";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 // Survey's History (RevisionsPanel.jsx) for a walk: its look, words, folding
 // and filters are Survey's own files; the lines come from the walk's
@@ -586,7 +587,7 @@ export function HistoryPanel({
         })}
         {older === "none" || rows === null ? null : (
           <button type="button" className="dh-more" disabled={older === "loading"} onClick={() => void loadOlder()}>
-            {older === "loading" ? "Loading…" : "Load older"}
+            <BusyLabel busy={older === "loading"} doing="Loading…">Load older</BusyLabel>
           </button>
         )}
       </div>

@@ -370,7 +370,7 @@ export function ProjectFiles({
               <li
                 key={entry.id}
                 className={`home-tile group ${isPicked ? "is-selected" : ""}`}
-                onContextMenu={selectMode ? undefined : (event) => {
+                data-held-menu="" onContextMenu={selectMode ? undefined : (event) => {
                   event.preventDefault();
                   rowMenu.open(entry, { x: event.clientX, y: event.clientY, touch: false });
                 }}
@@ -431,7 +431,7 @@ export function ProjectFiles({
                   >
                     <div
                       className="group relative grid"
-                      onContextMenu={selectMode ? undefined : (event) => {
+                      data-held-menu="" onContextMenu={selectMode ? undefined : (event) => {
                         event.preventDefault();
                         rowMenu.open(entry, { x: event.clientX, y: event.clientY, touch: false });
                       }}

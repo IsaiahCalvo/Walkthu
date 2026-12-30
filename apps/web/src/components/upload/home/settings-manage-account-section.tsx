@@ -10,6 +10,7 @@ import type { SettingsUser } from "./home-types";
 import { PlanPickerSection, type BillingCycle } from "./settings-plan-picker";
 import { UsagePanel } from "./settings-usage-panel";
 import { useSuiteCheckout, useSuitePlanLine, useSuitePlanSync, useTrialUsed } from "./use-suite-plan-sync";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 /** The plan by name, for the phone app (Survey's native-plan-status card). */
 function PlanName({ plan, company }: { plan: AccountPlan; company?: string }) {
@@ -154,7 +155,7 @@ export function ManageAccountSection({
             disabled={pending}
             className={buttonClass("accent-outline", "md")}
           >
-            {pending ? "Opening billing…" : "Manage Billing & Payments"}
+            <BusyLabel busy={pending} doing="Opening billing…">Manage Billing &amp; Payments</BusyLabel>
           </button>
         </div>
       ) : null}

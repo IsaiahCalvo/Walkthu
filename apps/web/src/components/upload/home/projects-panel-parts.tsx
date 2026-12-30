@@ -174,6 +174,7 @@ export function ProjectListPane({
                   <SwipeActionsRow actions={actions} disabled={selectMode || !swipe} onExplain={onExplain}>
                     <div
                       className="group relative flex items-center"
+                      data-held-menu=""
                       onContextMenu={menu ? (event) => {
                         event.preventDefault();
                         menu(entry, { x: event.clientX, y: event.clientY, touch: false });
