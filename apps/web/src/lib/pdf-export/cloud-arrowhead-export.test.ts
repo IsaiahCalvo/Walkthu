@@ -52,7 +52,8 @@ describe("clouds and line endings in exported PDFs", () => {
       lineStyle: "cloud",
       shape: { kind: "rect" },
     });
-    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Ink");
+    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Square");
+    expect(dict.lookup(PDFName.of("BE"), PDFDict).lookup(PDFName.of("S"))?.toString()).toBe("/C");
     expect((content.match(/ c\n/g) ?? []).length).toBeGreaterThan(20);
     // Crowns bulge past the corners, so the box is wider than the 400 pt shape.
     const rect = dict.lookup(PDFName.of("Rect"), PDFArray).asArray().map((n) => Number(n.toString()));
@@ -78,7 +79,7 @@ describe("clouds and line endings in exported PDFs", () => {
     expect(rect[3]! - 250 > 250 - rect[1]!).toBe(above);
   });
 
-  it("draws a line's endings and keeps them in the ink list", async () => {
+  it("draws a line's endings and names them for other PDF apps", async () => {
     const line = [
       { xPct: 0.1, yPct: 0.5 },
       { xPct: 0.6, yPct: 0.5 },
@@ -91,8 +92,9 @@ describe("clouds and line endings in exported PDFs", () => {
       widthPx: 2,
       shape: { kind: "line", arrowheadStyle: "solidTriangle", startArrowheadStyle: "openCircle" },
     });
-    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Ink");
-    expect(dict.lookup(PDFName.of("InkList"), PDFArray).size()).toBe(3);
+    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Line");
+    expect(dict.lookup(PDFName.of("LE"), PDFArray).asArray().map(String)).toEqual(["/Circle", "/ClosedArrow"]);
+    expect(dict.lookup(PDFName.of("L"), PDFArray).asArray().map((n) => Number(n.toString()))).toEqual([100, 250, 600, 250]);
     expect(content).toContain("h\nf");
   });
 
@@ -112,7 +114,7 @@ describe("clouds and line endings in exported PDFs", () => {
     expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Line");
   });
 
-  it("exports a filled rectangle as a polygon with its own fill opacity", async () => {
+  it("exports a filled rectangle as a rectangle with its own fill opacity", async () => {
     const ring = [
       { xPct: 0.1, yPct: 0.2 },
       { xPct: 0.5, yPct: 0.2 },
@@ -128,7 +130,7 @@ describe("clouds and line endings in exported PDFs", () => {
       widthPx: 2,
       shape: { kind: "rect", fillColor: "#ff0000", fillOpacity: 0.3 },
     });
-    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Polygon");
+    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Square");
     expect(dict.lookup(PDFName.of("IC"), PDFArray).asArray().map((n) => Number(n.toString()))).toEqual([1, 0, 0]);
     expect(content).toMatch(/\bB\n|\bb\n|\nB$|\nb$|\nB\n/);
     const gs = await extGState(dict);
@@ -177,7 +179,8 @@ describe("clouds and line endings in exported PDFs", () => {
       lineStyle: "cloud",
       shape: { kind: "rect", fillColor: "#00ff00", fillOpacity: 0.6 },
     });
-    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Ink");
+    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Square");
+    expect(dict.lookup(PDFName.of("IC"), PDFArray).asArray().map((n) => Number(n.toString()))).toEqual([0, 1, 0]);
     const fillAt = content.indexOf("0 1 0 rg");
     expect(fillAt).toBeGreaterThan(-1);
     expect(content.indexOf("\nf\n")).toBeGreaterThan(fillAt);
