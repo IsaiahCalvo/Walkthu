@@ -5,6 +5,8 @@
 // The chip is what you see; its ::after pad fills the whole 36 by 33 slot,
 // so the target a finger hits is the slot, as Survey's and Drawboard's.
 
+import { useLayoutEffect, type RefObject } from "react";
+
 export const PHONE_RAIL_WIDTH = 36;
 
 /** Survey's chip and the gap between two chips (a 33px pitch). */
@@ -18,28 +20,47 @@ export const PHONE_RAIL_GAP = 5;
 export const PHONE_RAIL_BUTTON =
   "phone-rail-chip relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--text-secondary)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] active:bg-[var(--state-pressed)] active:duration-0 aria-expanded:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus)] disabled:cursor-not-allowed disabled:text-[var(--text-off)]";
 
-/** A rail menu opens beside its button, bottom edges lined up (Survey: "both
- * take their bottom edge from the button in code"). */
-export function railMenuBottom(button: Element | null): number | null {
+/**
+ * Where a rail menu stands (Survey's `--rail-menu-top` and `--rail-menu-bottom`,
+ * MobilePdfViewerChrome.jsx): bottom edges lined up with its button while it
+ * fits above it. A longer menu grows down past the button, as far as the bar at
+ * the foot, before it scrolls: on a small phone it stopped at the button and
+ * hid half its rows with room free below. Its top stays 8px under the top bar.
+ */
+export function railMenuPlace(button: Element | null, menuHeight: number): { bottom: number; maxHeight: number } | null {
   if (!button || typeof window === "undefined") return null;
   const rect = button.getBoundingClientRect();
   if (!(rect.height > 0)) return null;
-  return Math.max(8, Math.round(window.innerHeight - rect.bottom));
-}
-
-/**
- * How tall a rail menu may be: from its bottom edge up to 8px under the top
- * bar, where the rail starts. A longer menu scrolls; without this its first
- * rows sat under the top bar, out of reach.
- */
-export function railMenuMaxHeight(button: Element | null): number | null {
-  const bottom = railMenuBottom(button);
-  const rail = button?.closest('[data-testid="floor-rail-strip"]');
-  if (bottom === null || !rail) return null;
+  const rail = button.closest('[data-testid="floor-rail-strip"]')?.getBoundingClientRect();
   // On a 320px phone the top bar takes two rows and hangs over the rail's top.
   const bar = document.querySelector('[data-testid="viewer-toolbar"]')?.getBoundingClientRect().bottom ?? 0;
-  const top = Math.max(rail.getBoundingClientRect().top, bar);
-  return Math.max(120, Math.round(window.innerHeight - bottom - top - 8));
+  const top = Math.max(rail?.top ?? 0, bar) + 8;
+  const dock = document.querySelector(".mobile-pdf-dock")?.getBoundingClientRect();
+  const floor = (dock && dock.height > 0 ? dock.top : window.innerHeight) - 8;
+  const foot = Math.min(floor, Math.max(rect.bottom, top + menuHeight));
+  return { bottom: Math.round(window.innerHeight - foot), maxHeight: Math.max(120, Math.round(foot - top)) };
+}
+
+/** Keeps an open rail menu in its place while its rows change or the phone
+ * turns. It writes the two styles itself, before the menu is painted. */
+export function useRailMenuPlace(on: boolean, menuRef: RefObject<HTMLElement | null>, buttonRef: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (!on || !menu) return undefined;
+    const place = () => {
+      const spot = railMenuPlace(buttonRef.current, menu.scrollHeight + menu.offsetHeight - menu.clientHeight);
+      menu.style.bottom = `${spot?.bottom ?? 8}px`;
+      menu.style.maxHeight = spot ? `${spot.maxHeight}px` : "";
+    };
+    place();
+    const rows = typeof MutationObserver === "function" ? new MutationObserver(place) : null;
+    rows?.observe(menu, { childList: true, subtree: true, characterData: true });
+    window.addEventListener("resize", place);
+    return () => {
+      rows?.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, [on, menuRef, buttonRef]);
 }
 
 /** Left edge of a rail menu: 3px past the rail, clear of the notch, as

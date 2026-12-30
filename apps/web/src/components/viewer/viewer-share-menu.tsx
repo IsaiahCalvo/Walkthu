@@ -1,7 +1,7 @@
 "use client";
 
 import { leavingProps, useExitPresence } from "./use-exit-presence";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { useBackLayer } from "@/lib/back-layer";
 import { watchLightPopover } from "@/lib/dismiss-rules";
@@ -32,7 +32,7 @@ import { useViewerSaveBack } from "./viewer-save-back";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { useIsDeviceFile, useViewerMode } from "./viewer-mode";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
-import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom, railMenuMaxHeight } from "./phone-rail-look";
+import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, useRailMenuPlace } from "./phone-rail-look";
 import "./phone-rail.css";
 import { useScrollEdges } from "./scroll-more-hint";
 import { FilePdfRowIcon, ListRowIcon, SHARE_MENU_ROW, ShareMenuSeparator, ShareRowIcon, SpreadsheetRowIcon } from "./share-menu-icons";
@@ -64,8 +64,6 @@ export function ViewerShareMenu({
 }: Props) {
   const rail = placement === "rail";
   const [menuOpen, setMenuOpen] = useState(false);
-  const [railBottom, setRailBottom] = useState<number | null>(null);
-  const [railMaxHeight, setRailMaxHeight] = useState<number | null>(null);
   // On the phone the back gesture closes the menu first (Survey's useBackLayer).
   useBackLayer(rail && menuOpen, () => setMenuOpen(false));
   // The menu slides back up and fades on the menu exit time when it closes.
@@ -182,11 +180,7 @@ export function ViewerShareMenu({
   }, [deviceFile, walkthroughId]);
 
   // Beside its button, however it was opened (a tap, or ?share=1 above).
-  useLayoutEffect(() => {
-    if (!rail || !menuOpen) return;
-    setRailBottom(railMenuBottom(triggerRef.current));
-    setRailMaxHeight(railMenuMaxHeight(triggerRef.current));
-  }, [menuOpen, rail]);
+  useRailMenuPlace(rail && menuShown, menuRef, triggerRef);
 
   // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
   // the menu and still does its job (R1), a press on the bare page only
@@ -246,10 +240,10 @@ export function ViewerShareMenu({
             // export menu does. A short screen scrolls the menu, not the page.
             // As wide as its longest row, as Survey's, so no label wraps
             // (#900); never wider than the screen.
-            // On the phone's rail it opens beside its button instead, bottom
-            // edges lined up, as Survey's phone rail menus do.
+            // On the phone's rail it opens beside its button instead
+            // (useRailMenuPlace), as Survey's phone rail menus do.
             data-placement={placement}
-            style={rail ? { left: RAIL_MENU_LEFT, bottom: railBottom ?? 8, maxHeight: railMaxHeight ?? undefined } : undefined}
+            style={rail ? { left: RAIL_MENU_LEFT } : undefined}
             className={`${rail
               ? "fixed max-w-[calc(100vw-60px)]"
               : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))] [&_.menu-row>svg]:h-3.5 [&_.menu-row>svg]:w-3.5 [&_.menu-row>svg]:text-[var(--text-3)]"
