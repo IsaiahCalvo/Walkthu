@@ -31,6 +31,8 @@ name: 1-sign-in
 - extendedWaitUntil:
     visible: "New / Import"
     timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: 1-no-account
 # In Light the phone's own clock turns dark with the app.
 - runScript:
@@ -42,6 +44,17 @@ name: 1-sign-in
     env:
       SEEN: "New / Import"
 - takeScreenshot: 1-light
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 1-welcome-light
+- pressKey: back
+- extendedWaitUntil:
+    visible: "New / Import"
+    timeout: 15000
 - runScript:
     file: ../../ios-sim/flows/switch.js
     env:
