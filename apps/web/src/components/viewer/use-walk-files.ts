@@ -15,6 +15,7 @@ import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
 import { fileNameFrom } from "./export-download";
 import { officeFileName } from "./walk-file-names";
 import { usePdfExport, type BuiltPdf } from "./use-pdf-export";
+import { useIsDeviceFile } from "./viewer-mode";
 
 export type WalkFile = { bytes: Uint8Array; name: string; contentType: string };
 
@@ -69,19 +70,29 @@ async function loadSlideWalkNote(walkthroughId: string, kept: DeviceWalk | null)
   }
 }
 
-async function makePowerPoint({ walkthroughId, title, floors, buildFloor }: {
+async function makePowerPoint({ walkthroughId, deviceFile, title, floors, buildFloor }: {
   walkthroughId: string;
+  /** Opened with no account: it has no Nodes, and no server to ask for them. */
+  deviceFile: boolean;
   title: string;
   floors: ReadonlyArray<FloorRecord>;
   buildFloor: (floorId: string) => Promise<BuiltPdf | null>;
 }): Promise<WalkFile> {
   const { buildPowerPoint, renderPowerPointPlan, photoSlideImage } = await import("@/lib/pptx-export");
-  const { response, notSent } = await fetchWalkFile(walkthroughId, "node-list?format=summary");
-  if (!response.ok) throw new Error(failureWords("Could not make the PowerPoint", { status: response.status }));
-  const nodes: Parameters<typeof buildPowerPoint>[2] = await response.json();
-  const kept = await keptWalk(walkthroughId);
-  const nodePhotos = await loadSlidePhotos(walkthroughId, nodes.flatMap((node) => (node.id ? [node.id] : [])), photoSlideImage, kept);
-  const walkNote = await loadSlideWalkNote(walkthroughId, kept);
+  const readNodes = async () => {
+    const { response, notSent } = await fetchWalkFile(walkthroughId, "node-list?format=summary");
+    if (!response.ok) throw new Error(failureWords("Could not make the PowerPoint", { status: response.status }));
+    const nodes: Parameters<typeof buildPowerPoint>[2] = await response.json();
+    const kept = await keptWalk(walkthroughId);
+    return {
+      nodes, notSent,
+      ...await loadSlidePhotos(walkthroughId, nodes.flatMap((node) => (node.id ? [node.id] : [])), photoSlideImage, kept),
+      walkNote: await loadSlideWalkNote(walkthroughId, kept),
+    };
+  };
+  const { nodes, notSent, photos, leftOut, walkNote } = deviceFile
+    ? { nodes: [], notSent: "", photos: undefined, leftOut: undefined, walkNote: "" }
+    : await readNodes();
   const plans: Awaited<ReturnType<typeof renderPowerPointPlan>> = [];
   for (const floor of floors) {
     const asset = floor.floor_assets.find((candidate) => candidate.id === floor.active_asset_id);
@@ -91,7 +102,7 @@ async function makePowerPoint({ walkthroughId, title, floors, buildFloor }: {
     if (!built) throw new Error(`Could not export ${floor.name}.`);
     plans.push(...await renderPowerPointPlan(built.blob, planName));
   }
-  const bytes = await buildPowerPoint(title, plans, nodes, nodePhotos.photos, nodePhotos.leftOut, walkNote);
+  const bytes = await buildPowerPoint(title, plans, nodes, photos, leftOut, walkNote);
   if (notSent) showToast(notSent, "warn");
   return { bytes, name: officeFileName(title, ".pptx"), contentType: PPTX_FILE_TYPE };
 }
@@ -122,11 +133,12 @@ export function useWalkFiles({ walkthroughId, title, floors, activeFloorId, fini
   finishWhenClosed?: boolean;
 }) {
   const pdf = usePdfExport({ walkthroughId, title, floors, activeFloorId, finishWhenClosed });
+  const deviceFile = useIsDeviceFile();
 
   async function make(format: WalkFileFormat): Promise<WalkFile> {
     if (format === "xlsx") return makeWorkbook(walkthroughId);
     if (format === "pptx") {
-      return makePowerPoint({ walkthroughId, title, floors, buildFloor: (floorId) => pdf.exportActiveFloor("slides", floorId) });
+      return makePowerPoint({ walkthroughId, deviceFile, title, floors, buildFloor: (floorId) => pdf.exportActiveFloor("slides", floorId) });
     }
     const built = await pdf.exportWalk("save", { marks: "annotated", pages: null });
     if (!built) throw new Error(pdf.lastFailure() ?? "Could not make the PDF. Try again.");

@@ -3,7 +3,7 @@ import { fileNameFrom } from "@/components/viewer/export-download";
 import { fetchWalkFile } from "@/lib/walk-file-source";
 import type { MarkupBox } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 import { KVJOB_MEDIA_LEFT_OUT_HEADER, mediaLeftOutWarning } from "./kvjob-media-left-out";
-import { KVJOB_NODES_LEFT_OUT_HEADER, nodesLeftOutWarning } from "./kvjob-nodes-left-out";
+import { COPY_PARAM, KVJOB_NODES_LEFT_OUT_HEADER, nodesLeftOutWarning } from "./kvjob-nodes-left-out";
 import { KVJOB_PLANS_LEFT_OUT_HEADER, plansLeftOutWarning } from "./kvjob-plans-left-out";
 import { KVJOB_MARKS_LEFT_OUT_HEADER, KVJOB_REDACTIONS_HEADER, marksLeftOutWarning, REDACTIONS_PARAM } from "./kvjob-redactions";
 
@@ -14,8 +14,8 @@ const ZIP = "application/zip";
  * out of its pages first. Throws when the file can't be made, and when a
  * redaction can't be cut: the file must not go out then.
  */
-export async function fetchJobFile(walkthroughId: string): Promise<{ blob: Blob; name: string | null; left: string; notSent: string }> {
-  const { response, notSent } = await fetchWalkFile(walkthroughId, `kvjob?${REDACTIONS_PARAM}=list`);
+export async function fetchJobFile(walkthroughId: string, wholeCopy = false): Promise<{ blob: Blob; name: string | null; left: string; notSent: string }> {
+  const { response, notSent } = await fetchWalkFile(walkthroughId, `kvjob?${REDACTIONS_PARAM}=list${wholeCopy ? `&${COPY_PARAM}=whole` : ""}`);
   if (!response.ok) {
     throw new Error(response.status === 401 ? "Sign in, then try again." : failureWords("Could not make the job file", { status: response.status }));
   };

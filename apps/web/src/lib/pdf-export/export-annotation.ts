@@ -16,6 +16,7 @@ import type { TextFormat } from "@/lib/text-format";
 import type { PctPoint } from "./coordinate-space";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { HatchPattern } from "@/lib/markup-geometry/hatch";
+import type { HatchShape } from "@/lib/markup-geometry/hatch-lines";
 import type { MarkWords } from "@/lib/mark-words";
 import type { MarkMade } from "./mark-made";
 import type { NativeShape } from "./native-shape";
@@ -48,6 +49,8 @@ export type ExportInk = {
    * the pattern's lines inside it, 0.75 pt wide, laid out in page points.
    */
   hatch?: HatchPattern;
+  /** The hatched shape's turn, border and bumps: its lines are laid out from them. */
+  hatchShape?: HatchShape;
   /** A rectangle: its outline is closed and its corners are square, as on screen. */
   squareCorners?: true;
   /** The outline of a rectangle, ellipse or polygon: its dashes have flat ends. */

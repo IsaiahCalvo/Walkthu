@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { walkPackageResponse } from "@/lib/suite/walk-package-response";
+import { COPY_PARAM } from "@/lib/suite/kvjob-nodes-left-out";
 import { REDACTIONS_PARAM } from "@/lib/suite/kvjob-redactions";
 import { plotTransferClient, plotTransferHeaders } from "@/lib/suite/plot-transfer";
 import { createClient } from "@/utils/supabase/server";
@@ -50,6 +51,7 @@ export async function GET(request: Request, ctx: { params: Params }): Promise<Re
   try {
     return (await walkPackageResponse(supabase, id, PRIVATE, undefined, {
       listRedactions: searchParams.get(REDACTIONS_PARAM) === "list",
+      wholeCopy: searchParams.get(COPY_PARAM) === "whole",
     })) ??
       new Response("Walkthrough not found", { status: 404, headers: PRIVATE });
   } catch (error) {

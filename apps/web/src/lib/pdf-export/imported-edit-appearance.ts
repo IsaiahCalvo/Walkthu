@@ -1,7 +1,8 @@
 import { importedDashArray } from "../imported-shape-line-style";
 import { PDFArray, PDFDict, PDFName, PDFNumber, type PDFDocument, type PDFPage } from "pdf-lib";
 import type { ImportedPdfAnnotationStyle } from "../imported-pdf-annotation-edit-contract";
-import { HATCH_LINE_WIDTH_PT, hatchLinesInside } from "../markup-geometry/hatch";
+import { HATCH_LINE_WIDTH_PT } from "../markup-geometry/hatch";
+import { cloudOutlineRing, hatchLinesInside } from "../markup-geometry/hatch-lines";
 import { cloudCommands, cloudFillCommands, DEFAULT_CLOUD_INTENSITY } from "../markup-geometry/cloud";
 import type { CloudCommand } from "@/vendor/survey-viewer/src/utils/pdfAnnotationAppearance.js";
 import {
@@ -53,8 +54,8 @@ export function hasImportedShapePaint(style?: ImportedPdfAnnotationStyle): boole
 export function importedEditAppearance(
   doc: PDFDocument, page: PDFPage, annotation: PDFDict, style: ImportedPdfAnnotationStyle,
   subtype: string, rect: PdfAnnotationRect,
-  /** How far clockwise the box shows turned: the mark's own turn and the page's. */
-  shownTurned = 0,
+  /** How far clockwise the page itself shows turned. A hatch turns with its mark, not with the page. */
+  pageTurned = 0,
 ) {
   const unit = number(doc.context.lookup(page.node.getInheritableAttribute(key("UserUnit"))));
   const userUnit = unit !== undefined && Number.isFinite(unit) && unit > 0 ? unit : 1;
@@ -88,11 +89,13 @@ export function importedEditAppearance(
     [inset, inset, innerWidth, innerHeight].map(n).join(" ") + " re";
   let outline = plainPath;
   let interior = plainPath;
+  let crowns: ReturnType<typeof cloudCommands> = null;
   if (isCloud) {
     const corners = [{ x: inset, y: inset }, { x: w - inset, y: inset },
       { x: w - inset, y: h - inset }, { x: inset, y: h - inset }];
     const kind = subtype === "Circle" ? "ellipse" : "rect";
     const edges = cloudCommands(kind, corners, intensity, width, 1 / userUnit);
+    crowns = edges;
     if (edges) outline = cloudPath(edges, h);
     const region = fill.length && cloudFillCommands(kind, corners, intensity, width, 1 / userUnit);
     if (region) interior = cloudPath(region, h);
@@ -102,7 +105,9 @@ export function importedEditAppearance(
       x: w / 2 + innerWidth / 2 * Math.cos(i * Math.PI / 24), y: h / 2 + innerHeight / 2 * Math.sin(i * Math.PI / 24),
     }))
     : [{ x: inset, y: inset }, { x: w - inset, y: inset }, { x: w - inset, y: h - inset }, { x: inset, y: h - inset }];
-  const hatch = hatchLinesInside(ring, style.hatch, shownTurned)
+  const hatch = hatchLinesInside(crowns ? cloudOutlineRing(crowns) : ring, style.hatch, {
+    turnDeg: -pageTurned, border: stroke.length > 0 ? width : 0, cloud: crowns !== null,
+  })
     .map(([a, b]) => `${n(a.x)} ${n(h - a.y)} m ${n(b.x)} ${n(h - b.y)} l`).join("\n");
   const normal = registerNormalAppearance({
     pdfDoc: doc, rect, opacity, fillOpacity,

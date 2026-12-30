@@ -123,7 +123,7 @@ export function ViewerShareMenu({
   const viewOnly = viewer.mode === "readonly" && viewer.locked !== true;
   // With no account there is nothing the server would answer.
   const publicLink = viewer.sharedLink !== undefined;
-  // A PDF opened with no account: Export PDF and Print work, sharing asks
+  // A PDF opened with no account: Export PDF, Print and PowerPoint work, sharing asks
   // for an account, and there are no nodes to list.
   const deviceFile = useIsDeviceFile();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -275,10 +275,12 @@ export function ViewerShareMenu({
             ) : null}
             <PdfPrintItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title}
               startNow={printNow} onDone={() => setMenuOpen(false)} />
+            {publicLink ? null : (
+              <ExportPowerPointItem walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId}
+                onDone={() => setMenuOpen(false)} />
+            )}
             {deviceFile || publicLink ? null : (
               <>
-                <ExportPowerPointItem walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId}
-                  onDone={() => setMenuOpen(false)} />
                 <a
                   role="menuitem"
                   href={csvBusy ? undefined : `${csvUrl}?format=xlsx`}

@@ -1,4 +1,6 @@
 export const KVJOB_NODES_LEFT_OUT_HEADER = "X-Kvjob-Nodes-Left-Out";
+/** `?copy=whole` asks for a copy to open again in Walkthru, with the Nodes that have no Category. */
+export const COPY_PARAM = "copy";
 
 export function nodesLeftOutWarning(value: string | null): string | null {
   const count = Number(value);
