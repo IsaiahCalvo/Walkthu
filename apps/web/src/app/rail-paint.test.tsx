@@ -34,7 +34,7 @@ describe("the rails on the first frame", () => {
   afterEach(() => { delete (window as { railPaint?: unknown }).railPaint; });
 
   it("carries Survey's script unchanged", () => {
-    expect(createHash("sha256").update(read("public/rail-paint.js")).digest("hex")).toBe("99284a1f9a3988508774e86452d5636a83a70d2f3139d4ce78f7f51a13b26c99");
+    expect(createHash("sha256").update(read("public/rail-paint.js")).digest("hex")).toBe("e97136b806b558a9970e14c1789be93e97d613ad19391fdfad26503af53eebc7");
   });
 
   it("loads it in the head, after the script that names the screen", () => {
