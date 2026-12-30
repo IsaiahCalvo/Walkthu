@@ -37,7 +37,8 @@ export function useToolRowPlace(grid: HTMLElement | null, enabled: boolean): num
         leftBlockWidth,
         exportLeft: actions.getBoundingClientRect().left - bar.left,
         clusterWidth: last.right - first.left,
-        loadoutReserve: widestSubtoolsWidth(gap, WIDEST_SET),
+        // Survey's sum counts the rule before the set at 6px gaps; a tablet's are wider.
+        loadoutReserve: widestSubtoolsWidth(gap, WIDEST_SET) + 2 * Math.max(0, gap - 6),
         edgeClearance: Math.max(8, gap),
       });
       setLeft(Math.max(0, Math.round(place.clusterLeft - leftBlockWidth - (column.getBoundingClientRect().left - bar.left))));

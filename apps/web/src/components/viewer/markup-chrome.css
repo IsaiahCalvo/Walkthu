@@ -759,6 +759,24 @@
     margin-inline-start: 0;
   }
 
+  /* Survey's centredRowLeft: the settings stand under the tool icons' middle and
+     hold still when a side panel opens. The two spacers share the free room; one
+     starts longer, by how far that middle is off the row's own, and shrinks
+     first when a panel leaves too little. */
+  .viewer-settings-row {
+    --row-right: calc(var(--notes-rail-width, 48px) + var(--pin-sidebar-width, 0px) + var(--properties-dock-width, 0px));
+    /* Twice the way from the row's own middle to the icons' middle. */
+    --row-lean: calc(2 * var(--tools-middle, 50vw) - 200vw + 2 * var(--row-right) + 100% + 2 * var(--kv-size-tool-bar-pad));
+  }
+  .viewer-settings-row::before,
+  .viewer-settings-row::after {
+    content: "";
+    flex: 1 1 max(0px, var(--row-lean));
+  }
+  .viewer-settings-row::after {
+    flex-basis: max(0px, calc(-1 * var(--row-lean)));
+  }
+
   .viewer-toolbar-bar {
     container-type: normal;
   }
