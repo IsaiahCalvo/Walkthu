@@ -204,9 +204,8 @@ export function ProjectFiles({
   const swipeActions = (entry: ProjectAsset): SwipeAction[] => {
     const why = reasons([entry]);
     return [
-      { key: "move", label: "Move", title: "Move to project…", icon: SELECT_ICONS.move, reason: why.move, run: () => run("move", [entry]) },
-      { key: "remove", label: "Remove", title: "Remove from project", icon: SELECT_ICONS.remove, reason: why.remove, run: () => run("remove", [entry]) },
-      { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: why.delete, run: () => run("delete", [entry]) },
+      { key: "move", label: "Move", reason: why.move, run: () => run("move", [entry]) },
+      { key: "delete", label: "Delete", danger: true, reason: why.delete, run: () => run("delete", [entry]) },
     ];
   };
   const menuItems = (rows: ProjectAsset[]): RowMenuItem[] => {

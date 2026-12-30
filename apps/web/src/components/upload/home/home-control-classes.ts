@@ -175,8 +175,8 @@ export const LIST_CARD_LIST = "-mx-2 border-t border-[var(--rule)]";
  * 1.2, cut with "…"), its 11px meta line under it.
  */
 export const LIST_CARD_ROW =
-  "flex h-[51px] w-full min-w-0 flex-col justify-center border-b border-l-2 border-b-[var(--rule)] border-l-transparent px-4 text-left";
-export const LIST_CARD_NAME = "block min-w-0 truncate text-[13px] font-semibold leading-[1.2] text-[var(--ink)]";
+  "flex h-[51px] phone:h-[65px] w-full min-w-0 flex-col justify-center border-b border-l-2 border-b-[var(--rule)] border-l-transparent px-4 text-left";
+export const LIST_CARD_NAME = "block min-w-0 truncate text-[13px] font-semibold leading-[1.2] phone:font-bold phone:leading-4 text-[var(--ink)]";
 
 /**
  * The open project's head (Survey's .projects-open-head): 14px above and

@@ -28,7 +28,7 @@ export function MemberFace({ member, size }: { member: TeamMember; size: number 
  * first three people's pictures and how many files it holds. */
 export function ProjectTeamSummary({ team }: { team: ProjectTeam | null }) {
   return (
-    <span className="mt-[3px] flex h-[18px] min-w-0 items-center gap-1.5" data-testid="project-team-summary">
+    <span className="mt-[3px] phone:mt-1.5 flex h-[18px] min-w-0 items-center gap-1.5" data-testid="project-team-summary">
       {team ? (
         <>
           {team.members.length ? (

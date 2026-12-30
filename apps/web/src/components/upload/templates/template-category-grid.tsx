@@ -738,7 +738,7 @@ function DragHandleButton({
       data-tip={`Drag ${nodeTypeName}`}
       data-tip-side="below"
       // A swipe never starts on the handle: it drags.
-      data-no-swipe=""
+      data-drag-handle=""
       // Survey's DragRearrangeHandle (its Entities and Categories rows): a
       // 24px grip box, text-2 ink that darkens on hover, grab / grabbing.
       className={`inline-flex shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0 text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] ${

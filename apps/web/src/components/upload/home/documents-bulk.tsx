@@ -176,14 +176,12 @@ export function useDocumentsBulk({
   const swipeActions = useCallback((doc: Walkthrough): SwipeAction[] => {
     const deleteMode = deleteModeFor([doc], userId);
     return [
-      { key: "share", label: "Share", title: "Share…", icon: SELECT_ICONS.share, run: () => share([doc]) },
-      { key: "duplicate", label: "Duplicate", icon: SELECT_ICONS.duplicate, run: () => duplicate([doc]) },
-      { key: "move", label: "Move", title: "Move to project…", icon: SELECT_ICONS.move, reason: lockedReason([doc], "move"), run: () => setMoveTarget({ docs: [doc], mode: "move" }) },
+      { key: "share", label: "Share", run: () => share([doc]) },
+      { key: "duplicate", label: "Duplicate", run: () => duplicate([doc]) },
+      { key: "move", label: "Move", reason: lockedReason([doc], "move"), run: () => setMoveTarget({ docs: [doc], mode: "move" }) },
       {
         key: "delete",
         label: "Delete",
-        title: deleteMode === "forever" ? "Delete forever…" : undefined,
-        icon: SELECT_ICONS.delete,
         danger: true,
         reason: deleteMode === "off" ? deleteReasonFor([doc]) : null,
         run: () => remove([doc], false),

@@ -23,7 +23,6 @@ import { TemplateCategoryGrid } from "./templates/template-category-grid";
 import { TemplateEditorHeader } from "./templates/template-editor-header";
 import { ICON_UPLOAD_ACCEPT } from "./templates/template-icon-upload";
 import {
-  TemplateItemIcon,
   TemplateItemMenu,
   menuStateFrom,
   type TemplateItemAction,
@@ -688,8 +687,6 @@ export function TemplatesPanel({
       .map((item) => ({
         key: item.action,
         label: item.label,
-        title: item.label,
-        icon: <TemplateItemIcon action={item.action} />,
         danger: item.action === "delete",
         reason: item.disabledReason ?? null,
         run: () => run(item.action, id),

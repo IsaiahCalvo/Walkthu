@@ -444,9 +444,8 @@ function ProjectsPanelBody({
   const deleteReason = (entries: ProjectEntry[]) =>
     entries.map((entry) => projectActionReason(entry, "delete")).find(Boolean) ?? null;
   const rowActions = (entry: ProjectEntry): SwipeAction[] => isLooseSurveyDocuments(entry.id) ? [] : [
-    { key: "link", label: "Share", title: "Share…", icon: SELECT_ICONS.share, reason: ownerReason(entry), run: () => runProjectAction("link", [entry]) },
-    { key: "rename", label: "Rename", icon: SELECT_ICONS.rename, reason: projectActionReason(entry, "rename"), run: () => runProjectAction("rename", [entry]) },
-    { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: projectActionReason(entry, "delete"), run: () => runProjectAction("delete", [entry]) },
+    { key: "share", label: "Share", reason: ownerReason(entry), run: () => runProjectAction("link", [entry]) },
+    { key: "delete", label: "Delete", danger: true, reason: projectActionReason(entry, "delete"), run: () => runProjectAction("delete", [entry]) },
   ];
   // The one project menu of all three apps, in its order (KAL-1001).
   const projectMenu = (entry: ProjectEntry): RowMenuItem[] => [
