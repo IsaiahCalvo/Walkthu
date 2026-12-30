@@ -6642,7 +6642,7 @@ function PageStrokeOverlay({
           bboxHeight: groupBox.height,
           screenToLocalScale: visualScreenToLocalScale,
           padding: groupPad,
-          suite: true,
+          phone: phoneLook,
         })
       : null;
   const groupCenter = groupBox
@@ -6781,7 +6781,7 @@ function PageStrokeOverlay({
           screenToLocalScale: visualScreenToLocalScale,
           padding: cloudFrame ? 0 : selectionPad,
           alwaysAllHandles: selectedStroke?.lineStyle === "cloud",
-          suite: true,
+          phone: phoneLook,
         })
       : null;
   const selectedEdgeHandles = Boolean(selectedHandleSpec?.edges);
@@ -6934,18 +6934,19 @@ function PageStrokeOverlay({
         })()
       : undefined;
 
-  // Survey's glow: on the mark under the pointer, on any selected text-markup,
-  // and on every member of a pick of more than one. It lies over the ink; a
+  // Survey's glow: on the mark under the pointer, on any selected text-markup
+  // or Counter, and on every member of a pick of more than one. It lies over the ink; a
   // cloud's lies under it, so only its rim shows.
   const hoverGlow = (underInk: boolean) =>
     shouldPaintAnnotations && (glowsOnHover || showsPick) && (!selectionGesture || textRangeHeld)
       ? annotations.flatMap((a) => {
           const isPicked = selectedAnnotationIds.has(a.id);
-          const isTextMarkup = Boolean(a.stroke.textMarkup);
+          // Neither has a frame of its own to show the pick.
+          const glowsPicked = Boolean(a.stroke.textMarkup || a.stroke.counter);
           const glow =
             a.id === hoveredMarkId
-              ? isTextMarkup || !isPicked || pickedInAll > 1
-              : (isTextMarkup && isPicked) ||
+              ? glowsPicked || !isPicked || pickedInAll > 1
+              : (glowsPicked && isPicked) ||
                 (pickedInAll > 1 && isPicked);
           if (!glow) return [];
           if ((a.stroke.lineStyle === "cloud") !== underInk) return [];

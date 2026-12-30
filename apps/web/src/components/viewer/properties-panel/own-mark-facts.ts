@@ -1,6 +1,6 @@
 import { boxTurnOf } from "@/lib/text-markup";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
-import { counterPinColor } from "@/lib/counter-marks";
+import { counterPinColor, patchedCounter } from "@/lib/counter-marks";
 import { markupKindLabel } from "../markups/markups-model";
 import { ptToPagePx } from "../markup-units";
 import { colourKey, paintColours, recolourPatch } from "../selection/mark-colours";
@@ -30,7 +30,7 @@ function ownBox(stroke: CanonicalAnnotationStroke, page: PageSizePt) {
 
 function coloursOf(stroke: CanonicalAnnotationStroke): string[] {
   if (stroke.image || isCallout(stroke)) return [];
-  if (stroke.counter) return [counterPinColor(stroke)];
+  if (stroke.counter) return [stroke.color, counterPinColor(stroke)];
   if (stroke.text?.format) {
     const { border, fill } = textBoxFrame(stroke.text.kind, stroke.color, stroke.text.format);
     return [stroke.color, ...(border ? [border.color] : []), ...paintColours({ fillColor: fill?.color, fillOpacity: fill?.opacity })];
@@ -104,6 +104,7 @@ export function editedOwnMark(
         }, undefined) as CanonicalAnnotationStroke;
       }
       const patch = recolourPatch({ color: stroke.color, fillColor: stroke.shape?.fillColor }, change.from, change.to);
+      if (patch && stroke.counter) return patchedCounter(stroke, { numberColor: patch.color, pinColor: patch.fillColor });
       return patch && (restyledMark(stroke, patch, undefined) as CanonicalAnnotationStroke);
     }
     case "size": {

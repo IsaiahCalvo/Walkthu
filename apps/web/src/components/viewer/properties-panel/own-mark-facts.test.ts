@@ -42,6 +42,13 @@ describe("a mark drawn here in the Properties panel", () => {
     expect(editedOwnMark(box(), { kind: "recolour", from: "#123456", to: "#0000ff" }, page)).toBeNull();
   });
 
+  it("reads and changes a Counter's pin and its number", () => {
+    const pin = box({ color: "#ffffff", counter: { seriesId: "s", seriesName: "Count 1", seriesStart: 1, displayNumber: 1, numberColor: "#ffffff" } } as never);
+    expect(facts(pin).colours).toEqual(["#ffffff", "#00ff00"]);
+    const next = editedOwnMark(pin, { kind: "recolour", from: "#ffffff", to: "#000000" }, page)!;
+    expect([next.color, next.counter?.numberColor, next.shape?.fillColor]).toEqual(["#000000", "#000000", "#00ff00"]);
+  });
+
   it("holds its own top left corner when its size is typed, turned or not", () => {
     const wide = facts(editedOwnMark(box(), { kind: "size", field: "w", value: 0.4 }, page)!);
     expect(wide.width).toBeCloseTo(0.4);
