@@ -36,6 +36,7 @@ import type { ZoomMode } from "../zoom-controls-model";
 import { ENGINE_PT_PER_CSS_PX, fractionToEnginePoint } from "./coords";
 import type { SheetDocument } from "./sheet-document";
 import { hasPagesLaidOut, keepSheetView, nearestPageLeft, pageDrawnWidth, restorePageOffset, sameSpot, turnedOffset, type KeptSheetView } from "./sheet-view-keeper";
+import { useViewSpot } from "./view-spot";
 
 /** How Survey goes to a Survey Marker or a mark (PDFViewer SURVEY_LOCATE_*): a fifth of the view, at most 3x the page fit. */
 const LOCATE_FOCUS = { fill: 0.2, maxFitMultiple: 3 };
@@ -81,6 +82,7 @@ export function useEngineNavigation({
   initialActivePageKey,
   initialZoomMode,
   initialZoomPct = null,
+  walkthroughId,
 }: {
   engineRef: EngineRef;
   /** The sheet the engine shows (use-sheet-document.ts), read when asked. */
@@ -92,6 +94,8 @@ export function useEngineNavigation({
   initialZoomMode: ZoomMode;
   /** The engine zoom (Survey's %) the tab last showed, for a custom zoom. */
   initialZoomPct?: number | null;
+  /** Whose spot on the page to keep for a reload (view-spot.ts). */
+  walkthroughId?: string;
 }) {
   const spread = usePageSpread();
   const [pdfPageCounts, setPdfPageCounts] = useState<PdfPageCounts>({});
@@ -114,6 +118,7 @@ export function useEngineNavigation({
   useEffect(() => {
     activePageKeyRef.current = activePageKey;
   }, [activePageKey]);
+  const { landOnSpot, leaveSpot } = useViewSpot({ walkthroughId, engineRef, sheetRef, activePageKeyRef });
   const openingRef = useRef({ zoomMode: initialZoomMode, zoomPct: initialZoomPct });
   const zoomModeRef = useRef(zoomMode);
   useEffect(() => {
@@ -285,9 +290,16 @@ export function useEngineNavigation({
       // The engine's own opening fit has run by now and dropped the saved zoom.
       else if (openingRef.current === opening) askSavedZoom(engine, opening);
       engine.goToPage(landing);
+      landOnSpot(engine, doc, doc.pageKeyAt(landing), {
+        refit: () => {
+          if (zoomModeRef.current === "fit-page") engine.magnificationModule.fitToPage();
+          else if (zoomModeRef.current !== "custom") askSavedZoom(engine, { zoomMode: zoomModeRef.current, zoomPct: null });
+        },
+        onHeld: setActivePageKey,
+      });
     };
     requestAnimationFrame(land);
-  }, [engineRef, liveScale, returnToView, sheetRef]);
+  }, [engineRef, landOnSpot, liveScale, returnToView, sheetRef]);
 
   // ---- Walkthru -> engine -------------------------------------------------
   const pageNumberOf = useCallback(
@@ -300,10 +312,11 @@ export function useEngineNavigation({
       const engine = engineRef.current;
       const n = pageNumberOf(floorId, pageIndex);
       if (!engine || !n) return false;
+      leaveSpot();
       setActivePageKey(`${floorId}:${pageIndex}`);
       return engine.goToPage(n, glide ? { smooth: true } : undefined) !== false;
     },
-    [engineRef, pageNumberOf],
+    [engineRef, leaveSpot, pageNumberOf],
   );
   const handleGlideJump = useCallback(
     (floorId: string, pageIndex: number) => handleJump(floorId, pageIndex, undefined, true),
@@ -317,11 +330,12 @@ export function useEngineNavigation({
     (n: number, rect: { x: number; y: number; width: number; height: number }, options = {}) => {
       const engine = engineRef.current;
       if (!engine) return false;
+      leaveSpot();
       const ok = engine.focusPageRect(n, rect, { animate: zoomGlideOn(), ...options });
       if (ok !== false) setZoomMode("custom");
       return ok !== false;
     },
-    [engineRef],
+    [engineRef, leaveSpot],
   );
 
   const handleJumpToMark = useCallback(
@@ -422,6 +436,7 @@ export function useEngineNavigation({
         zoomBeforeSearchRef.current ??= current;
         setZoomMode("custom");
       }
+      leaveSpot();
       engine.focusPageRect(n, rect, {
         animate: zoomGlideOn(),
         ...(zooms ? { scale: target, maxFitMultiple: SEARCH_MAX_FIT_MULTIPLE } : { keepZoom: true }),
@@ -431,7 +446,7 @@ export function useEngineNavigation({
         bottomInset: insets.bottom,
       });
     },
-    [engineRef, handleJump, pageNumberOf, sheetRef],
+    [engineRef, handleJump, leaveSpot, pageNumberOf, sheetRef],
   );
   const handleClearSearch = useCallback(() => {
     const before = zoomBeforeSearchRef.current;

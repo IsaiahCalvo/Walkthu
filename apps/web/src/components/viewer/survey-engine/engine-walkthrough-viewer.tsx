@@ -205,6 +205,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     initialActivePageKey: savedEngine?.activePageKey ?? initialViewerSession?.activePageKey ?? null,
     initialZoomMode: savedEngine?.zoomMode ?? "fit-page",
     initialZoomPct: savedEngine?.zoomPct ?? null,
+    walkthroughId: initialData.id,
   });
   const {
     activePageKey,
@@ -328,7 +329,8 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     activeTool,
     zoomMode,
     activePageKey,
-    zoomPct: Math.round(engineScale * 100),
+    // Two decimals: a zoom rounded to 1% puts a far spot on a big page many px off.
+    zoomPct: Math.round(engineScale * 10_000) / 100,
   });
   useEngineSettingsBridge();
 
