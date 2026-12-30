@@ -147,7 +147,12 @@ describe("TabShell viewer loading state", () => {
       </TabShell>,
     );
     expect(screen.getByLabelText("Loading walkthrough")).toBeTruthy();
-    expect(screen.queryByTestId("stale-route-content")).toBeNull();
+    // Home may stay up so it keeps its place, but never seen, pressed or read out.
+    const homeShows = () => {
+      const home = screen.queryByTestId("stale-route-content")?.parentElement;
+      return Boolean(home && !(home.style.visibility === "hidden" && home.hasAttribute("inert") && home.getAttribute("aria-hidden") === "true"));
+    };
+    expect(homeShows()).toBe(false);
 
     registryMock.goneWalkthroughs = new Map([["walk-1", "archived"]]);
     rerender(
@@ -157,7 +162,7 @@ describe("TabShell viewer loading state", () => {
     );
     expect(screen.getByText("This walkthrough is in Archive")).toBeTruthy();
     expect(hide).toHaveBeenCalled();
-    expect(screen.queryByTestId("stale-route-content")).toBeNull();
+    expect(homeShows()).toBe(false);
   });
 
   it("replaces stale route content with a retryable warm failure", () => {

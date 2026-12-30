@@ -287,6 +287,7 @@ export function DrawnMark({
         >
           <div
             data-mark-font=""
+            data-words-on-paper={frame?.fill ? undefined : ""}
             style={{
               ...markFontVars(stroke.text.format, stamp?.letterSpacing),
               boxSizing: "border-box",

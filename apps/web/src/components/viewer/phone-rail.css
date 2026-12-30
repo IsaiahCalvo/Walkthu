@@ -155,7 +155,7 @@
    (markup-chrome.css, #411) made every control twice Survey's size here;
    each control's pad (::after) takes the band's full height instead, and the
    discs stop at half the gap so a press never lands on the next colour. */
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   [data-phone-strip] > [data-testid="viewer-tool-subrow"] {
     height: 36px;
     padding-inline: 8px;

@@ -71,7 +71,12 @@ export function useDragCursor(active: boolean) {
     root.setAttribute("data-drag-cursor", "");
     return () => {
       liftedCount = Math.max(0, liftedCount - 1);
-      if (liftedCount === 0) root.removeAttribute("data-drag-cursor");
+      if (liftedCount > 0) return;
+      // Taking it off restyles the whole page, so the drop is drawn first
+      // (Plot's drag-cursor.ts does the same).
+      requestAnimationFrame(() => setTimeout(() => {
+        if (liftedCount === 0) root.removeAttribute("data-drag-cursor");
+      }, 0));
     };
   }, [active]);
 }

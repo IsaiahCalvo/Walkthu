@@ -94,7 +94,7 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     expect(endsPill.className).toContain("chrome-pill");
 
     const phoneTouchMedia = markupChromeCss.match(
-      /@media screen and \(max-device-width: 599px\), screen and \(max-device-height: 599px\), \(pointer: coarse\) \{[\s\S]*?\n\}/,
+      /@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\), \(pointer: coarse\) \{[\s\S]*?\n\}/,
     )?.[0];
     expect(phoneTouchMedia).toBeTruthy();
     expect(phoneTouchMedia).toMatch(/\.chrome-pill \{[^}]*height: 44px;[^}]*min-height: 44px;/s);

@@ -16,7 +16,7 @@ import { closeTabAndActivateFallback, closeTabsAndActivateFallback } from "@/com
 import { GUEST_TABS_OWNER, loadTabsFromStorage, useTabState, type TabId } from "@/components/tab-shell/tab-state";
 import { TabStrip } from "@/components/tab-shell/tab-strip";
 import { useDisableNativeZoom } from "@/components/tab-shell/use-disable-native-zoom";
-import { layerPresence, screenSlidingOut, useLayerFadeOver } from "@/components/tab-shell/use-layer-fade-over";
+import { homeLayerPresence, layerPresence, screenSlidingOut, useLayerFadeOver } from "@/components/tab-shell/use-layer-fade-over";
 import { OpeningNameProvider, WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
 import { HomeIndex, type HomeDevice } from "@/components/upload/home/home-index";
 import type { HomeLabels } from "@/components/upload/home/home-labels";
@@ -383,7 +383,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
   const activeLayer = activeId ?? HOME_LAYER;
   const leavingLayer = useLayerFadeOver(activeLayer, layersRef, HOME_LAYER, files !== null);
   const slidingOut = screenSlidingOut(leavingLayer, activeLayer, HOME_LAYER);
-  const homeLayer = layerPresence(HOME_LAYER, activeLayer, leavingLayer);
+  const homeLayer = homeLayerPresence(HOME_LAYER, activeLayer, leavingLayer);
   const [storageAsked, setStorageAsked] = useState(false);
   const frame = useMemo(() => ({
     user: null,

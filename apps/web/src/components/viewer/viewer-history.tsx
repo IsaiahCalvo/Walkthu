@@ -77,6 +77,13 @@ export type ViewerHistoryHandler = (
   command: AnnotationHistoryCommand<unknown>,
 ) => Promise<HistoryReplayResult<unknown>>;
 
+/** Shows a step ahead of its save, or with `back` takes it off the page again. */
+export type ViewerHistoryShow = (
+  direction: "undo" | "redo",
+  command: AnnotationHistoryCommand<unknown>,
+  back: boolean,
+) => void;
+
 type ViewerHistoryCommand = AnnotationHistoryCommand<ViewerHistoryStep>;
 
 export type ViewerHistoryApi = {
@@ -114,6 +121,7 @@ export type ViewerHistoryApi = {
     kind: ViewerHistoryKind,
     handler: ViewerHistoryHandler,
     beforeReplay?: () => void,
+    show?: ViewerHistoryShow,
   ) => () => void;
   reportBusy: (kind: ViewerHistoryKind, busy: boolean) => void;
 };
@@ -191,6 +199,7 @@ export function ViewerHistoryProvider({
     new Map<ViewerHistoryKind, ViewerHistoryHandler>(),
   );
   const beforeReplayRef = useRef(new Map<ViewerHistoryKind, () => void>());
+  const showRef = useRef(new Map<ViewerHistoryKind, ViewerHistoryShow>());
   const [busyKinds, setBusyKinds] = useState<ReadonlySet<ViewerHistoryKind>>(
     () => new Set(),
   );
@@ -220,12 +229,24 @@ export function ViewerHistoryProvider({
     for (const callback of beforeReplayRef.current.values()) callback();
   }, []);
 
+  const show = useCallback(
+    (direction: "undo" | "redo", command: ViewerHistoryCommand, back: boolean) => {
+      const parts = [...command[direction].parts];
+      if (!parts.every((part) => showRef.current.has(part.kind))) return false;
+      if ((direction === "undo") !== back) parts.reverse();
+      for (const part of parts) showRef.current.get(part.kind)!(direction, part.command, back);
+      return true;
+    },
+    [],
+  );
+
   const history = useUndoStack<ViewerHistoryStep>({
     walkthroughId,
     ownsActiveViewer,
     apply,
     mutationGate,
     beforeReplay,
+    show,
   });
   const { commit: commitStep, reconcile: reconcileStack, undo, redo, canUndo, canRedo, busy } = history;
 
@@ -339,9 +360,10 @@ export function ViewerHistoryProvider({
   );
 
   const register = useCallback<ViewerHistoryApi["register"]>(
-    (kind, handler, before) => {
+    (kind, handler, before, showStep) => {
       handlersRef.current.set(kind, handler);
       if (before) beforeReplayRef.current.set(kind, before);
+      if (showStep) showRef.current.set(kind, showStep);
       return () => {
         if (handlersRef.current.get(kind) === handler) {
           handlersRef.current.delete(kind);
@@ -349,6 +371,7 @@ export function ViewerHistoryProvider({
         if (before && beforeReplayRef.current.get(kind) === before) {
           beforeReplayRef.current.delete(kind);
         }
+        if (showStep && showRef.current.get(kind) === showStep) showRef.current.delete(kind);
       };
     },
     [],

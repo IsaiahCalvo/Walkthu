@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { AccountNeededNote } from "./account-needed-note";
 import type { NodeRecord } from "@/lib/walkthroughs";
@@ -42,7 +42,7 @@ type Entry = {
   actorShort: string;
 };
 type Group = { key: string; entries: Entry[]; first: Entry; last: Entry; count: number };
-type FeedItem = { type: "day"; key: string; label: string } | { type: "group"; key: string; group: Group };
+type FeedItem = { type: "day"; key: string; label: string } | { type: "group"; group: Group };
 
 export function HistoryPanel({
   walkthroughId,
@@ -420,13 +420,17 @@ export function HistoryPanel({
           </div>
         ) : null}
         {feed.items.map((item) => {
-          if (item.type === "day") return <div key={item.key} className="dh-day">{item.label}</div>;
+          if (item.type === "day") return <div key={`day:${item.label}`} className="dh-day">{item.label}</div>;
           const { group } = item;
           const open = group.count > 1 && openFolds.has(group.key);
-          return [
-            line(group.key, group.last, group),
-            ...(open ? [...group.entries].reverse().map((entry) => line(`e:${entry.key}`, entry, null)) : []),
-          ];
+          // One keyed piece per group: a plain list here goes by its place, so a
+          // new line on top made every line anew and moved the reader's place.
+          return (
+            <Fragment key={group.key}>
+              {line(group.key, group.last, group)}
+              {open ? [...group.entries].reverse().map((entry) => line(`e:${entry.key}`, entry, null)) : null}
+            </Fragment>
+          );
         })}
         {older === "none" || rows === null ? null : (
           <button type="button" className="dh-more" disabled={older === "loading"} onClick={() => void loadOlder()}>
