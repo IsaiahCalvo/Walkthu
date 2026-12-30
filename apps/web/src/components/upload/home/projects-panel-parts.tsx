@@ -194,12 +194,12 @@ export function ProjectListPane({
                       {/* Survey's 28px handle column; only it drags. */}
                       {handle ? <span className="absolute left-4 top-1/2 grid w-7 phone:left-[10px] -translate-y-1/2 place-items-center">{handle}</span> : null}
                       {menu ? (
-                        <span className="absolute right-4 top-1/2 -translate-y-1/2 pointer-coarse:right-1 phone:right-1">
+                        <span className="absolute right-4 top-1/2 -translate-y-1/2 phone:right-1">
                           <RowMoreButton name={entry.name} onOpen={(at) => menu(entry, at)} />
                         </span>
                       ) : selectMode && actions.length ? (
                         // Where the ⋮ was, as Survey's, so the name never moves.
-                        <span className="pointer-events-none absolute right-[21px] top-1/2 grid pointer-coarse:right-[19px] phone:right-[9px] -translate-y-1/2 place-items-center">
+                        <span className="pointer-events-none absolute right-[21px] top-1/2 grid phone:right-[9px] -translate-y-1/2 place-items-center">
                           <SelectCheckbox checked={checked} />
                         </span>
                       ) : null}

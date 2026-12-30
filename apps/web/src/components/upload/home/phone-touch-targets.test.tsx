@@ -70,22 +70,20 @@ describe("Phone 44px touch targets (#411)", () => {
     }
   });
 
-  it("enlarges shared xs/sm/md buttons (Select, Discard, Save changes, dialog actions) to >=44px on both pointer-coarse and phone", () => {
+  it("enlarges shared xs/sm/md buttons (Select, Discard, Save changes, dialog actions) to >=44px for a finger, and draws the computer's sizes on a tablet", () => {
     for (const [kind, size] of [
       ["ghost", "xs"],
       ["ghost", "sm"],
       ["primary", "md"],
     ] as const) {
       const cls = buttonClass(kind, size);
-      expect(cls).toContain("pointer-coarse:min-h-[44px]");
-      expect(cls).toContain("pointer-coarse:h-auto");
-      expect(cls).not.toMatch(/pointer-coarse:h-(8|9|10)\b/);
+      // A tablet draws Survey's (the computer's) size (KAL-1054).
+      expect(cls).not.toContain("pointer-coarse:");
       // On a phone the small button is drawn at 28px, as Survey's dialog
       // buttons are, and .touch-hit gives the finger its 44px.
-      expect(cls).toContain(size === "sm" ? "phone:h-7" : "phone:min-h-[44px]");
+      expect(cls).toContain(size === "sm" ? "h-7" : "phone:min-h-[44px]");
       expect(cls).toContain("touch-hit relative");
     }
-    expect(buttonClass("ghost", "xs")).toContain("pointer-coarse:min-w-[44px]");
     expect(buttonClass("ghost", "xs")).toContain("phone:min-w-[44px]");
 
     render(
@@ -100,10 +98,10 @@ describe("Phone 44px touch targets (#411)", () => {
     );
 
     // Templates' Select is Survey's section-head icon toggle (KAL-931):
-    // 28px, 44px square for a finger.
+    // 28px, with an unseen 44px round it for a finger (.touch-hit).
     const selectButton = screen.getByRole("button", { name: "Select" });
-    expect(selectButton.className).toContain("pointer-coarse:h-11");
-    expect(selectButton.className).toContain("pointer-coarse:w-11");
+    expect(selectButton.className).toContain("touch-hit relative");
+    expect(selectButton.className).not.toContain("pointer-coarse:");
     expect(selectButton.className).toContain("phone:h-11");
     expect(selectButton.className).toContain("phone:w-11");
   });
@@ -163,7 +161,7 @@ describe("Phone 44px touch targets (#411)", () => {
     }
   });
 
-  it("enlarges HomeIndex filter pills, view toggles, Select, and card More button, plus Settings segmented pickers on both pointer-coarse and phone", () => {
+  it("enlarges HomeIndex filter pills, view toggles, Select, and card More button, plus Settings segmented pickers for a finger", () => {
     render(
       <>
         <HomeIndex
@@ -215,15 +213,15 @@ describe("Phone 44px touch targets (#411)", () => {
     expect(selectBtn.className).toContain("phone:min-h-[44px]");
 
     const more = screen.getByRole("button", { name: "More actions for Lobby" });
-    expect(more.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(more.className).toContain("pointer-coarse:min-w-[44px]");
+    expect(more.className).toContain("touch-hit");
+    expect(more.className).toContain("absolute");
+    expect(more.className).not.toContain("relative");
     expect(more.className).toContain("phone:min-h-[44px]");
     expect(more.className).toContain("phone:min-w-[44px]");
     // The view switch sits in the column heads, which a phone hides (as
     // Survey's phone list has none); a finger still gets 44px elsewhere.
     const view = screen.getByRole("button", { name: "List view" });
-    expect(view.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(view.className).toContain("pointer-coarse:min-w-[44px]");
+    expect(view.className).toContain("touch-hit relative");
     expect(view.closest('[data-testid="home-ledger-head"]')?.className).toContain("phone:hidden");
 
     for (const label of ["Low (32 kbps)", "High (128 kbps)"]) {

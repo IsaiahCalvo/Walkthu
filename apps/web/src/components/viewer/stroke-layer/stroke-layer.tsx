@@ -6243,7 +6243,10 @@ function PageStrokeOverlay({
           y >= box.top - HANDLE_MENU_REACH_PX && y <= box.bottom + HANDLE_MENU_REACH_PX;
       });
     const onContextMenu = (event: MouseEvent) => {
-      if (event.defaultPrevented || pathDraftRef.current) return;
+      if (pathDraftRef.current) return;
+      // On a tablet the page view holds back the browser's menu before the press
+      // gets here. A mouse or a trackpad there still gets this one.
+      if (event.defaultPrevented && longPressMayArm((event as PointerEvent).pointerType)) return;
       // The picked mark's own handles (box corners, side "+") give its menu.
       // A grabber is hard to hit square on, so a near miss counts (Survey).
       const onHandle = Boolean((event.target as Element | null)?.closest?.(

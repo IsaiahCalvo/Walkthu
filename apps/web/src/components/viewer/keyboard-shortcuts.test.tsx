@@ -67,7 +67,10 @@ describe("keyboard shortcuts", () => {
     window.addEventListener("keydown", onWindowKey);
     const penKey = screen.getByRole<HTMLInputElement>("textbox", { name: "Shortcut for Pen" });
     expect(penKey.value).toBe("P");
+    // Tab only passes through; Enter (or a press) asks for the new keys.
     act(() => penKey.focus());
+    expect(penKey.value).toBe("P");
+    fireEvent.keyDown(penKey, { key: "Enter" });
     expect(penKey.value).toBe("Press keys…");
     fireEvent.keyDown(penKey, { key: "h" });
     expect(screen.getByRole("alert").textContent).toBe("This key is already used by Highlighter.");
@@ -93,6 +96,7 @@ describe("keyboard shortcuts", () => {
     expect(screen.queryByRole("textbox", { name: "Shortcut for Nudge" })).toBeNull();
     expect(screen.queryByRole("textbox", { name: "Shortcut for Drag a copy" })).toBeNull();
     act(() => undo.focus());
+    fireEvent.click(undo);
     fireEvent.keyDown(undo, { key: "u", ctrlKey: true });
     expect(undo.value).toBe("Ctrl + U");
     // Keys work on the page once the window is shut, not behind it.

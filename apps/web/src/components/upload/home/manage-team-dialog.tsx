@@ -283,7 +283,7 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
               aria-label="Find a teammate"
               placeholder="Find a teammate…"
               onChange={(event) => setSearch(event.target.value)}
-              className={`h-7 w-full min-w-0 rounded-[6px] bg-[var(--paper-deep)] pl-[30px] pr-2 text-[12px] pointer-coarse:h-11 phone:text-[16px] ${FIELD}`}
+              className={`h-7 w-full min-w-0 rounded-[6px] bg-[var(--paper-deep)] pl-[30px] pr-2 text-[12px] phone:h-11 phone:text-[16px] ${FIELD}`}
             />
           </label>
           {picking ? (
@@ -333,7 +333,7 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
                       onOpen={(at) => openMenu({ member }, at)} />
                   ) : member.creator ? null : (
                     <button type="button" role="checkbox" aria-checked={picks.has(member.userId)} aria-label={`Select ${name}`}
-                      className="group grid h-6 w-6 cursor-pointer place-items-center rounded-[6px] pointer-coarse:h-11 pointer-coarse:w-11"
+                      className="touch-hit relative group grid h-6 w-6 cursor-pointer place-items-center rounded-[6px] phone:h-11 phone:w-11"
                       onClick={() => setPicks((was) => was.has(member.userId) ? new Set([...was].filter((id) => id !== member.userId)) : new Set([...was, member.userId]))}
                     ><SelectCheckbox checked={picks.has(member.userId)} /></button>
                   )}

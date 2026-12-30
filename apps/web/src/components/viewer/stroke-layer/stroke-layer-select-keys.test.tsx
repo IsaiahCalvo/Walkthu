@@ -266,6 +266,23 @@ describe("StrokeLayer picking keys (Survey's)", () => {
     expect(createAnnotationAction.mock.calls[0]![0].stroke.points[0]).toMatchObject({ xPct: 0.1, yPct: 0.1 });
   });
 
+  it("opens the page menu for a mouse on a tablet, whose page view holds back the browser's menu", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3)]));
+    const pageEl = document.querySelector('[data-page-key="floor-1:0"]')!;
+    const holdBack = (event: Event) => event.preventDefault();
+    window.addEventListener("contextmenu", holdBack, true);
+    const press = (pointerType: string) => {
+      const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 800, clientY: 400 });
+      Object.defineProperty(event, "pointerType", { value: pointerType });
+      fireEvent(pageEl, event);
+    };
+    press("pen");
+    expect(document.querySelector('[role="menu"]')).toBeNull();
+    press("mouse");
+    await waitFor(() => expect(document.querySelector('[role="menu"][aria-label="Page"]')).not.toBeNull());
+    window.removeEventListener("contextmenu", holdBack, true);
+  });
+
   it("opens the page menu under Pan by a right click and by a held finger, and the mark's menu on a mark", async () => {
     // jsdom draws no canvas: a point in a mark's bounds counts as on it.
     vi.stubGlobal("Path2D", class {});

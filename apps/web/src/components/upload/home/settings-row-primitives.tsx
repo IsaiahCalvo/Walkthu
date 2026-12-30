@@ -19,13 +19,13 @@ export function SettingsSectionHead({ title, id, children }: { title: string; id
   );
 }
 
-/** Survey's .account-section: a line under each section but the last. `line`
- * off is a second heading inside one section (Annotations: Text boxes). */
-export function SettingsSection({ title, labelId, line = true, children }: { title: string; labelId: string; line?: boolean; children: ReactNode }) {
+/** Survey's .account-section: a line under each section but the last. A
+ * `joined` one runs on into the next heading, with room but no line. */
+export function SettingsSection({ title, labelId, joined = false, children }: { title: string; labelId: string; joined?: boolean; children: ReactNode }) {
   return (
     <section
       aria-labelledby={labelId}
-      className={`mb-[14px] pb-[14px] last:mb-0 last:pb-0 ${line ? "border-b last:border-b-0" : ""}`}
+      className={joined ? "mb-7" : "mb-[14px] border-b pb-[14px] last:mb-0 last:border-b-0 last:pb-0"}
       style={{ borderColor: "var(--rule)" }}
     >
       <h3 id={labelId} className="mb-4 text-[15px] font-bold [line-height:normal] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
@@ -135,7 +135,7 @@ export function PrefSwitch({ checked, onChange, labelledBy }: { checked: boolean
       aria-labelledby={labelledBy}
       data-plain-states=""
       onClick={() => onChange(!checked)}
-      className="switch-row group inline-flex w-11 shrink-0 items-center justify-end pointer-coarse:-mt-3 pointer-coarse:min-h-[44px] phone:-mt-3 phone:min-h-[44px]"
+      className="switch-row touch-hit group relative inline-flex w-11 shrink-0 items-center justify-end phone:-mt-3 phone:min-h-[44px]"
     >
       <span aria-hidden="true" className="switch-track" />
     </button>
