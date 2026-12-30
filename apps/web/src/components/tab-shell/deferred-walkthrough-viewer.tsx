@@ -7,6 +7,7 @@ import { readViewerSession } from "@/components/viewer/viewer-session";
 import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
 import { useHoldOpenWalk } from "@/lib/open-walk-lock";
 import { OpeningNameProvider, WalkthroughLoading } from "./walkthrough-loading";
+import { rememberFirstPage } from "./first-page-height";
 import { laidOutPageBox, openingPicture, type PageBox } from "./opening-picture";
 import { selectedBootstrapPreview } from "./walkthrough-bootstrap-preview";
 
@@ -16,6 +17,8 @@ type Props = ComponentProps<WalkthroughViewerComponent>;
 const PREVIEW_HANDOFF_TIMEOUT_MS = 10_000;
 /** --motion-state. */
 const COVER_FADE_MS = 150;
+/** A side rail and the 20px beside a page that is held by its sides. */
+const RAIL_AND_ROOM_PX = 68;
 
 const LazyWalkthroughViewer = dynamic<Props>(
   () =>
@@ -62,6 +65,7 @@ export function DeferredWalkthroughViewer(props: Props) {
       }
       if (seen && performance.now() - seenAt >= settleMs) {
         const settled = seen;
+        if (picture === "fit" && root) rememberFittedPage(root, props.initialData.id, settled);
         setPageBox((was) => (was && sameBox(was, settled) ? was : settled));
       }
       const preview = root?.querySelector<HTMLImageElement>(
@@ -102,7 +106,7 @@ export function DeferredWalkthroughViewer(props: Props) {
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(timeoutId);
     };
-  }, [handoffReady, picture, previewUrl]);
+  }, [handoffReady, picture, previewUrl, props.initialData.id]);
 
   useEffect(() => {
     if (!previewUrl?.startsWith("blob:")) return;
@@ -128,6 +132,7 @@ export function DeferredWalkthroughViewer(props: Props) {
           className={`absolute inset-0 z-10 bg-[var(--bg-canvas-deep)] transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${handoffReady ? "pointer-events-none opacity-0" : ""}`}
         >
           <WalkthroughLoading
+            walkthroughId={props.initialData.id}
             previewUrl={picture === "fit" || pageBox ? previewUrl : undefined}
             pageBox={pageBox}
             onPreviewError={() => setHandoffReady(true)}
@@ -152,6 +157,15 @@ function hasVisibleBox(element: HTMLElement) {
     style.display !== "none" &&
     style.visibility !== "hidden"
   );
+}
+
+/** Only a page as tall as its room says how large it is: a wide one is held by its sides. */
+function rememberFittedPage(root: HTMLElement, walkthroughId: string, page: PageBox) {
+  const frame = root.querySelector("[data-bootstrap-preview-shell] [data-opening-frame]")?.getBoundingClientRect();
+  if (!frame || page.width > frame.width - 2 * RAIL_AND_ROOM_PX - 1) return;
+  // The page sits in the middle of its room: what is over it, with the row
+  // kept for a tool's settings taken off, is under it too.
+  rememberFirstPage(walkthroughId, page.height, page.height + 2 * (frame.height - page.top - page.height));
 }
 
 function firstActivePreviewUrl(

@@ -362,7 +362,11 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         const area = phoneRef.current ? occludedViewerBounds(target) : viewerBounds(target);
         const bounds = phoneRef.current ? area : besideSidePanels(area, width + 2 * MARGIN_PX);
         const rect = protectedSelection(target, area, parts);
-        if (!rect && target.getBoundingClientRect().width) {
+        // No room beside the full properties panel: it holds the same settings,
+        // so the bar steps aside rather than lie over it (as Survey's).
+        const behindPanel = !phoneRef.current && bounds === area
+          && [...document.querySelectorAll<HTMLElement>(".properties-panel")].some((panel) => panel.offsetWidth > 0);
+        if (behindPanel || (!rect && target.getBoundingClientRect().width)) {
           if (bar.dataset.visible !== "false") bar.dataset.visible = "false";
           setPlace(null);
         } else {
