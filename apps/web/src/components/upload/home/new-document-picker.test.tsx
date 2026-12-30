@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { keepWork } from "@/vendor/survey-home/newImport.js";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { NewDocumentPicker } from "./new-document-picker";
 
@@ -12,12 +13,15 @@ vi.mock("./google-drive-picker", () => ({ GoogleDrivePicker: () => null }));
 const db = vi.hoisted(() => ({
   auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "me" } } }) },
   schema: vi.fn().mockReturnThis(), from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
-  is: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), order: vi.fn(),
+  is: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), not: vi.fn().mockReturnThis(), rpc: vi.fn().mockReturnThis(),
+  limit: vi.fn(), order: vi.fn(),
 }));
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => db }));
 
 afterEach(() => {
+  vi.clearAllMocks();
   cleanup();
+  window.localStorage.clear();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -35,7 +39,8 @@ it("offers direct Plot import, prefers an existing transfer and labels the local
       { id: "local", name: "Local drawing", hasCloudFile: false },
     ],
   })));
-  render(<NewDocumentPicker project={project} onClose={vi.fn()} onFile={vi.fn()} />);
+  keepWork(window.localStorage, "me", { Survey: true, Plot: true });
+  render(<NewDocumentPicker userId="me" project={project} onClose={vi.fn()} onFile={vi.fn()} />);
   // jsdom does not implement showModal or close.
   const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
   dialog.open = true;
@@ -45,35 +50,84 @@ it("offers direct Plot import, prefers an existing transfer and labels the local
     return within(screen.getByText(name).closest("li")!);
   }
   await screen.findByText("Cloud drawing");
-  expect(row("Cloud drawing").getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
+  expect(row("Cloud drawing").getByRole("link", { name: /Import$/ }).getAttribute("href"))
     .toBe("/import?project=project-1&plotJob=direct");
-  expect(row("Sent drawing").getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
+  expect(row("Sent drawing").getByRole("link", { name: /Import$/ }).getAttribute("href"))
     .toBe("/import?project=project-1&transfer=transfer-1");
   expect(row("Local drawing").getByText("Saved locally in Plot — open in Plot to sync")).toBeTruthy();
   expect(row("Local drawing").getByRole("link", { name: "Open in Plot to export" }).getAttribute("href"))
     .toBe("https://plot.kalvoe.com/?nightly=1&project=project-1&job=local");
-  expect(row("Local drawing").queryByRole("link", { name: "Import into Walkthru" })).toBeNull();
+  expect(row("Local drawing").queryByRole("link", { name: /Import$/ })).toBeNull();
 });
 
-it("lists current Survey documents at once, Survey's way (no search), marks unavailable PDFs and switches to Plot", async () => {
+it("lists current Survey documents in the same window (no search), marks unavailable PDFs and switches to Plot", async () => {
   db.order.mockResolvedValueOnce({ data: [
     { id: "a", name: "Level 1", file_path: "/test.pdf" },
     { id: "b", name: "Roof plan", file_path: null },
   ] });
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ projects: [], nextOffset: null })));
-  render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} />);
+  keepWork(window.localStorage, "me", { Survey: true, Plot: true });
+  render(<NewDocumentPicker userId="me" onClose={vi.fn()} onFile={vi.fn()} />);
   const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
   dialog.open = true;
   dialog.close = () => { dialog.open = false; };
-  // Survey's box opens on the first app's files.
-  expect(screen.getByRole("button", { name: "Survey" }).getAttribute("aria-pressed")).toBe("true");
+  expect(db.order).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Survey" }));
   await screen.findByText("Level 1");
   expect(screen.queryByRole("searchbox")).toBeNull();
   expect(db.is).toHaveBeenCalledWith("superseded_by", null);
   expect(db.eq).toHaveBeenCalledWith("user_id", "me");
   expect(screen.getByText("No PDF is available for this document.")).toBeTruthy();
   const roof = within(screen.getByText("Roof plan").closest("li")!);
-  expect(roof.getByRole<HTMLButtonElement>("button", { name: "Import into Walkthru" }).disabled).toBe(true);
+  expect(roof.queryByRole("button")).toBeNull();
+  fireEvent.click(within(screen.getByRole("region", { name: "Survey files" })).getByRole("button", { name: "Survey" }));
+  expect(screen.queryByRole("region", { name: "Survey files" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Plot" }));
   await screen.findByText("No Plot jobs in your shared projects.");
+});
+
+const rowNames = () => within(screen.getByRole("region", { name: "Import", hidden: true })).getAllByRole("button", { hidden: true }).map((row) => row.getAttribute("aria-label"));
+
+it("offers another app only when the account has work there, and asks for one row of each (KAL-1067)", async () => {
+  db.limit.mockResolvedValueOnce({ data: [], error: null }).mockResolvedValueOnce({ data: [{ id: "j" }], error: null });
+  render(<NewDocumentPicker userId="me" onClose={vi.fn()} onFile={vi.fn()} />);
+  expect(rowNames()).toEqual(["Choose a file", "OneDrive / SharePoint"]);
+  await waitFor(() => expect(rowNames()).toContain("Plot"));
+  expect(rowNames()).not.toContain("Survey");
+  expect(db.limit.mock.calls).toEqual([[1], [1]]);
+  expect(db.rpc).toHaveBeenCalledWith("plot_list_jobs");
+  cleanup();
+  // Known now: there from the first frame, and not asked again.
+  render(<NewDocumentPicker userId="me" onClose={vi.fn()} onFile={vi.fn()} />);
+  expect(rowNames()).toContain("Plot");
+  await new Promise((done) => setTimeout(done, 20));
+  expect(db.limit).toHaveBeenCalledTimes(2);
+});
+
+it("asks a guest to sign in on the cloud rows, and offers no app", () => {
+  const onSignIn = vi.fn();
+  const onClose = vi.fn();
+  keepWork(window.localStorage, "me", { Survey: true, Plot: true });
+  render(<NewDocumentPicker userId="me" onSignIn={onSignIn} onClose={onClose} onFile={vi.fn()} />);
+  expect(rowNames()).toEqual(["Choose a file", "OneDrive / SharePoint"]);
+  fireEvent.click(screen.getByRole("button", { name: "OneDrive / SharePoint", hidden: true }));
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(onSignIn).toHaveBeenCalledTimes(1);
+});
+
+it("keeps the size and turn picked, and takes one dropped file anywhere on the window", () => {
+  const onFile = vi.fn();
+  render(<NewDocumentPicker onClose={vi.fn()} onFile={onFile} />);
+  fireEvent.click(screen.getByRole("button", { name: "Landscape", hidden: true }));
+  cleanup();
+  render(<NewDocumentPicker onClose={vi.fn()} onFile={onFile} />);
+  expect(screen.getByRole("button", { name: "Landscape", hidden: true }).getAttribute("aria-pressed")).toBe("true");
+  const dialog = screen.getByRole("dialog", { hidden: true });
+  const plan = new File(["x"], "plan.pdf");
+  fireEvent.dragEnter(dialog, { dataTransfer: { types: ["Files"], files: [] } });
+  expect(screen.getByText("Drop it here")).toBeTruthy();
+  fireEvent.drop(dialog, { dataTransfer: { types: ["Files"], files: [plan, plan] } });
+  expect(screen.getByRole("alert", { hidden: true }).textContent).toBe("Choose one file at a time.");
+  fireEvent.drop(dialog, { dataTransfer: { types: ["Files"], files: [plan] } });
+  expect(onFile).toHaveBeenCalledWith(plan, undefined);
 });

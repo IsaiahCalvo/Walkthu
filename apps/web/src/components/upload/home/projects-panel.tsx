@@ -24,7 +24,6 @@ import { allPicked, nextSelection, pruneSelection, selectionModeFromEvent, toggl
 import { SELECT_ICONS, SelectModeBar, SelectToggle } from "./select-mode-bar";
 import type { SwipeAction } from "./swipe-actions-row";
 import { PROJECT_EDIT_ONLY, PROJECT_OWNER_ONLY, projectActionReason, useProjectListActions } from "./use-project-list-actions";
-import { NewDocumentDialog } from "./new-document-dialog";
 import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
 import { DetailHeadPlaceholder, DetailPlaceholder, NewProjectButton, ProjectListPane } from "./projects-panel-parts";
 import { NewProjectDialog } from "./new-project-dialog";
@@ -165,7 +164,6 @@ function ProjectsPanelBody({
   const [picker, setPicker] = useState<{ project: ProjectEntry | null } | null>(null);
   const shownPicker = useKeptWhileLeaving(picker, DIALOG_EXIT_MS);
   /** The project New blank document is open for. */
-  const [makingIn, setMakingIn] = useState<string | null>(null);
   const [teamFor, setTeamFor] = useState<ProjectEntry | null>(null);
   const [linkFor, setLinkFor] = useState(false);
   const [settingsFor, setSettingsFor] = useState<ProjectEntry | null>(null);
@@ -691,13 +689,8 @@ function ProjectsPanelBody({
         project={shownPicker.project}
         onFile={(file, projectId) => { void onFile(file, projectId); }}
         onClose={() => setPicker(null)}
-        onNewDocument={() => setMakingIn(shownPicker.project?.id ?? null)}
+        userId={userId}
         existingNames={(documents ?? []).map(({ name }) => name)}
-      /> : null}
-      {makingIn && onFile ? <NewDocumentDialog
-        existingNames={(documents ?? []).map(({ name }) => name)}
-        onClose={() => setMakingIn(null)}
-        onCreate={async (file, wanted) => { await onFile(file, makingIn, wanted); }}
       /> : null}
       <div className={`grid min-h-0 flex-1 gap-2 px-2 pb-2 ${twoPane ? "desk:grid-cols-[260px_minmax(0,1fr)]" : ""} phone:px-2.5 phone:pb-2.5 phone:pt-2`}>
         <ProjectListPane
