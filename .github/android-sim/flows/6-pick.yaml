@@ -36,10 +36,10 @@ name: 6-pick
           text: "(Files|Media picker|Photo picker|Photos.*videos)"
           optional: true
       - extendedWaitUntil:
-          visible: "IMG_0001.*"
+          visible: "(Photo taken|IMG_0001).*"
           timeout: 40000
       - takeScreenshot: 6-photos-instead
-      - tapOn: "IMG_0001.*"
+      - tapOn: "(Photo taken|IMG_0001).*"
 - runFlow:
     when:
       true: ${APP_ID != 'host.exp.exponent'}

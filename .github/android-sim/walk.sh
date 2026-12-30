@@ -14,6 +14,9 @@ adb shell cmd uimode night no > /dev/null; adb shell cmd uimode night yes > /dev
 # The phone reaches the machine's servers at its own 127.0.0.1.
 # A test phone that drops off for a second forgets this, so ask again each time.
 join() { adb wait-for-device; adb reverse tcp:4173 tcp:4173; adb reverse tcp:8081 tcp:8081; }
+# The phone's own photo or file screen outlives the app that opened it: Back
+# shuts it, or it lies over every later step.
+fresh() { adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; adb shell am force-stop $APP; }
 join
 adb install -r "$RUNNER_TEMP/app.apk"
 # Expo Go's own floating Tools button stands over the app's Sign in: off, and
@@ -58,7 +61,7 @@ for flow in "${flows[@]}"; do
     [ $rc -eq 0 ] && break
     cp "$d/out.txt" "$d/out-$try.txt"; adb exec-out screencap -p > "$d/end-$try.png"
     adb shell svc wifi enable; adb shell svc data enable
-    [ $try -eq 1 ] && adb shell am force-stop $APP
+    [ $try -eq 1 ] && fresh
   done
   echo "== $name: exit $rc"; tail -30 "$d/out.txt"
   adb exec-out screencap -p > "$d/end.png"
@@ -71,7 +74,7 @@ if [ "$(grep -c '"kind":"picked".*"opens":"[0-9]*x[0-9]*"' "$OUT/measure.jsonl")
 # The page is the same one in Expo Go and in the installed app.
 if [[ "$APP" = host.exp.exponent && "$failed" != *1-sign-in* ]]; then
   join
-  adb shell am force-stop $APP
+  fresh
   maestro test -e APP_ID="$APP" -e LINK="$LINK" --test-output-dir "$OUT/7-tools" .github/android-sim/flows/parts/try.yaml > "$OUT/7-open.txt" 2>&1
   # Maestro reads the screen as a screen reader does. The old web engine on these
   # phones can end the page while one reads it, so it leaves before the walk.
