@@ -13,6 +13,7 @@ import { writeFormValues } from "@/lib/pdf-export/form-values-export";
 import { drawPagePaper } from "@/lib/pdf-export/page-layout-export";
 import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
 import { broughtPage, type CameFrom } from "./brought-media";
+import { copyPageAlone } from "./copy-page-alone";
 import {
   buildWalkPackage,
   walkPageId,
@@ -257,8 +258,7 @@ async function onePagePdf(
     drawPagePaper(blank, paper);
     if (turn) blank.setRotation(degrees(turn));
   } else {
-    const [copied] = await out.copyPages(source.doc, [source.index]);
-    const added = out.addPage(copied!);
+    const added = await copyPageAlone(source.doc, out, source.index);
     const own = added.getRotation().angle;
     if (turn) added.setRotation(degrees((((own + turn) % 360) + 360) % 360));
   }

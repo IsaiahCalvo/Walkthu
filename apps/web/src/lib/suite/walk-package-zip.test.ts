@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { PDFDict, PDFDocument, PDFHexString, PDFName, degrees } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, degrees } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { PageOrderReference } from "@/lib/page-order";
 import { ownerLockedPdf } from "@/test/owner-locked-pdf";
@@ -90,6 +90,26 @@ describe("writeWalkPackageZip", () => {
     expect(pkg.pages.map((page: { title: string; cameFrom?: unknown }) => [page.title, page.cameFrom])).toEqual([
       ["Level 1, page 1", undefined], ["Level 1, page 2", undefined], ["Site", from], ["Roof", from],
     ]);
+  });
+
+  it("sends a page of a linked set without the pages it links to (KAL-1055)", async () => {
+    const set = await PDFDocument.create();
+    const sheets = [0, 1, 2].map(() => set.addPage([612, 396]));
+    const font = await set.embedFont("Helvetica");
+    sheets.forEach((page, i) => page.drawText(`Sheet ${i}`, { font }));
+    for (const page of sheets) {
+      page.node.set(PDFName.of("Annots"), set.context.obj(sheets.filter((other) => other !== page).map((other) =>
+        set.context.register(set.context.obj({ Type: "Annot", Subtype: "Link", Rect: [0, 0, 9, 9], Dest: [other.ref, "Fit"] })))));
+    }
+    const bytes = await set.save();
+    const out = await writeWalkPackageZip(await input({ download: async (path) => (path === "w/a.pdf" ? bytes : null) }));
+    const { zip, pkg } = await open(out.bytes);
+    expect(pkg.pages).toHaveLength(3);
+    for (const page of pkg.pages) {
+      const alone = await PDFDocument.load(await zip.file(page.file)!.async("uint8array"));
+      const drawings = alone.context.enumerateIndirectObjects().filter(([, one]) => one instanceof PDFRawStream && !one.dict.has(PDFName.of("Type")));
+      expect(drawings).toHaveLength(1);
+    }
   });
 
   it("names a duplicated walk's pages and walk after the first one (KAL-1055)", async () => {

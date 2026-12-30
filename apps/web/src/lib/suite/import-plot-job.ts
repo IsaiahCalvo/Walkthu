@@ -6,6 +6,7 @@ import {
   type ImportJob, type ImportLeftOut, type ImportMedia, type ImportPage, type ImportPin,
 } from "./import-kvjob";
 import { pageCameFrom } from "./brought-media";
+import { copyPageAlone } from "./copy-page-alone";
 import { strokeFromMarkup, type ImportMarkup } from "./import-marks";
 import { SUITE_UUID } from "./suite-transfer";
 import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
@@ -110,8 +111,7 @@ async function underlayPdf(source: z.infer<typeof underlay>, files: Record<strin
   if (source.kind === "pdf") {
     const pdf = opened.get(encoded) ?? PDFDocument.load(decode(encoded)).then(uprightPageBoxes);
     opened.set(encoded, pdf);
-    const [page] = await plan.copyPages(await pdf, [source.page - 1]);
-    plan.addPage(page);
+    await copyPageAlone(await pdf, plan, source.page - 1);
   } else {
     const bytes = decode(encoded);
     let image;

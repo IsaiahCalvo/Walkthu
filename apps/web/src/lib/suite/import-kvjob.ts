@@ -7,6 +7,7 @@ import { isValidMeasureScale, scaleFromPaperInches, type MeasureScale } from "@/
 import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
 import { uprightSpot } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 import { pageCameFrom, type CameFrom } from "./brought-media";
+import { copyPageAlone } from "./copy-page-alone";
 import { importMarkup, strokeFromMarkup } from "./import-marks";
 import { isWalkMarkup, strokeFromWalkMarkup, walkMarkId, type ImportMark, type WalkMarkup } from "./import-walk-marks";
 import { SUITE_UUID } from "./suite-transfer";
@@ -258,8 +259,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
     if (pageCount > 1) {
       // A Survey document can be referenced by several sheets in the manifest.
       const single = await PDFDocument.create();
-      const [copied] = await single.copyPages(pdf.document, [pageIndex]);
-      single.addPage(copied);
+      await copyPageAlone(pdf.document, single, pageIndex);
       bytes = new Uint8Array(await single.save());
       title = `${title.slice(0, 184)} · Page ${pageIndex + 1}`;
     }
