@@ -1,7 +1,7 @@
 # Photos off the phone: the first Take photo makes Android ask for the camera,
 # the picture taken lands on the page, and one picked from the phone's own
 # photos does too.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: 6-pick
 ---
 - runFlow:
@@ -23,42 +23,20 @@ name: 6-pick
     timeout: 20000
 - takeScreenshot: 6-image-picker
 - tapOn: "Take photo"
-# Android's own question, then Expo Go's. A second try has had both answered.
-- extendedWaitUntil:
-    visible: "(While using the app|Only this time|Allow|ALLOW)"
-    timeout: 30000
-    optional: true
-- takeScreenshot: 6-camera-asks
-- tapOn:
-    text: "While using the app"
-    optional: true
-- tapOn:
-    text: "(Allow|ALLOW)"
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 6000
-- takeScreenshot: 6-camera
-# A slow phone answers late: the page then says to tap once more.
+# Expo Go has nowhere to keep a new photo: the button leads to the phone's own.
 - runFlow:
     when:
-      visible: "The camera is ready.*"
+      true: ${APP_ID == 'host.exp.exponent'}
     commands:
-      - runFlow: parts/image-menu.yaml
-      - tapOn: "Take photo"
-# The camera app's own first questions.
-- tapOn:
-    text: "(NEXT|Next|Got it|While using the app)"
-    optional: true
-- extendedWaitUntil:
-    visible: "(Shutter.*|Take picture)"
-    timeout: 60000
-- takeScreenshot: 6-camera-app
-- tapOn: "(Shutter.*|Take picture)"
-- extendedWaitUntil:
-    visible: "(Done|OK)"
-    timeout: 40000
-- takeScreenshot: 6-taken
-- tapOn: "(Done|OK)"
+      - extendedWaitUntil:
+          visible: "IMG_0001.*"
+          timeout: 40000
+      - takeScreenshot: 6-photos-instead
+      - tapOn: "IMG_0001.*"
+- runFlow:
+    when:
+      true: ${APP_ID != 'host.exp.exponent'}
+    file: parts/take-photo.yaml
 - extendedWaitUntil:
     visible: "Insert"
     timeout: 40000
@@ -67,6 +45,10 @@ name: 6-pick
 - takeScreenshot: 6-photo-taken-on-page
 - runFlow: parts/image-menu.yaml
 - tapOn: "Upload image"
+# With the camera allowed, Android asks first where the picture comes from.
+- tapOn:
+    text: "(Files|Media picker|Photo picker)"
+    optional: true
 - extendedWaitUntil:
     visible: "(Photo taken|IMG_0001).*"
     timeout: 40000

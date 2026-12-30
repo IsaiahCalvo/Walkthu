@@ -16,7 +16,7 @@ const takesPhotos = (target: EventTarget | null): target is HTMLInputElement =>
   (target.hasAttribute("capture") || target.accept.includes("image/*"));
 
 async function askForCamera(win: Window): Promise<boolean> {
-  const asked = askThroughNativeShell("camera", win);
+  const asked = askThroughNativeShell("photo", win);
   if (asked) return asked;
   try {
     const stream = await win.navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } });

@@ -155,6 +155,7 @@ describe("phone web shell bridge", () => {
   it("carries the page's ask for the camera or microphone, and native's answer", () => {
     const ask = { v: 1, type: "ask", id: "ask-1", media: "camera" };
     expect(parseWebToShell(JSON.stringify(ask))).toEqual(ask);
+    expect(parseWebToShell({ ...ask, media: "photo" })).toEqual({ ...ask, media: "photo" });
     expect(parseWebToShell({ ...ask, media: "contacts" })).toBeNull();
     expect(parseShellToWeb({ v: 1, type: "ask-result", id: "ask-1", ok: true })).toEqual({
       v: 1, type: "ask-result", id: "ask-1", ok: true,

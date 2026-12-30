@@ -41,6 +41,8 @@
 // unanswered (Expo Go drops it, and keeps its own yes besides), so with
 // caps.asks set the page has native ask first ("ask"). Native answers with
 // "ask-result", and only then does the page open the camera or microphone.
+// "photo" is a photo button, which opens the phone's camera app: Expo Go says no
+// to it, because it has nowhere to keep the new photo.
 //
 // Keyboard: the web engine on many Android phones does not tell the page that
 // the keyboard is up, so native says how much of the page it covers
@@ -87,7 +89,7 @@ export type PhoneWebShellCaps = {
   asks?: boolean;
 };
 
-export type ShellAskMedia = "camera" | "microphone";
+export type ShellAskMedia = "camera" | "microphone" | "photo";
 
 export type WebToShellMessage =
   | { v: 1; type: "ready" }
@@ -234,7 +236,7 @@ export function parseWebToShell(raw: unknown): WebToShellMessage | null {
         ? { v: 1, type: "open-auth", id: m.id, url: m.url }
         : null;
     case "ask":
-      return isId(m.id) && (m.media === "camera" || m.media === "microphone")
+      return isId(m.id) && (m.media === "camera" || m.media === "microphone" || m.media === "photo")
         ? { v: 1, type: "ask", id: m.id, media: m.media }
         : null;
     case "sign-in":

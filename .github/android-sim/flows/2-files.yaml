@@ -1,6 +1,6 @@
 # A PDF the page sends is saved in the folder the person picks. The phone's
 # own picker opens in Documents, which Android lets an app use.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: 2-files
 ---
 - runFlow: parts/home.yaml

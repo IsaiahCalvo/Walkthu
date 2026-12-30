@@ -6,6 +6,10 @@ name: Android phone check
 # flick and keyboard, and every tool of it with a finger (KAL-1018). The same stand-in server as the iPhone
 # check (ios-sim.yml), so no account, token or live database is used.
 #
+# The third phone has the app installed, built as for Google Play: it also takes
+# a photo, records with the screen off and starts with no signal, which Expo Go
+# cannot do.
+#
 # To run it: add the label `android-sim` to a pull request (again on each push
 # while the label is on), or Actions > Android phone check > Run workflow.
 #
@@ -33,7 +37,6 @@ env:
   EXPO_PUBLIC_APP_URL: http://127.0.0.1:4173
   EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:4173
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
-  WALKTHRU_EXPO_GO: "1"
   EXPO_NO_METRO_LAZY: "1"
   EXPO_NO_TELEMETRY: "1"
   MAESTRO_CLI_NO_ANALYTICS: "1"
@@ -42,7 +45,7 @@ env:
 
 jobs:
   emulator:
-    name: Web screens on an Android phone (Android ${{ matrix.api == 35 && '15' || '16' }})
+    name: Web screens on an Android phone (Android ${{ matrix.api == 35 && '15' || '16' }}${{ matrix.installed && ', installed app' || '' }})
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (contains(github.event.pull_request.labels.*.name, 'android-sim') &&
@@ -54,9 +57,16 @@ jobs:
       matrix:
         # Android 15 comes with a web engine that does not tell the page about
         # the clock, the bottom bar or the keyboard; Android 16 with a newer one.
-        api: [35, 36]
+        include:
+          - api: 35
+          - api: 36
+          - api: 36
+            installed: true
     env:
       OUT: ${{ github.workspace }}/android-sim-out
+      WALKTHRU_EXPO_GO: ${{ matrix.installed && '0' || '1' }}
+      APP_ID: ${{ matrix.installed && 'com.kalvoe.walkthrough.nightly' || 'host.exp.exponent' }}
+      LINK: ${{ matrix.installed && 'walkthrough://' || 'exp://127.0.0.1:8081' }}
     steps:
       - uses: actions/checkout@v6
       - name: Survey's walk through every tool
@@ -83,9 +93,9 @@ jobs:
           curl -fsSL https://get.maestro.mobile.dev | bash > "$OUT/maestro-install.log" 2>&1
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          curl -fsSL -o "$RUNNER_TEMP/expo-go.apk" "https://github.com/expo/expo-go-releases/releases/download/Expo-Go-$EXPO_GO_VERSION/Expo-Go-$EXPO_GO_VERSION.apk"
+          [ "$APP_ID" != host.exp.exponent ] || curl -fsSL -o "$RUNNER_TEMP/app.apk" "https://github.com/expo/expo-go-releases/releases/download/Expo-Go-$EXPO_GO_VERSION/Expo-Go-$EXPO_GO_VERSION.apk"
 
-      - name: Start the stand-in server and the app's bundler
+      - name: Start the stand-in server
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:4173
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
@@ -96,7 +106,26 @@ jobs:
           (cd apps/web && npx vite build --outDir "$RUNNER_TEMP/web" --emptyOutDir > "$OUT/web-build.log" 2>&1)
           PHONE=android PAGE_SCRIPTS="$PWD/survey/.github/ios-sim/tools/wire.js" WEB_DIST="$RUNNER_TEMP/web" MEASURE_LOG="$OUT/measure.jsonl" STAND_IN_LOG="$OUT/stand-in.log" \
             nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.out" 2>&1 &
-          node scripts/pack-phone-plan.mjs --build
+          node scripts/pack-phone-plan.mjs --build --eas
+
+      - name: Build the app
+        if: matrix.installed
+        env:
+          NODE_ENV: production
+        run: |
+          cd apps/mobile
+          # The app must stay the one built here: no update from the live server.
+          jq 'del(.expo.updates.url) | .expo.updates.enabled = false' app.json > app.tmp && mv app.tmp app.json
+          npx expo prebuild --platform android --no-install
+          # The stand-in server has no certificate; the live one does.
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
+          grep -c usesCleartextTraffic android/app/src/main/AndroidManifest.xml
+          (cd android && ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=x86_64 > "$OUT/gradle.log" 2>&1) || { tail -60 "$OUT/gradle.log"; exit 1; }
+          mv android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/app.apk"
+
+      - name: Start the app's bundler
+        if: ${{ !matrix.installed }}
+        run: |
           cd apps/mobile
           # As in ios-sim.yml: with a project id the bundler tries to sign what it sends.
           jq 'del(.expo.extra.eas.projectId)' app.json > app.tmp && mv app.tmp app.json
@@ -127,6 +156,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: android-sim-${{ matrix.api }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: android-sim-${{ matrix.api }}${{ matrix.installed && '-installed' || '' }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.OUT }}
           retention-days: 7

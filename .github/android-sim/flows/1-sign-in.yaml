@@ -1,10 +1,10 @@
 # The phone app opens in Expo Go with no account: Home over the files on the
 # phone. Its Sign in opens the phone's own screen; once signed in the web
 # screens get that session, also after the app is closed and opened again.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: 1-sign-in
 ---
-- openLink: exp://127.0.0.1:8081
+- openLink: ${LINK}
 - extendedWaitUntil:
     visible: "New / Import|Continue|Allow|Wait"
     timeout: 120000

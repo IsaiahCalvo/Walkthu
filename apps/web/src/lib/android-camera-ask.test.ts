@@ -114,7 +114,7 @@ describe("in a phone app that asks by itself", () => {
     start(ANDROID);
     const { input, opened } = photoField();
     input.click();
-    expect(asked).toMatchObject([{ v: 1, type: "ask", media: "camera" }]);
+    expect(asked).toMatchObject([{ v: 1, type: "ask", media: "photo" }]);
     answer(true);
     await settle();
     expect(opened.mock.calls).toEqual([[true]]);

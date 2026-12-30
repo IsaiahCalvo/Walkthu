@@ -236,7 +236,7 @@ function lastRecording() {
 }
 // The same off an emulator, whose app folder a rooted adb can read.
 function lastAndroidRecording() {
-  const name = phone("find /data/data/host.exp.exponent -name '*.m4a' -exec ls -t {} + | head -1").trim();
+  const name = phone(`find /data/data/${process.env.APP_ID ?? "host.exp.exponent"} -name '*.m4a' -exec ls -t {} + | head -1`).trim();
   must(name, "the app kept no .m4a file");
   const file = path.join(tmpdir(), "stand-in-take.m4a");
   execFileSync("adb", ["pull", name, file]);
@@ -251,6 +251,7 @@ function lastAndroidRecording() {
   appendFileSync(MEASURE_LOG, `${JSON.stringify({ kind: "recording", ...take })}\n`);
   return take;
 }
+const SCREEN_OFF_S = 40;
 const switches = {
   // A take of ten seconds, with the voice settings (recordingSettings.ts) and
   // sound in it.
@@ -260,6 +261,14 @@ const switches = {
     must(take.seconds > 8 && take.seconds < 20, `not a ten-second take: ${said}`);
     must(take.rate === 24_000 && take.channels === 1, `the voice settings were refused: ${said}`);
     must(ANDROID || take.loudest > 0.01, `the take is silent, so this Mac's sound input proves nothing: ${said}`);
+  },
+  // Longer than the screen was off: Android did not cut the take short.
+  "long-take-kept"() {
+    const take = lastRecording();
+    must(take.seconds > SCREEN_OFF_S, `the take stopped with the screen: ${JSON.stringify(take)}`);
+  },
+  "screen-off-a-while"() {
+    phone(`input keyevent SLEEP; sleep ${SCREEN_OFF_S}; input keyevent WAKEUP; wm dismiss-keyguard`);
   },
   // The box typed in sits above the keyboard, and the app didn't move
   // (SUITE-RULES, "The phone keyboard").

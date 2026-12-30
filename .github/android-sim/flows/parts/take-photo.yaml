@@ -1,0 +1,39 @@
+# Android's own question, then the camera app: one picture, kept. A second try
+# has had the question answered.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "(While using the app|Only this time|Allow|ALLOW)"
+    timeout: 30000
+    optional: true
+- takeScreenshot: 6-camera-asks
+- tapOn:
+    text: "While using the app"
+    optional: true
+- tapOn:
+    text: "(Allow|ALLOW)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: 6-camera
+# A slow phone answers late: the page then says to tap once more.
+- runFlow:
+    when:
+      visible: "The camera is ready.*"
+    commands:
+      - runFlow: image-menu.yaml
+      - tapOn: "Take photo"
+# The camera app's own first questions.
+- tapOn:
+    text: "(NEXT|Next|Got it|While using the app)"
+    optional: true
+- extendedWaitUntil:
+    visible: "(Shutter.*|Take picture)"
+    timeout: 60000
+- takeScreenshot: 6-camera-app
+- tapOn: "(Shutter.*|Take picture)"
+- extendedWaitUntil:
+    visible: "(Done|OK)"
+    timeout: 40000
+- takeScreenshot: 6-taken
+- tapOn: "(Done|OK)"

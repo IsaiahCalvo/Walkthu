@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The Android walk, run by android-sim.yml once the emulator is up.
 set -uo pipefail
-APP=host.exp.exponent
+APP=$APP_ID
 adb root > /dev/null; adb wait-for-device
 # A slow phone's own "isn't responding" box must not cover the app. Android
 # reads this setting again only when the screen's settings change.
@@ -15,13 +15,15 @@ adb shell cmd uimode night no > /dev/null; adb shell cmd uimode night yes > /dev
 # A test phone that drops off for a second forgets this, so ask again each time.
 join() { adb wait-for-device; adb reverse tcp:4173 tcp:4173; adb reverse tcp:8081 tcp:8081; }
 join
-adb install -r "$RUNNER_TEMP/expo-go.apk"
+adb install -r "$RUNNER_TEMP/app.apk"
 # Expo Go's own floating Tools button stands over the app's Sign in: off, and
 # its first-time card counted as read.
+if [ "$APP" = host.exp.exponent ]; then
 prefs=/data/data/$APP/shared_prefs
 printf '%s' '<?xml version="1.0" encoding="utf-8"?><map><boolean name="isOnboardingFinished" value="true" /><boolean name="showFab" value="false" /><boolean name="showsAtLaunch" value="false" /></map>' > "$RUNNER_TEMP/menu.xml"
 adb push "$RUNNER_TEMP/menu.xml" /data/local/tmp/menu.xml
 adb shell "mkdir -p $prefs && cp /data/local/tmp/menu.xml $prefs/expo.modules.devmenu.sharedpreferences.xml && chown -R \$(stat -c %u:%g /data/data/$APP) $prefs && chmod 771 $prefs && chmod 660 $prefs/*.xml && restorecon -R $prefs"
+fi
 # A plan and a photo to pick, as if they had been downloaded and taken.
 adb push .github/ios-sim/plan.pdf "/sdcard/Download/Site plan.pdf"
 adb push .github/ios-sim/plan-page.jpg /sdcard/DCIM/Camera/IMG_0001.jpg 2> /dev/null || { adb shell mkdir -p /sdcard/DCIM/Camera; adb push .github/ios-sim/plan-page.jpg /sdcard/DCIM/Camera/IMG_0001.jpg; }
@@ -44,12 +46,15 @@ adb logcat -G 8M; adb logcat '*:I' > "$OUT/logcat.txt" 2>&1 &
 adb shell dumpsys webviewupdate | grep -i "current webview" | tee "$OUT/device.txt"
 
 failed=""
-for flow in .github/android-sim/flows/*.yaml; do
+flows=(.github/android-sim/flows/*.yaml)
+# What Expo Go cannot do: record with the screen off, start with no signal.
+[ "$APP" = host.exp.exponent ] || flows+=(.github/android-sim/installed/*.yaml)
+for flow in "${flows[@]}"; do
   name=$(basename "$flow" .yaml); d="$OUT/$name"; mkdir -p "$d"
   [[ "$failed" == *1-sign-in* ]] && continue
   for try in 1 2; do
     rc=0; join
-    maestro test --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output "$flow" > "$d/out.txt" 2>&1 || rc=$?
+    maestro test -e APP_ID="$APP" -e LINK="$LINK" --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output "$flow" > "$d/out.txt" 2>&1 || rc=$?
     [ $rc -eq 0 ] && break
     cp "$d/out.txt" "$d/out-$try.txt"; adb exec-out screencap -p > "$d/end-$try.png"
     adb shell svc wifi enable; adb shell svc data enable
@@ -63,10 +68,11 @@ done
 grep -E '"kind":"(picked|photos)"' "$OUT/measure.jsonl" | tail -20
 if [ "$(grep -c '"kind":"picked".*"opens":"[0-9]*x[0-9]*"' "$OUT/measure.jsonl")" -lt 2 ]; then failed="$failed 6-photos"; fi
 # Every tool of the web app with a finger, on the plan the flows above left open.
-if [[ "$failed" != *1-sign-in* ]]; then
+# The page is the same one in Expo Go and in the installed app.
+if [[ "$APP" = host.exp.exponent && "$failed" != *1-sign-in* ]]; then
   join
   adb shell am force-stop $APP
-  maestro test --test-output-dir "$OUT/7-tools" .github/android-sim/flows/parts/try.yaml > "$OUT/7-open.txt" 2>&1
+  maestro test -e APP_ID="$APP" -e LINK="$LINK" --test-output-dir "$OUT/7-tools" .github/android-sim/flows/parts/try.yaml > "$OUT/7-open.txt" 2>&1
   OUT="$OUT/7-tools" APP_ID=$APP timeout 1200 node survey/.github/ios-sim/tools/run.mjs android | tee "$OUT/7-tools.txt"
   [ "${PIPESTATUS[0]}" -ne 0 ] && failed="$failed 7-tools"
 fi

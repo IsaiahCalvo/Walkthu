@@ -1,5 +1,5 @@
 # The real web app, open on its plan.
-appId: host.exp.exponent
+appId: ${APP_ID}
 ---
 - runFlow: home.yaml
 - tapOn: "Open the real web app"

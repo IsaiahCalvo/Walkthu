@@ -8,6 +8,7 @@ import { ActivityIndicator, AppState, BackHandler, Keyboard, Linking, Platform, 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import NetInfo from "@react-native-community/netinfo";
+import Constants, { ExecutionEnvironment } from "expo-constants";
 import { AudioModule } from "expo-audio";
 import { Camera } from "expo-camera";
 import * as ExpoLinking from "expo-linking";
@@ -355,9 +356,12 @@ export function WebShellScreen({
     } else if (message.type === "ask") {
       const answer = (ok: boolean) =>
         webRef.current?.injectJavaScript(phoneWebShellEventScript({ v: 1, type: "ask-result", id: message.id, ok }));
-      const asked = message.media === "camera"
-        ? Camera.requestCameraPermissionsAsync()
-        : AudioModule.requestRecordingPermissionsAsync();
+      // The web view keeps the camera app's photo in a folder Expo Go does not
+      // share, and then opens nothing at all. The page offers the phone's photos.
+      if (message.media === "photo" && Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return answer(false);
+      const asked = message.media === "microphone"
+        ? AudioModule.requestRecordingPermissionsAsync()
+        : Camera.requestCameraPermissionsAsync();
       void asked.then((result) => answer(result.granted)).catch(() => answer(false));
     }
   }, [appUrl, capsScript, keeper, keyboardHold, loadDone, onSignIn, recording, saver, setAppearance, userId]);
