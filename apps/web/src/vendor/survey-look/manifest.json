@@ -1,9 +1,9 @@
 {
-  "surveyCommit": "b4b58c1aed365990610349f0d34ca3de1b3712bf",
+  "surveyCommit": "ab8c8029d4d4bb83065a09dd1b548bc66dad741e",
   "files": {
     "src/styles/suite-tokens.css": "b1bff44e65b68b91f9f4699aba28879368e33e5a02b8f3c14c0df4f70e1efa63",
     "src/styles/contrastTheme.css": "8852d3e8829d52dd147a3345c160895caa410e06ddea1abbb3e8c5f19942d3de",
-    "src/utils/suiteIcons.js": "cbc70e23d50e526e6aae728352cf912e71725d480ff52c064d06009efad0fd51",
+    "src/utils/suiteIcons.js": "0879f68f24bce905822db0e184f89e9ee5780d4a8e61d0518256d8466ee95bdf",
     "src/utils/lightInkPictures.js": "31c59f8c6f173c75ef4a476b9cd39773f29fc6c4447d5605c8be9bb1a3894946",
     "src/utils/glyphOnlyButtons.js": "d2d9b3b3da690f03a9d0f6ce4333db4a0285cb9c0482fd9cfc0d89f17ddaa3b9",
     "supabase/functions/_shared/suite/pdfOwnPictures.js": "93ae3d0668e52946e422fc7e2d955926cde5970a944c0fab3175e26abb0f9df4"
