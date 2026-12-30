@@ -28,7 +28,7 @@ export function AnnotationsSection() {
   const [autoFit, setAutoFit] = useState(readTextboxAutoFit);
   return (
     <>
-      <SettingsSection title="Drawing" labelId="settings-drawing-heading">
+      <SettingsSection title="Drawing" labelId="settings-drawing-heading" line={false}>
         <PrefRow
           title="Snapping"
           titleId="settings-pref-snapping"

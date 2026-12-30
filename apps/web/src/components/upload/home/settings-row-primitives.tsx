@@ -19,12 +19,13 @@ export function SettingsSectionHead({ title, id, children }: { title: string; id
   );
 }
 
-/** Survey's .account-section: a line under each section but the last. */
-export function SettingsSection({ title, labelId, children }: { title: string; labelId: string; children: ReactNode }) {
+/** Survey's .account-section: a line under each section but the last. `line`
+ * off is a second heading inside one section (Annotations: Text boxes). */
+export function SettingsSection({ title, labelId, line = true, children }: { title: string; labelId: string; line?: boolean; children: ReactNode }) {
   return (
     <section
       aria-labelledby={labelId}
-      className="mb-[14px] border-b pb-[14px] last:mb-0 last:border-b-0 last:pb-0"
+      className={`mb-[14px] pb-[14px] last:mb-0 last:pb-0 ${line ? "border-b last:border-b-0" : ""}`}
       style={{ borderColor: "var(--rule)" }}
     >
       <h3 id={labelId} className="mb-4 text-[15px] font-bold [line-height:normal] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
@@ -65,8 +66,9 @@ export function ProfileRow({ label, value, hint }: { label: string; value: strin
  * Survey's .account-pref-row: the setting's name (13px/600) and a line on
  * what it does (12px at 1.45, --text-3) on the left, its control on the
  * right, 16px apart; 18px between rows. `action` rows centre the button on
- * the words (.account-action-row). A narrow panel drops the control under
- * the words (10px) instead of squeezing them.
+ * the words (.account-action-row) and keep it beside them on a phone too. A
+ * narrow panel drops any other wide control under the words (10px) instead of
+ * squeezing them.
  */
 export function PrefRow({
   title,
@@ -85,7 +87,7 @@ export function PrefRow({
 }) {
   return (
     <div
-      className={`flex flex-wrap justify-between gap-x-4 gap-y-2.5 [&+&]:mt-[18px] ${action ? "items-center" : "items-start"}`}
+      className={`flex justify-between gap-x-4 gap-y-2.5 [&+&]:mt-[18px] ${action ? "items-center" : "flex-wrap items-start"}`}
       data-pref-row={rowKey ?? title}
     >
       <div className="min-w-0 flex-[1_1_220px]">
@@ -122,7 +124,8 @@ export const SETTINGS_BUTTON =
   "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[6px] border border-[var(--border-strong)] bg-transparent px-4 py-2 text-[13px] font-medium leading-[1.2] text-[var(--ink)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:hover:bg-[var(--hover)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] pointer-coarse:min-h-[44px] phone:min-h-[44px]";
 
 /** Survey's Settings switch at the right of a row (.switch-track in
- * globals.css), named by the row's title. */
+ * globals.css), named by the row's title. Its 44px on a touch screen reach
+ * up past the row, so the track stays level with the title. */
 export function PrefSwitch({ checked, onChange, labelledBy }: { checked: boolean; onChange: (v: boolean) => void; labelledBy: string }) {
   return (
     <button
@@ -132,7 +135,7 @@ export function PrefSwitch({ checked, onChange, labelledBy }: { checked: boolean
       aria-labelledby={labelledBy}
       data-plain-states=""
       onClick={() => onChange(!checked)}
-      className="switch-row group inline-flex w-11 shrink-0 items-center justify-end pointer-coarse:min-h-[44px] phone:min-h-[44px]"
+      className="switch-row group inline-flex w-11 shrink-0 items-center justify-end pointer-coarse:-mt-3 pointer-coarse:min-h-[44px] phone:-mt-3 phone:min-h-[44px]"
     >
       <span aria-hidden="true" className="switch-track" />
     </button>
