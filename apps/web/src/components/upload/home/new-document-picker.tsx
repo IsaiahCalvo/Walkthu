@@ -212,8 +212,8 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
   useNativeDialogPresence(dialog, open && !openMicrosoft);
   // Android's Back: out of an app's list first, then out of the window.
   const backCloses = open && !openMicrosoft && !openTemplates;
-  useBackLayer(backCloses, () => { if (!busy) onClose(); });
-  useBackLayer(backCloses && Boolean(app), () => { if (!busy) show(null); });
+  useBackLayer(backCloses, () => { if (!held) onClose(); });
+  useBackLayer(backCloses && Boolean(app), () => { if (!held) show(null); });
   // Focus starts on the first paper, so a phone brings up no keyboard.
   useEffect(() => {
     if (open) start.current?.focus({ preventScroll: true });
