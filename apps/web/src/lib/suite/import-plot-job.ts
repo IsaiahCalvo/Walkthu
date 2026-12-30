@@ -5,6 +5,7 @@ import {
   clean, mediaType, parseImportKvjob, placeOf, MAX_IMPORT_FILE_BYTES,
   type ImportJob, type ImportLeftOut, type ImportMedia, type ImportPage, type ImportPin,
 } from "./import-kvjob";
+import { pageCameFrom } from "./brought-media";
 import { strokeFromMarkup, type ImportMarkup } from "./import-marks";
 import { SUITE_UUID } from "./suite-transfer";
 import { shownPageBox, uprightPageBoxes } from "@/lib/pdf-export/upright-boxes";
@@ -46,6 +47,7 @@ const floorArea = z.object({
 const point = z.object({ xIn: z.number(), yIn: z.number() });
 /** The marks the field drew, on their own layer: the ones Plot puts in its own .kvjob export. */
 const fieldMark = z.object({
+  id: z.string().min(1).max(200).optional().catch(undefined),
   layerId: z.literal("layer-field-marks"),
   geom: z.discriminatedUnion("kind", [
     z.object({ kind: z.enum(["line", "arrow", "rectangle", "cloud"]), a: point, b: point }),
@@ -64,7 +66,7 @@ const plot = z.object({
   kind: z.literal("plot.plt"),
   version: z.union([z.literal(1), z.literal(2)]),
   files: z.record(z.string(), z.string()).optional(),
-  project: z.object({ name: z.string() }),
+  project: z.object({ id: words, name: z.string() }),
   devices: z.array(z.unknown()).catch([]),
   stencil: plotStencil.catch({ blocks: [], categories: [] }),
   sections: z.array(z.object({ sheets: z.array(z.object({
@@ -247,7 +249,7 @@ function plotMarks(sheet: PlotSheet, page: { width: number; height: number }, le
       kind: "markup", pageId: sheet.id ?? "", shape: drawn.shape, text: drawn.text, color: mark.stroke?.color,
       points: drawn.points.map((at) => spotOn(plan, at)),
     }, page) : null;
-    if (stroke) return [{ kind: "pen" as const, stroke }];
+    if (stroke) return [{ ...(mark?.id ? { id: mark.id } : {}), kind: "pen" as const, stroke }];
     leftOut.marks += 1;
     return [];
   });
@@ -282,6 +284,7 @@ export async function parsePlotJob(blob: Blob, title: string): Promise<ImportJob
     if (sheet.id) turns.set(sheet.id, turn);
     pages.push({
       title: sheetTitle, file: pdfFile(new Uint8Array(bytes), sheetTitle), place: sheetPlace(sheet),
+      cameFrom: pageCameFrom({ app: "plot", jobId: job.data.project.id, nativeId: sheet.id, part: "plan" }),
       pins: [], marks: plotMarks(sheet, size, leftOut),
     });
   }

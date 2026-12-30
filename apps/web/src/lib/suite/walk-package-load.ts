@@ -27,7 +27,7 @@ const BUCKET = "walkthrough-assets";
 // The same floor read the viewer makes (details.ts); the explicit FK avoids
 // PostgREST ambiguity when embedding floor assets.
 const FLOOR_SELECT =
-  "id,name,level_index,active_asset_id,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height,source_asset_id,deleted_at)";
+  "id,client_id,name,level_index,active_asset_id,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height,source_asset_id,deleted_at)";
 const NODE_SELECT =
   "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id";
 

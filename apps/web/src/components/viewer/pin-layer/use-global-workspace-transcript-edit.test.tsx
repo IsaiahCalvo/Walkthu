@@ -196,6 +196,24 @@ describe("useGlobalWorkspaceTranscriptEdit", () => {
     expect(screen.getByTestId("status").textContent).toBe("saved_for_future");
   });
 
+  it("keeps what was typed in one transcript when Edit is pressed in the other", () => {
+    const cleaned: TranscriptRecord = { ...transcript, id: "transcript-2", kind: "cleaned" };
+    const { rerender } = render(<HookHarness />);
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+
+    rerender(<HookHarness visibleTranscript={cleaned} />);
+    expect(screen.getByTestId("editing").textContent).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(screen.getByTestId("editing").textContent).toBe("transcript-2");
+    expect(screen.getByTestId("cue-text").textContent).toBe("Original cue");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    rerender(<HookHarness />);
+    expect(screen.getByTestId("editing").textContent).toBe("transcript-1");
+    expect(screen.getByTestId("cue-text").textContent).toBe("  Edited   cue  ");
+  });
+
   it("resets edit state when the selected transcript context changes", async () => {
     const { rerender } = render(<HookHarness resetKey="recording-1:raw" />);
 

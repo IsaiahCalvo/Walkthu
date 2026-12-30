@@ -3,6 +3,7 @@ import { PDFDict, PDFDocument, PDFHexString, PDFName, degrees } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { PageOrderReference } from "@/lib/page-order";
 import { ownerLockedPdf } from "@/test/owner-locked-pdf";
+import { broughtPageClientId } from "./brought-media";
 import { writeWalkPackageZip, type WalkPackageZipInput } from "./walk-package-zip";
 
 // A 1x1 PNG.
@@ -78,6 +79,16 @@ describe("writeWalkPackageZip", () => {
     expect(pkg.notes).toEqual([
       'P03 ("Site") is a PNG picture, not a PDF. It is saved here as a one-page PDF the size of the picture (three quarters of a point to a pixel, as Walkthru shows it).',
       'P04 ("Roof") is a HEIC picture, not a PDF. It is saved as it is: pages/P04.heic.',
+    ]);
+  });
+
+  it("names the page of the job a plan came from, but not once its file has more pages (KAL-1055)", async () => {
+    const from = { app: "plot", jobId: "job-1", nativeId: "sheet-1", part: "plan" } as const;
+    const base = await input();
+    const floors = base.floors.map((floor) => ({ ...floor, client_id: broughtPageClientId(from) }));
+    const { pkg } = await open((await writeWalkPackageZip({ ...base, floors })).bytes);
+    expect(pkg.pages.map((page: { title: string; cameFrom?: unknown }) => [page.title, page.cameFrom])).toEqual([
+      ["Level 1, page 1", undefined], ["Level 1, page 2", undefined], ["Site", from], ["Roof", from],
     ]);
   });
 

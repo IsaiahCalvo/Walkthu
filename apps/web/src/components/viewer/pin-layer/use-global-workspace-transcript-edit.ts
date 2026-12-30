@@ -12,6 +12,27 @@ export type TranscriptEditStatus = "idle" | "saved" | "saved_for_future";
 
 const TRANSCRIPT_SAVE_NETWORK_ERROR = "Couldn't save, check your connection.";
 
+type TranscriptDraft = {
+  cues: TranscriptCue[];
+  /** Keep the corrections for later recordings too. */
+  forFuture: boolean;
+  saving: boolean;
+  error: string | null;
+  canRetry: boolean;
+  /** The last save never got an answer, so the next one says it is a retry. */
+  retrying: boolean;
+};
+
+const NO_CUES: TranscriptCue[] = [];
+const EMPTY_DRAFT: TranscriptDraft = {
+  cues: NO_CUES,
+  forFuture: false,
+  saving: false,
+  error: null,
+  canRetry: false,
+  retrying: false,
+};
+
 type TranscriptEditSavedPayload = {
   transcript: TranscriptRecord;
   cues: TranscriptCue[];
@@ -36,105 +57,95 @@ export function useGlobalWorkspaceTranscriptEdit({
   visibleTranscriptCues,
   onTranscriptSaved,
 }: UseGlobalWorkspaceTranscriptEditArgs) {
-  const [editingTranscriptId, setEditingTranscriptId] = useState<string | null>(null);
-  const [editableCues, setEditableCues] = useState<TranscriptCue[]>([]);
-  const [transcriptEditError, setTranscriptEditError] = useState<string | null>(null);
-  const [transcriptEditCanRetry, setTranscriptEditCanRetry] = useState(false);
+  // One draft per transcript: the Original and the Cleaned one can both be open
+  // for editing, and pressing Edit in one must not drop what was typed in the
+  // other.
+  const [drafts, setDrafts] = useState<Record<string, TranscriptDraft>>({});
   const [transcriptEditStatus, setTranscriptEditStatus] =
     useState<TranscriptEditStatus>("idle");
-  const [saveCorrectionsForFuture, setSaveCorrectionsForFuture] =
-    useState(false);
-  const [savingTranscript, setSavingTranscript] = useState(false);
-  const savingRef = useRef(false);
-  const saveGenerationRef = useRef(0);
+  // The save under way per transcript. A reset or Cancel takes its entry out,
+  // so an answer that comes after is left alone.
+  const savesRef = useRef(new Map<string, symbol>());
   const prevResetKeyRef = useRef(resetKey);
-  const retryingFailedSaveRef = useRef(false);
+
+  const visibleId = visibleTranscriptRecord?.id ?? null;
+  const draft = visibleId ? (drafts[visibleId] ?? null) : null;
 
   useEffect(() => {
     if (prevResetKeyRef.current === resetKey) return;
     prevResetKeyRef.current = resetKey;
-    saveGenerationRef.current += 1;
-    savingRef.current = false;
-    retryingFailedSaveRef.current = false;
+    savesRef.current.clear();
     queueMicrotask(() => {
-      setEditingTranscriptId(null);
-      setEditableCues([]);
-      setTranscriptEditError(null);
-      setTranscriptEditCanRetry(false);
+      setDrafts({});
       setTranscriptEditStatus("idle");
-      setSaveCorrectionsForFuture(false);
-      setSavingTranscript(false);
     });
   }, [resetKey]);
 
+  function changeDraft(id: string, change: Partial<TranscriptDraft>) {
+    setDrafts((current) =>
+      current[id] ? { ...current, [id]: { ...current[id], ...change } } : current,
+    );
+  }
+
+  function dropDraft(id: string) {
+    setDrafts((current) => {
+      const { [id]: _dropped, ...rest } = current;
+      return rest;
+    });
+  }
+
   function startTranscriptEdit() {
     if (!visibleTranscriptRecord || visibleTranscriptCues.length === 0) return;
-    saveGenerationRef.current += 1;
-    savingRef.current = false;
-    retryingFailedSaveRef.current = false;
-    setSavingTranscript(false);
-    setTranscriptEditError(null);
-    setTranscriptEditCanRetry(false);
+    const id = visibleTranscriptRecord.id;
+    savesRef.current.delete(id);
     setTranscriptEditStatus("idle");
-    setEditingTranscriptId(visibleTranscriptRecord.id);
-    setEditableCues(visibleTranscriptCues);
-    setSaveCorrectionsForFuture(false);
+    setDrafts((current) => ({
+      ...current,
+      [id]: { ...EMPTY_DRAFT, cues: visibleTranscriptCues },
+    }));
   }
 
   function cancelTranscriptEdit() {
-    saveGenerationRef.current += 1;
-    savingRef.current = false;
-    retryingFailedSaveRef.current = false;
-    setSavingTranscript(false);
-    setEditingTranscriptId(null);
-    setEditableCues([]);
-    setTranscriptEditError(null);
-    setTranscriptEditCanRetry(false);
+    if (!visibleId) return;
+    savesRef.current.delete(visibleId);
+    dropDraft(visibleId);
     setTranscriptEditStatus("idle");
-    setSaveCorrectionsForFuture(false);
   }
 
   function saveTranscriptEdit() {
-    if (
-      savingRef.current ||
-      !visibleTranscriptRecord ||
-      editingTranscriptId !== visibleTranscriptRecord.id
-    ) {
-      return;
-    }
-    const normalized = normalizeTranscriptCues(editableCues);
+    if (!visibleTranscriptRecord || !draft) return;
+    const id = visibleTranscriptRecord.id;
+    if (savesRef.current.has(id)) return;
+    const normalized = normalizeTranscriptCues(draft.cues);
     if (normalized.length === 0) {
-      setTranscriptEditError("Transcript cannot be blank.");
-      setTranscriptEditCanRetry(false);
+      changeDraft(id, { error: "Transcript cannot be blank.", canRetry: false });
       return;
     }
-    const generation = saveGenerationRef.current;
-    const isRetry = retryingFailedSaveRef.current;
-    savingRef.current = true;
-    setSavingTranscript(true);
-    setTranscriptEditError(null);
-    setTranscriptEditCanRetry(false);
+    const save = Symbol(id);
+    const { forFuture, retrying } = draft;
+    savesRef.current.set(id, save);
+    changeDraft(id, { saving: true, error: null, canRetry: false });
     void (async () => {
       try {
-        const action = saveCorrectionsForFuture
+        const action = forFuture
           ? saveTranscriptCorrectionsForFutureAction
           : updateTranscriptCuesAction;
         const result = await action({
           walkthroughId,
-          transcriptId: visibleTranscriptRecord.id,
+          transcriptId: id,
           expectedRevision: visibleTranscriptRecord.ai?.revision ?? 1,
           cues: normalized,
-          ...(isRetry ? { isRetry: true } : {}),
+          ...(retrying ? { isRetry: true } : {}),
         });
-        if (saveGenerationRef.current !== generation) {
-          return;
-        }
-        savingRef.current = false;
-        setSavingTranscript(false);
-        retryingFailedSaveRef.current = false;
+        if (savesRef.current.get(id) !== save) return;
+        savesRef.current.delete(id);
         if (!result.ok) {
-          setTranscriptEditError(result.reason);
-          setTranscriptEditCanRetry(!("canRetry" in result) || result.canRetry !== false);
+          changeDraft(id, {
+            saving: false,
+            retrying: false,
+            error: result.reason,
+            canRetry: !("canRetry" in result) || result.canRetry !== false,
+          });
           return;
         }
         onTranscriptSaved({
@@ -145,44 +156,39 @@ export function useGlobalWorkspaceTranscriptEdit({
           storagePath: result.storagePath,
           updatedAt: result.updatedAt,
         });
-        setEditingTranscriptId(null);
-        setEditableCues([]);
-        setTranscriptEditCanRetry(false);
-        setTranscriptEditStatus(
-          saveCorrectionsForFuture ? "saved_for_future" : "saved",
-        );
-        setSaveCorrectionsForFuture(false);
+        dropDraft(id);
+        setTranscriptEditStatus(forFuture ? "saved_for_future" : "saved");
       } catch {
-        if (saveGenerationRef.current !== generation) {
-          return;
-        }
-        savingRef.current = false;
-        setSavingTranscript(false);
-        retryingFailedSaveRef.current = true;
+        if (savesRef.current.get(id) !== save) return;
+        savesRef.current.delete(id);
         // Keep the draft open so a network drop does not crash into the viewer error boundary.
-        setTranscriptEditError(TRANSCRIPT_SAVE_NETWORK_ERROR);
-        setTranscriptEditCanRetry(true);
+        changeDraft(id, {
+          saving: false,
+          retrying: true,
+          error: TRANSCRIPT_SAVE_NETWORK_ERROR,
+          canRetry: true,
+        });
       }
     })();
   }
 
   return {
-    editableCues,
-    editingTranscriptId,
-    saveCorrectionsForFuture,
-    savingTranscript,
-    transcriptEditCanRetry,
-    transcriptEditError,
+    editableCues: draft?.cues ?? NO_CUES,
+    editingTranscriptId: draft ? visibleId : null,
+    saveCorrectionsForFuture: draft?.forFuture ?? false,
+    savingTranscript: draft?.saving ?? false,
+    transcriptEditCanRetry: draft?.canRetry ?? false,
+    transcriptEditError: draft?.error ?? null,
     transcriptEditStatus,
     onCancelTranscriptEdit: cancelTranscriptEdit,
     onSaveTranscriptEdit: saveTranscriptEdit,
     onSaveCorrectionsForFutureChange: () => {
-      if (visibleTranscriptRecord?.kind !== "cleaned") return;
-      setSaveCorrectionsForFuture((current) => !current);
+      if (visibleTranscriptRecord?.kind !== "cleaned" || !draft) return;
+      changeDraft(visibleTranscriptRecord.id, { forFuture: !draft.forFuture });
     },
     onStartTranscriptEdit: startTranscriptEdit,
     onTranscriptCuesChange: (next: TranscriptCue[]) => {
-      setEditableCues(next);
+      if (visibleId) changeDraft(visibleId, { cues: next });
       setTranscriptEditStatus("idle");
     },
   };

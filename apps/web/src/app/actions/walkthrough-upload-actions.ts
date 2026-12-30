@@ -30,6 +30,7 @@ import {
   validateUploadedWalkthroughObject,
 } from "@/lib/uploaded-object-validation";
 import { purgeExistingFloorUploadObjects } from "@/lib/floor-asset-object-cleanup";
+import { broughtPageClientId, pageCameFrom, type CameFrom } from "@/lib/suite/brought-media";
 import { dbErrorReason } from "@/lib/db-error-reason";
 
 // Client-orchestrated upload actions return results instead of redirecting so
@@ -89,6 +90,8 @@ export type CreateExistingFloorUploadInput = CreateSignedUploadUrlInput & {
   walkthroughId: string;
   floorName: string;
   levelIndex: number;
+  /** The page of another app's job this plan is, for the way back. */
+  cameFrom?: CameFrom;
 };
 
 export type RegisterFloorAssetResult =
@@ -633,7 +636,7 @@ export async function createExistingFloorUploadUrlAction(
     p_floor_id: floorId,
     p_asset_id: assetId,
     p_actor_id: user.id,
-    p_floor_client_id: randomUUID(),
+    p_floor_client_id: broughtPageClientId(pageCameFrom(input.cameFrom ?? {})) ?? randomUUID(),
     p_asset_client_id: randomUUID(),
     p_name: input.floorName.trim() || "New floor",
     p_level_index: Number.isSafeInteger(input.levelIndex) ? input.levelIndex : 0,
