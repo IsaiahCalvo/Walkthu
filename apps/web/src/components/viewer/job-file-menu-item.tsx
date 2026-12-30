@@ -57,8 +57,8 @@ export function JobFileMenuItem({ walkthroughId, title, onDone }: {
         {busy ? <Spinner className="shrink-0" /> : <PackageRowIcon />}
         Download job file (.kvjob)
       </button>
-      {error ? <p ref={showSelf} role="alert" className="px-2.5 pb-1 text-[var(--danger-text)]">{error}</p> : null}
-      {warning ? <p ref={showSelf} role="status" data-testid="job-file-warning" className="px-2.5 pb-1 text-[var(--warn)]">{warning}</p> : null}
+      {error ? <p ref={showSelf} role="alert" className="scroll-mb-3 px-2.5 pb-1 text-[var(--danger-text)]">{error}</p> : null}
+      {warning ? <p ref={showSelf} role="status" data-testid="job-file-warning" className="scroll-mb-3 px-2.5 pb-1 text-[var(--warn)]">{warning}</p> : null}
     </div>
   );
 }

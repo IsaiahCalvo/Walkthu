@@ -37,6 +37,7 @@ import "./phone-rail.css";
 import { useScrollEdges } from "./scroll-more-hint";
 import { FilePdfRowIcon, ListRowIcon, SHARE_MENU_ROW, ShareMenuSeparator, ShareRowIcon, SpreadsheetRowIcon } from "./share-menu-icons";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 
 type Props = {
@@ -76,7 +77,7 @@ export function ViewerShareMenu({
   const csvPending = useRef(false);
   const [pendingFormat, setPendingFormat] = useState<"xlsx" | "csv" | null>(null);
   const csvBusy = pendingFormat !== null;
-  const [csvError, setCsvError] = useState<string | null>(null);
+  const [csvError, setCsvError] = useState<{ excel: boolean; words: string } | null>(null);
   const csvUrl = `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list`;
 
   async function exportNodeList(event: MouseEvent<HTMLAnchorElement>) {
@@ -86,14 +87,16 @@ export function ViewerShareMenu({
     csvPending.current = true;
     setPendingFormat(excel ? "xlsx" : "csv");
     setCsvError(null);
+    const what = excel ? "Could not make the Excel file" : "Could not export the node list";
     try {
       const { response, notSent } = await fetchWalkFile(walkthroughId, excel ? "node-list?format=xlsx" : "node-list");
       if (response.status === 401) {
-        setCsvError("Sign in to export the node list.");
+        setCsvError({ excel, words: excel ? "Sign in to export the Excel file." : "Sign in to export the node list." });
         return;
       }
       if (!response.ok || !response.headers.get("content-type")?.startsWith(excel ? XLSX_CONTENT_TYPE : "text/csv")) {
-        throw new Error("Node list download failed");
+        setCsvError({ excel, words: failureWords(what, { status: response.status }) });
+        return;
       }
       const filename = fileNameFrom(response.headers.get("content-disposition"))
         ?? nodeListFileName(title).replace(/\.csv$/, excel ? ".xlsx" : ".csv");
@@ -102,7 +105,7 @@ export function ViewerShareMenu({
       if (notSent) showToast(notSent, "warn");
       setMenuOpen(false);
     } catch (caught) {
-      setCsvError(unplannedFailureWords("Could not export the node list", caught));
+      setCsvError({ excel, words: unplannedFailureWords(what, caught) });
     } finally {
       csvPending.current = false;
       setPendingFormat(null);
@@ -292,6 +295,7 @@ export function ViewerShareMenu({
                   {pendingFormat === "xlsx" ? <Spinner className="shrink-0" /> : <SpreadsheetRowIcon />}
                   Export Excel (.xlsx)
                 </a>
+                {csvError?.excel ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError.words}</p> : null}
                 <a
                   role="menuitem"
                   href={csvBusy ? undefined : csvUrl}
@@ -305,7 +309,7 @@ export function ViewerShareMenu({
                   {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <ListRowIcon />}
                   Export node list (.csv)
                 </a>
-                {csvError ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError}</p> : null}
+                {csvError && !csvError.excel ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError.words}</p> : null}
                 {/* Empty with the clouds off: its line goes with it. */}
                 <ShareMenuSeparator />
                 {/* As wide as its longest row can be, so the menu holds still when a row's words change. */}
