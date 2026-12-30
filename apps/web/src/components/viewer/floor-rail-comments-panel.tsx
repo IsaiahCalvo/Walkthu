@@ -35,6 +35,7 @@ import "./survey-panels.css";
 import { useSidePanelActionsHost } from "./side-panel-head";
 import { setMarksHidden } from "./marks-hidden";
 import type { SheetEntry } from "./floor-rail-model";
+import { LoadFailed } from "./load-failed";
 import { copyText } from "./make-share-link";
 import { buildMarkupRows, importedMarkKind, markupIcon, type MarkupRow } from "./markups/markups-model";
 import { useMarkupsSnapshot } from "./markups/markups-store";
@@ -49,6 +50,7 @@ import {
   deleteComment,
   editComment,
   postComment,
+  readCommentsAgain,
   setCommentResolved,
   useComments,
   type OpenCommentsRequest,
@@ -729,7 +731,10 @@ export function CommentsPanel({
         {status === "loading" && threads.length === 0 ? (
           <PanelRowsSkeleton label="Loading comments…" />
         ) : status === "error" && threads.length === 0 ? (
-          <div className="comments-empty">Could not load comments. They show again when you are back online.</div>
+          <LoadFailed
+            words={navigator.onLine === false ? "Could not load comments. They show again when you are back online." : "Could not load comments."}
+            onRetry={() => readCommentsAgain(walkthroughId)}
+          />
         ) : threads.length === 0 && !draft ? (
           <div className="comments-empty">
             No comments yet.{canWrite ? " Pick a mark and press Comment, or comment on this page." : ""}

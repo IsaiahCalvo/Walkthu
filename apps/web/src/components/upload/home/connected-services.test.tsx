@@ -93,3 +93,14 @@ it("waiting for a company's page can be cancelled, and a blocked tab says so", a
   fireEvent.click(screen.getByRole("button", { name: "Link Google" }));
   expect((await screen.findByRole("alert")).textContent).toMatch(/Your browser stopped the Google sign-in tab/);
 });
+
+it("a list that didn't load can be asked for again", async () => {
+  auth.getUserIdentities.mockResolvedValueOnce({ data: null, error: new Error("Failed to fetch") });
+  invoke.mockResolvedValue({ data: { microsoft: { connected: false }, google: { connected: false } }, error: null });
+  render(<ConnectedServices email="me@x.test" />);
+  const again = await screen.findByRole("button", { name: "Try again" });
+  auth.getUserIdentities.mockResolvedValue({ data: { identities: [email] }, error: null });
+  fireEvent.click(again);
+  expect(await screen.findByText("Signed in as me@x.test")).toBeTruthy();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
