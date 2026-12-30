@@ -18,6 +18,7 @@ import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import type { MarkWords } from "@/lib/mark-words";
 import type { MarkMade } from "./mark-made";
+import type { NativeShape } from "./native-shape";
 import type { LinkRect, LinkStyle, MarkCounter } from "@/lib/survey-tool-marks";
 
 export type ExportLineStyle = "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
@@ -51,6 +52,8 @@ export type ExportInk = {
   squareCorners?: true;
   /** The outline of a rectangle, ellipse or polygon: its dashes have flat ends. */
   closed?: true;
+  /** The tool it was drawn with: it goes out as that kind of PDF mark, not as ink. */
+  shape?: NativeShape;
   /** PDF blend mode for the appearance ExtGState (e.g. "Multiply" for freehand highlighters). */
   blendMode?: "Multiply";
 };
@@ -69,6 +72,8 @@ export type ExportPolygon = {
   fillOpacity?: number;
   /** Set for a filled shape's border; erased outlines have none. */
   stroke?: boolean;
+  /** The tool a filled shape was drawn with (as for ink). */
+  shape?: NativeShape;
   /** A rectangle's border has square corners, as on screen. */
   squareCorners?: true;
   lineStyle?: ExportLineStyle;

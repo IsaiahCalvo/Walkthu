@@ -46,17 +46,18 @@ describe("mixed-size and rotated shape export read-back", () => {
       expect(reads.every((read) => read.nm !== null)).toBe(true);
     }
     expect((await readAnnotationsFromBytes(result.bytes, 0))[0]).toMatchObject({ subtype: "Ink", border: [0, 0, 3] });
-    expect((await readAnnotationsFromBytes(result.bytes, 1))[0]).toMatchObject({ subtype: "Ink", border: [0, 0, 4.5] });
+    expect((await readAnnotationsFromBytes(result.bytes, 1))[0]).toMatchObject({ subtype: "Polygon", border: [0, 0, 4.5] });
     expect((await readAnnotationsFromBytes(result.bytes, 2))[0]).toMatchObject({ subtype: "Ink", border: [0, 0, 6] });
     expect((await readAnnotationsFromBytes(result.bytes, 3))[0]).toMatchObject({ subtype: "Line", border: [0, 0, 7.5] });
 
     const rectRead = (await readAnnotationsFromBytes(result.bytes, 1))[0]!;
     const [width, height] = sizes[1];
-    const expected = rect.flatMap((point) => {
+    // The ring's last point is its first again, and a polygon closes itself.
+    const expected = rect.slice(0, -1).flatMap((point) => {
       const pdf = pctPointToPdfPoint(point, { widthPt: width, heightPt: height }, 90);
       return [pdf.x, pdf.y];
     });
-    expect(rectRead.inkList?.[0]).toHaveLength(expected.length);
-    rectRead.inkList?.[0]?.forEach((value, index) => expect(value).toBeCloseTo(expected[index]!, 3));
+    expect(rectRead.vertices).toHaveLength(expected.length);
+    rectRead.vertices?.forEach((value, index) => expect(value).toBeCloseTo(expected[index]!, 3));
   });
 });
