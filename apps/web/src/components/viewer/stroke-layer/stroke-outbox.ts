@@ -61,30 +61,14 @@ export function isMadeHere(id: string): boolean {
   return madeHere.has(id);
 }
 
-// Stand-in ids of the marks known to wait here, so asking about one on every
-// draw of the page does not read them all from the device.
-const waitingHere = new Set<string>();
-
-/**
- * True for a mark whose first save has no answer yet, which can't take a
- * change of its own. One that waits on this device for a connection can.
- */
-export function isMarkOnItsWay(annotationId: string): boolean {
-  return annotationId.startsWith("optimistic-") && !waitingHere.has(annotationId);
-}
-
 /** Keeps a mark to send later. False when this device can't keep it. */
 export function keepPendingMark(walkthroughId: string, mark: PendingMark): boolean {
   noteMadeHere(mark.tempId);
-  const kept = markRows.change(walkthroughId, (rows) => [...rows.filter((row) => row.tempId !== mark.tempId), mark]);
-  if (kept) waitingHere.add(mark.tempId);
-  return kept;
+  return markRows.change(walkthroughId, (rows) => [...rows.filter((row) => row.tempId !== mark.tempId), mark]);
 }
 
 export function listPendingMarks(walkthroughId: string): PendingMark[] {
-  const waiting = markRows.list(walkthroughId).filter((row) => !row.takenOff);
-  for (const { tempId } of waiting) waitingHere.add(tempId);
-  return waiting;
+  return markRows.list(walkthroughId).filter((row) => !row.takenOff);
 }
 
 /** How many new marks the server still has to hear about, those taken off too. */
@@ -102,14 +86,12 @@ export function listTakenOffMarks(walkthroughId: string): PendingMark[] {
  * note to take it off the server too, or it came back on the next open.
  */
 export function takeOffPendingMark(walkthroughId: string, tempId: string) {
-  waitingHere.delete(tempId);
   markRows.change(walkthroughId, (rows) =>
     rows.flatMap((row) => (row.tempId !== tempId ? [row] : row.maybeSent ? [{ ...row, takenOff: true as const }] : [])),
   );
 }
 
 export function dropPendingMark(walkthroughId: string, tempId: string) {
-  waitingHere.delete(tempId);
   markRows.change(walkthroughId, (rows) => rows.filter((row) => row.tempId !== tempId));
 }
 

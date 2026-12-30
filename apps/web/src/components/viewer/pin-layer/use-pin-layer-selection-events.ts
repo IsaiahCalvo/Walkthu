@@ -51,6 +51,13 @@ export function useDirectMarkSelection(dispatch: Dispatch<PinLayerAction>) {
       dispatch({type:"MARQUEE_SELECTION_REPLACED", pinIds:[], annotationIds:detail.annotationIds ?? []});
     });
   }, [dispatch, isActive, walkthroughId]);
+  useEffect(() => {
+    if (!walkthroughId || !isActive) return;
+    return addWalkthroughEventListener("walkthrough.annotations.available.changed", ({ detail }) => {
+      if (detail?.walkthroughId !== walkthroughId) return;
+      dispatch({ type: "ANNOTATIONS_AVAILABLE", annotationIds: detail.annotationIds ?? [] });
+    });
+  }, [dispatch, isActive, walkthroughId]);
 }
 
 export function useAnnotationSelectionChangedEvent(

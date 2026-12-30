@@ -45,6 +45,7 @@ import { copyCommentLink, forgetCommentLink } from "./comments/comment-link";
 import { placePageComment } from "./comments/page-comment-tool";
 import { resolvedWords } from "./comments/page-pins";
 import { setPagePins } from "./comments/page-pins-store";
+import { isSameMark } from "./stroke-layer/stroke-layer-model";
 import {
   OPEN_COMMENTS_EVENT,
   deleteComment,
@@ -520,7 +521,7 @@ export function CommentsPanel({
   const markFor = (annotationId: string | null, floorId: string, pageIndex: number) => {
     if (!annotationId) return null;
     const pageKey = `${floorId}:${pageIndex}`;
-    const annotation = markups.annotationsByPage[pageKey]?.find((a) => a.id === annotationId);
+    const annotation = markups.annotationsByPage[pageKey]?.find((a) => isSameMark(a.id, annotationId));
     if (!annotation) return null;
     return (
       buildMarkupRows(

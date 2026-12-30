@@ -6,7 +6,6 @@ import {
   dropPendingMark,
   flushPendingMarks,
   countMarksToSend,
-  isMarkOnItsWay,
   isPendingMarkId,
   keepPendingMark,
   listPendingMarkChanges,
@@ -30,15 +29,6 @@ function mark(tempId: string): PendingMark {
     record: { id: tempId } as AnnotationRecord,
   };
 }
-
-it("takes changes to a mark that waits here, not to one on its way", () => {
-  expect(isMarkOnItsWay("optimistic-w")).toBe(true);
-  keepPendingMark("w1", mark("optimistic-w"));
-  expect(isMarkOnItsWay("optimistic-w")).toBe(false);
-  dropPendingMark("w1", "optimistic-w");
-  expect(isMarkOnItsWay("optimistic-w")).toBe(true);
-  expect(isMarkOnItsWay("8b25b11d-6f39-4a11-8111-111111111111")).toBe(false);
-});
 
 function savedResult(id: string) {
   return {

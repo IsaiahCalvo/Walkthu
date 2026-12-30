@@ -301,6 +301,19 @@ describe("pinReducer", () => {
     expect(Array.from(next.selectedAnnotationIds)).toEqual(["stroke-2"]);
   });
 
+  it("a mark picked before its first save was answered stays picked under its saved id", () => {
+    const selected = pinReducer(INITIAL_PIN_STATE, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["a"],
+      annotationIds: ["stroke-1", "optimistic-stroke-2"],
+    });
+    const waiting = { type: "ANNOTATIONS_AVAILABLE", annotationIds: ["stroke-1", "optimistic-stroke-2"] } as const;
+    expect(pinReducer(selected, waiting)).toBe(selected);
+    const saved = pinReducer(selected, { type: "ANNOTATIONS_AVAILABLE", annotationIds: ["stroke-1", "stroke-2"] });
+    expect(Array.from(saved.selectedAnnotationIds)).toEqual(["stroke-1", "stroke-2"]);
+    expect(Array.from(saved.selectedPinIds)).toEqual(["a"]);
+  });
+
   it("POPUP_OPENED enforces single-popup — opening b closes a", () => {
     const withA = pinReducer(INITIAL_PIN_STATE, { type: "POPUP_OPENED", pinId: "a" });
     expect(withA.openPopupIds.has("a")).toBe(true);
