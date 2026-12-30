@@ -23,8 +23,10 @@ import {
   allAnnotationsApiUrl,
   mergeFetchedAnnotationsByPage,
   mergeLiveMarks,
+  withUndoneMarks,
   pageAnnotationsApiUrl,
   type OptimisticAnnotationPatch,
+  type UndoneMarks,
 } from "./stroke-layer-model";
 
 // A page's marks are asked for once, when the page draws, so a dropped answer
@@ -489,15 +491,25 @@ export function useStrokeAnnotationState(
     };
   }, [markAnnotationsDeletedFromEvent, ownsActiveViewer, walkthroughId, withGroups]);
 
+  // Changes undone while they are still being saved: how their marks were.
+  const [undoneWhileSaving, setUndoneWhileSaving] = useState<readonly UndoneMarks[]>([]);
+  const showUndoneWhileSaving = useCallback((marks: UndoneMarks, undone: boolean) => {
+    setUndoneWhileSaving((now) => {
+      const rest = now.filter((other) => other !== marks);
+      return undone ? [...rest, marks] : rest.length === now.length ? now : rest;
+    });
+  }, []);
+
   const recordsByPage = useMemo(
     () =>
-      mergeEffectiveAnnotations(
+      withUndoneMarks(mergeEffectiveAnnotations(
         loadedAnnotationsByPage,
         optimisticAdded,
         optimisticDeleted,
         optimisticUpdated,
-      ),
+      ), undoneWhileSaving),
     [
+      undoneWhileSaving,
       loadedAnnotationsByPage,
       optimisticAdded,
       optimisticDeleted,
@@ -592,6 +604,7 @@ export function useStrokeAnnotationState(
     markAnnotationDeleted,
     restoreAnnotationDeleted,
     setAnnotationPatch,
+    showUndoneWhileSaving,
     selectAnnotation,
     changeSelection,
     clearSelection,

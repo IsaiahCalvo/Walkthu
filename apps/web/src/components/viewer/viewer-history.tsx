@@ -19,6 +19,7 @@ import {
 import {
   useUndoStack,
   type HistoryReplayResult,
+  type StepBeingSaved,
 } from "./stroke-layer/use-undo-stack";
 import {
   onAnnotationHistoryRequest,
@@ -88,6 +89,8 @@ type ViewerHistoryCommand = AnnotationHistoryCommand<ViewerHistoryStep>;
 
 export type ViewerHistoryApi = {
   mutationGate: AnnotationMutationGate | null;
+  /** A drawn change that is being saved, until the function it gives is called. */
+  beginStep: (step: StepBeingSaved) => () => void;
   commit: (
     kind: ViewerHistoryKind,
     command: AnnotationHistoryCommand<unknown>,
@@ -122,12 +125,14 @@ export type ViewerHistoryApi = {
     handler: ViewerHistoryHandler,
     beforeReplay?: () => void,
     show?: ViewerHistoryShow,
+    beforeWait?: () => void,
   ) => () => void;
   reportBusy: (kind: ViewerHistoryKind, busy: boolean) => void;
 };
 
 const noopHistory: ViewerHistoryApi = {
   mutationGate: null,
+  beginStep: () => () => {},
   commit: () => {},
   track: async (_kind, save) => {
     await save();
@@ -200,6 +205,7 @@ export function ViewerHistoryProvider({
   );
   const beforeReplayRef = useRef(new Map<ViewerHistoryKind, () => void>());
   const showRef = useRef(new Map<ViewerHistoryKind, ViewerHistoryShow>());
+  const beforeWaitRef = useRef(new Map<ViewerHistoryKind, () => void>());
   const [busyKinds, setBusyKinds] = useState<ReadonlySet<ViewerHistoryKind>>(
     () => new Set(),
   );
@@ -229,6 +235,10 @@ export function ViewerHistoryProvider({
     for (const callback of beforeReplayRef.current.values()) callback();
   }, []);
 
+  const beforeWait = useCallback(() => {
+    for (const callback of beforeWaitRef.current.values()) callback();
+  }, []);
+
   const show = useCallback(
     (direction: "undo" | "redo", command: ViewerHistoryCommand, back: boolean) => {
       const parts = [...command[direction].parts];
@@ -246,9 +256,10 @@ export function ViewerHistoryProvider({
     apply,
     mutationGate,
     beforeReplay,
+    beforeWait,
     show,
   });
-  const { commit: commitStep, reconcile: reconcileStack, undo, redo, canUndo, canRedo, busy } = history;
+  const { commit: commitStep, beginStep, reconcile: reconcileStack, undo, redo, canUndo, canRedo, busy } = history;
 
   const commit = useCallback<ViewerHistoryApi["commit"]>(
     (kind, command, options) => {
@@ -311,7 +322,7 @@ export function ViewerHistoryProvider({
 
   const requestReplay = useCallback((direction: "undo" | "redo", repeat = false) => {
     // A held key goes on at the pace of the saves; single presses all count.
-    if (repeat && replayingRef.current > 0) return;
+    if (repeat && (replayingRef.current > 0 || mutationGate.isBusy() || mutationGate.hasWaiting())) return;
     const replay = async () => {
       replayingRef.current += 1;
       try {
@@ -330,7 +341,7 @@ export function ViewerHistoryProvider({
     // A save that made no step has nothing to undo: leave the older steps be.
     const unsaved = unsavedRef.current;
     lineRef.current = ahead.then(() => (unsavedRef.current === unsaved ? replay() : undefined));
-  }, []);
+  }, [mutationGate]);
 
   const reconcile = useCallback<ViewerHistoryApi["reconcile"]>(
     (kind, mapCommand) => {
@@ -360,10 +371,11 @@ export function ViewerHistoryProvider({
   );
 
   const register = useCallback<ViewerHistoryApi["register"]>(
-    (kind, handler, before, showStep) => {
+    (kind, handler, before, showStep, wait) => {
       handlersRef.current.set(kind, handler);
       if (before) beforeReplayRef.current.set(kind, before);
       if (showStep) showRef.current.set(kind, showStep);
+      if (wait) beforeWaitRef.current.set(kind, wait);
       return () => {
         if (handlersRef.current.get(kind) === handler) {
           handlersRef.current.delete(kind);
@@ -372,6 +384,7 @@ export function ViewerHistoryProvider({
           beforeReplayRef.current.delete(kind);
         }
         if (showStep && showRef.current.get(kind) === showStep) showRef.current.delete(kind);
+        if (wait && beforeWaitRef.current.get(kind) === wait) beforeWaitRef.current.delete(kind);
       };
     },
     [],
@@ -433,8 +446,8 @@ export function ViewerHistoryProvider({
   }, [ownsActiveViewer, walkthroughId]);
 
   const value = useMemo<ViewerHistoryApi>(
-    () => ({ mutationGate, commit, track, reconcile, register, reportBusy }),
-    [commit, mutationGate, reconcile, register, reportBusy, track],
+    () => ({ mutationGate, beginStep, commit, track, reconcile, register, reportBusy }),
+    [beginStep, commit, mutationGate, reconcile, register, reportBusy, track],
   );
 
   return (

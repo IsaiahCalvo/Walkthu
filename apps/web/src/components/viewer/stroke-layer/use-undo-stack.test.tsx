@@ -3,6 +3,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ANNOTATION_HISTORY_LIMITS } from "./annotation-history";
+import { useAnnotationMutationGate } from "./use-annotation-mutation-gate";
 import { useUndoStack } from "./use-undo-stack";
 
 const command = {
@@ -267,6 +268,108 @@ describe("useUndoStack", () => {
       expect(seen.slice(2)).toEqual(["off undo a", "off undo b", "off undo c"]);
       expect(apply).toHaveBeenCalledTimes(1);
       expect(result.current.canUndo).toBe(true);
+    });
+  });
+
+  // On a slow connection an Undo used to wait for every save in line, and then
+  // took away a mark drawn after the press.
+  describe("puts an Undo pressed during a save in line behind that save", () => {
+    const step = (name: string) => ({ walkthroughId: "walk-1", undo: { name }, redo: { name } });
+    const settle = () => act(async () => {
+      for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
+    });
+    const setUp = () => {
+      const log: string[] = [];
+      const apply = vi.fn(async (way: string, saved: ReturnType<typeof step>) => {
+        log.push(`${way} ${saved.undo.name}`);
+        return { ok: true as const, command: saved };
+      });
+      const { result } = renderHook(() => {
+        const gate = useAnnotationMutationGate();
+        return { gate, history: useUndoStack({ walkthroughId: "walk-1", ownsActiveViewer: true, apply, mutationGate: gate }) };
+      });
+      const { gate } = result.current;
+      /** Draws a mark: gives what the server's answer does. */
+      const draw = (name: string, groupId: string | null = null) => {
+        const ended = result.current.history.beginStep({
+          groupId,
+          showUndone: (undone) => log.push(`${undone ? "hide" : "show"} ${name}`),
+        });
+        const turn = gate.takeTurn();
+        return async (ok = true) => {
+          await turn;
+          act(() => {
+            gate.release();
+            if (ok) result.current.history.commit(step(name));
+            log.push(`${ok ? "saved" : "failed"} ${name}`);
+            ended();
+          });
+        };
+      };
+      const press = (way: "undo" | "redo") => act(() => void result.current.history[way]());
+      return { draw, press, log, result };
+    };
+
+    it("and leaves the mark drawn after the press alone", async () => {
+      const { draw, press, log, result } = setUp();
+      const first = draw("a");
+      press("undo");
+      expect(log).toEqual(["hide a"]);
+      const second = draw("b");
+      await first();
+      await settle();
+      expect(log).toEqual(["hide a", "saved a", "show a", "undo a"]);
+      await second();
+      expect(log.at(-1)).toBe("saved b");
+      expect(result.current.history.canUndo).toBe(true);
+    });
+
+    it("and shows two presses at once, newest first", async () => {
+      const { draw, press, log } = setUp();
+      const first = draw("a");
+      const second = draw("b");
+      press("undo");
+      press("undo");
+      expect(log).toEqual(["hide b", "hide a"]);
+      await first();
+      await second();
+      await settle();
+      expect(log.filter((line) => line.startsWith("undo"))).toEqual(["undo b", "undo a"]);
+    });
+
+    it("and a Redo puts the mark back before the save is done", async () => {
+      const { draw, press, log, result } = setUp();
+      const first = draw("a");
+      press("undo");
+      press("redo");
+      expect(log).toEqual(["hide a", "show a"]);
+      await first();
+      await settle();
+      expect(log.slice(3)).toEqual(["undo a", "redo a"]);
+      expect(result.current.history.canUndo).toBe(true);
+    });
+
+    it("and hides every save of one step together", () => {
+      const { draw, press, log } = setUp();
+      draw("a");
+      draw("b", "group");
+      draw("c", "group");
+      press("undo");
+      expect(log).toEqual(["hide c", "hide b"]);
+    });
+
+    it("and never undoes an older step when that save fails", async () => {
+      const { draw, press, log, result } = setUp();
+      await draw("old")();
+      const next = draw("new");
+      press("undo");
+      await next(false);
+      await settle();
+      expect(log).toEqual(["saved old", "hide new", "failed new", "show new"]);
+      expect(result.current.history.canUndo).toBe(true);
+      press("undo");
+      await settle();
+      expect(log.at(-1)).toBe("undo old");
     });
   });
 });

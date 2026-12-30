@@ -29,7 +29,9 @@ import {
   savedAnnotationToRecord,
   strokePayloadForLiveStroke,
   type LiveStroke,
+  savedMarkId,
   type OptimisticAnnotationPatch,
+  type UndoneMarks,
 } from "./stroke-layer-model";
 import { canonicalGeometry } from "./geometry-eraser";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast.js";
@@ -179,6 +181,7 @@ export function useStrokeAnnotationActions({
   setAnnotationPatch,
   strokeStyles,
   mutationGate,
+  onSaveBegun,
   onCreateConfirmed,
   onSavedMutationConfirmed,
   onOfflineRowsSaved,
@@ -201,6 +204,8 @@ export function useStrokeAnnotationActions({
   ) => void;
   strokeStyles?: StrokeStyleState;
   mutationGate?: AnnotationMutationGate;
+  /** A change starts to be saved: how its marks were before, for an Undo meanwhile. Gives what to call at its end. */
+  onSaveBegun?: (before: UndoneMarks, historyGroupId: string | null) => () => void;
   onCreateConfirmed?: (
     annotation: AnnotationRecord,
     meta?: StrokeStepMeta,
@@ -243,9 +248,13 @@ export function useStrokeAnnotationActions({
   const gate = mutationGate ?? localMutationGate;
   const [mutationBusy, setMutationBusy] = useState(false);
   const pendingEditsRef = useRef(new Map<string, AnnotationStroke>());
+  // New marks on their way to the server, as they were drawn.
+  const drawnRef = useRef(new Map<string, AnnotationRecord>());
   const remappedMarksRef = useRef(new Map<string, AnnotationRecord>());
   const replayQueuesRef = useRef(new Map<string, {
     pending: AnnotationStroke | null;
+    /** The edit being saved now, which `pending` follows. */
+    sending?: AnnotationStroke;
     /** Its Undo step was made when it was drawn offline. */
     stepMade?: boolean;
   }>());
@@ -345,7 +354,7 @@ export function useStrokeAnnotationActions({
       return;
     }
 
-    const queue: { pending: AnnotationStroke | null; stepMade?: boolean } = { pending: stroke, stepMade };
+    const queue: { pending: AnnotationStroke | null; sending?: AnnotationStroke; stepMade?: boolean } = { pending: stroke, stepMade };
     replayQueuesRef.current.set(real.id, queue);
     try {
       while (queue.pending) {
@@ -354,6 +363,7 @@ export function useStrokeAnnotationActions({
             const latest = remappedMarksRef.current.get(tempId) ?? real;
             const edit = queue.pending;
             queue.pending = null;
+            if (edit) queue.sending = edit;
             return edit ? [{ annotation: latest, stroke: edit }] : [];
           },
           cryptoRandomUuid(), null, tempId, () => queue.stepMade === true,
@@ -466,6 +476,16 @@ export function useStrokeAnnotationActions({
       });
 
       const commit = async (): Promise<boolean> => {
+        const ended = onSaveBegun?.(new Map([[annotationId, null]]), options?.historyGroupId ?? null);
+        drawnRef.current.set(tempId, optimisticRecord);
+        try {
+          return await save();
+        } finally {
+          drawnRef.current.delete(tempId);
+          ended?.();
+        }
+      };
+      const save = async (): Promise<boolean> => {
         const input = {
           annotationId,
           mutationId,
@@ -584,6 +604,7 @@ export function useStrokeAnnotationActions({
       beginSave,
       endSave,
       keepForRetry,
+      onSaveBegun,
       onCreateConfirmed,
       newMarkLayerIdRef,
     ],
@@ -751,6 +772,9 @@ export function useStrokeAnnotationActions({
           ? () => {}
           : markChangesInFlight.track(walkthroughId, { walkthroughId, mutationId, row: unsentRow });
         beginSave();
+        const ended = stepMade?.() || changes.length === 0
+          ? undefined
+          : onSaveBegun?.(new Map(changes.map(({ annotation }) => [savedMarkId(annotation.id), annotation])), historyGroupId);
         const turn = gate.takeTurn();
         if (turn) {
           showQueued();
@@ -770,6 +794,7 @@ export function useStrokeAnnotationActions({
           // After the new versions are noted: what is still in line builds on them.
           settle("done");
           releaseGate();
+          ended?.();
         }
       };
 
@@ -990,6 +1015,7 @@ export function useStrokeAnnotationActions({
       markAnnotationDeleted,
       gate,
       changeUnsentMarks,
+      onSaveBegun,
       onChangedElsewhere,
       onOfflineRowsSaved,
       onSavedMutationConfirmed,
@@ -1079,6 +1105,27 @@ export function useStrokeAnnotationActions({
     },
     [addOptimisticAnnotation, changeUnsentMarks, commitSavedStrokeMutation, newestQueuedEdit, queueRemappedEdit, requireActiveViewer, setAnnotationPatch],
   );
+
+  /**
+   * Edits of a mark that is itself being saved are held back, so that only the
+   * last of them is sent. An Undo pressed now is for that edit: it takes its
+   * place in the line of saves, ahead of the Undo.
+   */
+  const lineUpHeldEdits = useCallback(() => {
+    for (const [tempId, annotation] of drawnRef.current) {
+      const stroke = pendingEditsRef.current.get(tempId);
+      if (!stroke) continue;
+      pendingEditsRef.current.delete(tempId);
+      void commitSavedStrokeMutation([{ annotation, stroke }], cryptoRandomUuid());
+    }
+    for (const [id, queue] of replayQueuesRef.current) {
+      const { pending: stroke, sending } = queue;
+      const real = [...remappedMarksRef.current.values()].find((mark) => mark.id === id);
+      if (!stroke || !sending || !real) continue;
+      queue.pending = null;
+      void commitSavedStrokeMutation([{ annotation: { ...real, stroke: sending }, stroke }], cryptoRandomUuid());
+    }
+  }, [commitSavedStrokeMutation]);
 
   const handlePartialErase = useCallback(
     async (changes: SavedStrokeMutation[], stepGroupId: string | null = null) => {
@@ -1373,6 +1420,7 @@ export function useStrokeAnnotationActions({
     handleDeleteAnnotations,
     handleStrokeUpdated,
     handlePartialErase,
+    lineUpHeldEdits,
     reportPartialEraseRejected,
     mutationError,
     retryMutation,
