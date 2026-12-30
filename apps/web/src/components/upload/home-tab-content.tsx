@@ -35,7 +35,8 @@ import {
 } from "./home-stats";
 import { DUPLICATE_TOAST } from "./home/use-document-actions";
 import { deleteWalkthroughsInChunks } from "./home/delete-in-chunks";
-import { duplicateWalkthrough } from "./home/duplicate-walkthrough";
+import { duplicateWalkthrough, keepInProjects, NOT_IN_PROJECT } from "./home/duplicate-walkthrough";
+import { projectIdsOf } from "./home/documents-bulk";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type {
   TemplateRecord,
@@ -833,7 +834,8 @@ function HomeTab({
         return;
       }
       await copyLiveThumbnail(walkthrough.id, result.walkthroughId).catch(() => {});
-      showToast({ text: "Duplicated", replaces: DUPLICATE_TOAST });
+      const kept = await keepInProjects(result.walkthroughId, projectIdsOf(walkthrough));
+      showToast(kept ? { text: "Duplicated", replaces: DUPLICATE_TOAST } : { kind: "error", text: NOT_IN_PROJECT, replaces: DUPLICATE_TOAST });
       router.refresh();
     } catch {
       showToast({
