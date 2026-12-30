@@ -8,6 +8,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { RECORDING_BITS_PER_SECOND, recordingRoom } from "@walkthrough/shared";
+import { askForAccount } from "@/lib/device-walkthrough/account-needed";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useNativeShellRecording } from "@/lib/native-shell-recording";
 import { createClient } from "@/utils/supabase/client";
 import type { AudioRecordingRecord } from "@/lib/walkthrough-read-model/types";
@@ -133,7 +135,8 @@ export function NativeShellRecordingToggle({
     elapsedMs,
     isPending: busy,
     isUploading: rec.phase === "stopping" && thisWalk,
-    onStart: rec.start,
+    // A PDF opened with no account has nowhere to keep a recording.
+    onStart: () => (isDeviceWalkthrough(walkthroughId) ? askForAccount("recording") : rec.start()),
     onStop: rec.stop,
   };
 

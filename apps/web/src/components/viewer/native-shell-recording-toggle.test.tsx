@@ -2,6 +2,8 @@
 
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ACCOUNT_NEEDED_EVENT } from "@/lib/device-walkthrough/account-needed";
+import { clearDeviceWalkthroughsForTests, markDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { KEPT_TAKE_REFRESH_MS, NativeShellRecordingToggle } from "./native-shell-recording-toggle";
 
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => { throw new Error("no network in tests"); } }));
@@ -44,6 +46,21 @@ describe("recording inside Walkthru's phone app", () => {
     expect(posted[1]).toEqual({ v: 1, type: "record", action: "show-stop", walkthroughId: "w1" });
     fireEvent.click(screen.getByRole("button", { name: "Stop Walkthrough" }));
     expect(posted[2]).toEqual({ v: 1, type: "record", action: "stop", walkthroughId: "w1" });
+  });
+
+  it("asks for an account before it records over a file kept on this device", () => {
+    markDeviceWalkthrough("w1");
+    const asked = vi.fn();
+    window.addEventListener(ACCOUNT_NEEDED_EVENT, asked);
+    try {
+      render(<NativeShellRecordingToggle walkthroughId="w1" />);
+      fireEvent.click(screen.getByRole("button", { name: "Start" }));
+      expect(asked).toHaveBeenCalledOnce();
+      expect(posted).toEqual([]);
+    } finally {
+      window.removeEventListener(ACCOUNT_NEEDED_EVENT, asked);
+      clearDeviceWalkthroughsForTests();
+    }
   });
 
   it("says so when a long take has almost filled its file (KAL-980)", () => {
