@@ -92,3 +92,54 @@ describe("installAndroidCameraAsk", () => {
     expect(camera).not.toHaveBeenCalled();
   });
 });
+
+describe("in a phone app that asks by itself", () => {
+  type Shell = Window & { __walkthruNativeShell?: unknown; ReactNativeWebView?: { postMessage(m: string): void } };
+  const shell = window as Shell;
+  let asked: { id: string; media: string }[];
+  const answer = (ok: boolean) => window.dispatchEvent(new CustomEvent("walkthru-native-shell", {
+    detail: { v: 1, type: "ask-result", id: asked.at(-1)?.id, ok },
+  }));
+  beforeEach(() => {
+    asked = [];
+    shell.__walkthruNativeShell = { v: 1, session: null, recording: false, asks: true };
+    shell.ReactNativeWebView = { postMessage: (m) => { asked.push(JSON.parse(m)); } };
+  });
+  afterEach(() => {
+    delete shell.__walkthruNativeShell;
+    delete shell.ReactNativeWebView;
+  });
+
+  it("opens the camera on the app's yes, with no question from the web view", async () => {
+    start(ANDROID);
+    const { input, opened } = photoField();
+    input.click();
+    expect(asked).toMatchObject([{ v: 1, type: "ask", media: "camera" }]);
+    answer(true);
+    await settle();
+    expect(opened.mock.calls).toEqual([[true]]);
+    expect(camera).not.toHaveBeenCalled();
+  });
+
+  it("leads to the phone's photos when pressed again before an answer", async () => {
+    start(ANDROID);
+    const { input, opened } = photoField();
+    input.click();
+    input.click();
+    expect(opened.mock.calls).toEqual([[false]]);
+    expect(asked).toHaveLength(1);
+  });
+
+  it("asks for the microphone before an audio note opens it", async () => {
+    start(ANDROID);
+    const open = navigator.mediaDevices.getUserMedia({ audio: true });
+    expect(asked).toMatchObject([{ type: "ask", media: "microphone" }]);
+    expect(camera).not.toHaveBeenCalled();
+    answer(true);
+    await open;
+    expect(camera).toHaveBeenCalledWith({ audio: true });
+    const refused = navigator.mediaDevices.getUserMedia({ audio: true });
+    answer(false);
+    await expect(refused).rejects.toMatchObject({ name: "NotAllowedError" });
+  });
+});

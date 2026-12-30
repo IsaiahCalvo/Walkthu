@@ -23,11 +23,18 @@ name: 6-pick
     timeout: 20000
 - takeScreenshot: 6-image-picker
 - tapOn: "Take photo"
+# Android's own question, then Expo Go's. A second try has had both answered.
 - extendedWaitUntil:
-    visible: "(While using the app|Only this time|Allow)"
+    visible: "(While using the app|Only this time|Allow|ALLOW)"
     timeout: 30000
+    optional: true
 - takeScreenshot: 6-camera-asks
-- tapOn: "(While using the app|Allow)"
+- tapOn:
+    text: "While using the app"
+    optional: true
+- tapOn:
+    text: "(Allow|ALLOW)"
+    optional: true
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: 6-camera

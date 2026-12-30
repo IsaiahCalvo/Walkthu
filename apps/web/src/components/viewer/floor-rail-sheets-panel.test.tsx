@@ -79,6 +79,47 @@ describe("SheetsPanel", () => {
     expect(onJump).toHaveBeenCalledWith("floor-2", 0);
   });
 
+  it("on a phone, keeps the page menu short: the less used rows sit under More, as Survey's", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: true, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
+    }));
+    const onMovePage = vi.fn();
+    render(
+      <SheetsPanel
+        entries={[
+          sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 }),
+          sheet({ key: "floor-1:1", floorId: "floor-1", pageIndex: 1, sheetNumber: 2 }),
+        ]}
+        activePageKey="floor-1:0"
+        thumbnails={{}}
+        onThumbnailVisible={vi.fn()}
+        onJump={vi.fn()}
+        pageActions={{
+          onMovePage, onDeletePages: vi.fn(), onInsertBlankPage: vi.fn(), onCopyPage: vi.fn(),
+          onRotatePage: vi.fn(), onResetPage: vi.fn(), onSavePageLocation: vi.fn(),
+        }}
+      />,
+    );
+    const rows = () => screen.getAllByRole("menuitem").map((row) => row.textContent);
+    fireEvent.click(screen.getByRole("button", { name: "Page 1 actions" }));
+    const short = ["Duplicate", "Rotate left", "Rotate right", "More", "Delete"];
+    expect(rows()).toEqual(short);
+    fireEvent.click(screen.getByRole("menuitem", { name: "More" }));
+    expect(rows()).toEqual([
+      "Page 1", "Blank page above", "Blank page below", "Blank page, pick size…",
+      "Reset", "Building, Wing, Floor…", "Move up", "Move down",
+    ]);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Page 1" }));
+    expect(rows()).toEqual(short);
+    fireEvent.click(screen.getByRole("menuitem", { name: "More" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Move down" }));
+    expect(onMovePage).toHaveBeenCalledWith("floor-1:0", "floor-1:1", "after");
+    expect(screen.queryByRole("menu")).toBeNull();
+    // The next menu starts short again.
+    fireEvent.click(screen.getByRole("button", { name: "Page 2 actions" }));
+    expect(rows()).toEqual(short);
+  });
+
   it("on a phone, shows Survey's page count over a two-column grid, and Add puts a blank page after the open one", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: true, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
