@@ -731,6 +731,7 @@ function ProjectsPanelBody({
       <div className={`grid min-h-0 flex-1 gap-2 px-2 pb-2 ${twoPane ? "desk:grid-cols-[260px_minmax(0,1fr)]" : ""} phone:px-2.5 phone:pb-2.5 phone:pt-2`}>
         <ProjectListPane
           projects={shownProjects}
+          search={needle}
           loading={!list && !listFailed}
           failed={notLoaded("Could not load projects.", listFailed, listResult)}
           hiddenClass={showDetailOnPhone ? onePaneHidden : ""}

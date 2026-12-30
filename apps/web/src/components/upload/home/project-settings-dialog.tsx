@@ -4,7 +4,6 @@ import { TryAgainButton } from "@/components/try-again-button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DIALOG_INPUT, buttonClass } from "@/components/dialog-look";
 import { SkeletonBlock } from "@/components/skeleton/skeleton";
-import { Spinner } from "@/components/spinner";
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import {

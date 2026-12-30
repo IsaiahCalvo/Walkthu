@@ -7,7 +7,6 @@
 import { useState, type KeyboardEvent } from "react";
 import { inviteToWalkthroughAction, resendWalkthroughInviteAction } from "@/app/actions/walkthrough-invite-actions";
 import { DialogScrim } from "@/components/dialog-presence";
-import { Spinner } from "@/components/spinner";
 import { ValueSelect } from "@/components/ui/value-select";
 import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
 import { ownEmail } from "@/lib/own-account";

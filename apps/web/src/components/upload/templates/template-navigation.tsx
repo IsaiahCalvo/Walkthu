@@ -42,6 +42,7 @@ import {
   PICK_ON, buttonClass } from "../home/home-control-classes";
 import { SortableRow, SortableRows } from "../home/home-sortable";
 import { ClearSearch } from "@/components/clear-search";
+import { useListGlide } from "@/vendor/survey-viewer/src/utils/listGlide.js";
 import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 /** A description is one line under the template's name. */
@@ -281,16 +282,6 @@ export function CreateTemplateForm({
   );
 }
 
-/** A small turning ring for a button that is working (suite Busy state). */
-function BusySpinner() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="animate-spin motion-reduce:animate-none">
-      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2" />
-      <path d="M14 8a6 6 0 0 0-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 /** The page's one coral button. At the plan's limit it stays, and a press
  * says so. In Select mode it sheds its noun so the actions fit. */
 export function TemplateMainAction({
@@ -456,6 +447,9 @@ export function TemplateListSidebar({
   className?: string;
 }) {
   const canDrag = Boolean(onReorder) && !selectMode;
+  const listRef = useRef<HTMLDivElement>(null);
+  // Sorted, so only a template that comes or goes counts: a dropped one has its own glide.
+  useListGlide(listRef, templates.map(({ id }) => id).sort().join(), query);
   const doneToggle = <SelectToggle look="icon" testId="template-select-toggle" active onChange={() => onExitSelect?.()} />;
   const mainAction = (
     <TemplateMainAction
@@ -497,6 +491,7 @@ export function TemplateListSidebar({
       {/* Survey's side list: a line on top, full-width 50px rows each with a
           line under it, the picked one filled edge to edge. */}
       <div
+        ref={listRef}
         data-testid="template-list-rows"
         className={`${headless ? "" : `${LIST_CARD_LIST} -mb-2`} grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto`}
       >

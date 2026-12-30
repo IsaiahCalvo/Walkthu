@@ -59,30 +59,49 @@ function readLines(root) {
  */
 export function useListGlide(rootRef, when, still = '') {
   const seen = useRef({ when, still, before: null });
+  // What is on its way: a list read again in the middle of a glide (a save is
+  // answered) goes on with it, and a row half faded in goes on fading in.
+  const under = useRef(new Map());
   /* The old places are read while the old list still stands, just before the
      new one is put in: a place kept from an earlier change would be wrong
      after a resize, and a glide cut short goes on from where it is drawn. */
   if (seen.current.when !== when || seen.current.still !== still) {
     // A dropped row has its own glide (dragMotion.js).
     const glides = seen.current.still === still && !prefersReducedMotion() && !document.body.classList.contains('drag-rearrange-dragging');
-    seen.current = { when, still, before: glides ? readLines(rootRef.current).places : null };
+    seen.current = { when, still, ended: seen.current.ended, before: glides ? readLines(rootRef.current).places : null };
   }
   useLayoutEffect(() => {
-    const { before } = seen.current;
+    const { before, ended } = seen.current;
     seen.current.before = null;
     const root = rootRef.current;
     if (!before?.size || !root || scrollerOf(root)?.scrollTop > 0) return;
-    for (const node of root.querySelectorAll('[data-glide]')) {
-      node.getAnimations?.().forEach((a) => { if (a.id === GLIDE_ID) a.cancel(); });
-    }
+    const going = new Map();
+    under.current.forEach((glide, name) => {
+      if (glide.animation.playState === 'running') going.set(name, { at: glide.animation.currentTime, frames: glide.frames });
+      glide.animation.cancel();
+    });
+    under.current = new Map();
     const { nodes, places } = readLines(root);
+    seen.current.ended = places;
     const { top } = root.getBoundingClientRect();
-    const options = { duration: MOTION_MS.panel, easing: EASE_OUT, id: GLIDE_ID };
+    const play = (kind, key, frames, at = 0) => {
+      const node = nodes.get(key);
+      if (typeof node?.animate !== 'function') return;
+      const animation = node.animate(frames, { duration: MOTION_MS.panel, easing: EASE_OUT, id: GLIDE_ID });
+      if (at) animation.currentTime = at;
+      under.current.set(`${kind} ${key}`, { animation, frames });
+    };
+    const settled = (key) => ended?.has(key) && places.has(key)
+      && Math.abs(ended.get(key).top - places.get(key).top) < 1 && Math.abs(ended.get(key).left - places.get(key).left) < 1;
     for (const move of listGlideMoves(before, places, { from: -top, to: window.innerHeight - top })) {
-      const node = nodes.get(move.key);
-      if (typeof node.animate !== 'function') return;
-      node.animate(move.fresh ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: `translate(${move.x}px, ${move.y}px)` }, { transform: 'none' }], options);
+      if (move.fresh) { play('fade', move.key, [{ opacity: 0 }, { opacity: 1 }]); continue; }
+      const same = settled(move.key) && going.get(`move ${move.key}`);
+      if (same) play('move', move.key, same.frames, same.at);
+      else play('move', move.key, [{ transform: `translate(${move.x}px, ${move.y}px)` }, { transform: 'none' }]);
     }
+    going.forEach(({ at, frames }, name) => {
+      if (name.startsWith('fade ') && !under.current.has(name)) play('fade', name.slice(5), frames, at);
+    });
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `when` is the list itself
   }, [when, still]);
 }

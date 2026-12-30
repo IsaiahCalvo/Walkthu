@@ -39,6 +39,7 @@ import { GHOST } from "../home/home-control-classes";
 import { SECTION_ICON_BUTTON, SelectCheckbox, SelectModeBar, SelectToggle } from "../home/select-mode-bar";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
 import { ClearSearch } from "@/components/clear-search";
+import { useListGlide } from "@/vendor/survey-viewer/src/utils/listGlide.js";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import type { CategoryType } from "@/lib/category-types";
 import { HomeIcon } from "../home/home-icons";
@@ -226,8 +227,12 @@ export function TemplateCategoryGrid({
     />
   ) : null;
 
+  const listRef = useRef<HTMLDivElement>(null);
+  // Sorted, so only a Category that comes or goes counts: a dropped one has its own glide.
+  useListGlide(listRef, `${[...nodeTypeIds].sort().join()} ${creating}`, `${nodeTypes[0]?.template_id} ${query}`);
+
   return (
-    <div className="min-w-0">
+    <div ref={listRef} className="min-w-0">
       {/* Survey's section head: the name and its count on the left; Select
           and Add on the right. In Select mode the actions take
           Select's place in the same row, which wraps on a phone instead of
@@ -459,6 +464,8 @@ function SortableTemplateCategoryRow({
   return (
     <div
       ref={ref}
+      // By name: a new Category's id changes when its save is answered.
+      data-glide={nodeType.name}
       style={style}
       data-drag-lifted={isDragging ? "" : undefined}
       className={`overflow-hidden border-[var(--rule)] bg-[var(--paper)] ${phone ? "border-t" : "rounded-[6px] border"}`}

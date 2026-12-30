@@ -1,8 +1,9 @@
 "use client";
 
-import type { MouseEvent, ReactNode } from "react";
+import { useRef, type MouseEvent, type ReactNode } from "react";
 import { HomeIcon } from "./home-icons";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
+import { useListGlide } from "@/vendor/survey-viewer/src/utils/listGlide.js";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { isLooseSurveyDocuments, type ProjectEntry } from "@/lib/suite/project-types";
 import {
@@ -88,7 +89,10 @@ export function ProjectListPane({
   teamOf,
   looseCount,
   onReorder,
+  search = "",
 }: {
+  /** What the person typed: a list it narrows changes at once. */
+  search?: string;
   /** Who is on a project and how many files it holds, for the line under its name. */
   teamOf?: (projectId: string) => ProjectTeam | null;
   /** How many files are in no project. */
@@ -130,6 +134,9 @@ export function ProjectListPane({
   onRetry: () => void;
   footer: ReactNode;
 }) {
+  const listRef = useRef<HTMLDivElement>(null);
+  // Sorted, so only a project that comes or goes counts: a dropped one has its own glide.
+  useListGlide(listRef, (projects ?? []).map(({ id }) => id).sort().join(), search);
   return (
     <section
       aria-label="Project list"
@@ -150,6 +157,7 @@ export function ProjectListPane({
           line under it, the picked one filled edge to edge (KAL-907). Block
           flow, so a swipe row never shrinks under the list's height. */}
       <div
+        ref={listRef}
         data-testid="project-list-rows"
         className={`${headless ? "" : LIST_CARD_LIST} min-h-0 flex-1 overflow-y-auto ${footer || headless ? "" : "-mb-2"}`}
       >

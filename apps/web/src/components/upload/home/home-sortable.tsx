@@ -52,6 +52,7 @@ export function SortableRow({ id, name, disabled = false, children }: {
   return (
     <div
       ref={ref}
+      data-glide={id}
       data-drag-lifted={isDragging ? "" : undefined}
       style={{ transform: CSS.Translate.toString(transform), transition, position: "relative", zIndex: isDragging ? 2 : undefined }}
     >

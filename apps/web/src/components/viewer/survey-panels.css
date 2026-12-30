@@ -566,12 +566,15 @@ body #document-history-overlay { z-index: 45; }
 /* Annotations: Survey's own line height. */
 .markups-panel {
   line-height: normal;
+  /* A row with its second line. Rows still to come hold this much room. */
+  --markups-row-h: 39px;
 }
-/* Rows out of sight cost nothing until they are scrolled to. */
-.markups-panel__row {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 40px;
+@media (pointer: coarse) {
+  .markups-panel { --markups-row-h: 44px; }
 }
+/* Rows out of sight cost nothing until they are scrolled to. By the block,
+   never by the row: a row just drawn would stand at a guessed height for its
+   first frame, and the rows under it would jump. */
 .markups-panel__block {
   content-visibility: auto;
   overflow-clip-margin: 4px;

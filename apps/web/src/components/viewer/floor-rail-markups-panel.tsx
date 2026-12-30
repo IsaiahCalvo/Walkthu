@@ -27,6 +27,7 @@ import ListItemContextMenu from "@/vendor/survey-viewer/src/components/ListItemC
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
 import ValueSelect from "@/vendor/survey-viewer/src/components/ValueSelect";
 import { resolveLayerId } from "@/vendor/survey-viewer/src/utils/layers";
+import { useListGlide } from "@/vendor/survey-viewer/src/utils/listGlide.js";
 import { listMenuPointFrom } from "@/vendor/survey-viewer/src/utils/listContextMenu";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import "@/vendor/survey-viewer/src/sidebar/MarkupsPanel.css";
@@ -38,13 +39,15 @@ import "@/vendor/survey-viewer/src/styles/swatches.css";
 import { markNotePreview } from "@/vendor/survey-viewer/src/utils/markNote";
 import { setMarksHidden } from "./marks-hidden";
 import { TryAgainButton } from "@/components/try-again-button";
+import { savedMarkId } from "./stroke-layer/stroke-layer-model";
 
 function PanelIcon({ name, size }: { name: string; size: number }) {
   return <Icon name={name} size={size} color="currentColor" className={undefined} style={undefined} />;
 }
 
-/** A row with its second line. Rows still to come hold this much room. */
-const ROW_HEIGHT = 40;
+/** Past this many rows the list changes at once: finding every row's place
+ * would make the browser lay out the blocks it is passing over. */
+const GLIDE_ROWS = 300;
 
 /** Rows in blocks, so the browser passes over a block out of sight in one look, not row by row. */
 const BLOCK = 50;
@@ -95,6 +98,7 @@ const MarkupRowButton = memo(
         type="button"
         className="markups-panel__row"
         data-markup-row={row.id}
+        data-glide={savedMarkId(row.id)}
         data-held-menu=""
         onClick={(event) => {
           const toggles = event.metaKey || event.ctrlKey;
@@ -160,6 +164,7 @@ function MarkupGroups({
         <button
           type="button"
           className="markups-panel__group-head"
+          data-glide={`head ${group.key}`}
           aria-expanded={isOpen}
           onClick={() => onToggle(group.key)}
         >
@@ -168,11 +173,11 @@ function MarkupGroups({
           <span className="markups-panel__count">{group.rows.length.toLocaleString()}</span>
         </button>
         {inBlocks(drawn).map((block, index) => (
-          <div key={index} className="markups-panel__block" style={{ containIntrinsicHeight: `auto ${block.length * ROW_HEIGHT}px` }}>
+          <div key={index} className="markups-panel__block" style={{ containIntrinsicHeight: `auto calc(${block.length} * var(--markups-row-h))` }}>
             {block.map(made)}
           </div>
         ))}
-        {toCome > 0 ? <div aria-hidden="true" style={{ height: toCome * ROW_HEIGHT }} /> : null}
+        {toCome > 0 ? <div aria-hidden="true" style={{ height: `calc(${toCome} * var(--markups-row-h))` }} /> : null}
       </div>
     );
   });
@@ -277,6 +282,12 @@ export function MarkupsPanel({
   );
   const groups = useMemo(() => groupMarkupRows(shown, { by: groupBy, labelFor }), [shown, groupBy, labelFor]);
   const totals = useMemo(() => markupTotals(shown), [shown]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useListGlide(
+    panelRef,
+    rows.length > GLIDE_ROWS ? "many" : groups,
+    `${isActive} ${query} ${[...kinds]} ${author} ${layer} ${groupBy}`,
+  );
   const filtered = Boolean(query || kinds.size > 0 || author !== null || layer);
 
   const pickGrouping = (value: MarkupGrouping) => {
@@ -341,7 +352,7 @@ export function MarkupsPanel({
   );
 
   return (
-    <div className="markups-panel" data-testid="markups-panel">
+    <div ref={panelRef} className="markups-panel" data-testid="markups-panel">
       {rows.length > 0 ? (
         <div className="markups-panel__head">
           <div className="markups-panel__search">
@@ -382,7 +393,7 @@ export function MarkupsPanel({
       ) : null}
 
       {rows.length > 0 ? (
-        <div className="markups-panel__menus">
+        <div className="markups-panel__menus" data-glide="menus">
           <div data-markups-group-by="">
             <ValueSelect label="Group by" look="field" size="sm" menuClassName="value-select__menu--field" value={groupBy} options={GROUP_BY_OPTIONS} onChange={pickGrouping} />
           </div>
@@ -421,6 +432,7 @@ export function MarkupsPanel({
       {kindCounts.length > 1 ? (
         <div
           className="markups-panel__chips"
+          data-glide="chips"
           role="group"
           aria-label="Show kinds"
           // The kinds stand on one line; a mouse wheel over them moves them sideways.
@@ -443,7 +455,7 @@ export function MarkupsPanel({
         </div>
       ) : null}
 
-      <div className={`markups-panel__summary${empty ? " is-empty" : ""}`} aria-live="polite">
+      <div className={`markups-panel__summary${empty ? " is-empty" : ""}`} aria-live="polite" data-glide="summary">
         <span data-testid="markups-summary">
           {rows.length === 0
             ? loading
@@ -481,7 +493,7 @@ export function MarkupsPanel({
       ) : null}
 
       {totals.length > 0 ? (
-        <div className="markups-panel__totals" data-testid="markups-totals" aria-label="Measurement totals">
+        <div className="markups-panel__totals" data-glide="totals" data-testid="markups-totals" aria-label="Measurement totals">
           {totals.map((total) => (
             <span key={`${total.kind}|${total.unit}`} className="markups-panel__total" data-markups-total={total.kind}>
               <span className="markups-panel__total-name">{total.name}</span>

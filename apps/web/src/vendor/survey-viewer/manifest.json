@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "a2645b6d0a832e53795eea3d1c50332db06fbd55",
+  "surveyCommit": "c554703f914c3bf66d77989c02a3997d68d8d465",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -388,7 +388,7 @@
     "src/utils/linkMarkPaint.js": "987f8c089dbf361fad5d7ecc0556128db3bbcd8ab550869075319f881cdbc74b",
     "src/utils/linkTool.js": "45c91850cf8bf1f0a213a8e8d1068bc5540507a2a93c4b7ed5da0d497e5b32d2",
     "src/utils/listContextMenu.js": "11ab84b66f031f2e8478c8a66951a3233052d1e51af2130fd15fbde428aa2597",
-    "src/utils/listGlide.js": "62256f5b8ecf19c386c1a8db4e3cc1de48d3468db8c20082a6a8a84745dffda7",
+    "src/utils/listGlide.js": "dd191762cd13ed797c7bd71bcd590ba45e01f4c745c1d09f4c73dbfd55f48cde",
     "src/utils/liveZoomEvents.js": "5073ed8fa7308a02b8150bfa94d84b6cb6a3eb7906de7fcab2ef0a8536236463",
     "src/utils/loadFailedWords.js": "0d4958349defe32ac4544665e3b8e270c6c76530b0a4748bf8a946b2aa03fa4b",
     "src/utils/loadoutTransition.js": "9dffff93c1031e63710a7bbf61fd0b9d1c073b63b7109b759a8e8580f7e306f2",
