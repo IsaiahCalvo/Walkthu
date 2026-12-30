@@ -104,7 +104,7 @@ export function WalkthroughLoading({
                 ? { ...pageBox, maxWidth: "none", visibility: sameShape(shape, pageBox) ? undefined : "hidden" }
                 : ({
                     "--panel-room": `${openLeftPanelWidth(walkthroughId)}px`,
-                    "--page-gap": `calc((100% - var(--kv-size-tool-bar)) * ${firstPageGap(walkthroughId, shape)})`,
+                    "--page-gap": `calc((100% - var(--chrome-bar-h) - 1px) * ${firstPageGap(walkthroughId, shape)})`,
                     // Its size hangs on its shape, known once it has loaded.
                     visibility: shape && !waits ? undefined : "hidden",
                   } as React.CSSProperties)
@@ -132,7 +132,7 @@ export function WalkthroughLoading({
  * free height (MOBILE_PAD_X). So the picture stands where the page will.
  */
 const PAGE_ROOM =
-  "left-[calc(68px+var(--panel-room))] top-[calc(var(--kv-size-tool-bar)+var(--page-gap))] h-[calc(100%-var(--kv-size-tool-bar)-2*var(--page-gap))] w-[calc(100%-136px-var(--panel-room))] phone:left-[50px] phone:top-3.5 phone:h-[calc(100%-1.75rem)] phone:w-[calc(100%-4rem)]";
+  "left-[calc(68px+var(--panel-room))] top-[calc(var(--chrome-bar-h)+1px+var(--page-gap))] h-[calc(100%-var(--chrome-bar-h)-1px-2*var(--page-gap))] w-[calc(100%-136px-var(--panel-room))] phone:left-[50px] phone:top-3.5 phone:h-[calc(100%-1.75rem)] phone:w-[calc(100%-4rem)]";
 
 /** A page of another shape is another page, or this one turned: never stretched over it. */
 function sameShape(shape: number, box: PageBox) {
