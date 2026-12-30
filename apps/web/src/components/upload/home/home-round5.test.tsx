@@ -217,6 +217,23 @@ describe("phone layout (decision 13)", () => {
     expect(row.querySelector("[data-phone-meta]")?.textContent).toMatch(/^Hospital wing · .+ · 3\.1 KB$/);
   });
 
+  it("stands the ⋮, and Select's box, in the middle of the 34px before the name (KAL-1068)", () => {
+    stubPhoneMedia(true);
+    const { unmount } = render(<PhoneHome />);
+    // A 44px tap box from the card's edge, its glyph in the first 34px of it.
+    const more = screen.getByRole("button", { name: "More actions for Smith Job - A101 Level 2 Plan" });
+    expect(more.className).toContain("phone:left-0");
+    expect(more.className).toContain("phone:pr-[10px]");
+    expect(more.className).toContain("phone:min-w-[44px]");
+    unmount();
+    render(<PhoneHome selectMode />);
+    // The 22px column plus the 4px before it and the 8px gap after it.
+    const cell = document.querySelector("[data-home-card='w2'] [data-ledger-cell='select']") as HTMLElement;
+    expect(cell.className).toContain("phone:-ml-1");
+    expect(cell.className).toContain("phone:-mr-2");
+    expect(cell.querySelector("[data-testid='walkthrough-card-checkbox']")).toBeTruthy();
+  });
+
   it("opens the Details sheet from the row menu", () => {
     stubPhoneMedia(true);
     const onOpenWalkthrough = vi.fn();

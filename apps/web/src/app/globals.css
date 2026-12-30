@@ -2765,10 +2765,10 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data
 }
 .suite-import-drop:disabled { cursor: progress; color: var(--text-3); }
 @media (hover: hover) and (pointer: fine) {
-  .suite-import-drop:not(:disabled):hover { background: var(--hover); }
+  .suite-import-drop:not(:disabled):hover { background: var(--hover-ground); }
 }
-.suite-import-drop:not(:disabled):active { background: var(--pressed); transition-duration: 0s; }
-.suite-import-drop[data-dragging="true"] { background: var(--hover); border-color: var(--accent); outline: 2px solid var(--accent); }
+.suite-import-drop:not(:disabled):active { background: var(--pressed-ground); transition-duration: 0s; }
+.suite-import-drop[data-dragging="true"] { background: var(--surface-3); border-color: var(--accent); outline: 2px solid var(--accent); }
 .suite-import :is(button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .suite-import-error { color: var(--danger-text); overflow-wrap: anywhere; }
 /* As Survey's: stuck to the foot of the window you can see, its room kept from

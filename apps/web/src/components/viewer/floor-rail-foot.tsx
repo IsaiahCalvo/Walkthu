@@ -81,6 +81,9 @@ export function RailFootButtons({
       className="shrink-0 bg-[var(--bg-chrome)] px-2 pb-2"
       style={keeps === null ? undefined : { paddingBottom: `calc(8px + var(--rail-foot-hold, ${keeps}px))` }}
     >
+      {/* First, on top: the foot stands on the rail's end, so Toolbars and
+          Keyboard shortcuts hold still when the pin comes and goes. */}
+      {children}
       {toolbars ? (
         <ToolbarsMenu
           pinnedToolsOn={pinnedTools}
@@ -118,7 +121,6 @@ export function RailFootButtons({
       >
         <HomeIcon name="keyboard" size={18} />
       </button>
-      {children}
     </div>
   );
 }

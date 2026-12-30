@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { MenuGlide } from "@/components/ui/menu-glide";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
@@ -56,6 +56,7 @@ export function ValueSelect<T extends string>({
   const [shown, leaving] = useExitPresence(open);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const valueId = useId();
   const picked = options.find((option) => option.value === value);
 
   const show = () => {
@@ -135,6 +136,8 @@ export function ValueSelect<T extends string>({
         ref={button}
         type="button"
         aria-label={label}
+        // The name hides the button's own words: the value is read after it.
+        aria-describedby={valueId}
         aria-haspopup="listbox"
         aria-expanded={open}
         data-value={value}
@@ -149,7 +152,7 @@ export function ValueSelect<T extends string>({
         }}
         className={`value-select ${size === "sm" ? "is-small" : ""} ${className}`}
       >
-        <span className={`min-w-0 flex-1 truncate text-left ${picked ? "" : "text-[var(--ink-muted)]"}`}>{picked?.label ?? placeholder}</span>
+        <span id={valueId} className={`min-w-0 flex-1 truncate text-left ${picked ? "" : "text-[var(--ink-muted)]"}`}>{picked?.label ?? placeholder}</span>
         <svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="m6 9 6 6 6-6" />
         </svg>
