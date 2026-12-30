@@ -508,7 +508,8 @@ export function usePdfExport({
       assertCombinedPdfExportSnapshotBounds(annotationsByPage, importedEdits);
       const formValues = await formValuesForExport(walkthroughId, target.assetId);
       if (runRef.current !== run || signal.aborted) return null;
-      marked ||= Object.keys(annotationsByPage).length > 0 || importedEdits.length > 0 || Boolean(walkNote) || formValues.length > 0;
+      // An answer in a form field is part of the form, not a mark (as Survey).
+      marked ||= Object.keys(annotationsByPage).length > 0 || importedEdits.length > 0 || Boolean(walkNote);
       const sourceUrl =
         deviceSource?.sourceUrl ??
         (sharedLink ? sharedPlanUrl(sharedLink, target.assetId) : null) ??
