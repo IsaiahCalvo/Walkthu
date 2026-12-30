@@ -1,0 +1,38 @@
+// @vitest-environment jsdom
+import { fireEvent } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
+import { endTypingUnlessPinch } from "./end-typing-unless-pinch";
+
+const end = vi.fn();
+beforeEach(() => end.mockReset());
+
+/** jsdom's pointer events carry no pointer facts of their own. */
+const send = (type: string, facts: { pointerType: string; pointerId: number; isPrimary: boolean }) => {
+  const event = Object.assign(new Event(type, { bubbles: true }), facts) as unknown as PointerEvent;
+  fireEvent(window, event);
+  return event;
+};
+const first = { pointerType: "touch", pointerId: 1, isPrimary: true };
+const second = { pointerType: "touch", pointerId: 2, isPrimary: false };
+
+it("ends the typing at once for a mouse", () => {
+  endTypingUnlessPinch(send("pointerdown", { pointerType: "mouse", pointerId: 9, isPrimary: true }), end);
+  expect(end).toHaveBeenCalledTimes(1);
+});
+
+it("ends it for one finger when that finger lifts", () => {
+  endTypingUnlessPinch(send("pointerdown", first), end);
+  send("pointerup", { ...first, pointerId: 7 });
+  expect(end).not.toHaveBeenCalled();
+  send("pointerup", first);
+  send("pointerup", first);
+  expect(end).toHaveBeenCalledTimes(1);
+});
+
+it("keeps it open for two fingers", () => {
+  endTypingUnlessPinch(send("pointerdown", first), end);
+  endTypingUnlessPinch(send("pointerdown", second), end);
+  send("pointerup", first);
+  send("pointerup", second);
+  expect(end).not.toHaveBeenCalled();
+});

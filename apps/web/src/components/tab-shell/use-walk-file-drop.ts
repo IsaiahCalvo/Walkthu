@@ -1,4 +1,6 @@
 import { useMemo, useRef, type DragEvent, type RefObject } from "react";
+import { dropPicturesOnPage, pageForPicture } from "@/lib/inserted-image";
+import { besideSidePanels, viewerBounds } from "@/lib/keep-on-screen";
 import { homeList, sayUploading, startDocument, waitingWords } from "@/lib/start-document";
 import { PLAN_LIMIT_MS } from "@/components/upload/home/project-data";
 import { isPlanLimit, planLimitWords, PLANS_HREF, purchaseUiHidden } from "@/lib/purchase-ui";
@@ -6,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import useFileDropZone from "@/vendor/survey-viewer/src/hooks/useFileDropZone.js";
+import { isPictureDrag } from "@/vendor/survey-viewer/src/utils/fileDrop.js";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast.js";
 
 type DropProps = ReturnType<typeof useFileDropZone>["dropProps"];
@@ -36,8 +39,27 @@ function useHeardOnce({ onDragEnter, onDragOver, onDragLeave, onDrop }: DropProp
 }
 
 /**
+ * The page a dragged picture would land on, and the part of it on screen: a
+ * page runs on under the bars and side panels, and the outline must not.
+ */
+function pictureSpot(event: DragEvent<HTMLElement>) {
+  const { clientX, clientY } = event;
+  if (!isPictureDrag(event.dataTransfer)) return null;
+  const page = pageForPicture(clientX, clientY);
+  if (!page) return null;
+  const area = besideSidePanels(viewerBounds(page), 0);
+  if (clientX < area.left || clientX > area.right || clientY < area.top || clientY > area.bottom) return null;
+  const box = page.getBoundingClientRect();
+  const left = Math.max(area.left, box.left);
+  const top = Math.max(area.top, box.top);
+  const shown = new DOMRect(left, top, Math.min(area.right, box.right) - left, Math.min(area.bottom, box.bottom) - top);
+  return { page, at: { clientX, clientY }, el: { getBoundingClientRect: () => shown } };
+}
+
+/**
  * Files from the computer dropped on an open walk open as walks of their own,
- * one after another, each in a new tab (Survey's drop on an open document).
+ * one after another, each in a new tab (Survey's drop on an open document). A
+ * picture let go over a page goes on that page, as a pasted one does.
  */
 export function useWalkFileDrop({
   userId,
@@ -82,11 +104,16 @@ export function useWalkFileDrop({
 
   const { dropProps, overlay } = useFileDropZone({
     enabled,
-    resolveTarget: () => ({ key: "viewer", kind: "viewer", el: areaRef.current }),
-    onDropFiles: (files) => void openFiles(files),
+    resolveTarget: (event) => {
+      const spot = pictureSpot(event);
+      return spot
+        ? { key: `page:${spot.page.getAttribute("data-stroke-layer-page") ?? ""}`, kind: "viewer-picture", el: spot.el, at: spot.at }
+        : { key: "viewer", kind: "viewer", el: areaRef.current };
+    },
+    onDropFiles: (files, target) => {
+      if (target?.kind === "viewer-picture" && target.at) dropPicturesOnPage(files, target.at);
+      else void openFiles(files);
+    },
   });
-  return {
-    dropProps: useHeardOnce(dropProps),
-    overlay: overlay && { ...overlay, label: "Drop files to open" },
-  };
+  return { dropProps: useHeardOnce(dropProps), overlay };
 }

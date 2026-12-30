@@ -341,6 +341,9 @@ function PinOverlayComponent({
   const suppressNextOverlayClickRef = useRef(false);
   // Where a press on the bare page began: only a tap, not a drag, picks or drops.
   const groundPress = useRef<{ x: number; y: number; pointer: number } | null>(null);
+  // A finger with the Node tool: where it went down, until it lifts or a second
+  // one joins it.
+  const placeTap = useRef<{ x: number; y: number; pointer: number } | null>(null);
   const pdfTap = useRef<{ target: Element; x: number; y: number; pointer: number } | null>(null);
   // The PDF form notice stays the shared toast time (3s, paused under the
   // mouse; toast-stack.tsx).
@@ -965,10 +968,23 @@ function PinOverlayComponent({
     if (overlay.hasPointerCapture?.(pointerId)) overlay.releasePointerCapture(pointerId);
   }
 
+  const cancelMarqueeRef = useRef(cancelMarqueePointer);
+  useEffect(() => {
+    cancelMarqueeRef.current = cancelMarqueePointer;
+  });
+
   const pressedElsewhere = useRef(false);
   useEffect(() => {
     if (!ownsActiveViewer) return;
     const onPress = (event: PointerEvent) => {
+      // The second finger of a zoom may land on another page, or beside them all.
+      if (event.pointerType === "touch" && !event.isPrimary) {
+        placeTap.current = null;
+        const drag = marqueeDragRef.current;
+        if (overlayRef.current && drag?.pointerType === "touch" && drag.pointerId !== null) {
+          cancelMarqueeRef.current(overlayRef.current, drag.pointerId);
+        }
+      }
       // Asked now: a button that opens a card may be drawn anew before the lift.
       const page = overlayRef.current?.closest("[data-page-key]");
       // So is a dot of the pick: Alt-click takes a corner away, and the lift lands on the page.
@@ -979,7 +995,21 @@ function PinOverlayComponent({
     return () => window.removeEventListener("pointerdown", onPress, true);
   }, [ownsActiveViewer]);
 
+  function placeNodeAtPress(clientX: number, clientY: number, pointerType: string) {
+    disarmPlacedNodeTapRef.current?.();
+    disarmPlacedNodeTapRef.current = null;
+    if (placeNodeAt(clientX, clientY) && shouldGuardPlacedNodeTap(pointerType)) {
+      disarmPlacedNodeTapRef.current = swallowTapClickOnPlacedNode({ clientX, clientY });
+    }
+  }
+
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    const place = placeTap.current;
+    placeTap.current = null;
+    if (place?.pointer === e.pointerId && isPlaceMode && ownsActiveViewer) {
+      placeNodeAtPress(place.x, place.y, e.pointerType);
+      return;
+    }
     const tap = pdfTap.current;
     pdfTap.current = null;
     const press = groundPress.current;
@@ -1137,13 +1167,7 @@ function PinOverlayComponent({
         if (!ownsActiveViewer) return;
         if (e.button !== 0) return;
         if (e.isPrimary) groundPress.current = { x: e.clientX, y: e.clientY, pointer: e.pointerId };
-        if (selectByFinger && e.pointerType === "touch" && !e.isPrimary) {
-          const drag = marqueeDragRef.current;
-          if (drag?.pointerType === "touch" && drag.pointerId !== null) {
-            cancelMarqueePointer(e.currentTarget, drag.pointerId);
-          }
-          return;
-        }
+        if (selectByFinger && e.pointerType === "touch" && !e.isPrimary) return;
         suppressNextOverlayClickRef.current = false;
         if (maybeSelectImportedPdfAnnotationFromOverlayClick(e)) return;
         const target = e.isPrimary && pdfControlAt(e);
@@ -1152,14 +1176,13 @@ function PinOverlayComponent({
           if ((e.target as Element).closest("[data-pin-id]")) return;
           e.preventDefault();
           e.stopPropagation();
-          disarmPlacedNodeTapRef.current?.();
-          disarmPlacedNodeTapRef.current = null;
-          if (placeNodeAt(e.clientX, e.clientY) && shouldGuardPlacedNodeTap(e.pointerType)) {
-            disarmPlacedNodeTapRef.current = swallowTapClickOnPlacedNode({
-              clientX: e.clientX,
-              clientY: e.clientY,
-            });
+          // A finger places on the lift, as in Survey: it may be the first of
+          // two that zoom.
+          if (e.pointerType === "touch") {
+            placeTap.current = e.isPrimary ? { x: e.clientX, y: e.clientY, pointer: e.pointerId } : null;
+            return;
           }
+          placeNodeAtPress(e.clientX, e.clientY, e.pointerType);
           return;
         }
         if (e.pointerType === "touch" && !selectByFinger) {
@@ -1201,6 +1224,7 @@ function PinOverlayComponent({
       }}
       onPointerCancel={(e) => {
         pdfTap.current = null;
+        placeTap.current = null;
         cancelMarqueePointer(e.currentTarget, e.pointerId);
       }}
       onLostPointerCapture={(e) => cancelMarqueePointer(e.currentTarget, e.pointerId)}

@@ -149,17 +149,17 @@ export function useProjectListActions({
   const duplicate = useCallback(async (entries: readonly ProjectEntry[], taken: readonly string[]) => {
     const names = [...taken];
     let done = 0;
-    showToast({ text: entries.length === 1 ? "Copying the project…" : `Copying ${entries.length} projects…`, duration: 60_000, replaces: COPY_TOAST });
+    showToast({ text: entries.length === 1 ? "Copying the project…" : `Copying ${entries.length} projects…`, duration: 0, replaces: COPY_TOAST });
     try {
       for (const entry of entries) {
         names.push((await duplicateProject(entry, names)).name);
         done += 1;
       }
-      showToast({ text: done === 1
+      showToast({ replaces: COPY_TOAST, text: done === 1
         ? "Project copied. Only you can see the copy until you share it."
-        : `${done} projects copied. Only you can see the copies until you share them.`, replaces: COPY_TOAST });
+        : `${done} projects copied. Only you can see the copies until you share them.` });
     } catch (error) {
-      showToast({ kind: "error", text: `${done ? `${done} of ${entries.length} copied. ` : ""}${failureWords("Couldn’t duplicate the projects", error, { alwaysSay: Boolean(done) })}`, replaces: COPY_TOAST });
+      showToast({ kind: "error", replaces: COPY_TOAST, text: `${done ? `${done} of ${entries.length} copied. ` : ""}${failureWords("Couldn’t duplicate the projects", error, { alwaysSay: Boolean(done) })}` });
     }
     if (done) {
       forgetDropProjects();

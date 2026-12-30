@@ -9,7 +9,8 @@ import {
 } from "@/vendor/survey-viewer/src/utils/pageAnchoredControls.js";
 import { useMarkTextTyping } from "../text-typing-store";
 
-/** Survey's sizes: a 20px disc in a 44px target, 8px apart. */
+/** Survey's sizes: a 20px disc in a 44px target, 8px apart. With a mouse the
+ * discs sit side by side inside their targets (globals.css). */
 const TARGET = 44;
 const PAIR_WIDTH = TARGET * 2 + 8;
 
@@ -123,10 +124,10 @@ export function TextEditActions({
         pointerEvents: "auto",
       }}
     >
-      <ActionDisc label="Discard changes" onPress={onCancel} fill="#ffffff" edge="#cbd5e1" ink="#475569">
+      <ActionDisc label="Discard changes" onPress={onCancel} action="cancel">
         <path d="M18 6 6 18M6 6l12 12" />
       </ActionDisc>
-      <ActionDisc label="Keep text" onPress={onKeep} fill="#2563eb" edge="#1d4ed8" ink="#ffffff">
+      <ActionDisc label="Keep text" onPress={onKeep} action="keep">
         <path d="M20 6 9 17l-5-5" />
       </ActionDisc>
     </div>
@@ -136,22 +137,20 @@ export function TextEditActions({
 function ActionDisc({
   label,
   onPress,
-  fill,
-  edge,
-  ink,
+  action,
   children,
 }: {
   label: string;
   onPress: () => void;
-  fill: string;
-  edge: string;
-  ink: string;
+  action: "cancel" | "keep";
   children: ReactNode;
 }) {
   return (
     <button
       type="button"
       aria-label={label}
+      data-text-edit-action={action}
+      data-plain-states=""
       data-tip={label}
       data-tip-side="below"
       onClick={(event) => {
@@ -161,11 +160,8 @@ function ActionDisc({
       }}
       className="flex h-11 w-11 items-center justify-center"
     >
-      <span
-        className="flex h-5 w-5 items-center justify-center rounded-full"
-        style={{ background: fill, border: `1px solid ${edge}`, boxShadow: "0 1px 3px rgba(15,23,42,0.28)" }}
-      >
-        <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <span className="flex h-5 w-5 items-center justify-center rounded-full">
+        <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {children}
         </svg>
       </span>

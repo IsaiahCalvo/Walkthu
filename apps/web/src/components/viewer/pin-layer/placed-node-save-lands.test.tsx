@@ -145,12 +145,13 @@ describe("a new Node whose save lands while its card is being filled in", () => 
   it("takes a Location and a Category before the save lands, and sends them after it", async () => {
     drop("optimistic-c", "Node 5");
     const place = screen.getByTestId("node-location-input") as HTMLInputElement;
-    const category = screen.getByTestId("node-type-select") as HTMLSelectElement;
+    const category = screen.getByTestId("node-type-select") as HTMLButtonElement;
     expect(place.disabled).toBe(false);
     expect(category.disabled).toBe(false);
     fireEvent.change(place, { target: { value: "Library" } });
     await act(async () => { fireEvent.blur(place); });
-    await act(async () => { fireEvent.change(category, { target: { value: "cam" } }); });
+    await act(async () => { fireEvent.click(category); });
+    await act(async () => { fireEvent.click(document.querySelectorAll(".value-select-menu [role=option]")[1]!); });
 
     await land("optimistic-c", "real-c", "Node 5");
 

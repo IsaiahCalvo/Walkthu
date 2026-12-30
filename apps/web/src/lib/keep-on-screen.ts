@@ -7,6 +7,8 @@
  */
 export { installKeepOnScreen, keepOnScreenFit } from "@/vendor/survey-viewer/src/utils/keepOnScreen.js";
 
+import { standingParts } from "@/lib/standing-parts";
+
 const EDGE = 8;
 
 /**
@@ -224,7 +226,7 @@ export function occlusionInsets(area: Box, boxes: readonly Box[]): Box {
  * bar and sheets), so a selection's bar never hides under them. */
 export function occludedViewerBounds(target?: Element | null): Box {
   const area = viewerBounds(target);
-  const boxes = Array.from(document.querySelectorAll(VIEWER_OCCLUDER_SELECTOR))
+  const boxes = standingParts(VIEWER_OCCLUDER_SELECTOR)
     .filter((node) => inFrontTab(node) && node.getClientRects().length > 0)
     .map((node) => node.getBoundingClientRect());
   const insets = occlusionInsets(area, boxes);
@@ -236,13 +238,52 @@ export function occludedViewerBounds(target?: Element | null): Box {
   };
 }
 
+/** The pinned tools bar on screen: a bar by a picked thing keeps off it. */
+export function pinnedToolsRect(): DOMRect | null {
+  const dock = standingParts(".pinned-dock")
+    .find((node) => inFrontTab(node) && node.getClientRects().length > 0);
+  return dock?.getBoundingClientRect() ?? null;
+}
+
+/**
+ * Where `place` puts a bar in `area`, or, when that lies over the pinned
+ * tools, where it puts it in the part of the area beside them. No spot there:
+ * over the pinned tools beats no bar.
+ */
+export function offPinnedTools<P extends { left: number; top: number }>(
+  area: Box,
+  size: { width: number; height: number },
+  place: (area: Box) => P | null,
+): P | null {
+  const first = place(area);
+  const pins = pinnedToolsRect();
+  const over = (spot: P) =>
+    !!pins && spot.left < pins.right && spot.left + size.width > pins.left && spot.top < pins.bottom && spot.top + size.height > pins.top;
+  if (!first || !pins || !over(first)) return first;
+  const nearest = [
+    { room: area.right - pins.left, area: { ...area, right: pins.left } },
+    { room: pins.right - area.left, area: { ...area, left: pins.right } },
+    { room: area.bottom - pins.top, area: { ...area, bottom: pins.top } },
+  ].sort((a, b) => a.room - b.room)[0];
+  const beside = place(nearest.area);
+  return beside && !over(beside) ? beside : first;
+}
+
+/** The page area's right edge, or that of an open side panel that lies over it. */
+export function besideRightPanel(area: Box): number {
+  const boxes = standingParts('[data-viewer-occluder="side"]')
+    .filter((node) => inFrontTab(node) && node.getClientRects().length > 0)
+    .map((node) => node.getBoundingClientRect());
+  return area.right - occlusionInsets(area, boxes).right;
+}
+
 /**
  * `area` less the side panels open over the page, as Survey's bar beside a
  * mark: near a panel it ran over the panel's own rows. Too little room left
  * for `width` gives the whole area: over the panel is better than no bar.
  */
 export function besideSidePanels(area: Box, width: number): Box {
-  const boxes = Array.from(document.querySelectorAll('[data-viewer-occluder="side"], .properties-panel'))
+  const boxes = standingParts('[data-viewer-occluder="side"], .properties-panel')
     .filter((node) => inFrontTab(node) && node.getClientRects().length > 0)
     .map((node) => node.getBoundingClientRect());
   if (!boxes.length) return area;

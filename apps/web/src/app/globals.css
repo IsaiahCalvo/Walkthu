@@ -434,7 +434,8 @@ html[data-theme="light"] {
   --danger-press: #b42318;
   --danger-soft: rgba(217, 45, 32, 0.1);
   --danger-soft-hover: rgba(217, 45, 32, 0.16);
-  --danger-soft-pressed: rgba(217, 45, 32, 0.22);
+  --danger-soft-pressed: color-mix(in srgb, var(--danger-press) 22%, var(--pressed));
+  --danger-row-pressed: color-mix(in srgb, var(--danger-press) 14%, var(--pressed));
   --danger-hover: #b42318;
   --danger-pressed: #912018;
   --danger-border: rgba(217, 45, 32, 0.45);
@@ -884,9 +885,11 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
   --danger-hover: #ef4444;
   --danger-pressed: #b91c1c;
   /* The soft red button (Survey's account-btn-danger): its 16% red wash
-     (--danger-soft) deepens to 28% under the mouse and 40% pressed. */
+     (--danger-soft) deepens to 28% under the mouse, and a press is darker
+     than rest, as every press here. A red menu row's press likewise. */
   --danger-soft-hover: rgba(239, 68, 68, 0.28);
-  --danger-soft-pressed: rgba(239, 68, 68, 0.4);
+  --danger-soft-pressed: color-mix(in srgb, var(--danger-press) 22%, var(--pressed));
+  --danger-row-pressed: color-mix(in srgb, var(--danger-press) 14%, var(--pressed));
   --motion-state: var(--kv-motion-state);
   --ease-state: cubic-bezier(0.33, 1, 0.68, 1);
   /* The suite's shared motion times (SUITE-RULES.md, Motion). Leaving is a
@@ -919,7 +922,9 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
   /* Chrome words (labels, headings, buttons, rows) are not text to select:
      a drag or a double click must not paint them blue. Fields, notes,
      transcripts and anything marked data-selectable stay selectable. */
-  body {
+  body,
+  /* The browser itself makes an open modal <dialog> selectable again. */
+  :where(dialog) {
     -webkit-user-select: none;
     user-select: none;
   }
@@ -1108,6 +1113,7 @@ html[data-focus-ring="keyboard"]
 }
 :where([role="menu"], .canvas-menu) :where(.is-danger, [data-danger="true"]) {
   --state-fill-hover: var(--danger-soft);
+  --state-fill-press: var(--danger-row-pressed);
   --menu-bar-ink: var(--danger-text);
 }
 
@@ -2163,13 +2169,13 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 @keyframes wt-props-in {
   from {
     opacity: 0;
-    transform: translateX(8px);
+    transform: translateX(calc(8px - var(--beside-pins)));
   }
 }
 @keyframes wt-props-out {
   to {
     opacity: 0;
-    transform: translateX(8px);
+    transform: translateX(calc(8px - var(--beside-pins)));
   }
 }
 @keyframes wt-props-dock-in {
@@ -2188,7 +2194,17 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   opacity: 1;
 }
 .properties-panel {
+  --beside-pins: 0px;
   animation: wt-props-in var(--motion-panel) var(--ease-out);
+}
+.properties-panel:not([data-docked]) {
+  transition: transform var(--motion-panel) var(--ease-out);
+}
+/* Pinned tools in a column on the right keep their place and the card stands
+   beside them. */
+body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data-docked]) {
+  --beside-pins: 52px;
+  transform: translateX(calc(-1 * var(--beside-pins)));
 }
 .properties-panel[data-leaving] {
   animation: wt-props-out var(--motion-panel-exit) var(--ease-in) forwards;
@@ -2246,6 +2262,9 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 [data-menu-glide][data-pressed] {
   background: var(--state-pressed);
   transition-duration: var(--motion-glide), var(--motion-state), 0s;
+}
+[data-menu-glide][data-danger][data-pressed] {
+  background: var(--danger-row-pressed);
 }
 [data-menu-glide-ready] {
   isolation: isolate;
@@ -2531,6 +2550,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .hub-menu-row.is-danger:not(:disabled):hover { background: var(--danger-soft); }
 }
 .hub-menu-row:not(:disabled):not([aria-disabled="true"]):active { background: var(--pressed); transition-duration: 0s; }
+.hub-menu-row.is-danger:not(:disabled):not([aria-disabled="true"]):active { background: var(--danger-row-pressed); }
 .hub-menu-row:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
 .hub-menu-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 @media (pointer: coarse) {
@@ -2551,6 +2571,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   transition: background-color var(--motion-state) var(--ease-state), color var(--motion-state) var(--ease-state);
 }
 .value-select.is-small { height: 30px; font-size: 12px; }
+.value-select > span { line-height: 1.4; }
 .value-select > svg { flex: none; color: var(--text-3); transition: rotate var(--motion-menu) var(--ease-out); }
 .value-select[aria-expanded="true"] { background: var(--surface-3); color: var(--text-1); }
 .value-select[aria-expanded="true"] > svg { rotate: 180deg; }
@@ -2572,6 +2593,11 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   font-size: 13px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; text-align: left; cursor: pointer;
   transition: background-color var(--motion-state) var(--ease-state), color var(--motion-state) var(--ease-state);
 }
+.value-select-line { flex: none; height: 1px; margin: 5px 0; background: var(--border); }
+.value-select-group {
+  flex: none; padding: 8px 6px 4px; color: var(--text-3); font-size: 11px; font-weight: 500; line-height: 1.3;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: none;
+}
 .value-select-menu > button > span {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden; overflow-wrap: anywhere;
 }
@@ -2580,6 +2606,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .value-select-menu > button:hover { color: var(--text-1); }
 }
 .value-select-menu > button:active { background: var(--pressed); transition: none; }
+.value-select-menu > button[aria-selected="true"]:active { background: var(--pressed-2); }
 .value-select-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 @media (pointer: coarse) { .value-select-menu > button { min-height: 44px; } }
 
@@ -2682,6 +2709,10 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   background: var(--pressed-2, var(--pressed));
   transition-property: opacity, transform, width, height;
 }
+.menu-glide[data-danger]:has(~ :is([role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]):active:not(:disabled):not([aria-disabled="true"])) {
+  background: var(--danger-row-pressed);
+  transition-property: opacity, transform, width, height;
+}
 .menu-glide[data-danger] .menu-glide__bar { background: var(--danger-text); }
 .menu-glide ~ :is([role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]) { position: relative; z-index: 1; }
 @media (hover: hover) {
@@ -2706,7 +2737,9 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .suite-import > section + section { border-top: 1px solid var(--border); padding-top: 14px; }
 .suite-import h3 { margin: 0 0 8px; color: var(--text-1); font-size: 13px; font-weight: 650; line-height: 1.4; }
 .suite-import p { margin: 0; }
-.suite-import a { color: var(--text-1); text-underline-offset: 3px; }
+.suite-import a { color: var(--text-2); text-underline-offset: 3px; }
+.suite-import a:hover { color: var(--text-1); }
+.suite-import a:active { color: var(--text-3); }
 .suite-import-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .suite-import :is(button, a)[class*="rounded-[6px]"] { min-height: 36px; }
 .suite-import-account { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-sm); }
@@ -2845,6 +2878,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-sort-control__button[aria-expanded="true"]::before { background: var(--surface-3); }
 .home-sort-control__button.is-filtered::before { background: var(--surface-3); border-color: var(--surface-3); }
 .home-sort-control__button:active::before { background: var(--pressed); }
+.home-sort-control__button:is(.is-filtered, [aria-expanded="true"]):active::before { background: var(--pressed-2); }
 .home-sort-menu {
   position: absolute; top: calc(100% + 6px); right: 0; z-index: 190; width: 176px; box-sizing: border-box; padding: 5px;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-menu);
@@ -2858,6 +2892,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 .home-sort-menu > button.is-active { background: var(--surface-3); font-weight: 700; }
 .home-sort-menu > button:active { background: var(--pressed); }
+.home-sort-menu > button.is-active:active { background: var(--pressed-2); }
 .home-sort-menu > button[aria-disabled="true"] { color: var(--text-3); cursor: not-allowed; }
 .home-sort-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .home-sort-menu__heading { padding: 8px 9px 4px; font-size: 11px; font-weight: 600; line-height: normal; color: var(--text-3); letter-spacing: .02em; }
@@ -2940,3 +2975,26 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-details-open:active { filter: brightness(0.92); }
 .home-details-icon:active { background: var(--pressed); }
 @media (prefers-reduced-motion: reduce) { .home-details-scrim, .home-details-card { animation: none; transition: none; } }
+
+/* The cross and the tick beside a text box you type in (text-edit-actions.tsx).
+   They lie on the page's paper, so they look the same in light and dark. A
+   mouse needs no 44px pad between them: the discs move together inside their
+   pads, so a finger's pads stay where they are. */
+[data-text-edit-action] { cursor: pointer; outline: none; }
+[data-text-edit-action] > span {
+  border: 1px solid #cbd5e1; background: #fff; color: #475569; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+  transition: background-color var(--motion-state) var(--ease-state), border-color var(--motion-state) var(--ease-state);
+}
+[data-text-edit-action="keep"] > span { border-color: #1d4ed8; background: #2563eb; color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  [data-text-edit-action="cancel"] { justify-content: flex-end; }
+  [data-text-edit-action="keep"] { justify-content: flex-start; }
+  [data-text-edit-action="cancel"]:hover > span { background: #e2e8f0; }
+  [data-text-edit-action="keep"]:hover > span { background: #1d4ed8; }
+}
+[data-text-edit-action="cancel"]:active > span { background: #cbd5e1; border-color: #94a3b8; transition: none; }
+[data-text-edit-action="keep"]:active > span { background: #1e3a8a; border-color: #1e3a8a; transition: none; }
+/* Dark on white, so the ring shows on white paper and on Dark pages alike. */
+[data-text-edit-action]:focus-visible > span {
+  outline: 2px solid #1c1c1e; outline-offset: 2px; box-shadow: 0 0 0 2px #fff, 0 0 0 5px #fff;
+}

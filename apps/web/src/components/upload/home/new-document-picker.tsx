@@ -308,7 +308,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
                     setSource(app);
                   }} disabled={busy}>{app === "survey" ? "Survey" : "Plot"}</button>)}
               </div>
-              <a href={appUrl} target="_blank" rel="noreferrer" className="text-[12px] underline underline-offset-2 hover:text-[var(--ink)]">Open {appName}</a>
+              <a href={appUrl} target="_blank" rel="noreferrer" className="text-[12px] text-[var(--ink-soft)] underline underline-offset-2 transition-colors duration-[var(--motion-state)] hover:text-[var(--ink)] active:text-[var(--ink-muted)] active:duration-0">Open {appName}</a>
             </div>
             <section aria-label={`${appName} files`} className="suite-import-results">
               {entries === null && !error && <p role="status" className={PAGE_COUNT}>Loading {appName} files…</p>}
@@ -329,7 +329,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
                       {!entry.transferId && entry.openUrl && entry.hasCloudFile === false && <small>{LOCAL_PLOT_JOB}</small>}
                     </span>
                     {href ? <Link className={BUTTON} href={href}>Import into Walkthru</Link> :
-                      entry.openUrl ? <a className={BUTTON} href={entry.openUrl}>Open in Plot to export</a> :
+                      entry.openUrl ? <a data-state-control="" className={BUTTON} href={entry.openUrl}>Open in Plot to export</a> :
                         <button type="button" className={BUTTON} disabled={!entry.path || busy} onClick={() => void importSurvey(entry)}>Import into Walkthru</button>}
                   </li>;
                 })}

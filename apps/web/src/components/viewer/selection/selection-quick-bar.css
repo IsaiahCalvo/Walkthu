@@ -250,7 +250,7 @@ body:has(.phone-sheet:not([hidden])) .selection-quick-bar,
   padding: 0 8px;
   border: 0;
   border-radius: var(--radius-pill, 999px);
-  background: var(--bg-elev-3);
+  background: var(--bg-elev-2);
   color: var(--text-1);
   font: inherit;
   font-size: 12px;
@@ -258,6 +258,21 @@ body:has(.phone-sheet:not([hidden])) .selection-quick-bar,
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-state);
+}
+
+/* A grey button: hover one step up, and a press that never looks like it. */
+@media (hover: hover) {
+  .selection-quick-bar__author:hover {
+    background: var(--bg-elev-3);
+  }
+}
+.selection-quick-bar__author[aria-expanded="true"] {
+  background: var(--bg-elev-3);
+}
+.selection-quick-bar__author:active {
+  background: var(--pressed-2);
+  transition-duration: 0s;
 }
 
 .selection-quick-bar__popover[data-card="Who made these marks"] {
@@ -454,6 +469,9 @@ button.selection-quick-bar__fill:focus-visible {
 .selection-quick-bar__font-option:active {
   background: var(--pressed);
   transition-duration: 0s;
+}
+.selection-quick-bar__font-option[aria-checked='true']:active {
+  background: var(--pressed-2);
 }
 .selection-quick-bar__font-option:focus-visible {
   outline: 2px solid var(--focus);

@@ -1,6 +1,6 @@
-// The Node tool places a Node on pointerdown and opens its card. A finger tap
-// then fires a click at whatever sits under the finger when it lifts, which
-// is the Node just placed, and that click toggles the new card shut (#713).
+// The Node tool places a Node on the press (a finger: on the lift) and opens its
+// card. A finger tap then fires a click at whatever sits under it, which is
+// the Node just placed, and that click toggles the new card shut (#713).
 // A mouse click goes to the overlay instead (its mousedown and mouseup land on
 // different elements), so only a touch or pen press arms this guard.
 //

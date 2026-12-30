@@ -11,7 +11,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ACTION_GLYPHS } from "@/components/ui/action-icons";
-import { occludedViewerBounds } from "@/lib/keep-on-screen";
+import { followFrames, onCameraMove } from "@/lib/follow-frames";
+import { occludedViewerBounds, offPinnedTools } from "@/lib/keep-on-screen";
 import type { TextMarkupKind } from "@/lib/text-markup";
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
 import {
@@ -72,7 +73,17 @@ export function TextSelectionQuickMenu({
   useEffect(() => {
     let down: { x: number; y: number; key: string; onPage: boolean } | null = null;
     let timer = 0;
+    // Two fingers zoom, and a zoom keeps the words and their menu.
+    const fingers = new Set<number>();
     const onDown = (event: PointerEvent) => {
+      if (event.pointerType === "touch") {
+        if (event.isPrimary) fingers.clear();
+        fingers.add(event.pointerId);
+        if (fingers.size > 1) {
+          down = null;
+          return;
+        }
+      }
       if (event.button === 2 || menuRef.current?.contains(event.target as Node)) return;
       const viewer = (event.target as Element | null)?.closest?.("[data-survey-page-engine]");
       down = {
@@ -86,18 +97,19 @@ export function TextSelectionQuickMenu({
     const onUp = (event: PointerEvent) => {
       const start = down;
       down = null;
-      setPressing(false);
+      fingers.delete(event.pointerId);
+      setPressing(fingers.size > 0);
       if (!start?.key) return;
-      const moved =
-        event.type === "pointerup" && Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX;
-      if (moved) return;
+      const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX;
+      // Cancelled: the browser took the press for a scroll.
+      if (moved || event.type !== "pointerup") return;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         if (!ownRange(owner) || keyRef.current !== start.key) return;
         setDismissed(start.key);
         // A plain click on blank paper, or beside the page, lets the words go
         // as in Survey. A tool bar click keeps them: it marks them.
-        if (start.onPage && event.type === "pointerup") window.getSelection()?.removeAllRanges();
+        if (start.onPage) window.getSelection()?.removeAllRanges();
       }, 60);
     };
     const onContextMenu = (event: MouseEvent) => {
@@ -140,13 +152,21 @@ export function TextSelectionQuickMenu({
     const range = ownRange(owner);
     if (!menu || !range) return;
     const node = range.startContainer;
-    const next = computeTextSelectionQuickMenuPosition({
-      selectionRect: unionClientRects(range.getClientRects()),
-      bounds: occludedViewerBounds(node instanceof Element ? node : node.parentElement),
-      menuWidth: menu.offsetWidth,
-      menuHeight: menu.offsetHeight,
-      pointer: isCoarse() ? "coarse" : "fine",
-    });
+    const size = { width: menu.offsetWidth, height: menu.offsetHeight };
+    const selectionRect = unionClientRects(range.getClientRects());
+    const next = offPinnedTools(occludedViewerBounds(node instanceof Element ? node : node.parentElement), size, (bounds) =>
+      computeTextSelectionQuickMenuPosition({
+        selectionRect,
+        bounds,
+        menuWidth: size.width,
+        menuHeight: size.height,
+        pointer: isCoarse() ? "coarse" : "fine",
+      }));
+    // Before this frame is drawn: by way of React the bar came a frame late.
+    if (next) {
+      menu.style.left = `${next.left}px`;
+      menu.style.top = `${next.top}px`;
+    }
     setPlace((was) =>
       was && next && was.left === next.left && was.top === next.top && was.placement === next.placement ? was : next,
     );
@@ -156,14 +176,18 @@ export function TextSelectionQuickMenu({
   // transform and send no event of their own.
   useLayoutEffect(() => {
     if (!visible) return;
-    let frame = 0;
-    const tick = () => {
-      follow();
-      frame = window.requestAnimationFrame(tick);
+    follow();
+    const follower = followFrames(follow);
+    const start = ownRange(owner)?.startContainer;
+    const page = start instanceof Element ? start : start?.parentElement;
+    const stopCamera = page ? onCameraMove(page, follower.wake) : () => {};
+    document.addEventListener("selectionchange", follower.wake);
+    return () => {
+      document.removeEventListener("selectionchange", follower.wake);
+      stopCamera();
+      follower.stop();
     };
-    tick();
-    return () => window.cancelAnimationFrame(frame);
-  }, [follow, visible]);
+  }, [follow, owner, visible]);
 
   if (key === "") return null;
   const shown = visible && place !== null;

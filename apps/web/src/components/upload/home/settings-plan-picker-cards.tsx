@@ -98,7 +98,8 @@ export function PlanTierCard({
         {canUpgrade && plan === "enterprise" ? (
           <a
             href={`mailto:${LEGAL_CONTACT_EMAIL}?subject=Kal%20Voe%20Enterprise`}
-            className={`${PLAN_SECONDARY} inline-flex items-center justify-center no-underline`}
+            data-state-control=""
+            className={`${PLAN_SECONDARY} inline-flex items-center justify-center no-underline hover:bg-[var(--hover-ground)] active:bg-[var(--pressed-ground)]`}
           >
             Contact sales
           </a>

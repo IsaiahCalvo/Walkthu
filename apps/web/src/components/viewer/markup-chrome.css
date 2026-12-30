@@ -137,6 +137,9 @@
   color: var(--text-1);
   background: var(--surface-3);
 }
+.chrome-text-toggle[aria-pressed="true"]:active {
+  background: var(--pressed-2);
+}
 
 /* "Aa" is a word, not a chip: only its ink says it is on. */
 .chrome-text-toggle.chrome-text-toggle--aa {
@@ -618,6 +621,10 @@
 .chrome-segmented > button[aria-pressed="true"] {
   color: var(--text-1);
   background: var(--surface-3);
+}
+
+.chrome-segmented > button[aria-pressed="true"]:active {
+  background: var(--pressed-2);
 }
 
 .chrome-segmented > button:focus-visible {

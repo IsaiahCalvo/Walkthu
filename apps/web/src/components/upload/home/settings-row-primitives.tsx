@@ -106,7 +106,7 @@ export function PrefRow({
 /** Survey's account-btn-secondary account-btn-sm: 28px, 4px 12px, 12px/500
  * words, a strong line on nothing; hover lightens; 44px on a touch screen. */
 export const SETTINGS_BUTTON_SM =
-  "inline-flex min-h-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[var(--border-strong)] bg-transparent px-3 py-1 text-[12px] font-medium leading-[1.2] text-[var(--ink)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:hover:bg-[var(--hover)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] pointer-coarse:min-h-[44px] phone:min-h-[44px]";
+  "inline-flex min-h-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[var(--border-strong)] bg-transparent px-3 py-1 text-[12px] font-medium leading-[1.2] text-[var(--ink)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:hover:bg-[var(--hover-ground)] enabled:active:bg-[var(--pressed-ground)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] pointer-coarse:min-h-[44px] phone:min-h-[44px]";
 
 /** Survey's account-btn-danger account-btn-sm (KAL-851): 28px, 12px
  * semibold red words on the soft red, a red line, 28% red on hover, 40%
@@ -119,7 +119,7 @@ export const SETTINGS_DANGER_SM =
 export const SETTINGS_BUTTON_PRIMARY =
   "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[6px] border border-transparent bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold leading-[1.2] text-[var(--on-accent)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:border-[var(--border-1)] disabled:bg-[var(--bg-elev-1)] disabled:text-[var(--disabled-ink)] pointer-coarse:min-h-[44px] phone:min-h-[44px]";
 export const SETTINGS_BUTTON =
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[6px] border border-[var(--border-strong)] bg-transparent px-4 py-2 text-[13px] font-medium leading-[1.2] text-[var(--ink)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:hover:bg-[var(--hover)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] pointer-coarse:min-h-[44px] phone:min-h-[44px]";
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[6px] border border-[var(--border-strong)] bg-transparent px-4 py-2 text-[13px] font-medium leading-[1.2] text-[var(--ink)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:hover:bg-[var(--hover-ground)] enabled:active:bg-[var(--pressed-ground)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] pointer-coarse:min-h-[44px] phone:min-h-[44px]";
 
 /** Survey's Settings switch at the right of a row (.switch-track in
  * globals.css), named by the row's title. */

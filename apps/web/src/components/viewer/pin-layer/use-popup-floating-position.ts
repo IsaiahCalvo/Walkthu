@@ -20,6 +20,7 @@ import {
   panelGlideRestingRect,
   rebasePanelGlideFollow,
 } from "@/lib/panel-glide";
+import { followFrames, onCameraMove } from "@/lib/follow-frames";
 import { usePhoneWidth } from "../use-phone-width";
 
 const STABLE_PIN_BASE = 22;
@@ -336,13 +337,38 @@ export function popupPlacementMiddleware({
 export function followPanelGlide(boundary: Element, update: () => void): () => void {
   if (typeof requestAnimationFrame !== "function") return () => {};
   let gliding = false;
-  let frame = requestAnimationFrame(function watch() {
+  const follower = followFrames(() => {
     const now = panelGlideClipRect(boundary) !== null;
     if (now || gliding) update();
+    if (now) follower.wake();
     gliding = now;
-    frame = requestAnimationFrame(watch);
   });
-  return () => cancelAnimationFrame(frame);
+  return follower.stop;
+}
+
+type Reference = Parameters<typeof autoUpdate>[0];
+
+/**
+ * Re-places the card whenever its node has moved: the plan moves by a CSS
+ * transform, which sends no event. As autoUpdate's `animationFrame`, which
+ * looks in every frame for as long as the card is open; this rests when
+ * nothing moves. Returns the stop.
+ */
+export function followReference(reference: Reference, update: () => void): () => void {
+  let last = reference.getBoundingClientRect();
+  const follower = followFrames(() => {
+    const now = reference.getBoundingClientRect();
+    if (now.x === last.x && now.y === last.y && now.width === last.width && now.height === last.height) return;
+    last = now;
+    follower.wake();
+    update();
+  });
+  const node = reference instanceof Element ? reference : reference.contextElement;
+  const stopCamera = node ? onCameraMove(node, follower.wake) : () => {};
+  return () => {
+    stopCamera();
+    follower.stop();
+  };
 }
 
 /** Lets the card take its own size again, so flip() measures all of it. */
@@ -444,20 +470,22 @@ export function usePopupFloatingPosition({
     [pinElement],
   );
 
-  // Memoized so useFloating does not re-initialize each render. With
-  // animationFrame:true, that would create a render feedback loop.
+  // Memoized so useFloating does not re-initialize each render: that would
+  // create a render feedback loop.
   const whileElementsMounted = useCallback(
     (
       reference: Parameters<typeof autoUpdate>[0],
       floating: HTMLElement,
       updateFn: () => void,
     ) => {
-      const stop = autoUpdate(reference, floating, updateFn, { animationFrame: true });
+      const stop = autoUpdate(reference, floating, updateFn);
+      const stopReference = followReference(reference, updateFn);
       const stopFollowing = boundary ? followPanelGlide(boundary, updateFn) : () => {};
       const stopViewport = followViewportResize(floating, updateFn);
       return () => {
         stopViewport();
         stopFollowing();
+        stopReference();
         stop();
       };
     },
@@ -499,7 +527,7 @@ export function usePopupFloatingPosition({
 
   const { refs, floatingStyles, context, placement, update, x, y } = useFloating({
     open: true,
-    // animationFrame:true recomputes per frame so the popup tracks the pin
+    // Looks again in every frame that moves, so the popup tracks the pin
     // through canvas zoom/pan, which happens through CSS transforms.
     whileElementsMounted,
     placement: POPUP_PLACEMENT,

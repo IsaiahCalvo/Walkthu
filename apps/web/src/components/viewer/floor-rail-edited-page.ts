@@ -1,6 +1,6 @@
 import type { PersistedImportedPdfAnnotationEdit } from "@/lib/imported-pdf-annotation-edit-contract";
 import type { SheetEntry } from "./floor-rail-model";
-import { loadRailPdfPage, renderPdfThumbnail, THUMBNAIL_JPEG_QUALITY, type PdfDocumentLike, type PdfPageLike } from "./floor-rail-pdf";
+import { loadRailPdfPage, renderPdfThumbnail, THUMBNAIL_JPEG_QUALITY, thumbnailDpr, type PdfDocumentLike, type PdfPageLike } from "./floor-rail-pdf";
 import type { SheetThumbnailRecord } from "./floor-rail-sheets-panel";
 import { livePagePdfMarks, loadPagePdfMarks, paintPagePdfMarks, withoutPdfMarks } from "./pdf-marks-picture";
 import { uprightPdfPage } from "./survey-engine/upright-pdf-page";
@@ -21,7 +21,7 @@ async function unmarkedPage(
 ) {
   const key =
     source.assetId && source.assetStoragePath
-      ? { assetId: source.assetId, storagePath: source.assetStoragePath, rail: true, unmarked: true }
+      ? { assetId: source.assetId, storagePath: source.assetStoragePath, rail: thumbnailDpr(), unmarked: true }
       : null;
   const kept = key && (await previewCache.load(key, source.pageIndex));
   if (kept) return kept;

@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
-import { readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -61,6 +61,8 @@ export default defineConfig(({ mode }) => {
         },
         closeBundle() {
           const outDir = pagesOutDir;
+          // A build that failed has no files: let its own error show, not this one.
+          if (!existsSync(path.join(outDir, "assets"))) return;
           // Only the dev-only EmbedPDF prototype reads this 4.5 MB file; the site never does.
           rmSync(path.join(outDir, "embedpdf"), { recursive: true, force: true });
           const routesPath = path.join(outDir, "_routes.json");
