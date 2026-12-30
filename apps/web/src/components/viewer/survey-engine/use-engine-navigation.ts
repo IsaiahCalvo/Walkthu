@@ -38,6 +38,15 @@ import type { SheetDocument } from "./sheet-document";
 import { hasPagesLaidOut, keepSheetView, nearestPageLeft, pageDrawnWidth, restorePageOffset, restoreRowOffset, sameSpot, turnedOffset, type KeptSheetView } from "./sheet-view-keeper";
 import { useViewSpot } from "./view-spot";
 
+/**
+ * How much of the view's foot a phone sheet covers while the page stays in use
+ * above it (History): a jump lands above it, as Survey's.
+ */
+export function liveSheetCover(view: HTMLElement | null | undefined): number {
+  const sheet = [...document.querySelectorAll<HTMLElement>(".phone-sheet[data-page-live]")].find(inFrontTab);
+  return sheet && view ? Math.max(0, view.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top) : 0;
+}
+
 /** How Survey goes to a Survey Marker or a mark (PDFViewer SURVEY_LOCATE_*): a fifth of the view, at most 3x the page fit. */
 const LOCATE_FOCUS = { fill: 0.2, maxFitMultiple: 3 };
 
@@ -375,7 +384,7 @@ export function useEngineNavigation({
       const engine = engineRef.current;
       if (!engine) return false;
       leaveSpot();
-      const ok = engine.focusPageRect(n, rect, { animate: zoomGlideOn(), ...options });
+      const ok = engine.focusPageRect(n, rect, { animate: zoomGlideOn(), bottomInset: liveSheetCover(engine.getViewerContainer()), ...options });
       if (ok !== false) setZoomMode("custom");
       return ok !== false;
     },
