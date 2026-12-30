@@ -191,6 +191,13 @@
   padding: 12px 16px 0;
 }
 
+/* A list's own fill ends 12px over the card's foot, where the card's 24px
+   corner already curves in by 3px: without this its square corners stick out
+   of the card. Not overflow on the sheet: that would cut off menus in it. */
+.phone-sheet__body:last-child {
+  border-radius: 0 0 6px 6px / 0 0 12px 12px;
+}
+
 /* The sheet's own row in place of the title (the hub's tabs): it draws its
    own line and room. */
 .phone-sheet__head--own {
