@@ -99,7 +99,7 @@ import type { QuickBarStylePatch } from "./selection/selection-quick-bar";
 import type { ColourChangeMeta } from "./markup-style-controls";
 import type { ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { usePhoneLayout } from "@/lib/phone-layout";
-import { longPressMayArm, useTouchLongPress, type LongPress } from "./touch-long-press";
+import { isBrowserFingerPress, longPressMayArm, useTouchLongPress, type LongPress } from "./touch-long-press";
 import { requestImportedShapeComments } from "./comments/comments-store";
 import { TOAST_ACTION, TOAST_ERROR } from "../toast-look";
 import { StackedToast } from "../toast-stack";
@@ -1317,13 +1317,13 @@ export function PdfImportedAnnotationOverlay({
         if (!canEdit || !(event.target instanceof Element)) return;
         const id = event.target.closest("[data-pdf-imported-annotation-id]")?.getAttribute("data-pdf-imported-annotation-id");
         // The picked mark's grabbers and "+" give its menu, as on your own marks.
-        const onHandle = event.target.closest("[data-add-vertex], [data-selection-handle], [data-pdf-imported-annotation-handle]");
+        const onHandle = event.target.closest("[data-add-vertex], [data-selection-handle], [data-box-move-grip], [data-pdf-imported-annotation-handle]");
         const hit = onHandle ? lone : visibleAnnotations.find(annotation => annotation.id === id);
         if (!hit || unsupportedAppearanceIds.has(hit.copySourceId ?? hit.id)) return;
-        // The browser's own long-press menu (Android) wins over ours.
-        shapeLongPress.cancelForNativeMenu();
         event.preventDefault();
         event.stopPropagation();
+        if (isBrowserFingerPress(event.nativeEvent)) return;
+        shapeLongPress.cancelForNativeMenu();
         const touch = longPressMayArm((event.nativeEvent as PointerEvent).pointerType);
         // A held finger on a side of the picked shape offers a point there; a mouse gets the mark's menu.
         if (touch && !onHandle && hit.id === lone?.id && openSideMenu({ x: event.clientX, y: event.clientY, touch })) return;

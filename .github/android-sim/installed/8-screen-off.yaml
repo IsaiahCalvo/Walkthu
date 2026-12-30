@@ -7,6 +7,10 @@ name: 8-screen-off
 - tapOn:
     text: "While using the app"
     optional: true
+# The app's own question, then Android's.
+- tapOn:
+    text: "Allow background"
+    optional: true
 - tapOn:
     text: "Allow"
     optional: true

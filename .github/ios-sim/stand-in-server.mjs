@@ -283,7 +283,10 @@ const switches = {
   // A PDF opened again shows its page, where it was the first time.
   "same-page-again"() {
     const pages = measured("page").filter((line) => line.ink > 0);
-    const [first, last] = [pages[0], measured("page").at(-1)];
+    const last = measured("page").at(-1);
+    // A slow Mac can open the page in the app and then in Safari, whose page
+    // starts higher: compare the same file's openings.
+    const first = pages.find((line) => line.file === last?.file) ?? pages[0];
     must(first, "page 1 never showed");
     must(last.ink > 0, `the page is blank: ${JSON.stringify(last)}`);
     must(last.top === first.top, `the page moved: ${JSON.stringify([first, last])}`);

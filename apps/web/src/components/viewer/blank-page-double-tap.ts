@@ -35,7 +35,7 @@ export function installBlankPageDoubleTap(host: HTMLElement, options: Options) {
     if (!page || !(target instanceof Element) || event.touches.length !== 1 || !touch ||
         (touch as Touch & { touchType?: string }).touchType === "stylus" ||
         options.reject({ width: touch.radiusX * 2, height: touch.radiusY * 2 }) ||
-        target.closest("button,input,a,textarea,select,[contenteditable],[data-no-pan],[data-pin-id],[data-annotation-id],[data-stroke-hit-segment],[data-selection-handle],[data-poly-vertex],[data-add-vertex],[data-pdf-imported-annotation-id]")) {
+        target.closest("button,input,a,textarea,select,[contenteditable],[data-no-pan],[data-pin-id],[data-annotation-id],[data-stroke-hit-segment],[data-selection-handle],[data-box-move-grip],[data-poly-vertex],[data-add-vertex],[data-pdf-imported-annotation-id]")) {
       clear();
       return;
     }

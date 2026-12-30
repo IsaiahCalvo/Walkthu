@@ -28,6 +28,13 @@ name: 6-pick
     when:
       true: ${APP_ID == 'host.exp.exponent'}
     commands:
+      # Expo Go still asks for the camera first, then where the picture is.
+      - tapOn:
+          text: "While using the app"
+          optional: true
+      - tapOn:
+          text: "(Files|Media picker|Photo picker|Photos.*videos)"
+          optional: true
       - extendedWaitUntil:
           visible: "IMG_0001.*"
           timeout: 40000
@@ -47,7 +54,7 @@ name: 6-pick
 - tapOn: "Upload image"
 # With the camera allowed, Android asks first where the picture comes from.
 - tapOn:
-    text: "(Files|Media picker|Photo picker)"
+    text: "(Files|Media picker|Photo picker|Photos.*videos)"
     optional: true
 - extendedWaitUntil:
     visible: "(Photo taken|IMG_0001).*"

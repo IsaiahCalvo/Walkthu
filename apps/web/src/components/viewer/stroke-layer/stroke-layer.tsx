@@ -18,6 +18,7 @@ import { CloseIcon } from "@/components/ui/action-icons";
 import { watchPageWrappers } from "../pin-layer/page-wrapper-targets";
 import {
   LONG_PRESS_MOVE_CANCEL_PX,
+  isBrowserFingerPress,
   longPressMayArm,
   useTouchLongPress,
   type LongPress,
@@ -3318,7 +3319,7 @@ function PageStrokeOverlay({
     // A finger wobbles more than a mouse (Survey moveCommit.js).
     const quickClickPx = (pointerType: string) => (pointerType === "touch" ? 8 : 4);
     const INTERACTIVE_UI =
-      "[data-selection-handle], [data-poly-vertex], [data-add-vertex], [data-pin-id], [data-pdf-imported-annotation-id], button, input, textarea, select, a, [contenteditable='true'], [role='menu'], [role='dialog']";
+      "[data-selection-handle], [data-box-move-grip], [data-poly-vertex], [data-add-vertex], [data-pin-id], [data-pdf-imported-annotation-id], button, input, textarea, select, a, [contenteditable='true'], [role='menu'], [role='dialog']";
     let downAt: { x: number; y: number; timeStamp: number; pointerType: string; pointerId: number } | null = null;
     const onPagePointerDown = (event: PointerEvent) => {
       if (!page?.contains(event.target as Node)) return;
@@ -6051,7 +6052,7 @@ function PageStrokeOverlay({
       if ((event.pointerType !== "touch" && event.pointerType !== "pen") ||
           event.button !== 0 || event.isPrimary === false || typeof Path2D === "undefined") return;
       const target = event.target as Element | null;
-      if (target?.closest("[data-pin-id], [data-selection-handle], [data-poly-vertex], [data-add-vertex], [data-pdf-imported-annotation-id], button, input, textarea, select, a, [contenteditable]")) return;
+      if (target?.closest("[data-pin-id], [data-selection-handle], [data-box-move-grip], [data-poly-vertex], [data-add-vertex], [data-pdf-imported-annotation-id], button, input, textarea, select, a, [contenteditable]")) return;
       const id = pickMarkAtClientPoint(event.clientX, event.clientY, event.pointerType);
       const annotation = hitCandidates.find((candidate) => candidate.id === id);
       if (!annotation) return;
@@ -6088,7 +6089,7 @@ function PageStrokeOverlay({
     if (!page || !canvasMenuEnabled) return;
     // Pins, handles, editors and marks keep their own presses.
     const own =
-      "[data-pin-id], [data-stroke-hit-segment], [data-selection-handle], [data-poly-vertex], [data-add-vertex], input, textarea, select, button, a, [contenteditable='true'], [role='menu']";
+      "[data-pin-id], [data-stroke-hit-segment], [data-selection-handle], [data-box-move-grip], [data-poly-vertex], [data-add-vertex], input, textarea, select, button, a, [contenteditable='true'], [role='menu']";
     const isOwn = (target: EventTarget | null) =>
       Boolean((target as Element | null)?.closest?.(own));
     const pickedMark = () => selectedIdRef.current ?? [...pickedNowRef.current][0] ?? null;
@@ -6110,9 +6111,13 @@ function PageStrokeOverlay({
       // The picked mark's own handles (box corners, side "+") give its menu.
       // A grabber is hard to hit square on, so a near miss counts (Survey).
       const onHandle = Boolean((event.target as Element | null)?.closest?.(
-        "[data-add-vertex], [data-selection-handle]",
+        "[data-add-vertex], [data-selection-handle], [data-box-move-grip]",
       )) || nearHandle(event.clientX, event.clientY);
       if (!onHandle && isOwn(event.target)) return;
+      if (isBrowserFingerPress(event)) {
+        event.preventDefault();
+        return;
+      }
       // Picked PDF words keep the browser's menu (Copy).
       const picked = window.getSelection?.();
       if (picked && !picked.isCollapsed) return;
@@ -7709,6 +7714,7 @@ function PageStrokeOverlay({
                     ? (event) => {
                         event.preventDefault();
                         event.stopPropagation();
+                        if (isBrowserFingerPress(event.nativeEvent)) return;
                         cancelMarkLongPress();
                         const pointerType = (event.nativeEvent as PointerEvent).pointerType;
                         openCanvasMenu(

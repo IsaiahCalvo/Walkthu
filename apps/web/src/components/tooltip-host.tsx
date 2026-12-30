@@ -4,6 +4,7 @@ import { installMenuGlide } from "@/lib/menu-glide";
 import { installRailFlyoutExit } from "@/lib/rail-flyout-exit";
 import { useEffect } from "react";
 import { installTooltipHost } from "@/lib/tooltip-host";
+import { installFingerPress } from "@/vendor/survey-look/glyphOnlyButtons.js";
 
 /** Starts the app's one tooltip. Renders nothing. */
 export function TooltipHost() {
@@ -12,5 +13,7 @@ export function TooltipHost() {
   useEffect(() => installMenuGlide(document), []);
   // The rails' cards fade out as they go (lib/rail-flyout-exit.ts).
   useEffect(() => installRailFlyoutExit(document), []);
+  // A button shows its press as the finger lands (postcss-finger-press.cjs).
+  useEffect(() => installFingerPress(document), []);
   return null;
 }

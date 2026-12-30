@@ -11,7 +11,7 @@ name: 6-try
       - tapOn: "Open the real web app"
       - extendedWaitUntil:
           visible: "Pan"
-          timeout: 60000
+          timeout: 120000
           optional: true
 # The phone app didn't start: the same checks in Safari still count.
 - runFlow:

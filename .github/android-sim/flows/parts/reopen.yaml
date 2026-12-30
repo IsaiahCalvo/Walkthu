@@ -7,6 +7,12 @@ appId: ${APP_ID}
     maxRetries: 2
     commands:
       - stopApp
+      # A question Android asked for the app stays up after the app is gone.
+      - runFlow:
+          when:
+            visible: "While using the app"
+          commands:
+            - tapOn: "Don.t allow"
       - extendedWaitUntil:
           notVisible: ${SEEN}
           timeout: 20000

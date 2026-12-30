@@ -4,7 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 
 /** Parts that take their own press. */
 const OWN_PRESS =
-  "[data-selection-handle], [data-poly-vertex], [data-add-vertex], [data-pin-id], button, input, textarea, select, a, [contenteditable='true'], [role='menu'], [role='dialog']";
+  "[data-selection-handle], [data-box-move-grip], [data-poly-vertex], [data-add-vertex], [data-pin-id], button, input, textarea, select, a, [contenteditable='true'], [role='menu'], [role='dialog']";
 const MARK = "[data-pdf-imported-annotation-id]";
 
 /**

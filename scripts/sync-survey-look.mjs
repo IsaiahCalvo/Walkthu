@@ -3,7 +3,8 @@
 // its Icons.jsx), and its rule for black pictures on Dark pages
 // (src/utils/lightInkPictures.js), mirrored byte for byte into apps/web/src/vendor/survey-look/
 // (KAL-966, KAL-1023), and its styles for Windows contrast themes
-// (src/styles/contrastTheme.css, KAL-1048). Survey holds the one copy; globals.css points Walkthru's
+// (src/styles/contrastTheme.css, KAL-1048), and its mark for the button under a
+// finger (src/utils/glyphOnlyButtons.js, KAL-1018). Survey holds the one copy; globals.css points Walkthru's
 // names at the first, components/ui/suite-icon.tsx draws from the second.
 // The tool glyphs the bars use as masks (public/survey-icons/tools/*.svg) are
 // written from the icon file too, so no icon is typed twice.
@@ -21,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-look");
 /** Survey files copied in. Each may import only a package both apps have, or a STAND_IN, so the copy runs as it is. */
-export const FILES = Object.freeze(["src/styles/suite-tokens.css", "src/styles/contrastTheme.css", "src/utils/suiteIcons.js", "src/utils/lightInkPictures.js"]);
+export const FILES = Object.freeze(["src/styles/suite-tokens.css", "src/styles/contrastTheme.css", "src/utils/suiteIcons.js", "src/utils/lightInkPictures.js", "src/utils/glyphOnlyButtons.js"]);
 /** What a copied file may import: `./darkPages.js` is Walkthru's own, beside the copy. */
 const ALLOWED_IMPORTS = ["react", "./darkPages.js"];
 
