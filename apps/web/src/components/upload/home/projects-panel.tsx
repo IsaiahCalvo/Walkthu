@@ -24,7 +24,7 @@ import { allPicked, nextSelection, pruneSelection, selectionModeFromEvent, toggl
 import { SELECT_ICONS, SelectModeBar, SelectToggle } from "./select-mode-bar";
 import type { SwipeAction } from "./swipe-actions-row";
 import { PROJECT_EDIT_ONLY, PROJECT_OWNER_ONLY, projectActionReason, useProjectListActions } from "./use-project-list-actions";
-import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
+import { downloadSurveyPdf, NewDocumentPicker, type Refused } from "./new-document-picker";
 import { DetailHeadPlaceholder, DetailPlaceholder, NewProjectButton, ProjectListPane } from "./projects-panel-parts";
 import { NewProjectDialog } from "./new-project-dialog";
 import { inStoredOrder } from "./home-sortable";
@@ -137,7 +137,7 @@ function ProjectsPanelBody({
   /** A link's ?doc=: that Survey document is marked in it. */
   initialDocumentId?: string | null;
   /** Resolves true once the document is made. `oneOfMany`: this page says how many went in. */
-  onFile?: (file: File, projectId?: string, wanted?: () => boolean, oneOfMany?: boolean) => Promise<boolean>;
+  onFile?: (file: File, projectId?: string, wanted?: () => boolean, oneOfMany?: boolean, refused?: Refused) => Promise<boolean>;
   /** A file is going up: New / Import says so and waits. */
   uploading?: boolean;
 }) {
@@ -679,7 +679,7 @@ function ProjectsPanelBody({
       {shownPicker && onFile ? <NewDocumentPicker
         open={picker !== null}
         project={shownPicker.project}
-        onFile={(file, projectId) => { void onFile(file, projectId); }}
+        onFile={(file, projectId, refused) => onFile(file, projectId, undefined, false, refused)}
         onClose={() => setPicker(null)}
         userId={userId}
         existingNames={(documents ?? []).map(({ name }) => name)}
