@@ -17,7 +17,7 @@ import { ShareModal } from "@/components/viewer/share-modal";
 import { isPlanLimit, planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
 import { homeList, startDocument, waitingWords } from "@/lib/start-document";
 import { desktopHooks } from "@/lib/desktop/desktop-app";
-import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
+import { loadFailedWords, unplannedFailureWords } from "@/lib/unplanned-failure-words";
 import {
   NEW_WALK_REFUSED_EVENT,
   isNewWalk,
@@ -682,7 +682,7 @@ function HomeTab({
     try {
       const file = await sampleDrawing();
       if (file) await handleUpload(file);
-      else showToast({ kind: "error", text: "Couldn’t open the sample drawing. Check your connection and try again." });
+      else showToast({ kind: "error", text: loadFailedWords("Couldn’t open the sample drawing") });
     } finally {
       setSampleBusy(false);
     }

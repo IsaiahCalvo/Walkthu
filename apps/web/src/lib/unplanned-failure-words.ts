@@ -19,3 +19,10 @@ export function uploadFailureReason(what: string, caught: unknown): string {
   if (status) return failureWords(what, { status }, { alwaysSay: true });
   return caught instanceof Error && caught.message ? caught.message : `${what}. Try again.`;
 }
+
+/** A box that couldn't load when nobody kept the cause (an <img>, a file that
+ * came back empty). It blames the connection only when there is none. */
+export function loadFailedWords(what: string): string {
+  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+  return failureWords(what, offline ? new Error("Failed to fetch") : null);
+}

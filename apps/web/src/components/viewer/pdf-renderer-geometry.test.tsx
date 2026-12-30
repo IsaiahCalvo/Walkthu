@@ -2177,7 +2177,7 @@ describe("PdfRenderer page geometry", () => {
 
     fireEvent.click(screen.getByTestId("fail-pdf-document"));
     expect(screen.getByText(/Couldn’t load PDF/).textContent).toBe(
-      "Couldn’t load PDF. Check your connection and try again.",
+      "Couldn’t load PDF. Try again.",
     );
 
     rerender(
@@ -2227,7 +2227,7 @@ describe("PdfRenderer page geometry", () => {
       // The original failing too is a real error, shown once.
       fireEvent.click(screen.getByTestId("fail-pdf-document"));
       expect(screen.getByText(/Couldn’t load PDF/).textContent).toBe(
-        "Couldn’t load PDF. Check your connection and try again.",
+        "Couldn’t load PDF. Try again.",
       );
       expect(fetchSpy).toHaveBeenCalledTimes(1);
     } finally {

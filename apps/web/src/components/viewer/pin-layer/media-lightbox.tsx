@@ -28,6 +28,7 @@ import {
   LIGHTBOX_VIDEO_ROW_CLASS,
 } from "./media-lightbox-styles";
 import { dropSteadyMediaLink, steadyMediaLink } from "./steady-media-link";
+import { loadFailedWords } from "@/lib/unplanned-failure-words";
 
 const PLAYBACK_RATES = [1, 1.5, 2] as const;
 type PlaybackRate = (typeof PLAYBACK_RATES)[number];
@@ -308,7 +309,7 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
               <p role="alert">
                 {!link ? (isImage ? "Photo unavailable." : "Video unavailable.")
                   : isVideo ? "Couldn’t play this video. Press Play to retry."
-                  : "Couldn’t open this photo. Check your connection and try again."}
+                  : loadFailedWords("Couldn’t open this photo")}
               </p>
               {link && isImage ? (
                 <button type="button" onClick={tryAgain} className={`${buttonClass("ghost")} pointer-events-auto phone:min-h-11`}>

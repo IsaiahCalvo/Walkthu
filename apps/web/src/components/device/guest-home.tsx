@@ -62,6 +62,7 @@ import { DevicePhoneHome } from "./device-phone-home";
 import { fileAddress, fileIdFromLocation } from "./file-address";
 import { GuestSettings } from "./guest-settings";
 import { goSignIn, signInToSave } from "./sign-in-link";
+import { loadFailedWords } from "@/lib/unplanned-failure-words";
 
 const Viewer = dynamic(
   () => import("@/components/viewer/walkthrough-viewer").then((mod) => mod.WalkthroughViewer),
@@ -359,7 +360,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
     setSampleBusy(true);
     const file = await sampleDrawing();
     if (file) await addFiles([file]);
-    else showToast({ kind: "error", text: "Couldn’t open the sample drawing. Check your connection and try again." });
+    else showToast({ kind: "error", text: loadFailedWords("Couldn’t open the sample drawing") });
     setSampleBusy(false);
   }, [addFiles, sampleBusy, showToast]);
 

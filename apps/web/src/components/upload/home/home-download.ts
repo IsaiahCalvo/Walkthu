@@ -2,6 +2,7 @@
 
 import { fileNameFrom, saveBlob } from "@/components/viewer/export-download";
 import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 /**
  * Home's Download (KAL-907 round 4): a walkthrough's plan file, the PDF (or
@@ -88,20 +89,22 @@ export async function exportProjectZip(
   const zip = new JSZip();
   const taken = new Set<string>();
   const failed: string[] = [];
+  let trouble: unknown = null;
   for (const [index, doc] of docs.entries()) {
     say(`Adding file ${index + 1} of ${docs.length}…`, { duration: 0 });
     try {
       const response = await fetchImpl(walkthroughDownloadUrl(doc.id), { cache: "no-store" });
-      if (!response.ok) throw new Error(String(response.status));
+      if (!response.ok) throw Object.assign(new Error(String(response.status)), { status: response.status });
       const name = fileNameFrom(response.headers.get("content-disposition")) ?? `${doc.name}.pdf`;
       zip.file(unusedName(taken, zipSafe(name, "Untitled.pdf")), await response.arrayBuffer());
-    } catch {
+    } catch (caught) {
+      trouble = caught;
       failed.push(doc.name);
     }
   }
   const done = taken.size;
   if (!done) {
-    say(`Couldn’t export ${project.name}. Check your connection and try again.`, { kind: "error" });
+    say(failureWords(`Couldn’t export ${project.name}`, trouble, { alwaysSay: true }), { kind: "error" });
     return { done, failed };
   }
   say("Packing the zip…", { duration: 0 });

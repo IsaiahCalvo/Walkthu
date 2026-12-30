@@ -6,6 +6,7 @@ import {
   PENDING_RECORDING_UPLOADED_EVENT,
   type PendingRecordingUploadedDetail,
 } from "@/lib/pending-recording-events";
+import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 
 // A link lasts 15 minutes. One this young is kept when the Audio panel opens
 // again: a new one is a new file to the browser, so the sound stopped to load.
@@ -59,7 +60,7 @@ export function useGlobalWorkspaceAudioUrl(
           ? { recordingId, audioUrl: result.signedReadUrl, audioError: null }
           : { recordingId, audioUrl: null, audioError: result.reason },
       );
-    }).catch(() => {
+    }).catch((caught) => {
       // A thrown action (server error, lost connection) must say so, not
       // leave the tab claiming there is no audio.
       if (cancelled) return;
@@ -67,7 +68,7 @@ export function useGlobalWorkspaceAudioUrl(
       setAnswer({
         recordingId,
         audioUrl: null,
-        audioError: "Couldn\u2019t load this recording. Check your connection and try again.",
+        audioError: unplannedFailureWords("Couldn’t load this recording", caught),
       });
     });
     return () => {
