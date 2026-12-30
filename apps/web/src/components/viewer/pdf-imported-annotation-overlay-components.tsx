@@ -611,7 +611,6 @@ export function PdfImportedAnnotationSelectionBox({
     screenToLocalScale: inverseScale,
     padding: pad,
     alwaysAllHandles: isCloud,
-    suite: true,
     phone,
   });
   const held = Boolean(capturedHandle);

@@ -136,6 +136,7 @@ export const CONFIG = Object.freeze({
     "src/utils/measure/realLength.js",
     "src/utils/measure/segmentCaptions.js",
     "src/utils/radioGroupKeys.js",
+    "src/utils/selectionHandleVisibility.js",
     "src/utils/moveModifier.js",
     "src/utils/nativeTextDragSelection.js",
     "src/utils/pageAnchoredControls.js",
@@ -185,7 +186,6 @@ export const CONFIG = Object.freeze({
   // them too. They import nothing but each other, and are copied like the rest.
   shared: [
     "supabase/functions/_shared/annotationToolCatalog.js",
-    "supabase/functions/_shared/suite/pdfShownBox.js",
     "supabase/functions/_shared/suite/walkMarkup.js",
     "supabase/functions/_shared/suite/pdfShownBox.js",
     "supabase/functions/_shared/utils/arrayExtrema.js",

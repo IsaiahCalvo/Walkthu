@@ -217,6 +217,7 @@ export function NoteBox({ pick, value, onCommit }: { pick: string; value: string
 /** One drag shows as it goes and saves once, on the slider's own change event or a release. */
 export function SliderRow({
   label,
+  word = label,
   value,
   mixed = false,
   min,
@@ -226,7 +227,9 @@ export function SliderRow({
   onPreview,
   onCommit,
 }: {
+  /** Its name to a screen reader, and the word beside it when that needs no more under its heading. */
   label: string;
+  word?: string;
   value: number;
   mixed?: boolean;
   min: number;
@@ -259,7 +262,7 @@ export function SliderRow({
   }, [commit]);
   return (
     <div className="props-panel__slider-row">
-      <span className="props-panel__row-label">{label}</span>
+      <span className="props-panel__row-label">{word}</span>
       <input
         ref={ref}
         type="range"

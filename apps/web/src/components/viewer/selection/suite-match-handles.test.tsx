@@ -142,20 +142,17 @@ describe("Nightly suite-match: zoom", () => {
 
   it("asks for the room a phone's larger grabbers take before it shows the side pills, as Survey", () => {
     const at = (bboxHeight: number, phone: boolean) =>
-      getAdaptiveSelectionHandleSpec({ bboxWidth: 120, bboxHeight, screenToLocalScale: 1, suite: true, phone }).edges;
+      getAdaptiveSelectionHandleSpec({ bboxWidth: 120, bboxHeight, screenToLocalScale: 1, phone }).edges;
     expect([at(46, false), at(47, false), at(47, true), at(51, true), at(52, true)]).toEqual([false, true, false, false, true]);
   });
 
   it("measures the rotate offset with the unclamped scale, as Survey", () => {
-    const spec = (suiteOn: boolean) =>
-      getAdaptiveSelectionHandleSpec({
-        bboxWidth: 2_000,
-        bboxHeight: 2_000,
-        screenToLocalScale: 5,
-        suite: suiteOn,
-      });
-    expect(spec(false).rotationOffset).toBe(144);
-    expect(spec(true).rotationOffset).toBe(180);
+    const spec = getAdaptiveSelectionHandleSpec({
+      bboxWidth: 2_000,
+      bboxHeight: 2_000,
+      screenToLocalScale: 5,
+    });
+    expect(spec.rotationOffset).toBe(180);
   });
 });
 

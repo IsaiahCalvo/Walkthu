@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { counterPinColor } from "@/lib/counter-marks";
 import { HATCH_PATTERNS } from "@/lib/markup-geometry/hatch";
 import { PEN_TYPES } from "@/lib/markup-geometry/pen-types";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
@@ -12,6 +13,7 @@ import { HatchIcon } from "../hatch-icon";
 import { ColourCluster, EndingsCard, LINE_STYLE_LABELS, PillLineSample, QuickColourDots, type LineStyleOption } from "../markup-style-controls";
 import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { GroupStyle } from "../selection/group-style";
+import { recolourPatch } from "../selection/mark-colours";
 import {
   clampPickMove,
   editPickedPdfMarks,
@@ -76,6 +78,8 @@ export function PropertiesPanelSections({ walkthroughId, picked, hasPdfMarks, ma
   };
   const onStyle: OnStyle = (patch, meta) =>
     dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId, patch, ...meta });
+  const lone = picked.length === 1 && !hasPdfMarks ? picked[0]!.stroke : null;
+  const pin = lone?.counter ? lone : null;
 
   return (
     <fieldset className="props-panel__body props-panel__fields" disabled={locked}>
@@ -95,7 +99,16 @@ export function PropertiesPanelSections({ walkthroughId, picked, hasPdfMarks, ma
         </>
       ) : null}
       <TransformSection walkthroughId={walkthroughId} picked={picked} hasPdfMarks={hasPdfMarks} marks={marks} page={page} onEdit={edit} />
-      <SelectedColours marks={marks} onRecolour={(from, to) => edit({ kind: "recolour", from, to })} />
+      <SelectedColours
+        marks={marks}
+        onRecolour={(from, to) => {
+          // A count has one look, so a pin's colour goes to every pin in it.
+          const patch = pin && recolourPatch({ color: pin.color, fillColor: counterPinColor(pin) }, from, to);
+          if (pin) onStyle(patch ?? {}, { several: "box" });
+          else edit({ kind: "recolour", from, to });
+        }}
+      />
+      {pin ? <CounterSections pin={pin} onStyle={onStyle} /> : null}
       {group ? <PaintSections group={group} marks={marks} onStyle={onStyle} /> : null}
     </fieldset>
   );
@@ -218,6 +231,49 @@ function SelectedColours({ marks, onRecolour }: { marks: readonly PickedMarkFact
   );
 }
 
+/** A Counter has a pin and the number on it, not a line and a fill (as Survey). */
+function CounterSections({ pin, onStyle }: { pin: AnnotationRecord["stroke"]; onStyle: OnStyle }) {
+  const pinOpacity = pin.shape?.fillOpacity ?? 1;
+  const style = (patch: WalkthroughStrokeStylePatch, phase?: "preview" | "commit") => onStyle(patch, { phase, several: "box" });
+  return (
+    <>
+      <PanelSection id="pin" title="Pin">
+        <div className="props-panel__row">
+          <span className="props-panel__row-label">Color</span>
+          <ColourCluster
+            tool="counter"
+            color={counterPinColor(pin)}
+            opacity={pinOpacity}
+            preview={false}
+            onChange={(change, meta) => style({ fillColor: change.color?.toLowerCase(), fillOpacity: change.opacity }, meta?.phase)}
+          />
+        </div>
+        <SliderRow
+          label="Opacity"
+          value={percent(pinOpacity)}
+          ticks={OPACITY_TICKS}
+          min={0}
+          max={100}
+          unit="%"
+          onPreview={(value) => style({ fillOpacity: value / 100 }, "preview")}
+          onCommit={(value) => style({ fillOpacity: value / 100 })}
+        />
+      </PanelSection>
+      <PanelSection id="number" title="Number">
+        <div className="props-panel__row">
+          <span className="props-panel__row-label">Color</span>
+          <QuickColourDots
+            value={pin.color}
+            colours={FILL_QUICK_COLOURS}
+            names={FILL_QUICK_COLOUR_NAMES}
+            onPick={(hex) => style({ color: hex.toLowerCase() })}
+          />
+        </div>
+      </PanelSection>
+    </>
+  );
+}
+
 function PaintSections({ group, marks, onStyle }: { group: GroupStyle; marks: readonly PickedMarkFacts[]; onStyle: OnStyle }) {
   const hatchOn = useWebFeatureOn("hatch-fill");
   const paint = useGroupPaint(group.look, onStyle);
@@ -232,11 +288,13 @@ function PaintSections({ group, marks, onStyle }: { group: GroupStyle; marks: re
   const fillOpacity = !look.fillColor || look.fillColor === "none" ? 0 : look.fillOpacity ?? 1;
   const fillsDiffer = Boolean(group.fillOpacity?.mixed);
   const noFill = !fillsDiffer && !mixed?.fill && fillOpacity <= 0;
-  // Raised from no fill, the shape needs a colour to show.
-  const fillTo = (value: number): WalkthroughStrokeStylePatch =>
-    value > 0 && noFill && (!look.fillColor || look.fillColor === "none")
-      ? { fillColor: "#ffffff", fillOpacity: value }
-      : { fillOpacity: value };
+  // Raised from no fill, the shape needs a colour to show. The drag's own
+  // previews already show one, so the drag remembers that the mark has none.
+  const fromNoFill = useRef(false);
+  const fillTo = (value: number): WalkthroughStrokeStylePatch => {
+    if (value > 0 && noFill && (!look.fillColor || look.fillColor === "none")) fromNoFill.current = true;
+    return fromNoFill.current ? { fillColor: "#ffffff", fillOpacity: value } : { fillOpacity: value };
+  };
 
   return (
     <>
@@ -368,6 +426,7 @@ function PaintSections({ group, marks, onStyle }: { group: GroupStyle; marks: re
           </div>
           <SliderRow
             label="Fill opacity"
+            word="Opacity"
             value={percent(fillOpacity)}
             mixed={fillsDiffer}
             ticks={OPACITY_TICKS}
@@ -375,7 +434,10 @@ function PaintSections({ group, marks, onStyle }: { group: GroupStyle; marks: re
             max={100}
             unit="%"
             onPreview={(value) => box(fillTo(value / 100), "preview")}
-            onCommit={(value) => box(fillTo(value / 100))}
+            onCommit={(value) => {
+              box(fillTo(value / 100));
+              fromNoFill.current = false;
+            }}
           />
           {hatchOn && look.hatch !== undefined ? (
             <div className="props-panel__row props-panel__row--wrap">
@@ -418,6 +480,7 @@ function PaintSections({ group, marks, onStyle }: { group: GroupStyle; marks: re
           </div>
           <SliderRow
             label="Text opacity"
+            word="Opacity"
             value={percent(words.opacity)}
             ticks={OPACITY_TICKS}
             min={5}

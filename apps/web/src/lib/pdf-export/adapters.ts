@@ -16,6 +16,7 @@ import {
   circlePolyline,
   calloutHeadParts,
   calloutHeadSize,
+  calloutHeadStroke,
   calloutLeaderBody,
   pathArrowheads,
   shaftBetweenHeads,
@@ -1298,7 +1299,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
         "S",
       );
       if (headCmds) {
-        commands.push("[] 0 d", `${pdfNumberToken(Math.max(2, leaderWidthPt))} w`, headCmds);
+        commands.push("[] 0 d", `${pdfNumberToken(calloutHeadStroke(leader, leaderWidthPt))} w`, headCmds);
       }
     }
 
