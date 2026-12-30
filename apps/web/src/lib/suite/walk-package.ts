@@ -50,6 +50,8 @@ export type WalkPackagePageInput = {
   /** The page's file in the package: "pdf", or an image kept as it is. */
   fileExtension: string;
   cameFrom?: CameFrom;
+  /** In a duplicated walk, the drawing this one is a copy of. */
+  copiedFromFloor?: string | null;
 };
 
 export type WalkPackageNodeInput = {
@@ -107,9 +109,22 @@ export type WalkPackageMark = {
   author?: string;
 };
 
+/**
+ * In a duplicated walk a mark goes by the one it is a copy of, so Survey and Plot know it (KAL-1055). A page copied
+ * since has the same marks a second time: those go by their own ids.
+ */
+export function namedByFirst<T extends { id: string; copied_from?: string | null }>(rows: readonly T[]): Omit<T, "copied_from">[] {
+  const taken = new Set<string>();
+  return rows.map(({ copied_from: first, ...mark }) => {
+    if (!first || taken.has(first)) return mark;
+    taken.add(first);
+    return { ...mark, id: first };
+  });
+}
+
 export type WalkPackageInput = {
   /** note: the walk's own note from the Notes panel, as plain words (KAL-960). */
-  walk: { id: string; name: string; address?: string | null; note?: string | null };
+  walk: { id: string; name: string; address?: string | null; note?: string | null; copiedFrom?: string | null };
   /** Pages in display order, deleted pages left out. */
   pages: readonly WalkPackagePageInput[];
   marks?: readonly WalkPackageMark[];
@@ -213,6 +228,8 @@ export type KvjobPackage = {
     readonly address?: string;
     /** The walk's own note (the Notes panel), as plain words (KAL-960). */
     readonly note?: string;
+    /** The walk this one was duplicated from, so Survey knows its photos and marks (KAL-1055). */
+    readonly copiedFrom?: string;
     readonly source: Source;
   };
   readonly pages: readonly KvjobPage[];
@@ -280,7 +297,8 @@ function pagesOf(input: WalkPackageInput): KvjobPage[] {
       title,
       ...(scale ? { scale: copyMeasureScale(scale), inPerRealIn: paperInchesPerRealInch(scale) } : {}),
       ...(page.cameFrom ? { cameFrom: page.cameFrom } : {}),
-      source: { app: "walkthru", nativeId: pageKey(page.floorId, page.pageIndex) },
+      // Plot knows a Sheet by this, so a duplicated walk's page goes to the one its first page is on (KAL-1055).
+      source: { app: "walkthru", nativeId: pageKey(page.copiedFromFloor || page.floorId, page.pageIndex) },
     };
   });
 }
@@ -415,6 +433,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
       name: text(input.walk.name) ?? "Walkthrough",
       ...(address ? { address } : {}),
       ...(walkNote ? { note: walkNote } : {}),
+      ...(input.walk.copiedFrom ? { copiedFrom: input.walk.copiedFrom } : {}),
       source: { app: "walkthru", nativeId: input.walk.id },
     },
     pages,
