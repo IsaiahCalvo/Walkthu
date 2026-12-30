@@ -1,5 +1,6 @@
 "use client";
 
+import { ValueSelect } from "@/components/ui/value-select";
 import { drivePlace, openInWords } from "@/lib/onedrive-place";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { useEffect, useState } from "react";
@@ -80,19 +81,16 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
           ) : (
             <label className="flex min-w-0 flex-1 items-center gap-1">
               <span className="shrink-0">Saves itself every</span>
-              <select
-                aria-label="Save back on its own every"
-                value={(SAVE_BACK_MINUTE_CHOICES as readonly number[]).includes(link.syncMinutes) ? link.syncMinutes : 5}
+              <ValueSelect
+                label="Save back on its own every"
+                size="sm"
+                value={String((SAVE_BACK_MINUTE_CHOICES as readonly number[]).includes(link.syncMinutes) ? link.syncMinutes : 5)}
                 disabled={busy}
-                onChange={(event) => void saveBack.setMinutes(Number(event.target.value))}
-                className="h-6 min-w-0 rounded bg-transparent pl-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]"
-              >
-                {SAVE_BACK_MINUTE_CHOICES.map((minutes) => (
-                  <option key={minutes} value={minutes}>
-                    {minutes === 60 ? "1 hour" : `${minutes} min`}
-                  </option>
-                ))}
-              </select>
+                options={SAVE_BACK_MINUTE_CHOICES.map((minutes) => ({
+                  value: String(minutes), label: minutes === 60 ? "1 hour" : `${minutes} min`,
+                }))}
+                onChange={(minutes) => void saveBack.setMinutes(Number(minutes))}
+              />
             </label>
           )}
         </div>

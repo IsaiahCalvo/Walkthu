@@ -1,5 +1,6 @@
 "use client";
 
+import { ValueSelect } from "@/components/ui/value-select";
 import { useEffect, useRef, useState, type Dispatch } from "react";
 import { useIsReadonly } from "../viewer-mode";
 import { NewCategoryField } from "./new-category-field";
@@ -10,8 +11,6 @@ import type { PinLayerAction } from "./pin-state";
 const ROW_CLASS =
   "flex items-center gap-1.5 px-2 py-1 border-b-[1px] border-[var(--divider-on-surface)] text-[11px] text-[var(--text-on-surface-muted)] select-none";
 const SWATCH_CLASS = "h-2.5 w-2.5 shrink-0 rounded-full border border-[var(--divider-on-surface)]";
-const SELECT_CLASS =
-  "min-w-0 flex-1 cursor-pointer truncate rounded-sm bg-transparent py-0.5 text-[12px] text-[var(--text-on-surface)] outline-none hover:bg-[var(--surface-hover)] disabled:cursor-default disabled:opacity-60";
 
 /** The picker's last row; never a real Category's id. */
 const NEW_CATEGORY = "new-category";
@@ -119,43 +118,26 @@ export function NodeTypePicker({
         />
       ) : (
       <>
-      <label className="sr-only" htmlFor={`node-type-${nodeId}`}>
-        Category
-      </label>
-      <select
-        id={`node-type-${nodeId}`}
-        data-testid="node-type-select"
+      <ValueSelect
+        label="Category"
+        testId="node-type-select"
+        size="sm"
+        className="node-type-select"
         value={currentId ?? ""}
-        onChange={(event) => {
-          if (event.target.value === NEW_CATEGORY) setNaming(true);
-          else void changeCategory(event.target.value || null);
+        options={[
+          { value: "", label: "No category" },
+          ...groups.flatMap((group) => group.types.map((type) => ({
+            value: type.id, label: type.name, group: group.label ?? undefined,
+          }))),
+          ...(currentId && !current ? [{ value: currentId, label: "Unknown category" }] : []),
+          ...(readonly ? [] : [{ value: NEW_CATEGORY, label: "New Category" }]),
+        ]}
+        onChange={(value) => {
+          if (value === NEW_CATEGORY) setNaming(true);
+          else void changeCategory(value || null);
         }}
         disabled={disabled}
-        className={SELECT_CLASS}
-      >
-        <option value="">No category</option>
-        {groups.map((group) =>
-          group.label === null ? (
-            group.types.map((type) => (
-              <option key={type.id} value={type.id}>
-                {type.name}
-              </option>
-            ))
-          ) : (
-            <optgroup key={group.key} label={group.label}>
-              {group.types.map((type) => (
-                <option key={type.id} value={type.id}>
-                  {type.name}
-                </option>
-              ))}
-            </optgroup>
-          ),
-        )}
-        {currentId && !current ? (
-          <option value={currentId}>Unknown category</option>
-        ) : null}
-        {readonly ? null : <option value={NEW_CATEGORY}>New Category</option>}
-      </select>
+      />
       </>
       )}
     </div>

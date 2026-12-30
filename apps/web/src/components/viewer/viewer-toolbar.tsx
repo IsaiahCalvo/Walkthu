@@ -17,7 +17,9 @@ import { AUDIO_NOTE_OPEN_EVENT } from "@/vendor/survey-viewer/src/utils/audioNot
 import { ImageInsertButton } from "./image-insert-menu";
 import { PageCommentToolButton } from "./comments/page-comment-tool";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
+import { MOTION_MS } from "@/lib/motion";
 import { StampPickerCard } from "./stamp-picker-card";
+import { useExitPresence } from "./use-exit-presence";
 import { useHeldMark } from "./stroke-layer/held-mark";
 import { useStampPageTool } from "./stroke-layer/stamp-tool";
 import { useLastGroupTool } from "./use-last-group-tool";
@@ -554,6 +556,7 @@ export function ViewerToolbar({
   const lastMeasureTool = useLastGroupTool(activeTool, REMEMBERED_MEASURE_TOOLS, "walkthru.last-measure-tool");
   const lastInsertTool = useLastGroupTool(activeTool, REMEMBERED_INSERT_TOOLS, "walkthru.last-insert-tool");
   const signatureOpen = useSignatureCardOpen();
+  const [stampShown, stampLeaving] = useExitPresence(activeTool === "stamp", MOTION_MS.panelExit);
   // A group's row held open on Pan until a tool is picked (Survey's toolRowHold).
   const [heldRow, setHeldRow] = useState<"insert" | "measure" | null>(null);
   if (heldRow && activeTool !== "pan" && !(heldRow === "insert" && activeTool === "stamp")) setHeldRow(null);
@@ -1345,8 +1348,8 @@ export function ViewerToolbar({
           ? createPortal(belowBar, subRowPortalTarget)
           : null}
       {moreSheet}
-      {activeTool === "stamp" && activeViewer.isActive ? (
-        <StampPickerCard walkthroughId={activeViewer.walkthroughId} belowRow={hasSubRow && !isPhone} onClose={openInsertRow} />
+      {stampShown && activeViewer.isActive ? (
+        <StampPickerCard walkthroughId={activeViewer.walkthroughId} belowRow={hasSubRow && !isPhone} leaving={stampLeaving} onClose={openInsertRow} />
       ) : null}
       {toolsInRail && phoneToolRail
         ? createPortal(<ToolTipSide.Provider value="right">{toolRow}</ToolTipSide.Provider>, phoneToolRail)

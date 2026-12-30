@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ACTION_GLYPHS } from "@/components/ui/action-icons";
-import { occludedViewerBounds } from "@/lib/keep-on-screen";
+import { occludedViewerBounds, offPinnedTools } from "@/lib/keep-on-screen";
 import type { TextMarkupKind } from "@/lib/text-markup";
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
 import {
@@ -140,13 +140,16 @@ export function TextSelectionQuickMenu({
     const range = ownRange(owner);
     if (!menu || !range) return;
     const node = range.startContainer;
-    const next = computeTextSelectionQuickMenuPosition({
-      selectionRect: unionClientRects(range.getClientRects()),
-      bounds: occludedViewerBounds(node instanceof Element ? node : node.parentElement),
-      menuWidth: menu.offsetWidth,
-      menuHeight: menu.offsetHeight,
-      pointer: isCoarse() ? "coarse" : "fine",
-    });
+    const size = { width: menu.offsetWidth, height: menu.offsetHeight };
+    const selectionRect = unionClientRects(range.getClientRects());
+    const next = offPinnedTools(occludedViewerBounds(node instanceof Element ? node : node.parentElement), size, (bounds) =>
+      computeTextSelectionQuickMenuPosition({
+        selectionRect,
+        bounds,
+        menuWidth: size.width,
+        menuHeight: size.height,
+        pointer: isCoarse() ? "coarse" : "fine",
+      }));
     setPlace((was) =>
       was && next && was.left === next.left && was.top === next.top && was.placement === next.placement ? was : next,
     );

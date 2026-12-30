@@ -12,5 +12,6 @@ it("never paints a pressed cell with its hover grey", () => {
   expect(hover).toContain("background: var(--surface-3)");
   expect(hover).toContain(":not(:active)");
   const press = css.match(/\.view-card-calm__cell:active[^{]*\{[^}]*\}/)?.[0] ?? "";
-  expect(press).toContain("background: var(--pressed)");
+  // One step past the hover fill: in light, --pressed is the hover fill.
+  expect(press).toContain("background: var(--pressed-2)");
 });

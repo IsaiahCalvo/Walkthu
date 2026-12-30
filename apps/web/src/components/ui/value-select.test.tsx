@@ -38,3 +38,26 @@ it("closes on Escape and on a press outside, and never picks the same value twic
   fireEvent.click(screen.getByRole("option", { name: "Letter" }));
   expect(onChange).not.toHaveBeenCalled();
 });
+
+it("puts each group's rows under its heading, and a line before rows with none", () => {
+  render(<ValueSelect label="Category" value="door" onChange={() => {}} options={[
+    { value: "", label: "No category" },
+    { value: "door", label: "Door", group: "Security devices" },
+    { value: "cam", label: "Camera", group: "Security devices" },
+    { value: "new", label: "New Category" },
+  ]} />);
+  fireEvent.click(screen.getByRole("button", { name: "Category" }));
+  const list = screen.getByRole("listbox", { name: "Category" });
+  expect(Array.from(list.querySelectorAll("button, .value-select-group, .value-select-line"), (row) => row.textContent))
+    .toEqual(["No category", "Security devices", "Door", "Camera", "", "New Category"]);
+});
+
+it("is the app's only browser drop-down: nothing else draws a <select>", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const root = join(process.cwd(), "src/components");
+  const drawn = readdirSync(root, { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".tsx") && !file.includes(".test.") && !file.startsWith("tracker-lab"))
+    .filter((file) => /<select[\s>]/.test(readFileSync(join(root, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")));
+  expect(drawn).toEqual([join("ui", "value-select.tsx")]);
+});

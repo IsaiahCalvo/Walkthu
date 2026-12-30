@@ -1,5 +1,6 @@
 "use client";
 
+import { ValueSelect } from "@/components/ui/value-select";
 import {
   createContext, useContext, useEffect, useMemo, useState, type ReactNode,
 } from "react";
@@ -96,19 +97,17 @@ export function NodeSearchPanel({ walkthroughId, entries, nodes, nodeTypes, onJu
           onChange={(event) => { setQuery(event.target.value); setLimit(PAGE_SIZE); }}
           className="min-h-10 min-w-0 rounded-md border border-[var(--rule)] bg-[var(--bg-elev-2)] px-2 text-base desk:text-[13px]"
         />
-        <select
-          aria-label="Filter nodes by category"
+        <ValueSelect
+          label="Filter nodes by category"
           value={active}
-          onChange={(event) => { setCategory(event.target.value); setLimit(PAGE_SIZE); }}
-          className="min-h-10 min-w-0 rounded-md border border-[var(--rule)] bg-[var(--bg-chrome)] px-2"
-        >
-          <option value="all">All categories ({matches.length})</option>
-          {[...nodeTypes, { id: "none", name: "No category" }].map(({ id, name }) =>
-            counts.has(id) || active === id ? (
-              <option key={id} value={id}>{name} ({counts.get(id) ?? 0})</option>
-            ) : null,
-          )}
-        </select>
+          options={[
+            { value: "all", label: `All categories (${matches.length})` },
+            ...[...nodeTypes, { id: "none", name: "No category" }]
+              .filter(({ id }) => counts.has(id) || active === id)
+              .map(({ id, name }) => ({ value: id, label: `${name} (${counts.get(id) ?? 0})` })),
+          ]}
+          onChange={(value) => { setCategory(value); setLimit(PAGE_SIZE); }}
+        />
       </div>
       <div role="status" className="px-3 pt-2 text-[12px] text-[var(--text-muted)]">
         {!rows.length ? "No nodes on these pages." : !results.length ? "No matching nodes." :

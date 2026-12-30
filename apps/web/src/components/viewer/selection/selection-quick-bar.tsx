@@ -37,7 +37,7 @@ import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import { TEXT_FONTS, type TextAlign } from "@/lib/text-format";
 import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
-import { besideSidePanels, occludedViewerBounds, placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
+import { besideSidePanels, occludedViewerBounds, pinnedToolsRect, placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { phoneFootInset } from "@/lib/phone-foot-inset";
 import { dockedBarPosition, isSelectionBarDocked, useSelectionBarDocked } from "@/vendor/survey-viewer/src/utils/selectionBarDock";
@@ -382,6 +382,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
             const spot = shiftHeldRef.current ? null : computeSelectionQuickBarPosition({
               selectionRect: rect ?? target.getBoundingClientRect(),
               ...selectionKeepOut(turnGrabbers(target, parts)),
+              avoid: [pinnedToolsRect()],
               bounds,
               barWidth: width,
               barHeight: height,

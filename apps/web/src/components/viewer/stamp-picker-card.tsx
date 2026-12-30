@@ -7,6 +7,7 @@ import { refreshSavedSettings } from "@/lib/account-settings-sync";
 import { CloseIcon } from "@/components/ui/action-icons";
 import { viewerBounds } from "@/lib/keep-on-screen";
 import { usePhoneLayout } from "@/lib/phone-layout";
+import { watchRightCardFrame } from "@/lib/right-card-frame";
 import { MAX_CUSTOM_STAMPS, MAX_STAMP_LENGTH, normalizeCustomStamps } from "@/lib/user-preferences";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { hasAnyPageSelection } from "@/vendor/survey-viewer/src/utils/pageSelectionPresence.js";
@@ -22,6 +23,7 @@ import {
   useCustomStamps,
   usePickedStamp,
 } from "./stroke-layer/stamp-tool";
+import { leavingProps } from "./use-exit-presence";
 import { useIsDeviceFile } from "./viewer-mode";
 import "./stamp-picker-card.css";
 
@@ -37,11 +39,14 @@ const SITE_STAMPS = STAMP_PRESETS.filter((text) => !(REVIEW_STAMP_PRESETS as rea
 export function StampPickerCard({
   walkthroughId,
   belowRow = false,
+  leaving = false,
   onClose,
 }: {
   walkthroughId: string | null;
   /** The tool options row lies over the top of the page: stand clear of it. */
   belowRow?: boolean;
+  /** Closed, and gliding out as Survey's does. */
+  leaving?: boolean;
   onClose: () => void;
 }) {
   const picked = usePickedStamp();
@@ -53,36 +58,29 @@ export function StampPickerCard({
   const [saveError, setSaveError] = useState<string | null>(null);
   const pointerType = useRef("mouse");
   const press = useRef({ dragging: false });
+  const cardRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
   useEffect(() => {
-    const place = () => {
-      // The card glides down for the tool row by itself (belowRow).
-      const bounds = viewerBounds(null, { underToolRow: false });
-      setFrame((last) => {
-        const next = { top: bounds.top + 10, right: Math.max(10, window.innerWidth - bounds.right + 10) };
-        return last && last.top === next.top && last.right === next.right ? last : next;
-      });
-    };
-    place();
-    const viewport = document.querySelector('[data-testid="viewer-viewport"]');
-    const observer = viewport && typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
-    if (viewport) observer?.observe(viewport);
-    window.addEventListener("resize", place);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", place);
-    };
-  }, []);
+    // The card glides down for the tool row by itself (belowRow).
+    return watchRightCardFrame(({ top, right }) => setFrame({ top, right }), {
+      phone,
+      bounds: () => viewerBounds(null, { underToolRow: false }),
+      card: () => cardRef.current,
+    });
+  }, [phone]);
 
-  useEffect(() => closeStampPick, []);
+  useEffect(() => {
+    if (!leaving) return closeStampPick;
+  }, [leaving]);
 
   // Escape first lets go of the picked stamp and the page's pick (their own
   // handlers in the stroke layer), then closes the card.
   useEffect(() => {
+    if (leaving) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       if (picked || hasAnyPageSelection()) return;
@@ -92,7 +90,7 @@ export function StampPickerCard({
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [picked]);
+  }, [leaving, picked]);
 
   // The list shows at once; the account save follows and is undone if it fails.
   const saveWords = (next: string[]) => {
@@ -156,7 +154,7 @@ export function StampPickerCard({
 
   if (!frame || typeof document === "undefined") return null;
   return createPortal(
-    <section className="stamp-card" data-testid="stamp-picker-card" aria-label="Stamp" data-below-row={belowRow || undefined} style={{ ...frame, "--stamp-card-top": `${frame.top}px` } as CSSProperties}>
+    <section ref={cardRef} className="stamp-card" data-testid={leaving ? undefined : "stamp-picker-card"} {...leavingProps(leaving)} aria-label="Stamp" data-below-row={belowRow || undefined} style={{ ...frame, "--stamp-card-top": `${frame.top}px` } as CSSProperties}>
       <header className="stamp-card__head">
         <div className="stamp-card__title">Stamp</div>
         <button type="button" className="stamp-card__close" aria-label="Close" data-tip="Close" data-tip-side="below" onClick={onClose}>

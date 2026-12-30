@@ -123,10 +123,10 @@ function AppFileRow({ app, file, project, selected, busy, importing, error, onIm
     >
       <div className="flex min-h-11 min-w-0 items-center gap-3 pl-[46px] pr-2.5 phone:flex-wrap phone:gap-x-2.5 phone:pl-2.5 phone:gap-y-1.5 phone:py-2">
         <span aria-hidden="true" className="grid w-10 flex-none place-items-center text-[var(--ink-muted)] phone:w-6"><HomeIcon name="document" size={16} /></span>
-        <span className="min-w-0 flex-1 truncate text-[12px] leading-[16px] text-[var(--ink)] phone:text-[13px] phone:font-semibold" data-tip={file.name}>{file.name}</span>
+        <span className="line-clamp-2 min-w-0 flex-1 text-[12px] leading-[16px] text-[var(--ink)] [overflow-wrap:anywhere] phone:text-[13px] phone:font-semibold" data-tip={file.name}>{file.name}</span>
         <span className="flex flex-none items-center gap-1.5 phone:w-full phone:pl-[34px]">
-          <a className={BUTTON} href={openHref(app, file, project.id)} target="_blank" rel="noreferrer">Open in {app}</a>
-          {href ? <Link className={`${BUTTON} min-w-[76px]`} href={href}>Import</Link> : (
+          <a data-state-control="" className={BUTTON} href={openHref(app, file, project.id)} target="_blank" rel="noreferrer">Open in {app}</a>
+          {href ? <Link data-state-control="" className={`${BUTTON} min-w-[76px]`} href={href}>Import</Link> : (
             <button
               type="button"
               className={`${BUTTON} min-w-[76px]`}

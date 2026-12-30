@@ -429,6 +429,7 @@ import {
   imageFileToStrokeImage,
   imageStroke,
   requestInsertImage,
+  takePagePictures,
   type InsertImageRequest,
 } from "@/lib/inserted-image";
 import type { PageTextData } from "../floor-rail-pdf";
@@ -2068,7 +2069,11 @@ export function StrokeLayer({
     window.addEventListener("pointermove", onMove, true);
     window.addEventListener(INSERT_IMAGE_EVENT, onInsert);
     document.addEventListener("paste", onPaste);
+    const stopTaking = walkthroughId
+      ? takePagePictures({ walkthroughId, pageAt: (x, y) => pageSpotAt(x, y)?.svg ?? null })
+      : null;
     return () => {
+      stopTaking?.();
       window.removeEventListener("pointermove", onMove, true);
       window.removeEventListener(INSERT_IMAGE_EVENT, onInsert);
       document.removeEventListener("paste", onPaste);

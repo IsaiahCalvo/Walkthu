@@ -278,7 +278,7 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
             <>
               <button type="button" className={buttonClass("ghost")} data-next-step={sent.openUrl ? undefined : ""} onClick={onClose}>Close</button>
               {sent.openUrl ? (
-                <a className={buttonClass("primary")} data-next-step="" href={sent.openUrl} target="_blank" rel="noreferrer" onClick={onClose}>Open {app}</a>
+                <a data-state-control="" className={buttonClass("primary")} data-next-step="" href={sent.openUrl} target="_blank" rel="noreferrer" onClick={onClose}>Open {app}</a>
               ) : null}
             </>
           ) : (

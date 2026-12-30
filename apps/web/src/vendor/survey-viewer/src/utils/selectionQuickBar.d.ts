@@ -8,6 +8,7 @@ export function selectionKeepOut(options?: {
 export function computeSelectionQuickBarPosition(options: {
   selectionRect: Box | null;
   keepOut?: Box[];
+  avoid?: (Box | null)[];
   dock?: null;
   preferBelow?: boolean;
   bounds: Box;

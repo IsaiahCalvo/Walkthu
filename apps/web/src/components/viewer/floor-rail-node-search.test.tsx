@@ -105,15 +105,23 @@ it("counts matching categories and drops unavailable page, deleted and recategor
   const { rerender } = render(rail(nodes));
   openNodes();
   const category = screen.getByLabelText("Filter nodes by category");
-  expect(category.textContent).toBe("All categories (3)Camera (2)No category (1)");
-  fireEvent.change(category, { target: { value: "camera" } });
+  const choices = () => {
+    fireEvent.click(category);
+    const words = screen.getAllByRole("option").map((row) => row.textContent);
+    fireEvent.click(category);
+    return words;
+  };
+  expect(choices()).toEqual(["All categories (3)", "Camera (2)", "No category (1)"]);
+  fireEvent.click(category);
+  fireEvent.click(screen.getByRole("option", { name: "Camera (2)" }));
   expect(names()).toEqual(["A2", "A10"]);
   lookup("Gym");
   expect(category.textContent).toContain("Camera (1)");
   expect(names()).toEqual(["A2"]);
   lookup("");
   rerender(rail([{ ...base, title: "Renamed", nodeTypeId: null }]));
-  expect(category.textContent).toBe("All categories (1)No category (1)");
+  expect(category.textContent).toBe("All categories (1)");
+  expect(choices()).toEqual(["All categories (1)", "No category (1)"]);
   expect(names()).toEqual(["Renamed"]);
 });
 

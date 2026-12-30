@@ -107,9 +107,10 @@ describe("selected node toolbar", () => {
       </ViewerActiveStateProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "B" }));
-    const picker = screen.getByRole("combobox") as HTMLSelectElement;
+    const picker = screen.getByTestId("node-type-select") as HTMLButtonElement;
     expect(picker.disabled).toBe(true);
-    fireEvent.change(picker, { target: { value: "" } });
+    fireEvent.click(picker);
+    expect(screen.queryByRole("option")).toBeNull();
     expect(saveNodeChange).toHaveBeenCalledTimes(1);
     finishSave();
     await waitFor(() => expect(picker.disabled).toBe(false));

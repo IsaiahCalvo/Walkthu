@@ -63,6 +63,7 @@
   .xpdf-page:not(:disabled):not(.is-on):hover { background: var(--hover); }
 }
 .xpdf-modes > button:active, .xpdf-page:not(:disabled):active { background: var(--pressed); transition: none; }
+.xpdf-modes > button[aria-checked="true"]:active, .xpdf-page.is-on:not(:disabled):active { background: var(--pressed-2); }
 @media (pointer: coarse) {
   .xpdf-modes > button, .xpdf-page { min-height: 44px; }
 }

@@ -1,6 +1,7 @@
 /* Survey's Stamp card: SelectionPropertiesPanel.css (.props-panel) and
    StampPickerCard.css. */
 .stamp-card {
+  --beside-pins: 0px;
   position: fixed;
   z-index: 96;
   display: flex;
@@ -15,8 +16,17 @@
   color: var(--text-1);
   font-size: 13px;
   line-height: normal;
-  transition: translate var(--motion-state) var(--ease-state);
-  animation: wt-stamp-card-in var(--motion-menu) var(--ease-out);
+  transition:
+    translate var(--motion-state) var(--ease-state),
+    transform var(--motion-panel) var(--ease-out);
+  animation: wt-stamp-card-in var(--motion-panel) var(--ease-out);
+}
+
+/* Pinned tools in a column on the right keep their place and the card stands
+   beside them (Survey's SelectionPropertiesPanel.css). */
+body:has(.pinned-dock-shell.is-right:not(.is-phone)) .stamp-card {
+  --beside-pins: 52px;
+  transform: translateX(calc(-1 * var(--beside-pins)));
 }
 
 /* It slides 8px in from its side of the page; `transform`, since the row under
@@ -24,8 +34,18 @@
 @keyframes wt-stamp-card-in {
   from {
     opacity: 0;
-    transform: translateX(8px);
+    transform: translateX(calc(8px - var(--beside-pins)));
   }
+}
+@keyframes wt-stamp-card-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(8px - var(--beside-pins)));
+  }
+}
+.stamp-card[data-leaving] {
+  animation: wt-stamp-card-out var(--motion-panel-exit) var(--ease-in) forwards;
+  pointer-events: none;
 }
 
 /* The tool options row (36px, 48px for a finger) lies over the top of the
@@ -118,6 +138,12 @@
 .stamp-card__tile[aria-selected="true"] {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* A press shows as a ring: the tile is paper, so no fill goes over it. */
+.stamp-card__tile:active {
+  border-color: var(--edge);
+  box-shadow: inset 0 0 0 1px var(--edge);
 }
 
 .stamp-card__stamp {

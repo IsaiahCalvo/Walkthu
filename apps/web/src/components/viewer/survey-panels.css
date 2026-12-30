@@ -25,6 +25,11 @@
   --state-fill-hover: transparent;
   --state-fill-press: transparent;
 }
+.survey-panel .layers-row:has(> .layers-row__select:active) {
+  background: var(--pressed);
+  transition-duration: 0s;
+}
+.survey-panel .layers-row.is-active:has(> .layers-row__select:active) { background: var(--pressed-2); }
 /* The marks for picked words paint their own hover. */
 .text-selection-action-bar__button { --state-fill-hover: transparent; }
 .app-trash-icon { color: var(--danger); }

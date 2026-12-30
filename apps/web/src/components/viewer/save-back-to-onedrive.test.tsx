@@ -206,7 +206,8 @@ describe("SaveBackToOneDrive", () => {
   it("changes how often it saves back", async () => {
     floorDriveSettingsAction.mockResolvedValue({ ok: true, link: { ...link, syncMinutes: 15 } });
     render(<Harness />);
-    fireEvent.change(await screen.findByLabelText("Save back on its own every"), { target: { value: "15" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Save back on its own every" }));
+    fireEvent.click(screen.getByRole("option", { name: "15 min" }));
     await vi.waitFor(() => expect(floorDriveSettingsAction).toHaveBeenCalledWith("w1", "f1", { syncMinutes: 15 }));
   });
 
