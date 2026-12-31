@@ -1182,6 +1182,9 @@ html[data-focus-ring="keyboard"]
    can't be used is as quiet as its button (ui/suite-icon.tsx names it). */
 .app-trash-icon { color: var(--danger); }
 :is([disabled], [aria-disabled="true"]) .app-trash-icon { color: var(--disabled-ink); }
+/* A tab menu's off row, as Survey's one rule for every button that is off
+   (its states.css, section 6). The shared TabBar.css paints it as a caption. */
+.tab-strip-menu .tab-strip-menu__item:disabled { color: var(--disabled-ink); cursor: not-allowed; }
 
 /* A coloured button that drops its fill when disabled (buttonClass in
    home-control-classes.ts: Save changes in Settings) takes the disabled ink.

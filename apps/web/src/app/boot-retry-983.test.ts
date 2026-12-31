@@ -20,7 +20,8 @@ function open({ store = new Map<string, string>(), now = START, drawn = false, f
   const page = { reloads: 0, drawn, frame, there: false, asked: [] as string[] };
   const element = () => ({
     style: {}, kids: [] as unknown[], setAttribute() {}, addEventListener() {},
-    append(...kids: unknown[]) { this.kids = kids; },
+    append(...kids: unknown[]) { this.kids.push(...kids); },
+    remove() { notes.splice(notes.indexOf(this as Note), 1); },
   });
   const document = {
     readyState,
@@ -28,7 +29,8 @@ function open({ store = new Map<string, string>(), now = START, drawn = false, f
       getAttribute: (name: string) => (name === "data-boot-frame" ? "shell" : "dark"),
       hasAttribute: (name: string) => name === "data-frame-ready" && !page.frame,
     },
-    getElementById: () => ({ get childElementCount() { return page.drawn ? 1 : 0; }, append: (note: Note) => notes.push(note) }),
+    getElementById: () => ({ get childElementCount() { return page.drawn ? 1 : 0; } }),
+    body: { append: (note: Note) => notes.push(note) },
     createElement: element,
   };
   const window = {
@@ -67,7 +69,7 @@ describe("a release that is still arriving (KAL-983)", () => {
     const first = open({ store });
     first.miss();
     first.miss();
-    expect(first.timers.map((timer) => timer.ms)).toEqual([1500]);
+    expect(first.timers.map((timer) => timer.ms)).toEqual([6000, 1500]);
     await first.tick();
     expect(first.page.asked).toEqual(["https://walk.test/assets/app-AB12.js"]);
     expect(first.page.reloads).toBe(0);
@@ -77,7 +79,7 @@ describe("a release that is still arriving (KAL-983)", () => {
     expect(first.page.reloads).toBe(1);
     const second = open({ store, now: START + 2_000 });
     second.fire("unhandledrejection", { reason: new Error("Failed to fetch dynamically imported module: https://walk.test/assets/app-AB12.js") });
-    expect(second.timers.map((timer) => timer.ms)).toEqual([2500]);
+    expect(second.timers.map((timer) => timer.ms)).toEqual([4000, 2500]);
   });
 
   it("loads the page again after ten seconds when the file still isn't there", async () => {
@@ -99,6 +101,21 @@ describe("a release that is still arriving (KAL-983)", () => {
     safari.fire("vite:preloadError", { payload: new Error("Importing a module script failed.") });
     await safari.tick();
     expect(safari.page.reloads).toBe(1);
+  });
+
+  it("says it is still trying, and takes the words away if the app draws after all", async () => {
+    const slow = open();
+    slow.miss();
+    expect(slow.notes).toHaveLength(0);
+    await slow.tick();
+    expect(slow.notes.map((note) => note.kids.map((kid) => kid.textContent))).toEqual([
+      ["Walkthru is taking a while to load. Still trying.", "Reload"],
+    ]);
+    slow.page.drawn = true;
+    slow.page.there = true;
+    await slow.tick();
+    expect(slow.notes).toHaveLength(0);
+    expect(slow.page.reloads).toBe(0);
   });
 
   it("stops after two minutes and says so", () => {
@@ -139,6 +156,7 @@ describe("a release that is still arriving (KAL-983)", () => {
     const off = open({ onLine: false });
     off.miss();
     expect(off.timers).toHaveLength(0);
+    expect(off.notes[0].kids.map((kid) => kid.textContent)).toEqual(["You're offline. Walkthru opens when your internet is back."]);
     expect(off.page.reloads).toBe(0);
     off.fire("online");
     expect(off.page.reloads).toBe(1);
