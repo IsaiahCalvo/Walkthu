@@ -33,9 +33,9 @@ describe("the App Store for the web screens (KAL-1087)", () => {
   });
 
   it("has a native side that answers every method the page may ask", () => {
-    const swift = readFileSync(new URL("../../../modules/kalvoe-store/ios/KalvoeStore.swift", import.meta.url), "utf8");
+    const swift = readFileSync(new URL("../../../modules/kalvoe-store/ios/KalvoeStore.swift", import.meta.url).pathname, "utf8");
     expect([...swift.matchAll(/case "(\w+)": return/g)].map((m) => m[1]).sort()).toEqual([...STORE_METHODS].sort());
-    const config = JSON.parse(readFileSync(new URL("../../../modules/kalvoe-store/expo-module.config.json", import.meta.url), "utf8"));
+    const config = JSON.parse(readFileSync(new URL("../../../modules/kalvoe-store/expo-module.config.json", import.meta.url).pathname, "utf8"));
     expect(config).toEqual({ platforms: ["apple"], apple: { modules: ["KalvoeStoreModule"] } });
   });
 });
