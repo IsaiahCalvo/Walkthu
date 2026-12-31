@@ -8,6 +8,7 @@ import { PhoneSheet as WalkthruSheet } from '@/components/phone-sheet';
 import { useMoreBelow } from '../hooks/useMoreBelow.js';
 import { PhoneSheetSlot } from './phoneSheetSlot.js';
 import { drawerRoom, slideAway } from './slideAway.js';
+import { useDockPress } from './useDockPress.js';
 import './phoneDrawers.css';
 
 const stay = () => {};
@@ -35,8 +36,9 @@ export default function PhoneSheet({ open, onClose, title, label = title, classN
       queueMicrotask(() => { if (isOpen.current && !sheet?.isConnected) slideAway(sheet, backdrop, room); });
     };
   }, [slotEl]);
-  if (typeof document === 'undefined') return null;
   const leave = typeof locked === 'function' ? locked : locked ? stay : onClose;
+  useDockPress(open, leave, locked);
+  if (typeof document === 'undefined') return null;
   return createPortal(
     <WalkthruSheet
       open={open}
