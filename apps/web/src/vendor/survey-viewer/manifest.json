@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "9ef64066bb7d13f9d131948b52a87c9b594b534e",
+  "surveyCommit": "1c5e2dc213f09000f9664d6936a501afe347a3fa",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -200,7 +200,7 @@
     "src/components/PdfjsFormLayer.jsx": "11fb349ccff8ae2f39dac5e2a353754a28f7c6359b238f9c78113c1600c4303d",
     "src/components/PdfjsLinkLayer.jsx": "34999a3807fc286b2d69ff8c12f4cfbee74f979ef630aaae595089a119928f75",
     "src/components/PdfjsTextLayer.jsx": "30dae5966b30b4bb73856f42e4c19a54da68af43cb09e3c502da1ad100f28ceb",
-    "src/components/PdfjsViewerContainer.jsx": "d744ac838f68acc5fc10e3a526a7988ff8faeea344e9afd5267259eccd748adc",
+    "src/components/PdfjsViewerContainer.jsx": "5ebdc62b0181abbcb57ae4540703be3a6ee83e33dafae200b81d1e3ddf0238a0",
     "src/components/PhoneSignPanel.jsx": "bb377b8108f3b7127148fa0b96b35746b91333c8e113b9befa6af6a396357cb0",
     "src/components/PinPicker.css": "b59682cb6aa47dc930d0ef39298d7f98acdfa56896c4da8d6e8d14a1aad38509",
     "src/components/PinPicker.jsx": "e626c872784244a9645316c28452bd41fd763a9dc02949564d57aade1728eab2",
@@ -608,7 +608,7 @@
     "src/workers/pageThumbWorker.js": "78f993634f9816a14e34bf6a5150d0bbe8daad32ceb174854fecf850d79e3c40",
     "supabase/functions/_shared/annotationToolCatalog.js": "de063d8f3ab94dab1e2fb6d44810398bcd2f6d597d7437cb28247e2592b75911",
     "supabase/functions/_shared/suite/pdfShownBox.js": "6e70e81bae2ed773f84e098ab771e461300730a4524368439e88663521f2759b",
-    "supabase/functions/_shared/suite/walkMarkup.js": "f20e3fe67d706d1507118ef88bea5498ab35603e00bdd3634f7f8a1a7585a6e0",
+    "supabase/functions/_shared/suite/walkMarkup.js": "59379b399c4f46c65145df8a6838c009df66bad5684ad6d0f7995525de985776",
     "supabase/functions/_shared/utils/arrayExtrema.js": "d60173c638a718fd5116bcc2ae1f2e53740e17863b995afac389847bfd071282",
     "supabase/functions/_shared/utils/cloudAnnotationGeometry.js": "adfb7f848038b0330739f9f4302193968539bcb724ef4b4ac805a9f6b7189516",
     "supabase/functions/_shared/utils/counterGeometry.js": "f4bd1343fce6a370f30929b2b05aa44a528e05261f4a0816727413ae96b7528c",
