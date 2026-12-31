@@ -359,6 +359,15 @@ const switches = {
       log("no web view was running");
     }
   },
+  // Android: the app that was in front before Home, as a person goes back to it.
+  // Starting Expo Go afresh opens Expo Go's own first page, not the walk.
+  "back-to-app"() {
+    phone("input keyevent KEYCODE_APP_SWITCH; sleep 2; input keyevent KEYCODE_APP_SWITCH; sleep 2");
+    if (!/topResumedActivity=.*(launcher|recents)/i.test(phone("dumpsys activity activities"))) return;
+    // Still among the open apps: the one in the middle is the last one used.
+    const [, wide, high] = phone("wm size").trim().match(/(\d+)x(\d+)$/);
+    phone(`input tap ${wide / 2} ${high / 2}`);
+  },
   "look-light": () => void (look = "light"),
   "look-dark": () => void (look = "dark"),
   // Match system on a light phone: the page must turn light with it.

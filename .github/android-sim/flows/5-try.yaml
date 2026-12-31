@@ -113,9 +113,10 @@ name: 5-try
     file: ../../ios-sim/flows/switch.js
     env:
       SWITCH: end-web-view
-- launchApp:
-    appId: ${APP_ID}
-    stopApp: false
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: back-to-app
 - extendedWaitUntil:
     visible: "Pan"
     timeout: 90000
