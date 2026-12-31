@@ -1,4 +1,4 @@
-import { dateWords } from "@/vendor/survey-viewer/src/utils/dateWords.js";
+import { dateWords, daysApart, shortDate } from "@/vendor/survey-viewer/src/utils/dateWords.js";
 
 export function fmtBytes(n: number) {
   if (n < 1024) return `${n} B`;
@@ -108,10 +108,10 @@ export function fmtLongDate(iso: string | null | undefined): string {
 export function fmtShortWhen(iso: string | null | undefined, now = Date.now()): string {
   const d = validDate(iso);
   if (!d) return "—";
-  const days = Math.floor((now - d.getTime()) / 86_400_000);
+  const days = daysApart(d.getTime(), now);
   if (days <= 0) return "Today";
   if (days < 30) return `${days}d ago`;
-  return dateWords(d, "en-US", { month: "short", day: "numeric" });
+  return shortDate(d, { now });
 }
 
 /** Survey's relative time (homeLibrary.js relativeTime), for Last opened and
@@ -127,8 +127,8 @@ export function relativeTime(iso: string | number | null | undefined, now = Date
   if (min < 60) return `${min} min${min === 1 ? "" : "s"} ago`;
   const hours = Math.floor(min / 60);
   if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
-  const days = Math.floor(hours / 24);
-  if (days === 1) return "Yesterday";
+  const days = daysApart(t, now);
+  if (days <= 1) return "Yesterday";
   if (days < 7) return `${days} days ago`;
   // Weeks, then months, as Drawboard's phone Dashboard reads ("3 weeks
   // ago", "1 month ago"; KAL-963, Survey's homeLibrary.js relativeTime).
