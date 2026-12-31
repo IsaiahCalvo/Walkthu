@@ -6,6 +6,7 @@ import { sharedServerCookies } from "@/lib/supabase/kalvoe-shared-auth-storage";
 import { createTimeoutFetch } from "@/lib/auth-errors";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { withCachedGetClaims } from "@/lib/supabase/claims-cache";
+import { withKeyTime } from "@/lib/supabase/key-time";
 
 export type CreateServerClientOptions = {
   /** Aborts stalled upstream Supabase fetches after this many milliseconds. */
@@ -47,6 +48,6 @@ export const createClient = async (options?: CreateServerClientOptions) => {
     },
   );
   // One Supabase Auth check per access token, not per call (KAL-944).
-  withCachedGetClaims(client.auth);
+  withCachedGetClaims(withKeyTime(client.auth));
   return client;
 };
