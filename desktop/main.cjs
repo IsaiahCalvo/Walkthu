@@ -9,7 +9,8 @@ const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, screen, sessio
 const fs = require("node:fs");
 const path = require("node:path");
 const config = require("./app.config.cjs");
-const { isAppUrl, windowMayShow, newWindow, browserUserAgent, siteFile, fitScreen } = require("./policy.cjs");
+const { createBrowserSignIn, readAnswer } = require("./browserSignIn.cjs");
+const { isAppUrl, windowMayShow, newWindow, browserUserAgent, isFinishPage, browserAddress, answeredPage, siteFile, fitScreen } = require("./policy.cjs");
 
 // Tests point the packaged app at a site on their own machine.
 const ORIGIN = process.env.KALVOE_DESKTOP_ORIGIN || config.origin;
@@ -98,6 +99,7 @@ function openInBrowser(url) {
 
 function guard(contents) {
   contents.on("will-navigate", (event) => {
+    if (contents === win?.webContents && event.isMainFrame !== false && leavesForSignIn(event)) return;
     if (event.isMainFrame === false || windowMayShow(event.url, ORIGIN) || contents !== win?.webContents) return;
     event.preventDefault();
     if (newWindow(event.url, ORIGIN) === "browser") openInBrowser(event.url);
@@ -117,6 +119,85 @@ function guard(contents) {
       ...(params.isEditable ? [{ role: "cut" }] : []), { role: "copy" }, ...(params.isEditable ? [{ role: "paste" }] : []),
     ]).popup();
   });
+}
+
+// ---- Sign-in, in the person's own browser (KAL-1078)
+// Google signs nobody in inside an app's window. The page asks for a way back to
+// this computer (preload.cjs signInReturn) and leaves as it does on the web.
+// That one step opens in the browser instead, while waiting.html stands in the
+// window. The answer opens the page's own way back, with the secret it kept.
+
+const WAITING = path.join(__dirname, "waiting.html");
+const LEAVE_MS = 60_000;
+/** The sign-in the page is about to leave for, then the one in the browser. */
+let leaving = null;
+let outside = null;
+
+const signIn = createBrowserSignIn({
+  appName: config.name,
+  isFinishPage: (url) => isFinishPage(url, ORIGIN),
+  openExternal: (url) => shell.openExternal(url),
+  onAnswer: () => {
+    if (!win) return;
+    if (win.isMinimized()) win.restore();
+    win.show();
+    app.focus({ steal: true });
+    win.focus();
+  },
+});
+
+/** Takes over a step the page makes for a sign-in, and the two buttons of waiting.html. */
+function leavesForSignIn(event) {
+  if (outside) {
+    const to = new URL(event.url);
+    if (to.protocol !== "file:") return false;
+    event.preventDefault();
+    if (to.searchParams.get("do") === "again") openInBrowser(outside.url);
+    if (to.searchParams.get("do") === "cancel") signIn.cancel();
+    return true;
+  }
+  const { backPage, until } = leaving ?? {};
+  if (!backPage || Date.now() > until || isAppUrl(event.url, ORIGIN)) return false;
+  leaving = null;
+  event.preventDefault();
+  void signInOutside(browserAddress(event.url), backPage);
+  return true;
+}
+
+async function signInOutside(url, backPage) {
+  const { webContents } = win;
+  const from = webContents.getURL();
+  const mine = { url };
+  outside = mine;
+  const look = await webContents.executeJavaScript("document.documentElement.dataset.theme").catch(() => "");
+  await webContents.loadFile(WAITING, { query: { look: look || "", app: config.name } }).catch(() => {});
+  // The person chose to stay with work that is not saved yet.
+  const stayed = webContents.isDestroyed() || isAppUrl(webContents.getURL(), ORIGIN);
+  if (stayed) signIn.cancel();
+  const { url: answer } = stayed ? {} : await signIn.open(url).catch(() => ({}));
+  if (outside === mine) outside = null;
+  if (!stayed && !webContents.isDestroyed()) await webContents.loadURL(answer ? answeredPage(backPage, answer) : from).catch(() => {});
+}
+
+function listenForSignIns() {
+  const fromApp = (event) => event.sender === win?.webContents && isAppUrl(event.senderFrame?.url ?? "", ORIGIN);
+  const only = (channel, answer) => ipcMain.handle(channel, (event, value) => {
+    if (!fromApp(event)) throw new Error("not the app");
+    return answer(value);
+  });
+  only("sign-in-return", async (backPage) => {
+    if (!isAppUrl(backPage, ORIGIN)) throw new Error("not the app's page");
+    const { returnTo } = await signIn.start();
+    leaving = { backPage, until: Date.now() + LEAVE_MS };
+    return returnTo;
+  });
+  only("drive-start", async () => (await signIn.start()).back);
+  only("drive-open", async (url) => {
+    if (!windowMayShow(url, ORIGIN)) throw new Error("not a sign-in page");
+    const { url: answer } = await signIn.open(url);
+    return answer ? readAnswer(new URL(answer).searchParams)?.consent ?? null : null;
+  });
+  ipcMain.on("drive-cancel", (event) => { if (fromApp(event)) signIn.cancel(); });
 }
 
 async function createWindow() {
@@ -148,6 +229,7 @@ async function createWindow() {
   win.on("close", saveBounds);
   win.on("closed", () => {
     win = null;
+    signIn.cancel();
     // A sign-in or print window left open would keep the app running with no window to come back to.
     for (const other of BrowserWindow.getAllWindows()) other.destroy();
   });
@@ -235,6 +317,7 @@ if (!app.requestSingleInstanceLock()) {
     stopServingCopy();
     try { fs.writeFileSync(keptFlag(), ""); } catch { /* asked again next time */ }
   });
+  listenForSignIns();
   app.whenReady().then(() => {
     // Chromium writes cookies up to 30 seconds late: a computer that switches off before that signs the person out.
     const { cookies } = session.defaultSession;

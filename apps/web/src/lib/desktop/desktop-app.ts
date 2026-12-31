@@ -1,3 +1,4 @@
+import { DESKTOP_RETURN_FIELD } from "@/lib/auth-redirect";
 import type { AnnotationComment, CommentPerson } from "@/lib/annotation-comments";
 import type { DriveSource } from "@/lib/drive-source";
 import type { UploadResult } from "@/lib/upload-flow";
@@ -9,12 +10,37 @@ import type { UploadResult } from "@/lib/upload-flow";
 declare global {
   interface Window {
     /** Set by the desktop app's preload script, and by nothing else. */
-    kalvoeDesktop?: { platform: string };
+    kalvoeDesktop?: {
+      platform: string;
+      // Not in an app from before KAL-1078.
+      signInReturn?: (backPage: string) => Promise<string>;
+      drive?: {
+        start: () => Promise<string>;
+        open: (url: string) => Promise<{ result: string; code: string | null } | null>;
+        cancel: () => void;
+      };
+    };
   }
 }
 
 export function isDesktopApp(): boolean {
   return typeof window !== "undefined" && Boolean(window.kalvoeDesktop);
+}
+
+/** OneDrive and Google Drive sign-in through the person's own browser (KAL-1078). */
+export function desktopDrive() {
+  return typeof window === "undefined" ? undefined : window.kalvoeDesktop?.drive;
+}
+
+/**
+ * Google signs nobody in inside an app's window, so the desktop app opens a
+ * sign-in in the person's own browser. That needs a way back to this computer:
+ * the server action gives it to the sign-in, and the app then opens
+ * /auth/callback here with the answer (desktop/main.cjs).
+ */
+export async function addDesktopReturn(formData: FormData, callback: string): Promise<void> {
+  const returnTo = await window.kalvoeDesktop?.signInReturn?.(callback).catch(() => "");
+  if (returnTo) formData.set(DESKTOP_RETURN_FIELD, returnTo);
 }
 
 /**

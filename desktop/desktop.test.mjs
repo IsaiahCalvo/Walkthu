@@ -34,6 +34,17 @@ describe("what the desktop window may show", () => {
     const agent = "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 (KHTML, like Gecko) Plot/1.0.0 Chrome/150.0 Electron/45.1.0 Safari/537.36";
     expect(policy.browserUserAgent(agent, "Plot")).toBe("Mozilla/5.0 (Macintosh) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0 Safari/537.36");
   });
+  it("KAL-1078: opens a sign-in from Kal Voe's own address, and brings the answer back to the app's page", () => {
+    expect(policy.browserAddress("https://cvamwtpsuvxvjdnotbeg.supabase.co/auth/v1/authorize?provider=google")).toBe("https://accounts.kalvoe.com/auth/v1/authorize?provider=google");
+    for (const url of ["https://accounts.google.com/o/oauth2?x=1", "https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/a", "nonsense"]) expect(policy.browserAddress(url)).toBe(url);
+    expect(policy.answeredPage(`${APP}/auth/callback?next=%2Fjobs`, "http://127.0.0.1:50000/k?code=a%26b")).toBe(`${APP}/auth/callback?next=%2Fjobs&code=a%26b`);
+    expect(policy.isFinishPage(`${APP}/google-connected.html?told=1`, APP)).toBe(true);
+    for (const url of [`${APP}/other.html`, "https://evil.example/google-connected.html"]) expect(policy.isFinishPage(url, APP)).toBe(false);
+  });
+  it("KAL-1078: packs the parts a sign-in in the browser needs", () => {
+    const packed = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).build.files;
+    expect(packed).toEqual(expect.arrayContaining(["browserSignIn.cjs", "waiting.html"]));
+  });
   it("finds the bundled file for an address, and never one outside the copy", () => {
     expect(policy.siteFile(`${APP}/`)).toBe("index.html");
     expect(policy.siteFile(`${APP}/w/123?x=1`)).toBe("index.html");
