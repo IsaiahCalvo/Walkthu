@@ -551,7 +551,8 @@ export function HistoryPanel({
       <div
         ref={listRef}
         className="dh-body"
-        role="listbox"
+        // A screen reader calls an empty list box broken, so it is one only with rows in it.
+        role={feed.items.length > 0 ? "listbox" : "group"}
         aria-label="History"
         aria-activedescendant={selectedKey ? `dh-line-${selectedKey}` : undefined}
         tabIndex={0}
