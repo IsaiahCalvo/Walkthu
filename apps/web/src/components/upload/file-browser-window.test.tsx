@@ -130,3 +130,19 @@ it("shows what was read ahead at once, and one account never sees another's", as
   keepOnlyFileListsOf("you");
   expect(Object.keys(window.localStorage).filter((key) => key.startsWith("kalvoe.file-lists."))).toEqual([]);
 });
+
+it("goes one folder up on Back before it shuts", async () => {
+  mocks.call.mockImplementation(async (_action: string, body: { folder?: string }) => (body.folder ? { folder: body.folder, files: [plan] } : { folders: ["Drawings"] }));
+  const back = () => act(async () => {
+    window.history.back();
+    await new Promise((done) => setTimeout(done, 50));
+  });
+  mount({ start: "mine" });
+  fireEvent.click(await screen.findByRole("button", { name: /Drawings/ }));
+  await screen.findByRole("button", { name: /Plan\.pdf/ });
+  await back();
+  await screen.findByRole("button", { name: /Drawings/ });
+  expect(onClose).not.toHaveBeenCalled();
+  await back();
+  expect(onClose).toHaveBeenCalledOnce();
+});

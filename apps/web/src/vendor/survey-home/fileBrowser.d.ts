@@ -42,5 +42,5 @@ export declare function shortSize(bytes: number | null | undefined): string;
 export declare function mountFileBrowser<File = unknown>(
   hosts: { body: HTMLElement; foot: HTMLElement },
   options: FileBrowserOptions<File>,
-): { connected(drive?: string): void; destroy(): void };
+): { connected(drive?: string): void; back(): boolean; destroy(): void };
 export declare function warmPlace<File = unknown>(source: Pick<FileSource<File>, "places" | "load"> & { kept: KeptLists }, id: string): Promise<void>;

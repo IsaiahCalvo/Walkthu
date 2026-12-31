@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const pdfjsRoot = dirname(require.resolve("pdfjs-dist-v5/package.json"));
 const publicDir = fileURLToPath(new URL("../public/", import.meta.url));
 
-for (const name of ["cmaps", "standard_fonts"]) {
+for (const name of ["cmaps", "standard_fonts", "wasm"]) {
   const destination = join(publicDir, name);
   mkdirSync(destination, { recursive: true });
   cpSync(join(pdfjsRoot, name), destination, { recursive: true });

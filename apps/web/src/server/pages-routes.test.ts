@@ -59,7 +59,7 @@ describe("Cloudflare Pages _routes.json", () => {
 
 it.each([
   "/assets/index-stale.js", "/assets/pdf.worker-stale.mjs",
-  "/cmaps/missing.bcmap", "/standard_fonts/missing.pfb",
+  "/cmaps/missing.bcmap", "/standard_fonts/missing.pfb", "/wasm/missing.wasm",
 ])("keeps missing %s out of the SPA fallback and cache", async (pathname) => {
   expect(invokesFunction(pathname)).toBe(true);
   const response = await onRequest({

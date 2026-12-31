@@ -66,6 +66,7 @@ describe.each([
     ["GET", "https://www.walkthru.tools/assets/app-abc123.css"],
     ["GET", "https://walkthru.tools/cmaps/UniGB-UCS2-H.bcmap"],
     ["GET", "https://walkthru.tools/standard_fonts/FoxitSans.pfb"],
+    ["GET", "https://walkthru.tools/wasm/openjpeg.wasm"],
     ["GET", "https://walkthru.tools/storage/v1/object/sign/walkthrough-assets/a/b.png?width=64"],
   ])("keeps normal handling for %s %s", async (method, url) => {
     const response = await request(url, method);

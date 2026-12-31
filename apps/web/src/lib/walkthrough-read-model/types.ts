@@ -20,6 +20,8 @@ export type WalkthroughSummary = {
   owner_id: string;
   /** False when the signed-in person may not delete it (KAL-187 rule). */
   can_delete?: boolean;
+  /** False when the signed-in person may only look. Left out when it can't be told. */
+  can_edit?: boolean;
   /** Home's list columns (KAL-907); each is left out when it can't be read. */
   created_at?: string;
   project?: { id: string; name: string };

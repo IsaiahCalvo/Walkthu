@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  loadWalkthroughDeletePermissions,
+  loadWalkthroughPermissions,
   walkthroughCanDelete,
-} from "./delete-permissions";
+} from "./walkthrough-permissions";
 
 const me = "00000000-0000-4000-8000-000000000001";
 const other = "00000000-0000-4000-8000-000000000002";
@@ -24,14 +24,18 @@ function fakeClient(opts: {
   walks: Array<{ id: string; organization_id: string | null }>;
   members: Array<{ organization_id: string; role: string }>;
   claimsError?: boolean;
+  editorOf?: string[];
+  guestOf?: string[];
+  sharesFail?: boolean;
 }) {
-  const query = (data: unknown) => {
+  const linked = (ids: string[] = []) => ids.map((walkthrough_id) => ({ walkthrough_id }));
+  const query = (data: unknown, error: unknown = null) => {
     const q = {
       select: vi.fn(() => q),
       in: vi.fn(() => q),
       is: vi.fn(() => q),
       eq: vi.fn(() => q),
-      then: (resolve: (v: unknown) => unknown) => resolve({ data, error: null }),
+      then: (resolve: (v: unknown) => unknown) => resolve({ data, error }),
     };
     return q;
   };
@@ -44,12 +48,14 @@ function fakeClient(opts: {
       ),
     },
     from: vi.fn((table: string) =>
-      query(table === "walkthroughs" ? opts.walks : opts.members),
+      table === "walkthrough_shares" ? query(linked(opts.editorOf), opts.sharesFail ? new Error("down") : null)
+      : table === "walkthrough_guests" ? query(linked(opts.guestOf))
+      : query(table === "walkthroughs" ? opts.walks : opts.members),
     ),
   } as never;
 }
 
-describe("loadWalkthroughDeletePermissions", () => {
+describe("loadWalkthroughPermissions", () => {
   const rows = [
     { id: "w-own", owner_id: me },
     { id: "w-company", owner_id: me },
@@ -57,7 +63,7 @@ describe("loadWalkthroughDeletePermissions", () => {
   ];
 
   it("marks the company walkthrough a member made as not deletable", async () => {
-    const result = await loadWalkthroughDeletePermissions(
+    const result = await loadWalkthroughPermissions(
       fakeClient({
         walks: [
           { id: "w-own", organization_id: null },
@@ -72,15 +78,38 @@ describe("loadWalkthroughDeletePermissions", () => {
       rows,
     );
     expect(Object.fromEntries(result!)).toEqual({
-      "w-own": true,
-      "w-company": false,
-      "w-admin": true,
+      "w-own": { canDelete: true, canEdit: true },
+      "w-company": { canDelete: false, canEdit: true },
+      "w-admin": { canDelete: true, canEdit: true },
     });
+  });
+
+  const theirs = ["w-look", "w-edit", "w-guest"].map((id) => ({ id, owner_id: other }));
+  const theirWalks = theirs.map(({ id }) => ({ id, organization_id: null }));
+
+  it("tells a viewer from someone who may edit another person's walkthrough", async () => {
+    const result = await loadWalkthroughPermissions(
+      fakeClient({ walks: theirWalks, members: [], editorOf: ["w-edit"], guestOf: ["w-guest"] }),
+      theirs,
+    );
+    expect(Object.fromEntries(result!)).toEqual({
+      "w-look": { canDelete: false, canEdit: false },
+      "w-edit": { canDelete: false, canEdit: true },
+      "w-guest": { canDelete: false, canEdit: true },
+    });
+  });
+
+  it("says nothing about editing when the invites can't be read", async () => {
+    const result = await loadWalkthroughPermissions(
+      fakeClient({ walks: theirWalks, members: [], sharesFail: true }),
+      theirs,
+    );
+    expect(result!.get("w-look")).toEqual({ canDelete: false });
   });
 
   it("answers null when it can't tell, so the server still decides", async () => {
     await expect(
-      loadWalkthroughDeletePermissions(fakeClient({ walks: [], members: [], claimsError: true }), rows),
+      loadWalkthroughPermissions(fakeClient({ walks: [], members: [], claimsError: true }), rows),
     ).resolves.toBeNull();
   });
 });
