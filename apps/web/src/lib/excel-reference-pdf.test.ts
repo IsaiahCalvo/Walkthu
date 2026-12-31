@@ -56,6 +56,20 @@ describe("a workbook as pages", () => {
     expect(pdf.getPageCount()).toBe(1);
   });
 
+  it("opens a sheet formatted down to its end, with a drop-down list on whole columns", async () => {
+    const book = new Workbook();
+    const sheet = book.addWorksheet("Cameras");
+    sheet.addRow(["Tag", "Location"]);
+    sheet.addRow(["C-1-01", "Lobby"]);
+    sheet.getCell(1048576, 16384).border = { bottom: { style: "thin" } };
+    const files = unzipSync(new Uint8Array(await book.xlsx.writeBuffer()));
+    const list = '<dataValidations count="1"><dataValidation type="list" sqref="A2:XFD1048576"><formula1>"Dome,PTZ"</formula1></dataValidation></dataValidations>';
+    const name = "xl/worksheets/sheet1.xml";
+    files[name] = strToU8(strFromU8(files[name]!).replace("</sheetData>", `</sheetData>${list}`));
+    const pdf = await PDFDocument.load(await (await excelReferencePdf(new File([new Uint8Array(zipSync(files))], "sheet.xlsx"))).arrayBuffer());
+    expect(pdf.getPageCount()).toBe(1);
+  });
+
   it("says so when the file can't be read", async () => {
     await expect(excelReferencePdf(new File(["not a workbook"], "sheet.xlsx"))).rejects.toThrow("can’t read that workbook");
   });
