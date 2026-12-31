@@ -27,7 +27,12 @@ import {
   DOCUMENT_NEW,
   PAGE_TITLE,
 } from "./home-control-classes";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { askedView, askForView, homeSectionAt } from "./early-pick";
 import { HomeSearchField } from "./home-search-field";
+import { HomeSectionSkeleton } from "./home-section-skeleton";
+import type { HomeSection } from "./home-types";
+import { PENDING_VIEW_COUNTS, type HomeView } from "./home-views";
 import { EditorialSidebar } from "./home-sidebar";
 import { PHONE_ROW_PICTURE } from "../row-picture-height";
 import { useHomePhone } from "./home-pointer";
@@ -74,10 +79,39 @@ function useSkeletonDelay(): { animationDelay: string } | undefined {
   return delay === null ? undefined : { animationDelay: `${delay}ms` };
 }
 
+/** Home with no account keeps its page itself; signed in it is in the address. */
+type HomePage = { section: HomeSection; onSection: (section: HomeSection) => void };
+
+/** The page on screen and a press on another, while Home loads: the menu
+ * takes the press at once and Home opens on it (Survey's HubLoading). */
+function useEarlyPick(own?: HomePage, onRetry?: () => void) {
+  const pathname = usePathname() ?? "/";
+  const params = useSearchParams() ?? new URLSearchParams();
+  const router = useRouter();
+  const [view, setView] = useState<HomeView>(askedView);
+  const at = own ? own.section : homeSectionAt(pathname, params);
+  // Settings is a window over a page; Documents stands behind it.
+  const section = at === "settings" ? "home" : at;
+  return {
+    section,
+    view,
+    pickView: (next: HomeView) => {
+      askForView(next);
+      setView(next);
+    },
+    pick: (next: HomeSection) => {
+      if (own) own.onSection(next);
+      else if (next !== at) router.replace(next === "home" ? "/" : `/?section=${next}`, { scroll: false });
+      onRetry?.();
+    },
+  };
+}
+
 /** With `onRetry` the list could not be read: the menu and the title stay, as
  * in Survey, and only the list's box says so (KAL-1018). */
-export function HomeSkeleton({ preview: previewWanted = true, onRetry }: { preview?: boolean; onRetry?: () => void }) {
+export function HomeSkeleton({ preview: previewWanted = true, onRetry, page }: { preview?: boolean; onRetry?: () => void; page?: HomePage }) {
   const wait = useSkeletonDelay();
+  const { section, view, pick, pickView } = useEarlyPick(page, onRetry);
   // The Preview shows beside the list on a desktop, as on the loaded
   // screen, and the rows take the columns they will have; a card too narrow
   // for it drops it by the same container query (globals.css home-docs).
@@ -94,12 +128,14 @@ export function HomeSkeleton({ preview: previewWanted = true, onRetry }: { previ
   return (
     <div className="flex h-full min-h-0 phone:flex-col" data-testid="home-skeleton">
       <EditorialSidebar
-        section="home"
-        onChange={onRetry ?? noop}
+        section={section}
+        onChange={pick}
         templateCount={0}
         walkthroughCount={0}
+        documentsNav={{ view, counts: PENDING_VIEW_COUNTS, onView: pickView }}
         loading
       />
+      {section !== "home" ? <HomeSectionSkeleton section={section} wait={wait} onRetry={onRetry} /> : (
       <main
         data-home-docs=""
         className="relative flex min-h-0 w-full flex-1 flex-col"
@@ -198,6 +234,7 @@ export function HomeSkeleton({ preview: previewWanted = true, onRetry }: { previ
           ) : null}
         </section>
       </main>
+      )}
     </div>
   );
 }

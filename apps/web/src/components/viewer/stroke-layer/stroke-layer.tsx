@@ -270,6 +270,7 @@ import {
   historyCommandForCreate,
   joinCreateCommands,
   historyCommandForSavedMutation,
+  marksBeforeStep,
   syncHistoryCommandRevisions,
   withoutMarks,
   type AnnotationHistoryMutationCommand,
@@ -913,6 +914,10 @@ export function StrokeLayer({
       (direction, command, back) =>
         showHistoryStep(direction, command as AnnotationHistoryMutationCommand, back),
       () => lineUpHeldEditsRef.current(),
+      (command) => {
+        const marks = marksBeforeStep(command as AnnotationHistoryMutationCommand);
+        return (undone) => showUndoneWhileSaving(marks, undone);
+      },
     );
   }, [
     applyHistory,
@@ -920,6 +925,7 @@ export function StrokeLayer({
     ownsActiveViewer,
     registerViewerHistory,
     showHistoryStep,
+    showUndoneWhileSaving,
     walkthroughId,
   ]);
   const recordCreateHistory = useCallback(
@@ -965,6 +971,7 @@ export function StrokeLayer({
         commitViewerHistory("annotation", command, {
           groupId: meta?.historyGroupId ?? null,
           offline: meta?.offline,
+          apart: meta?.apart,
         });
       }
     },
@@ -4343,14 +4350,26 @@ function PageStrokeOverlay({
   }, [canMutate, pageKey]);
 
   // Switching tools (or leaving the page) keeps a path that is already long
-  // enough to save.
+  // enough to save. So does a reload or a closed window: capture, so it goes
+  // with the last sends (lib/finish-typing.ts does the same for typing).
+  // Safari keeps nothing written as late as pagehide when a window closes, so
+  // beforeunload does it too; a path too short to save stays, as the person may.
   useEffect(() => {
     if (!isPathToolActive) return;
-    return () => {
+    const keep = () => {
       const draft = pathDraftRef.current;
-      if (draft) {
-        commitPathDraftRef.current(draft, true);
-      }
+      if (draft) commitPathDraftRef.current(draft, true);
+    };
+    const keepIfLongEnough = () => {
+      const draft = pathDraftRef.current;
+      if (draft) flushSync(() => commitPathDraftRef.current(draft));
+    };
+    window.addEventListener("beforeunload", keepIfLongEnough, true);
+    window.addEventListener("pagehide", keep, true);
+    return () => {
+      window.removeEventListener("beforeunload", keepIfLongEnough, true);
+      window.removeEventListener("pagehide", keep, true);
+      keep();
     };
   }, [activeTool, isPathToolActive]);
 
@@ -6387,6 +6406,11 @@ function PageStrokeOverlay({
       const targetLayerIds = new Set(
         menuTargets.map((annotation) => resolveLayerId(annotation.stroke, layerSnapshot.layers)),
       );
+      // One row pressed is one Undo, however many marks it changed.
+      const saveTogether = (changes: { annotation: AnnotationRecord; stroke: AnnotationStroke }[]) => {
+        if (changes.length === 1) onUpdateAnnotation(changes[0].annotation, changes[0].stroke);
+        else if (changes.length > 1) void onPartialErase(changes, null);
+      };
       const moveToLayerItems: CanvasMenuItem[] =
         layerList.length >= 2
           ? [
@@ -6398,10 +6422,11 @@ function PageStrokeOverlay({
                   label: layer.visible ? layer.name : `${layer.name} (hidden)`,
                   disabled: allLocked || (targetLayerIds.size === 1 && targetLayerIds.has(layer.id)),
                   onSelect: () => {
-                    for (const annotation of menuTargets) {
-                      if (annotation.stroke.locked) continue;
-                      onUpdateAnnotation(annotation, { ...annotation.stroke, layerId: layer.id });
-                    }
+                    saveTogether(
+                      menuTargets
+                        .filter(({ stroke }) => !stroke.locked && resolveLayerId(stroke, layerSnapshot.layers) !== layer.id)
+                        .map((annotation) => ({ annotation, stroke: { ...annotation.stroke, layerId: layer.id } })),
+                    );
                   },
                 })),
               },
@@ -6440,6 +6465,7 @@ function PageStrokeOverlay({
             const fmt = copiedMarkFormatClipboard;
             if (!fmt) return;
             const pageSize = getMarkupPageSize(pageKey);
+            const changes: Parameters<typeof saveTogether>[0] = [];
             for (const annotation of menuTargets) {
               if (annotation.stroke.locked || annotation.stroke.image || annotation.stroke.counter || annotation.stroke.textMarkup) continue;
               const restyled = restyledStroke(
@@ -6456,8 +6482,9 @@ function PageStrokeOverlay({
                 },
                 pageSize,
               );
-              onUpdateAnnotation(annotation, restyled);
+              changes.push({ annotation, stroke: restyled });
             }
+            saveTogether(changes);
           },
         },
         {
@@ -6586,6 +6613,7 @@ function PageStrokeOverlay({
     menuTargets,
     onMarkCommand,
     onNotice,
+    onPartialErase,
     onSelectAnnotation,
     onUpdateAnnotation,
     pageActions,

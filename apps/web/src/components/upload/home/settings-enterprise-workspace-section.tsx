@@ -15,6 +15,7 @@ import { companyInviteIsLive } from "@/lib/company-invite-state";
 import { shortDate } from "@/lib/walkthrough-invites";
 import { Spinner } from "@/components/spinner";
 import { useConfirmDialog } from "@/components/confirm-dialog";
+import { NoteFold } from "@/components/ui/note-fold";
 import { ValueSelect } from "@/components/ui/value-select";
 import { FIELD } from "./home-control-classes";
 import { SettingsBlock } from "./settings-controls";
@@ -219,16 +220,18 @@ export function EnterpriseWorkspaceSection({
       {canManageTeam && openSeats <= 0 ? (
         <p className={NOTE}>{purchaseUiHidden() ? "All seats are taken. Remove someone to invite another person." : "All seats are taken. Remove someone, or add seats from Manage billing."}</p>
       ) : null}
-      {message ? <p role="status" className={NOTE}>{message}</p> : null}
-      {inviteLink ? (
-        <input
-          readOnly
-          value={inviteLink}
-          aria-label="Invite link"
-          onFocus={(event) => event.currentTarget.select()}
-          className={`mb-3 h-[34px] w-full rounded-[6px] bg-[var(--surface-2)] px-2.5 text-[12px] text-[var(--text-3)] ${FIELD}`}
-        />
-      ) : null}
+      <NoteFold note={message}>{(words) => <p role="status" className={NOTE}>{words}</p>}</NoteFold>
+      <NoteFold note={inviteLink}>
+        {(link) => (
+          <input
+            readOnly
+            value={link}
+            aria-label="Invite link"
+            onFocus={(event) => event.currentTarget.select()}
+            className={`mb-3 h-[34px] w-full rounded-[6px] bg-[var(--surface-2)] px-2.5 text-[12px] text-[var(--text-3)] ${FIELD}`}
+          />
+        )}
+      </NoteFold>
 
       <ul className="flex flex-col gap-1.5" aria-label="People in the company">
         {workspace.members.map((member) => {

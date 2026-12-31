@@ -244,7 +244,9 @@ function addNodeChange(walkthroughId: string, nodeId: string, change: NewNodeCha
   const previous: PendingNodeChange = waiting ?? { nodeId, fields: {} };
   if (change.deleted && previous.restore && !previous.restoreSent && !previous.deleteSent) {
     // The delete is on the server and its Undo hasn't gone up yet: deleting
-    // again leaves nothing to send.
+    // again leaves nothing to send. A move that waited with it comes back with
+    // the next Undo, as it does for a delete that went up.
+    if (Object.keys(previous.fields).length > 0) goneWithDelete.set(`${walkthroughId}:${nodeId}`, previous);
     return changeRow(walkthroughId, nodeId, () => null);
   }
   // The first spot and Tag seen are the ones the server had; later changes

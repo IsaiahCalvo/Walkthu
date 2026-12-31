@@ -137,9 +137,9 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     renderToolbar("pen");
     fireEvent.click(screen.getByRole("button", { name: "More settings for Pen" }));
     const sheet = await screen.findByRole("dialog", { name: "Pen settings" });
-    fireEvent.click(within(sheet).getByRole("button", { name: "Set color #22c55e" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Set color Green, #22c55e" }));
     await waitFor(() => expect(getStrokeStyleStore().getState().pen.color).toBe("#22c55e"));
-    expect(within(sheet).getByRole("button", { name: "Set color #22c55e" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(sheet).getByRole("button", { name: "Set color Green, #22c55e" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("picks a width and a line style from the strip's own lists", () => {

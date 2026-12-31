@@ -1,6 +1,9 @@
 "use client";
 
+import { useRef, type CSSProperties } from "react";
 import { SheetSegmented } from "@/vendor/survey-viewer/src/mobile/SheetSegmented.jsx";
+import { slideTab, tabDirection } from "@/vendor/survey-viewer/src/mobile/tabSlide.js";
+import "@/vendor/survey-viewer/src/mobile/phoneDrawers.css";
 import { RailIcon, type RailIconName } from "./floor-rail-icons";
 
 /**
@@ -11,9 +14,24 @@ import { RailIcon, type RailIconName } from "./floor-rail-icons";
  * the state time. No title and no close cross: the sheet closes by a tap
  * outside, a swipe down or Back.
  */
+/**
+ * What a press on a tab does before the tab changes: the sheet's old content
+ * slides away and the new one comes in from the pressed side (Survey's
+ * tabSlide.js). `from` is anything inside the sheet.
+ */
+export function slideSheetTab(from: Element, tabs: ReadonlyArray<string>, was: string, next: string) {
+  const body = from.closest(".phone-sheet")?.querySelector<HTMLElement>(".phone-sheet__body");
+  if (body) slideTab(body, tabDirection(tabs, was, next));
+}
+
+/** What the row tells the line under its tabs (`.phone-tab-line`, phoneDrawers.css). */
+export function tabLineAt(ids: ReadonlyArray<string>, active: string): CSSProperties {
+  return { "--tab-count": ids.length, "--tab-at": Math.max(0, ids.indexOf(active)) } as CSSProperties;
+}
+
 /** The hub's tab row: also the phone workspace sheet's (global-workspace-rail.tsx). */
 export const PHONE_HUB_TAB_ROW =
-  "flex items-center gap-0.5 border-b border-[var(--rule)] px-2 pb-1";
+  "phone-tab-line flex items-center gap-0.5 border-b border-[var(--rule)] px-2 pb-1";
 
 /** One tab of the row: a full finger, its icon over its word. */
 export const PHONE_HUB_TAB_BUTTON =
@@ -28,12 +46,14 @@ export function PhoneHubTabs<Id extends string>({
   activeTab: Id;
   onPick: (id: Id) => void;
 }) {
+  const ids = tabs.map((tab) => tab.id);
   return (
     <div
       role="group"
       aria-label="Document panels"
       data-testid="phone-hub-tabs"
       className={PHONE_HUB_TAB_ROW}
+      style={tabLineAt(ids, activeTab)}
     >
       {tabs.map((tab) => {
         const active = tab.id === activeTab;
@@ -44,7 +64,11 @@ export function PhoneHubTabs<Id extends string>({
             data-testid={`phone-hub-tab-${tab.id}`}
             aria-label={tab.label}
             aria-pressed={active}
-            onClick={() => onPick(tab.id)}
+            onClick={(event) => {
+              if (active) return;
+              slideSheetTab(event.currentTarget, ids, activeTab, tab.id);
+              onPick(tab.id);
+            }}
             className={PHONE_HUB_TAB_BUTTON}
           >
             <RailIcon name={tab.icon} size={22} color="currentColor" />
@@ -73,8 +97,9 @@ export function PhoneAnnotationViews({
   counts: Record<AnnotationView, number>;
   onPick: (view: AnnotationView) => void;
 }) {
+  const rowRef = useRef<HTMLDivElement>(null);
   return (
-    <div className="phone-annotation-views flex-none px-4 pt-2">
+    <div ref={rowRef} className="phone-annotation-views flex-none px-4 pt-2">
       <SheetSegmented
         kind="tab"
         ariaLabel="Annotations"
@@ -88,7 +113,10 @@ export function PhoneAnnotationViews({
             </>
           ),
         }))}
-        onChange={onPick}
+        onChange={(next: AnnotationView) => {
+          if (rowRef.current) slideSheetTab(rowRef.current, ["markups", "comments"], view, next);
+          onPick(next);
+        }}
       />
     </div>
   );

@@ -39,6 +39,7 @@
 import { followersLookNow } from "./follow-frames";
 import { canGlide } from "./layout-glide";
 import { EASE_OUT, MOTION_MS } from "./motion";
+import { isWebKit } from "../vendor/survey-viewer/src/utils/motion.js";
 
 export const PANEL_GLIDE_ID = "panel-glide";
 export const PANEL_FOLLOW_ID = "panel-glide-follow";
@@ -317,7 +318,8 @@ function shareLayerStart(layer: HTMLElement, cards: HTMLElement[]) {
   const lead = runningGlide(layer);
   if (!lead || !cards.length) return;
   const now = document.timeline?.currentTime;
-  if (lead.startTime == null && lead.playState !== "idle" && now != null) lead.startTime = now;
+  // A held one (Safari, installFirstFrames) is let go with everything else.
+  if (lead.startTime == null && (lead.playState === "running" || lead.playState === "finished") && now != null) lead.startTime = now;
   const align = () => {
     if (lead.playState === "idle" || lead.startTime == null) return;
     cards.forEach((card) => {
@@ -441,6 +443,11 @@ function glideLayer(layer: HTMLElement, before: Rect, clock: Clock | null = null
   ]);
   if (clock && anim) anim.startTime = clock.startTime;
 }
+
+/** Safari has no `overflow-clip-margin`: there the column stops clipping for
+ * the glide, or the drawing stood cut off at the panel's far edge until the
+ * panel got there. The drawing's own box still clips it. */
+const clipMarginWorks = () => typeof CSS === "undefined" || CSS.supports("overflow-clip-margin", "1px");
 
 const hostTimers = new WeakMap<HTMLElement, number>();
 
@@ -613,7 +620,8 @@ export function beginPanelGlide(scope: HTMLElement | null | undefined): PanelGli
 
       if (reach >= 0.5) {
         scope.querySelectorAll<HTMLElement>(HOST).forEach((host) => {
-          holdOpen(host, "overflowClipMargin", `${Math.ceil(reach)}px`);
+          if (clipMarginWorks()) holdOpen(host, "overflowClipMargin", `${Math.ceil(reach)}px`);
+          else holdOpen(host, "overflow", "visible");
         });
         scope.querySelectorAll<HTMLElement>(UNCLIP).forEach((row) => {
           if (row.scrollWidth <= row.clientWidth + 1 && row.scrollLeft === 0) {
@@ -639,10 +647,12 @@ const guarded = new Set<number>();
  * a slow computer, and the glide's clock ran on under it: the page stood still,
  * then leapt most of its way (KAL-1054). A frame that came late now counts as
  * one frame, for every part alike, so they stay together. Survey's own glides
- * do the same (PdfjsViewerContainer, stallSafe).
+ * do the same (PdfjsViewerContainer, stallSafe). Safari is left alone: it draws
+ * a slide while the page is busy, so setting it back would show as a hop, and
+ * its first frames are held by installFirstFrames.
  */
 export function keepGlideThroughStalls(startedAt: number) {
-  if (typeof requestAnimationFrame !== "function" || guarded.has(startedAt)) return;
+  if (typeof requestAnimationFrame !== "function" || guarded.has(startedAt) || isWebKit()) return;
   if (typeof document.getAnimations !== "function") return;
   guarded.add(startedAt);
   let start = startedAt;

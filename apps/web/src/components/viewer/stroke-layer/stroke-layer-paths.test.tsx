@@ -257,6 +257,16 @@ describe("StrokeLayer polyline and polygon", () => {
     expect(document.querySelectorAll("[data-path-corner]")).toHaveLength(2);
   });
 
+  it("keeps an open path when the page is loaded again or closed", async () => {
+    const svg = await renderLayer("shape-polyline");
+    click(svg, 100, 100);
+    click(svg, 400, 100);
+    fireEvent(window, new Event("beforeunload"));
+    fireEvent(window, new Event("pagehide"));
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    expect(createAnnotationAction.mock.calls[0]![0].stroke.shape).toEqual({ kind: "polyline" });
+  });
+
   it("keeps an open path when the user switches tools", async () => {
     const svg = await renderLayer("shape-polyline");
     click(svg, 100, 100);

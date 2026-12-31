@@ -156,7 +156,7 @@ describe("StrokeLayer drawn opacity (suite-match)", () => {
     expect(input.stroke.opacity).toBe(0.75);
   });
 
-  it("saves a polygon at its Border opacity, and a polyline at 100%", async () => {
+  it("saves a polygon at its Border opacity, and a polyline at its Opacity", async () => {
     flags.add("suite-match");
     getStrokeStyleStore().setToolStyle("shape-polygon", { opacity: 0.25 });
     let svg = await mount("shape-polygon");
@@ -175,7 +175,7 @@ describe("StrokeLayer drawn opacity (suite-match)", () => {
     click(svg, 400, 100);
     click(svg, 400, 100);
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
-    expect(createAnnotationAction.mock.calls[0]![0].stroke.opacity).toBe(1);
+    expect(createAnnotationAction.mock.calls[0]![0].stroke.opacity).toBe(0.25);
     getStrokeStyleStore().setToolStyle("shape-polyline", { opacity: 1 });
   });
 

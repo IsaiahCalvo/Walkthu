@@ -8,10 +8,12 @@ import { SpaApp } from "./SpaApp";
 import { installAndroidCameraAsk } from "./lib/android-camera-ask";
 import { hearBack } from "./lib/back-layer";
 import { installMenuExits } from "./lib/exit-copy";
+import { finishTypingOnLeave } from "./lib/finish-typing";
 import { installInputKindTracker } from "./lib/input-kind";
 import { restoreHomePage } from "./lib/last-home-page";
 import { installLiftMove } from "./lib/lift-move";
 import { installStrayFileDropGuard } from "./vendor/survey-viewer/src/utils/fileDrop.js";
+import { installFirstFrames } from "./vendor/survey-viewer/src/utils/safariFirstFrames.js";
 import { redirectLegacySpa } from "./lib/legacy-domain-redirect";
 import { adoptNativeShellSession, inNativeShell, lateNativeShell } from "./lib/native-shell-session";
 import { installNativeShellWindow } from "./lib/native-shell-window";
@@ -40,8 +42,10 @@ function renderInNativeShell() {
 
 if (!redirectLegacySpa(window)) {
   installLiftMove();
+  finishTypingOnLeave();
   installInputKindTracker();
   installMenuExits();
+  installFirstFrames(window);
   hearBack();
   installStrayFileDropGuard(window);
   restoreHomePage(window);

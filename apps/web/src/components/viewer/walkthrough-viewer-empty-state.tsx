@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { BUTTON_PRIMARY } from "@/components/upload/home/home-control-classes";
 import { uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
 import { useIsReadonly, useViewerMode } from "./viewer-mode";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 type WalkthroughViewerEmptyStateProps = {
   walkthroughId: string;
@@ -73,7 +74,7 @@ export function WalkthroughViewerEmptyState({
             onClick={() => fileRef.current?.click()}
             className={BUTTON_PRIMARY}
           >
-            {uploading ? "Preparing plan…" : "Add plan"}
+            <BusyLabel busy={uploading} doing="Preparing plan…">Add plan</BusyLabel>
           </button>
           {error ? (
             <p role="alert" className="mt-3 text-[12px] text-[var(--danger-text)]">

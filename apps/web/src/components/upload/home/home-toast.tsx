@@ -14,6 +14,7 @@ import { StackedToast } from "@/components/toast-stack";
 import { TOAST, TOAST_ACTION, TOAST_ERROR, TOAST_WARN } from "@/components/toast-look";
 import { MOTION_MS, TOAST_DURATION_MS } from "@/lib/motion";
 import { showToast as showOnAnyScreen } from "@/vendor/survey-viewer/src/utils/toast.js";
+import { afterExit } from "@/vendor/survey-viewer/src/utils/safariFirstFrames.js";
 
 export type HomeToastInput = {
   text: string;
@@ -197,8 +198,7 @@ function HomeToastRow({
   // Gone from the list once its exit has played.
   useEffect(() => {
     if (!entry.closing) return;
-    const timer = window.setTimeout(() => onGone(entry.id), MOTION_MS.toastExit);
-    return () => window.clearTimeout(timer);
+    return afterExit(() => onGone(entry.id), MOTION_MS.toastExit);
   }, [entry.closing, entry.id, onGone]);
 
   const link = entry.undo ? { label: "Undo", onClick: entry.undo } : entry.action;

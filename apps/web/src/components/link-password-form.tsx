@@ -4,6 +4,7 @@ import { useState } from "react";
 import { buttonClass, FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import { LINK_PASSWORD_MAX, linkPasswordMessage, type LinkPasswordStatus } from "@/lib/link-password";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 export const LINK_CARD = "w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6";
 
@@ -60,7 +61,7 @@ export function LinkPasswordForm({
       {error ? <p role="alert" className="mt-3 text-[13px] text-[var(--danger-text)]">{error}</p> : null}
       <div className="mt-5">
         <button type="submit" disabled={busy} data-tone="accent" className={buttonClass("primary", "md")}>
-          {busy ? "Opening…" : "Open"}
+          <BusyLabel busy={busy} doing="Opening…">Open</BusyLabel>
         </button>
       </div>
     </form>

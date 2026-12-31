@@ -28,6 +28,7 @@ import ListItemContextMenu from "@/vendor/survey-viewer/src/components/ListItemC
 import SectionIconButton from "@/vendor/survey-viewer/src/components/SectionIconButton";
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
 import { PinKindGlyph } from "@/vendor/survey-viewer/src/components/pins/PinGlyphs";
+import { useListGlide } from "@/vendor/survey-viewer/src/utils/listGlide.js";
 import { listMenuPointFrom } from "@/vendor/survey-viewer/src/utils/listContextMenu";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import "@/vendor/survey-viewer/src/sidebar/CommentsPanel.css";
@@ -267,6 +268,7 @@ function CommentItem({ comment, people, peopleById, mine, canWrite, onReply, onR
     <div
       className={`comments-item${editing ? " is-editing" : ""}`}
       data-comment-id={id}
+      data-held-menu=""
       onContextMenu={(event) => {
         const point = editing ? null : listMenuPointFrom(event);
         if (point) setMenuPoint(point);
@@ -445,6 +447,11 @@ export function CommentsPanel({
   const [pendingRequest, setPendingRequest] = useState<OpenCommentsRequest | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const shown = view === "resolved" ? lists.resolved : lists.open;
+  useListGlide(
+    listRef,
+    `${shown.map((thread) => `${thread.id}:${thread.replies.length}`).join()} ${Boolean(draft)} ${replyingTo}`,
+    `${walkthroughId} ${view}`,
+  );
   const activeEntry = (activePageKey ? sheetByKey.get(activePageKey) : null) ?? entries[0] ?? null;
 
   useEffect(() => {
@@ -625,6 +632,7 @@ export function CommentsPanel({
       <div
         key={thread.id}
         data-thread-id={thread.id}
+        data-glide={thread.id}
         className={`comments-thread${inThread(thread, highlightId) ? " is-highlighted" : ""}${activeThreadId === thread.id ? " is-active" : ""}${root.resolvedAt ? " is-resolved" : ""}`}
         onClick={(event) => {
           if ((event.target as HTMLElement).closest("button, textarea, input, a, [role='listbox'], [role='alertdialog']")) return;
@@ -697,7 +705,7 @@ export function CommentsPanel({
       <div className="comments-panel app-scrollbar" data-testid="comments-panel" ref={listRef}>
         {newButton}
         {threads.length > 0 ? (
-          <div className="comments-filter" role="group" aria-label="Show threads">
+          <div className="comments-filter" data-glide="filter" role="group" aria-label="Show threads">
             {(
               [
                 ["open", "Open", lists.open.length],
@@ -721,7 +729,7 @@ export function CommentsPanel({
           </div>
         ) : null}
         {draft && draftTarget ? (
-          <div className="comments-thread comments-thread--draft">
+          <div className="comments-thread comments-thread--draft" data-glide="draft">
             <div className="comments-thread__target">
               <Glyph name={draftTarget.icon ?? "pages"} size={13} />
               <span>{draftTarget.label}</span>

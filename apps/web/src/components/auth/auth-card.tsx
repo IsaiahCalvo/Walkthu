@@ -11,7 +11,8 @@ import {
   signUpAction,
 } from "@/app/auth/actions";
 import { Spinner } from "@/components/spinner";
-import { enabledOAuthProviders, OAUTH_PROVIDER_LABELS, type OAuthProvider } from "@/lib/auth-redirect";
+import { authCallbackUrl, enabledOAuthProviders, OAUTH_PROVIDER_LABELS, type OAuthProvider } from "@/lib/auth-redirect";
+import { addDesktopReturn } from "@/lib/desktop/desktop-app";
 import Link from "@/lib/web-runtime/link";
 import { formatAuthActionError } from "./auth-action-error";
 import {
@@ -305,6 +306,9 @@ export function AuthForms({
       try {
         // It ends by leaving this page, so the spinner stays up until the
         // next page takes over.
+        if (action === signInWithOAuthAction || action === signInWithCompanyAction) {
+          await addDesktopReturn(formData, authCallbackUrl(window.location.origin, next === "/" ? undefined : next));
+        }
         await action(formData);
       } catch (caught) {
         console.error("[auth] Form action failed:", caught);

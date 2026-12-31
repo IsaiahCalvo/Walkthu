@@ -82,6 +82,7 @@ import { useKeptWhileLeaving } from "./home/home-popover";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { homeViewCounts, type HomeView } from "./home/home-views";
 import { labelCounts, useHomeLabels } from "./home/home-labels";
+import { askedView, parseHomeSection, viewTaken } from "./home/early-pick";
 import { EMPTY_HOME_FILTER, pickRailLabel, railLabel, type HomeFilter } from "./home/home-filter-model";
 import { ArchivePanel } from "./home/archive-panel";
 import { SendToAppDialog } from "@/components/viewer/send-to-app-dialog";
@@ -134,15 +135,6 @@ const homeSurface: CSSProperties = {
   background: "var(--paper)",
   color: "var(--ink)",
 };
-
-function parseHomeSection(
-  value: string | null | undefined,
-): HomeSection | null {
-  if (value === "projects" || value === "settings" || value === "templates" || value === "library" || value === "home" || value === "archive") {
-    return value;
-  }
-  return null;
-}
 
 function parseSettingsSection(value: string | null | undefined): SettingsSection | null {
   if (
@@ -248,7 +240,9 @@ function HomeTab({
   // Bumped when Home changed documents, so a server search asks again.
   const [searchRefresh, setSearchRefresh] = useState(0);
   // All files, Shared by me or Shared with me (the side menu's Documents fold).
-  const [homeView, setHomeView] = useState<HomeView>("all");
+  // One pressed while Home still loaded is the one it opens on.
+  const [homeView, setHomeView] = useState<HomeView>(askedView);
+  useEffect(viewTaken, []);
   // Filter's Project, Labels and Edited (KAL-907 round 4); the rail's
   // Labels group picks a label through it.
   const [homeFilter, setHomeFilter] = useState<HomeFilter>(EMPTY_HOME_FILTER);

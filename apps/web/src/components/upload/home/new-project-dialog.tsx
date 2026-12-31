@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { DIALOG_INPUT, DIALOG_LABEL, buttonClass } from "@/components/dialog-look";
-import { Spinner } from "@/components/spinner";
 import { createSuiteProject } from "@/lib/suite/project-client";
 import { PROJECT_NAME_MAX, type ProjectEntry } from "@/lib/suite/project-types";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
@@ -10,6 +9,7 @@ import { projectNameProblem } from "@/vendor/survey-home/home/projectNameRules.j
 import { ICON_BUTTON } from "./home-control-classes";
 import { HomeDialog } from "./home-dialog";
 import { HomeIcon } from "./home-icons";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 const isPdf = (file: File) => file.type === "application/pdf" || /\.pdf$/i.test(file.name);
 
@@ -52,8 +52,7 @@ export function NewProjectDialog({ onClose, onCreated }: {
         <>
           <button type="button" className={buttonClass("ghost")} disabled={busy} onClick={onClose}>Cancel</button>
           <button type="submit" className={buttonClass("primary")} disabled={busy || !name.trim()} aria-busy={busy || undefined}>
-            {busy ? <Spinner size={11} /> : null}
-            {busy ? "Creating project…" : "Create project"}
+            <BusyLabel busy={busy} doing="Creating project…">Create project</BusyLabel>
           </button>
         </>
       }

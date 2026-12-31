@@ -29,7 +29,18 @@ async function keepFiles() {
 }
 
 if (process.isMainFrame) {
-  contextBridge.exposeInMainWorld("kalvoeDesktop", { platform: process.platform });
+  contextBridge.exposeInMainWorld("kalvoeDesktop", {
+    platform: process.platform,
+    // KAL-1078: Google signs nobody in inside an app's window, so a sign-in opens in the person's browser.
+    /** Before the page leaves for a sign-in: the address to give as its way back. The answer then opens `backPage`. */
+    signInReturn: (backPage) => ipcRenderer.invoke("sign-in-return", String(backPage)),
+    /** OneDrive and Google Drive: `start` gives the way back, `open` the answer ({ result, code }), or null when it was stopped. */
+    drive: {
+      start: () => ipcRenderer.invoke("drive-start"),
+      open: (url) => ipcRenderer.invoke("drive-open", String(url)),
+      cancel: () => ipcRenderer.send("drive-cancel"),
+    },
+  });
 
   const origin = process.argv.find((arg) => arg.startsWith("--app-origin="))?.slice("--app-origin=".length);
   if (origin === location.origin && navigator.serviceWorker) {

@@ -84,7 +84,9 @@ describe("ManageAccountSection", () => {
           <p>{templateLimitWords(1)}</p>
         </>,
       );
-      expect(screen.getByTestId("native-plan-status").textContent).toMatch(/^\w+ planCurrent plan$/);
+      expect(screen.getByTestId("native-plan-status").textContent).toMatch(/^\w+ planCurrent plan/);
+      // It says what the plan has; a developer account has no list.
+      expect(screen.queryAllByRole("listitem").length > 0).toBe(accountPlan !== "developer");
       expect(screen.getByText("You\u2019ve reached the limit of 1 template on the Free plan.")).not.toBeNull();
       expect(container.textContent).not.toMatch(/\$|upgrade|billing|pricing|checkout|per month|\/mo/i);
     } finally {

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Sign in</title>
+<style>
+/* What the window shows while a sign-in is open in the person's own browser
+   (KAL-1078, main.cjs). The suite's greys (docs/suite/SUITE-RULES.md). The two
+   buttons are links that main.cjs catches. The same text in Walkthru and Plot. */
+:root{color-scheme:dark;--ground:#131315;--panel:#1c1c1e;--raised:#242426;--raised-2:#2c2c2f;--pressed:#131315;--line:#2c2c2f;--text:#e8e7e2;--text-2:#d2d1cc;--focus:#4a90e2}
+:root[data-theme="light"]{color-scheme:light;--ground:#f4f4f6;--panel:#fff;--raised:#f5f5f5;--raised-2:#ebebeb;--pressed:#e0e0e0;--line:#ececec;--text:#131313;--text-2:#4b4b4b}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--ground);color:var(--text-2);font:400 14px/1.5 Geist,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:none}
+main{width:100%;max-width:400px;padding:28px 24px 24px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:center}
+h1{margin:0 0 6px;font-size:18px;font-weight:600;color:var(--text)}
+p{margin:0}
+nav{display:flex;gap:8px;margin-top:20px}
+a{flex:1;padding:8px 12px;border-radius:6px;background:var(--raised);color:var(--text);font-size:13px;font-weight:500;line-height:20px;text-decoration:none;cursor:pointer;-webkit-user-drag:none;transition:background-color 150ms cubic-bezier(0.33,1,0.68,1)}
+a:hover{background:var(--raised-2)}
+a:active{background:var(--pressed);transition:none}
+a:focus{outline:none}
+a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){a{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Finish in your browser</h1>
+  <p role="status">The sign-in page is open there. This window goes on by itself when you are done.</p>
+  <nav><a href="?do=again">Open it again</a><a href="?do=cancel">Cancel</a></nav>
+</main>
+<script>
+var from = new URLSearchParams(location.search);
+if (from.get('look') === 'light') document.documentElement.dataset.theme = 'light';
+document.title = from.get('app') || document.title;
+document.querySelectorAll('a').forEach(function (a) { a.search = '?do=' + a.search.slice(4) + '&look=' + (from.get('look') || '') + '&app=' + encodeURIComponent(from.get('app') || ''); });
+</script>
+</body>
+</html>

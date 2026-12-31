@@ -22,7 +22,6 @@ import {
   SHEET_EASE,
   SHEET_OPEN_MS,
   SHEET_SLOP_PX,
-  SHEET_SWAP_MS,
   SHEET_VELOCITY_STALE_MS,
   chooseRelease,
   commitTypingIn,
@@ -55,8 +54,8 @@ export { SHEET_DISMISS_DY, SHEET_DISMISS_VY, releaseOutcome };
  *  - A browse sheet (`expandable`) has Survey's two heights: Standard
  *    (448px) and Full. A pull up goes to Full, typing in it goes to Full, and
  *    from Full a swipe down steps to Standard; the next one closes.
- *  - A sheet that holds several panels (`contentKey`) stays put when the
- *    panel changes and fades the new one through.
+ *  - A sheet that holds several panels stays put when its tab changes, and the
+ *    panel slides in from the pressed side (viewer/phone-hub-tabs.tsx).
  *  - A dimmed backdrop stands behind it: a tap there closes it.
  *  - Closing it first ends the typing in it, so a field that saves when you
  *    leave it keeps what you typed (Survey KAL-461).
@@ -128,7 +127,6 @@ export function PhoneSheet({
   footer,
   tall = false,
   expandable = false,
-  contentKey,
   closeLabel,
   keepMounted = false,
   head,
@@ -154,8 +152,6 @@ export function PhoneSheet({
   tall?: boolean;
   /** A browse panel: Survey's two heights, Standard and Full. */
   expandable?: boolean;
-  /** Which panel it shows, for a sheet that holds several: a new one fades through. */
-  contentKey?: string;
   /** The cross's name; "Close <label>" by default. */
   closeLabel?: string;
   /** Stays in the page while shut (hidden and inert), so its panels keep their state and listeners. */
@@ -442,17 +438,6 @@ export function PhoneSheet({
       viewport?.removeEventListener("resize", reveal);
     };
   }, [mounted, expandable, goTo]);
-
-  // A new panel in the same sheet: it stays where it is and the content
-  // fades through (Survey's PANEL TO PANEL).
-  const keyRef = useRef(contentKey);
-  useLayoutEffect(() => {
-    if (keyRef.current === contentKey) return;
-    keyRef.current = contentKey;
-    const body = bodyRef.current;
-    if (!body || phase !== "open" || prefersReducedMotion() || typeof body.animate !== "function") return;
-    body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SHEET_SWAP_MS, easing: "ease-out" });
-  }, [contentKey, phase]);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.defaultPrevented) return;

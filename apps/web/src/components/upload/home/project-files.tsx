@@ -36,6 +36,7 @@ import { useDocumentActions, type DocumentRef } from "./use-document-actions";
 import { RowPictureHeight, RowPictureMaxWidth } from "../row-picture-height";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import { lockedReason } from "@/lib/walkthrough-lock-copy";
+import { useListGlide } from "@/vendor/survey-viewer/src/utils/listGlide.js";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export const NEED_EDIT = "You need edit access to this project.";
@@ -50,8 +51,10 @@ export function ownerOf(entry: ProjectAsset, documentsById?: ReadonlyMap<string,
   return entry.ownerId ?? documentsById?.get(entry.id)?.owner_id;
 }
 
+// In a narrow pane (an upright tablet) the owner is a face alone and the columns
+// close up, as Survey's: the fixed ones left the name no room at all.
 const FILE_GRID =
-  "grid grid-cols-[24px_40px_minmax(0,1fr)_90px_90px_28px] items-center gap-3 px-2.5 phone:grid-cols-[40px_minmax(0,1fr)_44px]";
+  "grid grid-cols-[24px_40px_minmax(0,1fr)_90px_90px_28px] items-center gap-3 px-2.5 @max-[480px]:grid-cols-[24px_32px_minmax(0,1fr)_36px_52px_28px] @max-[480px]:gap-x-2 phone:grid-cols-[40px_minmax(0,1fr)_44px]";
 
 /**
  * The picked project's Walkthru documents, as Survey lists a project's files
@@ -114,6 +117,7 @@ export function ProjectFiles({
   const entryIds = useMemo(() => entries.map(({ id }) => id), [entries]);
   const actions = useDocumentActions({ onChanged, showToast: toast.show, listedIds: entryIds });
   const phone = useHomePhone();
+  const sectionRef = useRef<HTMLElement>(null);
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
   const [moveTarget, setMoveTarget] = useState<{ docs: DocumentRef[]; mode: ProjectChangeMode } | null>(null);
@@ -128,6 +132,7 @@ export function ProjectFiles({
     [entries, actions.hiddenIds],
   );
   const shownIds = useMemo(() => shown.map(({ id }) => id), [shown]);
+  useListGlide(sectionRef, shownIds.join(), `${project.id} ${search?.query ?? ""} ${view}`);
   const picked = shown.filter(({ id }) => selected.has(id));
   useEffect(() => {
     setSelected((prev) => pruneSelection(prev, shownIds));
@@ -150,7 +155,6 @@ export function ProjectFiles({
     onPicking?.(selecting ? picked.length : null);
   }, [onPicking, selecting, picked.length]);
   useEffect(() => () => onPicking?.(null), [onPicking]);
-  const sectionRef = useRef<HTMLElement>(null);
   const shownIdsRef = useRef(shownIds);
   useEffect(() => {
     shownIdsRef.current = shownIds;
@@ -367,8 +371,9 @@ export function ProjectFiles({
             return (
               <li
                 key={entry.id}
+                data-glide={entry.id}
                 className={`home-tile group ${isPicked ? "is-selected" : ""}`}
-                onContextMenu={selectMode ? undefined : (event) => {
+                data-held-menu="" onContextMenu={selectMode ? undefined : (event) => {
                   event.preventDefault();
                   rowMenu.open(entry, { x: event.clientX, y: event.clientY, touch: false });
                 }}
@@ -401,7 +406,7 @@ export function ProjectFiles({
           })}
         </ul>
       ) : shown.length ? (
-        <div className="min-w-0">
+        <div className="@container min-w-0">
           <div role="presentation" className={`${FILE_GRID} pb-1.5 text-[11px] leading-[1.4] text-[var(--ink-muted)] phone:hidden!`} data-testid="project-documents-head">
             <span />
             <span />
@@ -421,7 +426,7 @@ export function ProjectFiles({
               const dragging = draggingIds.has(entry.id);
               const owner = ownerFace(entry);
               return (
-                <li key={entry.id} className="home-file-row relative">
+                <li key={entry.id} data-glide={entry.id} className="home-file-row relative">
                   <SwipeActionsRow
                     disabled={!phone || selectMode}
                     actions={swipeActions(entry)}
@@ -429,7 +434,7 @@ export function ProjectFiles({
                   >
                     <div
                       className="group relative grid"
-                      onContextMenu={selectMode ? undefined : (event) => {
+                      data-held-menu="" onContextMenu={selectMode ? undefined : (event) => {
                         event.preventDefault();
                         rowMenu.open(entry, { x: event.clientX, y: event.clientY, touch: false });
                       }}
@@ -441,7 +446,7 @@ export function ProjectFiles({
                         aria-label={name}
                         onClick={onRowClick(entry)}
                         {...dragProps(entry)}
-                        className={`${FILE_GRID} h-[42px] w-full cursor-pointer rounded-[6px] text-left text-[12px] text-[var(--ink)] transition-[background-color,opacity] duration-[var(--motion-state)] ease-[var(--ease-state)] phone:h-auto phone:min-h-[52px] [&_img]:pointer-events-none`}
+                        className={`${FILE_GRID} min-h-[42px] w-full cursor-pointer rounded-[6px] text-left text-[12px] text-[var(--ink)] transition-[background-color,opacity] duration-[var(--motion-state)] ease-[var(--ease-state)] phone:h-auto phone:min-h-[52px] [&_img]:pointer-events-none`}
                         style={{ background: isPicked ? "var(--bg-elev-3)" : undefined, opacity: dragging ? 0.5 : undefined }}
                       >
                         {/* Survey's handle column, so the names here and in the other apps' files below line up. */}
@@ -455,7 +460,7 @@ export function ProjectFiles({
                         </span>
                         <span className="min-w-0">
                           <span className="flex min-w-0 items-center">
-                            <span className="truncate leading-[16px] phone:text-[13px] phone:font-semibold">{name}</span>
+                            <span className="line-clamp-2 min-w-0 leading-[16px] [overflow-wrap:anywhere] phone:text-[13px] phone:font-semibold">{name}</span>
                             {doc?.lock ? <LockedBadge lock={doc.lock} className="ml-1.5 phone:hidden" /> : null}
                             {offlineCopies.get(entry.id) === "kept" ? <OfflineBadge className="ml-1.5 phone:hidden" /> : null}
                           </span>
@@ -473,7 +478,7 @@ export function ProjectFiles({
                                 className="grid h-[18px] w-[18px] flex-none place-items-center rounded-full text-[7.6px] font-semibold"
                                 style={{ background: owner.fill, color: owner.ink }}
                               >{owner.initials}</span>
-                              <span className="truncate text-[11px] text-[var(--ink-muted)]">{owner.first}</span>
+                              <span className="truncate text-[11px] text-[var(--ink-muted)] @max-[480px]:hidden">{owner.first}</span>
                             </>
                           ) : <span className="text-[11px] text-[var(--ink-muted)]">—</span>}
                         </span>

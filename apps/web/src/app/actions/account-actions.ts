@@ -2,6 +2,7 @@
 
 import { accountNameFromMetadata, accountNameMetadata } from "@/lib/account-name";
 import { revalidatePath } from "next/cache";
+import { getMonthlyCloudTranscriptionQuota } from "@/lib/cloud-transcription-quota";
 import { getDailyCloudTranscriptionQuota, type PaidAiGuardSupabase } from "@/lib/paid-ai-guard";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
@@ -34,15 +35,25 @@ import { dbErrorReason } from "@/lib/db-error-reason";
 // already shown on shares; reads come back via `getCurrentUserProfile`.
 // ---------------------------------------------------------------------------
 
-export async function getDailyCloudTranscriptionQuotaAction() {
+/** The cloud minutes left, by whichever limit runs out first: the plan's month
+ * or the last 24 hours. Free has 60 minutes a month, so "180 of 180 minutes
+ * left" was more than the plan gives. */
+export async function getCloudTranscriptionQuotaAction() {
   const user = await requireUser();
   if (!canUseCloudTranscription(user.accountPlan)) return null;
   const supabase = await createClient();
-  const quota = await getDailyCloudTranscriptionQuota({
-    supabase: supabase as unknown as PaidAiGuardSupabase,
-    ownerId: user.id,
-  });
-  return quota.ok ? { remainingSeconds: Math.max(0, quota.availableSeconds), limitSeconds: quota.limitSeconds } : null;
+  const [day, month] = await Promise.all([
+    getDailyCloudTranscriptionQuota({ supabase: supabase as unknown as PaidAiGuardSupabase, ownerId: user.id }),
+    getMonthlyCloudTranscriptionQuota({ supabase, userId: user.id, billingPlanId: user.billingPlanId ?? "free" }),
+  ]);
+  if (!day.ok || (month && !month.ok)) return null;
+  const byMonth = month !== null && month.availableSeconds <= day.availableSeconds;
+  const quota = byMonth ? month : day;
+  return {
+    per: byMonth ? ("month" as const) : ("day" as const),
+    remainingSeconds: Math.max(0, quota.availableSeconds),
+    limitSeconds: quota.limitSeconds,
+  };
 }
 
 /** What the account has used of its plan, counted the way the upload, template

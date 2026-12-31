@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { useCallback } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ANNOTATION_HISTORY_LIMITS } from "./annotation-history";
@@ -286,7 +287,12 @@ describe("useUndoStack", () => {
       });
       const { result } = renderHook(() => {
         const gate = useAnnotationMutationGate();
-        return { gate, history: useUndoStack({ walkthroughId: "walk-1", ownsActiveViewer: true, apply, mutationGate: gate }) };
+        const shownUndone = useCallback((saved: { undo: { name: string } }) => (undone: boolean) =>
+          void log.push(`${undone ? "hide" : "show"} ${saved.undo.name}`), []);
+        return {
+          gate,
+          history: useUndoStack({ walkthroughId: "walk-1", ownsActiveViewer: true, apply, mutationGate: gate, shownUndone }),
+        };
       });
       const { gate } = result.current;
       /** Draws a mark: gives what the server's answer does. */
@@ -335,6 +341,85 @@ describe("useUndoStack", () => {
       await second();
       await settle();
       expect(log.filter((line) => line.startsWith("undo"))).toEqual(["undo b", "undo a"]);
+    });
+
+    it("and shows the steps before it at once too, each once", async () => {
+      const { draw, press, log } = setUp();
+      await draw("a")();
+      await draw("b")();
+      await settle();
+      log.length = 0;
+      const third = draw("c");
+      press("undo");
+      press("undo");
+      press("undo");
+      press("undo");
+      expect(log).toEqual(["hide c", "hide b", "hide a"]);
+      press("redo");
+      press("redo");
+      expect(log.slice(3)).toEqual(["show a"]);
+      await third();
+      await settle();
+      expect(log.filter((line) => line.startsWith("undo"))).toEqual(["undo c", "undo b", "undo a"]);
+    });
+
+    it("and a Node moved after the presses is left alone", async () => {
+      const { draw, press, log, result } = setUp();
+      await draw("a")();
+      await settle();
+      const second = draw("b");
+      press("undo");
+      press("undo");
+      act(() => result.current.history.commit(step("node"), { ignoreMutationGate: true, apart: true }));
+      await second();
+      await settle();
+      expect(log.filter((line) => line.startsWith("undo"))).toEqual(["undo b", "undo a"]);
+      press("undo");
+      await settle();
+      expect(log.at(-1)).toBe("undo node");
+    });
+
+    it("and one more press, after a Node was moved, takes back the Node", async () => {
+      const { draw, press, log, result } = setUp();
+      await draw("a")();
+      await settle();
+      const second = draw("b");
+      press("undo");
+      act(() => result.current.history.commit(step("node"), { ignoreMutationGate: true, apart: true }));
+      press("undo");
+      await second();
+      await settle();
+      expect(log.filter((line) => line.startsWith("undo"))).toEqual(["undo b", "undo node"]);
+    });
+
+    it("and a Node moved after the presses can be undone when the save failed", async () => {
+      const { draw, press, log, result } = setUp();
+      const first = draw("a");
+      press("undo");
+      act(() => result.current.history.commit(step("node"), { ignoreMutationGate: true, apart: true }));
+      await first(false);
+      await settle();
+      expect(log.filter((line) => line.startsWith("undo"))).toEqual([]);
+      expect(result.current.history.canUndo).toBe(true);
+    });
+
+    it("and still counts right when a save is answered between two presses", async () => {
+      const { draw, press, log } = setUp();
+      await draw("a")();
+      await settle();
+      const second = draw("b");
+      const third = draw("c");
+      press("undo");
+      press("undo");
+      await second();
+      await settle();
+      press("undo");
+      expect(log.filter((line) => line.startsWith("hide"))).toEqual(["hide c", "hide b", "hide a"]);
+      await third();
+      await settle();
+      expect(log.filter((line) => line.startsWith("undo"))).toEqual(["undo c", "undo b", "undo a"]);
+      const left = log.filter((line) => /^(hide|show)/.test(line)).map((line) => line.slice(5));
+      expect(left.sort()).toEqual(["a", "a", "b", "b", "c", "c"]);
     });
 
     it("and a Redo puts the mark back before the save is done", async () => {

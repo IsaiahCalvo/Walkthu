@@ -63,6 +63,18 @@ export function historyCommandForCreate(
   };
 }
 
+/** How the marks of a step were before it, by the id they are saved under. Null: not there yet. */
+export function marksBeforeStep({ undo }: AnnotationHistoryMutationCommand): Map<string, AnnotationRecord | null> {
+  return new Map(undo.changes.map(({ annotation, operation }) => [
+    operation.annotationId,
+    operation.type === "delete"
+      ? null
+      : operation.type === "update"
+        ? { ...annotation, stroke: operation.stroke }
+        : annotation,
+  ]));
+}
+
 /**
  * Two steps of new marks as one, so taking back a big paste sends 50 marks at
  * a time. Null when the server would not take them together.

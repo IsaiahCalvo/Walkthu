@@ -72,7 +72,8 @@ describe("AccountSection account deletion", () => {
     // The page is asked for again only once the sign-in token holds the save.
     expect(refreshSession).toHaveBeenCalledTimes(1);
     expect(refreshSession.mock.invocationCallOrder[0]).toBeLessThan(refresh.mock.invocationCallOrder[0]!);
-    expect(screen.queryByRole("alert")).toBeNull();
+    // The old words fold shut, then go.
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
     expect(pick("1 month").getAttribute("aria-checked")).toBe("true");
   });
 

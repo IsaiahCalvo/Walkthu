@@ -6,6 +6,7 @@ import {
   APP_CONTEXT_MENU_EVENT,
   installNativeContextMenuGuard,
 } from "@/vendor/survey-viewer/src/utils/nativeContextMenuGuard.js";
+import { installHeldRowMenu } from "@/vendor/survey-viewer/src/utils/heldRowMenu.js";
 import type { OwnMenu } from "./own-context-menu-list";
 
 const loadList = () => import("./own-context-menu-list");
@@ -31,10 +32,14 @@ export function OwnContextMenu() {
       void ready().catch(() => setMenu(null));
     };
     const removeGuard = installNativeContextMenuGuard(window) as () => void;
+    // An iPad never sends a right click for a held finger: a row marked
+    // data-held-menu gets one after 380 ms, as in Survey.
+    const removeHold = installHeldRowMenu(window) as () => void;
     window.addEventListener(APP_CONTEXT_MENU_EVENT, open);
     const stopFetching = fetchAhead([ready]);
     return () => {
       removeGuard();
+      removeHold();
       window.removeEventListener(APP_CONTEXT_MENU_EVENT, open);
       stopFetching();
     };

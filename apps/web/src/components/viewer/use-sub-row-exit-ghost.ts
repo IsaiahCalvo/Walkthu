@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { MOTION_MS, prefersReducedMotion } from "@/lib/motion";
+import { afterExit } from "@/vendor/survey-viewer/src/utils/safariFirstFrames.js";
 
 /**
  * The phone's tool settings row slides back up under the header when it
@@ -34,7 +35,7 @@ export function useSubRowExitGhost(row: HTMLElement | null, shown: boolean, enab
 }
 
 /** Lay the removed row back in `parent` as an inert copy that slides out. */
-export function playSubRowExit(node: HTMLElement, parent: Node, win: Window = window) {
+export function playSubRowExit(node: HTMLElement, parent: Node) {
   node.removeAttribute("data-testid");
   node.setAttribute("data-subrow-ghost", "");
   node.setAttribute("aria-hidden", "true");
@@ -47,16 +48,16 @@ export function playSubRowExit(node: HTMLElement, parent: Node, win: Window = wi
     pointerEvents: "none",
   });
   parent.appendChild(node);
-  let timer = 0;
+  let callOff = () => {};
   const onEnd = (event: Event) => {
     if (event.target === node) drop();
   };
   const drop = () => {
-    win.clearTimeout(timer);
+    callOff();
     node.removeEventListener("animationend", onEnd);
     node.remove();
   };
   node.addEventListener("animationend", onEnd);
   // A safety net: a browser that skips the animation still drops the copy.
-  timer = win.setTimeout(drop, MOTION_MS.panel + 50);
+  callOff = afterExit(drop, MOTION_MS.panel + 50);
 }

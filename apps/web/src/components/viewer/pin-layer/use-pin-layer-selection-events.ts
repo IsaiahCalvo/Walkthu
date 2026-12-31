@@ -7,6 +7,7 @@ import {
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
 import { marksHidden, setMarksHidden, subscribeMarksHidden } from "../marks-hidden";
+import { usePickPresence } from "../selection/pick-presence";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import { hasBlockingEscapeOverlay, markEscapeDropsPick } from "../use-viewer-tool-state";
 import { useViewerActiveState } from "../viewer-active-state";
@@ -58,6 +59,13 @@ export function useDirectMarkSelection(dispatch: Dispatch<PinLayerAction>) {
       dispatch({ type: "ANNOTATIONS_AVAILABLE", annotationIds: detail.annotationIds ?? [] });
     });
   }, [dispatch, isActive, walkthroughId]);
+}
+
+/** Told once for the walk, never by a page's own overlay: that is not drawn
+ * anew when a pick on another page ends, so the arrow keys stayed held. */
+export function usePickedNodesPresence(selectedPinIds: ReadonlySet<string>) {
+  const { walkthroughId, isActive } = useViewerActiveState();
+  usePickPresence(selectedPinIds, isActive && walkthroughId !== null);
 }
 
 export function useAnnotationSelectionChangedEvent(

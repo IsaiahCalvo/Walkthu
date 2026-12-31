@@ -30,6 +30,7 @@ import { PIN_BODY, PIN_FACE, PIN_NO_AUTHOR, PIN_SIZE, placePinCard } from "@/ven
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { useExitCopyRef } from "@/lib/exit-copy";
 import { standingParts } from "@/lib/standing-parts";
+import { usePhoneBackLayer } from "@/lib/back-layer";
 import { endUnlessPinch } from "@/lib/end-unless-pinch";
 import { followFrames, onCameraMove } from "@/lib/follow-frames";
 import { keepScreenSize } from "@/lib/keep-screen-size";
@@ -465,6 +466,7 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
   const { setCard, style } = useBesidePin(comment.id, 360);
   const { confirm, dialog } = useConfirmDialog();
   const [menuOpen, setMenuOpen] = useState(false);
+  usePhoneBackLayer(menuOpen, () => setMenuOpen(false));
   const menuRef = useRef<HTMLSpanElement | null>(null);
   useEffect(() => {
     if (!menuOpen) return;
@@ -801,6 +803,10 @@ export function PagePins({ walkthroughId, live, canWrite, activeTool, onArm }: {
       window.removeEventListener("dblclick", swallow, true);
     };
   }, [armed, walkthroughId]);
+
+  // On a phone Back shuts the box or the card, and the walkthrough stays. The
+  // words of a new comment are kept for the next one.
+  usePhoneBackLayer(Boolean(draft || openId), () => setPagePins({ draft: null, openId: null }));
 
   // Escape shuts the box or the card first, then puts the tool down.
   useEffect(() => {

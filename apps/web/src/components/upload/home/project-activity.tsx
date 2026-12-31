@@ -15,6 +15,7 @@ import { BUTTON } from "./home-control-classes";
 import { HomeEmptyState } from "./home-empty-state";
 import { teamMemberName, type ProjectTeam } from "./project-people";
 import { MemberFace } from "./project-team";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 const COLUMNS = "id, actor_id, action, subject_id, subject_name, from_value, to_value, created_at";
 const ROW = "grid w-full grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-[6px] px-2 py-1 text-left min-h-9 text-[12px] text-[var(--ink-soft)] phone:min-h-12 phone:text-[14px]";
@@ -133,7 +134,7 @@ export function ProjectActivity({ project, team, documents, userId }: {
       {error === "more" ? failure : null}
       {more && error !== "more" ? (
         <button type="button" className={`${BUTTON} mx-auto mt-2 flex`} disabled={loading} onClick={() => void load(events?.at(-1))}>
-          {loading ? "Loading…" : "Load more"}
+          <BusyLabel busy={loading} doing="Loading…">Load more</BusyLabel>
         </button>
       ) : null}
     </div>

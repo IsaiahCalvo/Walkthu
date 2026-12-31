@@ -14,6 +14,7 @@ import {
 import { useBackLayer } from "@/lib/back-layer";
 import { useModalTrap } from "@/lib/dialog-focus";
 import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 /** Rename a walkthrough from Home. `onSave` returns an error to show, or null. */
 export function RenameWalkthroughDialog({
@@ -125,7 +126,7 @@ export function RenameWalkthroughDialog({
             aria-busy={saving || undefined}
             className={buttonClass("primary")}
           >
-            {saving ? "Saving…" : "Save"}
+            <BusyLabel busy={saving} doing="Saving…">Save</BusyLabel>
           </button>
         </div>
       </form>

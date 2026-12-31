@@ -1081,6 +1081,14 @@ html[data-focus-ring="pointer"]
   outline: none !important;
 }
 
+/* Survey's copied windows ring their fields on any focus: Survey has a rule of
+   its own (styles.css) that takes it off a typing field. A tap shows the caret. */
+html[data-focus-ring="pointer"]
+  :is(.save-drive, .new-import, .page-grid-settings, .counter-series-menu, .counter-list)
+  input:focus-visible {
+  outline: none !important;
+}
+
 /* A text field or drop-down reached with Tab shows the same 2px ring as
    every other control (SUITE-RULES "Keyboard focus always shows"; suite
    keyboard pass, Dec 8; #700). Its edge colour alone was the only sign
