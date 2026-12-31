@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
-import { iconPlay, iconStop } from "@/vendor/survey-look/suiteIcons.js";
+import { iconPause, iconPlay, iconStop } from "@/vendor/survey-look/suiteIcons.js";
 import { readMicLevel, type MicLevel } from "./mic-level";
 import { formatElapsed } from "./recording-toggle-model";
 import { otherDevicesText } from "./recording-toggle-view";
@@ -131,7 +131,7 @@ export function RecordingDockControl({
                 data-action="pause"
                 onClick={() => pick(isPaused ? onResume : onPause)}
               >
-                {offersResume ? <Glyph html={PLAY} /> : <PauseGlyph />}
+                {offersResume ? <Glyph html={PLAY} /> : <Glyph html={PAUSE} />}
                 {offersResume ? "Resume" : "Pause"}
               </button>
             ) : null}
@@ -189,19 +189,11 @@ export function RecordingDockControl({
 // One object each: a new one is written into the page again on every draw, and
 // the clock draws four times a second.
 const PLAY = { __html: iconPlay.body };
+const PAUSE = { __html: iconPause.body };
 const STOP = { __html: iconStop.body };
 
 function Glyph({ html }: { html: { __html: string } }) {
   return <svg aria-hidden="true" width={20} height={20} viewBox="0 0 24 24" dangerouslySetInnerHTML={html} />;
-}
-
-function PauseGlyph() {
-  return (
-    <svg aria-hidden="true" width={20} height={20} viewBox="0 0 24 24" fill="currentColor">
-      <rect x="7" y="5.5" width="3.5" height="13" rx="1" />
-      <rect x="13.5" y="5.5" width="3.5" height="13" rx="1" />
-    </svg>
-  );
 }
 
 /** The native pill's three level bars (CaptureScreen.tsx RecordLevel). */

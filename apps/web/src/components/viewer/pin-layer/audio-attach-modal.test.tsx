@@ -120,7 +120,7 @@ describe("AudioAttachModal file pick (Walkthu #361)", () => {
     render(<AudioAttachModal open nodeId="node-1" onClose={onClose} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Start recording" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Stop & save" }));
+    fireEvent.click(await screen.findByRole("button", { name: "End recording" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("We couldn’t reach Walkthru.");
     expect(onClose).not.toHaveBeenCalled();
 
@@ -149,12 +149,37 @@ describe("AudioAttachModal file pick (Walkthu #361)", () => {
     const onClose = vi.fn();
     render(<AudioAttachModal open nodeId="node-1" onClose={onClose} />);
     fireEvent.click(screen.getByRole("button", { name: "Start recording" }));
-    await screen.findByRole("button", { name: "Stop & save" });
+    await screen.findByRole("button", { name: "End recording" });
     fireEvent.click(screen.getByRole("button", { name: "Close add-audio dialog" }));
     expect(onClose).toHaveBeenCalled();
     await Promise.resolve();
     await waitFor(() => expect(uploadMock).toHaveBeenCalledTimes(saves));
     expect(cancel).toHaveBeenCalledTimes(1 - saves);
+  });
+
+  it("pauses and goes on, then ends", async () => {
+    let paused = false;
+    const recorder = {
+      stop: vi.fn(async () => ({ blob: new Blob(["speech"]), mimeType: "audio/webm", fileExtension: "webm", durationMs: 4_000 })),
+      cancel: vi.fn(),
+      pause: vi.fn(() => { paused = true; }),
+      resume: vi.fn(() => { paused = false; }),
+      isPaused: () => paused,
+      getElapsedMs: () => 4_000,
+      getLevel: () => 0,
+      readWaveform: vi.fn(),
+    };
+    vi.mocked(startAudioRecording).mockResolvedValue(recorder as unknown as Awaited<ReturnType<typeof startAudioRecording>>);
+    render(<AudioAttachModal open nodeId="node-1" onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Start recording" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Pause" }));
+    expect(recorder.pause).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Paused")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+    expect(recorder.resume).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Paused")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "End recording" }));
+    await waitFor(() => expect(recorder.stop).toHaveBeenCalledTimes(1));
   });
 
   it("offers only what works: record or upload", () => {
