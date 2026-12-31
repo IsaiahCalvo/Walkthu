@@ -106,7 +106,8 @@ jobs:
         timeout-minutes: 20
         run: |
           # No film: filming slows this Mac, and the frames are the score.
-          node survey/.github/ios-sim/fingers/run.mjs http://127.0.0.1:4173/try
+          # iosSimPages: Survey's page.js gets past the sign-in form only on an address that has it.
+          node survey/.github/ios-sim/fingers/run.mjs "http://127.0.0.1:4173/try?iosSimPages=1"
 
       - name: Every tool with a finger
         if: success() || failure()
