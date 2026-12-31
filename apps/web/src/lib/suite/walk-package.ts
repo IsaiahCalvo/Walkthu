@@ -111,6 +111,8 @@ export type WalkPackageMark = {
   created_at: string;
   deleted_at: string | null;
   author?: string;
+  /** Each save counts one up: past 1, someone changed the mark since it was made here. */
+  version?: number;
 };
 
 /**
