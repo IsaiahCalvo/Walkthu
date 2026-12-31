@@ -73,8 +73,13 @@ export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
     });
   }
 
+  // Someone who can only view gets no empty box to fill.
+  const field = !readonly || value.trim() !== "";
+  if (!field && !fromPage) return null;
+
   return (
     <div className={ROW_CLASS} data-testid="node-suite-row">
+      {field ? <>
       <label className="sr-only" htmlFor={`node-location-${node.id}`}>
         Location
       </label>
@@ -97,6 +102,7 @@ export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
         disabled={pending || readonly}
         className={INPUT_CLASS}
       />
+      </> : null}
       {/* Blank until the page has a place, as the phone app does. */}
       {fromPage ? <span data-testid="node-page-location">{fromPage}</span> : null}
       {error ? (

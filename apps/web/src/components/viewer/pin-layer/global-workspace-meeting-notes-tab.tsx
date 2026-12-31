@@ -9,6 +9,7 @@ import type {
   TranscriptInsightRecord,
 } from "@/lib/walkthroughs";
 import { PanelEmptyLine } from "./panel-empty-line";
+import { useIsReadonly } from "../viewer-mode";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import { GlobalWorkspaceRecordingPager } from "./global-workspace-recording-pager";
@@ -62,6 +63,7 @@ export function GlobalWorkspaceMeetingNotesTab({
   onMeetingNotesSaved,
 }: GlobalWorkspaceMeetingNotesTabProps) {
   const router = useRouter();
+  const readonly = useIsReadonly();
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const copyTimerRef = useRef<number | null>(null);
 
@@ -281,7 +283,7 @@ export function GlobalWorkspaceMeetingNotesTab({
           )}
         </>
       ) : summaryRetry?.needed ? null : (
-        <PanelEmptyLine>Transcribe the audio to generate a Summary.</PanelEmptyLine>
+        <PanelEmptyLine>{readonly ? "No Summary yet" : "Transcribe the audio to generate a Summary."}</PanelEmptyLine>
       )}
     </div>
   );

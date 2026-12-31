@@ -86,6 +86,13 @@ describe("MarkupsPanel", () => {
     }
   });
 
+  it("leaves the maker out when nobody is named, as on a view link", () => {
+    registerMarkupsLoader("w", async () => {});
+    render(<MarkupsPanel walkthroughId="w" entries={[sheet("floor-1:0", 1)]} isActive onOpenMarkup={vi.fn()} />);
+    act(() => publishMarkups("w", { "floor-1:0": [mark("a", {})] }, new Set()));
+    expect(document.querySelector('[data-markup-row="a"]')!.textContent).not.toContain("Unknown");
+  });
+
   it("asks for every sheet, lists marks live, totals readings and opens a picked row", async () => {
     const loader = vi.fn(async () => {});
     registerMarkupsLoader("w", loader);

@@ -7,6 +7,9 @@ import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ViewerModeProvider, type ViewerModeContextValue } from "../viewer-mode";
 import { NodeTitleInput } from "./node-title-input";
+import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
+import { NodeSuiteRow } from "./node-suite-row";
+import { PopupIconRow } from "./popup-icon-row";
 import { PopupAudioTabPanel, PopupMediaTabPanel } from "./popup-tab-panels";
 import { useGlobalWorkspaceAudio } from "./use-global-workspace-audio";
 
@@ -103,4 +106,36 @@ it("a guest's Node card has nothing that changes the walk", () => {
   render(card, { wrapper: guest });
   expect(screen.queryAllByRole("button", { name: edits })).toHaveLength(0);
   expect(screen.getByRole("textbox", { name: "Tag" }).hasAttribute("readonly")).toBe(true);
+});
+
+it("a guest's Node card shows no empty box to fill, and says when there are no notes", () => {
+  const nothing = vi.fn();
+  const node = (location: string | null, building: string | null = null) => ({ id: `n-${location}-${building}`, location, building, wing: null, floorLabel: null });
+  const card = (at: ReturnType<typeof node>) => (
+    <>
+      <NodeSuiteRow walkthroughId="w" node={at} />
+      <DeferredTipTapEditor content='{"type":"doc","content":[{"type":"paragraph"}]}' placeholder="Type notes" density="compact" onChange={nothing} />
+      <PopupIconRow onNotes={nothing} onAudio={nothing} onMedia={nothing} />
+    </>
+  );
+  const first = render(card(node(null)), { wrapper: guest });
+  expect(screen.queryByLabelText("Location")).toBeNull();
+  expect(screen.queryByTestId("node-suite-row")).toBeNull();
+  expect(screen.getByText("No notes yet")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /^Add/ })).toBeNull();
+  first.unmount();
+
+  const placed = render(card(node("Lobby")), { wrapper: guest });
+  expect((screen.getByLabelText("Location") as HTMLInputElement).value).toBe("Lobby");
+  placed.unmount();
+
+  const paged = render(card(node(null, "North")), { wrapper: guest });
+  expect(screen.queryByLabelText("Location")).toBeNull();
+  expect(screen.getByTestId("node-page-location").textContent).toContain("North");
+  paged.unmount();
+
+  render(card(node(null)), { wrapper: as({ mode: "edit" }) });
+  expect(screen.getByLabelText("Location")).toBeTruthy();
+  expect(screen.queryByText("No notes yet")).toBeNull();
+  expect(screen.getByRole("button", { name: "Add notes" })).toBeTruthy();
 });
