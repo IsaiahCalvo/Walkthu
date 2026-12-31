@@ -13,6 +13,10 @@ const ROW_NOTES_EVENT = "rows";
 // the sign-in may only just have landed.
 const REFUSED_RETRY_MS = 2_000;
 const REFUSED_RETRY_MAX_MS = 10 * 60_000;
+// Some company networks let the app through but not live notes. Then what is
+// new is read the ordinary way, now and again, while someone looks at the page.
+export const WITHOUT_NOTES_FIRST_MS = 8_000;
+export const WITHOUT_NOTES_MS = 20_000;
 
 export type RowNote = { table: string; op: "INSERT" | "UPDATE" | "DELETE"; rows: Array<{ id?: string; version?: number }> };
 type Client = Pick<SupabaseClient, "channel" | "removeChannel"> & Partial<Pick<SupabaseClient, "auth" | "realtime">>;
@@ -23,6 +27,9 @@ const leaving = new WeakMap<Client, Map<string, Promise<unknown>>>();
 
 const isRefused = (error: unknown) =>
   /unauthori|permission|forbidden|denied|not allowed/i.test(String((error as Error | undefined)?.message ?? error ?? ""));
+
+const beingLookedAt = () =>
+  typeof document === "undefined" || (document.visibilityState !== "hidden" && navigator.onLine !== false);
 
 type Listener = {
   table: string;
@@ -64,8 +71,9 @@ function askAgainOnSignIn(client: Client, topics: Map<string, SharedTopic>) {
 /**
  * Hears every note about `table` on one topic. `onRejoined` runs when the
  * channel comes back after a break, because notes sent meanwhile are gone.
- * `onJoined` runs each time the channel is up, the first time too. Returns a
- * stop function.
+ * `onJoined` runs each time the channel is up, the first time too. While the
+ * channel can't be had, one of the two runs now and again. Returns a stop
+ * function.
  */
 export function listenToRowNotes(
   client: Client,
@@ -107,6 +115,7 @@ function openTopic(client: Client, topic: string, onEmpty: () => void): SharedTo
   let channel: RealtimeChannel | null = null;
   let joined = false;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
+  let lookTimer: ReturnType<typeof setTimeout> | undefined;
   let refusals = 0;
   let stopped = false;
 
@@ -122,6 +131,18 @@ function openTopic(client: Client, topic: string, onEmpty: () => void): SharedTo
       .catch(() => undefined)
       .then(() => { if (byTopic.get(topic) === gone) byTopic.delete(topic); });
     byTopic.set(topic, gone);
+  };
+
+  const lookWithoutNotes = (wait: number) => {
+    clearTimeout(lookTimer);
+    lookTimer = setTimeout(() => {
+      if (stopped || joined) return;
+      // No channel at all is a refused one: a read would be refused too.
+      if (channel && beingLookedAt()) {
+        for (const listener of [...listeners]) (listener.onJoined ?? listener.onRejoined)?.();
+      }
+      lookWithoutNotes(WITHOUT_NOTES_MS);
+    }, wait);
   };
 
   const join = () => {
@@ -144,6 +165,7 @@ function openTopic(client: Client, topic: string, onEmpty: () => void): SharedTo
         if (status === "SUBSCRIBED") {
           refusals = 0;
           joined = true;
+          clearTimeout(lookTimer);
           for (const listener of [...listeners]) {
             if (listener.missedSome) listener.onRejoined?.();
             listener.missedSome = false;
@@ -151,6 +173,7 @@ function openTopic(client: Client, topic: string, onEmpty: () => void): SharedTo
           }
           return;
         }
+        if (joined) lookWithoutNotes(WITHOUT_NOTES_FIRST_MS);
         joined = false;
         for (const listener of listeners) listener.missedSome = true;
         // CLOSED here is the server's own: it shuts a topic when the sign-in
@@ -171,6 +194,7 @@ function openTopic(client: Client, topic: string, onEmpty: () => void): SharedTo
         queueMicrotask(() => { if (joined && listeners.has(listener)) listener.onJoined?.(); });
         return;
       }
+      lookWithoutNotes(WITHOUT_NOTES_FIRST_MS);
       // A new listener may come with a new sign-in: ask now, not at the next retry.
       if (!channel) {
         clearTimeout(retryTimer);
@@ -189,6 +213,7 @@ function openTopic(client: Client, topic: string, onEmpty: () => void): SharedTo
       if (!listeners.delete(listener) || listeners.size > 0) return;
       stopped = true;
       clearTimeout(retryTimer);
+      clearTimeout(lookTimer);
       leave();
       onEmpty();
     },
