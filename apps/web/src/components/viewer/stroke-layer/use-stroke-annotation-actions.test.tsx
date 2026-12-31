@@ -126,11 +126,12 @@ function savedRow(stroke: AnnotationStroke, revision: number) {
   };
 }
 
-async function beginCreateWithEdit() {
+async function beginCreateWithEdit(onStep?: (gateBusy: boolean) => void) {
   const state = callbacks();
   const { result } = renderHook(() => {
     const gate = useAnnotationMutationGate();
-    return { gate, ...useStrokeAnnotationActions({ walkthroughId, mutationGate: gate, ...state }) };
+    const onCreateConfirmed = () => onStep?.(gate.isBusy());
+    return { gate, ...useStrokeAnnotationActions({ walkthroughId, mutationGate: gate, onCreateConfirmed, ...state }) };
   }, { wrapper: ({ children }) => wrapper({ children }) });
   const response = deferredResponse();
   createAnnotationAction.mockReturnValueOnce(response.promise);
@@ -198,6 +199,16 @@ describe("useStrokeAnnotationActions", () => {
       operations: [{ type: "update", annotationId, expectedRevision: 1, stroke: latest }],
     }));
     expect(result.current.mutationError).toBeNull();
+  });
+
+  it("tells a new mark's step before the change made to it meanwhile takes the gate", async () => {
+    // A step told while the gate is held is not kept: Undo left the mark there.
+    const steps: boolean[] = [];
+    const { finishCreate } = await beginCreateWithEdit((gateBusy) => steps.push(gateBusy));
+    mutateSavedAnnotationsAction.mockResolvedValueOnce({ ok: true, annotations: [savedRow(next, 2)] });
+    await finishCreate();
+    expect(steps).toEqual([false]);
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1);
   });
 
   it("paints and saves the latest real-ID edit after the first replay finishes", async () => {

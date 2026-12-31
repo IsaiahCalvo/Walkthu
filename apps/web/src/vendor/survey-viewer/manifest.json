@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "d7e05e245d114893cd7edf2c214adabd40e266f1",
+  "surveyCommit": "0aab4f1e0b53ff17aea130da4c43e498a3b2b535",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -413,7 +413,7 @@
     "src/utils/measure/measureKeys.js": "fe42621f89f65a918949c69cd52d5fff8df51962a02e6fe112a1663e526b31a6",
     "src/utils/measure/measureScale.js": "c2a670229da0fd9e05f5b3ad3f5d1e5b9bffd1001bef7422fb0eac5ac6dca801",
     "src/utils/measure/realLength.js": "ac68c7682d560272aed8e9e55cc0fa71acd1637ffe5a3b428f9811d3155655f0",
-    "src/utils/measure/segmentCaptions.js": "6c65da2fdc151614c42ede4b6c0a8a09e7430d015633dca5de66e5e98fee1df2",
+    "src/utils/measure/segmentCaptions.js": "f4b48d57f5c571fbb2720fa4acf45d8420a66fb4903424fb5d86c8ef190cd518",
     "src/utils/menuCut.js": "d56bccbb855892f6f78b7e044b5cb67343eec644406174a7bf0a81b8ed5f9ed0",
     "src/utils/menuItems.js": "cbb39da8fdee8c9a1fb2ac3d99688dd24333382a49a9afea29f52d8d0659bc0e",
     "src/utils/mobilePinchGesture.js": "131d55969b5f34c2ddad57263bf053a2fceaa85663db0756256d53f9d8288920",
@@ -555,7 +555,7 @@
     "src/workers/pageThumbWorker.js": "78f993634f9816a14e34bf6a5150d0bbe8daad32ceb174854fecf850d79e3c40",
     "supabase/functions/_shared/annotationToolCatalog.js": "de063d8f3ab94dab1e2fb6d44810398bcd2f6d597d7437cb28247e2592b75911",
     "supabase/functions/_shared/suite/pdfShownBox.js": "6e70e81bae2ed773f84e098ab771e461300730a4524368439e88663521f2759b",
-    "supabase/functions/_shared/suite/walkMarkup.js": "f20e3fe67d706d1507118ef88bea5498ab35603e00bdd3634f7f8a1a7585a6e0",
+    "supabase/functions/_shared/suite/walkMarkup.js": "59379b399c4f46c65145df8a6838c009df66bad5684ad6d0f7995525de985776",
     "supabase/functions/_shared/utils/arrayExtrema.js": "d60173c638a718fd5116bcc2ae1f2e53740e17863b995afac389847bfd071282",
     "supabase/functions/_shared/utils/cloudAnnotationGeometry.js": "adfb7f848038b0330739f9f4302193968539bcb724ef4b4ac805a9f6b7189516",
     "supabase/functions/_shared/utils/counterGeometry.js": "f4bd1343fce6a370f30929b2b05aa44a528e05261f4a0816727413ae96b7528c",

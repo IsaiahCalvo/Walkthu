@@ -547,9 +547,11 @@ export function useStrokeAnnotationActions({
 
         if (result.ok) {
           const real = savedAnnotationToRecord(result.annotation);
+          // First of all: a change made while it was on its way takes the gate
+          // in `reconcileCreatedMark`, and a step told then is not kept.
+          onCreateConfirmed?.(real, { historyGroupId: options?.historyGroupId ?? null });
           reconcileCreatedMark(tempId, real);
           if (failedSavesRef.current.length === 0) retryRef.current = null;
-          onCreateConfirmed?.(real, { historyGroupId: options?.historyGroupId ?? null });
           console.log("[draw:canvas:stroke-saved]", {
             annotationId: real.id,
             kind: real.kind,

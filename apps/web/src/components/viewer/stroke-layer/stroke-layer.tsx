@@ -4338,14 +4338,18 @@ function PageStrokeOverlay({
   }, [canMutate, pageKey]);
 
   // Switching tools (or leaving the page) keeps a path that is already long
-  // enough to save.
+  // enough to save. So does a reload or a closed window: capture, so it goes
+  // with the last sends (lib/finish-typing.ts does the same for typing).
   useEffect(() => {
     if (!isPathToolActive) return;
-    return () => {
+    const keep = () => {
       const draft = pathDraftRef.current;
-      if (draft) {
-        commitPathDraftRef.current(draft, true);
-      }
+      if (draft) commitPathDraftRef.current(draft, true);
+    };
+    window.addEventListener("pagehide", keep, true);
+    return () => {
+      window.removeEventListener("pagehide", keep, true);
+      keep();
     };
   }, [activeTool, isPathToolActive]);
 

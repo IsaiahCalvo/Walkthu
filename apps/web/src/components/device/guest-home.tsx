@@ -454,7 +454,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
                 onDownload={download}
               />
             ) : (
-              <HomeSkeleton />
+              <HomeSkeleton page={{ section, onSection: setSection }} />
             )}
           </div>
           {layerIds.map((id) => {
