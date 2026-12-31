@@ -1,6 +1,6 @@
 import { isAuthPKCECodeVerifierMissingError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { requestOrigin, safeNextPath } from "@/lib/auth-redirect";
+import { requestOrigin, safeNextPath, secondStepPage } from "@/lib/auth-redirect";
 import {
   companyDomainFrom,
   companySignInPage,
@@ -9,6 +9,7 @@ import {
 } from "@/lib/company-sign-in";
 import { UPDATE_PASSWORD_PATH } from "@/lib/reset-link";
 import { createClient } from "@/utils/supabase/server";
+import { sessionNeedsSecondStep } from "@/vendor/survey-home/secondStep.js";
 
 const EMAIL_CONFIRMED_MESSAGE = "Your email is confirmed. Sign in to go on.";
 const CALLBACK_FAILED_MESSAGE =
@@ -55,6 +56,11 @@ export async function GET(request: NextRequest) {
       ? await supabase.auth.exchangeCodeForSession(code)
       : await supabase.auth.verifyOtp({ token_hash: tokenHash!, type: otpType! });
     if (!error) {
+      // The account also wants the code from its authenticator app. The new
+      // password page asks for it itself.
+      if (sessionNeedsSecondStep(data?.session)) {
+        return NextResponse.redirect(new URL(next === UPDATE_PASSWORD_PATH ? next : secondStepPage(next), origin));
+      }
       // A company that asks for its own sign-in: a session made another way
       // (Google, Microsoft, Kal Voe, an email link) is signed out here and
       // the sign-in page opens on company sign-in, saying why.

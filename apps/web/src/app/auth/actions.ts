@@ -19,6 +19,7 @@ import {
   isOAuthProvider,
   requestOrigin,
   safeNextPath,
+  secondStepPage,
 } from "@/lib/auth-redirect";
 import {
   companyDomainFrom,
@@ -37,6 +38,7 @@ import {
   SIGN_IN_EMAIL_PAGE_DATA_COOKIE,
 } from "@/lib/sign-in-email-cookie";
 import { createClient } from "@/utils/supabase/server";
+import { sessionNeedsSecondStep } from "@/vendor/survey-home/secondStep.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CAPTCHA_FAILED_MESSAGE = "The security check failed. Complete it again and retry.";
@@ -139,14 +141,16 @@ export async function signInAction(formData: FormData) {
 
   const captcha = captchaOptions(formData);
   let signInFailure: unknown = null;
+  let codeNeeded = false;
   try {
-    const { error } = await withAuthTimeout(
+    const { data, error } = await withAuthTimeout(
       supabase.auth.signInWithPassword({
         email, password, ...(captcha.captchaToken ? { options: captcha } : {}),
       }),
       AUTH_REQUEST_TIMEOUT_MS,
     );
     if (error) signInFailure = error;
+    codeNeeded = sessionNeedsSecondStep(data?.session);
   } catch (thrown) {
     signInFailure = thrown;
   }
@@ -158,6 +162,9 @@ export async function signInAction(formData: FormData) {
       : signInErrorMessage(signInFailure);
     redirect(authPage(message, next));
   }
+
+  // The card asks for the code, then goes on to the same page (second-step-card.tsx).
+  if (codeNeeded) redirect(secondStepPage(next));
 
   const sessionNeedsCompany = await withAuthTimeout(
     sessionNeedsCompanySignIn(supabase),

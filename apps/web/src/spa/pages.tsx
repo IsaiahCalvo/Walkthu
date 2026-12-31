@@ -24,6 +24,7 @@ import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import { Spinner } from "@/components/spinner";
 import { AccountsSignIn, signsInOnAccountsPage } from "@/components/auth/accounts-sign-in";
 import { AuthForms } from "@/components/auth/auth-card";
+import { SecondStepCard, useWaitingSignIn } from "@/components/auth/second-step-card";
 import { formatAuthActionError } from "@/components/auth/auth-action-error";
 import {
   AUTH_CARD,
@@ -382,10 +383,34 @@ export function UpdatePasswordRoute({
     })();
   }, [fromLink, link]);
 
+  // The link worked, and the account also wants the code from its authenticator
+  // app before the password may change (KAL-1086).
+  const waiting = useWaitingSignIn(String(bootstrapped));
   useEffect(() => {
-    if (bootstrapped && !user && !fromLink) navigateTo(RESET_LINK_DEAD, { replace: true });
-  }, [bootstrapped, user, fromLink]);
+    if (bootstrapped && !user && !fromLink && waiting === null) navigateTo(RESET_LINK_DEAD, { replace: true });
+  }, [bootstrapped, user, fromLink, waiting]);
 
+  if (bootstrapped && !user && !fromLink && waiting) {
+    return (
+      <main className={AUTH_PAGE}>
+        <div className={AUTH_COLUMN}>
+          <Link
+            href="/"
+            aria-label="Walkthru home"
+            className="mb-5 inline-flex self-center rounded-[6px] p-1 text-[var(--ink)]"
+          >
+            <WalkthroughLogo size={24} />
+          </Link>
+          <SecondStepCard
+            waiting={waiting}
+            lead={`Two-step sign-in is on for ${waiting.user.email}. Enter the code first, then choose a new password.`}
+            next="/auth/update-password"
+            onLeave={() => navigateTo("/auth", { replace: true })}
+          />
+        </div>
+      </main>
+    );
+  }
   if (!bootstrapped || !user || fromLink) return <LoadingScreen />;
 
   const displayError = submitError ?? error;

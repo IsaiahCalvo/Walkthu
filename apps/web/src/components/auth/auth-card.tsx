@@ -13,8 +13,11 @@ import {
 import { Spinner } from "@/components/spinner";
 import { authCallbackUrl, enabledOAuthProviders, OAUTH_PROVIDER_LABELS, type OAuthProvider } from "@/lib/auth-redirect";
 import { addDesktopReturn } from "@/lib/desktop/desktop-app";
+import { askForDesktopPasskey, finishDesktopPasskey, offersPasskey, passkeyErrorMessage } from "@/lib/desktop/desktop-passkey";
 import Link from "@/lib/web-runtime/link";
+import { SuiteIcon } from "@/components/ui/suite-icon";
 import { browserKeepsNothing, KEEPS_NOTHING_MESSAGE } from "@/vendor/survey-home/browserKeepsNothing.js";
+import { iconPasskey } from "@/vendor/survey-look/suiteIcons";
 import { formatAuthActionError } from "./auth-action-error";
 import {
   AUTH_CARD,
@@ -32,6 +35,7 @@ import { EMAIL_NOT_CONFIRMED_MESSAGE } from "@/lib/auth-errors";
 import { AuthSubmitButton } from "./auth-submit-button";
 import { AuthTermsNote } from "./auth-terms-note";
 import { OAuthProviderIcon } from "./oauth-provider-icon";
+import { pageAfterSignIn, SecondStepCard, useWaitingSignIn } from "./second-step-card";
 import { SignInPasswordField } from "./sign-in-form";
 import { SignUpFields } from "./sign-up-fields";
 import { TURNSTILE_FIELD, TurnstileWidget, turnstileSiteKey } from "./turnstile-widget";
@@ -261,10 +265,53 @@ export function AuthForms({
     const fields = [...page.querySelectorAll<HTMLInputElement>("input:not([type=hidden], [type=checkbox])")];
     (fields.find((field) => !field.value) ?? fields[0])?.focus();
   }, [view, startEmail]);
+  // The desktop app: a passkey is asked for in the person's own browser, and the
+  // answer opens this page again at ?view=passkey.
+  const [passkeys, setPasskeys] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    void offersPasskey().then((on) => { if (!gone) setPasskeys(on); }, () => {});
+    return () => { gone = true; };
+  }, []);
+  const backFromPasskey = view === "passkey";
+  const passkeyRead = useRef(false);
+  useEffect(() => {
+    if (!backFromPasskey || passkeyRead.current) return;
+    passkeyRead.current = true;
+    const address = window.location.href;
+    window.history.replaceState(window.history.state, "", authHref(next));
+    setBusyWith("passkey");
+    void finishDesktopPasskey(address)
+      .then(async (signedIn) => {
+        if (signedIn) window.location.assign(await pageAfterSignIn(next));
+        else setBusyWith(null);
+      })
+      .catch((caught) => {
+        setSubmitError(passkeyErrorMessage(caught));
+        setBusyWith(null);
+      });
+  }, [backFromPasskey, next]);
+  const signInWithPasskey = async () => {
+    if (busy) return;
+    setSubmitError(null);
+    setBusyWith("passkey");
+    try {
+      const back = new URL("/auth?view=passkey", window.location.origin);
+      if (next !== "/") back.searchParams.set("next", next);
+      await askForDesktopPasskey(back.href);
+    } catch (caught) {
+      setSubmitError(passkeyErrorMessage(caught));
+      setBusyWith(null);
+    }
+  };
+  // A sign-in that still wants the code from the authenticator app (KAL-1086),
+  // from this form or on the way back from Google, a company or a mail link.
+  const [left, setLeft] = useState(0);
+  const waiting = useWaitingSignIn(`${view} ${answer} ${left}`);
   // Set to keep no site data, a sign-in ends with the page and the form came
   // back empty with no word why.
   const [keepsNothing] = useState(() => browserKeepsNothing());
-  const displayError = submitError ?? error ?? (keepsNothing ? KEEPS_NOTHING_MESSAGE : undefined);
+  const displayError = submitError ?? (backFromPasskey ? undefined : error) ?? (keepsNothing ? KEEPS_NOTHING_MESSAGE : undefined);
   const errorBox = displayError ? (
     <p role="alert" className={AUTH_ERROR}>
       {displayError}
@@ -321,6 +368,22 @@ export function AuthForms({
         setBusyWith(null);
       }
     };
+
+  const showPasskey = passkeys && !isCreateView;
+
+  // Read in a moment; the sign-in form would only flash by.
+  if (view === "code" && waiting === undefined) return null;
+  if (waiting) {
+    return (
+      <SecondStepCard
+        waiting={waiting}
+        next={next}
+        dialog={dialog}
+        titleId={titleId}
+        onLeave={() => setLeft((count) => count + 1)}
+      />
+    );
+  }
 
   return (
     <div ref={pageRef}>
@@ -463,9 +526,9 @@ export function AuthForms({
             </form>
           )}
 
-          {/* "or" belongs to the Google and Microsoft buttons: without them
+          {/* "or" belongs to the buttons under it: without them
               (none set up, or the list not loaded yet) it stood alone. */}
-          {oauthProviders.length ? (
+          {oauthProviders.length || showPasskey ? (
             <div
               className="my-5 flex items-center gap-3.5 text-[12px] text-[var(--ink-muted)]"
               aria-hidden="true"
@@ -474,6 +537,19 @@ export function AuthForms({
               or
               <span className="h-px flex-1 bg-[var(--rule)]" />
             </div>
+          ) : null}
+
+          {showPasskey ? (
+            <button
+              type="button"
+              onClick={() => void signInWithPasskey()}
+              disabled={busy}
+              aria-busy={busyWith === "passkey" || undefined}
+              className={`${AUTH_PROVIDER} disabled:cursor-not-allowed aria-busy:!cursor-progress`}
+            >
+              {busyWith === "passkey" ? <Spinner size={18} /> : <SuiteIcon icon={iconPasskey} />}
+              Sign in with a passkey
+            </button>
           ) : null}
 
           {oauthProviders.length ? (

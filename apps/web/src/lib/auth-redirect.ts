@@ -83,6 +83,13 @@ export function safeNextPath(next: unknown, fallback = "/"): string {
   return next;
 }
 
+/** The sign-in page while an account waits for the code from its authenticator app (KAL-1086). */
+export function secondStepPage(next: string): string {
+  const query = new URLSearchParams({ view: "code" });
+  if (next !== "/") query.set("next", next);
+  return `/auth?${query}`;
+}
+
 export function authCallbackUrl(origin: string, next?: string): string {
   const url = new URL("/auth/callback", origin);
   if (next) url.searchParams.set("next", safeNextPath(next));
