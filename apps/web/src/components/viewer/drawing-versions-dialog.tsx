@@ -110,6 +110,17 @@ export function DrawingVersionsDialog({
     [floorId, onRevised, walkthroughId],
   );
 
+  // A page closed on the way would drop the new version without a word, so the browser asks first.
+  useEffect(() => {
+    if (!uploading) return;
+    const askFirst = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", askFirst);
+    return () => window.removeEventListener("beforeunload", askFirst);
+  }, [uploading]);
+
   useEffect(() => {
     if (!initialFile || startedRef.current) return;
     startedRef.current = true;

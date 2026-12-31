@@ -9,6 +9,7 @@ import { plainTextToTipTapDoc } from "@/lib/note-content";
 import { audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { uploadAndCreateWalkthrough, uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
+import { pageStays } from "@/lib/page-leaving";
 import { createClient } from "@/utils/supabase/client";
 import { BadJobFile, DAMAGED_JOB_FILE } from "./bad-job-file";
 import { broughtMarkId, broughtPageClientId } from "./brought-media";
@@ -257,6 +258,7 @@ async function saveImportedWalkthrough(job: ImportJob, { userId, projectId, onLe
     }
     if (projectId) await linkProjectWalk(projectId, walkthroughId);
   } catch (error) {
+    await pageStays();
     const removed = await deleteWalkthroughsAction([walkthroughId]).catch(() => null);
     if (!removed?.ok) throw new Error("Import stopped. A partial document may still be in Documents.");
     throw error;
@@ -293,6 +295,8 @@ async function saveImportedWalkthrough(job: ImportJob, { userId, projectId, onLe
       left.marks += operations.length;
     }
   }
+  // What Safari cut off on a page that is going counted as left out: the name says it isn't all in.
+  await pageStays();
   // Everything is in, so the walk stays even when its name can't be saved.
   if (!(await saved(renameWalkthroughAction({ walkthroughId, name: job.title.slice(0, 200) })))) {
     onLeftOut?.("The document is in, but its name could not be saved. Rename it on Home.");

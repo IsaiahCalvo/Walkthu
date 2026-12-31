@@ -6,6 +6,7 @@ import { lineOf, makeNewWalkIds, newWalkRow, newWalkStore, planOfNewWalk, type N
 import { asOnlySender } from "@/lib/one-sender";
 import { pageAccount } from "@/lib/page-account";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { pageStays } from "@/lib/page-leaving";
 import { serverReached, subscribeServerReached } from "@/lib/server-watch";
 import { finishJob } from "@/lib/suite/job-cut-short";
 import { linkProjectWalk } from "@/lib/suite/project-client";
@@ -21,6 +22,7 @@ import { showToast } from "@/vendor/survey-viewer/src/utils/toast.js";
 
 const FIRST_LOOK_MS = 1500;
 async function cancel({ id, ids }: Pick<NewWalk, "id" | "ids">) {
+  await pageStays();
   try {
     await cancelFloorAssetUploadAction({ walkthroughId: id, floorId: ids.floorId, assetId: ids.assetId });
     await newWalkStore.remove(id);
@@ -67,6 +69,7 @@ export async function sendPlanFromBrowser(
 
 /** Takes the floor of a plan that never got there away again. */
 async function cancelAdded({ id, ids }: Pick<NewWalk, "id" | "ids">) {
+  await pageStays();
   try {
     await cancelExistingFloorAssetUploadAction({ walkthroughId: ids.walkthroughId, floorId: ids.floorId, assetId: ids.assetId });
     await newWalkStore.remove(id);
