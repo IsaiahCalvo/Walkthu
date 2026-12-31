@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "711ea4c8b8254a17454c77e79673e3cdaee066c4",
+  "surveyCommit": "6e06b0bfe637dc7806683068ae6b5203ad46174c",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -270,7 +270,7 @@
     "src/services/pageThumbStore.js": "8a7adb3d47e7872e8098e58558b2d532c01344f0b4ebaf4d9c49cc20b60cec38",
     "src/services/rowNotes.js": "15d9681d20f918c36474b3e7fb850e9b5eeedc64d031e256746f1dae4785f4c7",
     "src/sidebar/BookmarkFolderDialog.jsx": "43873808723293e848b973806e7659e2f5d18778e9641b012429128e3fb1cf38",
-    "src/sidebar/BookmarksPanel.jsx": "d7c7ead15f86f1f1f11c993e179cce2a2d01a7d0ae3a2e54800ffb22193b16ee",
+    "src/sidebar/BookmarksPanel.jsx": "62509fcc9869391be74961dde23c05da207f3b52b3930a9fac518df825cc4f44",
     "src/sidebar/CommentsPanel.css": "1e43938bb907e384493951401b6ab290b516bc3c73ea1483cf004c54c73c583c",
     "src/sidebar/LayersPanel.css": "e3c5ec314da7635b8e47ea9beeb8b366f1688e750184295d371bd13f33076310",
     "src/sidebar/LayersPanel.jsx": "ecdcab198bb32af2c67326c406d705c821472cf0827a1307dc71115dce6e24d1",

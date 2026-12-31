@@ -33,3 +33,10 @@ test("every row with a right-click menu opens it for a held finger too", () => {
   }
   expect(missing).toEqual([]);
 });
+
+test("Survey's side panels keep their held rows after a copy", () => {
+  const panels = join(root, "../vendor/survey-viewer/src/sidebar");
+  for (const name of ["BookmarksPanel.jsx", "LayersPanel.jsx"]) {
+    expect(readFileSync(join(panels, name), "utf8"), name).toContain("data-held-menu=");
+  }
+});
