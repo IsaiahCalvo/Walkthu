@@ -91,6 +91,7 @@ function makeRecorder(): AudioRecorderHandle {
       fileExtension: "webm",
       durationMs: 1500,
     }),
+    soFar: () => null,
     cancel: vi.fn(),
     pause: vi.fn(() => {
       paused = true;

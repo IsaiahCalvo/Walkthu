@@ -62,6 +62,8 @@ export async function loadPageCounts(
     const pictures = new Map((pictured ?? []).map((row) => [row.id, row.pictures?.[0]?.count ?? 0]));
     const plans = new Map<string, PlanPages[]>();
     for (const row of rows) {
+      // Its file isn't there yet: the open walk shows no page for it either.
+      if (!row.active_asset_id) continue;
       plans.set(row.walkthrough_id, [...(plans.get(row.walkthrough_id) ?? []), { ...row, filePages: 1 + (pictures.get(row.id) ?? 0) }]);
     }
     const { data: walks } = await orders;

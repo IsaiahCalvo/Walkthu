@@ -1,6 +1,5 @@
 "use client";
 
-import { createInFlight } from "@/lib/in-flight";
 import { indexKeys } from "@/lib/index-keys";
 import { isSetAsideWalk } from "@/lib/set-aside-walk";
 import { announceLocalRowAdded } from "@/lib/local-rows";
@@ -117,22 +116,73 @@ function toPending(row: StoredMedia): PendingMedia {
   return { ...rest, file: new File([bytes], fileName, { type: mimeType, lastModified }) };
 }
 
+const LOCK = "walkthru-media-going-up:";
+/** Going up from this page right now. */
+const goingUp = new Set<string>();
+
+/** Going up right now, from any tab: nobody else sends or counts these. */
+async function goingUpAnywhere(): Promise<ReadonlySet<string>> {
+  const ids = new Set(goingUp);
+  try {
+    for (const { name } of (await navigator.locks.query()).held ?? []) {
+      if (name?.startsWith(LOCK)) ids.add(name.slice(LOCK.length));
+    }
+  } catch {
+    /* no locks here: this page's own are known */
+  }
+  return ids;
+}
+
+/** Holds a lock until `letGo`, or until the page ends. */
+function holdLock(name: string): { held: Promise<void>; letGo: () => void } {
+  let letGo = () => {};
+  const over = new Promise<void>((resolve) => (letGo = resolve));
+  const held = new Promise<void>((resolve) => {
+    const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+    if (typeof locks?.request !== "function") return resolve();
+    locks
+      .request(name, () => {
+        resolve();
+        return over;
+      })
+      .catch(() => resolve());
+  });
+  return { held, letGo };
+}
+
+// A big file takes a moment to write: what is done to one file goes in turn,
+// or its row is dropped first and written after.
+const turns = new Map<string, Promise<unknown>>();
+function inTurn<T>(localId: string, run: () => Promise<T>): Promise<T> {
+  const before = turns.get(localId);
+  const mine = before ? before.then(run, run) : run();
+  turns.set(localId, mine);
+  const over = () => {
+    if (turns.get(localId) === mine) turns.delete(localId);
+  };
+  mine.then(over, over);
+  return mine;
+}
+
+async function putRow({ file, ...rest }: Omit<PendingMedia, "savedAt"> & { savedAt?: number }, env?: PendingMediaEnv) {
+  const stored: StoredMedia = {
+    ...rest,
+    savedAt: rest.savedAt ?? Date.now(),
+    bytes: await file.arrayBuffer(),
+    fileName: file.name,
+    mimeType: file.type,
+    lastModified: file.lastModified,
+  };
+  await withStore(env, "readwrite", (store) => store.put(stored));
+}
+
 /** Keeps a picked file on this device. Resolves false if the device can't. */
 export async function keepPendingMedia(
   media: Omit<PendingMedia, "savedAt"> & { savedAt?: number },
   env?: PendingMediaEnv,
 ): Promise<boolean> {
   try {
-    const { file, ...rest } = media;
-    const stored: StoredMedia = {
-      ...rest,
-      savedAt: media.savedAt ?? Date.now(),
-      bytes: await file.arrayBuffer(),
-      fileName: file.name,
-      mimeType: file.type,
-      lastModified: file.lastModified,
-    };
-    await withStore(env, "readwrite", (store) => store.put(stored));
+    await inTurn(media.localId, () => putRow(media, env));
     announceLocalRowAdded();
     return true;
   } catch {
@@ -145,7 +195,11 @@ export async function listPendingMedia(walkthroughId: string, env?: PendingMedia
     const rows = await withStore<StoredMedia[]>(env, "readonly", (store) =>
       store.index("walkthroughId").getAll(walkthroughId),
     );
-    return rows.sort((a, b) => a.savedAt - b.savedAt).map(toPending);
+    const busy = await goingUpAnywhere();
+    return rows
+      .filter((row) => !busy.has(row.localId))
+      .sort((a, b) => a.savedAt - b.savedAt)
+      .map(toPending);
   } catch {
     return [];
   }
@@ -155,7 +209,13 @@ export async function listPendingMedia(walkthroughId: string, env?: PendingMedia
 export async function walksWithPendingMedia(env?: PendingMediaEnv): Promise<string[]> {
   try {
     const db = await openDb(env);
-    return db ? (await indexKeys(db.transaction(STORE, "readonly").objectStore(STORE).index("walkthroughId"))).filter((id) => !isSetAsideWalk(id)) : [];
+    if (!db) return [];
+    const walks = (await indexKeys(db.transaction(STORE, "readonly").objectStore(STORE).index("walkthroughId"))).filter(
+      (id) => !isSetAsideWalk(id),
+    );
+    if ((await goingUpAnywhere()).size === 0) return walks;
+    const counts = await Promise.all(walks.map((id) => countPendingMedia(id, env)));
+    return walks.filter((_, index) => counts[index]! > 0);
   } catch {
     return [];
   }
@@ -164,9 +224,11 @@ export async function walksWithPendingMedia(env?: PendingMediaEnv): Promise<stri
 /** How many files wait on this device for one walkthrough (the sync status). */
 export async function countPendingMedia(walkthroughId: string, env?: PendingMediaEnv): Promise<number> {
   try {
-    return await withStore<number>(env, "readonly", (store) =>
-      store.index("walkthroughId").count(walkthroughId),
+    const ids = await withStore<IDBValidKey[]>(env, "readonly", (store) =>
+      store.index("walkthroughId").getAllKeys(walkthroughId),
     );
+    const busy = ids.length > 0 ? await goingUpAnywhere() : null;
+    return ids.filter((id) => !busy?.has(String(id))).length;
   } catch {
     return 0;
   }
@@ -175,9 +237,11 @@ export async function countPendingMedia(walkthroughId: string, env?: PendingMedi
 /** Notes, or clears, that the server may already have a waiting file. */
 export async function noteLeftAsset(localId: string, leftAssetId: string | undefined, env?: PendingMediaEnv) {
   try {
-    const row = await withStore<StoredMedia | undefined>(env, "readonly", (store) => store.get(localId));
-    if (!row || row.leftAssetId === leftAssetId) return;
-    await withStore(env, "readwrite", (store) => store.put({ ...row, leftAssetId }));
+    await inTurn(localId, async () => {
+      const row = await withStore<StoredMedia | undefined>(env, "readonly", (store) => store.get(localId));
+      if (!row || row.leftAssetId === leftAssetId) return;
+      await withStore(env, "readwrite", (store) => store.put({ ...row, leftAssetId }));
+    });
   } catch {
     /* nothing kept */
   }
@@ -185,7 +249,7 @@ export async function noteLeftAsset(localId: string, leftAssetId: string | undef
 
 export async function dropPendingMedia(localId: string, env?: PendingMediaEnv): Promise<void> {
   try {
-    await withStore(env, "readwrite", (store) => store.delete(localId));
+    await inTurn(localId, () => withStore(env, "readwrite", (store) => store.delete(localId)));
     goneLine.tell(localId);
   } catch {
     /* nothing kept */
@@ -225,11 +289,53 @@ export async function renamePendingMediaNode(
   }
 }
 
+type Settle = (how: "kept" | "done") => void;
+const tracked = new Map<string, { write: (media: Omit<PendingMedia, "savedAt">) => void; settle: Settle }>();
+
 /**
- * Files going up for the first time, by local id: kept here while the page is
- * put away, so a photo isn't gone when a phone ends the app mid-upload.
+ * Files going up for the first time, by local id. Each is kept on this device
+ * from the start, not when the page goes: a page that closes gets no time to
+ * write a photo, and it was lost (KAL-1054, as Survey's). A lock says that it
+ * is on its way. The browser lets go of the lock when the page ends, and then
+ * the file counts as waiting, so the next open sends it.
  */
-export const uploadsInFlight = createInFlight<Omit<PendingMedia, "savedAt">>({
-  keep: ([media]) => media && keepPendingMedia(media),
-  drop: ([media]) => media && dropPendingMedia(media.localId),
-});
+export const uploadsInFlight = {
+  /**
+   * Call the answer once it is settled: "done", the server has it; "kept", it
+   * waits here. A second call for the same id writes the newer file over the
+   * first: a recording grows while it is kept (keep-while-recording.ts).
+   */
+  track(localId: string, media: Omit<PendingMedia, "savedAt">): Settle {
+    const known = tracked.get(localId);
+    if (known) {
+      known.write(media);
+      return known.settle;
+    }
+    goingUp.add(localId);
+    const lock = holdLock(LOCK + localId);
+    let open = true;
+    const write = (newest: Omit<PendingMedia, "savedAt">) =>
+      void inTurn(localId, async () => {
+        await lock.held;
+        if (open) await putRow(newest).catch(() => undefined);
+      });
+    write(media);
+    const free = () => {
+      goingUp.delete(localId);
+      lock.letGo();
+    };
+    const settle: Settle = (how) => {
+      if (!open) return;
+      open = false;
+      tracked.delete(localId);
+      if (how === "done") void dropPendingMedia(localId).finally(free);
+      else free();
+    };
+    tracked.set(localId, { write, settle });
+    return settle;
+  },
+  /** Lets go of a file that will not go up after all. */
+  forget(localId: string) {
+    tracked.get(localId)?.settle("done");
+  },
+};

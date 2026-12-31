@@ -194,6 +194,8 @@ body #document-history-overlay { z-index: 45; }
 /* History's count and search in the title row (Survey's styles.css): the glyph
    in the other head icons' ink, and the search field takes the free width. */
 .survey-panel-head > div:has(.dh-headrow), .survey-panel-head div:has(> .dh-headrow) { flex: 1 1 auto; }
+/* The panel names are short: the actions beside it give way, not it. */
+.survey-panel-head:has(.dh-headrow) h2 { flex: none; }
 .survey-panel-head .dh-headrow { flex: 1 1 auto; min-width: 0; gap: 6px; }
 .survey-panel-head .dh-count { flex: 0 1 auto; }
 .survey-panel-head .dh-ib { color: var(--text-2); }

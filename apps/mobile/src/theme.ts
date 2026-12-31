@@ -26,8 +26,8 @@ export const darkColors = {
   accentPressed: "#c7634a",
   onAccent: "#131315",
   accentTint: "#e07a5e26",
-  ok: "#8baa6e",
-  warn: "#d4a54a",
+  ok: "#63be7b",
+  warn: "#ffeb84",
   danger: "#ef4444",
   dangerText: "#f87171",
   dangerTint: "#ef444426",
@@ -48,8 +48,8 @@ export const darkColors = {
   // Survey's calm alert (tokens.css --alert-*): a soft tint inside a thin edge.
   dangerSoft: "rgba(239,68,68,0.16)",
   dangerEdge: "rgba(239,68,68,0.45)",
-  warnSoft: "rgba(212,165,74,0.16)",
-  warnEdge: "rgba(212,165,74,0.45)",
+  warnSoft: "rgba(255,235,132,0.16)",
+  warnEdge: "rgba(255,235,132,0.45)",
   // Survey's one modal scrim without its blur (--overlay-scrim, blur off).
   dialogScrim: "rgba(10,10,11,0.72)",
 };
@@ -86,8 +86,8 @@ export const lightColors: Colors = {
   accentPressed: "#8f3a1e",
   onAccent: "#ffffff",
   accentTint: "#ba4f2c1a",
-  ok: "#1f7a4d",
-  warn: "#9a5b00",
+  ok: "#107c41",
+  warn: "#9c5700",
   danger: "#d92d20",
   dangerText: "#b42318",
   dangerTint: "#d92d201a",
@@ -107,8 +107,8 @@ export const lightColors: Colors = {
   dangerPress: "#b42318",
   dangerSoft: "rgba(217,45,32,0.10)",
   dangerEdge: "rgba(217,45,32,0.45)",
-  warnSoft: "rgba(154,91,0,0.10)",
-  warnEdge: "rgba(154,91,0,0.45)",
+  warnSoft: "rgba(156,87,0,0.10)",
+  warnEdge: "rgba(156,87,0,0.45)",
   dialogScrim: "rgba(19,19,21,0.45)", // Survey's light --overlay-scrim, blur off
 };
 

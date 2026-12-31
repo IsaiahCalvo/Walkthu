@@ -13,7 +13,7 @@ import { gotNoAnswer, type NewWalkLinks, type StartedWalk } from "./desktop-app"
 import { answerKey, fileKey, keepJson, newWalkKey, openKept } from "./kept-store";
 import type { KeptWalks } from "./kept-walks";
 import { NEW_WALK_REFUSED_EVENT, setNewWalks, type NewWalkRefusal } from "./new-walk-list";
-import { newWalkStore, type NewWalk, type NewWalkStore } from "./new-walk-store";
+import { makeNewWalkIds, newWalkRow, newWalkStore, planOfNewWalk, type NewWalk, type NewWalkStore } from "./new-walk-store";
 import { serverAnswers, wasSilent } from "./server-answers";
 
 // A walk started in the desktop app with no internet (KAL-997). Its plan is
@@ -51,14 +51,6 @@ const isServerTrouble = (error: unknown) => {
   return status >= 500 || status === 401 || status === 402 || status === 429;
 };
 const nameOf = (walk: NewWalk) => deriveWalkthroughName({ fileName: walk.fileName });
-const planOf = (walk: NewWalk): ReadyPlan => ({
-  file: new File([walk.bytes], walk.fileName, { type: walk.fileType }),
-  preview: walk.preview && {
-    blob: new Blob([walk.preview.bytes], { type: "image/jpeg" }),
-    width: walk.preview.width,
-    height: walk.preview.height,
-  },
-});
 
 /** The walk as the server will hand it out: its plan, and nothing on it yet. */
 export function newWalkDetails(walk: NewWalk): WalkthroughDetails {
@@ -166,8 +158,16 @@ export function createNewWalks(userId: string, kept: KeptWalks, given: Partial<N
   /** Refusals already shown; the send is tried again quietly. */
   const said = new Set<string>();
 
+  /**
+   * Going up for the first time, and kept here meanwhile: the app closed on
+   * the way left an empty walk on the server (KAL-1054). The next start finds
+   * it as a walk that waits. This one says nothing of it.
+   */
+  const goingUp = new Set<string>();
+  const own = async () => (await store.of(userId)).filter((walk) => !goingUp.has(walk.id));
+
   async function showWaiting() {
-    const waiting = (await store.of(userId)).filter((walk) => !walk.made && !walk.deleted);
+    const waiting = (await own()).filter((walk) => !walk.made && !walk.deleted);
     setNewWalks(waiting.reverse().map(homeRow));
   }
 
@@ -217,15 +217,8 @@ export function createNewWalks(userId: string, kept: KeptWalks, given: Partial<N
     }
   }
 
-  async function keep(plan: ReadyPlan, walk: Omit<NewWalk, "bytes" | "preview" | "fileName" | "fileType">) {
-    const { file, preview } = plan;
-    const whole: NewWalk = {
-      ...walk,
-      fileName: file.name,
-      fileType: file.type,
-      bytes: await file.arrayBuffer(),
-      preview: preview && { bytes: await preview.blob.arrayBuffer(), width: preview.width, height: preview.height },
-    };
+  async function keep(plan: ReadyPlan, walk: Parameters<typeof newWalkRow>[1]) {
+    const whole = await newWalkRow(plan, walk);
     await store.put(whole);
     try {
       await place(whole);
@@ -273,7 +266,7 @@ export function createNewWalks(userId: string, kept: KeptWalks, given: Partial<N
     /** After the app started: Home shows the waiting walks, and each opens. */
     async start() {
       const cache = await openKept();
-      for (const walk of await store.of(userId)) {
+      for (const walk of await own()) {
         if (walk.made || walk.deleted) await release(walk.id);
         else if (!(await cache.match(newWalkKey(walk.id)))) await place(walk);
       }
@@ -281,7 +274,7 @@ export function createNewWalks(userId: string, kept: KeptWalks, given: Partial<N
     },
 
     /** Every walk with something left to send, a delete included. */
-    waiting: async () => (await store.of(userId)).map(({ id }) => id),
+    waiting: async () => (await own()).map(({ id }) => id),
 
     /**
      * A new walk from a picked plan: on the server when it answers, else kept
@@ -290,32 +283,34 @@ export function createNewWalks(userId: string, kept: KeptWalks, given: Partial<N
     async add(picked: File, { projectId, drive }: NewWalkLinks = {}): Promise<StartedWalk> {
       const plan = await env.ready(picked);
       if ("reason" in plan) return plan;
-      const ids: NewWalkthroughIds = {
-        walkthroughId: crypto.randomUUID(),
-        floorId: crypto.randomUUID(),
-        assetId: crypto.randomUUID(),
-        previewAssetId: crypto.randomUUID(),
-      };
+      const ids = makeNewWalkIds();
       const { walkthroughId, floorId, assetId } = ids;
       const tried = window.navigator.onLine !== false && !wasSilent();
+      const walk = {
+        id: walkthroughId,
+        userId,
+        ids,
+        startedAt: new Date().toISOString(),
+        ...(projectId ? { projectId } : {}),
+        ...(drive ? { drive } : {}),
+        ...(tried ? { tried } : {}),
+      };
       if (tried) {
+        goingUp.add(walkthroughId);
+        const keptMeanwhile = newWalkRow(plan, walk).then(store.put).catch(() => {});
         const result = await sendWatched(plan, ids);
+        await keptMeanwhile;
         if (result.ok) saveNewWalkPages(plan.file, { walkthroughId, floorId, assetId });
         else if (result.code !== "network") await cancelFloorAssetUploadAction({ walkthroughId, floorId, assetId }).catch(() => {});
-        if (result.ok || result.code !== "network" || !env.canOpenKept()) return result;
+        const waits = !result.ok && result.code === "network" && env.canOpenKept();
+        if (!waits) await store.remove(walkthroughId).catch(() => {});
+        goingUp.delete(walkthroughId);
+        if (!waits) return result;
       } else if (!env.canOpenKept()) {
         return { ok: false, reason: "A new walk needs a connection the first time. Connect, then add this plan again.", code: "network" };
       }
       try {
-        await keep(plan, {
-          id: walkthroughId,
-          userId,
-          ids,
-          startedAt: new Date().toISOString(),
-          ...(projectId ? { projectId } : {}),
-          ...(drive ? { drive } : {}),
-          ...(tried ? { tried } : {}),
-        });
+        await keep(plan, walk);
       } catch (error) {
         console.warn("[desktop] couldn’t keep a new walk", error);
         return { ok: false, reason: "Couldn’t keep this plan on this computer. Free some space, then add it again.", code: "server" };
@@ -339,7 +334,7 @@ export function createNewWalks(userId: string, kept: KeptWalks, given: Partial<N
       if (!walk) return true;
       if (walk.deleted) return sendDelete(walk);
       if (walk.made) return finish(walk);
-      const plan = planOf(walk);
+      const plan = planOfNewWalk(walk);
       const result = await sendWatched(plan, walk.ids);
       if (!result.ok && result.code !== "gone") {
         if (result.code !== "network") refuse(walk, result.reason);

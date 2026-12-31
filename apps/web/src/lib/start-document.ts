@@ -1,9 +1,10 @@
 import { deriveWalkthroughName } from "@walkthrough/shared";
-import { desktopHooks, newWalkFailureReason, type StartedWalk } from "@/lib/desktop/desktop-app";
+import { desktopHooks, newWalkFailureReason, type NewWalkLinks, type StartedWalk } from "@/lib/desktop/desktop-app";
 import { driveSourceOf } from "@/lib/drive-source";
 import { UNSUPPORTED_AT_HOME, UNSUPPORTED_FILE } from "@/lib/plan-file-words";
 import { linkProjectWalk } from "@/lib/suite/project-client";
-import { shownReason, uploadAndCreateWalkthrough } from "@/lib/upload-flow";
+import { sendPlanFromBrowser } from "@/lib/plans-cut-short";
+import { shownReason } from "@/lib/upload-flow";
 import { dismissToast, showToast } from "@/vendor/survey-viewer/src/utils/toast.js";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
@@ -66,7 +67,7 @@ async function makeDocument(file: File, { userId, projectId, onNote }: StartOpti
 
   // The desktop app keeps the walk on the computer when the server can't be reached.
   const drive = driveSourceOf(file);
-  const start = desktopHooks.startWalk ?? ((plan: File): Promise<StartedWalk> => uploadAndCreateWalkthrough({ file: plan }));
+  const start = desktopHooks.startWalk ?? ((plan: File, links?: NewWalkLinks): Promise<StartedWalk> => sendPlanFromBrowser(plan, userId, links));
   const result: StartedWalk = await start(plan, { projectId, drive }).catch(() => ({
     ok: false as const,
     reason: newWalkFailureReason("Couldn\u2019t upload this plan. Check your connection and try again."),

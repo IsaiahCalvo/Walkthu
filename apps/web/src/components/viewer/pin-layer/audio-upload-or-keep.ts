@@ -1,6 +1,6 @@
 import type { Dispatch } from "react";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
-import { dropPendingMedia, keepPendingMedia, uploadsInFlight, type PendingMedia } from "@/lib/pending-media";
+import { dropPendingMedia, keepPendingMedia, noteLeftAsset, uploadsInFlight, type PendingMedia } from "@/lib/pending-media";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { audioRefusal, normalizeAudioMime, uploadPinAudio, type UploadPinAudioArgs } from "@/lib/pin-audio";
 import type { AudioRecorderHandle } from "./audio-recorder";
@@ -8,7 +8,11 @@ import type { PinLayerAction } from "./pin-state";
 import { showUploadedAudio } from "./show-uploaded-audio";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
 
-export type AudioClip = UploadPinAudioArgs & { capturedAtMs: number };
+export type AudioClip = UploadPinAudioArgs & {
+  capturedAtMs: number;
+  /** What this device keeps the recording under already (keep-while-recording.ts). */
+  localId?: string;
+};
 
 export type AudioOutcome =
   | { state: "uploaded"; audioId: string; /** Saved, but it can't be shown yet. */ notShown?: string }
@@ -30,8 +34,8 @@ const OFFLINE = {
 export async function uploadOrKeepAudio({
   dispatch,
   walkthroughId,
-  clip: { capturedAtMs, ...clip },
-  localId = `audio-${clip.nodeId}-${capturedAtMs}-${Math.random().toString(36).slice(2, 8)}`,
+  clip: { capturedAtMs, localId: recordedAs, ...clip },
+  localId = recordedAs ?? `audio-${clip.nodeId}-${capturedAtMs}-${Math.random().toString(36).slice(2, 8)}`,
 }: {
   dispatch?: Dispatch<PinLayerAction>;
   walkthroughId?: string;
@@ -51,10 +55,11 @@ export async function uploadOrKeepAudio({
           capturedAtMs,
         }
       : null;
+  if (!waiting) uploadsInFlight.forget(localId);
   const settle = waiting ? uploadsInFlight.track(localId, waiting) : () => {};
   const result = isUnsavedNodeId(clip.nodeId)
     ? (audioRefusal(clip.blob, clip.fileType) ?? OFFLINE)
-    : await uploadPinAudio(clip).catch(() => OFFLINE);
+    : await uploadPinAudio({ ...clip, ...(waiting ? { onAsset: (id: string) => void noteLeftAsset(localId, id) } : {}) }).catch(() => OFFLINE);
   settle(!result.ok && result.transient ? "kept" : "done");
   if (result.ok) {
     const shown = dispatch
@@ -91,11 +96,11 @@ type Recording = Parameters<typeof uploadOrKeepAudio>[0];
 export async function keepClosedRecording(recorder: AudioRecorderHandle, to: Omit<Recording, "clip"> & { nodeId: string }) {
   if (recorder.getElapsedMs() < 1000) return recorder.cancel();
   const { nodeId, ...rest } = to;
-  const { blob, mimeType, fileExtension, durationMs } = await recorder.stop();
+  const { blob, mimeType, fileExtension, durationMs, localId } = await recorder.stop();
   const capturedAtMs = Date.now();
   await saveClosedRecording({
     ...rest,
-    clip: { nodeId, blob, fileName: `recording-${capturedAtMs}.${fileExtension}`, fileType: mimeType, durationMs, capturedAtMs },
+    clip: { nodeId, blob, fileName: `recording-${capturedAtMs}.${fileExtension}`, fileType: mimeType, durationMs, capturedAtMs, localId },
   });
 }
 
@@ -128,6 +133,8 @@ export async function sendWaitingAudio(
     durationMs: media.durationMs,
     // It keeps the id a job file made here meanwhile gave it (walk-on-device.ts).
     fromMediaId: localId,
+    onAsset: (id) => void noteLeftAsset(localId, id),
+    ...(media.leftAssetId ? { resumeAssetId: media.leftAssetId } : {}),
   }).catch(() => OFFLINE);
   if (!result.ok && result.transient) {
     dispatch({ type: "MEDIA_UPLOAD_WAITING", pinId: nodeId, localId });

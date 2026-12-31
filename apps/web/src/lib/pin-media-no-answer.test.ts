@@ -22,7 +22,7 @@ vi.mock("@/lib/heic-photo", () => ({
 }));
 
 import { flushPendingMedia, uploadOrKeepMedia } from "@/components/viewer/pin-layer/media-upload-or-keep";
-import { listPendingMedia } from "./pending-media";
+import { countPendingMedia, listPendingMedia, walksWithPendingMedia } from "./pending-media";
 
 const nodeId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const file = () => new File([new Uint8Array([1, 2, 3])], "door.jpg", { type: "image/jpeg" });
@@ -61,6 +61,20 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
+/** What lies in the store itself, waiting or not. */
+const storedRow = (localId: string) =>
+  new Promise<unknown>((resolve, reject) => {
+    const open = indexedDB.open("walkthru-pending-media");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const row = open.result.transaction("media").objectStore("media").get(localId);
+      row.onsuccess = () => {
+        open.result.close();
+        resolve(row.result);
+      };
+    };
+  });
+
 const add = (walkthroughId: string, dispatch = vi.fn()) =>
   uploadOrKeepMedia({ dispatch, walkthroughId, nodeId, localId: `${walkthroughId}-1`, file: file(), kind: "photo" }).then(
     () => dispatch,
@@ -96,6 +110,42 @@ describe("a photo upload that gets no clear answer", () => {
     expect(await flushPendingMedia("w-afresh", dispatch)).toBe(1);
     expect(server.prep).toHaveBeenCalledTimes(2);
     expect(await listPendingMedia("w-afresh")).toEqual([]);
+  });
+
+  it("keeps the photo here from the start, and counts it as waiting only once its page has closed", async () => {
+    // Another tab's locks: "held" while the page that sends the photo is open.
+    let held: string[] = [];
+    vi.stubGlobal("navigator", {
+      onLine: true,
+      locks: {
+        request: async (name: string, options: unknown, run?: (lock: object) => Promise<unknown>) => {
+          held.push(name);
+          await ((run ?? options) as (lock: object) => Promise<unknown>)({});
+          held = held.filter((other) => other !== name);
+        },
+        query: async () => ({ held: held.map((name) => ({ name })) }),
+      },
+    });
+    const send = FakeXhr.prototype.send;
+    let land = () => {};
+    FakeXhr.prototype.send = function (this: FakeXhr) {
+      land = () => send.call(this);
+    };
+    try {
+      const sent = add("w-closing");
+      await vi.waitFor(() => expect(server.prep).toHaveBeenCalled());
+      await vi.waitFor(async () => expect(await storedRow("w-closing-1")).toMatchObject({ leftAssetId: "asset-1" }));
+      expect(await listPendingMedia("w-closing")).toEqual([]);
+      expect(await countPendingMedia("w-closing")).toBe(0);
+      expect(await walksWithPendingMedia()).not.toContain("w-closing");
+
+      land();
+      await sent;
+      await vi.waitFor(async () => expect(await storedRow("w-closing-1")).toBeUndefined());
+      await vi.waitFor(() => expect(held).toEqual([]));
+    } finally {
+      FakeXhr.prototype.send = send;
+    }
   });
 
   it("still drops a photo the server refuses, and says so", async () => {

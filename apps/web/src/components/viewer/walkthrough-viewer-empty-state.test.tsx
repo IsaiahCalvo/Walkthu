@@ -31,7 +31,6 @@ describe("WalkthroughViewerEmptyState", () => {
         floorName: "Floor 1",
         levelIndex: 0,
         file,
-        onProgress: expect.any(Function),
       }),
     );
     expect(input.getAttribute("accept")).toContain("application/pdf");

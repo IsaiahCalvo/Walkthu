@@ -21,3 +21,16 @@ it("still gives the tab when its page can't be written, and null when it was blo
   open.mockReturnValue(null);
   expect(openWaitingTab("Survey", "Sending to Survey…")).toBeNull();
 });
+
+it("says so when Walkthru's page goes before the tab has its address (KAL-1054)", () => {
+  const page = document.implementation.createHTMLDocument();
+  const tab = { opener: window, document: page, closed: false, location: { href: "about:blank" } };
+  vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+  openWaitingTab("Survey", "Sending to Survey…");
+  tab.location.href = "https://survey.example";
+  window.dispatchEvent(new Event("pagehide"));
+  expect(page.body.textContent).toBe("Sending to Survey…");
+  tab.location.href = "about:blank";
+  window.dispatchEvent(new Event("pagehide"));
+  expect(page.body.textContent).toContain("Walkthru was closed");
+});
