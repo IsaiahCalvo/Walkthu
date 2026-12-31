@@ -40,6 +40,7 @@ import {
 } from "./markup-style-controls";
 import { TextAlignGlyph } from "@/vendor/survey-viewer/src/components/TextAlignGrid";
 import { MobileTextAlignmentCard } from "@/vendor/survey-viewer/src/mobile/ToolDrawer.jsx";
+import { useDockPress } from "@/vendor/survey-viewer/src/mobile/useDockPress.js";
 import { textAlignButtonLabel, textAlignColumn } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
 import { MaskedToolIcon } from "./masked-tool-icon";
 import {
@@ -213,6 +214,7 @@ function TypingStrip({ binding }: { binding: ToolSheetBinding }) {
   const typedRoom = useTypedBoxRoom();
   const [picker, setPicker] = useState(false);
   const [aligning, setAligning] = useState(false);
+  useDockPress(aligning, () => setAligning(false), false);
   const format = values.textFormat;
   const sizePt = values.widthPx === null ? null : pagePxToPt(values.widthPx);
   return (
