@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "68fa49bb0d724e9b93a77d4c4e886f86f0e4e851",
+  "surveyCommit": "f18664915c8b38b402bf5676db2839437ba79bcc",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -363,7 +363,7 @@
     "src/utils/cloudAnnotationGeometry.js": "5a120efbb4235032cbf6f3e891d3096ab2483cb9fcc95ba0de0eca4e52503141",
     "src/utils/commentsCsv.js": "ba1b9ce931c478a6de31ff867bf0bcc510f3e17384ae17ff10994216a6cec76f",
     "src/utils/counterGeometry.js": "ac06159aa10071058c90c081a517dcb814c93592b860c32f74882c5985b77e25",
-    "src/utils/counterNumbering.js": "ebc79f585cd9ebeb69bbef67956a7fe1dbb39efb3ee0af207930e5e82d238064",
+    "src/utils/counterNumbering.js": "1f869238266ac0362a2730ee7acb60d5de5a1fa3fe403adca6d90dde485e0572",
     "src/utils/cutRedactions.js": "660d3b77dcbeff012e35234cf6c5ed3eab45c57f067f25f3d909c38d155a20a4",
     "src/utils/dateWords.js": "ef743b4a54967841a48bbe822b032bb55dbb9b1a51e91b6ce54589c1938915c7",
     "src/utils/deepClone.js": "3ab67d2ade4a91d09466b4941097f91e311dab70fa2385e24c1c02094c7ac790",

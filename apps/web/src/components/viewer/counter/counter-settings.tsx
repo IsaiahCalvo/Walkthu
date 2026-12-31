@@ -66,12 +66,15 @@ export function useCounterSettings({ walkthroughId, picked, armed, onArm }: Coun
   const pinOpacity = sample?.shape?.fillOpacity ?? (sample ? 1 : tool.pinOpacity);
   const numberColor = sample?.color ?? tool.numberColor;
 
-  const pickedPage = picked && Object.keys(annotationsByPage).find((key) => annotationsByPage[key]!.some((mark) => mark.id === picked.id));
-  const body = picked && counterBody(
-    picked.stroke.points,
-    counterPageSize(picked.stroke.points, pickedPage ? pageSizes.get(pickedPage) : undefined),
-  );
-  const sizePt = body ? Math.round(body.radius) : tool.sizePt;
+  function sizeOf(pin: (typeof pins)[number] | undefined): number | null {
+    if (!pin) return null;
+    const page = Object.keys(annotationsByPage).find((key) => annotationsByPage[key]!.some((mark) => mark.id === pin.id));
+    const body = counterBody(pin.stroke.points, counterPageSize(pin.stroke.points, page ? pageSizes.get(page) : undefined));
+    return body && Math.round(body.radius);
+  }
+  // The size is the picked pin's, unless the tool now adds to another count.
+  const sized = picked && (!armed || pickedSeries === tool.seriesId) ? picked : null;
+  const sizePt = sizeOf(sized ?? undefined) ?? tool.sizePt;
   const active = counts.find((count) => count.seriesId === tool.seriesId);
   const start = counts.find((count) => count.seriesId === pickedSeries)?.start ?? 1;
 
@@ -123,7 +126,7 @@ export function useCounterSettings({ walkthroughId, picked, armed, onArm }: Coun
 
   const setSize = (next: number) => {
     if (armed) setCounterTool({ sizePt: next });
-    if (picked) requestCounterChange({ walkthroughId, kind: "size", annotationId: picked.id, sizePt: next });
+    if (sized) requestCounterChange({ walkthroughId, kind: "size", annotationId: sized.id, sizePt: next });
   };
   const series: CounterSeriesApi = {
     counterSeriesList: counts,
@@ -132,7 +135,12 @@ export function useCounterSettings({ walkthroughId, picked, armed, onArm }: Coun
     setActiveTool: onArm,
     onSwitchCounterSeries: (id) => {
       const count = counts.find((entry) => entry.seriesId === id);
-      if (count) setCounterTool({ seriesId: id, pinColor: count.color, numberColor: count.numberColor });
+      if (!count) return;
+      // Each count keeps its own colors, and the size of its newest pin.
+      const newest = pinsOf(id).reduce((last, pin) =>
+        (pin.stroke.counter!.createdAt ?? 0) >= (last.stroke.counter!.createdAt ?? 0) ? pin : last);
+      const size = sizeOf(newest);
+      setCounterTool({ seriesId: id, pinColor: count.color, numberColor: count.numberColor, ...(size ? { sizePt: size } : {}) });
     },
     onNewCounterSeries: () =>
       setCounterTool({
