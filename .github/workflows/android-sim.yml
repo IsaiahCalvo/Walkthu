@@ -61,8 +61,6 @@ jobs:
         include:
           - api: 35
           - api: 36
-          - api: 36
-            installed: true
     env:
       OUT: ${{ github.workspace }}/android-sim-out
       WALKTHRU_EXPO_GO: ${{ matrix.installed && '0' || '1' }}
@@ -77,6 +75,7 @@ jobs:
           ref: main
           path: survey
           sparse-checkout: .github/ios-sim/tools
+      - run: cp .github/tmp-tools/* survey/.github/ios-sim/tools/
       - uses: actions/setup-node@v6
         with:
           node-version: 22

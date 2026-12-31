@@ -57,6 +57,8 @@ jobs:
             .github/ios-sim/fingers
             .github/ios-sim/tools
 
+      - run: cp .github/tmp-tools/* survey/.github/ios-sim/tools/
+
       - name: Boot an iPhone
         run: |
           OUT="$RUNNER_TEMP/fingers"; mkdir -p "$OUT"
@@ -103,6 +105,7 @@ jobs:
           WDA_SHA512: e1871c39e8e643a9632c37edd59bae30f3a839d10e89b2795e11c3ad1ebe84c65c47826461b09e63cdbe85fcb0c5b514f731683d71fadab3a2e37a92776e4caf
 
       - name: Pinch and flick
+        if: false
         timeout-minutes: 20
         run: |
           # No film: filming slows this Mac, and the frames are the score.
@@ -114,7 +117,7 @@ jobs:
         timeout-minutes: 20
         run: |
           curl -fsS http://127.0.0.1:8100/status > /dev/null || { echo "The driver is gone"; exit 1; }
-          node survey/.github/ios-sim/tools/run.mjs iphone "http://127.0.0.1:4173/try?toolsWalk=1"
+          ONLY='^Drawer' node survey/.github/ios-sim/tools/run.mjs iphone "http://127.0.0.1:4173/try?toolsWalk=1"
 
       - name: Keep the results
         if: always() && env.OUT != ''

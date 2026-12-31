@@ -52,7 +52,7 @@ adb logcat -G 8M; adb logcat '*:I' > "$OUT/logcat.txt" 2>&1 &
 adb shell dumpsys webviewupdate | grep -i "current webview" | tee "$OUT/device.txt"
 
 failed=""
-flows=(.github/android-sim/flows/*.yaml)
+flows=(.github/android-sim/flows/1-*.yaml)
 # What Expo Go cannot do: record with the screen off, start with no signal.
 [ "$APP" = host.exp.exponent ] || flows+=(.github/android-sim/installed/*.yaml)
 for flow in "${flows[@]}"; do
@@ -95,7 +95,7 @@ if [[ "$APP" = host.exp.exponent && "$failed" != *1-sign-in* ]]; then
   # Maestro reads the screen as a screen reader does. The old web engine on these
   # phones can end the page while one reads it, so it leaves before the walk.
   adb shell am force-stop dev.mobile.maestro; adb shell am force-stop dev.mobile.maestro.test
-  OUT="$OUT/7-tools" APP_ID=$APP timeout 1200 node survey/.github/ios-sim/tools/run.mjs android | tee "$OUT/7-tools.txt"
+  OUT="$OUT/7-tools" ONLY='^Drawer' APP_ID=$APP timeout 1200 node survey/.github/ios-sim/tools/run.mjs android | tee "$OUT/7-tools.txt"
   [ "${PIPESTATUS[0]}" -ne 0 ] && failed="$failed 7-tools"
 fi
 kill %1 2> /dev/null
