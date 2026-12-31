@@ -115,7 +115,7 @@ export async function loadWalkPackageInput(
   const madeAt = new Map((nodesResult.data ?? []).map((row) => [row.id, row.created_at]));
   const nodes = withSuiteFields(mapNodes(nodesResult.data ?? [], new Map()), suite.nodeFields);
   const named = Boolean(walk.copied_from) || hasCopiedNodes(nodes);
-  const [categories, marks, formValues, { copiedFrom, madeAt: namedAt, goneNodes }] = await Promise.all([
+  const [categories, marks, formValues, comments, { copiedFrom, madeAt: namedAt, goneNodes }] = await Promise.all([
     loadCategories(
       supabase,
       [...new Set(nodes.map((node) => node.nodeTypeId).filter((id): id is string => Boolean(id)))],
@@ -123,6 +123,7 @@ export async function loadWalkPackageInput(
     ),
     loadPackageMarks(supabase, walkthroughId, Boolean(walk.copied_from), ownerId),
     loadFormValues(supabase, walkthroughId),
+    countComments(supabase, walkthroughId),
     named ? loadNodeNames(supabase, walkthroughId, walk.copied_from, ownerId) : NO_NODE_NAMES,
   ]);
   const floors = (floorsResult.data as WalkPackageFloor[] | null) ?? [];
@@ -154,6 +155,7 @@ export async function loadWalkPackageInput(
     marks,
     layers: normalizeLayerState(walk.annotation_layers),
     formValues,
+    comments,
     pageLocations: suite.pageLocations,
     // A walk whose media can't be read still sends its pages and devices,
     // and the file says its photos, videos and recordings are missing.
@@ -191,6 +193,13 @@ async function loadPackageMarks(supabase: SupabaseServerClient, walkthroughId: s
     marks.push(...rows);
     if (rows.length < pageSize) return namedByFirst(marks);
   }
+}
+
+/** How many comments people wrote on the walk, to say that they stay. A count that can't be read says nothing. */
+async function countComments(supabase: SupabaseServerClient, walkthroughId: string): Promise<number> {
+  const { count, error } = await supabase.from("annotation_comments").select("id", { count: "exact", head: true })
+    .eq("walkthrough_id", walkthroughId).is("thread_id", null).is("deleted_at", null);
+  return error ? 0 : count ?? 0;
 }
 
 /** What people typed into the walk's PDF forms. The walk itself is checked first (RLS, or its owner). */
