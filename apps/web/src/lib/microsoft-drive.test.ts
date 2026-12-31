@@ -214,6 +214,16 @@ describe("microsoft drive", () => {
     expect(client.calls[0]).toMatchObject({ action: "driveOpen", driveId: "d1", itemId: "i1" });
   });
 
+  it("opens an Excel workbook as Excel, with no way back over it (KAL-1074)", async () => {
+    const { driveSourceOf } = await import("./drive-source");
+    const client = fakeClient({ driveOpen: { downloadUrl: "https://dl.example/x", name: "Nodes.xlsx" } });
+    const fetchImpl = vi.fn(async () => new Response(new Uint8Array([80, 75]))) as unknown as typeof fetch;
+    const file = (await openDrivePdf(client, { driveId: "d1", itemId: "i1", name: "Nodes.xlsx" }, fetchImpl)) as File;
+    expect(client.calls[0]).toMatchObject({ action: "driveOpen", kind: "xlsx" });
+    expect(file.type).toBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    expect(driveSourceOf(file)).toBeNull();
+  });
+
   it("says a file is too large before downloading it (KAL-977)", async () => {
     const size = 300 * 1024 * 1024;
     const fetchImpl = vi.fn() as unknown as typeof fetch;
@@ -246,6 +256,20 @@ describe("saveToOneDrive", () => {
     const [, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
     expect(init.method).toBe("PUT");
     expect((init.headers as Record<string, string>)["Content-Range"]).toBe("bytes 0-2/3");
+  });
+
+  it("says a name is taken, whether Microsoft finds out before the upload or after it", async () => {
+    const { saveToOneDrive } = await import("./microsoft-drive");
+    const save = (client: ReturnType<typeof fakeClient>, taken: "ask" | "copy") =>
+      saveToOneDrive(client, { name: "Plan.pdf", bytes: new Uint8Array([1]), taken }, vi.fn(async () => new Response("", { status: 409 })) as unknown as typeof fetch);
+    const before = fakeClient({
+      driveCreate: () => ({ data: null, error: { context: { status: 409, json: async () => ({ error: "That name is taken.", code: "taken" }) } } }),
+    });
+    expect(await save(before, "ask")).toEqual({ error: "That name is taken.", code: "taken" });
+    expect(before.calls[0]).toMatchObject({ taken: "ask" });
+    const after = fakeClient({ driveCreate: { uploadUrl: "https://up.example/1" } });
+    expect(await save(after, "ask")).toMatchObject({ code: "taken" });
+    expect(await save(after, "copy")).toMatchObject({ code: "conflict" });
   });
 
   it("sends a big file in 10 MiB pieces and reads the file from the last answer", async () => {
@@ -326,6 +350,6 @@ it("opens tenant SharePoint search results and uses the chosen library's drive t
   expect(client.calls).toEqual([
     { action: "driveSites", search: "Projects" },
     { action: "driveSiteLibraries", siteId: "contoso.sharepoint.com,a,b" },
-    { action: "driveBrowse", folder: "@b!drive:root" },
+    { action: "driveBrowse", folder: "@b!drive:root", office: true },
   ]);
 });

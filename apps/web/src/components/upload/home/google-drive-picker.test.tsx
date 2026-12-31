@@ -73,7 +73,7 @@ it("connects, lists granted PDFs and downloads through sheet-sync without a Pick
 });
 
 
-it("opens Google’s PDF picker directly and returns to the import menu on cancel", async () => {
+it("opens Google’s picker directly and returns to the import menu on cancel", async () => {
   vi.stubEnv("NEXT_PUBLIC_GOOGLE_PICKER_API_KEY", "picker-key");
   invoke.mockImplementation(async (_endpoint, { body }) => ({
     data: body.action === "status" ? { google: { connected: true } } : { accessToken: "list-token", appId: "app-id" },
@@ -105,7 +105,7 @@ it("opens Google’s PDF picker directly and returns to the import menu on cance
 
   fireEvent.click(await screen.findByRole("button", { name: "Google Drive" }));
   await waitFor(() => expect(setVisible).toHaveBeenCalledWith(true));
-  expect(view.setMimeTypes).toHaveBeenCalledWith("application/pdf");
+  expect(view.setMimeTypes).toHaveBeenCalledWith(expect.stringMatching(/^application\/pdf,.*spreadsheetml\.sheet/));
   await act(async () => { builder.setCallback.mock.calls[0][0]({ action: "cancel" }); });
   expect(onPickerVisibility.mock.calls).toEqual([[true], [false]]);
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Google Drive" }));
@@ -129,4 +129,26 @@ it("a click before the first answer never opens a sign-in tab, and an ended sign
   expect(open).toHaveBeenCalledTimes(1);
   expect(within(dialog).getByRole("alert").textContent).toMatch(/Your browser stopped the Google sign-in tab/);
   expect(within(dialog).getByRole("button", { name: "Connect Google Drive" })).toBeTruthy();
+});
+
+it("lists Excel and Visio files, and downloads one straight from Google (KAL-1074)", async () => {
+  vi.stubEnv("NEXT_PUBLIC_GOOGLE_PICKER_API_KEY", undefined);
+  invoke.mockImplementation(async (_endpoint, { body }) => ({
+    data: { status: { google: { connected: true } }, drivePickerToken: { accessToken: "list-token", appId: null } }[body.action as string],
+    error: null,
+  }));
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(Response.json({ files: [{ id: "x1", name: "Nodes.xlsx" }] }))
+    .mockResolvedValueOnce(new Response("PK"));
+  vi.stubGlobal("fetch", fetch);
+  const picked = vi.fn();
+  render(<GoogleDrivePicker onPicked={picked} onPickerVisibility={vi.fn()} />);
+  await act(async () => {});
+  fireEvent.click(screen.getByRole("button", { name: /Google Drive/ }));
+  fireEvent.click(await screen.findByText("Nodes.xlsx"));
+  await waitFor(() => expect(picked).toHaveBeenCalledWith(expect.objectContaining({
+    name: "Nodes.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  })));
+  expect(new URL(fetch.mock.calls[0][0]).searchParams.get("q")).toContain("spreadsheetml.sheet");
+  expect(String(fetch.mock.calls[1][0])).toBe("https://www.googleapis.com/drive/v3/files/x1?alt=media&supportsAllDrives=true");
 });

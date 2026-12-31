@@ -4,7 +4,7 @@
 // hands back a short-lived download link; the PDF bytes come straight from
 // Microsoft to the browser.
 
-import { TOO_LARGE_FILE } from "@/lib/plan-file-words";
+import { endingOf, OFFICE_TYPES, TOO_LARGE_FILE } from "@/lib/plan-file-words";
 import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import { rememberDriveSource } from "./drive-source";
 import { nativeShellSignIn } from "./native-shell-window";
@@ -376,12 +376,13 @@ export async function browseDrive(
     if (!Array.isArray(result.places)) return { error: "Could not list the site's document libraries." };
     return { folder: request.folder, folders: [], files: [], places: result.places };
   }
-  const result = await driveCall<Partial<DriveListing>>(client, "driveBrowse", request);
+  // `office`: Walkthru opens Visio drawings and Excel workbooks too, not only PDFs.
+  const result = await driveCall<Partial<DriveListing>>(client, "driveBrowse", { ...request, office: true });
   if (isDriveError(result)) return result;
   return { ...result, folders: result.folders ?? [], places: result.places ?? [], files: result.files ?? [] };
 }
 
-/** A picked PDF as a File, downloaded straight from Microsoft. */
+/** A picked file, downloaded straight from Microsoft. */
 // Walkthru takes plans up to 50 MB (upload-flow.ts). Said before the download, not after it.
 export const tooLargeToOpen = (size?: number) => (Number(size) > MAX_UPLOAD_BYTES ? TOO_LARGE_FILE : null);
 
@@ -393,7 +394,7 @@ export async function openDrivePdf(
   const opened = await driveCall<{ downloadUrl?: string; name?: string; size?: number; eTag?: string | null; cTag?: string | null; webUrl?: string | null }>(client, "driveOpen", {
     driveId: file.driveId,
     itemId: file.itemId,
-    ...(/\.vsdx$/i.test(file.name) ? { kind: "vsdx" } : {}),
+    ...(OFFICE_TYPES[endingOf(file.name)] ? { kind: endingOf(file.name) } : {}),
   });
   if (isDriveError(opened)) return opened;
   const tooLarge = tooLargeToOpen(opened.size);
@@ -404,10 +405,9 @@ export async function openDrivePdf(
     if (!response.ok) return driveHttpError(response.status) ?? { error: "Microsoft 365 could not download the file. Try opening it again." };
     const bytes = await response.arrayBuffer();
     const name = opened.name || file.name || "Plan.pdf";
-    if (/\.vsdx$/i.test(name)) {
-      // The converted PDF cannot be saved back over the original Visio package.
-      return new File([bytes], name, { type: "application/vnd.ms-visio.drawing" });
-    }
+    // The converted PDF cannot be saved back over the original Visio or Excel file.
+    const office = OFFICE_TYPES[endingOf(name)];
+    if (office) return new File([bytes], name, { type: office });
     const picked = new File([bytes], name, { type: "application/pdf" });
     rememberDriveSource(picked, {
       driveId: file.driveId,
@@ -440,7 +440,8 @@ export const UPLOAD_PIECE_BYTES = 320 * 1024 * 32;
 
 /**
  * Save `bytes` as a new file in OneDrive (`folder` under the drive's top).
- * A file with the same name stays; Microsoft numbers the new one.
+ * When the name is in use: "ask" answers with code "taken" and saves nothing,
+ * "replace" writes over that file, and "copy" lets Microsoft number the new one.
  */
 export async function saveToOneDrive(
   client: FunctionsClient,
@@ -448,12 +449,13 @@ export async function saveToOneDrive(
     name,
     bytes,
     folder = SAVE_FOLDER,
+    taken = "copy",
     signal,
-  }: { name: string; bytes: Uint8Array; folder?: string; signal?: AbortSignal },
+  }: { name: string; bytes: Uint8Array; folder?: string; taken?: "ask" | "replace" | "copy"; signal?: AbortSignal },
   fetchImpl: typeof fetch = globalThis.fetch,
 ): Promise<{ name: string; webUrl: string | null } | { error: string; code?: string }> {
   if (signal?.aborted) return CANCELLED;
-  const made = await driveCall<{ uploadUrl?: string }>(client, "driveCreate", { folder, title: name });
+  const made = await driveCall<{ uploadUrl?: string }>(client, "driveCreate", { folder, title: name, taken });
   if (isDriveError(made)) return made;
   if (!made.uploadUrl) return { error: "Microsoft did not open an upload." };
   if (signal?.aborted) {
@@ -462,7 +464,8 @@ export async function saveToOneDrive(
     return CANCELLED;
   }
   const item = await uploadInPieces(made.uploadUrl, bytes, fetchImpl, signal);
-  if (isDriveError(item)) return item;
+  // Microsoft can also find the name in use only once the file is in.
+  if (isDriveError(item)) return taken === "ask" && item.code === "conflict" ? { error: "That name is taken.", code: "taken" } : item;
   return { name: item.name || name, webUrl: item.webUrl || null };
 }
 

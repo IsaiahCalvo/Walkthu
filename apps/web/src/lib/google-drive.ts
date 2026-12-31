@@ -1,4 +1,5 @@
 import { driveCall, GOOGLE_OFFLINE, isDriveError, tooLargeToOpen, type DriveAnswer, type FunctionsClient } from "./microsoft-drive";
+import { endingOf, OFFICE_TYPES } from "./plan-file-words";
 
 const provider = "google";
 export type GooglePdf = { id: string; name: string };
@@ -14,6 +15,9 @@ export class GoogleDriveSaveError extends Error {
     super(message);
   }
 }
+
+// What Survey's Google picker lists too. Google names a Visio drawing more than one way.
+export const GOOGLE_PLAN_TYPES = ["application/pdf", ...Object.values(OFFICE_TYPES), "application/vnd.ms-visio.drawing.main+xml", "application/vnd.visio"];
 
 export const signInCode = (code?: string) => (code === "not_connected" || code === "reconnect" ? code : null);
 
@@ -73,7 +77,7 @@ export async function listGooglePdfs({ accessToken }: GoogleDriveToken, cursor?:
   // The shared sheet-sync token uses drive.file. Drive lists only files already granted to this app.
   const url = new URL(FILES);
   url.search = new URLSearchParams({
-    q: "trashed = false and mimeType = 'application/pdf'",
+    q: `trashed = false and (${GOOGLE_PLAN_TYPES.map((type) => `mimeType = ${quoted(type)}`).join(" or ")})`,
     fields: "nextPageToken,files(id,name)",
     orderBy: "modifiedTime desc",
     includeItemsFromAllDrives: "true",
@@ -81,12 +85,25 @@ export async function listGooglePdfs({ accessToken }: GoogleDriveToken, cursor?:
     pageSize: "40",
     ...(cursor ? { pageToken: cursor } : {}),
   }).toString();
-  const response = await google(fetch, url, { headers: { Authorization: `Bearer ${accessToken}` } }, "Could not list Google Drive PDFs.");
+  const response = await google(fetch, url, { headers: { Authorization: `Bearer ${accessToken}` } }, "Could not list Google Drive files.");
   const page: { files?: GooglePdf[]; nextPageToken?: string } = await response.json();
   return { files: page.files ?? [], cursor: page.nextPageToken };
 }
 
 export async function openGooglePdf(client: FunctionsClient, file: GooglePdf) {
+  const office = OFFICE_TYPES[endingOf(file.name)];
+  if (office) {
+    // The server hands out PDFs only; a Visio or Excel file comes straight from Google, as in Survey.
+    const token = await googleDriveToken(client);
+    if (isDriveError(token)) throw new GoogleDriveSaveError(token.error, signInCode(token.code));
+    const response = await google(fetch, `${FILES}/${encodeURIComponent(file.id)}?alt=media&supportsAllDrives=true`, {
+      headers: { Authorization: `Bearer ${token.accessToken}` },
+    }, "Could not download the Google Drive file.");
+    const blob = await response.blob();
+    const tooLarge = tooLargeToOpen(blob.size);
+    if (tooLarge) throw new Error(tooLarge);
+    return new File([blob], file.name, { type: office });
+  }
   const opened = await driveCall<{ downloadUrl: string; accessToken: string; name?: string; size?: number }>(client, "driveOpen", {
     provider, driveId: provider, itemId: file.id,
   });
