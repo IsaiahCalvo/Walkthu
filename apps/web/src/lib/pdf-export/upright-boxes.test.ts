@@ -32,6 +32,19 @@ describe("a page box with its corners back to front", () => {
     expect(await markRect(await onePage({ MediaBox: [1000, 1000, -50, -50], CropBox: [612, 792, 0, 0] }))).toEqual(usual);
   });
 
+  it("exports marks on a page with no usable size as on the letter page the screen shows", async () => {
+    const usual = await markRect(await onePage({}));
+    const missing = await PDFDocument.create();
+    missing.addPage([612, 792]).node.delete(PDFName.of("MediaBox"));
+    expect(await markRect(await missing.save())).toEqual(usual);
+    expect(await markRect(await onePage({ MediaBox: [0, 0, 0, 0] }))).toEqual(usual);
+    expect(await markRect(await onePage({ MediaBox: [0, 0, 612] }))).toEqual(usual);
+    expect(await markRect(await onePage({ CropBox: [5, 5, 5, 5] }))).toEqual(usual);
+    const turned = await PDFDocument.create();
+    turned.addPage([612, 792]).node.set(PDFName.of("Rotate"), turned.context.obj(45));
+    expect(uprightPageBoxes(turned).getPage(0).getRotation().angle).toBe(0);
+  });
+
   it("leaves other boxes as they are", async () => {
     const doc = await PDFDocument.load(await onePage({ MediaBox: [-50, -40, 600, 700], CropBox: [0, 0, 300, 400] }));
     uprightPageBoxes(doc);
