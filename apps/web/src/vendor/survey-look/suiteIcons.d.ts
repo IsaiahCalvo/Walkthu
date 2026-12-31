@@ -151,6 +151,7 @@ export declare const iconHomeTab: SuiteIconShape;
 export declare const iconScissors: SuiteIconShape;
 export declare const iconCopy: SuiteIconShape;
 export declare const iconMoveTo: SuiteIconShape;
+export declare const iconCopyTo: SuiteIconShape;
 export declare const iconPaste: SuiteIconShape;
 export declare const iconRotate: SuiteIconShape;
 export declare const iconGroup: SuiteIconShape;

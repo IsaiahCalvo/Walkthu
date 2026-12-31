@@ -86,7 +86,7 @@ const ONE: Item[] = [
   { action: "send-plot", label: "Send to Plot", icon: "plotApp" },
   { action: "share", label: "Invite people or copy link…", icon: "share" },
   { action: "move", label: "Move to project…", icon: "moveTo" },
-  { action: "copy", label: "Copy to project…", icon: "moveTo" },
+  { action: "copy", label: "Copy to project…", icon: "copyTo" },
   { action: "lock", label: "Lock document", icon: "lock" },
   { action: "offline", label: OFFLINE_LABEL.none, icon: "availableOffline" },
   { action: "delete", label: "Delete", danger: true, icon: "trash" },
@@ -99,7 +99,7 @@ const MANY: Item[] = [
   { action: "download", label: "Export originals", icon: "download" },
   { action: "share", label: "Invite people or copy link…", icon: "share" },
   { action: "move", label: "Move to project…", icon: "moveTo" },
-  { action: "copy", label: "Copy to project…", icon: "moveTo" },
+  { action: "copy", label: "Copy to project…", icon: "copyTo" },
   { action: "delete", label: "Delete", danger: true, icon: "trash" },
 ];
 
