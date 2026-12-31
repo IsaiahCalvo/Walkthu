@@ -206,6 +206,29 @@ describe("revealFocusedField", () => {
     sheet.remove();
   });
 
+  it("stops a drawer's field above the button that stands over its rows (KAL-1064)", async () => {
+    const at = (top: number, bottom: number) => () => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top, toJSON() {} }) as DOMRect;
+    const sheet = document.createElement("div");
+    sheet.className = "phone-sheet";
+    const rows = scroller(900, 370);
+    rows.getBoundingClientRect = at(30, 407);
+    const foot = document.createElement("div");
+    foot.className = "sheet-actions";
+    foot.style.position = "sticky";
+    Object.defineProperty(foot, "offsetHeight", { value: 56 });
+    const page = field(350, 390);
+    rows.append(page, foot);
+    sheet.append(rows);
+    document.body.append(sheet);
+    vi.stubGlobal("innerHeight", 667);
+    vi.stubGlobal("visualViewport", { height: 407, offsetTop: 0 });
+    page.focus();
+    revealFocusedField();
+    await vi.waitFor(() => expect(rows.scrollTop).toBe(390 + 16 + 56 - 407));
+    vi.unstubAllGlobals();
+    sheet.remove();
+  });
+
   it("keeps a form's submit button above the keyboard with its field", async () => {
     const page = scroller(3000, 800);
     const form = document.createElement("form");

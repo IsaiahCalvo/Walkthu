@@ -183,12 +183,12 @@ export function revealAboveKeyboard(
     if (pan) gliding += pan.pending();
     else if (listGlides.has(el)) gliding += scrollGoal(el) - el.scrollTop;
   }
-  let needed = rect.bottom - gliding + lifted + margin - bottom;
+  const list = field instanceof HTMLElement ? dialogList(field, win) : null;
+  let needed = rect.bottom - gliding + lifted + margin + buttonOver(list, field, win) - bottom;
   // Never push the field's top out of the strip above the keyboard.
   needed = Math.min(needed, rect.top - gliding + lifted - (top + margin));
   // Nor under the head of the window whose list it scrolls in: with a short
   // strip its first line shows, not its last. Both ride up with the window.
-  const list = field instanceof HTMLElement ? dialogList(field, win) : null;
   if (list) needed = Math.min(needed, rect.top - gliding - (list.getBoundingClientRect().top + DIALOG_GAP_PX));
   let moved = 0;
   for (let el = carrierOf(field); el && needed > 0.5; el = carrierOf(el)) {
@@ -269,6 +269,12 @@ function dialogList(field: HTMLElement, win: RevealWindow): HTMLElement | null {
     if (scrollsY(el, win)) return el;
   }
   return null;
+}
+
+/** How much of a drawer's list its button covers: it stands over the rows (SheetForm.css). */
+function buttonOver(list: HTMLElement | null, field: Element, win: RevealWindow): number {
+  const foot = list?.querySelector<HTMLElement>(".sheet-actions");
+  return foot && !foot.contains(field) && win.getComputedStyle(foot).position === "sticky" ? foot.offsetHeight : 0;
 }
 
 /** Where the plan starts to show under the bars: a Node's pop-up raised past
