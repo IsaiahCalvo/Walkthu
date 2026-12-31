@@ -186,7 +186,7 @@ export function SettingsView({
       <div className="grid min-h-0 flex-1 grid-cols-[200px_minmax(0,1fr)] compact:grid-cols-1 compact:grid-rows-[auto_minmax(0,1fr)]">
         <aside
           aria-label="Settings navigation"
-          className="border-r bg-[var(--surface-0)] phone:bg-[var(--paper)] compact:border-b compact:border-r-0"
+          className="border-r bg-[var(--surface-0)] compact:bg-[var(--paper)] compact:border-b compact:border-r-0"
           style={{ borderColor: "var(--border)" }}
         >
           {/* On a phone, and in a window too narrow for the side column (Walkthru
@@ -207,7 +207,7 @@ export function SettingsView({
                   }}
                   // Survey's .account-sidebar-btn: 8px 10px, 12.5px/500 in
                   // --text-3; hover --hover and full ink; picked --surface-3.
-                  className={`flex items-center truncate whitespace-nowrap rounded-[6px] px-2.5 py-2 text-left text-[12.5px] font-medium [line-height:normal] transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)] compact:shrink-0 phone:min-h-[44px] ${
+                  className={`flex items-center truncate whitespace-nowrap rounded-[6px] px-2.5 py-2 text-left text-[12.5px] font-medium [line-height:normal] transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)] compact:shrink-0 compact:min-h-[44px] ${
                     active
                       ? "cursor-default bg-[var(--surface-3)] text-[var(--ink)] active:bg-[var(--pressed-2)] active:duration-0"
                       : "cursor-pointer text-[var(--text-3)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)] active:bg-[var(--pressed-ground)] active:duration-0"
@@ -223,7 +223,7 @@ export function SettingsView({
         <main
           role="tabpanel"
           aria-label={currentLabel}
-          className="min-h-0 min-w-0 overflow-y-auto bg-[var(--surface-1)] px-6 py-[18px] phone:bg-[var(--paper)]"
+          className="min-h-0 min-w-0 overflow-y-auto bg-[var(--surface-1)] px-6 py-[18px] compact:bg-[var(--paper)]"
           data-surface="settings"
           data-surface-current=""
         >

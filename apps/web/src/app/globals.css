@@ -2094,19 +2094,6 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 [role="dialog"][aria-labelledby="settings-dialog-title"] {
   height: min(760px, 90vh);
 }
-/* A window as narrow as an iPad's half or third of the screen: Settings fills
-   it, as Survey's does, and clears the clock and the home bar itself. */
-@media (max-width: 639px) {
-  [role="dialog"][aria-labelledby="settings-dialog-title"] {
-    height: 100dvh;
-  }
-  [aria-labelledby="settings-dialog-title"] > header {
-    padding-top: calc(14px + env(safe-area-inset-top, 0px));
-  }
-  [aria-labelledby="settings-dialog-title"] [data-surface="settings"] {
-    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-  }
-}
 /* The open left panel's room, written on the boxes that use it and on nothing
    inside them (components/viewer/left-panel-room.ts). */
 @property --left-panel-width {
@@ -2115,7 +2102,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   initial-value: 0px;
 }
 
-/* Phone: the full-screen page clears the notch and the home bar itself, its
+/* Phone and narrow window: the full-screen page clears the notch and the home bar itself, its
    24px close gets a 44px pad for a finger, and the sections are Survey's
    48px strip under a hairline: every name on one line, the strip scrolling
    sideways when they don't fit (Survey under 640px) and fading at an edge that
@@ -2151,6 +2138,10 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
     top: calc(50% + (var(--app-safe-top) - var(--app-safe-bottom)) / 2);
     max-height: calc(100dvh - 16px - var(--app-safe-top) - var(--app-safe-bottom));
   }
+}
+/* Settings, on a phone and in a window as narrow as an iPad's half or third of
+   the screen (Survey at 768px): it fills the window. */
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5), (max-width: 639px) {
   [role="dialog"][aria-labelledby="settings-dialog-title"] {
     height: 100dvh;
   }
