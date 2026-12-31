@@ -255,6 +255,8 @@ it("asks for the code after a right password, and sends it by itself", async () 
   fill("Code from your authenticator app", "654321");
   await waitFor(() => expect(fake.verify).toHaveBeenLastCalledWith({ factorId: "phone", code: "654321" }));
   expect(screen.getByText("Checking…")).toBeTruthy();
+  save(null);
+  expect((await screen.findByLabelText("Password") as HTMLInputElement).value).toBe("");
 });
 
 it.each([

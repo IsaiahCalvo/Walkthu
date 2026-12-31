@@ -94,7 +94,11 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
   const [waiting, setWaiting] = useState<Session | null>(null);
   useEffect(() => {
     let active = true;
-    const look = () => void waitingSignIn(supabase.auth).then((found) => { if (active) setWaiting(found); }).catch(() => {});
+    const look = () => void waitingSignIn(supabase.auth).then((found) => {
+      if (!active) return;
+      setWaiting(found);
+      if (found) setPassword("");
+    }).catch(() => {});
     look();
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       // Not inside the call: it holds the sign-in that this reads.
