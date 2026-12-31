@@ -4,7 +4,7 @@ import { useEffect, useState, type ComponentType } from "react";
 import { buttonClass } from "@/components/dialog-look";
 import { phoneSignTokenFromPath, submitPhoneSignature } from "@/vendor/survey-viewer/src/signature/phoneSign.js";
 import SignaturePadJsx from "@/vendor/survey-viewer/src/signature/SignaturePad.jsx";
-import { SIGNATURE_INKS, SIGNATURE_WIDTHS } from "@/vendor/survey-viewer/src/signature/signaturePicture.js";
+import { SIGNATURE_INKS, SIGNATURE_WIDTH } from "@/vendor/survey-viewer/src/signature/signaturePicture.js";
 import "@/vendor/survey-viewer/src/components/SignatureCard.css";
 
 type Stroke = Array<{ x: number; y: number }>;
@@ -61,7 +61,7 @@ export default function PhoneSignRoute() {
         strokes={strokes}
         setStrokes={setStrokes}
         ink={SIGNATURE_INKS[0].hex}
-        lineWidth={SIGNATURE_WIDTHS[1].px}
+        lineWidth={SIGNATURE_WIDTH.start}
       />
       {status === "failed" ? (
         <p role="alert">Couldn’t send. The code may have run out: make a new one on your computer.</p>
