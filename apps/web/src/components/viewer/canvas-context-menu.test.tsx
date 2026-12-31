@@ -123,14 +123,14 @@ describe("CanvasContextMenu quick action icon row (#440)", () => {
 
   it("keeps a mark's menu when the phone is turned, and closes the page's", () => {
     const mark = document.createElement("div");
-    const turn = (onPhone: boolean, selectionTarget?: () => Element | null) => {
+    const turn = (onPhone: boolean, selectionTarget?: () => Element | null, touch = true) => {
       phone = onPhone;
       const onClose = vi.fn();
       render(
         <CanvasContextMenu
           x={200}
           y={200}
-          touch
+          touch={touch}
           selectionTarget={selectionTarget}
           label="Annotation"
           items={[{ label: "Copy format", icon: "copy", onSelect: vi.fn() }]}
@@ -143,6 +143,8 @@ describe("CanvasContextMenu quick action icon row (#440)", () => {
     };
     expect(turn(true, () => mark)).toBe(0);
     expect(turn(true)).toBe(1);
-    expect(turn(false, () => mark)).toBe(1);
+    // An iPad turns too; a computer's window that changes size shuts it.
+    expect(turn(false, () => mark)).toBe(0);
+    expect(turn(false, () => mark, false)).toBe(1);
   });
 });

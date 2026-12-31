@@ -243,7 +243,7 @@ export function CanvasContextMenu({
     // page takes its new place over two frames, so the menu is placed after.
     let turning = 0;
     const onResize = () => {
-      if (!phone || !selectionTarget?.()) return onClose();
+      if (!(phone || touch) || !selectionTarget?.()) return onClose();
       cancelAnimationFrame(turning);
       let frames = 3;
       const wait = () => {
@@ -263,7 +263,7 @@ export function CanvasContextMenu({
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(turning);
     };
-  }, [onClose, phone, selectionTarget]);
+  }, [onClose, phone, selectionTarget, touch]);
 
   const drilledIndex = touch ? open?.index : undefined;
   // Measure the rendered rows before the browser paints the menu.

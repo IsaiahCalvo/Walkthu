@@ -20,3 +20,10 @@
     font-size: max(16px, 1em) !important;
   }
 }
+
+/* The parts Survey shares take their size under a finger from this name (its
+   tokens.css): 16px where it is not set. A tablet's fields are 13px, since an
+   iPad never zooms on one. */
+@media (min-device-width: 600px) and (min-device-height: 600px) {
+  :root { --touch-field-size: 13px; }
+}
