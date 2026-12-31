@@ -44,6 +44,8 @@ const Panel = SurveyBookmarksPanel as unknown as ComponentType<{
   pageNum: number;
   numPages: number;
   mobileMode: boolean;
+  /** Only the panel that shows answers Back: the phone's sheet keeps them all mounted. */
+  isActive: boolean;
   draftKey: string;
   headActionsHost: HTMLElement | null;
 }>;
@@ -238,6 +240,7 @@ export function BookmarksPanel({
           pageNum={(entries.find((entry) => entry.key === activePageKey) ?? entries[0])?.sheetNumber ?? 1}
           numPages={entries.length}
           mobileMode={phone}
+          isActive={isActive}
           draftKey={walkthroughId}
           headActionsHost={phone ? null : headActionsHost}
         />
