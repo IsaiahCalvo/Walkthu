@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getAccountUsageAction } from "@/app/actions/account-actions";
 import { PLAN_CONFIGS } from "@/lib/account-plan";
 import { freeUsageNote, usageBytesLabel, usagePercent, type AccountUsage, type UsageCount } from "@/lib/account-usage";
-import { purchaseUiHidden } from "@/lib/purchase-ui";
+import { plansPageHidden } from "@/lib/purchase-ui";
 import { SETTINGS_BUTTON_SM } from "./settings-row-primitives";
 import { TryAgainButton } from "@/components/try-again-button";
 
@@ -43,7 +43,7 @@ export function UsagePanel() {
     );
   }
 
-  const note = purchaseUiHidden() ? null : freeUsageNote(usage);
+  const note = plansPageHidden() ? null : freeUsageNote(usage);
   return (
     <section aria-labelledby="settings-usage-heading" className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-4">
       <div className="mb-3 flex items-center justify-between">

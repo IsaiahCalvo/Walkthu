@@ -44,6 +44,11 @@
 // "photo" is a photo button, which opens the phone's camera app: Expo Go says no
 // to it, because it has nowhere to keep the new photo.
 //
+// App Store (KAL-1087): with caps.store the phone can sell a plan. The page asks
+// ("store", one of STORE_METHODS) and native answers with "store-result".
+// "store-change" says Apple reported a purchase made elsewhere, a renewal say.
+// The methods and their answers are KalvoeStore.swift's.
+//
 // Keyboard: the web engine on many Android phones does not tell the page that
 // the keyboard is up, so native says how much of the page it covers
 // ("keyboard"). The page keeps its size and moves what holds the field.
@@ -87,7 +92,12 @@ export type PhoneWebShellCaps = {
   signIn?: boolean;
   /** Native asks for the camera and microphone when the page needs one (Android). */
   asks?: boolean;
+  /** This phone build sells plans through the App Store (iPhone). */
+  store?: boolean;
 };
+
+export const STORE_METHODS = ["info", "buy", "current", "restore", "finish", "manage", "open"] as const;
+export type StoreMethod = (typeof STORE_METHODS)[number];
 
 export type ShellAskMedia = "camera" | "microphone" | "photo";
 
@@ -102,6 +112,7 @@ export type WebToShellMessage =
   | ShellFileChunk
   | { v: 1; type: "open-auth"; id: string; url: string }
   | { v: 1; type: "ask"; id: string; media: ShellAskMedia }
+  | { v: 1; type: "store"; id: string; method: StoreMethod; args: Record<string, unknown> }
   /** next is the page to open once signed in; null for Home. */
   | { v: 1; type: "sign-in"; next: string | null }
   /** Settings > General > Appearance: the phone's clock and own sheets follow it. */
@@ -167,6 +178,9 @@ export type ShellToWebMessage =
   | { v: 1; type: "auth-result"; id: string; url: string | null }
   /** ok: the person let the app use what the page asked for. */
   | { v: 1; type: "ask-result"; id: string; ok: boolean }
+  /** What the App Store answered, or why it could not (words for a person). */
+  | { v: 1; type: "store-result"; id: string; result: Record<string, unknown> | null; failed: string | null }
+  | { v: 1; type: "store-change" }
   /** The keyboard covers this many points of the page's foot; 0 when it is down. */
   | { v: 1; type: "keyboard"; height: number };
 
@@ -192,6 +206,10 @@ function isOwnPath(value: unknown): value is string {
 
 function isId(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.length <= 100;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** Reads a page message; null for anything native should drop. */
@@ -249,6 +267,10 @@ export function parseWebToShell(raw: unknown): WebToShellMessage | null {
       return isId(m.id) && (m.media === "camera" || m.media === "microphone" || m.media === "photo")
         ? { v: 1, type: "ask", id: m.id, media: m.media }
         : null;
+    case "store":
+      return isId(m.id) && STORE_METHODS.includes(m.method as StoreMethod) && isRecord(m.args)
+        ? { v: 1, type: "store", id: m.id, method: m.method as StoreMethod, args: m.args }
+        : null;
     case "sign-in":
       return { v: 1, type: "sign-in", next: isOwnPath(m.next) ? m.next : null };
     case "appearance":
@@ -293,6 +315,12 @@ export function parseShellToWeb(raw: unknown): ShellToWebMessage | null {
   if (m.type === "file-result" || m.type === "ask-result") {
     return isId(m.id) ? { v: 1, type: m.type, id: m.id, ok: m.ok === true } : null;
   }
+  if (m.type === "store-result") {
+    if (!isId(m.id)) return null;
+    const failed = typeof m.failed === "string" && m.failed ? m.failed : null;
+    return { v: 1, type: "store-result", id: m.id, result: !failed && isRecord(m.result) ? m.result : null, failed };
+  }
+  if (m.type === "store-change") return { v: 1, type: "store-change" };
   if (m.type === "auth-result") {
     if (!isId(m.id)) return null;
     return { v: 1, type: "auth-result", id: m.id, url: typeof m.url === "string" && m.url ? m.url : null };
@@ -326,6 +354,7 @@ export function readPhoneWebShellCaps(value: unknown): PhoneWebShellCaps | null 
     authReturnTo: typeof caps.authReturnTo === "string" && caps.authReturnTo ? caps.authReturnTo : null,
     signIn: caps.signIn === true,
     asks: caps.asks === true,
+    store: caps.store === true,
   };
 }
 

@@ -21,7 +21,7 @@ let inFlight: Promise<boolean> | null = null;
 // Kept for the page's life, so Settings opens with it already known.
 let suiteCheckout: boolean | null = null;
 
-export type HeldSuitePlan = { plan?: string; status: string; currentPeriodEnd: string | null; cancelAt: string | null };
+export type HeldSuitePlan = { plan?: string; status: string; currentPeriodEnd: string | null; cancelAt: string | null; source?: string };
 // The plan bought through the Kal Voe checkout, from the last check.
 let heldPlan: HeldSuitePlan | null = null;
 // Whether this person already had a plan or a trial: checkout gives one trial,
@@ -67,9 +67,16 @@ const planDay = (iso: string) =>
 
 /** Survey's one line over the plans: when a trial turns into a charge, a payment failed, or the plan ends. */
 export function suitePlanLine(plan: HeldSuitePlan | null): string | null {
+  const line = planStateLine(plan);
+  return line && plan?.source === "apple"
+    ? `${line} Billed by Apple: change or cancel it on your iPhone, in Settings, your name, Subscriptions.`
+    : line;
+}
+
+function planStateLine(plan: HeldSuitePlan | null): string | null {
   if (!plan) return null;
   if (plan.status === "past_due") {
-    return "Your last payment failed. Update your card in Manage Billing & Payments.";
+    return plan.source === "apple" ? "Your last payment failed." : "Your last payment failed. Update your card in Manage Billing & Payments.";
   }
   // Whoever bought the whole Suite reads that name, not "Pro" alone.
   const suite = plan.plan === "suite";
@@ -87,6 +94,11 @@ export function suitePlanLine(plan: HeldSuitePlan | null): string | null {
 
 export function useSuitePlanLine(): string | null {
   return suitePlanLine(useSyncExternalStore(subscribeSuiteCheckout, () => heldPlan, () => null));
+}
+
+/** True while Apple bills this person's plan (KAL-1087): our billing page knows nothing of it. */
+export function useBilledByApple(): boolean {
+  return useSyncExternalStore(subscribeSuiteCheckout, () => heldPlan?.source === "apple", () => false);
 }
 
 export function resetSuitePlanSyncForTests() {
