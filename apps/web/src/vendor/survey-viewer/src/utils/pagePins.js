@@ -13,20 +13,26 @@
  * Survey goes past Drawboard in one place: a pin can be dragged.
  */
 
+import { pinSpot } from './pinTurns.js';
+
 export const PIN_TOOL_ID = 'pin';
 export const PIN_SIZE = 26;
 
 const CARD_GUTTER = 12;
 const CARD_GAP = 8;
+const CARD_LEAST = 280;
 
 export function placePinCard({ anchor, width, height, leftEdge, rightEdge, viewportHeight }) {
   const minLeft = leftEdge + CARD_GUTTER;
   const maxRight = rightEdge - CARD_GUTTER;
-  const cardWidth = Math.max(0, Math.min(width, maxRight - minLeft));
   const right = anchor.right + CARD_GAP;
+  // A little too wide for the roomier side (a phone on its side): it narrows
+  // to stand beside the pin, or it would cover the pin it speaks about.
+  const beside = Math.max(maxRight - right, anchor.left - CARD_GAP - minLeft);
+  const cardWidth = Math.max(0, Math.min(width, beside >= CARD_LEAST ? beside : maxRight - minLeft));
   const left = anchor.left - CARD_GAP - cardWidth;
-  const besideRight = right >= minLeft && right + cardWidth <= maxRight;
-  const besideLeft = left >= minLeft && left + cardWidth <= maxRight;
+  const besideRight = right >= minLeft && right + cardWidth <= maxRight + 0.5;
+  const besideLeft = left >= minLeft - 0.5 && left + cardWidth <= maxRight;
   const x = besideRight ? right : besideLeft ? left
     : Math.max(minLeft, Math.min(maxRight - cardWidth, anchor.left));
   const y = besideRight || besideLeft ? anchor.top : anchor.bottom + CARD_GAP;
@@ -114,6 +120,7 @@ export function pinFromComment(comment) {
     pageNumber: comment.pageNumber,
     x: Number(pin.x) || 0,
     y: Number(pin.y) || 0,
+    turnBy: pin.turnBy || 0,
     authorId: comment.authorId,
     body: comment.body,
     createdAt: comment.createdAt,
@@ -195,8 +202,9 @@ export function pagePointFromClient(rect, clientX, clientY, pageWidth, pageHeigh
 export function pinPlacement(pin, pageWidth, pageHeight) {
   const w = Number(pageWidth) || 1;
   const h = Number(pageHeight) || 1;
+  const spot = pinSpot(pin, w, h);
   return {
-    left: `${(Math.min(w, Math.max(0, pin.x)) / w) * 100}%`,
-    top: `${(Math.min(h, Math.max(0, pin.y)) / h) * 100}%`,
+    left: `${(Math.min(w, Math.max(0, spot.x)) / w) * 100}%`,
+    top: `${(Math.min(h, Math.max(0, spot.y)) / h) * 100}%`,
   };
 }
