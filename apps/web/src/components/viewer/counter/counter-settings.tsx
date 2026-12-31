@@ -6,6 +6,7 @@ import { useConfirmDialog } from "@/components/confirm-dialog";
 import { COUNTER_MIN_SIZE_PT, counterBody, counterPageSize, counterPages, counterPinColor } from "@/lib/counter-marks";
 import CounterSeriesMenuJs from "@/vendor/survey-viewer/src/components/CounterSeriesMenu.jsx";
 import {
+  copiedCounterSeriesLabel,
   getCounterSeriesList,
   pickNextSeriesColor,
   type CounterSeries,
@@ -21,7 +22,10 @@ type CounterSeriesApi = {
   __ownerToken: string;
   setActiveTool: (tool: string) => void;
   onSwitchCounterSeries: (id: string) => void;
+  /** A duplicated count's name, until its first pin holds it. */
+  newCounterSeriesName: string | null;
   onNewCounterSeries: () => void;
+  onDuplicateCounterSeries: (id: string) => void;
   onRenameCounterSeries: (id: string, name: string) => Result;
   onSetCounterSeriesStart: (id: string, start: number) => Result;
   onDeleteCounterSeries: (id: string) => Result;
@@ -110,7 +114,9 @@ export function useCounterSettings({ walkthroughId, picked, armed, onArm }: Coun
   async function deleteCount(count: CounterSeries) {
     const yes = await confirm({
       title: `Delete ${count.label}?`,
-      message: `This will delete all ${count.count} ${count.count === 1 ? "pin" : "pins"} in this count across the document. This can be undone.`,
+      message: count.count === 1
+        ? "This will delete the 1 pin in this count. This can be undone."
+        : `This will delete all ${count.count} pins in this count across the document. This can be undone.`,
       confirmLabel: "Delete count",
       danger: true,
     });
@@ -128,19 +134,33 @@ export function useCounterSettings({ walkthroughId, picked, armed, onArm }: Coun
     if (armed) setCounterTool({ sizePt: next });
     if (sized) requestCounterChange({ walkthroughId, kind: "size", annotationId: sized.id, sizePt: next });
   };
+  const switchTo = (id: string) => {
+    const count = counts.find((entry) => entry.seriesId === id);
+    if (!count) return null;
+    // Each count keeps its own colors, and the size of its newest pin.
+    const newest = pinsOf(id).reduce((last, pin) =>
+      (pin.stroke.counter!.createdAt ?? 0) >= (last.stroke.counter!.createdAt ?? 0) ? pin : last);
+    const size = sizeOf(newest);
+    setCounterTool({ seriesId: id, pinColor: count.color, numberColor: count.numberColor, ...(size ? { sizePt: size } : {}) });
+    return count;
+  };
   const series: CounterSeriesApi = {
     counterSeriesList: counts,
     activeCounterSeriesId: tool.seriesId,
     __ownerToken: walkthroughId,
     setActiveTool: onArm,
-    onSwitchCounterSeries: (id) => {
-      const count = counts.find((entry) => entry.seriesId === id);
+    newCounterSeriesName: tool.copied?.seriesId === tool.seriesId ? tool.copied?.seriesName ?? null : null,
+    onSwitchCounterSeries: switchTo,
+    // A new count that starts out as the other one looks, with no pins: nothing is counted twice.
+    onDuplicateCounterSeries: (id) => {
+      const count = switchTo(id);
       if (!count) return;
-      // Each count keeps its own colors, and the size of its newest pin.
-      const newest = pinsOf(id).reduce((last, pin) =>
-        (pin.stroke.counter!.createdAt ?? 0) >= (last.stroke.counter!.createdAt ?? 0) ? pin : last);
-      const size = sizeOf(newest);
-      setCounterTool({ seriesId: id, pinColor: count.color, numberColor: count.numberColor, ...(size ? { sizePt: size } : {}) });
+      const seriesId = newSeriesId();
+      setCounterTool({
+        seriesId,
+        pinOpacity: pinsOf(id)[0]?.stroke.shape?.fillOpacity ?? 1,
+        copied: { seriesId, seriesName: copiedCounterSeriesLabel(counts, count.label), seriesStart: count.start || 1 },
+      });
     },
     onNewCounterSeries: () =>
       setCounterTool({
@@ -200,9 +220,9 @@ export function CounterSettings({ phone = false, ...props }: CounterProps & {
       <span className="chrome-divider" aria-hidden="true" />
       <PillMenu
         label="Counter series"
-        value={active?.label ?? `Count ${counts.length + 1}`}
+        value={active?.label ?? series.newCounterSeriesName ?? `Count ${counts.length + 1}`}
         width="var(--chrome-field-w-series)"
-        menuWidth="min(248px, calc(100vw - 24px))"
+        menuWidth="min(272px, calc(100vw - 24px))"
         testId="counter-series-pill"
       >
         {(close) => (

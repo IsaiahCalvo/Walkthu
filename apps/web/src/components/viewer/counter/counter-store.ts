@@ -17,6 +17,8 @@ export type CounterTool = {
   pinColor: string;
   pinOpacity: number;
   numberColor: string;
+  /** A duplicated count waits here, name and start number, for its first pin. */
+  copied: { seriesId: string; seriesName: string; seriesStart: number } | null;
 };
 
 const START: CounterTool = {
@@ -25,6 +27,7 @@ const START: CounterTool = {
   pinColor: COUNTER_PIN_COLOR,
   pinOpacity: 1,
   numberColor: COUNTER_NUMBER_COLOR,
+  copied: null,
 };
 
 let state = START;
@@ -46,7 +49,7 @@ export function setCounterTool(patch: Partial<CounterTool>) {
 export function openCounterDocument(walkthroughId: string | null) {
   if (owner === walkthroughId) return;
   owner = walkthroughId;
-  if (state.seriesId) setCounterTool({ seriesId: null });
+  if (state.seriesId) setCounterTool({ seriesId: null, copied: null });
 }
 export const useCounterTool = () => useSyncExternalStore(subscribe, getCounterTool, () => START);
 
@@ -72,7 +75,9 @@ export function nextPin(marks: Iterable<Pin>): {
     if (!first || counter.createdAt < first.stroke.counter!.createdAt) first = mark;
   }
   const from = first?.stroke.counter;
-  const seriesStart = from?.seriesStart ?? 1;
+  const copied = !from && state.copied?.seriesId === seriesId ? state.copied : null;
+  const seriesStart = from?.seriesStart ?? copied?.seriesStart ?? 1;
+  const seriesName = from?.seriesName ?? copied?.seriesName;
   return {
     counter: {
       seriesId,
@@ -80,7 +85,7 @@ export function nextPin(marks: Iterable<Pin>): {
       seriesStart,
       displayNumber: seriesStart + count,
       pointerAngle: COUNTER_ANGLE_DEG,
-      ...(from?.seriesName ? { seriesName: from.seriesName } : {}),
+      ...(seriesName ? { seriesName } : {}),
       ...(from?.seriesOrder !== undefined ? { seriesOrder: from.seriesOrder } : {}),
     },
     pinColor: first?.stroke.shape?.fillColor ?? state.pinColor,
