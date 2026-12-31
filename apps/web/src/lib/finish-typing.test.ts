@@ -32,3 +32,31 @@ it("ends the typing before the page goes, and leaves a button alone", () => {
   expect(document.activeElement).toBe(button);
   stop();
 });
+
+it("ends the typing when a phone puts the app behind, and keeps it on a computer", () => {
+  let touch = false;
+  let state = "hidden";
+  vi.stubGlobal("matchMedia", () => ({ matches: touch }));
+  vi.spyOn(document, "visibilityState", "get").mockImplementation(() => state as DocumentVisibilityState);
+  const { field, saved } = typing();
+  const stop = finishTypingOnLeave();
+  const change = () => document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+  change();
+  expect(document.activeElement).toBe(field);
+  touch = true;
+  state = "visible";
+  change();
+  expect(saved).not.toHaveBeenCalled();
+  state = "hidden";
+  // A saver on the document, such as typed-saves.ts, finds the words there.
+  const order: string[] = [];
+  field.addEventListener("blur", () => order.push("field"));
+  const saver = () => order.push("saver");
+  document.addEventListener("visibilitychange", saver);
+  change();
+  expect(order).toEqual(["field", "saver"]);
+  document.removeEventListener("visibilitychange", saver);
+  stop();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
