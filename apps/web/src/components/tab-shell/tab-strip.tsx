@@ -28,7 +28,7 @@ import {
   announceWalkthroughRename,
   listenForWalkthroughRenamesInOtherTabs,
 } from "@/lib/walkthrough-rename-sync";
-import { heldTab, TAB_LIFT_MS } from "./held-tab";
+import { heldTab, TAB_LIFT_MS, watchLostEnd } from "./held-tab";
 import { TabPill } from "./tab-pill";
 import { OpenDocumentsButton, TabContextMenu, type TabMenuAction, type TabMenuPoint } from "./tab-strip-menus";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -261,6 +261,7 @@ export function TabStrip({
   function finishReorder(event: DragEndEvent) {
     const { active, over } = event;
     const held = heldTab(event, performance.now() - liftedAt.current);
+    liftedAt.current = 0;
     if (held === "open") {
       showWalkthrough(String(active.id));
       return;
@@ -307,11 +308,16 @@ export function TabStrip({
           sensors={sensors}
           collisionDetection={closestCenter}
           modifiers={[withinTabList]}
-          onDragStart={() => {
-            liftedAt.current = performance.now();
+          onDragStart={(event) => {
+            const at = performance.now();
+            liftedAt.current = at;
+            watchLostEnd(event, () => liftedAt.current !== at, () => showWalkthrough(String(event.active.id)));
             cancelTabFlip(scroller.current);
           }}
           onDragEnd={finishReorder}
+          onDragCancel={() => {
+            liftedAt.current = 0;
+          }}
         >
           <SortableContext
             items={drawings}
