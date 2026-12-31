@@ -14,6 +14,7 @@ import { Spinner } from "@/components/spinner";
 import { authCallbackUrl, enabledOAuthProviders, OAUTH_PROVIDER_LABELS, type OAuthProvider } from "@/lib/auth-redirect";
 import { addDesktopReturn } from "@/lib/desktop/desktop-app";
 import Link from "@/lib/web-runtime/link";
+import { browserKeepsNothing, KEEPS_NOTHING_MESSAGE } from "@/vendor/survey-home/browserKeepsNothing.js";
 import { formatAuthActionError } from "./auth-action-error";
 import {
   AUTH_CARD,
@@ -260,7 +261,10 @@ export function AuthForms({
     const fields = [...page.querySelectorAll<HTMLInputElement>("input:not([type=hidden], [type=checkbox])")];
     (fields.find((field) => !field.value) ?? fields[0])?.focus();
   }, [view, startEmail]);
-  const displayError = submitError ?? error;
+  // Set to keep no site data, a sign-in ends with the page and the form came
+  // back empty with no word why.
+  const [keepsNothing] = useState(() => browserKeepsNothing());
+  const displayError = submitError ?? error ?? (keepsNothing ? KEEPS_NOTHING_MESSAGE : undefined);
   const errorBox = displayError ? (
     <p role="alert" className={AUTH_ERROR}>
       {displayError}

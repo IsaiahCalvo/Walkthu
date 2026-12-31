@@ -6,6 +6,7 @@ import { newDeviceWalkthrough, type DeviceWalkthrough } from "@/lib/device-walkt
 import { DEVICE_WALKTHROUGH_MAX_BYTES, addDeviceWalkthrough } from "@/lib/device-walkthrough/store";
 import { pdfWorkerUrl, pdfjsFontOptions } from "@/lib/pdfjs-assets";
 import { askAgainForPdfReader } from "@/lib/pdf-reader";
+import { browserKeepsNothing } from "@/vendor/survey-home/browserKeepsNothing.js";
 
 const MAX_MB = Math.round(DEVICE_WALKTHROUGH_MAX_BYTES / (1024 * 1024));
 export const EMPTY_FILE = "This file is empty.";
@@ -13,6 +14,7 @@ export const TOO_BIG_FILE = `This PDF is over ${MAX_MB} MB, the most this browse
 export const LOCKED_PDF = "This PDF is locked with a password, and Walkthru can’t open it yet. Remove the password, then add it again.";
 export const DAMAGED_PDF = "Walkthru can’t read that PDF. It may be damaged. Open it in a PDF viewer, save it again, and try that copy.";
 export const NOT_KEPT = "This browser would not keep the file. Free some space, or leave private browsing, and try again.";
+export const KEEPS_NOTHING = "This browser is set to keep no site data, so it can’t keep a file. Allow site data for this site in the browser’s settings, then load the page again.";
 export const NOT_READ = "Walkthru couldn’t read that file. Try again.";
 
 /** What the no-account Home takes: a PDF, and what Walkthru can turn into one, as Survey does (KAL-1016). */
@@ -105,7 +107,7 @@ export async function keepPickedPdf(picked: File): Promise<KeptFile> {
     filename: picked.name || "Untitled.pdf",
     size: bytes.byteLength,
   });
-  return (await addDeviceWalkthrough(file, bytes)) ? { ok: true, file } : { ok: false, reason: NOT_KEPT };
+  return (await addDeviceWalkthrough(file, bytes)) ? { ok: true, file } : { ok: false, reason: browserKeepsNothing() ? KEEPS_NOTHING : NOT_KEPT };
 }
 
 /** The made-up floor plan behind "Try a sample drawing" (Survey's). */

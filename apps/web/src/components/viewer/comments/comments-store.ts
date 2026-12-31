@@ -201,11 +201,19 @@ async function verifiedIdentity(onSession?: (id: string) => void): Promise<Ident
   if (!serverReached()) throw new TypeError("Failed to fetch");
   const { auth } = getClient();
   const session = typeof auth.getSession === "function" ? await auth.getSession() : null;
-  const current = session?.data.session;
+  let current = session?.data.session;
   if (!current && isOutOfReach(session?.error)) throw session!.error;
   if (session && (!current?.access_token || !current.user?.id)) return null;
   if (current) onSession?.(current.user.id);
-  const { data, error } = await auth.getUser(current?.access_token);
+  let { data, error } = await auth.getUser(current?.access_token);
+  // A computer whose clock runs behind takes a finished key for a good one.
+  if (current && (error?.status === 401 || error?.status === 403) && /expired/i.test(error.message)) {
+    const renewed = (await auth.refreshSession()).data.session;
+    if (renewed?.user?.id === current.user.id) {
+      current = renewed;
+      ({ data, error } = await auth.getUser(renewed.access_token));
+    }
+  }
   if (error?.status === 401 || error?.status === 403) return null;
   if (error) throw error;
   if (!data.user?.id || (current && data.user.id !== current.user.id)) return null;
