@@ -1,5 +1,5 @@
 // Types for Survey's kalvoeAccounts.js (copied byte for byte; see README.md).
-export type AccountsPage = "signIn" | "create" | "forgot" | "reset" | "password";
+export type AccountsPage = "signIn" | "create" | "forgot" | "reset" | "password" | "security";
 export type AccountsReason = "expired" | "confirmed" | "reset";
 export type AccountsOptions = { returnTo?: string; noAccount?: boolean; company?: string; popup?: boolean; reason?: AccountsReason | "" };
 export declare const ACCOUNTS_ORIGIN: "https://accounts.kalvoe.com";

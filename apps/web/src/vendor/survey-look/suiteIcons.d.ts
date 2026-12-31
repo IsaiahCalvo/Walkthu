@@ -193,6 +193,7 @@ export declare const iconArrowRight: SuiteIconShape;
 export declare const iconShare: SuiteIconShape;
 export declare const iconTag: SuiteIconShape;
 export declare const iconLock: SuiteIconShape;
+export declare const iconPasskey: SuiteIconShape;
 export declare const iconLockOpen: SuiteIconShape;
 export declare const iconLogin: SuiteIconShape;
 export declare const iconSignout: SuiteIconShape;
