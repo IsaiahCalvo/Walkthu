@@ -5,8 +5,9 @@ import { getPublicSupabaseEnv } from "@/lib/env";
 import { signedInAsSomeoneElse } from "@/lib/page-account";
 import { serverWatch } from "@/lib/server-watch";
 import { withQuickOfflineAuth } from "@/vendor/survey-home/quickOfflineAuth.js";
+import { withDeviceClock, withRenewedSignIn } from "@/vendor/survey-home/signInClock.js";
 import { readStoredSession, withSignedInGuard } from "@/vendor/survey-home/signedInRequestGuard.js";
-import { withLeavingKeepalive } from "@/vendor/survey-home/undoWindow.js";
+import { isPageLeaving, withLeavingKeepalive } from "@/vendor/survey-home/undoWindow.js";
 
 function computeRealtimeReconnectDelayMs(tries: number): number {
   const attempt = Math.max(1, Math.floor(Number(tries) || 1));
@@ -29,7 +30,16 @@ export const createClient = () => {
   const browser = typeof window !== "undefined";
   const shared = browser && usesSharedAuth(url, window.location.hostname);
   const readSaved = () => readBrowserAuth(url);
-  const guarded = withSignedInGuard(serverWatch.wrap(withLeavingKeepalive((input, init) => fetch(input, init))), {
+  // A sign-in key newer than `used`: one the server or another tab saved, or a fresh one.
+  const renew = async (used: string) => {
+    if (isPageLeaving()) return null;
+    const { data } = await client.auth.getSession();
+    if (data.session && data.session.access_token !== used) return data.session.access_token;
+    return (await client.auth.refreshSession()).data.session?.access_token ?? null;
+  };
+  // A wrong clock on this computer never ends a sign-in (signInClock.js).
+  const plain = withDeviceClock(serverWatch.wrap(withLeavingKeepalive((input, init) => fetch(input, init))));
+  const guarded = withSignedInGuard(withRenewedSignIn(plain, { publicKey: publishableKey, renew }), {
     publicKey: publishableKey,
     readItem: readSaved,
   });

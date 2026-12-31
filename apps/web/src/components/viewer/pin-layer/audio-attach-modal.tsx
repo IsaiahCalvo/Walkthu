@@ -14,6 +14,9 @@ import {
   AUDIO_OPTION_CTA_CLASS,
   AUDIO_OPTION_QUIET_CTA_CLASS,
   RECORDING_DOT_CLASS,
+  RECORDING_DOT_PAUSED_CLASS,
+  RECORDING_END_CLASS,
+  RECORDING_PAUSE_CLASS,
   RECORDING_ROW_CLASS,
   RECORDING_ELAPSED_CLASS,
 } from "./audio-attach-modal-styles";
@@ -22,6 +25,8 @@ import { isClickOutsideDialog } from "../share-modal-behavior";
 import { startAudioRecording, formatDuration, type AudioRecorderHandle } from "./audio-recorder";
 import { ACCEPT_AUDIO, audioTypeFor } from "@/lib/pin-audio";
 import { Spinner } from "@/components/spinner";
+import { SuiteIcon } from "@/components/ui/suite-icon";
+import { iconPause, iconPlay, iconStop } from "@/vendor/survey-look/suiteIcons.js";
 import type { PinLayerAction } from "./pin-state";
 import { keepWhileRecording } from "./keep-while-recording";
 import { keepClosedRecording, offerRecordingAgain, uploadOrKeepAudio, type AudioClip } from "./audio-upload-or-keep";
@@ -118,6 +123,9 @@ export function MicWaveform({ recorder }: { recorder: RefObject<AudioRecorderHan
   );
 }
 
+/** The shapes stand small in their box: bigger than a button's own 11px icons. */
+const RECORDING_ICON = { width: 18, height: 18 };
+
 export const PERMISSION_BLOCKED_COPY =
   "Microphone access blocked. Allow it in your browser settings to record here.";
 export const RECORD_FAILED_COPY = "Recording stopped unexpectedly. Try again.";
@@ -139,7 +147,8 @@ export type AudioAttachModalProps = {
  *   2. Upload audio: file picker
  *
  * Closes on: Escape, × button, backdrop click (isClickOutsideDialog).
- * Recording-active state shows pulsing red dot + MM:SS counter + "Stop & save".
+ * While it records, the line under the title becomes the dot, the wave and the
+ * clock, and the button becomes Pause and End recording: the card keeps its size.
  * Permission denied surfaces verbatim PERMISSION_BLOCKED_COPY.
  */
 export function AudioAttachModal({
@@ -162,6 +171,7 @@ export function AudioAttachModal({
   // before it leaves the walk.
   useBackLayer(open, () => handleClose());
   const [recording, setRecording] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [permissionError, setPermissionError] = useState<string | null>(null);
   const [uploading, startUpload] = useTransition();
@@ -194,6 +204,7 @@ export function AudioAttachModal({
       if (openNodeIdRef.current !== nodeId) return recorder.cancel();
       recorderRef.current = keepWhileRecording(recorder, () => ({ walkthroughId, nodeId: openNodeIdRef.current ?? nodeId }));
       setRecording(true);
+      setPaused(false);
       setElapsedMs(0);
     } catch (e: unknown) {
       const name = (e as Error)?.name ?? "";
@@ -203,6 +214,15 @@ export function AudioAttachModal({
           : RECORD_FAILED_COPY;
       setPermissionError(msg);
     }
+  }
+
+  function handlePauseToggle() {
+    const recorder = recorderRef.current;
+    if (!recorder) return;
+    if (recorder.isPaused()) recorder.resume();
+    else recorder.pause();
+    setPaused(recorder.isPaused());
+    setElapsedMs(recorder.getElapsedMs());
   }
 
   async function handleStopRecording() {
@@ -327,9 +347,15 @@ export function AudioAttachModal({
           data-testid="audio-option-record"
         >
           <h3 className={AUDIO_OPTION_HEADER_CLASS}>Record now</h3>
-          <p className={AUDIO_OPTION_SUB_CLASS}>
-            Capture audio with your microphone.
-          </p>
+          {recording ? (
+            <div className={RECORDING_ROW_CLASS}>
+              <span className={paused ? RECORDING_DOT_PAUSED_CLASS : RECORDING_DOT_CLASS} aria-hidden />
+              <span className={RECORDING_ELAPSED_CLASS}>{formatDuration(elapsedMs)}</span>
+              {paused ? <span className={AUDIO_OPTION_SUB_CLASS}>Paused</span> : <MicWaveform recorder={recorderRef} />}
+            </div>
+          ) : (
+            <p className={AUDIO_OPTION_SUB_CLASS}>Capture audio with your microphone.</p>
+          )}
 
           {!recording && (
             <button
@@ -345,18 +371,14 @@ export function AudioAttachModal({
           {!recording && uploading && busyCard === "record" ? <UploadingStatus /> : null}
 
           {recording && (
-            <div className={RECORDING_ROW_CLASS}>
-              <span className={RECORDING_DOT_CLASS} aria-hidden />
-              <MicWaveform recorder={recorderRef} />
-              <span className={RECORDING_ELAPSED_CLASS}>
-                {formatDuration(elapsedMs)}
-              </span>
-              <button
-                type="button"
-                onClick={handleStopRecording}
-                className={AUDIO_OPTION_CTA_CLASS}
-              >
-                Stop &amp; save
+            <div className="flex gap-2">
+              <button type="button" onClick={handlePauseToggle} className={RECORDING_PAUSE_CLASS}>
+                <SuiteIcon icon={paused ? iconPlay : iconPause} style={RECORDING_ICON} />
+                {paused ? "Resume" : "Pause"}
+              </button>
+              <button type="button" onClick={handleStopRecording} className={RECORDING_END_CLASS}>
+                <SuiteIcon icon={iconStop} style={RECORDING_ICON} />
+                End recording
               </button>
             </div>
           )}

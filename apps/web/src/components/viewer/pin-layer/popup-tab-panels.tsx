@@ -130,7 +130,7 @@ export function PopupAudioTabPanel({
           disabled={audioUploading}
           data-testid="popup-audio-record"
         >
-          {audioRecording ? "Stop" : "Record"}
+          {audioRecording ? "End recording" : "Record"}
         </button>
         <button
           type="button"

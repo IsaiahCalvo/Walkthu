@@ -12,6 +12,7 @@ import { finishTypingOnLeave } from "./lib/finish-typing";
 import { installInputKindTracker } from "./lib/input-kind";
 import { restoreHomePage } from "./lib/last-home-page";
 import { installLiftMove } from "./lib/lift-move";
+import { keepTranslatedPageWhole } from "./vendor/survey-home/translatedPage.js";
 import { installStrayFileDropGuard } from "./vendor/survey-viewer/src/utils/fileDrop.js";
 import { installFirstFrames } from "./vendor/survey-viewer/src/utils/safariFirstFrames.js";
 import { redirectLegacySpa } from "./lib/legacy-domain-redirect";
@@ -41,6 +42,7 @@ function renderInNativeShell() {
 }
 
 if (!redirectLegacySpa(window)) {
+  keepTranslatedPageWhole(window);
   installLiftMove();
   finishTypingOnLeave();
   installInputKindTracker();

@@ -90,6 +90,7 @@ export declare const iconVideo: SuiteIconShape;
 export declare const iconCamera: SuiteIconShape;
 export declare const iconMic: SuiteIconShape;
 export declare const iconPlay: SuiteIconShape;
+export declare const iconPause: SuiteIconShape;
 export declare const iconStop: SuiteIconShape;
 export declare const iconPaperclip: SuiteIconShape;
 export declare const iconRect: SuiteIconShape;
