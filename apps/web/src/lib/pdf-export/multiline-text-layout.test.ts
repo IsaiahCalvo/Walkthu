@@ -66,6 +66,14 @@ describe("layoutMultilineTextFast", () => {
     }
   });
 
+  it("ends a line after a hyphen, as the page does", async () => {
+    const { helvetica } = await fonts();
+    const { lines } = layoutMultilineTextFast("New wall-mounted camera", {
+      font: helvetica, fontSize: 12, alignment: TextAlignment.Left, bounds: { x: 0, y: 0, width: 60, height: 100 },
+    });
+    expect(lines.map((line) => line.text)).toEqual(["New wall-", "mounted", "camera"]);
+  });
+
   it("sets a tab on its stop, as the page does, so cells from Excel keep their columns", async () => {
     const { helvetica } = await fonts();
     const { lines } = layoutMultilineTextFast("Tag\tType\tRoom\nC-1\tDome\tLobby", {

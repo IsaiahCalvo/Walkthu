@@ -1,5 +1,6 @@
 import { canEncodeWinAnsi } from "@/lib/pdf-export/unicode-text-appearance";
 import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
+import { browserLines } from "@/lib/text-lines";
 import { tabbedWidth } from "@/lib/text-tabs";
 import { textBoxPaddingPx, textBoxPaddingYPx, textFont, textLineHeight, type TextFormat } from "@/lib/text-format";
 import { hasTextAlignRoom } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
@@ -116,49 +117,7 @@ function wrappedLinesWithMeasurer(
   innerWidthPx: number,
   measureWords: (segment: string) => number,
 ): string[] {
-  const measure = (segment: string) => tabbedWidth(segment, measureWords);
-  const available = Math.max(1, innerWidthPx);
-  const paragraphs = text.split(/\r?\n/);
-  const lines: string[] = [];
-
-  for (const paragraph of paragraphs) {
-    if (paragraph.length === 0) {
-      lines.push("");
-      continue;
-    }
-    const tokens = paragraph.match(/\S+\s*|\s+/gu) ?? [paragraph];
-    let currentLine = "";
-    const before = lines.length;
-
-    for (const token of tokens) {
-      const candidate = currentLine + token;
-      // Trailing spaces on a line hang/collapse at wrap points in CSS pre-wrap.
-      if (currentLine.length > 0 && measure(candidate.trimEnd()) > available) {
-        lines.push(currentLine);
-        currentLine = "";
-      }
-
-      if (currentLine.length === 0 && measure(token.trimEnd()) > available) {
-        // Single overlong token: break character-by-character (overflow-wrap: break-word).
-        for (const ch of token) {
-          if (currentLine.length > 0 && measure(currentLine + ch) > available) {
-            lines.push(currentLine);
-            currentLine = ch;
-          } else {
-            currentLine += ch;
-          }
-        }
-      } else {
-        currentLine += token;
-      }
-    }
-
-    if (currentLine.length > 0 || lines.length === before) {
-      lines.push(currentLine);
-    }
-  }
-
-  return lines;
+  return browserLines(text, Math.max(1, innerWidthPx), (segment) => tabbedWidth(segment, measureWords));
 }
 
 /** The lines as the browser breaks them. */
