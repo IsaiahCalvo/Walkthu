@@ -1,12 +1,13 @@
 "use client";
 
 /**
- * Survey's three-pen picker (ported 1:1 from Survey src/components/PenTypePicker.jsx):
- * Basic ("Fixed width"), Pro ("Variable width"), Calligraphy ("Dynamic width").
- * Each round disc draws a live sample stroke using the exact same width-factor math.
+ * How a Pen or Highlighter stroke's width behaves, as Survey's PenTypePicker.jsx:
+ * two plain tiles, Basic ("Fixed width") and Pressure ("Variable width"). The
+ * pill draws a small sample stroke with the pen's own width rule.
  */
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import {
+  OFFERED_PEN_TYPES,
   PEN_TYPES,
   variableWidthPreviewD,
   type PenType,
@@ -61,7 +62,7 @@ export function PenTypeTiles({
 }) {
   return (
     <div className="pen-types" role="radiogroup" aria-label="Pen type" data-pen-types="true">
-      {PEN_TYPES.map((type) => {
+      {OFFERED_PEN_TYPES.map((type) => {
         const on = type.id === value;
         return (
           <button
@@ -79,9 +80,6 @@ export function PenTypeTiles({
               onPicked?.(type.id);
             }}
           >
-            <span className="pen-types__disc">
-              <PenTypeSample type={type.id} />
-            </span>
             <span className="pen-types__name">{type.label}</span>
             <span className="pen-types__sub">{type.sub}</span>
           </button>
@@ -91,7 +89,7 @@ export function PenTypeTiles({
   );
 }
 
-/** Survey's Pen type pill: names the active pen and opens the three round tiles. */
+/** Survey's Pen type pill: names the active pen and opens the two tiles. */
 export function PenTypeMenu({
   value,
   onPick,

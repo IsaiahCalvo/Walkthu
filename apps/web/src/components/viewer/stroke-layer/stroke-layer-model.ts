@@ -293,7 +293,6 @@ export function strokePayloadForLiveStroke(
     yPct: round4(p.yPct),
   }));
   const variablePen =
-    stroke.kind === "pen" &&
     (stroke.penType === "pro" || stroke.penType === "calligraphy") &&
     Array.isArray(stroke.penWidths) &&
     stroke.penWidths.length === points.length;

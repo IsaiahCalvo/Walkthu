@@ -166,6 +166,8 @@ html[data-focus-ring='keyboard'] .layers-row__input:focus-visible {
   .layers-row:not(.is-active):hover { background: var(--hover); }
   .layers-row__btn:hover,
   .layers-panel__text-btn:hover { color: var(--text-1); background: var(--hover); }
+  /* The picked row wears the fill past hover: there the glyph alone brightens. */
+  .layers-row.is-active .layers-row__btn:hover:not(:active, [data-press]) { background: transparent; }
   .layers-row__tools { opacity: 0; transition: opacity 120ms ease-out; }
   .layers-row:hover .layers-row__tools,
   .layers-row:focus-within .layers-row__tools,
@@ -189,7 +191,6 @@ html[data-focus-ring='keyboard'] .layers-row__input:focus-visible {
   font: var(--sheet-row-text);
 }
 .mobile-pdf-sheet .layers-panel__head { min-height: 32px; padding: 0; }
-.mobile-pdf-sheet .layers-opacity > button { min-height: 44px; font: var(--sheet-row-text); }
 .mobile-pdf-sheet .layers-panel__title { font: var(--sheet-section); }
 .mobile-pdf-sheet .layers-panel__text-btn { height: 44px; margin-right: -6px; font: var(--sheet-row-title); }
 .mobile-pdf-sheet .layers-row { min-height: var(--sheet-row-h); padding: 0; }

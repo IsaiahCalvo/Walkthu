@@ -65,6 +65,7 @@ import {
 import { TextMarkSettings } from "./selection/text-mark-settings";
 import { focusTextMark, setTextMarkRowSlot, useTextMarkFocus } from "./selection/text-mark-focus";
 import { CounterSettings } from "./counter/counter-settings";
+import { CounterToolSheet } from "./survey-tool-drawer";
 import { TextToolSettings } from "./text-tool-settings";
 import { MoreDots, PhoneSelectStrip, PhoneToolStrip } from "./phone-tool-strip";
 import { useTextTyping } from "./text-typing-store";
@@ -896,9 +897,19 @@ export function ViewerToolbar({
   };
   const groupSheet = useGroupSheetBinding(isPhone && strokePicked && !selectedStrokeStyle ? several : null, requestGroupStyle);
   const phonePickedOn = isPhone && strokePicked && Boolean(selectedStrokeStyle || groupSheet) && !pickedTextMark && !annotationToolOn;
-  // The Counter's strip holds all it has, so it needs no sheet.
-  const phoneMoreOn = isPhone && (annotationToolOn || phonePickedOn) && activeTool !== "counter";
-  const sheetTool = phonePickedOn ? groupSheet?.values.tool ?? pickedTool ?? "pen" : activeTool;
+  // The Counter has its own strip and settings.
+  const counterOn = (activeTool === "counter" || (strokePicked && pickedCounter)) && activeViewer.walkthroughId
+    ? {
+        walkthroughId: activeViewer.walkthroughId,
+        picked: pickedCounter,
+        armed: activeTool === "counter",
+        onArm: () => handleClick("counter"),
+      }
+    : null;
+  const phoneCounterOn = isPhone && Boolean(counterOn);
+  const phoneStripOn = isPhone && (annotationToolOn || phonePickedOn) && activeTool !== "counter";
+  const phoneMoreOn = phoneStripOn || phoneCounterOn;
+  const sheetTool = phoneCounterOn ? "counter" : phonePickedOn ? groupSheet?.values.tool ?? pickedTool ?? "pen" : activeTool;
   const [moreFor, setMoreFor] = useState<string | null>(null);
   const [sheetTab, setSheetTab] = useState<ToolSheetTab>("shape");
   const moreOpen = phoneMoreOn && moreFor === sheetTool;
@@ -924,13 +935,13 @@ export function ViewerToolbar({
   // A pinned tool's Settings (KAL-1066). The pin arms its tool first, so on a
   // phone the sheet is ready for it by name. On a computer the settings are the
   // row under the tool bar: a hidden tool bar comes back and the row is pointed
-  // at, as the Counter's strip is on a phone.
+  // at.
   const [toolBarHidden, setToolBarHidden] = useToolBarHidden();
   useEffect(() => {
     if (!activeViewer.isActive) return undefined;
     const onAsk = (event: Event) => {
       const { tool, keyboard } = (event as CustomEvent<{ tool: string; keyboard: boolean }>).detail;
-      if (isPhone && tool !== "counter") {
+      if (isPhone) {
         setSheetTab("shape");
         setMoreFor(tool);
         return;
@@ -949,14 +960,16 @@ export function ViewerToolbar({
   const typingBox = editingText || (textTyping && sheetIsText);
   const moreSheet = phoneMoreOn && typeof document !== "undefined"
     ? createPortal(
-        <PhoneToolSheet
-          open={moreOpen}
-          onClose={() => setMoreFor(null)}
-          title={toolName}
-          binding={sheetBinding}
-          tab={sheetTab}
-          onTab={setSheetTab}
-        />,
+        counterOn && phoneCounterOn
+          ? <CounterToolSheet open={moreOpen} onClose={() => setMoreFor(null)} {...counterOn} />
+          : <PhoneToolSheet
+              open={moreOpen}
+              onClose={() => setMoreFor(null)}
+              title={toolName}
+              binding={sheetBinding}
+              tab={sheetTab}
+              onTab={setSheetTab}
+            />,
         document.body,
       )
     : null;
@@ -1293,15 +1306,10 @@ export function ViewerToolbar({
         {phoneSelectOn ? <PhoneSelectStrip selection={selection} /> : null}
         {activeGroup === "node" ? nodeDock : null}
         {nodePicked ? <div ref={setToolbarSlot} /> : null}
-        {phoneMoreOn ? (
+        {phoneStripOn && !phoneCounterOn ? (
           <PhoneToolStrip key={sheetTool} binding={sheetBinding} picked={phonePickedOn} editing={typingBox} />
-        ) : (activeTool === "counter" || (strokePicked && pickedCounter)) && activeViewer.walkthroughId ? (
-          <CounterSettings
-            walkthroughId={activeViewer.walkthroughId}
-            picked={pickedCounter}
-            armed={activeTool === "counter"}
-            onArm={() => handleClick("counter")}
-          />
+        ) : counterOn ? (
+          <CounterSettings {...counterOn} phone={isPhone} />
         ) : textMarkRow ? (
           <TextMarkSettings
             picked={
@@ -1625,8 +1633,7 @@ function StrokeStyleFlyout({
         }}
       />
       <span className="chrome-divider" aria-hidden="true" />
-      {selectedStyle.kind === "pen" &&
-      !selectedStyle.shapeKind &&
+      {!selectedStyle.shapeKind &&
       selectedStyle.penType !== undefined ? (
         <PenTypeMenu
           value={selectedStyle.penType}

@@ -15,45 +15,39 @@ import { ColourCluster, PillMenu, WidthPill, type ColourChange, type ColourChang
 import { newSeriesId, requestCounterChange, setCounterTool, useCounterTool } from "./counter-store";
 
 type Result = { ok: boolean; reason?: string };
-const CounterSeriesMenu = CounterSeriesMenuJs as unknown as ComponentType<{
-  onClose: () => void;
-  api: {
-    counterSeriesList: CounterSeries[];
-    activeCounterSeriesId: string | null;
-    __ownerToken: string;
-    setActiveTool: (tool: string) => void;
-    onSwitchCounterSeries: (id: string) => void;
-    onNewCounterSeries: () => void;
-    onRenameCounterSeries: (id: string, name: string) => Result;
-    onSetCounterSeriesStart: (id: string, start: number) => Result;
-    onDeleteCounterSeries: (id: string) => Result;
-    onRecolorCounterSeries: (id: string, paint: { fill?: string; numberColor?: string }) => Result;
-    onReorderCounterSeries: (ids: string[]) => Result;
-  };
-}>;
+type CounterSeriesApi = {
+  counterSeriesList: CounterSeries[];
+  activeCounterSeriesId: string | null;
+  __ownerToken: string;
+  setActiveTool: (tool: string) => void;
+  onSwitchCounterSeries: (id: string) => void;
+  onNewCounterSeries: () => void;
+  onRenameCounterSeries: (id: string, name: string) => Result;
+  onSetCounterSeriesStart: (id: string, start: number) => Result;
+  onDeleteCounterSeries: (id: string) => Result;
+  onRecolorCounterSeries: (id: string, paint: { fill?: string; numberColor?: string }) => Result;
+  onReorderCounterSeries: (ids: string[]) => Result;
+};
+const CounterSeriesMenu = CounterSeriesMenuJs as unknown as ComponentType<{ onClose: () => void; api: CounterSeriesApi }>;
 
 /** Survey's Counter sizes: points from the pin's middle to its edge. */
 const SIZES = [5, 8, 12, 16, 24, 32, 48, 64] as const;
 const LARGEST = 76;
 const LAST_START = 99_999;
 
-/**
- * The Counter's settings on the toolbar's second row: the pin and number
- * colours, the list of counts, the size, and a picked pin's start number.
- * Colours, names and starts are the whole count's; a size is one pin's.
- */
-export function CounterSettings({
-  walkthroughId,
-  picked,
-  armed,
-  onArm,
-}: {
+type CounterProps = {
   walkthroughId: string;
   /** The one pin that is picked. */
   picked: AnnotationRecord | null;
   armed: boolean;
   onArm: () => void;
-}) {
+};
+
+/**
+ * What the Counter can be set to, for the bar and the phone's drawer. Colours,
+ * names and starts are the whole count's; a size is one pin's.
+ */
+export function useCounterSettings({ walkthroughId, picked, armed, onArm }: CounterProps) {
   const tool = useCounterTool();
   const { confirm, dialog } = useConfirmDialog();
   const { annotationsByPage, pageSizes } = useMarkupsSnapshot(walkthroughId);
@@ -127,6 +121,62 @@ export function CounterSettings({
       : { seriesId: null });
   }
 
+  const setSize = (next: number) => {
+    if (armed) setCounterTool({ sizePt: next });
+    if (picked) requestCounterChange({ walkthroughId, kind: "size", annotationId: picked.id, sizePt: next });
+  };
+  const series: CounterSeriesApi = {
+    counterSeriesList: counts,
+    activeCounterSeriesId: tool.seriesId,
+    __ownerToken: walkthroughId,
+    setActiveTool: onArm,
+    onSwitchCounterSeries: (id) => {
+      const count = counts.find((entry) => entry.seriesId === id);
+      if (count) setCounterTool({ seriesId: id, pinColor: count.color, numberColor: count.numberColor });
+    },
+    onNewCounterSeries: () =>
+      setCounterTool({
+        seriesId: newSeriesId(),
+        pinColor: pickNextSeriesColor(counts.map((count) => count.color)),
+        pinOpacity: 1,
+        numberColor: "#ffffff",
+      }),
+    onRenameCounterSeries: (id, seriesName) => patchCount(id, { seriesName }),
+    onSetCounterSeriesStart: (id, value) => patchCount(id, { seriesStart: startNumber(value) }),
+    onDeleteCounterSeries: (id) => {
+      const count = counts.find((entry) => entry.seriesId === id);
+      const refused = locked(id);
+      if (!count || refused) return refused ?? { ok: false, reason: "not-found" };
+      void deleteCount(count);
+      return { ok: true };
+    },
+    onRecolorCounterSeries: (id, { fill, numberColor: number }) =>
+      patchCount(id, {
+        ...(fill === undefined ? {} : { pinColor: fill }),
+        ...(number === undefined ? {} : { numberColor: number }),
+      }),
+    onReorderCounterSeries: (seriesIds) => {
+      const refused = seriesIds.map(locked).find(Boolean);
+      if (refused) return refused;
+      requestCounterChange({ walkthroughId, kind: "order", seriesIds });
+      return { ok: true };
+    },
+  };
+  return { pinColor, pinOpacity, numberColor, recolour, sizePt, setSize, series, active, counts, pickedSeries, start, patchCount, dialog };
+}
+
+/**
+ * The Counter's settings on the toolbar's second row: the pin and number
+ * colours, the list of counts, the size, and a picked pin's start number.
+ */
+export function CounterSettings({ phone = false, ...props }: CounterProps & {
+  /** The phone's strip: the size is in its drawer, behind "…". */
+  phone?: boolean;
+}) {
+  const {
+    pinColor, pinOpacity, numberColor, recolour, sizePt, setSize, series, active, counts, pickedSeries, start, patchCount, dialog,
+  } = useCounterSettings(props);
+
   return (
     <div className="flex items-center gap-1.5" data-testid="counter-settings">
       <ColourCluster
@@ -150,60 +200,23 @@ export function CounterSettings({
         {(close) => (
           <CounterSeriesMenu
             onClose={close}
-            api={{
-              counterSeriesList: counts,
-              activeCounterSeriesId: tool.seriesId,
-              __ownerToken: walkthroughId,
-              setActiveTool: onArm,
-              onSwitchCounterSeries: (id) => {
-                const count = counts.find((entry) => entry.seriesId === id);
-                if (count) setCounterTool({ seriesId: id, pinColor: count.color, numberColor: count.numberColor });
-              },
-              onNewCounterSeries: () =>
-                setCounterTool({
-                  seriesId: newSeriesId(),
-                  pinColor: pickNextSeriesColor(counts.map((count) => count.color)),
-                  pinOpacity: 1,
-                  numberColor: "#ffffff",
-                }),
-              onRenameCounterSeries: (id, seriesName) => patchCount(id, { seriesName }),
-              onSetCounterSeriesStart: (id, value) => patchCount(id, { seriesStart: startNumber(value) }),
-              onDeleteCounterSeries: (id) => {
-                const count = counts.find((entry) => entry.seriesId === id);
-                const refused = locked(id);
-                if (!count || refused) return refused ?? { ok: false, reason: "not-found" };
-                void deleteCount(count);
-                return { ok: true };
-              },
-              onRecolorCounterSeries: (id, { fill, numberColor: number }) =>
-                patchCount(id, {
-                  ...(fill === undefined ? {} : { pinColor: fill }),
-                  ...(number === undefined ? {} : { numberColor: number }),
-                }),
-              onReorderCounterSeries: (seriesIds) => {
-                const refused = seriesIds.map(locked).find(Boolean);
-                if (refused) return refused;
-                requestCounterChange({ walkthroughId, kind: "order", seriesIds });
-                return { ok: true };
-              },
-            }}
+            api={series}
           />
         )}
       </PillMenu>
-      <WidthPill
-        raw
-        label="Size"
-        unit="pt"
-        shape="dot"
-        presets={SIZES}
-        min={COUNTER_MIN_SIZE_PT}
-        max={LARGEST}
-        value={sizePt}
-        onChange={(next) => {
-          if (armed) setCounterTool({ sizePt: next });
-          if (picked) requestCounterChange({ walkthroughId, kind: "size", annotationId: picked.id, sizePt: next });
-        }}
-      />
+      {phone ? null : (
+        <WidthPill
+          raw
+          label="Size"
+          unit="pt"
+          shape="dot"
+          presets={SIZES}
+          min={COUNTER_MIN_SIZE_PT}
+          max={LARGEST}
+          value={sizePt}
+          onChange={setSize}
+        />
+      )}
       {pickedSeries ? (
         <label
           className="inline-flex items-center gap-1 text-[11px] text-[var(--text-3)]"

@@ -2,9 +2,71 @@
 // Survey's pinned tools dock, Bookmarks panel and Layers panel name. The tools
 // are Survey's own svg files, which Walkthru keeps in public/survey-icons/tools;
 // the rest are Survey's paths. Walkthru's own file, never synced.
-import { suiteGlyph } from '@/components/ui/suite-icon';
+import { SuiteIcon, suiteGlyph } from '@/components/ui/suite-icon';
 import { toolIconMask } from '@/components/viewer/survey-tool-icons';
-import { iconOpenDrawer } from '@/vendor/survey-look/suiteIcons';
+import {
+  iconAlignLeft,
+  iconAlignCenter,
+  iconAlignRight,
+  iconAlignTop,
+  iconAlignMiddle,
+  iconAlignBottom,
+  iconArrowEndsNone,
+  iconEraserModeFull,
+  iconEraserModePartial,
+  iconFormatBold,
+  iconFormatItalic,
+  iconFormatUnderline,
+  iconFormatStrikethrough,
+  iconHatchDiagonal,
+  iconHatchBackDiagonal,
+  iconHatchCross,
+  iconHatchHorizontal,
+  iconHatchVertical,
+  iconHatchGrid,
+  iconLineSampleSolid,
+  iconLineSampleDashed,
+  iconLineSampleLongDash,
+  iconLineSampleDashDot,
+  iconLineSampleDotted,
+  iconLineSampleCloud,
+  iconMoveRight,
+  iconMoveHorizontal,
+  iconPolylineCurve,
+  iconOpenDrawer,
+} from '@/vendor/survey-look/suiteIcons';
+
+// The phone drawers' icons (KAL-1064), each in its own box.
+const SUITE = {
+  alignLeft: iconAlignLeft,
+  alignCenter: iconAlignCenter,
+  alignRight: iconAlignRight,
+  alignTop: iconAlignTop,
+  alignMiddle: iconAlignMiddle,
+  alignBottom: iconAlignBottom,
+  arrowEndsNone: iconArrowEndsNone,
+  eraserModeFull: iconEraserModeFull,
+  eraserModePartial: iconEraserModePartial,
+  formatBold: iconFormatBold,
+  formatItalic: iconFormatItalic,
+  formatUnderline: iconFormatUnderline,
+  formatStrikethrough: iconFormatStrikethrough,
+  hatchDiagonal: iconHatchDiagonal,
+  hatchBackDiagonal: iconHatchBackDiagonal,
+  hatchCross: iconHatchCross,
+  hatchHorizontal: iconHatchHorizontal,
+  hatchVertical: iconHatchVertical,
+  hatchGrid: iconHatchGrid,
+  lineSampleSolid: iconLineSampleSolid,
+  lineSampleDashed: iconLineSampleDashed,
+  lineSampleLongDash: iconLineSampleLongDash,
+  lineSampleDashDot: iconLineSampleDashDot,
+  lineSampleDotted: iconLineSampleDotted,
+  lineSampleCloud: iconLineSampleCloud,
+  moveRight: iconMoveRight,
+  moveHorizontal: iconMoveHorizontal,
+  polylineCurve: iconPolylineCurve,
+};
 
 const TOOL_FILES = {
   pen: 'pen',
@@ -253,6 +315,8 @@ export default function Icon({ name, size = 16, color = 'currentColor', classNam
       />
     );
   }
+  const shared = SUITE[name];
+  if (shared) return <SuiteIcon icon={shared} size={size} className={className} style={{ color, ...style }} />;
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={name === 'trash' ? `${className || ''} app-trash-icon`.trim() : className} style={color === 'currentColor' ? style : { ...style, color }} aria-hidden="true">
       {PATHS[name] ?? null}

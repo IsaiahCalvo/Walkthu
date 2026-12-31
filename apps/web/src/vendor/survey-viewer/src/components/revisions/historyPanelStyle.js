@@ -38,6 +38,8 @@ export function ensureHistoryPanelStyle() {
        chip). History keeps its gold for the chosen row's glyph alone, so the
        chosen filter is bright ink on the soft fill, like the legend beside it. */
     .dh-chips { display: flex; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    /* In the side panel a control starts 8px in and words 12px, as in every other panel. */
+    .dh-panel:not(.dh-panel--phone) .dh-chips { margin-inline: -4px; }
     .dh-chip { flex: 1 1 0; min-height: 26px; border: 0; border-radius: 0; background: none; color: var(--text-2); padding: 0 6px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
       transition: color var(--motion-state) var(--ease-out), background-color var(--motion-state) var(--ease-out); }
     .dh-chip + .dh-chip { border-left: 1px solid var(--border); }
@@ -111,7 +113,7 @@ export function ensureHistoryPanelStyle() {
     .dh-peek button { border: 0; background: none; color: var(--text-3); font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 5px; cursor: pointer; }
     .dh-peek button.on { background: var(--surface-3); color: var(--text-1); }
     /* One empty line for every side panel (design review 2026-10-27): centred, 32px down, as Search and Bookmarks. */
-    .dh-empty { padding: 32px var(--dh-edge); text-align: center; text-wrap: balance; color: var(--text-3); font-size: 13px; line-height: 1.4; }
+    .dh-empty { padding: 32px var(--dh-edge); text-align: center; color: var(--text-3); font-size: 13px; line-height: 1.4; }
     .dh-more { display: block; margin: 6px auto 10px; padding: 6px 10px; border: 0; background: none; color: var(--text-3);
       font: inherit; font-size: 12px; cursor: pointer; }
     .dh-more:hover { color: var(--text-1); }

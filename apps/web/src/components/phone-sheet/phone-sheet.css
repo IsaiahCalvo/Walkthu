@@ -346,6 +346,14 @@ html[data-phone-dock][data-keyboard-open="true"] .phone-sheet[data-detent="full"
   }
 }
 
+/* One of Survey's drawers (KAL-1064, phoneDrawers.css): it brings its own title,
+   rows and least height; the card, its slide and its place are this sheet's. */
+.phone-sheet.phone-sheet--card {
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  touch-action: pan-y;
+}
+
 /* Buttons pinned under the body, as a dialog's foot: they never scroll away. */
 .phone-sheet__foot {
   display: flex;

@@ -80,6 +80,10 @@ export const CONFIG = Object.freeze({
     "src/services/pageThumbStore.js",
     "src/utils/viewerMotion.js",
     "src/mobile/sheetMotionMath.js",
+    // The phone drawers (KAL-1064): Survey's own rows, samples and color picker.
+    "src/mobile/ToolDrawer.jsx",
+    "src/mobile/phoneDrawers.css",
+    "src/mobile/slideAway.js",
     "src/mobile/keyboardViewport.js",
     "src/hooks/useLoadoutTransition.js",
     "src/hooks/useTextHighlightMode.js",
@@ -180,6 +184,7 @@ export const CONFIG = Object.freeze({
     "src/utils/serverReachable.js",
     "src/utils/surveyAnalytics.js",
     "src/featureFlags.js",
+    "src/mobile/PhoneSheet.jsx",
     "src/services/annotationSpotlight.js",
     "src/services/thumbnailRender.js",
     "src/supabaseClient.js",

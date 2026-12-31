@@ -40,15 +40,13 @@ import {
   SIGNATURE_WIDTHS,
   drawnSignature,
   fontCss,
-  signatureFontReady,
   typedSignature,
 } from '../signature/signaturePicture.js';
 import './SelectionPropertiesPanel.css';
 import './SignatureCard.css';
-import '../signature/signatureFonts.css';
-import { useCloseCardOnPressOutside } from '../hooks/useCloseCardOnPressOutside.js';
 import { SIGNATURE_ITEM_PREFIX, setSignatureCardOpen, useSignatureCardOpen } from './insertCardStore.js';
 import { useBackLayer } from '../utils/backNavigation.js';
+import SignatureSheet from '../mobile/SignatureSheet.jsx';
 
 const useArmedId = () => useSyncExternalStore(
   subscribeLibraryPlacement,
@@ -89,27 +87,22 @@ function ChoiceRow({ label, options, value, onChange, render }) {
   );
 }
 
-export function AddSignatureDialog({ onClose, onSaved, userId = null, userName = '', phone = false }) {
+export function AddSignatureDialog({ onClose, onSaved, userId = null }) {
   const [tab, setTab] = useState('draw');
   // Nightly 'phone-sign': a Phone tab with a QR code (signature/phoneSign.js).
-  // Not on a phone, where you draw right here.
-  const [phoneSignOn] = useState(() => !phone && isFeatureOn('phone-sign'));
+  const [phoneSignOn] = useState(() => isFeatureOn('phone-sign'));
   const tabs = phoneSignOn ? [['draw', 'Draw'], ['type', 'Type'], ['phone', 'Phone']] : [['draw', 'Draw'], ['type', 'Type']];
   const [title, setTitle] = useState('Signature');
   const [inkId, setInkId] = useState('black');
   const [widthId, setWidthId] = useState('medium');
   const [strokes, setStrokes] = useState([]);
-  const [text, setText] = useState(userName);
-  const [fontId, setFontId] = useState(SIGNATURE_FONTS[0].id);
-  const savingRef = useRef(false);
+  const [text, setText] = useState('');
+  const [fontId, setFontId] = useState('script');
   const ink = (SIGNATURE_INKS.find((i) => i.id === inkId) || SIGNATURE_INKS[0]).hex;
   const lineWidth = (SIGNATURE_WIDTHS.find((w) => w.id === widthId) || SIGNATURE_WIDTHS[1]).px;
   const ready = tab === 'draw' ? strokes.some((s) => s.length) : tab === 'type' && Boolean(text.trim());
-  const save = async () => {
-    if (!ready || savingRef.current) return;
-    savingRef.current = true;
-    if (tab === 'type') await signatureFontReady(fontId, text);
-    savingRef.current = false;
+  const save = () => {
+    if (!ready) return;
     const picture = tab === 'draw'
       ? drawnSignature(strokes, { width: PAD_W, height: PAD_H, ink, lineWidth })
       : typedSignature(text, { fontId, ink });
@@ -170,21 +163,6 @@ export function AddSignatureDialog({ onClose, onSaved, userId = null, userName =
               render={(option) => <span className="signature-width" data-width={option.id} />}
             />
           )}
-          {tab === 'type' && (
-            <input
-              type="text"
-              className="signature-name"
-              value={text}
-              maxLength={60}
-              // With your own name in it there is nothing to type: no phone keyboard.
-              autoFocus={!userName}
-              aria-label="Name"
-              placeholder="Your name"
-              data-signature-name="true"
-              style={DIALOG_FIELD_STYLE}
-              onChange={(event) => setText(event.target.value)}
-            />
-          )}
           {tab === 'draw' && (
             <button type="button" className="hub-btn signature-clear" onClick={() => setStrokes([])} disabled={!strokes.length}>Clear</button>
           )}
@@ -195,49 +173,60 @@ export function AddSignatureDialog({ onClose, onSaved, userId = null, userName =
         {tab === 'phone' ? null : tab === 'draw' ? (
           <SignaturePad strokes={strokes} setStrokes={setStrokes} ink={ink} lineWidth={lineWidth} />
         ) : (
-          <div className="signature-fonts" role="radiogroup" aria-label="Style">
-            {SIGNATURE_FONTS.map((font) => (
-              <button
-                key={font.id}
-                type="button"
-                role="radio"
-                aria-checked={fontId === font.id}
-                aria-label={font.label}
-                data-signature-font={font.id}
-                className="signature-fonts__option"
-                style={{ font: fontCss(font.id, 26), color: ink }}
-                onClick={() => setFontId(font.id)}
-              >
-                {text.trim() || 'Your name'}
-              </button>
-            ))}
-          </div>
+          <>
+            <label style={{ display: 'block' }}>
+              <span style={DIALOG_LABEL_STYLE}>Name</span>
+              <input
+                type="text"
+                value={text}
+                maxLength={60}
+                autoFocus
+                data-signature-name="true"
+                style={DIALOG_FIELD_STYLE}
+                onChange={(event) => setText(event.target.value)}
+              />
+            </label>
+            <div className="signature-fonts" role="radiogroup" aria-label="Style">
+              {SIGNATURE_FONTS.map((font) => (
+                <button
+                  key={font.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={fontId === font.id}
+                  aria-label={font.label}
+                  data-signature-font={font.id}
+                  className="signature-fonts__option"
+                  style={{ font: fontCss(font.id, 26), color: ink }}
+                  onClick={() => setFontId(font.id)}
+                >
+                  {text.trim() || 'Your name'}
+                </button>
+              ))}
+            </div>
+          </>
         )}
-        {tab !== 'phone' && (
-          <label style={{ display: 'block' }}>
-            <span style={DIALOG_LABEL_STYLE}>Title</span>
-            <input
-              type="text"
-              value={title}
-              maxLength={60}
-              data-signature-title="true"
-              style={DIALOG_FIELD_STYLE}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-          </label>
-        )}
+        <label style={{ display: 'block' }}>
+          <span style={DIALOG_LABEL_STYLE}>Title</span>
+          <input
+            type="text"
+            value={title}
+            maxLength={60}
+            data-signature-title="true"
+            style={DIALOG_FIELD_STYLE}
+            onChange={(event) => setTitle(event.target.value)}
+          />
+        </label>
       </div>
     </DialogCard>
   );
 }
 
 const closeCard = () => setSignatureCardOpen(false);
-const PRESS_OUTSIDE = { cardSelector: '[data-signature-card]', toggleLabel: 'Signature' };
 
 // The copy that plays the exit is found by nothing.
 const LEAVING_PROPS = Object.freeze({ 'data-signature-card': undefined, 'data-mark-library-panel': undefined });
 
-export default function SignatureCard({ enabled = false, phone = false, tip = null, userId = null, userName = '' }) {
+export default function SignatureCard({ enabled = false, phone = false, tip = null, userId = null }) {
   const isOpen = useSignatureCardOpen();
   const armedId = useArmedId();
   const store = getSignatureStore(userId);
@@ -248,12 +237,12 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
   const pointerTypeRef = useRef('mouse');
   // A press that moved into a drag (dropped where it is let go) is not a pick.
   const dragPressRef = useRef(null);
-  const active = enabled && isOpen;
+  const active = enabled && isOpen && !phone;
 
   useEffect(() => {
     if (!active) return undefined;
-    return watchRightCardFrame(phone, setFrame);
-  }, [active, phone]);
+    return watchRightCardFrame(false, setFrame);
+  }, [active]);
 
   useEffect(() => {
     if (!active || adding) return undefined;
@@ -266,22 +255,30 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
   }, [active, armedId, adding]);
 
   useBackLayer(active, closeCard);
-  useCloseCardOnPressOutside(active && phone && !adding, closeCard, PRESS_OUTSIDE);
 
   useEffect(() => () => setSignatureCardOpen(false), []);
   useEffect(() => { if (!active) setAdding(false); }, [active]);
 
   const pick = useCallback((item) => {
-    if (pointerTypeRef.current === 'touch' || phone) {
-      // As the Stamp card: it goes away, so the signature it placed is in sight.
-      if (placeLibraryItem(item, { center: true }) && phone) setSignatureCardOpen(false);
-      return;
-    }
+    if (pointerTypeRef.current === 'touch') { placeLibraryItem(item, { center: true }); return; }
     if (getArmedLibraryItem()?.item?.id === item.id) disarmLibraryItem();
     else armLibraryItem(item, { keep: true });
-  }, [phone]);
+  }, []);
 
   if (!enabled || typeof document === 'undefined') return null;
+  if (phone) {
+    return (
+      <SignatureSheet
+        open={isOpen}
+        items={items}
+        // The drawer goes away, so the signature it placed is in sight.
+        onPick={(item) => { if (placeLibraryItem(item, { center: true })) closeCard(); }}
+        onRemove={(row) => store.remove(row.id)}
+        onAdd={(row) => store.add(row)}
+        onClose={closeCard}
+      />
+    );
+  }
   const shown = Boolean(active && frame);
   // It glides in and out as the Properties card does.
   const presence = (card) => createPortal(
@@ -324,11 +321,11 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
                     className="signature-card__tile"
                     data-signature-id={row.id}
                     {...withOwnHandlers(
-                      chip(phone ? row.title : `${row.title}: pick or drag onto the page`, 'below'),
+                      chip(`${row.title}: pick or drag onto the page`, 'below'),
                       {
                         onPointerDown: (event) => {
                           pointerTypeRef.current = event.pointerType || 'mouse';
-                          dragPressRef.current = phone ? null : watchLibraryPressDrag(event, item);
+                          dragPressRef.current = watchLibraryPressDrag(event, item);
                         },
                       },
                     )}
@@ -376,13 +373,11 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
       {adding && (
         <AddSignatureDialog
           userId={userId}
-          userName={userName}
-          phone={phone}
           onClose={() => setAdding(false)}
           onSaved={(row) => {
             // A new signature is picked at once, ready to place.
             const item = signatureItem(row);
-            if (item && !phone) armLibraryItem(item, { keep: true });
+            if (item) armLibraryItem(item, { keep: true });
           }}
         />
       )}

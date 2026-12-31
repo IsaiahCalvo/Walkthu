@@ -135,6 +135,9 @@ export function PhoneSheet({
   flush = false,
   undimmed = false,
   pageLive = false,
+  card,
+  cardProps,
+  locked = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -165,6 +168,12 @@ export function PhoneSheet({
   pageLive?: boolean;
   /** The body has no padding and no scroll of its own: the panels in it scroll their lists. */
   flush?: boolean;
+  /** One of Survey's drawers (vendor/survey-viewer phoneDrawers.css): its class
+      goes on the sheet, and the children are its own title, rows and picker. */
+  card?: string;
+  cardProps?: Record<string, unknown>;
+  /** The drawer is working on something: a swipe does nothing. */
+  locked?: boolean;
 }) {
   const [phase, setPhase] = useState<Phase>(open ? "entering" : "closed");
   const [detent, setDetentState] = useState<Detent>("standard");
@@ -392,8 +401,8 @@ export function PhoneSheet({
   // Every sheet keeps the field it types in above the keyboard.
   useEffect(() => {
     if (!mounted) return;
-    const body = bodyRef.current;
     const sheet = sheetRef.current;
+    const body = bodyRef.current ?? sheet?.querySelector<HTMLElement>(".mobile-pdf-text-defaults__scroll");
     if (!body || !sheet) return;
     let field: HTMLElement | null = null;
     const reveal = () => {
@@ -574,7 +583,7 @@ export function PhoneSheet({
   // below).
   const pointer = useRef<{ id: number; startY: number; moving: boolean } | null>(null);
   const onGrabDown = (event: ReactPointerEvent<HTMLElement>) => {
-    if (event.pointerType === "touch" || phase !== "open" || event.button > 0) return;
+    if (event.pointerType === "touch" || phase !== "open" || locked || event.button > 0) return;
     if (event.target instanceof Element && event.target.closest("button, input, select, textarea, a")) return;
     pointer.current = { id: event.pointerId, startY: event.clientY, moving: false };
     event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -599,9 +608,9 @@ export function PhoneSheet({
 
   // A finger anywhere on the sheet (Survey's SWIPE DOWN ANYWHERE), read off
   // native listeners so a move the sheet owns can be kept from scrolling.
-  const live = useRef({ phase, expandable });
+  const live = useRef({ phase, expandable, locked });
   useEffect(() => {
-    live.current = { phase, expandable };
+    live.current = { phase, expandable, locked };
   });
   useEffect(() => {
     const sheet = sheetRef.current;
@@ -614,7 +623,7 @@ export function PhoneSheet({
     const atTop = () => scrollers.every((el) => el.scrollTop <= 0);
     const onTouchStart = (event: TouchEvent) => {
       mode = null;
-      if (live.current.phase !== "open" || event.touches.length !== 1) return;
+      if (live.current.phase !== "open" || live.current.locked || event.touches.length !== 1) return;
       const target = event.target as Element | null;
       if (isForeignGesture(target, sheet, sheet.querySelector(".phone-sheet__handle"))) return;
       const touch = event.touches[0]!;
@@ -706,21 +715,24 @@ export function PhoneSheet({
         // Survey's own names (mobilePdfViewer.css): its shared panels take their
         // phone sizes from the first, and its pinned bar steps aside for a
         // sheet that has the first without the second.
-        className={`phone-sheet mobile-pdf-sheet${phase === "closing" || !mounted ? " is-collapsed" : ""}`}
+        className={`phone-sheet mobile-pdf-sheet${card ? ` phone-sheet--card ${card}` : ""}${phase === "closing" || !mounted ? " is-collapsed" : ""}`}
         data-phase={phase}
         // Leaving, it takes no keys and no presses: nothing on it can be
         // pressed (Enter) or closed again (Escape) while it slides out.
         inert={phase === "closing" || !mounted || undefined}
-        data-size={tall ? "tall" : undefined}
+        data-size={tall || card ? "tall" : undefined}
         data-detent={expandable ? detent : undefined}
         data-flush={flush ? "" : undefined}
         data-testid={testId}
         // Floating bars on the page keep clear of the open sheet.
         data-viewer-occluder={mounted ? "" : undefined}
         onKeyDown={onKeyDown}
+        {...cardProps}
       >
         <div className="phone-sheet__handle" data-testid={testId ? `${testId}-handle` : undefined} {...grabHandlers} />
-        {head ? (
+        {card ? (
+          children
+        ) : head ? (
           <div className="phone-sheet__head phone-sheet__head--own" {...grabHandlers}>
             {head}
           </div>
@@ -740,7 +752,7 @@ export function PhoneSheet({
             </button>
           </header>
         )}
-        <div ref={bodyRef} className="phone-sheet__body">{children}</div>
+        {card ? null : <div ref={bodyRef} className="phone-sheet__body">{children}</div>}
         {footer ? <div className="phone-sheet__foot">{footer}</div> : null}
       </div>
     </>
