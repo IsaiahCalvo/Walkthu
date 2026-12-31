@@ -77,6 +77,14 @@ describe("a second press on the open tool group", () => {
 });
 
 describe("the Insert group", () => {
+  it("keeps Page comment on when it is pressed again, as every other tool", () => {
+    setPagePins({ readyFor: "walk-1" });
+    render(<Harness />);
+    press("Insert");
+    fireEvent.click(within(screen.getByTestId("viewer-set-tools")).getByRole("button", { name: "Page comment" }));
+    expect(getPagePins().armedFor).toBe("walk-1");
+  });
+
   it("arms Page comment first, then the tool used last", () => {
     setPagePins({ readyFor: "walk-1" });
     render(<Harness />);
