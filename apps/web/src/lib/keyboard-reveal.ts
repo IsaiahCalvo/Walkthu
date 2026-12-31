@@ -207,6 +207,7 @@ export function revealAboveKeyboard(
     }
     return moved;
   }
+  let inner = 0; // how far the lists passed so far take the field up in the next one
   for (let el = carrierOf(field); el && needed > 0.5; el = carrierOf(el)) {
     if (el === room) break;
     const pan = keyboardPans.get(el);
@@ -219,8 +220,14 @@ export function revealAboveKeyboard(
     }
     if (!scrollsY(el, win)) continue;
     const at = scrollGoal(el);
-    const step = Math.min(needed, el.scrollHeight - el.clientHeight - at);
+    // A list inside a list takes the field no further than under its own head
+    // (a template's Node card, below the Categories on an iPad): the list
+    // around it does the rest.
+    inner += at - el.scrollTop;
+    const headroom = rect.top - inner - el.getBoundingClientRect().top - DIALOG_GAP_PX;
+    const step = Math.min(needed, el.scrollHeight - el.clientHeight - at, headroom);
     if (step <= 0) continue;
+    inner += step;
     if (options.glide) glideList(el, at + step);
     else el.scrollTop = at + step;
     moved += step;

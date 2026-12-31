@@ -37,6 +37,26 @@ describe("revealAboveKeyboard", () => {
     plan.remove();
   });
 
+  it("moves the list around a list too, before the field goes behind the inner list's head (KAL-1018)", () => {
+    // A template on an iPad: the Node card, with a scroll of its own, stands
+    // under the keyboard at the foot of a page that scrolls.
+    const page = scroller(2500, 1100);
+    const card = scroller(1700, 600);
+    const box = field(0, 0);
+    const rect = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top, toJSON() {} }) as DOMRect;
+    page.getBoundingClientRect = () => rect(57, 1160);
+    card.getBoundingClientRect = () => rect(1107 - page.scrollTop, 1707 - page.scrollTop);
+    const top = () => 1219 - page.scrollTop - card.scrollTop;
+    box.getBoundingClientRect = () => rect(top(), top() + 44);
+    card.appendChild(box);
+    page.appendChild(card);
+    document.body.append(page);
+    revealAboveKeyboard(box, { win: win(1180, 862) });
+    expect(top() + 44).toBe(862 - 16);
+    expect(top()).toBeGreaterThan(card.getBoundingClientRect().top);
+    page.remove();
+  });
+
   it("does nothing while the keyboard is down or the box is clear of it", () => {
     const plan = scroller(3000, 800);
     const box = field(100, 180);
