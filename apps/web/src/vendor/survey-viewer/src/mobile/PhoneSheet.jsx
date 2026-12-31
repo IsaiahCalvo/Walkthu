@@ -5,6 +5,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PhoneSheet as WalkthruSheet } from '@/components/phone-sheet';
+import { useMoreBelow } from '../hooks/useMoreBelow.js';
 import { PhoneSheetSlot } from './phoneSheetSlot.js';
 import { drawerRoom, slideAway } from './slideAway.js';
 import './phoneDrawers.css';
@@ -14,6 +15,9 @@ const stay = () => {};
 export default function PhoneSheet({ open, onClose, title, label = title, className = '', headerEnd = null, locked = false, children, ...rest }) {
   const [slotEl, setSlotEl] = useState(null);
   const [taken, setTaken] = useState(false);
+  const scrollRef = useRef(null);
+  // Its rows stand a tick after it opens, with the slot.
+  useMoreBelow(scrollRef, Boolean(slotEl));
   const slot = useMemo(() => ({ el: slotEl, take: setTaken }), [slotEl]);
   // While it slides away it shows what it held: its owner may have let go of that.
   const [held, setHeld] = useState(() => children);
@@ -47,7 +51,7 @@ export default function PhoneSheet({ open, onClose, title, label = title, classN
         {headerEnd}
       </header>
       <PhoneSheetSlot.Provider value={slot}>
-        <div className="mobile-pdf-text-defaults__scroll">{typeof shown === 'function' ? shown(onClose) : shown}</div>
+        <div ref={scrollRef} className="mobile-pdf-text-defaults__scroll">{typeof shown === 'function' ? shown(onClose) : shown}</div>
       </PhoneSheetSlot.Provider>
       <div ref={setSlotEl} className="mobile-tool-sheet__slot" />
     </WalkthruSheet>,
