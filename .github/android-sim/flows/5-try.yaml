@@ -98,6 +98,10 @@ name: 5-try
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 5-keyboard-down
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: pan-after-typing
 # Words still being typed as the app goes behind, where the phone then ends its
 # page to save memory: they are on the page that comes back.
 - tapOn: "Text"

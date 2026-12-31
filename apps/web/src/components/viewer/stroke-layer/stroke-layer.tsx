@@ -536,7 +536,6 @@ const TEXT_STYLE_SHEET = '[data-testid="tool-settings-sheet"]';
 /** Font, size, colour and format: using them keeps an open text box open. */
 const TEXT_STYLE_CONTROLS =
   `[data-text-edit-actions], [data-tool-dock-popover], [data-annotation-color-trigger], [data-testid="viewer-tool-subrow"], ${TEXT_STYLE_SHEET}, [data-testid="tool-settings-sheet-backdrop"]`;
-const PAGES = '[data-testid="viewer-viewport"]';
 /** A path tool's press that moves this far draws by dragging, not by clicks. */
 const PATH_DRAG_PX = 10;
 
@@ -5883,8 +5882,7 @@ function PageStrokeOverlay({
       if (svgRef.current?.contains(target)) return;
       // Keep the draft open while adjusting font/color settings in the subrow.
       if (target.closest(TEXT_STYLE_CONTROLS)) return;
-      if (target.closest(PAGES)) endUnlessPinch(event, () => commitTextDraftRef.current());
-      else commitTextDraftRef.current();
+      endUnlessPinch(event, () => commitTextDraftRef.current());
     };
     window.addEventListener("pointerdown", onOutsidePointerDown, true);
     return () => window.removeEventListener("pointerdown", onOutsidePointerDown, true);
@@ -5973,8 +5971,7 @@ function PageStrokeOverlay({
       if (textEditInputRef.current?.contains(target)) return;
       if (target.closest(TEXT_STYLE_CONTROLS)) return;
       closingTextPressRef.current = event;
-      if (target.closest(PAGES)) endUnlessPinch(event, () => commitTextEditRef.current());
-      else commitTextEditRef.current();
+      endUnlessPinch(event, () => commitTextEditRef.current());
     };
     window.addEventListener("pointerdown", onOutsidePointerDown, true);
     return () => window.removeEventListener("pointerdown", onOutsidePointerDown, true);

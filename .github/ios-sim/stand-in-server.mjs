@@ -299,6 +299,12 @@ const switches = {
     must(last.pageMoved === 0, `the whole app moved: ${JSON.stringify(last)}`);
     must(!ANDROID || last.pageShrank === 0, `the keyboard made the app shorter: ${JSON.stringify(last)}`);
   },
+  // One press on Pan while typing puts the keyboard away and picks Pan.
+  "pan-after-typing"() {
+    const typed = measured("field").at(-1);
+    const next = measured("tap").find((line) => line.n > (typed?.n ?? 0));
+    must(next?.label === "Pan", `the press on Pan was lost: ${JSON.stringify([typed, next])}`);
+  },
   // Words still being typed as the phone app went away and the phone ended its
   // page: the page that came back has them.
   "words-kept"() {
