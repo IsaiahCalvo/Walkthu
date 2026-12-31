@@ -29,6 +29,26 @@ cookie and has a sign-in of its own.
 Google, Microsoft and email with the same confirmed address land on one
 account: Supabase joins them.
 
+## Two-step sign-in and passkeys
+
+An account can ask for a code from an authenticator app after its password
+(KAL-1086). Until the code is in, the sign-in opens nothing: the database, the
+files and the functions refuse it, and Walkthru reads it as signed out.
+
+- `apps/web/src/lib/supabase/second-step.ts` is where every Supabase client,
+  in the browser, on the server and in the phone app, says "nobody" for one.
+  The server asks the sign-in server, because the cookie is only what the
+  browser sent.
+- On kalvoe.com the accounts page asks for the code. Walkthru's own form
+  (`second-step-card.tsx`) and the phone's (`AuthScreen.tsx`) ask for it
+  themselves, and take the one recovery code for a lost phone.
+- Setting it up, passkeys and a new password with it on happen only at
+  accounts.kalvoe.com/security and /password.
+- A passkey belongs to kalvoe.com. The desktop and phone apps open
+  accounts.kalvoe.com/passkey and get the sign-in back, locked with a one-time
+  key (`passkey-sign-in.ts`). The button shows once the sign-in server takes
+  passkeys.
+
 ## Links in emails
 
 New emails open accounts.kalvoe.com. Older links still work:
