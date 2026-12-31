@@ -2245,7 +2245,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 /* Pinned tools in a column on the right keep their place and the card stands
    beside them. */
-body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data-docked]) {
+[data-viewer-scope]:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data-docked]) {
   --beside-pins: 52px;
   transform: translateX(calc(-1 * var(--beside-pins)));
 }
