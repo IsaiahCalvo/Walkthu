@@ -209,7 +209,7 @@ export function KeyboardShortcutsSheet({
         className={`${DIALOG_CARD} flex max-h-[80vh] max-w-[620px] flex-col outline-none`}
       >
         <div className="flex items-center justify-between px-[clamp(14px,4vw,24px)] pb-4 pt-[clamp(14px,4vw,24px)]">
-          <h2 id="keyboard-shortcuts-title" className="select-none text-[18px] font-bold leading-[1.4] tracking-[-0.03em] text-[var(--ink)]">
+          <h2 id="keyboard-shortcuts-title" className="select-none text-[18px] font-bold leading-[normal] tracking-[-0.03em] text-[var(--ink)]">
             Keyboard shortcuts
           </h2>
           <DialogCloseButton onClick={() => setOpen(false)} touchTarget />
@@ -218,7 +218,7 @@ export function KeyboardShortcutsSheet({
             wherever the list is scrolled to, and nothing moves to make room. */}
         <p
           role={keyError ? "alert" : undefined}
-          className={`px-[clamp(14px,4vw,24px)] pb-4 text-[13px] leading-[1.2] ${keyError ? "text-[var(--danger-text)]" : "select-none text-[var(--text-muted)]"}`}
+          className={`px-[clamp(14px,4vw,24px)] pb-4 text-[13px] leading-[normal] ${keyError ? "text-[var(--danger-text)]" : "select-none text-[var(--text-muted)]"}`}
         >
           {keyError || "To change a shortcut, click it or press Enter on it, then press the new keys."}
         </p>
@@ -233,7 +233,7 @@ export function KeyboardShortcutsSheet({
           <div className="flex flex-col gap-5">
           {keyboardShortcutSections({ fitKeys: suiteMatch }).map((section) => (
             <section key={section.title}>
-              <h3 className="mb-2.5 select-none text-[11px] font-semibold leading-[1.2] text-[var(--text-secondary)]">
+              <h3 className="mb-2.5 select-none text-[11px] font-semibold leading-[normal] text-[var(--text-secondary)]">
                 {section.title}
               </h3>
               <ul className="divide-y divide-[var(--rule)]">

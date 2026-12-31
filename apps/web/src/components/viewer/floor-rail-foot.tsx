@@ -233,7 +233,7 @@ export function RailFootAccount({
   return band ? (
     <div
       data-presence-footer="expanded"
-      className="relative z-[1] flex min-h-10 shrink-0 items-center justify-between border-t border-r border-[var(--rule)] bg-[var(--bg-chrome)] py-2 pr-3 pl-[11.5px]"
+      className="relative z-[1] flex min-h-10 shrink-0 items-center justify-between border-t border-r border-[var(--rule)] bg-[var(--bg-chrome)] py-2 pr-[11px] pl-[11.5px]"
     >
       {picture ?? <span />}
       {historyButton}

@@ -9,7 +9,8 @@
 // KAL-1082), the ruled, graph and music papers
 // (src/home/paperTemplates.js, KAL-1001), the words for something that failed
 // (src/utils/failureWords.js, KAL-1003), whether the server answers
-// (src/utils/serverReachable.js), a delete that waits for Undo
+// (src/utils/serverReachable.js), a web filter that answers in its place
+// (src/utils/webFilterAnswer.js, KAL-1053), a delete that waits for Undo
 // (src/utils/undoWindow.js, both KAL-1018), a sign-in that ran out with no
 // internet (src/utils/quickOfflineAuth.js, src/utils/signedInRequestGuard.js,
 // KAL-1038), a computer whose clock is wrong (src/utils/signInClock.js,
@@ -34,7 +35,7 @@ import { fileURLToPath } from "node:url";
 export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-home");
 /** Survey files copied in flat. Each must import nothing but a package both apps have, so the copy runs as it is. */
-const FLAT_FILES = ["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/driveSource.js", "src/home/fileBrowser.css", "src/home/fileBrowser.js", "src/home/fileNameDisplay.js", "src/home/keptLists.js", "src/home/newImport.css", "src/home/newImport.js", "src/home/paperTemplates.js", "src/home/saveToDrive.css", "src/home/saveToDrive.js", "src/utils/browserKeepsNothing.js", "src/utils/failureWords.js", "src/utils/kalvoeAccounts.js", "src/utils/quickOfflineAuth.js", "src/utils/serverReachable.js", "src/utils/signInClock.js", "src/utils/signedInRequestGuard.js", "src/utils/textOfBytes.js", "src/utils/toastShift.js", "src/utils/translatedPage.js", "src/utils/undoWindow.js", "src/utils/userColors.js"];
+const FLAT_FILES = ["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/driveSource.js", "src/home/fileBrowser.css", "src/home/fileBrowser.js", "src/home/fileNameDisplay.js", "src/home/keptLists.js", "src/home/newImport.css", "src/home/newImport.js", "src/home/paperTemplates.js", "src/home/saveToDrive.css", "src/home/saveToDrive.js", "src/utils/browserKeepsNothing.js", "src/utils/failureWords.js", "src/utils/kalvoeAccounts.js", "src/utils/quickOfflineAuth.js", "src/utils/serverReachable.js", "src/utils/signInClock.js", "src/utils/signedInRequestGuard.js", "src/utils/textOfBytes.js", "src/utils/toastShift.js", "src/utils/translatedPage.js", "src/utils/undoWindow.js", "src/utils/userColors.js", "src/utils/webFilterAnswer.js"];
 /** Survey files that import each other. They keep Survey's own folders, so those imports still point at one another. */
 const TREE_FILES = ["src/home/accessRows.js", "src/home/inviteSendSummary.js", "src/home/projectNameRules.js", "src/library/libraryModel.js", "src/library/libraryStore.js", "src/projectAccess/projectAccess.js", "src/projectItems/projectActivity.js", "src/projectItems/projectItems.js", "src/projectPhotos/projectPhotos.js", "src/teamPlus/teamCsv.js", "src/utils/dateWords.js", "src/utils/localDay.js", "src/utils/searchText.js"];
 const SHARED_PACKAGES = ["@supabase/auth-js"];
@@ -60,7 +61,10 @@ function readSurvey(surveyRoot) {
     const imports = [...source.matchAll(/^(?:import|export)\b[^;]*?\bfrom\s+['"]([^'"]+)['"]/gm)]
       .filter((match) => !SHARED_PACKAGES.includes(match[1]))
       .map((match) => path.posix.join(path.posix.dirname(file), match[1]));
-    const followed = TREE_FILES.includes(file) && imports.every((target) => TREE_FILES.includes(target));
+    // A flat file may import another from the same Survey folder: both land side by side.
+    const followed = TREE_FILES.includes(file)
+      ? imports.every((target) => TREE_FILES.includes(target))
+      : imports.every((target) => FLAT_FILES.includes(target) && path.posix.dirname(target) === path.posix.dirname(file));
     if (/\bimport\(|\brequire\(|^\s*import\s+['"]/m.test(source) || (imports.length > 0 && !followed)) {
       throw new Error(`${file} imports a module the mirror doesn't have; add it in scripts/sync-survey-home.mjs`);
     }

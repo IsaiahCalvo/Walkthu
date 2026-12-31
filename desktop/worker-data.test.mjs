@@ -57,6 +57,19 @@ describe("the walks kept on this computer", () => {
     await expect(ask(details("initial", "w2"))).rejects.toThrow();
   });
 
+  it.each([200, 403, 404])("a company's web filter (%i) is no answer: the kept walk shows and stays", async (status) => {
+    const { state, kept, keep, ask } = computer();
+    const marks = "/api/walkthroughs/w1/annotations/all";
+    keep(answerAt(details("full")), { details: { id: "w1" } });
+    keep(answerAt(marks), { annotationsByPage: {} });
+    state.answer = () => new Response("<h1>Blocked</h1>", { status, headers: { "content-type": "text/html; charset=utf-8" } });
+    expect(await (await ask(marks)).json()).toEqual({ annotationsByPage: {} });
+    expect(await (await ask(details("full"))).json()).toEqual({ details: { id: "w1" } });
+    expect(state.told).toEqual([{ type: "walkthru:kept-shown", walkthroughId: "w1" }]);
+    expect(kept.size).toBe(2);
+    await expect(ask(details("full", "w2"))).rejects.toThrow();
+  });
+
   it("asks the server first, and keeps a newer answer only of a walk opened here", async () => {
     const { state, kept, keep, ask } = computer();
     state.answer = () => new Response('{"new":true}', { headers: { "content-type": "application/json" } });

@@ -54,7 +54,7 @@ import {
   safeNextPath,
   type OAuthProvider,
 } from "@/lib/auth-redirect";
-import { loadFailureWords } from "@/lib/desktop/desktop-app";
+import { gotNoAnswer, loadFailureWords } from "@/lib/desktop/desktop-app";
 import { isWebFeatureOn, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import { KAL_VOE_SUITE_URL } from "@/lib/legal-info";
 import { shareTitle } from "@/lib/share-links";
@@ -458,19 +458,22 @@ export function SharedWalkthroughRoute({ token }: { token: string }) {
   const [state, setState] = useState<
     | { status: "loading" }
     | { status: "not-found" }
+    | { status: "failed"; noAnswer: boolean }
     | {
         status: "ready";
         details: WalkthroughDetails;
         linkMeta: { createdAt: string; expiresAt: string | null };
       }
   >({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/_page-data/shared/${encodeURIComponent(token)}`)
       .then(async (res) => {
-        if (!res.ok) return null;
-        return res.json();
+        // Only the server's own "not found" means the link is gone.
+        if (!res.ok && res.status !== 404) throw new Error(`The shared walk answered ${res.status}`);
+        return res.ok ? res.json() : null;
       })
       .then((data) => {
         if (cancelled) return;
@@ -488,13 +491,13 @@ export function SharedWalkthroughRoute({ token }: { token: string }) {
           linkMeta: data.linkMeta,
         });
       })
-      .catch(() => {
-        if (!cancelled) setState({ status: "not-found" });
+      .catch((error) => {
+        if (!cancelled) setState({ status: "failed", noAnswer: gotNoAnswer(error) });
       });
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [attempt, token]);
 
   const ready = state.status === "ready";
   const check = useMemo(() => (ready ? () => checkShareLink(token) : null), [ready, token]);
@@ -502,6 +505,25 @@ export function SharedWalkthroughRoute({ token }: { token: string }) {
 
   if (state.status === "loading") return <LoadingScreen />;
   if (state.status === "not-found" || linkEnded) return <NotFound />;
+  if (state.status === "failed") {
+    return (
+      <WalkthroughLoadFailure
+        // A guest can't keep a walk on this device, so it isn't offered here.
+        title={state.noAnswer && navigator.onLine === false ? "You’re offline" : "Couldn’t load walkthrough"}
+        message={
+          !state.noAnswer
+            ? "The problem may be on our side. Try again in a minute."
+            : navigator.onLine === false
+              ? "It opens by itself when you’re back online."
+              : "We can’t reach the server. Check your connection and try again."
+        }
+        onRetry={() => {
+          setState({ status: "loading" });
+          setAttempt((value) => value + 1);
+        }}
+      />
+    );
+  }
   return (
     <PublicShareViewer
       initialData={state.details}
