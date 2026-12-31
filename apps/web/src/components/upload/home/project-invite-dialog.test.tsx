@@ -49,6 +49,13 @@ it("sends to a file's people and the typed ones together, each once", async () =
   ]);
 });
 
+it("reads Excel's Unicode Text, parted by tabs, two bytes a letter", async () => {
+  const words = "\uFEFFEmail\tRole\r\nana@example.com\tViewer\r\nbo@example.com\tEditor\r\n";
+  const file = new File([Uint16Array.from([...words].map((letter) => letter.charCodeAt(0)))], "team.txt", { type: "text/plain" });
+  fireEvent.change(screen.getByLabelText("CSV file of people to invite"), { target: { files: [file] } });
+  expect(await screen.findByRole("button", { name: "Send 2 invites" })).toBeTruthy();
+});
+
 it("on the Free plan, gives the way to a plan beside the words", () => {
   cleanup();
   render(<ProjectInviteDialog context={context} canInvite={false} onChanged={() => {}} onClose={() => {}} />);

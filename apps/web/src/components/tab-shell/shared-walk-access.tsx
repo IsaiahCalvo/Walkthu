@@ -4,10 +4,11 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import { listenToRowNotes } from "@/lib/row-notes";
 import { askAccessNow, useAccessWatch, type AccessAnswer } from "@/lib/use-access-watch";
-import { lockChangedHere, lockNow, rememberLockChange } from "@/lib/walkthrough-lock-changes";
+import { lockChangedHere, lockNow, rememberLockChange, useWalkthroughLock } from "@/lib/walkthrough-lock-changes";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { lockFromRow } from "@/lib/walkthrough-lock-copy";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import { setWalkRenameOff } from "@/lib/walks-not-mine";
 import { createClient } from "@/utils/supabase/client";
 import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
 
@@ -113,6 +114,8 @@ export function SharedWalkAccess({
     () => (access === viewerAccess ? details : { ...details, viewerAccess: access }),
     [access, details, viewerAccess],
   );
+  const locked = Boolean(useWalkthroughLock(walkthroughId, details.lock));
+  useEffect(() => setWalkRenameOff(walkthroughId, access === "view" || locked), [access, locked, walkthroughId]);
   if (ended) {
     return (
       <WalkthroughLoadFailure

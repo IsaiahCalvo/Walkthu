@@ -123,7 +123,9 @@ export function ProjectInviteDialog({ context, canInvite, onChanged, onClose }: 
     setSaid(null);
     let text: string;
     try {
-      text = await file.text();
+      // Excel's "Unicode Text" says at its start that each letter takes two bytes.
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      text = new TextDecoder(bytes[0] === 0xff && bytes[1] === 0xfe ? "utf-16le" : "utf-8").decode(bytes);
     } catch {
       return setSaid({ error: "That file could not be read." });
     }

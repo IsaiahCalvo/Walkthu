@@ -11,6 +11,8 @@ export type Walkthrough = {
   updated_at: string;
   /** False when the signed-in person may not delete it. */
   can_delete?: boolean;
+  /** False when the signed-in person may only look at it. */
+  can_edit?: boolean;
   owner_id?: string;
   /** Home's list columns, as Survey's (KAL-907). Left out when unknown. */
   created_at?: string;

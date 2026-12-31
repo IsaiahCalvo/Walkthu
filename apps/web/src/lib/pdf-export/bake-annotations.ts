@@ -47,6 +47,7 @@ import {
   resolveExportPageRotations,
   type ExportPageLayout,
 } from "./page-layout-export";
+import { readPageNames, writePageNames } from "./page-names";
 import type { FormValueRow } from "@/lib/form-values";
 
 export type BakeAudit = {
@@ -323,6 +324,7 @@ export async function bakeAnnotationsIntoPdf(
   const keptPages = pageLayout ? new Set(pageLayout) : null;
   // Added pages (blank pages and copies) go on the end first, so their marks
   // have a page to land on; the layout then moves them into place.
+  const pageNames = readPageNames(pdfDoc);
   const addedPages = await appendAddedExportPages(pdfDoc, options.pageLayout, pageLayout);
   const audit: BakeAudit = {
     totalConsidered: 0,
@@ -429,6 +431,8 @@ export async function bakeAnnotationsIntoPdf(
   throwIfPdfExportAborted(options.signal);
   await appendNodeNotes(pdfDoc, nodeNotes, options.signal, options.walkNote, nodeKey, options.pageLayout?.numbers);
   const layout = pageLayout ?? Array.from({ length: pageCount }, (_, index) => index);
+  // A copy keeps the name of the page it was copied from. An empty page and the notes at the end go by number.
+  writePageNames(pdfDoc, pageNames && layout.map((index) => pageNames[addedPages.get(index)?.copyOf ?? index] ?? null));
   noteSentMarks(pdfDoc, {
     floorId: options.pageLayout?.floorId ?? "",
     revisions: new Map(allAnnotations.flatMap(({ id, made }) => (made?.rev ? [[id, made.rev] as const] : []))),

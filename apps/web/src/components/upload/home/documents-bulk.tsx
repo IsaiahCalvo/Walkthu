@@ -3,7 +3,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
-import { lockedReason } from "@/lib/walkthrough-lock-copy";
+import { lockedReason, viewOnlyReason } from "@/lib/walkthrough-lock-copy";
 import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import type { Walkthrough } from "./home-types";
 import { HomeIcon } from "./home-icons";
@@ -54,7 +54,10 @@ export function projectIdsOf(doc: Walkthrough): string[] {
  * Move from Documents follows Survey, where a document lives in one
  * project: it joins the picked project and leaves every other one it is in.
  */
-export const toDocumentRef = (doc: Walkthrough): DocumentRef => ({ id: doc.id, name: doc.name, projectIds: projectIdsOf(doc), locked: Boolean(doc.lock) });
+export const toDocumentRef = (doc: Walkthrough): DocumentRef => ({ id: doc.id, name: doc.name, projectIds: projectIdsOf(doc), locked: Boolean(doc.lock), viewOnly: doc.can_edit === false });
+
+/** Why Move is off for these, in words. */
+export const moveReasonFor = (docs: readonly Walkthrough[]): string | null => viewOnlyReason(docs) ?? lockedReason(docs, "move");
 
 /** The one project all of `docs` are in and nowhere else, or null: moving
  * them there would change nothing. */
@@ -142,10 +145,11 @@ export function useDocumentsBulk({
     onDuplicated?: () => void;
   } = {}): SelectAction[] => {
     const deleteMode = deleteModeFor(docs, userId);
+    const viewOnly = viewOnlyReason(docs);
     return [
-      { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: SELECT_ICONS.duplicate, run: () => { duplicate(docs); onDuplicated?.(); } },
-      { key: "move", label: "Move to project…", barLabel: "Move", verb: "move", icon: SELECT_ICONS.move, can: lockedReason(docs, "move") ?? true, run: () => setMoveTarget({ docs, mode: "move" }) },
-      { key: "copy", label: "Copy to project…", barLabel: "Copy", verb: "copy", icon: SELECT_ICONS.copyTo, run: () => setMoveTarget({ docs, mode: "copy" }) },
+      { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: SELECT_ICONS.duplicate, can: viewOnly ?? true, run: () => { duplicate(docs); onDuplicated?.(); } },
+      { key: "move", label: "Move to project…", barLabel: "Move", verb: "move", icon: SELECT_ICONS.move, can: moveReasonFor(docs) ?? true, run: () => setMoveTarget({ docs, mode: "move" }) },
+      { key: "copy", label: "Copy to project…", barLabel: "Copy", verb: "copy", icon: SELECT_ICONS.copyTo, can: viewOnly ?? true, run: () => setMoveTarget({ docs, mode: "copy" }) },
       {
         key: "share",
         label: "Share",
@@ -178,8 +182,8 @@ export function useDocumentsBulk({
     const deleteMode = deleteModeFor([doc], userId);
     return [
       { key: "share", label: "Share", run: () => share([doc]) },
-      { key: "duplicate", label: "Duplicate", run: () => duplicate([doc]) },
-      { key: "move", label: "Move", reason: lockedReason([doc], "move"), run: () => setMoveTarget({ docs: [doc], mode: "move" }) },
+      { key: "duplicate", label: "Duplicate", reason: viewOnlyReason([doc]), run: () => duplicate([doc]) },
+      { key: "move", label: "Move", reason: moveReasonFor([doc]), run: () => setMoveTarget({ docs: [doc], mode: "move" }) },
       {
         key: "delete",
         label: "Delete",
