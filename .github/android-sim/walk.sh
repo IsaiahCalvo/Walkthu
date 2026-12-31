@@ -2,6 +2,9 @@
 # The Android walk, run by android-sim.yml once the emulator is up.
 set -uo pipefail
 APP=$APP_ID
+# After the walk the emulator is told to shut down. Now and then it says yes and
+# never does, and the job sits there until its time runs out, every walk passed.
+trap 'setsid -f bash -c "sleep 60; pkill -9 -f qemu-system" < /dev/null > /dev/null 2>&1' EXIT
 adb root > /dev/null; adb wait-for-device
 # A slow phone's own "isn't responding" box must not cover the app. Android
 # reads this setting again only when the screen's settings change.
