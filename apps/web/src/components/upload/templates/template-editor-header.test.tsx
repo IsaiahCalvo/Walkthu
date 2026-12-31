@@ -53,7 +53,8 @@ describe("TemplateEditorHeader", () => {
 
     expect(screen.getByText("Electrical")).toBeTruthy();
     expect(screen.getByText("Default kit")).toBeTruthy();
-    expect(screen.getByText("2 categories")).toBeTruthy();
+    // The count stands by "Categories" under it, once.
+    expect(screen.queryByText("2 categories")).toBeNull();
   });
 
   it("starts rename from a click on the title", () => {

@@ -7,6 +7,7 @@ import { CAROUSEL_THUMB_DELETE_X_CLASS } from "./carousel-styles";
 import type { PendingMediaUpload } from "./pin-state";
 import { MissingPicture } from "./missing-picture";
 import { useMediaLink } from "./use-media-link";
+import { VideoMark } from "./video-mark";
 import { WalkthroughSessionBadge } from "./walkthrough-session-badge";
 
 export function RealMediaSlide({
@@ -38,7 +39,7 @@ export function RealMediaSlide({
           style={hide}
           alt=""
           className={thumbClass}
-          loading="eager"
+          loading="lazy"
           decoding="async"
         />
       )}
@@ -54,6 +55,7 @@ export function RealMediaSlide({
           preload="metadata"
         />
       )}
+      {isVideo && !broken ? <VideoMark /> : null}
     </>
   );
 
@@ -61,14 +63,14 @@ export function RealMediaSlide({
     <div key={item.id} className="group relative">
       <WalkthroughSessionBadge
         startedAt={item.createdDuringRecordingStartedAt}
-        className="absolute right-5 top-0.5 z-10 [@media(hover:none)]:right-7 [:root[data-input-kind=touch]_&]:right-7"
+        className="absolute left-1 top-1 z-10"
       />
       {onItemClick ? (
         <button
           type="button"
           onClick={() => onItemClick(safeIndex)}
           aria-label={isVideo ? "Open video" : "Open photo"}
-          className="block cursor-zoom-in border-0 bg-transparent p-0"
+          className="relative block w-full cursor-zoom-in border-0 bg-transparent p-0"
         >
           {mediaNode}
         </button>
@@ -206,7 +208,7 @@ export function PendingMediaSlide({
           type="button"
           onClick={onOpenSaved}
           aria-label={isPendingVideo ? "Open video" : "Open photo"}
-          className="block cursor-zoom-in border-0 bg-transparent p-0"
+          className="relative block w-full cursor-zoom-in border-0 bg-transparent p-0"
         >
           {thumb}
         </button>

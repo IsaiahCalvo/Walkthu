@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClass } from "@/components/upload/home/home-control-classes";
 import { useState } from "react";
 import { formatRestoreTimeLeft } from "@walkthrough/shared";
 import { formatCueTime } from "./global-workspace-model";
@@ -62,7 +63,7 @@ export function GlobalWorkspaceDeletedRecordings({
                 type="button"
                 onClick={() => onRestoreRecording(item.recordingId)}
                 disabled={restoringRecordingId === item.recordingId}
-                className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-60"
+                className={buttonClass("ghost")}
               >
                 {restoringRecordingId === item.recordingId ? "Restoring" : "Restore"}
               </button>

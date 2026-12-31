@@ -63,13 +63,11 @@ describe("a finished upload in the Node's Media tab (#586)", () => {
     render(
       <MediaCarousel
         items={[olderPhoto, savedPhoto]}
-        thumbSize="compact"
         pendingUploads={[finishedUpload]}
         onItemClick={onItemClick}
       />,
     );
-    await waitFor(() => expect(screen.getByText("2 / 2")).toBeTruthy());
-    fireEvent.click(screen.getByRole("button", { name: "Open photo" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Open photo" })[1]!);
     expect(onItemClick).toHaveBeenCalledWith(1);
   });
 
@@ -79,14 +77,12 @@ describe("a finished upload in the Node's Media tab (#586)", () => {
     render(
       <MediaCarousel
         items={[olderPhoto, savedPhoto]}
-        thumbSize="compact"
         pendingUploads={[finishedUpload]}
         onDeleted={onDeleted}
         onDismissUpload={onDismissUpload}
       />,
     );
-    await waitFor(() => expect(screen.getByText("2 / 2")).toBeTruthy());
-    fireEvent.click(screen.getByRole("button", { name: "Remove item" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove item" })[1]!);
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
     await waitFor(() => expect(onDeleted).toHaveBeenCalledWith("media-new"));
     expect(onDismissUpload).toHaveBeenCalledWith("local-1");
@@ -99,7 +95,6 @@ describe("a finished upload in the Node's Media tab (#586)", () => {
     const { container } = render(
       <MediaCarousel
         items={[savedPhoto]}
-        thumbSize="compact"
         pendingUploads={[{ ...finishedUpload, fileName: "new.heic" }]}
       />,
     );
@@ -114,12 +109,11 @@ describe("a finished upload in the Node's Media tab (#586)", () => {
   ])("brings the photo back and says so when %s", async (_name, arrange) => {
     arrange();
     const onDeleted = vi.fn();
-    render(<MediaCarousel items={[olderPhoto, savedPhoto]} thumbSize="compact" onDeleted={onDeleted} />);
-    expect(screen.getByText("2 / 2")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Remove item" }));
+    render(<MediaCarousel items={[olderPhoto, savedPhoto]} onDeleted={onDeleted} />);
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove item" })[1]!);
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Couldn’t delete the photo.");
-    expect(screen.getByText("2 / 2")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Remove item" })).toHaveLength(2);
     expect(onDeleted).not.toHaveBeenCalled();
   });
 
@@ -127,7 +121,7 @@ describe("a finished upload in the Node's Media tab (#586)", () => {
     ["node-1", "It is removed from this Node for everyone."],
     [null, "It is removed from this walkthrough for everyone."],
   ])("names where the photo is removed from (node %s)", async (nodeId, words) => {
-    render(<MediaCarousel items={[{ ...savedPhoto, node_id: nodeId }]} thumbSize="compact" />);
+    render(<MediaCarousel items={[{ ...savedPhoto, node_id: nodeId }]} />);
     fireEvent.click(screen.getByRole("button", { name: "Remove item" }));
     expect(await screen.findByText(words)).toBeTruthy();
   });
@@ -136,14 +130,14 @@ describe("a finished upload in the Node's Media tab (#586)", () => {
     render(
       <MediaCarousel
         items={[olderPhoto]}
-        thumbSize="compact"
         pendingUploads={[{ ...finishedUpload, status: "uploading", mediaId: undefined }]}
         onItemClick={vi.fn()}
         onDeleted={vi.fn()}
       />,
     );
-    await waitFor(() => expect(screen.getByText("2 / 2")).toBeTruthy());
-    expect(screen.queryByRole("button", { name: "Open photo" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Remove item" })).toBeNull();
+    // Both show at once; only the saved one opens and goes.
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Open photo" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Remove item" })).toHaveLength(1);
   });
 });

@@ -27,7 +27,8 @@ export function FloorSnippet({
     <div
       className="relative aspect-[4/3] w-full overflow-hidden rounded-[6px] border"
       style={{
-        background: "var(--paper-deep)",
+        // Paper stays white in dark mode, as on the plan, so a Node looks here as it will there.
+        background: "#ffffff",
         borderColor: "var(--rule)",
       }}
     >
@@ -37,7 +38,7 @@ export function FloorSnippet({
         fill="none"
         stroke="currentColor"
         strokeWidth="0.8"
-        style={{ color: "var(--rule-strong)" }}
+        style={{ color: "#d4d4d4" }}
       >
         <rect x="10" y="10" width="180" height="130" />
         <line x1="10" y1="60" x2="120" y2="60" />

@@ -612,8 +612,8 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       render(<TemplatesPanel templates={[template("tpl-e", "Empty", [])]} userId="me" />);
       await flush();
 
-      expect(screen.getByText("No categories yet. Add one to set how its Nodes look.")).toBeTruthy();
-      expect(within(screen.getByTestId("template-appearance-card")).getByText(/Pick a category, or add one/)).toBeTruthy();
+      expect(screen.getByText("No categories yet. Press + to add one.")).toBeTruthy();
+      expect(within(screen.getByTestId("template-appearance-card")).getByText(/Pick a category to set/)).toBeTruthy();
       fireEvent.click(screen.getByRole("button", { name: /Add category/ }));
       const field = screen.getByRole("textbox", { name: "New category name" });
       expect(field.getAttribute("placeholder")).toBe("Category name");

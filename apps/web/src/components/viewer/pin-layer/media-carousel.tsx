@@ -1,44 +1,32 @@
 "use client";
-import { useEffect, useState, useTransition } from "react";
-import { CAROUSEL_STEP_BUTTON_CLASS, CAROUSEL_THUMB_FULL_CLASS } from "./carousel-styles";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { MEDIA_TILE_CLASS, MEDIA_TILE_FAILED_CLASS } from "./carousel-styles";
 import { deleteMediaAction } from "@/app/actions/media-actions";
 import { useRecordMediaDelete } from "./use-media-history";
 import { orUnreachable } from "@/lib/server-reach";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import { useIsReadonly } from "../viewer-mode";
-import {
-  getInitialMediaCarouselIndex,
-  getLatestPendingMediaCarouselIndex,
-  getMediaCarouselIndexAfterDelete,
-  getMediaCarouselTotalCount,
-  getNextMediaCarouselIndex,
-  getPendingMediaUploadIndex,
-  getPreviousMediaCarouselIndex,
-  getSafeMediaCarouselIndex,
-  getVisibleMediaItems,
-  isMediaCarouselPendingSlide,
-} from "./media-carousel-model";
+import { getVisibleMediaItems } from "./media-carousel-model";
 import { PendingMediaSlide, RealMediaSlide } from "./media-carousel-slides";
 import type { PendingMediaUpload } from "./pin-state";
-import { steadyMediaLink } from "./steady-media-link";
 
 export type MediaCarouselProps = {
   items: MediaRecord[];
-  thumbSize: "compact" | "full";
   onDeleted?: (id: string) => void;
   onItemClick?: (index: number) => void;
-  // 03.5-09l: in-flight uploads rendered as synthetic slides at indexes
-  // [items.length .. items.length + pendingUploads.length - 1]. Mirrors the
-  // audio-carousel "in-carousel uploading slide" pattern so concurrent uploads
-  // don't push the carousel down with stacked status rows. Default [].
+  /** Files on their way up, shown as tiles after the saved ones. */
   pendingUploads?: ReadonlyArray<PendingMediaUpload>;
   onRetryUpload?: (localId: string) => void;
   onDismissUpload?: (localId: string) => void;
 };
 
+/**
+ * Every photo and video at once, three to a row in a panel and 72px tiles in
+ * the Node pop-up. A press opens the viewer. It showed one 80px picture at a
+ * time behind two arrows (KAL-1076).
+ */
 export function MediaCarousel({
   items,
-  thumbSize,
   onDeleted,
   onItemClick,
   pendingUploads = [],
@@ -52,115 +40,30 @@ export function MediaCarousel({
   const visibleItems = getVisibleMediaItems(items, pendingUploads).filter(
     (media) => !deletingIds.has(media.id),
   );
-  // Default to the LATEST item — most users want to see the freshest photo
-  // or video, not the oldest. Older items remain reachable via prev arrow.
-  const [index, setIndex] = useState(() =>
-    getInitialMediaCarouselIndex(visibleItems.length),
-  );
   const [, startDelete] = useTransition();
   const recordMediaDelete = useRecordMediaDelete();
 
-  const totalCount = getMediaCarouselTotalCount(
-    visibleItems.length,
-    pendingUploads.length,
-  );
-  const safeIndex = getSafeMediaCarouselIndex(index, totalCount);
-  const isPendingSlide = isMediaCarouselPendingSlide({
-    safeIndex,
-    visibleItemCount: visibleItems.length,
-  });
-  const item = !isPendingSlide ? visibleItems[safeIndex] : undefined;
-  const pendingEntry = isPendingSlide
-    ? pendingUploads[
-        getPendingMediaUploadIndex({
-          safeIndex,
-          visibleItemCount: visibleItems.length,
-        })
-      ]
-    : undefined;
-
-  const thumbClass =
-    thumbSize === "compact"
-      ? "h-[72px] w-[72px] rounded-md object-cover bg-[var(--surface-section)]"
-      : CAROUSEL_THUMB_FULL_CLASS;
-
-  // Auto-jump to the latest pending slide whenever pendingUploads grows. Mirrors
-  // audio-carousel's "always show the in-flight item" behavior — when the user
-  // drops 5 photos in, they want to see those 5 uploading, not the 2 they had
-  // before. Fires only on count change, so manual scrolling within existing
-  // items isn't yanked.
+  // A file just added comes into sight, even under a long list of photos.
+  const lastPendingRef = useRef<HTMLLIElement>(null);
   const pendingCount = pendingUploads.length;
+  const shownPendingCount = useRef(0);
   useEffect(() => {
-    if (pendingCount === 0) return;
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) {
-        setIndex(
-          getLatestPendingMediaCarouselIndex({
-            visibleItemCount: visibleItems.length,
-            pendingUploadCount: pendingCount,
-          }),
-        );
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [pendingCount, visibleItems.length]);
+    const grew = pendingCount > shownPendingCount.current;
+    shownPendingCount.current = pendingCount;
+    if (grew) lastPendingRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [pendingCount]);
 
-  useEffect(() => {
-    for (const preloadIndex of [safeIndex - 1, safeIndex, safeIndex + 1]) {
-      const media = visibleItems[preloadIndex];
-      if (!media || media.kind !== "photo") continue;
-      const link = steadyMediaLink(media);
-      if (!link) continue;
-      const img = new Image();
-      img.decoding = "async";
-      img.src = link;
-    }
-  }, [visibleItems, safeIndex]);
-
-  if (totalCount === 0) return null;
-
-  // A finished upload keeps its local preview so the picture doesn't reload,
-  // and the saved record stays hidden behind it. The preview then stands in
-  // for the saved record: it opens and removes it (#586).
-  const savedBehindPending =
-    pendingEntry?.status === "uploaded" && pendingEntry.mediaId
-      ? items.find((media) => media.id === pendingEntry.mediaId)
-      : undefined;
-  const savedBehindPendingIndex = savedBehindPending
-    ? items.indexOf(savedBehindPending)
-    : -1;
-
-  function handleDelete() {
-    if (!item) return;
-    deleteRecord(item);
-  }
-
-  function handleDeleteSavedBehindPending() {
-    if (!savedBehindPending || !pendingEntry) return;
-    onDismissUpload?.(pendingEntry.localId);
-    deleteRecord(savedBehindPending);
-  }
+  if (visibleItems.length + pendingCount === 0 && !deleteError) return null;
 
   function deleteRecord(record: MediaRecord) {
     setDeleteError(null);
     setDeletingIds((prev) => new Set(prev).add(record.id));
-    const nextIndex = getMediaCarouselIndexAfterDelete({
-      safeIndex,
-      visibleItemCount: visibleItems.length,
-    });
-    if (nextIndex !== safeIndex) {
-      setIndex(nextIndex);
-    }
     startDelete(async () => {
       const result = await orUnreachable(deleteMediaAction({ mediaAssetId: record.id }));
       if (result.ok) {
         onDeleted?.(record.id);
         recordMediaDelete(record);
       } else {
-        setIndex(items.indexOf(record));
         setDeleteError(
           `Couldn’t delete the ${record.kind === "video" ? "video" : "photo"}. Check the connection and try again.`,
         );
@@ -175,72 +78,60 @@ export function MediaCarousel({
   }
 
   return (
-    <div data-testid="media-carousel" className="-my-[10px] w-full py-0">
+    <div data-testid="media-carousel" className="w-full self-start">
       {deleteError ? (
-        <p role="alert" className="mb-1 text-center text-[11px] leading-tight text-[var(--danger-text)]">
+        <p role="alert" className="mb-2 text-center text-[11px] leading-tight text-[var(--danger-text)]">
           {deleteError}
         </p>
       ) : null}
-      <div className="relative flex items-center justify-center">
-        {isPendingSlide && pendingEntry ? (
-          <PendingMediaSlide
-            entry={pendingEntry}
-            thumbClass={thumbClass}
-            savedUrl={savedBehindPending?.signedUrl}
-            savedOnNode={savedBehindPending?.node_id !== null}
-            onRetry={onRetryUpload}
-            onDismiss={onDismissUpload}
-            onOpenSaved={
-              savedBehindPending && onItemClick
-                ? () => onItemClick(savedBehindPendingIndex)
-                : undefined
-            }
-            onDeleteSaved={
-              savedBehindPending && !isReadonly
-                ? handleDeleteSavedBehindPending
-                : undefined
-            }
-          />
-        ) : item ? (
-          <RealMediaSlide
-            item={item}
-            thumbClass={thumbClass}
-            safeIndex={items.indexOf(item)}
-            onItemClick={onItemClick}
-            onDelete={isReadonly ? undefined : handleDelete}
-          />
-        ) : null}
-      </div>
-
-      <div className="mt-2 flex items-center justify-between">
-        <button
-          type="button"
-          aria-label="Previous item"
-          disabled={safeIndex === 0}
-          onClick={() => {
-            setDeleteError(null);
-            setIndex((i) => getPreviousMediaCarouselIndex(i));
-          }}
-          className={CAROUSEL_STEP_BUTTON_CLASS}
-        >
-          &lsaquo;
-        </button>
-        <span className="text-[11px] tabular-nums text-[var(--text-secondary)]">
-          {safeIndex + 1} / {totalCount}
-        </span>
-        <button
-          type="button"
-          aria-label="Next item"
-          disabled={safeIndex === totalCount - 1}
-          onClick={() => {
-            setDeleteError(null);
-            setIndex((i) => getNextMediaCarouselIndex(i, totalCount));
-          }}
-          className={CAROUSEL_STEP_BUTTON_CLASS}
-        >
-          &rsaquo;
-        </button>
-      </div>
+      <ul className="grid grid-cols-3 gap-2">
+        {visibleItems.map((item) => (
+          <li key={item.id} className="min-w-0">
+            <RealMediaSlide
+              item={item}
+              thumbClass={MEDIA_TILE_CLASS}
+              safeIndex={items.indexOf(item)}
+              onItemClick={onItemClick}
+              onDelete={isReadonly ? undefined : () => deleteRecord(item)}
+            />
+          </li>
+        ))}
+        {pendingUploads.map((entry, at) => {
+          // A finished upload keeps its local preview so the picture doesn't
+          // reload, and the saved record stays hidden behind it. The preview
+          // then stands in for the saved record: it opens and removes it (#586).
+          const saved =
+            entry.status === "uploaded" && entry.mediaId
+              ? items.find((media) => media.id === entry.mediaId && !deletingIds.has(media.id))
+              : undefined;
+          return (
+            <li
+              key={entry.localId}
+              ref={at === pendingCount - 1 ? lastPendingRef : undefined}
+              // The reason a file failed needs a whole row to read.
+              className={entry.status === "error" ? "col-span-full" : "min-w-0"}
+            >
+              <PendingMediaSlide
+                entry={entry}
+                thumbClass={entry.status === "error" ? MEDIA_TILE_FAILED_CLASS : MEDIA_TILE_CLASS}
+                savedUrl={saved?.signedUrl}
+                savedOnNode={saved?.node_id !== null}
+                onRetry={onRetryUpload}
+                onDismiss={onDismissUpload}
+                onOpenSaved={saved && onItemClick ? () => onItemClick(items.indexOf(saved)) : undefined}
+                onDeleteSaved={
+                  saved && !isReadonly
+                    ? () => {
+                        onDismissUpload?.(entry.localId);
+                        deleteRecord(saved);
+                      }
+                    : undefined
+                }
+              />
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
