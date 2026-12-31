@@ -16,11 +16,11 @@ import { leavingProps, PANEL_EXIT_MS, useExitPresence } from "./use-exit-presenc
  *
  *  - At rest it is the native pill: a red dot and "Record". A tap starts.
  *  - While recording it turns red and shows the live level and the time, so
- *    the state is always in view. A tap slides a small card up out of the
- *    bar, in the bottom right corner, with Pause (or Resume) and End
- *    recording side by side. A pick, or a tap elsewhere, slides it back.
- *  - A take running on another screen reads "Elsewhere"; its card says so
- *    and offers End it where the screen may end it.
+ *    the state is always in view. A tap unfolds two buttons over it, no wider
+ *    than the pill (owner 2026-12-31): Pause (or Resume) comes up out of the
+ *    bar, then End from behind it. A pick, or a tap elsewhere, folds them back.
+ *  - A take running on another screen reads "Elsewhere"; its button is End it,
+ *    where the screen may end it.
  *  - Saving a take keeps the pill's size with a spinner in place of the dot.
  *  - On the narrowest phones the word goes and the dot stays
  *    (phone-viewer-dock.css); the name is always the full one.
@@ -58,11 +58,11 @@ export function RecordingDockControl({
   onStop: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  // The card is only for a take: it shuts on its own when the take ends.
+  // The buttons are only for a take: they shut on their own when the take ends.
   const hasMenu = isRecording || (recordingElsewhere && Boolean(onEndElsewhere));
   const open = menuOpen && hasMenu;
   const [shown, leaving] = useExitPresence(open, PANEL_EXIT_MS);
-  // A picked Pause must not read Resume while its card slides away.
+  // A picked Pause must not read Resume while it folds away.
   const [offersResume, setOffersResume] = useState(isPaused);
   if (open && offersResume !== isPaused) setOffersResume(isPaused);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -91,7 +91,7 @@ export function RecordingDockControl({
   if (isRecording) state = isPaused ? "paused" : "recording";
   else if (recordingElsewhere) state = "elsewhere";
 
-  // Say only what the card offers.
+  // Say only what the buttons offer.
   const canPause = Boolean(onPause && onResume);
   const label =
     state === "recording" ? (canPause ? "Recording. Pause or end" : "Recording. End")
@@ -107,47 +107,47 @@ export function RecordingDockControl({
           ref={menuRef}
           role={leaving ? undefined : "menu"}
           aria-label={leaving ? undefined : "Recording"}
-          aria-orientation={leaving ? undefined : "horizontal"}
+          aria-orientation={leaving ? undefined : "vertical"}
           data-testid="dock-recording-menu"
-          // It places itself, and its slide would be read as off the screen.
+          // It places itself, and its way up would be read as off the screen.
           data-keep-on-screen="off"
           {...leavingProps(leaving)}
           onKeyDown={menuKeys}
-          className="phone-viewer-dock__record-card"
+          className="phone-viewer-dock__record-stack"
         >
           {state === "elsewhere" || devices ? (
             <p className="phone-viewer-dock__record-note">
               {state === "elsewhere" ? "Recording on another screen" : devices?.long}
             </p>
           ) : null}
-          <div className="phone-viewer-dock__record-actions">
-            {state !== "elsewhere" && onPause && onResume ? (
-              <button
-                type="button"
-                role="menuitem"
-                disabled={isPending}
-                className="phone-viewer-dock__record-action"
-                data-plain-states=""
-                data-action="pause"
-                onClick={() => pick(isPaused ? onResume : onPause)}
-              >
-                {offersResume ? <Glyph html={PLAY} /> : <Glyph html={PAUSE} />}
-                {offersResume ? "Resume" : "Pause"}
-              </button>
-            ) : null}
+          <button
+            type="button"
+            role="menuitem"
+            disabled={isPending}
+            className="phone-viewer-dock__record-action"
+            data-plain-states=""
+            data-action="end"
+            // The stack is as wide as the pill, so it shows the short word.
+            aria-label={state === "elsewhere" ? undefined : "End recording"}
+            onClick={() => pick(state === "elsewhere" ? () => onEndElsewhere?.() : onStop)}
+          >
+            <Glyph html={STOP} />
+            {state === "elsewhere" ? "End it" : "End"}
+          </button>
+          {state !== "elsewhere" && onPause && onResume ? (
             <button
               type="button"
               role="menuitem"
               disabled={isPending}
               className="phone-viewer-dock__record-action"
               data-plain-states=""
-              data-action="end"
-              onClick={() => pick(state === "elsewhere" ? () => onEndElsewhere?.() : onStop)}
+              data-action="pause"
+              onClick={() => pick(isPaused ? onResume : onPause)}
             >
-              <Glyph html={STOP} />
-              {state === "elsewhere" ? "End it" : "End recording"}
+              {offersResume ? <Glyph html={PLAY} /> : <Glyph html={PAUSE} />}
+              {offersResume ? "Resume" : "Pause"}
             </button>
-          </div>
+          ) : null}
         </div>
       ) : null}
       <button
@@ -193,7 +193,7 @@ const PAUSE = { __html: iconPause.body };
 const STOP = { __html: iconStop.body };
 
 function Glyph({ html }: { html: { __html: string } }) {
-  return <svg aria-hidden="true" width={20} height={20} viewBox="0 0 24 24" dangerouslySetInnerHTML={html} />;
+  return <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" dangerouslySetInnerHTML={html} />;
 }
 
 /** The native pill's three level bars (CaptureScreen.tsx RecordLevel). */
