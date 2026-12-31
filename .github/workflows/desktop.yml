@@ -3,7 +3,9 @@ name: Desktop app
 # The Mac and Windows installers (KAL-993), on GitHub's free machines. The
 # window shows the live site, so the app inside updates with each deploy. A new
 # release is needed only when desktop/ changes: raise the version in
-# desktop/package.json, merge, then push the tag vX.Y.Z.
+# desktop/package.json, merge, then either push the tag vX.Y.Z or run this
+# workflow by hand on the live branch, which makes the tag itself (as Survey's
+# release.yml).
 # The same text in Walkthru and Plot.
 on:
   push:
@@ -96,7 +98,10 @@ jobs:
           retention-days: 3
 
   release:
-    if: github.ref_type == 'tag'
+    if: >-
+      github.ref_type == 'tag'
+      || (github.event_name == 'workflow_dispatch'
+          && contains(fromJSON('["refs/heads/master", "refs/heads/claude/gallant-brahmagupta-12ilw6"]'), github.ref))
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -106,6 +111,7 @@ jobs:
       run:
         working-directory: .
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           path: installers
@@ -115,4 +121,8 @@ jobs:
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" installers/* --latest --verify-tag --title "Desktop app $GITHUB_REF_NAME" --notes "The app for Mac and Windows. It works with no internet."
+        # A version that is out already stops here: gh refuses a second release
+        # of the same tag.
+        run: |
+          tag="v$(node -p "require('./desktop/package.json').version")"
+          gh release create "$tag" installers/* --latest --target "$GITHUB_SHA" --title "Desktop app $tag" --notes "The app for Mac and Windows. It works with no internet."
