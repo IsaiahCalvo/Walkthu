@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { KEYBOARD_ROOM_ATTR } from "@/lib/keyboard-reveal";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 afterEach(cleanup);
@@ -49,6 +50,19 @@ describe("GuestJoin", () => {
     });
     expect(supabase.rpc).toHaveBeenCalledWith("redeem_walkthrough_guest_link_checked", { p_token: token, p_name: "Gus", p_password: null });
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/walkthroughs/w-1"));
+  });
+
+  it("marks the name form and the password form as what rises over the phone keyboard", async () => {
+    supabase.auth.getSession.mockResolvedValue({ data: { session: { user: { user_metadata: { display_name: "Gus" } } } } });
+    supabase.rpc.mockResolvedValue({ data: { status: "password" }, error: null });
+    render(<GuestJoin />);
+    const form = await screen.findByTestId("guest-join");
+    expect(form.hasAttribute(KEYBOARD_ROOM_ATTR)).toBe(true);
+    await waitFor(() => expect((screen.getByLabelText("Your name") as HTMLInputElement).value).toBe("Gus"));
+    await act(async () => {
+      fireEvent.click(screen.getByText("Open walkthrough"));
+    });
+    expect((await screen.findByTestId("link-password")).hasAttribute(KEYBOARD_ROOM_ATTR)).toBe(true);
   });
 
   it("asks for the link's password, and says when it is wrong", async () => {

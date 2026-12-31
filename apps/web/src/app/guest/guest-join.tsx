@@ -221,7 +221,7 @@ export function GuestJoin() {
   }
 
   return (
-    <form onSubmit={join} noValidate data-testid="guest-join" className={LINK_CARD}>
+    <form data-keyboard-room="" onSubmit={join} noValidate data-testid="guest-join" className={LINK_CARD}>
       <h1 className={LINK_TITLE}>You&apos;re invited as a guest</h1>
       <p className={LINK_TEXT}>
         {signedIn
