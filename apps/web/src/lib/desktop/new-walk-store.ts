@@ -27,6 +27,8 @@ export type NewWalk = {
   deleted?: boolean;
   /** Went up from a browser that keeps no walks: plans-cut-short.ts ends it. */
   inBrowser?: boolean;
+  /** A plan for a walk that was there already (`ids.walkthroughId`), not a new walk. */
+  added?: { floorName: string; levelIndex: number };
 };
 
 const DB_NAME = "walkthru-new-walks";

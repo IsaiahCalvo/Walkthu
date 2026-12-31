@@ -1,12 +1,15 @@
 import { deriveWalkthroughName } from "@walkthrough/shared";
 import { linkFloorDriveAction } from "@/app/actions/floor-drive-actions";
-import { cancelFloorAssetUploadAction } from "@/app/actions/walkthrough-upload-actions";
-import { desktopHooks, type NewWalkLinks } from "@/lib/desktop/desktop-app";
+import { cancelExistingFloorAssetUploadAction, cancelFloorAssetUploadAction } from "@/app/actions/walkthrough-upload-actions";
+import type { NewWalkLinks } from "@/lib/desktop/desktop-app";
 import { makeNewWalkIds, newWalkRow, newWalkStore, planOfNewWalk, type NewWalk } from "@/lib/desktop/new-walk-store";
 import { asOnlySender } from "@/lib/one-sender";
+import { pageAccount } from "@/lib/page-account";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { serverReached, subscribeServerReached } from "@/lib/server-watch";
 import { linkProjectWalk } from "@/lib/suite/project-client";
-import { readyPlan, saveNewWalkPages, sendNewWalkthrough, type UploadResult } from "@/lib/upload-flow";
+import { readyPlan, saveNewWalkPages, sendNewWalkthrough, uploadFloorPlanToWalkthrough, type UploadResult } from "@/lib/upload-flow";
+import { createClient } from "@/utils/supabase/client";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast.js";
 
 // A new plan going up from a browser. The walk is made on the server before
@@ -64,6 +67,72 @@ export async function sendPlanFromBrowser(
   return (await asOnlySender(lineOf(id), send)) as UploadResult;
 }
 
+/** Takes the floor of a plan that never got there away again. */
+async function cancelAdded({ id, ids }: Pick<NewWalk, "id" | "ids">) {
+  try {
+    await cancelExistingFloorAssetUploadAction({ walkthroughId: ids.walkthroughId, floorId: ids.floorId, assetId: ids.assetId });
+    await newWalkStore.remove(id);
+  } catch {
+    await newWalkStore.change(id, { deleted: true }).catch(() => undefined);
+  }
+}
+
+type AddedPlan = { walkthroughId: string; floorName: string; levelIndex: number; file: File };
+
+/** A plan file added to a walk that is there already, kept while it goes up as a new one is. */
+export async function addPlanToWalk({ walkthroughId, floorName, levelIndex, file }: AddedPlan): Promise<UploadResult> {
+  const userId = pageAccount();
+  if (!userId) return uploadFloorPlanToWalkthrough({ walkthroughId, floorName, levelIndex, file });
+  const ids = { ...makeNewWalkIds(), walkthroughId };
+  const id = ids.floorId;
+  const send = async () => {
+    const kept = newWalkRow({ file, preview: null }, {
+      id, userId, ids, startedAt: new Date().toISOString(), inBrowser: true, added: { floorName, levelIndex },
+    })
+      .then(newWalkStore.put)
+      .catch(() => undefined);
+    const sent = await uploadFloorPlanToWalkthrough({ walkthroughId, floorName, levelIndex, file, ids });
+    await kept;
+    if (sent.ok) await newWalkStore.remove(id).catch(() => undefined);
+    else await cancelAdded({ id, ids });
+    return sent;
+  };
+  return (await asOnlySender(lineOf(id), send)) as UploadResult;
+}
+
+/** As `finish`, for a plan added to a walk. A floor's ids work once, so it goes up under new ones. */
+async function finishAdded(walk: NewWalk, added: NonNullable<NewWalk["added"]>): Promise<boolean> {
+  if (!(await newWalkStore.get(walk.id))) return false;
+  const { walkthroughId, floorId, assetId } = walk.ids;
+  const gone = await cancelExistingFloorAssetUploadAction({ walkthroughId, floorId, assetId });
+  if (!gone.ok) {
+    const { data, error } = await createClient().from("floors").select("active_asset_id").eq("id", floorId).maybeSingle();
+    if (error) return false;
+    // It got there, and only the answer was lost.
+    if (data?.active_asset_id) {
+      await newWalkStore.remove(walk.id);
+      return false;
+    }
+  }
+  if (walk.deleted) {
+    await newWalkStore.remove(walk.id);
+    return false;
+  }
+  const ids = { ...makeNewWalkIds(), walkthroughId };
+  const sent = await asOnlySender(lineOf(ids.floorId), async () => {
+    await newWalkStore.put({ ...walk, id: ids.floorId, ids });
+    await newWalkStore.remove(walk.id);
+    const { file } = planOfNewWalk(walk);
+    const result = await uploadFloorPlanToWalkthrough({ walkthroughId, ...added, file, ids });
+    // With no answer it stays for the next look.
+    if (result.ok || result.code !== "network") await newWalkStore.remove(ids.floorId);
+    return result;
+  });
+  if (sent === "busy" || sent.ok) return sent !== "busy";
+  if (sent.code !== "network") showToast(`“${walk.fileName}”: ${sent.reason}`, "error");
+  return false;
+}
+
 /** True when the walk is there now. */
 async function finish(walk: NewWalk): Promise<boolean> {
   // Another tab may have ended it since the list was read.
@@ -99,13 +168,16 @@ export function finishPlansCutShort(userId: string, made: () => void): () => voi
   let stopped = false;
   let looking = false;
   async function look() {
-    if (looking || stopped || desktopHooks.startWalk || !serverReached()) return;
+    if (looking || stopped || !serverReached()) return;
     looking = true;
     try {
       for (const walk of await newWalkStore.of(userId, true)) {
         if (stopped) return;
-        if ((await asOnlySender(lineOf(walk.id), () => finish(walk))) !== true) continue;
-        showToast(`“${deriveWalkthroughName({ fileName: walk.fileName })}” has finished uploading.`, "success");
+        if ((await asOnlySender(lineOf(walk.id), () => (walk.added ? finishAdded(walk, walk.added) : finish(walk)))) !== true) continue;
+        const name = walk.added?.floorName ?? deriveWalkthroughName({ fileName: walk.fileName });
+        showToast(`“${name}” has finished uploading.`, "success");
+        // An open walk takes the page in; Home reads its list again.
+        if (walk.added) dispatchWalkthroughEvent("walkthrough.content.reload", { walkthroughId: walk.ids.walkthroughId });
         made();
       }
     } catch (error) {

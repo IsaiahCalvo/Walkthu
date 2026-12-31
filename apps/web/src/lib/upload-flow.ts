@@ -338,6 +338,7 @@ export async function uploadFloorPlanToWalkthrough({
   levelIndex,
   file,
   cameFrom,
+  ids,
   onProgress,
 }: {
   walkthroughId: string;
@@ -345,6 +346,7 @@ export async function uploadFloorPlanToWalkthrough({
   levelIndex: number;
   file: File;
   cameFrom?: CameFrom;
+  ids?: NewWalkthroughIds;
   onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
   const converted = await planToStore(file);
@@ -391,11 +393,17 @@ export async function uploadFloorPlanToWalkthrough({
     }
   }
 
+  let caught: unknown = null;
+  const noAnswer = (error: unknown) => {
+    caught = error;
+    return null;
+  };
   const prep = await createExistingFloorUploadUrlAction({
     walkthroughId,
     floorName,
     levelIndex,
     cameFrom,
+    ...(ids ? { ids } : {}),
     fileName: file.name,
     fileSize: file.size,
     fileType: file.type,
@@ -407,7 +415,8 @@ export async function uploadFloorPlanToWalkthrough({
           height: pdfPreview.height,
         }
       : undefined,
-  });
+  }).catch(noAnswer);
+  if (!prep) return { ok: false, reason: noAnswerReason(caught), code: "network" };
   if (!prep.ok) {
     return { ok: false, reason: shownReason(prep.reason), code: "server" };
   }
@@ -459,7 +468,9 @@ export async function uploadFloorPlanToWalkthrough({
     walkthroughId: prep.walkthroughId,
     floorId: prep.floorId,
     assetId: prep.assetId,
-  });
+  }).catch(noAnswer);
+  // It may be there all the same, with only the answer lost.
+  if (!finalized) return { ok: false, reason: noAnswerReason(caught), code: "network" };
   if (!finalized.ok) {
     await cancelExistingFloorAssetUploadAction({
       walkthroughId: prep.walkthroughId,
