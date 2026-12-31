@@ -153,7 +153,6 @@ export function ProjectFiles({
     onPicking?.(selecting ? picked.length : null);
   }, [onPicking, selecting, picked.length]);
   useEffect(() => () => onPicking?.(null), [onPicking]);
-  const sectionRef = useRef<HTMLElement>(null);
   const shownIdsRef = useRef(shownIds);
   useEffect(() => {
     shownIdsRef.current = shownIds;

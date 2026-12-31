@@ -1,5 +1,6 @@
 "use client";
 
+import { afterExit } from "@/vendor/survey-viewer/src/utils/safariFirstFrames.js";
 import { commitTypingIn } from "@/components/phone-sheet/sheet-motion";
 import { PhoneSheet } from "@/components/phone-sheet";
 import { createPortal } from "react-dom";
@@ -410,7 +411,7 @@ export function useRetainedSidebarContent(
   const contentRef = useRef<HTMLDivElement | null>(null);
   const lastContent = useRef<HTMLDivElement | null>(null);
   const wasShown = useRef(showInner);
-  const dropTimer = useRef(0);
+  const callOffDrop = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
     const aside = asideRef.current;
     const was = wasShown.current;
@@ -428,8 +429,8 @@ export function useRetainedSidebarContent(
     content.setAttribute("aria-hidden", "true");
     content.setAttribute("inert", "");
     aside.insertBefore(content, aside.firstChild);
-    window.clearTimeout(dropTimer.current);
-    dropTimer.current = window.setTimeout(() => content.remove(), MOTION_MS.panel + 50);
+    callOffDrop.current?.();
+    callOffDrop.current = afterExit(() => content.remove(), MOTION_MS.panel + 50);
   });
   return contentRef;
 }

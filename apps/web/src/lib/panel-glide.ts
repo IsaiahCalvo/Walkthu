@@ -444,6 +444,11 @@ function glideLayer(layer: HTMLElement, before: Rect, clock: Clock | null = null
   if (clock && anim) anim.startTime = clock.startTime;
 }
 
+/** Safari has no `overflow-clip-margin`: there the column stops clipping for
+ * the glide, or the drawing stood cut off at the panel's far edge until the
+ * panel got there. The drawing's own box still clips it. */
+const clipMarginWorks = () => typeof CSS === "undefined" || CSS.supports("overflow-clip-margin", "1px");
+
 const hostTimers = new WeakMap<HTMLElement, number>();
 
 function holdOpen(node: HTMLElement, property: "overflowClipMargin" | "overflow", value: string) {
@@ -615,7 +620,8 @@ export function beginPanelGlide(scope: HTMLElement | null | undefined): PanelGli
 
       if (reach >= 0.5) {
         scope.querySelectorAll<HTMLElement>(HOST).forEach((host) => {
-          holdOpen(host, "overflowClipMargin", `${Math.ceil(reach)}px`);
+          if (clipMarginWorks()) holdOpen(host, "overflowClipMargin", `${Math.ceil(reach)}px`);
+          else holdOpen(host, "overflow", "visible");
         });
         scope.querySelectorAll<HTMLElement>(UNCLIP).forEach((row) => {
           if (row.scrollWidth <= row.clientWidth + 1 && row.scrollLeft === 0) {

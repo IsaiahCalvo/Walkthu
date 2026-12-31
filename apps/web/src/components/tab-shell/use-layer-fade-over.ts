@@ -5,6 +5,7 @@ import { canGlide, fadeIn } from "@/lib/layout-glide";
 import { EASE_OUT, MOTION_MS } from "@/lib/motion";
 import { isPhoneLayout } from "@/lib/phone-layout";
 import { phoneDockSelector } from "@/components/viewer/phone-dock-store";
+import { afterExit } from "@/vendor/survey-viewer/src/utils/safariFirstFrames.js";
 
 /**
  * Switching tabs fades the new tab's surface in over the old one, on
@@ -53,8 +54,7 @@ export function useLayerFadeOver(
   useEffect(() => {
     if (leavingKey === null) return;
     const time = slideTime(slide) ?? MOTION_MS.panel;
-    const timer = window.setTimeout(() => setLeavingKey(null), time);
-    return () => window.clearTimeout(timer);
+    return afterExit(() => setLeavingKey(null), time);
   }, [leavingKey, slide]);
 
   const firstRun = useRef(true);
