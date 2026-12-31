@@ -7462,7 +7462,7 @@ function PageStrokeOverlay({
               strokeOpacity={DRAWN_OPACITY_TOOLS.has(pathDraft.tool) ? penStyle.opacity : undefined}
               strokeWidth={penStyle.widthPx}
               strokeDasharray={svgStrokeDasharray(penStyle.lineStyle, penStyle.widthPx)}
-              strokeLinecap={draftDimension ? "butt" : dashCap(penStyle.lineStyle, pathDraft.tool === "shape-polygon")}
+              strokeLinecap={draftDimension && penStyle.lineStyle !== "dotted" ? "butt" : dashCap(penStyle.lineStyle, pathDraft.tool === "shape-polygon")}
               strokeLinejoin="round"
               fill={draftFill ?? "none"}
               fillOpacity={draftFill ? penStyle.fillOpacity ?? DEFAULT_FILL_OPACITY : undefined}

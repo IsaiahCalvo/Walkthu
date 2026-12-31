@@ -6,7 +6,7 @@ import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { useEffect, useState } from "react";
 import { MicrosoftCodeBox } from "@/components/upload/microsoft-code-box";
 import { timeAgo } from "@/lib/time-ago";
-import { OneDriveRowIcon, SHARE_MENU_DETAIL, ShareRowWords } from "./share-menu-icons";
+import { OneDriveRowIcon, SHARE_MENU_ACTION as small, SHARE_MENU_ACTIONS, SHARE_MENU_DETAIL, ShareRowWords } from "./share-menu-icons";
 import { SAVE_BACK_MINUTE_CHOICES, type FloorSaveBack } from "./use-floor-save-back";
 
 /** The line under the file's name: what saving back is doing now. */
@@ -41,8 +41,6 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
   const target = drivePlace(linkedUrl, link.name) ?? link.name;
   const busy = state.kind === "busy";
   const exportError = state.kind === "idle" && saveBack.exportStatus === "error" ? saveBack.exportError : null;
-  const small =
-    "shrink-0 cursor-pointer rounded px-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60";
 
   const savedUrl = state.kind === "done" ? safeHttpsUrl(state.webUrl) : null;
 
@@ -95,9 +93,9 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
           )}
         </div>
         {/* Buttons on a row of their own, so they never push out of the narrow menu. */}
-        <div className="-mx-1 flex items-center gap-1">
+        <div className={SHARE_MENU_ACTIONS}>
           <button type="button" disabled={busy} onClick={() => void saveBack.setAutoOff(!link.syncOff)} className={small}>
-            {link.syncOff ? "Turn on" : "Turn off"}
+            {link.syncOff ? "Resume" : "Pause"}
           </button>
           <button type="button" disabled={busy} onClick={() => void saveBack.unlink()} className={small}>
             Unlink
@@ -114,7 +112,7 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
       {state.kind === "conflict" ? (
         <div role="alert" className={`${SHARE_MENU_DETAIL} grid gap-1`}>
           <p className="text-[var(--warn)]">{state.text}</p>
-          <div className="-mx-1 flex flex-wrap gap-1">
+          <div className={SHARE_MENU_ACTIONS}>
             {!state.locked ? <button type="button" onClick={() => void saveBack.saveOver(state.pdf)} className={small}>
               Save over it
             </button> : null}
@@ -130,9 +128,11 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
       {/* While Connect waits it sees a typed code on its own; after it gave up, start again. */}
       {state.kind === "busy" && state.connecting ? (
         <div className={SHARE_MENU_DETAIL}>
-          <button type="button" onClick={saveBack.dismiss} className={small}>
-            Cancel
-          </button>
+          <div className={SHARE_MENU_ACTIONS}>
+            <button type="button" onClick={saveBack.dismiss} className={small}>
+              Cancel
+            </button>
+          </div>
           <MicrosoftCodeBox onDone={() => undefined} />
         </div>
       ) : null}

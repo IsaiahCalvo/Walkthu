@@ -13,7 +13,14 @@ import { iconDownload, iconPackage, iconPrinter, iconShare } from "@/vendor/surv
  */
 /** Lines under a row: they start under its words, and never widen the menu. */
 export const SHARE_MENU_DETAIL =
-  "w-0 min-w-full pr-2.5 pb-1 pl-[calc(var(--menu-item-pad-x)_+_14px_+_var(--menu-item-gap))]";
+  "w-0 min-w-full pr-2.5 pb-1 pl-[calc(var(--menu-item-pad-x)_+_14px_+_var(--menu-item-gap))] phone:pl-[calc(var(--menu-item-pad-x)_+_16px_+_var(--menu-item-gap))]";
+
+/** A row of small word buttons under those lines; its first word starts where they do. */
+export const SHARE_MENU_ACTIONS = "-mx-1 flex flex-wrap items-center gap-1 pointer-coarse:gap-x-4 pointer-coarse:py-2.5";
+
+/** One of them. A finger gets 44px of room round the word. */
+export const SHARE_MENU_ACTION =
+  "relative shrink-0 cursor-pointer rounded px-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5 pointer-coarse:after:content-['']";
 
 /** A row of the Share menu. */
 export const SHARE_MENU_ROW =
