@@ -7,6 +7,8 @@ import { BeforeCommit } from "../before-commit";
 import { viewerScopeForId } from "../viewer-scope";
 import { beginPanelGlide, type PanelGlide } from "@/lib/panel-glide";
 import { usePhoneWidth } from "../use-phone-width";
+import { SIDE_PANEL_WIDTH } from "../side-rail-look";
+import { useSidePanelRoom } from "../side-panel-room";
 import { usePanelsOverlay } from "@/lib/phone-layout";
 import type {
   ActionItemRecord,
@@ -179,6 +181,7 @@ export function GlobalWorkspacePanel({
   // drawing, as on a phone, so the drawing column never drops to nothing.
   const overlay = usePanelsOverlay();
   const width = isPhone ? "0px" : open && !overlay ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH;
+  useSidePanelRoom(walkthroughId, open && !isPhone, SIDE_PANEL_WIDTH, () => dispatch({ type: "DRAWER_TOGGLED", force: false }));
   const glideRef = useRef<PanelGlide | null>(null);
   const measureBefore = () => {
     glideRef.current = beginPanelGlide(viewerScopeForId(portalRootId));

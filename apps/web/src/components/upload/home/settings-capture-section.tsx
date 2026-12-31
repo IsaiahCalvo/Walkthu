@@ -2,7 +2,7 @@
 
 import { NoteFold } from "@/components/ui/note-fold";
 import { useEffect, useState } from "react";
-import { getDailyCloudTranscriptionQuotaAction } from "@/app/actions/account-actions";
+import { getCloudTranscriptionQuotaAction } from "@/app/actions/account-actions";
 import { useTranscriptionReady } from "@/components/transcription-ready-context";
 import { canUseCloudTranscription } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
@@ -19,11 +19,11 @@ export function CaptureAudioSection({ user, onPreferences }: { user: SettingsUse
   // nothing to pick, unless an older choice needs changing back.
   const canPickMode =
     useTranscriptionReady().local || user.preferences.transcriptionMode === "offline";
-  const [quota, setQuota] = useState<Awaited<ReturnType<typeof getDailyCloudTranscriptionQuotaAction>> | undefined>();
+  const [quota, setQuota] = useState<Awaited<ReturnType<typeof getCloudTranscriptionQuotaAction>> | undefined>();
   useEffect(() => {
     if (!cloudAllowed) return;
     let active = true;
-    void Promise.resolve().then(getDailyCloudTranscriptionQuotaAction).then(
+    void Promise.resolve().then(getCloudTranscriptionQuotaAction).then(
       (result) => { if (active) setQuota(result); },
       () => { if (active) setQuota(null); },
     );
@@ -71,7 +71,7 @@ export function CaptureAudioSection({ user, onPreferences }: { user: SettingsUse
         ) : null}
         {cloudAllowed ? (
           <PrefRow
-            title="Cloud transcription, last 24 hours"
+            title={quota?.per === "day" ? "Cloud transcription, last 24 hours" : "Cloud transcription this month"}
             description="A walk is transcribed when you press Transcribe, never on its own."
           >
             <span className="text-[12px] text-[var(--text-3)]">

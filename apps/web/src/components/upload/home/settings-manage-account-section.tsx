@@ -8,17 +8,30 @@ import { PLAN_CONFIGS, type AccountPlan } from "@/lib/account-plan";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import { purchaseUiHidden } from "@/lib/purchase-ui";
 import type { SettingsUser } from "./home-types";
+import { planTierFeatures } from "./settings-plan-picker-model";
 import { PlanPickerSection, type BillingCycle } from "./settings-plan-picker";
 import { UsagePanel } from "./settings-usage-panel";
 import { useSuiteCheckout, useSuitePlanLine, useSuitePlanSync, useTrialUsed } from "./use-suite-plan-sync";
 import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
-/** The plan by name, for the phone app (Survey's native-plan-status card). */
+/** The plan by name and what it has, for the phone app: the store allows no
+ * price and no way to buy there (Survey's native-plan-status card). */
 function PlanName({ plan, company }: { plan: AccountPlan; company?: string }) {
+  const features = plan === "developer" ? [] : planTierFeatures(plan);
   return (
-    <div data-testid="native-plan-status" className="rounded-[10px] border-2 border-[var(--accent)] bg-[var(--panel-well)] p-4">
-      <p className="mb-4 border-b border-[var(--rule)] pb-5 text-[14px] font-bold">{PLAN_CONFIGS[plan].name} plan</p>
-      <p className="text-[13px] text-[var(--text-3)]">{company ? `Through ${company}` : "Current plan"}</p>
+    <div data-testid="native-plan-status" className="rounded-[10px] border border-[var(--border-strong)] bg-[var(--panel-well)] p-4">
+      <p className="text-[14px] font-bold">{PLAN_CONFIGS[plan].name} plan</p>
+      <p className="mt-1 text-[13px] text-[var(--text-3)]">{company ? `Through ${company}` : "Current plan"}</p>
+      {features.length > 0 ? (
+        <ul className="mt-4 space-y-2 border-t border-[var(--rule)] pt-4 text-[13px] leading-[1.45] text-[var(--text-2)]">
+          {features.map((line) => (
+            <li key={line} className="flex min-w-0 items-start gap-2">
+              <span aria-hidden="true" className="text-[var(--accent)]">•</span>
+              <span className="min-w-0">{line}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

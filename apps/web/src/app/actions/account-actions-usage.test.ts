@@ -6,7 +6,11 @@ vi.mock("@/utils/supabase/server", () => ({ createClient: mocks.createClient }))
 vi.mock("@/lib/supabase-admin", () => ({ createSupabaseAdminClient: vi.fn() }));
 vi.mock("@/lib/account-deletion", () => ({ deleteSuiteAccount: vi.fn() }));
 
-import { getAccountUsageAction } from "./account-actions";
+const quotas = vi.hoisted(() => ({ day: vi.fn(), month: vi.fn() }));
+vi.mock("@/lib/paid-ai-guard", async (original) => ({ ...(await original<object>()), getDailyCloudTranscriptionQuota: quotas.day }));
+vi.mock("@/lib/cloud-transcription-quota", async (original) => ({ ...(await original<object>()), getMonthlyCloudTranscriptionQuota: quotas.month }));
+
+import { getAccountUsageAction, getCloudTranscriptionQuotaAction } from "./account-actions";
 
 let filters: Record<string, Array<[string, unknown]>>;
 let counts: Record<string, { count: number | null; error: { message: string } | null }>;
@@ -56,5 +60,32 @@ describe("getAccountUsageAction", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     counts.templates = { count: null, error: { message: "down" } };
     expect(await getAccountUsageAction()).toBeNull();
+  });
+});
+
+describe("getCloudTranscriptionQuotaAction", () => {
+  const day = { ok: true, limitSeconds: 10_800, availableSeconds: 10_800 };
+
+  it("shows Free its 60 minutes a month, not the bigger daily cap", async () => {
+    quotas.day.mockResolvedValue(day);
+    quotas.month.mockResolvedValue({ ok: true, limitSeconds: 3600, availableSeconds: 3000 });
+    expect(await getCloudTranscriptionQuotaAction()).toEqual({ per: "month", remainingSeconds: 3000, limitSeconds: 3600 });
+  });
+
+  it("shows the last 24 hours when that runs out first, or the plan has no month", async () => {
+    quotas.day.mockResolvedValue({ ...day, availableSeconds: 600 });
+    quotas.month.mockResolvedValue({ ok: true, limitSeconds: 72_000, availableSeconds: 50_000 });
+    const byDay = { per: "day", remainingSeconds: 600, limitSeconds: 10_800 };
+    expect(await getCloudTranscriptionQuotaAction()).toEqual(byDay);
+    quotas.month.mockResolvedValue(null);
+    expect(await getCloudTranscriptionQuotaAction()).toEqual(byDay);
+  });
+
+  it("answers nothing when either limit can't be read, and never less than 0", async () => {
+    quotas.day.mockResolvedValue(day);
+    quotas.month.mockResolvedValue({ ok: false });
+    expect(await getCloudTranscriptionQuotaAction()).toBeNull();
+    quotas.month.mockResolvedValue({ ok: true, limitSeconds: 3600, availableSeconds: -60 });
+    expect((await getCloudTranscriptionQuotaAction())?.remainingSeconds).toBe(0);
   });
 });

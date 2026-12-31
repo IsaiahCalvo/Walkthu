@@ -44,6 +44,7 @@ import {
 } from "./properties-panel-store";
 import { PropertiesPanelSections } from "./properties-panel-sections";
 import { OWN_AUTHOR } from "@/lib/walkthrough-read-model/types";
+import { useSidePanelRoom } from "../side-panel-room";
 
 // Properties panel (Nightly, flag "properties-panel"), after Survey's
 // SelectionPropertiesPanel: a card on the right of the viewer for the picked
@@ -124,6 +125,8 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
   // Pinned, the drawing makes room beside the rail and glides over to it
   // (lib/panel-glide.ts), as it does for the Node side panel.
   const docked = pinned && deskShown;
+  // The person pinned it, so it stays and the others make room.
+  useSidePanelRoom(walkthroughId, docked, 260, null);
   const glideRef = useRef<PanelGlide | null>(null);
   const measureBefore = () => {
     glideRef.current = portalTarget ? beginPanelGlide(viewerScopeFor(portalTarget)) : null;
