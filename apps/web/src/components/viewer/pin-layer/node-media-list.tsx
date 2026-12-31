@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import type { MediaRecord, NodeRecord } from "@/lib/walkthroughs";
 import { MissingPicture } from "./missing-picture";
+import { VideoMark } from "./video-mark";
 import { useMediaLink } from "./use-media-link";
 
 const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
@@ -28,7 +29,7 @@ export function NodeMediaList({ nodes, nodeMedia, onShowNode }: NodeMediaListPro
   return (
     <section
       data-testid="node-media-list"
-      className="rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3"
+      className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3"
     >
       <h3 className="mb-3 text-[12px] font-semibold text-[var(--text-muted)]">On Nodes</h3>
       <ul className="grid grid-cols-3 gap-2">
@@ -67,14 +68,7 @@ function Shot({ item }: { item: MediaRecord }) {
       ) : (
         <img key={tries} src={link} onError={onError} style={hide} alt="" className={SHOT_CLASS} loading="lazy" decoding="async" />
       )}
-      {item.kind === "video" && !broken ? (
-        <span className="absolute inset-0 grid place-items-center text-white">
-          {/* The dark circle keeps the triangle in sight on a bright frame. */}
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-black/60">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden><path d="M8 5v14l11-7z" /></svg>
-          </span>
-        </span>
-      ) : null}
+      {item.kind === "video" && !broken ? <VideoMark /> : null}
     </span>
   );
 }

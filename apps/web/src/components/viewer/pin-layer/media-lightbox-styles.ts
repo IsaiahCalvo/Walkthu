@@ -25,6 +25,9 @@ export const LIGHTBOX_BODY_CLASS = `flex flex-col gap-2.5 ${DIALOG_BODY}`;
 export const LIGHTBOX_STAGE_CLASS =
   "relative flex h-[min(520px,calc(100dvh-170px))] min-h-[200px] items-center justify-center overflow-hidden rounded-[8px] bg-[var(--bg-canvas-deep)]";
 
+/** With a mouse, prev and next stand beside the picture, never half over its edge. */
+export const LIGHTBOX_STAGE_GUTTERS_CLASS = "pointer-fine:not-phone:px-10";
+
 export const LIGHTBOX_IMAGE_CLASS = "block max-h-full max-w-full object-contain";
 
 export const LIGHTBOX_VIDEO_CLASS = "block max-h-full max-w-full object-contain";

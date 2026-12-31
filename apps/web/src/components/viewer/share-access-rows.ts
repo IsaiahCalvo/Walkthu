@@ -35,9 +35,12 @@ export function ownerWords(owner: WalkthroughOwner): { primary: string; secondar
   return { primary, secondary: owner.name && owner.email ? owner.email : "" };
 }
 
-/** "1 member · 0 pending · 2 share links", the words at the dialog's foot. */
+/** "1 member · 2 share links", the words at the dialog's foot. A count of none is left out. */
 export function accessCountWords(members: number, pending: number, links: number | null): string {
   const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-  // Links that did not load are left out: "0 share links" would be a claim.
-  return `${count(members, "member")} · ${pending} pending${links === null ? "" : ` · ${count(links, "share link")}`}`;
+  return [
+    count(members, "member"),
+    pending ? `${pending} pending` : "",
+    links ? count(links, "share link") : "",
+  ].filter(Boolean).join(" · ");
 }

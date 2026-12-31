@@ -7,11 +7,9 @@ import type { PinLayerAction } from "./pin-state";
 
 vi.mock("./use-popup-floating-position", () => ({
   usePopupFloatingPosition: () => ({
-    context: {},
     floatingStyles: {},
     portalRoot: document.body,
     popupScale: 1,
-    setArrowElement: () => {},
     setFloatingRef: () => {},
     transformOrigin: "center top",
   }),
@@ -19,7 +17,6 @@ vi.mock("./use-popup-floating-position", () => ({
 
 vi.mock("@floating-ui/react", () => ({
   FloatingPortal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  FloatingArrow: () => null,
 }));
 
 vi.mock("./use-popup-media-upload", () => ({

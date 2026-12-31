@@ -231,18 +231,16 @@ export function PopupMediaTabPanel({
           From this walk
         </button>
       </div>}
-      {/* A short pop-up (a phone, landscape) has less room than the photo
-          and its pager. Centre only while it fits, else start under the two
+      {/* A short pop-up (a phone, landscape) has less room than its
+          photos. Centre only while it fits, else start under the two
           buttons and let the tab scroll: centring an item taller than its
-          box pushed the photo up over the two buttons. The top padding
-          answers the carousel's own -10px top margin. */}
-      <div data-testid="popup-media-slot" className="flex min-h-0 flex-1 items-center-safe justify-center pt-[10px]">
+          box pushed the photo up over the two buttons. */}
+      <div data-testid="popup-media-slot" className="flex min-h-0 flex-1 items-center-safe justify-center pt-2">
         {nodeMedia.length + pendingMediaUploads.length === 0 ? (
-          <p className={`${POPUP_EMPTY_LINE_CLASS} -mt-[10px]`}>No photos or videos yet</p>
+          <p className={POPUP_EMPTY_LINE_CLASS}>No photos or videos yet</p>
         ) : null}
         <MediaCarousel
           items={nodeMedia}
-          thumbSize="compact"
           pendingUploads={pendingMediaUploads}
           onItemClick={onOpenLightbox}
           onDeleted={onMediaDeleted}

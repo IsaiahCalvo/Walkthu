@@ -9,11 +9,8 @@ import type { DeviceWalkthrough } from "@/lib/device-walkthrough/model";
 import { markDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { readDeviceWalkthroughBytes } from "@/lib/device-walkthrough/store";
 import {
-  DOCUMENT_ACTIONS,
-  DOCUMENT_BUTTONS,
   DOCUMENT_COUNT,
   DOCUMENT_HEAD,
-  DOCUMENT_NEW,
   DOCUMENT_TITLE_ROW,
   PAGE_CARD,
   PAGE_TITLE,
@@ -22,11 +19,9 @@ import {
 import { HomeEmptyState } from "@/components/upload/home/home-empty-state";
 import { HomeIcon } from "@/components/upload/home/home-icons";
 import type { RowMenuItem } from "@/components/upload/home/home-row-menu";
-import { HomeSearchField } from "@/components/upload/home/home-search-field";
 import { HOME_UNDO_MANY_TOAST_MS, type HomeToast } from "@/components/upload/home/home-toast";
 import type { HomeSection, Walkthrough } from "@/components/upload/home/home-types";
 import { PhoneHeaderRow } from "@/components/upload/home/phone-header";
-import { NewProjectButton } from "@/components/upload/home/projects-panel-parts";
 import { SELECT_ICONS, SelectToggle, type SelectAction } from "@/components/upload/home/select-mode-bar";
 import { afterUndoWindow } from "@/vendor/survey-home/undoWindow.js";
 import { goSignIn, SignInLink } from "./sign-in-link";
@@ -115,7 +110,7 @@ export function DeviceSection({ section, slot, ask, onDocuments }: {
   if (section === "projects") {
     const add = () => ask(PROJECTS_NEED_ACCOUNT);
     return (
-      <EmptyPage title="Projects" count="0 projects" slot={slot} searchLabel="Search projects" button={<NewProjectButton onClick={add} />}>
+      <EmptyPage title="Projects" count="0 projects" slot={slot} select>
         <HomeEmptyState top={96} icon="folder" line="No projects yet" description="Create a project to group related documents."
           actionLabel="New project" onAction={add} />
       </EmptyPage>
@@ -135,13 +130,7 @@ export function DeviceSection({ section, slot, ask, onDocuments }: {
       title="Templates"
       count="0 templates"
       slot={slot}
-      searchLabel="Search templates"
-      button={(
-        <button type="button" className={DOCUMENT_NEW} onClick={add}>
-          <HomeIcon name="plus" />
-          New template
-        </button>
-      )}
+      select
     >
       <HomeEmptyState top={96} icon="template" line="No templates yet" description="A template is a reusable set of Categories for your Nodes."
         actionLabel="New template" onAction={add} />
@@ -149,20 +138,20 @@ export function DeviceSection({ section, slot, ask, onDocuments }: {
   );
 }
 
-function EmptyPage({ title, count, slot, searchLabel, button, children }: {
+/** Nothing here can be listed without an account, so there is no search over
+ * nothing, and the page's one button is the empty page's (as Archive). */
+function EmptyPage({ title, count, slot, select = false, children }: {
   title: string;
   count: string;
   slot: HTMLElement | null;
-  searchLabel?: string;
-  button?: ReactNode;
+  select?: boolean;
   children: ReactNode;
 }) {
-  const [query, setQuery] = useState("");
   return (
     <main className="flex min-h-0 min-w-0 flex-1 flex-col">
       {slot ? (
         <PhoneHeaderRow slot={slot} count={count}>
-          {searchLabel ? <SelectToggle look="count" active={false} disabled onChange={() => {}} /> : null}
+          {select ? <SelectToggle look="count" active={false} disabled onChange={() => {}} /> : null}
         </PhoneHeaderRow>
       ) : null}
       <header data-toast-chrome="" className={DOCUMENT_HEAD}>
@@ -172,12 +161,6 @@ function EmptyPage({ title, count, slot, searchLabel, button, children }: {
             <p className={DOCUMENT_COUNT}>{count}</p>
           </div>
         )}
-        {searchLabel ? (
-          <div className={DOCUMENT_ACTIONS}>
-            <HomeSearchField label={searchLabel} value={query} onChange={setQuery} />
-            <div className={DOCUMENT_BUTTONS}>{button}</div>
-          </div>
-        ) : null}
       </header>
       <section className={`mx-2 mb-2 min-h-0 flex-1 overflow-y-auto ${PAGE_CARD} ${PHONE_PANEL}`}>{children}</section>
     </main>

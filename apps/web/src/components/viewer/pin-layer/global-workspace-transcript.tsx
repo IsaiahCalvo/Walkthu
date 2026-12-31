@@ -4,6 +4,9 @@ import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import { transcriptCueTimesAreGuessed, type TranscriptCue } from "@walkthrough/shared";
 import { formatCueTime } from "./global-workspace-model";
 
+/** Who spoke and when, on a line of its own over the words. */
+const LINE_HEAD = "flex gap-2 text-[11px] leading-4 text-[var(--text-muted)]";
+
 export function TimedTranscript({
   cues,
   currentMs,
@@ -30,7 +33,7 @@ export function TimedTranscript({
         {cues.map((cue, index) => (
           <div key={`${cue.startMs}-${index}`} className="grid gap-1">
             {timed || cue.speaker ? (
-              <div className="text-[10px] tabular-nums text-[var(--text-muted)]">
+              <div className="text-[11px] tabular-nums text-[var(--text-muted)]">
                 {[
                   timed ? `${formatCueTime(cue.startMs)} - ${formatCueTime(cue.endMs)}` : null,
                   cue.speaker,
@@ -59,10 +62,8 @@ export function TimedTranscript({
     return (
       <div data-selectable className="grid gap-1.5 text-[13px] leading-5 text-[var(--text-primary)]">
         {cues.map((cue, index) => (
-          <p key={`${cue.startMs}-${index}`} className="px-2 py-1">
-            {cue.speaker ? (
-              <span className="mr-2 text-[10px] font-medium opacity-80">{cue.speaker}</span>
-            ) : null}
+          <p key={`${cue.startMs}-${index}`} className="py-1">
+            {cue.speaker ? <span className={LINE_HEAD}>{cue.speaker} </span> : null}
             {cue.text}
           </p>
         ))}
@@ -77,23 +78,17 @@ export function TimedTranscript({
           key={`${cue.startMs}-${index}`}
           type="button"
           onClick={onSeek ? () => onSeek(cue.startMs) : undefined}
-          className={`rounded-md px-2 py-1 text-left transition-colors ${
-            index === activeIndex
-              ? "bg-[var(--accent)] text-[var(--on-accent)]"
-              : "hover:bg-[var(--bg-elev-2)]"
+          aria-current={index === activeIndex ? "true" : undefined}
+          // The line being played wears the tint, not solid coral: it stays
+          // as easy to read as the rest.
+          className={`-mx-2 rounded-md px-2 py-1 text-left transition-colors ${
+            index === activeIndex ? "bg-[var(--accent-bg)]" : "hover:bg-[var(--bg-elev-2)]"
           }`}
         >
-          <span className="mr-2 text-[10px] tabular-nums opacity-70">
-            {formatCueTime(cue.startMs)}
+          <span className={LINE_HEAD}>
+            {cue.speaker ? <span className="font-semibold">{cue.speaker} </span> : null}
+            <span className="tabular-nums">{formatCueTime(cue.startMs)} </span>
           </span>
-          {cue.speaker ? (
-            <>
-              {" "}
-              <span className="mr-2 text-[10px] font-medium opacity-80">
-                {cue.speaker}
-              </span>{" "}
-            </>
-          ) : null}
           {cue.text}
         </button>
       ))}

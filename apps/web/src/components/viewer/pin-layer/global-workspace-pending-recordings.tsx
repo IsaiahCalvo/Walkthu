@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClass } from "@/components/upload/home/home-control-classes";
 import { useState } from "react";
 import {
   dropPendingRecording,
@@ -40,7 +41,7 @@ export function GlobalWorkspacePendingRecordings({ walkthroughId }: { walkthroug
           <button
             type="button"
             onClick={requestPendingRecordingsRetry}
-            className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)]"
+            className={buttonClass("ghost")}
           >
             Try now
           </button>
@@ -66,7 +67,7 @@ export function GlobalWorkspacePendingRecordings({ walkthroughId }: { walkthroug
                 <button
                   type="button"
                   onClick={() => void retryRefusedPendingRecording(item.recordingId)}
-                  className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)]"
+                  className={buttonClass("ghost")}
                 >
                   Try again
                 </button>
@@ -77,7 +78,7 @@ export function GlobalWorkspacePendingRecordings({ walkthroughId }: { walkthroug
                       setSavedIds((prev) => new Set(prev).add(item.recordingId));
                     }
                   }}
-                  className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)]"
+                  className={buttonClass("ghost")}
                 >
                   Save to device
                 </button>
@@ -85,7 +86,7 @@ export function GlobalWorkspacePendingRecordings({ walkthroughId }: { walkthroug
                   <button
                     type="button"
                     onClick={() => void dropPendingRecording(item.recordingId)}
-                    className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)]"
+                    className={buttonClass("ghost")}
                   >
                     Remove
                   </button>

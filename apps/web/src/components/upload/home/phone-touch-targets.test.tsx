@@ -145,12 +145,12 @@ describe("Phone 44px touch targets (#411)", () => {
         onUploadIcon={vi.fn()}
         onClearIcon={vi.fn()}
         onResetAppearance={vi.fn()}
+        edited
       />,
     );
 
     const resetButton = screen.getByRole("button", { name: "Reset" });
-    expect(resetButton.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(resetButton.className).toContain("pointer-coarse:min-w-[44px]");
+    expect(resetButton.className).toContain("touch-hit relative");
     expect(resetButton.className).toContain("phone:min-h-[44px]");
     expect(resetButton.className).toContain("phone:min-w-[44px]");
 
