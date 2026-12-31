@@ -49,7 +49,7 @@ export async function onRequest(context: PagesFunctionContext): Promise<Response
   // for non-file routes automatically).
   const assetRes = await context.next();
   const hashed = url.pathname.startsWith("/assets/");
-  const pdfData = url.pathname.startsWith("/cmaps/") || url.pathname.startsWith("/standard_fonts/");
+  const pdfData = ["/cmaps/", "/standard_fonts/", "/wasm/"].some((folder) => url.pathname.startsWith(folder));
   if (hashed || pdfData) {
     if ((!assetRes.ok && assetRes.status !== 304) || assetRes.headers.get("Content-Type")?.includes("text/html")) {
       return withSecurityHeaders(new Response(null, {

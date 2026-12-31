@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { setDocumentArchived } from "@/app/actions/document-archive-actions";
 import { duplicateWalkthrough, keepInProjects, NOT_IN_PROJECT } from "./duplicate-walkthrough";
 import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
-import { lockedReason } from "@/lib/walkthrough-lock-copy";
+import { lockedReason, viewOnlyReason } from "@/lib/walkthrough-lock-copy";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { linkProjectWalk, moveProjectWalk, readProjectRoles, unlinkProjectWalk } from "@/lib/suite/project-client";
 import { planLimitWords } from "@/lib/purchase-ui";
@@ -27,6 +27,8 @@ export type DocumentRef = {
   projectIds?: readonly string[];
   /** A locked document stays in its project until it is unlocked. */
   locked?: boolean;
+  /** This person may only look at it. */
+  viewOnly?: boolean;
 };
 
 /** One job, one toast: "Duplicating…" stays until "Duplicated" takes its place. */
@@ -253,6 +255,8 @@ export function useDocumentActions({
       let firstError: unknown = null;
       let blocked = 0;
       let todo = docs;
+      const viewOnly = viewOnlyReason(docs.map((doc) => ({ can_edit: !doc.viewOnly })));
+      if (viewOnly) throw new Error(viewOnly);
       if (mode === "move") {
         const locked = lockedReason(docs.map((doc) => ({ lock: doc.locked })), "move");
         if (locked) throw new Error(locked);

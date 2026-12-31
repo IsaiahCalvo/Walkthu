@@ -21,6 +21,16 @@ export function lockedReason(docs: readonly { lock?: unknown }[], verb: "move" |
   return verb === "move" ? LOCKED_NO_MOVE : LOCKED_NO_DELETE;
 }
 
+/** Someone invited as a viewer, in the words the open document's own badge uses. */
+export const VIEW_ONLY = "View only. Ask the owner if you need to edit.";
+
+/** Why these can't be renamed, duplicated or moved: this person may only look
+ * at one of them. Null when they may change them all, or it can't be told. */
+export function viewOnlyReason(docs: readonly { can_edit?: boolean }[]): string | null {
+  if (!docs.some((doc) => doc.can_edit === false)) return null;
+  return docs.length > 1 ? "Some of these are view only. Ask their owner if you need to edit them." : VIEW_ONLY;
+}
+
 /** The database refused because the document is locked. */
 export function isLockedError(error: unknown): boolean {
   return Boolean(error) && typeof error === "object" && "message" in error! &&

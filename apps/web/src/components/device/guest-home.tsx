@@ -36,6 +36,7 @@ import { deviceWalkthroughDetails, type DeviceWalkthrough } from "@/lib/device-w
 import { markDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import {
   listDeviceWalkthroughs,
+  deviceFileChanges,
   readDeviceWalkthrough,
   readDeviceWalkthroughBytes,
   removeDeviceWalkthrough,
@@ -308,6 +309,36 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
       if (file) showSaved(file);
     });
   }), [showSaved]);
+
+  // The same file open in another tab, or this one's Home: show what was done there.
+  useEffect(() => {
+    const changed = new Set<string>();
+    let wait: number | undefined;
+    const show = async () => {
+      const ids = [...changed].filter((id) => openFilesRef.current.has(id));
+      changed.clear();
+      for (const id of ids) {
+        const file = await readDeviceWalkthrough(id);
+        if (file) {
+          showSaved(file);
+          tabRef.current.nameTabs(new Map([[id, file.name]]));
+        } else if (openFilesRef.current.has(id)) {
+          showToast({ kind: "error", text: FILE_GONE });
+          closeFile(id);
+        }
+      }
+      await refreshFiles();
+    };
+    const stop = deviceFileChanges.hear((id) => {
+      changed.add(id);
+      window.clearTimeout(wait);
+      wait = window.setTimeout(() => void show(), 150);
+    });
+    return () => {
+      stop();
+      window.clearTimeout(wait);
+    };
+  }, [closeFile, refreshFiles, showSaved, showToast]);
 
   const [renameAsked, setRenameAsked] = useState<{ walkthroughId: string; name: string } | null>(null);
   const askRename = useCallback((walkthroughId: string, name: string) => setRenameAsked({ walkthroughId, name }), []);

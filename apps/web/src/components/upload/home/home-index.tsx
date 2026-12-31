@@ -41,7 +41,7 @@ import {
   selectionToggles,
   toggleAll,
 } from "./document-selection";
-import { deleteModeFor, deleteReasonFor, useDocumentsBulk } from "./documents-bulk";
+import { deleteModeFor, deleteReasonFor, moveReasonFor, useDocumentsBulk } from "./documents-bulk";
 import { useDocumentLock } from "./use-document-lock";
 import { useOfflineCopy } from "./use-offline-copy";
 import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage } from "./document-drag";
@@ -76,7 +76,7 @@ import { HomeEmptyState } from "./home-empty-state";
 import { PhoneDetailsSheet } from "./phone-details-sheet";
 import { PANEL_EXIT_MS, useExitPresence } from "@/components/viewer/use-exit-presence";
 import { searchedFor } from "@/components/clear-search";
-import { LOCKED_NO_RENAME, LOCK_OWNER_ONLY, lockedReason } from "@/lib/walkthrough-lock-copy";
+import { LOCKED_NO_RENAME, LOCK_OWNER_ONLY, viewOnlyReason } from "@/lib/walkthrough-lock-copy";
 import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 // Loaded only when someone opens it, so the home page stays small.
@@ -995,8 +995,9 @@ export function HomeIndex({
             ...(menuRow?.lock !== undefined ? ["lock" as const] : []),
             ...(menuRow && offline.canKeep(menuRow.id) ? ["offline" as const] : []),
           ]}
-          renameReason={menuRow?.lock ? LOCKED_NO_RENAME : null}
-          moveReason={lockedReason(menuDocs, "move")}
+          renameReason={viewOnlyReason(menuDocs) ?? (menuRow?.lock ? LOCKED_NO_RENAME : null)}
+          moveReason={moveReasonFor(menuDocs)}
+          copyReason={viewOnlyReason(menuDocs)}
           locked={Boolean(menuRow?.lock)}
           lockReason={menuRow && menuRow.owner_id !== userId ? LOCK_OWNER_ONLY : null}
           offline={menuRow ? offline.stateOf(menuRow.id) : "none"}

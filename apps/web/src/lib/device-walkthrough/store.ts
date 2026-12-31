@@ -4,6 +4,7 @@
 // tabs on the same file never wipe each other's work.
 
 import { removeLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
+import { createTabLine } from "@/lib/other-tabs";
 import { dropLeftBehindMarks, leftBehindMarks, takeLeftBehindMarks } from "./leaving-marks";
 import { applyAnnotationMutation, mendDeviceWalkthrough, type DeviceWalkthrough } from "./model";
 
@@ -16,6 +17,9 @@ export const DEVICE_WALKTHROUGH_MAX_BYTES = 150 * 1024 * 1024;
 // Chrome turns down plain bytes over 127 MB in one value, but keeps a Blob of
 // any size. Smaller files stay plain bytes: older Safari failed to keep a Blob.
 const PLAIN_BYTES_MOST = 100 * 1024 * 1024;
+
+/** The id of a file another tab of this browser added, changed or deleted. */
+export const deviceFileChanges = createTabLine<string>("walkthru-device-files");
 
 export type DeviceStoreEnv = { indexedDb?: IDBFactory | null };
 
@@ -92,7 +96,9 @@ export async function addDeviceWalkthrough(
     const transaction = db.transaction([FILES, BYTES], "readwrite");
     transaction.objectStore(FILES).put(file);
     transaction.objectStore(BYTES).put(bytes.byteLength > PLAIN_BYTES_MOST ? new Blob([bytes]) : bytes, file.id);
-    return await done(transaction);
+    const kept = await done(transaction);
+    if (kept) deviceFileChanges.tell(file.id);
+    return kept;
   } catch {
     return false;
   }
@@ -168,7 +174,9 @@ export async function updateDeviceWalkthrough<T>(
     }
     const next = change(current);
     if (next.file !== current) store.put(next.file);
-    return (await finished) ? next.result : null;
+    if (!(await finished)) return null;
+    if (next.file !== current) deviceFileChanges.tell(id);
+    return next.result;
   } catch {
     return null;
   }
@@ -203,6 +211,7 @@ export async function removeDeviceWalkthrough(id: string, env?: DeviceStoreEnv):
     // Its Home picture goes with it.
     if (gone) {
       dropLeftBehindMarks(id);
+      deviceFileChanges.tell(id);
       void removeLiveThumbnail(id, env);
     }
     return gone;

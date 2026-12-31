@@ -62,12 +62,15 @@ export function TabContextMenu({
   at,
   name,
   documentCount,
+  canRename = true,
   onAction,
   onClose,
 }: {
   at: TabMenuPoint;
   name: string;
   documentCount: number;
+  /** False for a document this person may only look at, or a locked one. */
+  canRename?: boolean;
   onAction: (action: TabMenuAction) => void;
   onClose: () => void;
 }) {
@@ -122,7 +125,7 @@ export function TabContextMenu({
               type="button"
               role="menuitem"
               className="tab-strip-menu__item"
-              disabled={item.action === "closeOthers" && documentCount < 2}
+              disabled={(item.action === "closeOthers" && documentCount < 2) || (item.action === "rename" && !canRename)}
               onClick={() => {
                 onClose();
                 onAction(item.action);

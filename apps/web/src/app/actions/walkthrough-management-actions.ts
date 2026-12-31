@@ -10,7 +10,7 @@ import {
   type AlreadyDeletedClient,
 } from "@/lib/walkthrough-already-deleted";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
-import { LOCKED_NO_DELETE, LOCKED_NO_RENAME, isLockedError } from "@/lib/walkthrough-lock-copy";
+import { LOCKED_NO_DELETE, LOCKED_NO_RENAME, VIEW_ONLY, isLockedError } from "@/lib/walkthrough-lock-copy";
 import { createClient } from "@/utils/supabase/server";
 
 export type RenameWalkthroughResult =
@@ -48,10 +48,10 @@ export async function renameWalkthroughAction(input: {
     supabase,
     userId: user.id,
     walkthroughId: input.walkthroughId,
-    permission: "write",
-    allowLocked: true,
+    permission: "read",
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
+  if (!access.canWrite) return { ok: false, reason: VIEW_ONLY };
   if (access.lock) return { ok: false, reason: LOCKED_NO_RENAME };
 
   const expectedName = typeof input.expectedName === "string" ? input.expectedName : null;

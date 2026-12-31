@@ -391,6 +391,22 @@ describe("renameWalkthroughAction — control-char regex (BLOCKER 1 regression)"
     if (!out.ok) expect(out.reason).toBe("Name cannot be blank.");
   });
 
+  it("tells someone who may only look why, and saves nothing", async () => {
+    mockResolveWalkthroughAccess.mockResolvedValueOnce({
+      walkthroughId: "wt-1",
+      ownerId: "user-2",
+      organizationId: null,
+      actorId: "user-1",
+      actorRole: "viewer",
+      canRead: true,
+      canWrite: false,
+      canManage: false,
+    });
+    const out = await renameWalkthroughAction({ walkthroughId: "wt-1", name: "Mine now" });
+    expect(out).toEqual({ ok: false, reason: "View only. Ask the owner if you need to edit." });
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
   it("rejects names >200 chars", async () => {
     const out = await renameWalkthroughAction({
       walkthroughId: "wt-1",

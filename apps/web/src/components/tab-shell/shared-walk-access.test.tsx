@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setNewWalks } from "@/lib/desktop/new-walk-list";
+import { useWalksNotMine } from "@/lib/walks-not-mine";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { lockNow } from "@/lib/walkthrough-lock-changes";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
@@ -91,6 +92,19 @@ it("keeps the walk when the database can't answer or the session ended", async (
   db.sessionUserId = null;
   await open("someone-else");
   expect(screen.getByTestId("viewer")).toBeTruthy();
+});
+
+it("tells the tab when a walk can't be renamed: view only, and back when its owner lets this person edit", async () => {
+  const { result } = renderHook(() => useWalksNotMine());
+  db.role = "viewer";
+  await open("someone-else");
+  expect(result.current.has("walk-1")).toBe(true);
+  db.role = "editor";
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  expect(result.current.has("walk-1")).toBe(false);
 });
 
 it("never asks about a walk in a tab behind", async () => {

@@ -27,7 +27,7 @@ function isEligible(url: URL): boolean {
 // must serve the page its own scripts first, along with /api and the
 // manifest. Redirecting those to another origin breaks them, because the CSP
 // ('self' only) blocks the new origin and the page stays blank.
-const SAME_SITE_FOLDERS = ["/api", "/assets", "/cmaps", "/standard_fonts", "/storage"];
+const SAME_SITE_FOLDERS = ["/api", "/assets", "/cmaps", "/standard_fonts", "/storage", "/wasm"];
 
 function isSameSiteSubresource(pathname: string): boolean {
   return SAME_SITE_FOLDERS.some((folder) => isPathOrChild(pathname, folder)) || pathname === "/manifest.webmanifest";

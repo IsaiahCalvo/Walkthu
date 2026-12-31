@@ -1,7 +1,7 @@
 import { inIdChunks } from "@/lib/in-id-chunks";
 import "server-only";
 
-import { walkthroughCanDelete } from "@/lib/walkthrough-read-model/delete-permissions";
+import { walkthroughCanDelete } from "@/lib/walkthrough-read-model/walkthrough-permissions";
 
 type QueryResult = { data: unknown; error: unknown };
 
