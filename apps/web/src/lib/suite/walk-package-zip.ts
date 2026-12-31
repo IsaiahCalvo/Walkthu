@@ -84,6 +84,8 @@ export type WalkPackageZipInput = {
   nodes: readonly WalkPackageNodeInput[];
   goneNodes?: readonly WalkPackageGoneNode[];
   marks?: readonly WalkPackageMark[];
+  /** How many comments the walk has. The file goes without them. */
+  comments?: number;
   /** What people typed into the PDFs' own form fields. */
   formValues?: readonly FormValueRow[];
   categories: readonly WalkPackageCategoryInput[];

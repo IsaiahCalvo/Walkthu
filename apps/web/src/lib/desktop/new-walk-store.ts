@@ -1,5 +1,6 @@
 import type { NewWalkthroughIds } from "@/app/actions/walkthrough-upload-actions";
 import type { DriveSource } from "@/lib/drive-source";
+import type { ReadyPlan } from "@/lib/upload-flow";
 
 // The walks started with no internet, plan and all, until the server has
 // them. They have a store of their own, not the kept walks' cache, which is
@@ -24,6 +25,8 @@ export type NewWalk = {
   made?: boolean;
   /** Deleted here, and the server may still have to hear of it. */
   deleted?: boolean;
+  /** Went up from a browser that keeps no walks: plans-cut-short.ts ends it. */
+  inBrowser?: boolean;
 };
 
 const DB_NAME = "walkthru-new-walks";
@@ -56,6 +59,36 @@ async function inStore<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore
   return result;
 }
 
+export const makeNewWalkIds = (): NewWalkthroughIds => ({
+  walkthroughId: crypto.randomUUID(),
+  floorId: crypto.randomUUID(),
+  assetId: crypto.randomUUID(),
+  previewAssetId: crypto.randomUUID(),
+});
+
+/** The plan as it is kept: whole, as plain bytes. */
+export async function newWalkRow(
+  { file, preview }: ReadyPlan,
+  walk: Omit<NewWalk, "bytes" | "preview" | "fileName" | "fileType">,
+): Promise<NewWalk> {
+  return {
+    ...walk,
+    fileName: file.name,
+    fileType: file.type,
+    bytes: await file.arrayBuffer(),
+    preview: preview && { bytes: await preview.blob.arrayBuffer(), width: preview.width, height: preview.height },
+  };
+}
+
+export const planOfNewWalk = (walk: NewWalk): ReadyPlan => ({
+  file: new File([walk.bytes], walk.fileName, { type: walk.fileType }),
+  preview: walk.preview && {
+    blob: new Blob([walk.preview.bytes], { type: "image/jpeg" }),
+    width: walk.preview.width,
+    height: walk.preview.height,
+  },
+});
+
 export const newWalkStore = {
   put: (walk: NewWalk) => inStore("readwrite", (store) => settled(store.put(walk))).then(() => {}),
   get: (id: string): Promise<NewWalk | undefined> => inStore("readonly", (store) => settled(store.get(id))),
@@ -70,9 +103,9 @@ export const newWalkStore = {
     }),
   remove: (id: string) => inStore("readwrite", (store) => settled(store.delete(id))),
   /** This person's own, oldest first. */
-  async of(userId: string): Promise<NewWalk[]> {
+  async of(userId: string, inBrowser = false): Promise<NewWalk[]> {
     const all: NewWalk[] = await inStore("readonly", (store) => settled(store.getAll()));
-    return all.filter((walk) => walk.userId === userId).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+    return all.filter((walk) => walk.userId === userId && Boolean(walk.inBrowser) === inBrowser).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
   },
 };
 export type NewWalkStore = typeof newWalkStore;

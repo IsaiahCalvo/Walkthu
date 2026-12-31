@@ -9,6 +9,7 @@ import {
 } from "./audio-attach-modal";
 import { startAudioRecording, type AudioRecorderHandle } from "./audio-recorder";
 import { keepClosedRecording, offerRecordingAgain, uploadOrKeepAudio, type AudioClip } from "./audio-upload-or-keep";
+import { keepWhileRecording } from "./keep-while-recording";
 import type { PinLayerAction } from "./pin-state";
 
 export type PendingPopupAudioPreview = {
@@ -142,7 +143,7 @@ export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopu
       const recorder = await startAudioRecording();
       // Closed while the browser asked about the microphone: let it go.
       if (closedRef.current) return recorder.cancel();
-      audioRecorderRef.current = recorder;
+      audioRecorderRef.current = keepWhileRecording(recorder, () => saveTo.current);
       setAudioElapsedMs(0);
       setAudioPaused(false);
       setAudioRecording(true);
@@ -172,14 +173,14 @@ export function usePopupAudioUpload({ walkthroughId, nodeId, dispatch }: UsePopu
     const recorder = audioRecorderRef.current;
     if (!recorder) return;
     audioRecorderRef.current = null;
-    const { blob, mimeType, fileExtension, durationMs } = await recorder.stop();
+    const { blob, mimeType, fileExtension, durationMs, localId } = await recorder.stop();
     setAudioRecording(false);
     setAudioPaused(false);
     const capturedAtMs = Date.now();
     const fileName = `recording-${capturedAtMs}.${fileExtension}`;
     showPendingAudioPreview(blob, fileName);
     startAudioUpload(() =>
-      upload({ nodeId, blob, fileName, fileType: mimeType, durationMs, capturedAtMs }, true),
+      upload({ nodeId, blob, fileName, fileType: mimeType, durationMs, capturedAtMs, localId }, true),
     );
   }
 

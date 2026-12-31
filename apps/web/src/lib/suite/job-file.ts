@@ -2,6 +2,7 @@ import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { fileNameFrom } from "@/components/viewer/export-download";
 import { fetchWalkFile } from "@/lib/walk-file-source";
 import type { MarkupBox } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
+import { commentsLeftOutWarning, KVJOB_COMMENTS_LEFT_OUT_HEADER } from "./kvjob-comments-left-out";
 import { KVJOB_MEDIA_LEFT_OUT_HEADER, mediaLeftOutWarning } from "./kvjob-media-left-out";
 import { COPY_PARAM, KVJOB_NODES_LEFT_OUT_HEADER, nodesLeftOutWarning } from "./kvjob-nodes-left-out";
 import { KVJOB_PLANS_LEFT_OUT_HEADER, plansLeftOutWarning } from "./kvjob-plans-left-out";
@@ -33,6 +34,7 @@ export async function fetchJobFile(walkthroughId: string, wholeCopy = false): Pr
       nodesLeftOutWarning(response.headers.get(KVJOB_NODES_LEFT_OUT_HEADER)),
       marksLeftOutWarning(response.headers.get(KVJOB_MARKS_LEFT_OUT_HEADER)),
       mediaLeftOutWarning(response.headers.get(KVJOB_MEDIA_LEFT_OUT_HEADER)),
+      commentsLeftOutWarning(response.headers.get(KVJOB_COMMENTS_LEFT_OUT_HEADER)),
     ].filter(Boolean).join(" "),
   };
 }

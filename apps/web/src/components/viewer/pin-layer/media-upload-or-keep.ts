@@ -19,12 +19,25 @@ type Outcome =
   | { state: "offline"; leftAssetId?: string }
   | { state: "refused"; reason: string };
 
-async function tryUpload(nodeId: string, file: File, kind: Kind, resumeAssetId?: string, fromMediaId?: string): Promise<Outcome> {
+async function tryUpload(
+  localId: string,
+  nodeId: string,
+  file: File,
+  kind: Kind,
+  resumeAssetId?: string,
+  fromMediaId?: string,
+): Promise<Outcome> {
   // A Node placed offline has no saved id yet: its files wait for it.
   if (isUnsavedNodeId(nodeId)) return { state: "offline", leftAssetId: resumeAssetId };
   let result: Awaited<ReturnType<typeof uploadPinMedia>>;
   try {
-    result = await uploadPinMedia({ nodeId, file, ...(resumeAssetId ? { resumeAssetId } : {}), ...(fromMediaId ? { fromMediaId } : {}) });
+    result = await uploadPinMedia({
+      nodeId,
+      file,
+      onAsset: (assetId) => void noteLeftAsset(localId, assetId),
+      ...(resumeAssetId ? { resumeAssetId } : {}),
+      ...(fromMediaId ? { fromMediaId } : {}),
+    });
   } catch {
     return { state: "offline" };
   }
@@ -108,7 +121,7 @@ export async function uploadOrKeepMedia({
   const settle = isDeviceWalkthrough(walkthroughId)
     ? () => {}
     : uploadsInFlight.track(localId, { localId, walkthroughId, nodeId, kind, file });
-  const outcome = await tryUpload(nodeId, file, kind);
+  const outcome = await tryUpload(localId, nodeId, file, kind);
   settle(outcome.state === "offline" ? "kept" : "done");
   if (outcome.state === "uploaded") {
     confirm(dispatch, walkthroughId, nodeId, localId, outcome.record);
@@ -165,8 +178,6 @@ export function flushPendingMedia(
     for (const media of await listPendingMedia(walkthroughId)) {
       // Walkthrough-wide files go through global-media-outbox.ts.
       if (!media.nodeId || isUnsavedNodeId(media.nodeId)) continue;
-      // Going up from this page right now.
-      if (uploadsInFlight.has(media.localId)) continue;
       const nodeId = media.nodeId;
       if (media.kind === "audio") {
         const outcome = await sendWaitingAudio(media, nodeId, dispatch);
@@ -176,7 +187,7 @@ export function flushPendingMedia(
       }
       dispatch({ type: "MEDIA_UPLOAD_RETRY", pinId: nodeId, localId: media.localId });
       // It keeps the id a job file made here meanwhile gave it (walk-on-device.ts).
-      const outcome = await tryUpload(nodeId, media.file, media.kind, media.leftAssetId, media.localId);
+      const outcome = await tryUpload(media.localId, nodeId, media.file, media.kind, media.leftAssetId, media.localId);
       if (outcome.state === "offline") {
         await noteLeftAsset(media.localId, outcome.leftAssetId);
         dispatch({ type: "MEDIA_UPLOAD_WAITING", pinId: nodeId, localId: media.localId });

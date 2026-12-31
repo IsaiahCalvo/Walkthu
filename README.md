@@ -161,24 +161,16 @@ IDs, webhooks, AI keys, plan limits, Vercel env vars, and final test passes.
 
 ## Vercel deploys
 
-Production (walkthru.kalvoe.com) now runs on Cloudflare Pages: see
-`docs/deploy/cloudflare-pages.md`. The Vercel notes below describe the
-earlier setup.
+Every address of the app (walkthru.kalvoe.com, walkthru.tools and
+walkthru-nightly.kalvoe.com) is served by Cloudflare Pages: see
+`docs/deploy/cloudflare-pages.md`.
 
-Two Vercel projects deploy the web app from `master`: `walkthrough`
-(walkthru.tools) and `walkthu-nightly`. The account is on Vercel's Hobby plan,
-which allows 100 deploys a day across every project, Survey's included. Past
-that, merges get no deploy until the day rolls over.
-
-To save deploys, both projects set their Root Directory to `apps/web`, with
-"skip unaffected projects" on (KAL-807). `apps/web/vercel.json` is the file
-Vercel reads. A merge that changes no file under `apps/web`, `packages/` or the
-lockfile entries they use (for example, a phone-only change in `apps/mobile`)
-starts no deploy, and Vercel doesn't count it. A change outside the workspaces
-(docs, root files) still deploys both. An Ignored Build Step would not help:
-Vercel counts a build it cancels as a full deploy. Only `master` deploys:
-`git.deploymentEnabled` turns off every other branch (`claude/`, `codex/` and
-the rest), so pushes to work branches start no preview build.
+Two older Vercel projects are still linked to this repo, `walkthrough` and
+`walkthu-nightly`. They build nothing: `git.deploymentEnabled` in `vercel.json`
+is off for every branch, `master` too (KAL-1054). Until then each merge started
+a build in both that was cancelled, and Vercel counts a cancelled build as a
+deploy. The Hobby plan allows 100 a day across every project, and Survey's own
+deploys ran out of them.
 
 ## Mobile Notes
 

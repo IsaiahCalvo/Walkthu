@@ -217,6 +217,24 @@ describe("a new walk with the server there", () => {
     expect(await walks.waiting()).toEqual([result.ok && result.walkthroughId]);
   });
 
+  it("goes up at the next start when the app closed on the way, and waits for nobody meanwhile (KAL-1054)", async () => {
+    const { walks, send, make } = setUp();
+    send.mockReturnValueOnce(new Promise(() => {}));
+    void walks.add(plan(), { projectId: "project-1" });
+    await vi.waitFor(async () => expect(await newWalkStore.of("me")).toHaveLength(1));
+    await walks.start();
+    expect([listNewWalks(), await walks.waiting()]).toEqual([[], []]);
+
+    const next = make();
+    await next.start();
+    const [id] = await next.waiting();
+    expect(isNewWalk(id!)).toBe(true);
+    expect(await next.send(id!)).toBe(true);
+    expect(send.mock.calls[1][1]!.ids).toEqual(send.mock.calls[0][1]!.ids);
+    expect(server.linkProject).toHaveBeenCalledWith("project-1", id);
+    expect(await next.waiting()).toEqual([]);
+  });
+
   it("is not kept when the server says no", async () => {
     const { walks, send } = setUp();
     send.mockResolvedValueOnce({ ok: false, reason: "Too many.", code: "server" });

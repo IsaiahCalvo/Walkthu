@@ -24,7 +24,7 @@ import { keepsWalksHere, useKeepsWalksHere } from "@/lib/desktop/offline-copies"
 import { DesktopOffline } from "@/components/desktop/desktop-offline";
 import { setPageAccount } from "@/lib/page-account";
 import { workOfAccount } from "@/lib/work-of-account";
-import { WaitingWork } from "@/components/desktop/waiting-work";
+import { PlansCutShort, WaitingWork } from "@/components/desktop/waiting-work";
 import type { OAuthProvider } from "@/lib/auth-redirect";
 import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import {
@@ -267,6 +267,7 @@ function SpaShell() {
           ? <DesktopOffline key={user.id} userId={user.id} />
           : <WaitingWork key={user.id} userId={user.id} />
         : null}
+      {user && !blockedFromNightly ? <PlansCutShort key={user.id} userId={user.id} /> : null}
       <FocusRingSource />
       <KeepOnScreen />
       <TooltipHost />

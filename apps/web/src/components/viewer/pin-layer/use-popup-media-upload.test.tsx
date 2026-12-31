@@ -119,7 +119,7 @@ describe("usePopupMediaUpload", () => {
         }),
       );
     });
-    expect(uploadPinMediaMock).toHaveBeenCalledWith({ nodeId: "node-1", file });
+    expect(uploadPinMediaMock).toHaveBeenCalledWith(expect.objectContaining({ nodeId: "node-1", file }));
     expect(getSignedReadUrlMock).toHaveBeenCalledWith({
       mediaAssetId: "media-1",
     });
@@ -212,7 +212,7 @@ describe("usePopupMediaUpload", () => {
       localId: "local-1",
     });
     await waitFor(() => {
-      expect(uploadPinMediaMock).toHaveBeenCalledWith({ nodeId: "node-1", file });
+      expect(uploadPinMediaMock).toHaveBeenCalledWith(expect.objectContaining({ nodeId: "node-1", file }));
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));

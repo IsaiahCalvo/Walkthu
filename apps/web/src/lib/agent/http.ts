@@ -1,5 +1,6 @@
 import "server-only";
 
+import { KVJOB_COMMENTS_LEFT_OUT_HEADER } from "@/lib/suite/kvjob-comments-left-out";
 import { KVJOB_MEDIA_LEFT_OUT_HEADER } from "@/lib/suite/kvjob-media-left-out";
 import { KVJOB_MARKS_LEFT_OUT_HEADER } from "@/lib/suite/kvjob-redactions";
 import { KVJOB_NODES_LEFT_OUT_HEADER } from "@/lib/suite/kvjob-nodes-left-out";
@@ -21,7 +22,7 @@ export function agentHeaders(request: Request) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type, MCP-Protocol-Version, X-Walkthru-WebMCP");
-    headers.set("Access-Control-Expose-Headers", `Content-Disposition, WWW-Authenticate, Retry-After, ${KVJOB_MEDIA_LEFT_OUT_HEADER}, ${KVJOB_NODES_LEFT_OUT_HEADER}, ${KVJOB_MARKS_LEFT_OUT_HEADER}, ${KVJOB_PLANS_LEFT_OUT_HEADER}`);
+    headers.set("Access-Control-Expose-Headers", `Content-Disposition, WWW-Authenticate, Retry-After, ${KVJOB_MEDIA_LEFT_OUT_HEADER}, ${KVJOB_NODES_LEFT_OUT_HEADER}, ${KVJOB_MARKS_LEFT_OUT_HEADER}, ${KVJOB_PLANS_LEFT_OUT_HEADER}, ${KVJOB_COMMENTS_LEFT_OUT_HEADER}`);
   }
   return headers;
 }

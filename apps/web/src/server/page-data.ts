@@ -218,6 +218,23 @@ export async function handleSharedWalkthroughCheckRequest(
   return Response.json({ open }, { headers: { "Cache-Control": "no-store" } });
 }
 
+/** The address of a walk that isn't in `projectId` any more: its own page for someone on the walk,
+ * else another Project of theirs that holds it (KAL-1055). The database's own rules say who sees which. */
+async function whereWalkIs(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  projectId: string,
+  walkthroughId: string,
+): Promise<string | null> {
+  const [own, links] = await Promise.all([
+    supabase.from("walkthroughs").select("id").eq("id", walkthroughId).is("deleted_at", null).maybeSingle(),
+    supabase.schema("public").from("project_walkthroughs").select("project_id")
+      .eq("walkthrough_id", walkthroughId).neq("project_id", projectId).order("created_at").limit(1),
+  ]);
+  if (own.data) return `/walkthroughs/${walkthroughId}`;
+  const other = (links.data as { project_id: string }[] | null)?.[0];
+  return other ? `/survey-projects/${other.project_id}/walks/${walkthroughId}` : null;
+}
+
 export async function handleSurveyProjectWalkDataRequest(
   projectId: string,
   walkthroughId: string,
@@ -244,9 +261,8 @@ export async function handleSurveyProjectWalkDataRequest(
     p_project_id: projectId,
     p_walkthrough_id: walkthroughId,
   });
-  if (error) {
-    return Response.json({ error: "Not found." }, { status: 404 });
-  }
+  // The server didn't say: that is not "not here".
+  if (error) return Response.json({ error: "Could not load." }, { status: 503 });
 
   const row = (Array.isArray(data) ? data[0] : data) as
     | PublicShareBundleRow
@@ -254,6 +270,8 @@ export async function handleSurveyProjectWalkDataRequest(
     | undefined;
   const bundle = rowsFromPublicShareBundle(row);
   if (!bundle) {
+    const movedTo = await whereWalkIs(supabase, projectId, walkthroughId);
+    if (movedTo) return Response.json({ movedTo }, { headers: { "Cache-Control": "no-store" } });
     return Response.json({ error: "Not found." }, { status: 404 });
   }
 
