@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { BUTTON_PRIMARY } from "@/components/upload/home/home-control-classes";
-import { uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
+import { addPlanToWalk } from "@/lib/plans-cut-short";
 import { useIsReadonly, useViewerMode } from "./viewer-mode";
 import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
@@ -22,12 +22,11 @@ export function WalkthroughViewerEmptyState({
   async function uploadSelectedFile(file: File) {
     setUploading(true);
     setError(null);
-    const result = await uploadFloorPlanToWalkthrough({
+    const result = await addPlanToWalk({
       walkthroughId,
       floorName: "Floor 1",
       levelIndex: 0,
       file,
-      onProgress: () => {},
     });
     if (!result.ok) {
       setError(result.reason);

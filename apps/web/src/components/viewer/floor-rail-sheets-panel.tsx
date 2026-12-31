@@ -9,7 +9,7 @@ import { BlankPageDialog } from "./blank-page-dialog";
 import { PagePaperPicture } from "./page-paper-picture";
 import { TemplatePageDialog, addTemplatePage } from "./template-page-dialog";
 import { DRAWING_FILE_ACCEPT, DrawingVersionsDialog } from "./drawing-versions-dialog";
-import { uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
+import { addPlanToWalk } from "@/lib/plans-cut-short";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import {
   PageLocationDialog,
@@ -52,6 +52,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { reopenRailAfterReload } from "./viewer-session";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { PaperSweep } from "@/components/skeleton/skeleton";
 import { railPageShape, useRailPageShapes } from "./rail-page-shapes";
 import { usePhoneWidth } from "./use-phone-width";
@@ -579,20 +580,18 @@ export function SheetsPanel({
       if (!versions) return;
       const fileCount = new Set(entries.map((entry) => entry.floorId)).size;
       setPlanUpload({ state: "uploading" });
-      const result = await uploadFloorPlanToWalkthrough({
+      const result = await addPlanToWalk({
         walkthroughId: versions.walkthroughId,
         floorName: file.name.replace(/\.[^.]+$/, "").slice(0, 80) || `Plan ${fileCount + 1}`,
         levelIndex: fileCount,
         file,
-        onProgress: () => {},
       });
       if (!result.ok) {
         setPlanUpload({ state: "failed", reason: result.reason });
         return;
       }
       setPlanUpload(null);
-      reopenRailAfterReload(versions.walkthroughId, "sheets");
-      versions.onRevised(0);
+      dispatchWalkthroughEvent("walkthrough.content.reload", { walkthroughId: versions.walkthroughId });
     },
     [entries, pageActions?.drawingVersions],
   );

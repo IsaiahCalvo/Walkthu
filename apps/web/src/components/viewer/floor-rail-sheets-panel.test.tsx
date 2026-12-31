@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -452,8 +453,14 @@ describe("SheetsPanel", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "Add plan file…" }));
       expect(pick).toHaveBeenCalled();
       const file = new File(["%PDF"], "Second Floor.pdf", { type: "application/pdf" });
+      const reloaded = vi.fn();
+      const stop = addWalkthroughEventListener("walkthrough.content.reload", reloaded);
       fireEvent.change(input, { target: { files: [file] } });
-      await waitFor(() => expect(onRevised).toHaveBeenCalled());
+      // The open walk takes the new pages in; nothing is loaded again (KAL-1054).
+      await waitFor(() => expect(reloaded).toHaveBeenCalledOnce());
+      stop();
+      expect(reloaded.mock.calls[0]![0].detail).toEqual({ walkthroughId: "w" });
+      expect(onRevised).not.toHaveBeenCalled();
       expect(planMocks.upload).toHaveBeenCalledWith(
         expect.objectContaining({ walkthroughId: "w", floorName: "Second Floor", levelIndex: 2, file }),
       );
