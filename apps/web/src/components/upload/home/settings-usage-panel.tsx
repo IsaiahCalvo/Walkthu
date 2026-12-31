@@ -77,7 +77,7 @@ function UsageRow({ label, count, format = String }: { label: string; count: Usa
       <div className="flex items-center justify-between text-[13px]">
         <span className="font-medium text-[var(--text-2)]">{label}</span>
         <span className={`font-semibold ${percent >= 90 ? "text-[var(--danger-text)]" : "text-[var(--ink)]"}`}>
-          {format(count.used)} / {count.limit === null ? <span aria-label="no limit">∞</span> : format(count.limit)}
+          {format(count.used)} {count.limit === null ? "(no limit)" : `of ${format(count.limit)}`}
         </span>
       </div>
       {count.limit === null ? null : (

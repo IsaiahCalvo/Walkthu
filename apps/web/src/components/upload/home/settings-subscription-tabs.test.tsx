@@ -133,7 +133,7 @@ describe("Subscription: Usage", () => {
     expect(screen.getByRole("button", { name: "Usage" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("status").textContent).toBe("Loading usage…");
     expect((await screen.findByRole("progressbar", { name: "Storage" })).getAttribute("aria-valuenow")).toBe("50");
-    expect(screen.getByText("1 GB / 2 GB")).toBeTruthy();
+    expect(screen.getByText("1 GB of 2 GB")).toBeTruthy();
     expect(screen.getByText("You’ve used all your free documents")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /trial|Upgrade/ })).toBeNull();
   });
