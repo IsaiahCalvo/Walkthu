@@ -127,6 +127,20 @@ describe("a walkthrough this person can't delete", () => {
     expect(why("Copy to project")).toBeNull();
   });
 
+  it("dims Rename, Duplicate, Copy and Move on a document this person may only look at", () => {
+    const onWalkthroughAction = vi.fn();
+    renderHome({ walkthroughs: [{ ...companyWalk, can_edit: false }], onWalkthroughAction });
+    fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
+    for (const name of ["Rename", "Duplicate", "Copy", "Move to project…", "Copy to project…"]) {
+      const row = screen.getByRole("menuitem", { name });
+      expect(row.getAttribute("aria-disabled")).toBe("true");
+      expect(row.getAttribute("data-tip")).toBe("View only. Ask the owner if you need to edit.");
+      fireEvent.click(row);
+    }
+    expect(onWalkthroughAction).not.toHaveBeenCalled();
+    expect(screen.getByRole("menuitem", { name: "Open" }).getAttribute("aria-disabled")).not.toBe("true");
+  });
+
   it("greys out Select mode's Delete while such a walkthrough is picked", () => {
     renderHome({
       walkthroughs: [companyWalk],

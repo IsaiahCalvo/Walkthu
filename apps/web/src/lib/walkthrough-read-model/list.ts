@@ -1,6 +1,6 @@
 import { parsePageOrder, type PageRotationDegrees } from "@/lib/page-order";
 import { createClient } from "@/utils/supabase/server";
-import { loadWalkthroughDeletePermissions } from "./delete-permissions";
+import { loadWalkthroughPermissions } from "./walkthrough-permissions";
 import { ListReadError, pgrErrorFields, readOnceSignedIn } from "./errors";
 import { floorAssetPreviewProxyUrl } from "./floor-asset-proxy-url";
 import { loadHomeExtras } from "./home-extras";
@@ -135,10 +135,10 @@ export async function getWalkthroughsPage(
     supabase,
     pageRows.map(({ id }) => id),
   );
-  const [pdfRasterThumbnails, deletePermissions, thumbnailRotations, extras, locks, pageCounts] =
+  const [pdfRasterThumbnails, permissions, thumbnailRotations, extras, locks, pageCounts] =
     await Promise.all([
       loadPdfRasterThumbnails(supabase, pageRows),
-      loadWalkthroughDeletePermissions(supabase, pageRows, walkthroughRows),
+      loadWalkthroughPermissions(supabase, pageRows, walkthroughRows),
       loadThumbnailRotations(walkthroughRows, pageRows),
       loadHomeExtras(
         supabase,
@@ -158,6 +158,7 @@ export async function getWalkthroughsPage(
         ? pdfRasterThumbnails.get(thumbnailAsset.id)
         : undefined;
       const rotation = thumbnailRotations.get(w.id);
+      const permission = permissions?.get(w.id);
       const floors = numberOrZero(w.floors_count);
       const pages = knownPages(pageCounts.get(w.id), floors, Boolean(extras.openedAt?.has(w.id)), extras.createdAt.get(w.id));
       return {
@@ -176,9 +177,8 @@ export async function getWalkthroughsPage(
         ...(extras.openedAt?.has(w.id) ? { opened_at: extras.openedAt.get(w.id) } : {}),
         // null: open for editing. Left out: the database can't lock yet.
         ...(locks ? { lock: locks.get(w.id) ?? null } : {}),
-        ...(deletePermissions?.has(w.id)
-          ? { can_delete: deletePermissions.get(w.id) }
-          : {}),
+        ...(permission ? { can_delete: permission.canDelete } : {}),
+        ...(permission?.canEdit !== undefined ? { can_edit: permission.canEdit } : {}),
         thumbnail: await thumbnailFrom(w, thumbnailAsset, rasterThumbnail, storageUrlSigner, rotation),
         stats: {
           floors,

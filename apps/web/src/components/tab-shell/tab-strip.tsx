@@ -24,6 +24,7 @@ import {
   resumePendingWalkthroughRenames,
   saveWalkthroughRename,
 } from "@/lib/walkthrough-rename-outbox";
+import { useWalksNotMine } from "@/lib/walks-not-mine";
 import {
   announceWalkthroughRename,
   listenForWalkthroughRenamesInOtherTabs,
@@ -95,6 +96,7 @@ export function TabStrip({
   const [renaming, setRenaming] = useState<{ walkthroughId: string; name: string } | null>(
     null,
   );
+  const renameOff = useWalksNotMine();
   const [lastAsked, setLastAsked] = useState(renameAsked);
   if (renameAsked !== lastAsked) {
     setLastAsked(renameAsked);
@@ -334,7 +336,7 @@ export function TabStrip({
                       onActivate={() => showWalkthrough(tab.walkthroughId)}
                       onClose={() => actions.closeTab(index)}
                       onOpenMenu={(at) => setMenu({ walkthroughId: tab.walkthroughId, at })}
-                      onRename={() =>
+                      onRename={renameOff.has(tab.walkthroughId) ? undefined : () =>
                         setRenaming({ walkthroughId: tab.walkthroughId, name: tab.name })
                       }
                     />
@@ -360,6 +362,7 @@ export function TabStrip({
           at={menu.at}
           name={menuTab.name}
           documentCount={drawings.length}
+          canRename={!renameOff.has(menuTab.walkthroughId)}
           onAction={(action) => runTabMenu(action, menuTab)}
           onClose={() => setMenu(null)}
         />
