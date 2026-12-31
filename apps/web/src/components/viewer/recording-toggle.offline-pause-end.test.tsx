@@ -138,7 +138,7 @@ describe("a take paused and stopped with no connection", () => {
     vi.setSystemTime(new Date("2026-12-02T10:00:06.400Z"));
     await press("Resume");
     vi.setSystemTime(new Date("2026-12-02T10:00:07.400Z"));
-    await press("Stop Walkthrough");
+    await press("End recording");
 
     expect(mocks.endAction).toHaveBeenCalledWith({
       recordingId: RECORDING,
@@ -162,7 +162,7 @@ describe("a take paused and stopped with no connection", () => {
   it("clears the saved-on-this-device note once the take has uploaded", async () => {
     await startRecording();
     mocks.endAction.mockImplementation(offline);
-    await press("Stop Walkthrough");
+    await press("End recording");
     expect(screen.getAllByText(/saved on this device/).length).toBeGreaterThan(0);
 
     // Another take uploading changes nothing.

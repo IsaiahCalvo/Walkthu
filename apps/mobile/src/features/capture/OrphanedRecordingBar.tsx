@@ -35,7 +35,9 @@ export function OrphanedRecordingBar() {
 
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 8 }]} accessibilityRole="alert">
-      <Text style={styles.label}>A recording is still on.</Text>
+      <Text style={styles.label}>
+        {take.pausedAtMs === null ? "A recording is still on." : "A recording is paused."}
+      </Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Stop recording"
