@@ -604,6 +604,13 @@ export function ViewerToolbar({
   );
   const selection = useSelectionMode();
   const { hasPickedNode, setToolbarSlot } = useNodeSelectionToolbar();
+  // A new pick, a stamp or signature just placed too, ends the held row (Survey's toolRowHoldEnds).
+  const pickKey = [...pickedMarks.map((mark) => mark.id.replace(/^optimistic-/, "")), pickedPdf.count, hasPickedNode && "node"].filter(Boolean).join();
+  const [seenPick, setSeenPick] = useState(pickKey);
+  if (seenPick !== pickKey) {
+    setSeenPick(pickKey);
+    if (heldRow && pickKey) setHeldRow(null);
+  }
   // With the Stamp card open the page is on Pan or Select, and that button lights too.
   const pageTool = useStampPageTool(activeTool);
   const selecting = pageTool === "select" || pageTool === "pan" || INSERT_ARMED_TOOLS.includes(activeTool);

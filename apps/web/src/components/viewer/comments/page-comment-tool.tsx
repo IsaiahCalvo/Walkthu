@@ -3,7 +3,7 @@
 import { SuiteIcon } from "@/components/ui/suite-icon";
 import { iconPagePin } from "@/vendor/survey-look/suiteIcons";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
-import { putPageCommentDown, requestPageComment, setPageCommentHint, usePagePins } from "./page-pins-store";
+import { requestPageComment, setPageCommentHint, usePagePins } from "./page-pins-store";
 
 /**
  * The Comments panel's own way in: puts the next press on the page down as a
@@ -39,8 +39,9 @@ export function PageCommentToolButton({ walkthroughId, className, onOpen }: {
       className={className}
       onClick={() => {
         onOpen();
-        if (armed) putPageCommentDown();
-        else requestPageComment(walkthroughId);
+        // A second press keeps it, as every other tool and as Survey: putting
+        // the others down put this one down too.
+        requestPageComment(walkthroughId);
       }}
     >
       <SuiteIcon icon={iconPagePin} size={18} />

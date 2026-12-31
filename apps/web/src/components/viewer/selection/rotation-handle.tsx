@@ -13,11 +13,12 @@ import { handlePairGap, handlePairPlaces } from "@/vendor/survey-viewer/src/util
 import { placeSelectionMenu } from "./clear-menu-placement";
 import { useHandlePairPlace, type GripPress } from "./handle-pair";
 import { GripDisc, pairRadiusPx } from "./move-grip";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import {
   computeInputPosition,
   normalizeTypedDegrees,
 } from "@/vendor/survey-viewer/src/utils/rotationInputHelpers";
+import { hangOnPlan } from "@/lib/keyboard-reveal";
 import { readSnapAngle } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
 
 /** The picked frame, whose middle is the turning centre. */
@@ -159,11 +160,6 @@ export function RotationHandle({
   });
   const { above } = place;
   useLayoutEffect(() => {
-    if (mode !== "edit") return;
-    input.current?.focus({ preventScroll: true });
-    input.current?.select();
-  }, [mode]);
-  useLayoutEffect(() => {
     if (mode === "hidden") return;
     function position() {
       const handle = button.current,
@@ -193,11 +189,27 @@ export function RotationHandle({
     position();
     window.addEventListener("scroll", position, true);
     window.addEventListener("resize", position);
+    // The phone keyboard pans the plan while you type: the box rides with its handle.
+    let frame = 0;
+    const follow = () => {
+      position();
+      frame = window.requestAnimationFrame(follow);
+    };
+    if (mode === "edit") frame = window.requestAnimationFrame(follow);
     return () => {
+      window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", position, true);
       window.removeEventListener("resize", position);
     };
   }, [angle, mode, place.rotate.x, place.rotate.y]);
+  // After the box has its place: the keyboard's room is judged from it.
+  useLayoutEffect(() => {
+    if (mode !== "edit" || !pill.current || !button.current) return;
+    const unhang = hangOnPlan(pill.current, button.current);
+    input.current?.focus({ preventScroll: true });
+    input.current?.select();
+    return unhang;
+  }, [mode]);
   function leave() {
     clearTimeout(timer.current);
     timer.current = setTimeout(
@@ -211,6 +223,22 @@ export function RotationHandle({
     clearTimeout(timer.current);
     setMode("hidden");
   }
+  // A press anywhere else ends the typing before it can pick another mark: the
+  // pick changes on that same press, ahead of the browser's own blur, so the
+  // typed angle turned the mark just pressed and left this one as it was.
+  const finishRef = useRef(finish);
+  useLayoutEffect(() => {
+    finishRef.current = finish;
+  });
+  useEffect(() => {
+    if (mode !== "edit") return;
+    const onPress = (event: PointerEvent) => {
+      if (event.target instanceof Node && pill.current?.contains(event.target)) return;
+      flushSync(() => finishRef.current(true));
+    };
+    window.addEventListener("pointerdown", onPress, true);
+    return () => window.removeEventListener("pointerdown", onPress, true);
+  }, [mode]);
   return (
     <>
       <button
@@ -267,6 +295,7 @@ export function RotationHandle({
           <span
             ref={pill}
             data-rotation-input-field=""
+            data-keyboard-reveal-target=""
             style={{
               position: "fixed",
               zIndex: 10010,

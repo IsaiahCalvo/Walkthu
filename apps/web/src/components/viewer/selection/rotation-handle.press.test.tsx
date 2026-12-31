@@ -49,4 +49,18 @@ describe("the turn handle's degree box", () => {
     expect(onAngle).toHaveBeenCalledWith(30);
     expect(box()).toBeNull();
   });
+
+  it("a press on another mark ends the typing before that mark is picked", () => {
+    press();
+    fireEvent.pointerUp(document.body, { ...finger, clientX: 100, clientY: 100 });
+    fireEvent.change(field(), { target: { value: "30" } });
+    const picks = vi.fn(() => expect(onAngle).toHaveBeenCalledWith(30));
+    fireEvent.pointerDown(field(), finger);
+    expect(box()).not.toBeNull();
+    document.body.addEventListener("pointerdown", picks, { once: true });
+    fireEvent.pointerDown(document.body, finger);
+    expect(picks).toHaveBeenCalled();
+    expect(onAngle).toHaveBeenCalledTimes(1);
+    expect(box()).toBeNull();
+  });
 });
