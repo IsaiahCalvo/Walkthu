@@ -39,6 +39,7 @@ import {
   useAvailableAnnotationIds,
   useEscapeDropsPick,
   useNodesHideWithMarks,
+  usePickedNodesPresence,
   useSelectAllHotkey,
 } from "./use-pin-layer-selection-events";
 import { usePinLayerSmartDelete } from "./use-pin-layer-smart-delete";
@@ -266,6 +267,7 @@ export function PinLayer({
   useDirectMarkSelection(dispatch);
   useAnnotationSelectionChangedEvent(state.selectedAnnotationIds);
   usePinchKeepsPick(state.selectedPinIds, dispatch);
+  usePickedNodesPresence(state.selectedPinIds);
   const pickingWords = useSelectionMode().textSelect;
   useSelectAllHotkey({
     dispatch,
