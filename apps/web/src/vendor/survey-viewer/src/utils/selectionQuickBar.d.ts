@@ -15,6 +15,8 @@ export function computeSelectionQuickBarPosition(options: {
   barWidth: number;
   barHeight: number;
 }): { left: number; top: number; side: "above" | "below" | "left" | "right" } | null;
+/** `area`, cut to the free side of an open panel when the bar must lie over it: as little of the panel as can be. */
+export function leastOverPanel(area: Box, clear: Box, width: number): Box;
 /** `area`, or as far as the window when a bar this wide has no room in it. */
 export function overTheRails(area: Box, width: number, windowWidth: number): Box;
 /** The next text size up (`dir` 1) or down (-1), in points; stays at the ends. */
