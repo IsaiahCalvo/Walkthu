@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { createPortal } from "react-dom";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { usePhoneWidth } from "../use-phone-width";
+import { useSidePanelRoom } from "../side-panel-room";
 import { BeforeCommit } from "../before-commit";
 import { viewerScopeForId } from "../viewer-scope";
 import { beginPanelGlide, glidePanelChange, type PanelGlide } from "@/lib/panel-glide";
@@ -445,6 +446,7 @@ export function PinSidebar({
   // pushing it.
   const isPhone = usePhoneWidth();
   const width = open && !isPhone ? "380px" : "";
+  useSidePanelRoom(walkthroughId, width !== "", 380, () => dispatch({ type: "SIDEBAR_CLOSED" }));
   const glideRef = useRef<PanelGlide | null>(null);
   const measureBefore = () => {
     glideRef.current = beginPanelGlide(viewerScopeForId(portalRootId));

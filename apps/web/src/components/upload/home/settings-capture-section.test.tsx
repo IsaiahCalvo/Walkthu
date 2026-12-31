@@ -12,8 +12,8 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/app/actions/account-actions", () => ({
   updateAccountSettingsAction: vi.fn(),
-  getDailyCloudTranscriptionQuotaAction: vi.fn(async () => ({
-    remainingSeconds: 7_140, limitSeconds: 10_800,
+  getCloudTranscriptionQuotaAction: vi.fn(async () => ({
+    per: "day", remainingSeconds: 7_140, limitSeconds: 10_800,
   })),
 }));
 

@@ -819,7 +819,6 @@ function ProjectsPanelBody({
                   </div>
                 </div>
                 <div className="flex min-w-0 max-w-full flex-[1_1_auto] flex-wrap items-center gap-2">
-                  {settingsButton}
                   {newInProject}
                   {loose ? null : (
                     <>
@@ -829,21 +828,27 @@ function ProjectsPanelBody({
                         <HomeIcon name="users" size={12} />
                         Manage team
                       </button>
+                      {settingsButton}
                     </>
                   )}
-                  {/* Kept in place on the other tabs, so the heading never changes height.
-                      Where the pane is too narrow for one row of buttons, the
-                      search runs its width, as Survey's. */}
-                  <div className={`ml-auto flex min-w-0 flex-none items-center justify-end gap-2 @max-[820px]:ml-0 @max-[820px]:flex-[1_1_100%] ${tab !== "files" && !loose ? "invisible" : ""}`}>
-                    {documentSearch}
-                    {loose ? null : <ProjectViewSwitch view={view} onView={setView} />}
-                  </div>
+                  {loose ? <div className="ml-auto flex min-w-0 flex-none items-center">{documentSearch}</div> : null}
                 </div>
               </div>
               </div>
               )}
               <div className="project-page">
-                {loose ? null : <ProjectTabs value={tab} onChange={setTab} />}
+                {loose ? null : (
+                  <ProjectTabs
+                    value={tab}
+                    onChange={setTab}
+                    tools={countInHeader || tab !== "files" ? null : (
+                      <>
+                        {documentSearch}
+                        <ProjectViewSwitch view={view} onView={setView} />
+                      </>
+                    )}
+                  />
+                )}
                 <div className={loose ? "flex min-h-0 flex-1 flex-col overflow-y-auto" : "project-page__body"}>
                   <div id="project-tab-panel" role={loose ? undefined : "tabpanel"} aria-labelledby={loose ? undefined : `project-tab-${tab}`} className="project-page__panel">
                     {tab === "photos" && !loose ? (
