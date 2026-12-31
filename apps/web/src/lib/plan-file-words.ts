@@ -39,5 +39,6 @@ export const blamesTheFile = (reason: string) => reason !== NO_PREVIEW;
 export const OFFICE_TYPES: Record<string, string> = {
   vsdx: "application/vnd.ms-visio.drawing",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12",
 };
 export const endingOf = (name: string) => name.split(".").at(-1)!.toLowerCase();

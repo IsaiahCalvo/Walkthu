@@ -48,7 +48,7 @@ export type FunctionsClient = {
   };
 };
 
-const OFFLINE = "Could not reach Microsoft. Check your connection.";
+export const OFFLINE = "Could not reach Microsoft. Check your connection.";
 export const GOOGLE_OFFLINE = "Could not reach Google Drive. Check your connection.";
 /** A save the user cancelled. Nothing more is sent. */
 const CANCELLED = { error: "Save cancelled.", code: "cancelled" } as const;
@@ -218,6 +218,12 @@ export async function driveConnectionStatus(client: FunctionsClient, provider: D
   return { connected: Boolean(connection?.connected), email: connection?.email ?? null };
 }
 
+/** Whether Microsoft and Google are connected, in one answer. Null when there was none. */
+export async function driveConnections(client: FunctionsClient): Promise<{ microsoft: boolean; google: boolean } | null> {
+  const res = await driveCall<Status>(client, "status");
+  return isDriveError(res) ? null : { microsoft: Boolean(res.microsoft?.connected), google: Boolean(res.google?.connected) };
+}
+
 export const microsoftStatus = (client: FunctionsClient) => driveConnectionStatus(client, "msgraph");
 
 const CONNECT_POLL_MS = 2000;
@@ -340,7 +346,7 @@ export async function connectDrive(
   if (desktop) return connectDriveOnDesktop(client, provider, desktop, wasCancelled);
   const company = companyName(provider);
   const cancelled = { ok: false, error: `${company} sign-in was closed. Try again.` } as const;
-  const tab = open ? null : given === undefined ? openSignInTab("Microsoft") : given;
+  const tab = open ? null : given === undefined ? openSignInTab(company) : given;
   if (!open && !tab) {
     return { ok: false, error: `Your browser stopped the ${company} sign-in tab. Allow pop-ups for Walkthru, then try again.` };
   }

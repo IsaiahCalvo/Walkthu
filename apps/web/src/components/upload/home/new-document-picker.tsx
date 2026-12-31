@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type DragEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import Link from "next/link";
 import { lateWindow } from "@/components/late-window";
 import { DIALOG_BODY, DIALOG_HEAD, DIALOG_NATIVE, DIALOG_SUB, DIALOG_TITLE } from "@/components/dialog-look";
@@ -12,22 +12,22 @@ import { ValueSelect } from "@/components/ui/value-select";
 import { BLANK_PAGE_SIZES, buildBlankPdf, uniqueDocumentName } from "@/lib/blank-pdf";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { createClient } from "@/utils/supabase/client";
-import { isDriveError, microsoftStatus } from "@/lib/microsoft-drive";
+import { fileListsFor } from "@/lib/file-lists";
+import { driveConnections } from "@/lib/microsoft-drive";
 import { presetPageSizePt } from "@/lib/page-sizes";
 import { usePhoneLayout } from "@/lib/phone-layout";
-import { openSignInTab } from "@/lib/sign-in-tab";
 import { webReleaseChannel } from "@/lib/release-channel";
 import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 import { importHref } from "@/lib/suite/import-link";
 import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
-import type { ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
-import { listSuiteTransfers, SUITE_UUID } from "@/lib/suite/suite-transfer";
-import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
+import type { ProjectEntry } from "@/lib/suite/project-types";
+import { SUITE_UUID } from "@/lib/suite/suite-transfer";
 import { Spinner } from "@/components/spinner";
 import { DEVICE_PLAN_ACCEPT } from "@/components/device/device-files";
 import type { ImportSource } from "./import-source";
-import { GoogleDrivePicker } from "./google-drive-picker";
-import { AppLogo, ImportRow, OneDriveLogo } from "./new-import-row";
+import type { FileBrowserStart } from "../file-browser-window";
+import { AppLogo, GoogleDriveLogo, ImportRow, OneDriveLogo } from "./new-import-row";
+import { fileKey, inPlace, otherAppFiles, type OtherAppFile } from "./other-app-files";
 import { PaperTemplatesDialog, SIZE_OPTIONS } from "./paper-templates-dialog";
 import { SURVEY_PDF_ONLY } from "./project-app-files";
 import { OTHER_APPS, useOtherAppWork, type OtherApp } from "./use-other-app-work";
@@ -37,11 +37,15 @@ import { QUICK_PAPERS, driveWord, keepPaper, lastPaper, sheetPaths, sheetSize, t
 import { iconChevronLeft, iconChevronRight, iconMoreHorizontal, iconUpload } from "@/vendor/survey-look/suiteIcons";
 import { readUnits } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
 
-const OneDrivePicker = lateWindow(() => import("../onedrive-picker").then((module) => module.OneDrivePicker), "Couldn’t open OneDrive");
+const loadFileBrowser = () => import("../file-browser-window");
+const FileBrowserWindow = lateWindow(() => loadFileBrowser().then((module) => module.FileBrowserWindow), "Couldn’t open your files");
+/** A list read this lately is not asked for again when the window opens. */
+const LIST_FRESH = 30_000;
 
 export const DOCUMENT_FILE_ACCEPT = ".pdf,.vsdx,.xlsx,.xlsm,.kvjob,.jpg,.jpeg,.png,.webp,.heic,.heif";
 
-type Entry = { id: string; name: string; projectId?: string; projectName?: string; path?: string; transferId?: string; openUrl?: string; hasCloudFile?: boolean; canImport?: boolean };
+/** One app's files: what shows, and whether the answer to the newest question is in. */
+type AppList = { rows: OtherAppFile[]; done?: boolean; failed?: boolean };
 /** Shows in the window why a file was refused. False when the window has closed: the caller says it then. */
 export type Refused = (words: string) => boolean;
 type Props = {
@@ -62,77 +66,6 @@ type Props = {
    * SuiteImportModal, signed out). */
   onSignIn?: () => void;
 };
-
-/** The name of each project the files are in, by id. A list without them still
- * works, so a failure here only leaves the names out. */
-async function projectNames(db: ReturnType<typeof createClient>, rows: readonly { project_id: string | null }[]): Promise<Map<string, string>> {
-  const ids = [...new Set(rows.flatMap((row) => row.project_id ?? []))];
-  if (!ids.length) return new Map();
-  try {
-    const { data } = await db.schema("public").from("projects").select("id,name").in("id", ids);
-    return new Map((data ?? []).map((row) => [row.id, row.name]));
-  } catch {
-    return new Map();
-  }
-}
-
-async function accountDocuments(app: OtherApp, project?: ProjectEntry | null): Promise<Entry[]> {
-  if (app === "Survey") {
-    const db = createClient();
-    const { data: { user } } = await db.auth.getUser();
-    if (!user) throw new Error("Sign in to see Survey documents.");
-    let query = db.schema("public").from("documents").select("id,name,file_path,project_id").is("user_archived_at", null).is("superseded_by", null).eq("archived", false);
-    query = project ? query.eq("project_id", project.id) : query.eq("user_id", user.id);
-    const { data, error } = await query.order("name");
-    if (error) throw error;
-    let transfers: Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"] = [];
-    if (project) ({ transfers } = await listSuiteTransfers(project.id).catch(() => ({ transfers: [] })));
-    const names = project ? new Map<string, string>() : await projectNames(db, data ?? []);
-    return (data ?? []).map((row) => ({
-      id: row.id, name: row.name, path: row.file_path, projectId: row.project_id, projectName: names.get(row.project_id),
-      transferId: transfers.find((item) => item.sourceApp === "survey" && item.metadata?.sourceId === row.id)?.transferId,
-    }));
-  }
-
-  const projects: ProjectEntry[] = [];
-  if (project) projects.push(project);
-  else {
-    let offset: number | null = 0;
-    while (offset !== null) {
-      const response = await fetch(`/api/suite/projects?offset=${offset}`);
-      if (!response.ok) throw new Error("Could not load projects.");
-      const page: ProjectList = await response.json();
-      projects.push(...page.projects);
-      offset = page.nextOffset;
-    }
-  }
-  const entries: Entry[] = [];
-  const nameOf = (entry: ProjectEntry) => (project ? undefined : entry.name);
-  const channel = webReleaseChannel();
-  for (const entry of projects) {
-    const [response, { transfers }] = await Promise.all([
-      fetch(`/api/suite/projects?project=${encodeURIComponent(entry.id)}`),
-      entry.role === "viewer" ? Promise.resolve({ transfers: [] }) : listSuiteTransfers(entry.id).catch(() => ({ transfers: [] })),
-    ]);
-    if (!response.ok) throw new Error("Could not load Plot documents.");
-    const detail: ProjectAssets = await response.json();
-    const packages = transfers.filter(({ sourceApp }) => sourceApp === "plot");
-    const linked = new Set<string>();
-    for (const drawing of detail.drawings) {
-      const transferId = drawing.transferId ?? packages.find((item) => item.metadata?.sourceId === drawing.id)?.transferId;
-      if (transferId) linked.add(transferId);
-      entries.push({
-        id: drawing.id, name: drawing.name, projectId: entry.id, projectName: nameOf(entry), transferId,
-        hasCloudFile: drawing.hasCloudFile, canImport: entry.role !== "viewer",
-        openUrl: plotAppUrl(channel, { project: entry.id, job: drawing.id }),
-      });
-    }
-    entries.push(...packages.filter(({ transferId }) => !linked.has(transferId)).map(({ transferId, title }) => ({
-      id: transferId, name: title || "Job file", projectId: entry.id, projectName: nameOf(entry), transferId,
-    })));
-  }
-  return entries;
-}
 
 export async function downloadSurveyPdf(name: string, path: string): Promise<File> {
   const { data, error } = await createClient().storage.from("documents").download(path);
@@ -171,7 +104,11 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
   const first = appOf(initialSource);
   const [app, setApp] = useState<OtherApp | null>(guest ? null : first); // whose files the window lists
   const [paper, setPaper] = useState<NewPaper>(startPaper);
-  const [entries, setEntries] = useState<Entry[] | null>(null);
+  const kept = fileListsFor(userId);
+  const listKey = (name: OtherApp) => `apps/${name}${project ? `/${project.id}` : ""}`;
+  // As this device saw them last time, until the answer is in (KAL-1082).
+  const [lists, setLists] = useState<Partial<Record<OtherApp, AppList>>>({});
+  const asked = useRef<Partial<Record<OtherApp, number>>>({});
   const [error, setError] = useState("");
   /** The paper being made, or the file coming in. */
   const [doing, setDoing] = useState<string | null>(null);
@@ -181,10 +118,8 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
   const held = busy && !sending;
   const making = QUICK_PAPERS.some((item) => item.id === doing);
   const [openTemplates, setOpenTemplates] = useState(false);
-  const [openMicrosoft, setOpenMicrosoft] = useState(false);
-  const [signInTab, setSignInTab] = useState<Window | null | undefined>(undefined);
-  const [microsoftConnected, setMicrosoftConnected] = useState<boolean | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const [openFiles, setOpenFiles] = useState<FileBrowserStart | null>(null);
+  const [drives, setDrives] = useState<{ microsoft: boolean; google: boolean } | null>(null);
   const [link, setLink] = useState("");
   const [dragDepth, setDragDepth] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -196,7 +131,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
   const canMake = !storageOnly && !initialSource;
   // The phone app can ask for one place: then only its row shows.
   const offers = (source: ImportSource) => !initialSource || first !== null || initialSource === source;
-  const asksMicrosoft = !guest && offers("microsoft");
+  const asksDrives = !guest && (offers("microsoft") || offers("drive"));
   const apps = guest || storageOnly || !offers("survey") ? [] : OTHER_APPS.filter((name) => work?.[name] || name === first);
   // Rows here from the start stand still; ones that come later glide in.
   const [early] = useState(() => new Set(apps));
@@ -209,9 +144,9 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
   }, [open, onClose]);
 
   // Opens as a modal and fades out on the dialog exit time (KAL-907 round 5).
-  useNativeDialogPresence(dialog, open && !openMicrosoft);
+  useNativeDialogPresence(dialog, open && !openFiles);
   // Android's Back: out of an app's list first, then out of the window.
-  const backCloses = open && !openMicrosoft && !openTemplates;
+  const backCloses = open && !openFiles && !openTemplates;
   useBackLayer(backCloses, () => { if (!held) onClose(); });
   useBackLayer(backCloses && Boolean(app), () => { if (!held) show(null); });
   // Focus starts on the first paper, so a phone brings up no keyboard.
@@ -222,36 +157,43 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
     (app ? back.current : opener.current)?.focus({ preventScroll: true });
   }, [app]);
 
+  // Which drives are connected, and then their first lists: the file window
+  // opens with its files in it (KAL-1082).
+  const shown = open && !openFiles;
   useEffect(() => {
+    if (!asksDrives || !shown) return;
     let active = true;
-    if (!asksMicrosoft || openMicrosoft) return;
-    void Promise.resolve().then(() => microsoftStatus(createClient())).then((status) => {
-      if (active && !isDriveError(status)) setMicrosoftConnected(status.connected);
+    void Promise.resolve().then(() => driveConnections(createClient())).then((answer) => {
+      if (!active || !answer) return;
+      setDrives(answer);
+      void loadFileBrowser().then(({ warmFileLists }) => warmFileLists(fileListsFor(userId), answer)).catch(() => {});
     }).catch(() => {});
     return () => { active = false; };
-  }, [openMicrosoft, asksMicrosoft]);
+  }, [shown, asksDrives, userId]);
 
-  function openOneDrive() {
-    // Not connected: the sign-in tab opens in this very click, and the
-    // OneDrive dialog waits for it.
-    const tab = microsoftConnected === false ? openSignInTab("Microsoft") : undefined;
-    setSignInTab(() => tab);
-    setMicrosoftConnected(null);
-    setOpenMicrosoft(true);
-  }
-
+  // The files of the apps this account uses load as the window opens, so a
+  // list is there before its row is pressed.
+  const appNames = open && userId ? apps.join() : "";
+  const loadApp = useCallback((name: OtherApp, again = false) => {
+    if (!userId) return;
+    const lists = fileListsFor(userId);
+    const key = `apps/${name}${project ? `/${project.id}` : ""}`;
+    const old = lists.get<OtherAppFile>(key);
+    if (!again && old?.rows.length && Date.now() - old.at < LIST_FRESH) return;
+    const mine = asked.current[name] = (asked.current[name] ?? 0) + 1;
+    const put = (next: (rows: OtherAppFile[]) => AppList) => {
+      if (asked.current[name] === mine) setLists((all) => ({ ...all, [name]: next(all[name]?.rows ?? old?.rows ?? []) }));
+    };
+    Promise.resolve().then(() => otherAppFiles(name, userId, project)).then((rows) => {
+      put((before) => ({ rows: inPlace(before, rows), done: true }));
+      lists.put(key, { rows });
+    }, () => put((before) => ({ rows: before, done: true, failed: true })));
+  }, [userId, project]);
   useEffect(() => {
-    if (!app) return;
-    let active = true;
-    accountDocuments(app, project).then(
-      (rows) => { if (active) setEntries(rows); },
-      (failure) => { if (active) setError(unplannedFailureWords("Could not load documents", failure)); },
-    );
-    return () => { active = false; };
-  }, [app, project, attempt]);
+    for (const name of appNames ? (appNames.split(",") as OtherApp[]) : []) loadApp(name);
+  }, [appNames, loadApp]);
 
   function show(next: OtherApp | null) {
-    setEntries(null);
     setError("");
     setApp(next);
   }
@@ -261,11 +203,12 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
     keepPaper(deviceStorage(), next);
   }
 
-  async function picked(file: File, projectId = project?.id) {
-    let refused = false;
+  /** Null when the file is in, else why it was refused. */
+  async function picked(file: File, projectId = project?.id): Promise<string | null> {
+    let refused: string | null = null;
     const refuse: Refused = (words) => {
       if (!live.current.open) return false;
-      refused = true;
+      refused = words;
       setError(words);
       return true;
     };
@@ -279,10 +222,11 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
     }
     setSending(false);
     setDoing(null);
-    if (!refused && live.current.open) live.current.onClose();
+    if (refused === null && live.current.open) live.current.onClose();
+    return refused;
   }
 
-  async function importSurvey(entry: Entry) {
+  async function importSurvey(entry: OtherAppFile) {
     setDoing(entry.id);
     setError("");
     try {
@@ -305,12 +249,17 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
     }
   }
 
-  if (openMicrosoft) return <OneDrivePicker signInTab={signInTab} connectLabel="Connect OneDrive / SharePoint" onPicked={(file) => void picked(file)} onClose={() => setOpenMicrosoft(false)} onNotOpened={setError} />;
+  // Its own words stay in it: a file refused there is said there.
+  if (openFiles) return <FileBrowserWindow start={openFiles} userId={userId} intoName={project?.name} onPicked={(file) => picked(file)} onNotOpened={setError}
+    onClose={() => { setOpenFiles(null); if (!sending) setError(""); }} />;
 
   if (openTemplates && open) return <PaperTemplatesDialog existingNames={existingNames} start={paper}
     onCreate={(file) => { setOpenTemplates(false); void picked(file); }}
     onClose={() => { setOpenTemplates(false); onClose(); }} />;
 
+  const before = app ? kept.get<OtherAppFile>(listKey(app)) : null;
+  const list: AppList | undefined = app ? lists[app] ?? (before?.rows.length ? { rows: before.rows, done: true } : undefined) : undefined;
+  const rows = list?.rows ?? [];
   // Inside a project the list holds that project's files alone, so it must not
   // say the account has none. The words are the project page's own.
   const emptyWords = project
@@ -417,12 +366,11 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
                   onClick={() => fileInput.current?.click()} />
               </>}
               {offers("microsoft") && <ImportRow icon={<OneDriveLogo />} words="OneDrive / SharePoint" disabled={busy}
-                side={driveWord({ signedIn: !guest, connected: microsoftConnected })}
-                onClick={guest ? signIn : openOneDrive} />}
-              {offers("drive") && <GoogleDrivePicker disabled={busy} onSignIn={guest ? signIn : undefined} onPicked={(file) => void picked(file)} onPickerVisibility={(visible) => {
-                if (visible) dialog.current?.close();
-                else dialog.current?.showModal?.();
-              }} />}
+                aria-haspopup={guest ? undefined : "dialog"} side={driveWord({ signedIn: !guest, connected: drives?.microsoft ?? null })}
+                onClick={guest ? signIn : () => setOpenFiles("recent")} />}
+              {offers("drive") && <ImportRow icon={<GoogleDriveLogo />} words="Google Drive" disabled={busy}
+                aria-haspopup={guest ? undefined : "dialog"} side={driveWord({ signedIn: !guest, connected: drives?.google ?? null })}
+                onClick={guest ? signIn : () => setOpenFiles("google")} />}
               {apps.map((name) => {
                 const row = <ImportRow key={name} icon={<AppLogo app={name} />} words={name} aria-haspopup="true" disabled={busy}
                   side={<SuiteIcon icon={iconChevronRight} size={14} />}
@@ -439,15 +387,18 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
               <a href={app === "Plot" ? plotAppUrl(channel) : surveyAppUrl(channel)} target="_blank" rel="noreferrer">Open {app}</a>
             </div>
             <div className="new-import__files">
-              {entries === null && !error && <p role="status">Loading {app} files…</p>}
-              {entries === null && error && <div className="new-import__failed">
-                <span>{`Your ${app} files could not be loaded.`}</span>
-                <TryAgainButton className="new-import__button" onAgain={() => { setError(""); setAttempt(attempt + 1); }} />
+              {!list?.done && !rows.length && <WaitingRows words={`Loading ${app} files…`} />}
+              {list?.failed && <div className="new-import__failed" role="status">
+                <span>{`Your ${app} files could not be loaded${rows.length ? " again" : ""}.`}</span>
+                <TryAgainButton className="new-import__button" onAgain={() => {
+                  setLists((all) => ({ ...all, [app]: { rows } }));
+                  loadApp(app, true);
+                }} />
               </div>}
-              {entries?.length === 0 && <p>{emptyWords}</p>}
-              {app === "Survey" && !!entries?.some(({ path }) => path) && <p className="new-import__note">{SURVEY_PDF_ONLY}</p>}
-              {!!entries?.length && <ul>
-                {entries.map((entry) => <li key={`${entry.projectId ?? ""}:${entry.id}`}>
+              {list?.done && !list.failed && !rows.length && <p>{emptyWords}</p>}
+              {app === "Survey" && rows.some(({ path }) => path) && <p className="new-import__note">{SURVEY_PDF_ONLY}</p>}
+              {rows.length > 0 && <ul>
+                {rows.map((entry) => <li key={fileKey(entry)}>
                   <EntryRow entry={entry} busy={busy} importing={doing === entry.id} onImport={() => void importSurvey(entry)} />
                 </li>)}
               </ul>}
@@ -478,8 +429,15 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
   );
 }
 
+/** Grey rows of the real size, for files this device never listed. */
+function WaitingRows({ words }: { words: string }) {
+  return <div role="status" aria-label={words}>
+    {[62, 44, 70, 52, 38].map((width) => <div key={width} className="new-import__wait" aria-hidden="true"><i style={{ width: `${width}%` }} /></div>)}
+  </div>;
+}
+
 /** One file of another app. The whole row imports it, when it can. */
-function EntryRow({ entry, busy, importing, onImport }: { entry: Entry; busy: boolean; importing: boolean; onImport: () => void }) {
+function EntryRow({ entry, busy, importing, onImport }: { entry: OtherAppFile; busy: boolean; importing: boolean; onImport: () => void }) {
   const local = !entry.transferId && entry.openUrl && entry.hasCloudFile === false;
   const plot = Boolean(entry.openUrl || (entry.transferId && !entry.path));
   const href = entry.projectId && entry.canImport !== false ? (

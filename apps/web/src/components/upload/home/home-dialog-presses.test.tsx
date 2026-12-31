@@ -8,9 +8,8 @@ import { RenameWalkthroughDialog } from "./rename-walkthrough-dialog";
 
 vi.mock("@/lib/suite/suite-transfer", () => ({ listSuiteTransfers: vi.fn() }));
 vi.mock("@/lib/microsoft-drive", () => ({
-  microsoftStatus: async () => ({ connected: false }), isDriveError: () => false,
+  driveConnections: async () => null, isDriveError: () => false,
 }));
-vi.mock("./google-drive-picker", () => ({ GoogleDrivePicker: () => null }));
 const db = vi.hoisted(() => ({
   auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "me" } } }) },
   schema: vi.fn().mockReturnThis(), from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),

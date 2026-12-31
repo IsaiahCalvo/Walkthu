@@ -4,6 +4,7 @@
 @import "../vendor/survey-look/suite-tokens.css";
 /* Windows contrast themes, copied the same way. */
 @import "../vendor/survey-look/contrastTheme.css";
+@import "../vendor/survey-home/fileBrowser.css";
 @import "../vendor/survey-home/newImport.css";
 @import "../vendor/survey-home/saveToDrive.css";
 
@@ -1090,7 +1091,7 @@ html[data-focus-ring="pointer"]
 /* Survey's copied windows ring their fields on any focus: Survey has a rule of
    its own (styles.css) that takes it off a typing field. A tap shows the caret. */
 html[data-focus-ring="pointer"]
-  :is(.save-drive, .new-import, .page-grid-settings, .counter-series-menu, .counter-list)
+  :is(.save-drive, .file-browser, .new-import, .page-grid-settings, .counter-series-menu, .counter-list)
   input:focus-visible {
   outline: none !important;
 }
@@ -1992,6 +1993,11 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .home-ledger-grid,
   .home-ledger-grid.is-preview { grid-template-columns: auto 54px minmax(0, 1fr) 44px; }
   .home-ledger-grid :is(.home-col-project, .home-col-edited, .home-col-size) { display: none; }
+}
+
+/* Google's own window is up: the one that opened it waits out of sight. */
+[data-dialog-scrim]:has(> [data-set-aside]) {
+  visibility: hidden;
 }
 
 /* A dialog's exit (lib/exit-copy.ts leaves a copy marked data-leaving when

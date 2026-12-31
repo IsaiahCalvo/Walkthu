@@ -73,23 +73,6 @@ export async function googleDriveToken(client: FunctionsClient): Promise<DriveAn
   return token.accessToken ? token : { error: "Could not connect to Google Drive." };
 }
 
-export async function listGooglePdfs({ accessToken }: GoogleDriveToken, cursor?: string) {
-  // The shared sheet-sync token uses drive.file. Drive lists only files already granted to this app.
-  const url = new URL(FILES);
-  url.search = new URLSearchParams({
-    q: `trashed = false and (${GOOGLE_PLAN_TYPES.map((type) => `mimeType = ${quoted(type)}`).join(" or ")})`,
-    fields: "nextPageToken,files(id,name)",
-    orderBy: "modifiedTime desc",
-    includeItemsFromAllDrives: "true",
-    supportsAllDrives: "true",
-    pageSize: "40",
-    ...(cursor ? { pageToken: cursor } : {}),
-  }).toString();
-  const response = await google(fetch, url, { headers: { Authorization: `Bearer ${accessToken}` } }, "Could not list Google Drive files.");
-  const page: { files?: GooglePdf[]; nextPageToken?: string } = await response.json();
-  return { files: page.files ?? [], cursor: page.nextPageToken };
-}
-
 export async function openGooglePdf(client: FunctionsClient, file: GooglePdf) {
   const office = OFFICE_TYPES[endingOf(file.name)];
   if (office) {

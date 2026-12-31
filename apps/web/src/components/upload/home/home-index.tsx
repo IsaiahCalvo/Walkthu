@@ -80,7 +80,7 @@ import { LOCKED_NO_RENAME, LOCK_OWNER_ONLY, lockedReason } from "@/lib/walkthrou
 import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 // Loaded only when someone opens it, so the home page stays small.
-const OneDrivePicker = lateWindow(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), "Couldn’t open OneDrive");
+const FileBrowserWindow = lateWindow(() => import("../file-browser-window").then((m) => m.FileBrowserWindow), "Couldn’t open your files");
 
 export const PLAN_FILE_ACCEPT =
   ".vsdx,.pdf,.jpg,.jpeg,.webp,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/webp,image/heic,image/heif";
@@ -820,7 +820,7 @@ export function HomeIndex({
               }}
             />
             {driveOpen ? (
-              <OneDrivePicker onPicked={(f) => pickFile(f)} onClose={() => setDriveOpen(false)} />
+              <FileBrowserWindow userId={userId} onPicked={(f) => pickFile(f)} onClose={() => setDriveOpen(false)} />
             ) : null}
           </div>
         </div>
