@@ -123,7 +123,7 @@ export function PopupAudioTabPanel({
       {readonly ? null : <div className="flex items-stretch gap-1 border-b border-[var(--divider-on-surface)] pb-1">
         <button
           type="button"
-          className={`flex-1 rounded px-2 py-1 text-[11px] hover:bg-[var(--bg-elev-2)] ${
+          className={`relative touch-hit flex-1 rounded px-2 py-1 text-[11px] phone:py-1.5 phone:text-[13px] hover:bg-[var(--bg-elev-2)] ${
             audioRecording ? "text-[var(--danger-text)]" : "text-[var(--text-primary)]"
           }`}
           onClick={audioRecording ? stopRecording : startRecording}
@@ -134,7 +134,7 @@ export function PopupAudioTabPanel({
         </button>
         <button
           type="button"
-          className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+          className="relative touch-hit flex-1 rounded px-2 py-1 text-[11px] phone:py-1.5 phone:text-[13px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
           onClick={() => audioFileInputRef.current?.click()}
           disabled={audioRecording || audioUploading}
           data-testid="popup-audio-upload"
@@ -216,14 +216,14 @@ export function PopupMediaTabPanel({
       {readonly ? null : <div className="grid grid-cols-2 gap-1">
         <button
           type="button"
-          className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+          className="relative touch-hit flex-1 rounded px-2 py-1 text-[11px] phone:py-1.5 phone:text-[13px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
           onClick={() => fileInputRef.current?.click()}
         >
           Upload
         </button>
         <button
           type="button"
-          className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+          className="relative touch-hit flex-1 rounded px-2 py-1 text-[11px] phone:py-1.5 phone:text-[13px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
           onClick={onGlobalMediaLinkPanel}
         >
           Link

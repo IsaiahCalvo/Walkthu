@@ -83,6 +83,8 @@ type Props = {
   onJumpToSearchResult: (result: RailSearchResult, panelCloses: boolean) => void;
   onClearSearch?: () => void;
   onOpenMarkup?: (row: MarkupRow, pickedIds: string[]) => void;
+  /** History: brings marks into view without picking them. */
+  onShowMarks?: (rows: MarkupRow[]) => void;
   onOpenImportedComment?: (target: ImportedCommentTarget) => void;
   footerAction?: ReactNode;
   /** The walk's name, for a library stamp that writes the document's name. */
@@ -138,6 +140,7 @@ export function FloorRail({
   onJumpToSearchResult,
   onClearSearch,
   onOpenMarkup,
+  onShowMarks,
   onOpenImportedComment,
   footerAction,
   walkName = "",
@@ -434,7 +437,7 @@ export function FloorRail({
           pageActions={pageActions}
         />
       </div>
-      <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+      <div className={activeTab === "search" ? "search-drawer flex min-h-0 flex-1 flex-col" : "hidden"}>
         {!deviceFile && nodeTypes && onJumpToNode ? (
           <div role="group" aria-label="Search in" className="mx-2 mt-2 flex overflow-hidden rounded border phone:mx-4 border-[var(--border)]">
             {["PDF text", "Nodes"].map((label, index) => (
@@ -565,9 +568,10 @@ export function FloorRail({
               userId={walkPerson?.id ?? null}
               isActive={!isCollapsed && onScreen}
               onJump={jump}
-              onOpenMark={(row) => {
-                if (onOpenMarkup) onOpenMarkup(row, [row.id]);
-                else if (row.floorId) onJump(row.floorId, row.pageIndex);
+              onShowMarks={(rows) => {
+                const [first] = rows;
+                if (onShowMarks) onShowMarks(rows);
+                else if (first?.floorId) onJump(first.floorId, first.pageIndex);
               }}
               onOpenNode={onJumpToNode}
             />

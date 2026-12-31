@@ -11,6 +11,7 @@ import {
   DIALOG_SCRIM,
   DIALOG_TITLE,
   buttonClass, dialogLeavingProps } from "@/components/dialog-look";
+import { useBackLayer } from "@/lib/back-layer";
 import { useModalTrap } from "@/lib/dialog-focus";
 import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
 
@@ -41,6 +42,9 @@ export function RenameWalkthroughDialog({
   const [name, setName] = useState(initialName);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Here, not in who opens it: a document's Rename had no Back (KAL-1018).
+  useBackLayer(!leaving, () => { if (!saving) onClose(); });
 
   // Off while there is nothing to save, so a press always does something.
   const trimmed = name.trim();

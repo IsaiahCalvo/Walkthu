@@ -49,7 +49,7 @@ export function ProjectViewSwitch({ view, onView }: { view: ProjectView; onView:
           data-view={key}
           tabIndex={view === key ? 0 : -1}
           onClick={() => onView(key)}
-          className={`grid h-7 w-7 place-items-center rounded-[6px] border pointer-coarse:h-11 pointer-coarse:w-11 transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] ${
+          className={`touch-hit relative grid h-7 w-7 place-items-center rounded-[6px] border phone:h-11 phone:w-11 transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] ${
             view === key
               ? "cursor-default border-[var(--edge)] bg-[var(--bg-elev-3)] text-[var(--ink)]"
               : "cursor-pointer border-transparent text-[var(--ink-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--ink)]"

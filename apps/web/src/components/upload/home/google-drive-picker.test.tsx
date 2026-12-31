@@ -56,6 +56,7 @@ it("connects, lists granted PDFs and downloads through sheet-sync without a Pick
   vi.useRealTimers();
   const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
   dialog.open = true;
+  dialog.close = () => { dialog.open = false; }; // jsdom has none
   expect(within(container).queryByText("Floor plan.pdf")).toBeNull();
   fireEvent.click(await within(dialog).findByRole("button", { name: "Floor plan.pdf" }));
 
@@ -64,6 +65,7 @@ it("connects, lists granted PDFs and downloads through sheet-sync without a Pick
     ["sheet-sync", "status", "google"], ["sheet-sync", "connect", "google"], ["sheet-sync", "claim", "google"],
     ["sheet-sync", "drivePickerToken", "google"], ["sheet-sync", "driveOpen", "google"],
   ]);
+  expect(onPickerVisibility).toHaveBeenLastCalledWith(false); // back to New / Import
   expect(invoke.mock.calls[4][1].body.itemId).toBe("plan-id");
   expect(new URL(fetch.mock.calls[0][0]).searchParams.get("q")).toContain("application/pdf");
   expect(fetch.mock.calls[1][0].href).toBe(download);
@@ -120,10 +122,33 @@ it("a click before the first answer never opens a sign-in tab, and an ended sign
   expect(open).not.toHaveBeenCalled();
   const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
   dialog.open = true;
+  dialog.close = () => { dialog.open = false; }; // jsdom has none
   expect((await within(dialog).findByRole("alert")).textContent).toBe("Google needs you to connect again.");
   // The tab is blocked: said at once, and the button stays for another try.
   fireEvent.click(within(dialog).getByRole("button", { name: "Connect Google Drive" }));
   expect(open).toHaveBeenCalledTimes(1);
   expect(within(dialog).getByRole("alert").textContent).toMatch(/Your browser stopped the Google sign-in tab/);
   expect(within(dialog).getByRole("button", { name: "Connect Google Drive" })).toBeTruthy();
+});
+
+it("loads the list again by itself when the signal comes back (KAL-1018)", async () => {
+  vi.stubEnv("NEXT_PUBLIC_GOOGLE_PICKER_API_KEY", undefined);
+  let off = true;
+  invoke.mockImplementation(async (_endpoint, { body }) => {
+    if (body.action === "status") return { data: { google: { connected: true } }, error: null };
+    return off
+      ? { data: null, error: { name: "FunctionsFetchError" } }
+      : { data: { accessToken: "list-token", appId: null }, error: null };
+  });
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ files: [{ id: "plan-id", name: "Floor plan.pdf" }] })));
+  vi.useFakeTimers({ toFake: ["setTimeout"] });
+  render(<GoogleDrivePicker onPicked={vi.fn()} onPickerVisibility={vi.fn()} />);
+  await act(async () => {});
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Google Drive" })); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+  expect(screen.getByRole("button", { name: "Try again", hidden: true })).toBeTruthy();
+  off = false;
+  await act(async () => { window.dispatchEvent(new Event("online")); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+  expect(screen.getByRole("button", { name: "Floor plan.pdf", hidden: true })).toBeTruthy();
 });

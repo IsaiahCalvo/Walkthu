@@ -1,5 +1,6 @@
 "use client";
 
+import { TryAgainButton } from "@/components/try-again-button";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { PhoneSheet } from "@/components/phone-sheet";
@@ -106,7 +107,7 @@ export function MoveToProjectDialog({
   const [list, setList] = useState<ProjectList | null>(() => (loadProjects === loadAllProjects ? lastProjects : null));
   const projects = useMemo(() => (list ? destinationProjects(list) : null), [list]);
   const names = useMemo(() => new Map((list?.projects ?? []).map((entry) => [entry.id, entry.name])), [list]);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
   const [destId, setDestId] = useState<string | null>(null);
@@ -144,9 +145,9 @@ export function MoveToProjectDialog({
       (read) => {
         if (!live) return;
         setList(read);
-        setLoadFailed(false);
+        setLoadFailed(null);
       },
-      () => { if (live) setLoadFailed(true); },
+      (failure: unknown) => { if (live) setLoadFailed(failureWords("Could not load projects.", failure)); },
     );
     return () => { live = false; };
   }, [loadProjects, attempt]);
@@ -188,64 +189,66 @@ export function MoveToProjectDialog({
         <p className={SMALL}>{line}</p>
         {also ? <p className={`${SMALL} mt-1 [overflow-wrap:anywhere]`} data-testid="move-to-project-also">{also}</p> : null}
       </div>
-      {searchable ? (
-        <input
-          ref={searchRef}
-          type="text"
-          role="searchbox"
-          enterKeyHint="search"
-          aria-label="Search projects"
-          placeholder="Search projects"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          // 16px on a phone, so iOS never zooms the page (KAL-931 P10).
-          className={`${DIALOG_INPUT} phone:text-[16px]`}
-        />
-      ) : null}
-      {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
-      <div>
-        <p id="move-to-project-list" className="mb-2 text-[11px] font-semibold leading-[normal] text-[var(--ink-muted)]">Destination project</p>
-        <div
-          role="listbox"
-          aria-labelledby="move-to-project-list"
-          className="max-h-[200px] overflow-y-auto rounded-[6px] border border-[var(--rule)] phone:max-h-none phone:overflow-visible"
-        >
-          {loadFailed ? (
-            <div role="alert" className="flex items-center gap-2 p-3 text-[12px] text-[var(--ink-muted)]">
-              Could not load projects.
-              <button type="button" className={buttonClass("ghost", "xs")} onClick={() => setAttempt((n) => n + 1)}>Try again</button>
-            </div>
-          ) : projects === null ? (
-            <p role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">Loading projects…</p>
-          ) : shown.length === 0 ? (
-            <div role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">
-              {projects.length === 0 ? "No projects to move into. Make one on the Projects page first." : "No projects match."}
-              {projects.length ? <ClearSearch query={query} onClear={() => setQuery("")} /> : null}
-            </div>
-          ) : (
-            shown.map((entry, index) => {
-              const isHere = here(entry.id);
-              const picked = entry.id === destId;
-              return (
-                <button
-                  key={entry.id}
-                  type="button"
-                  role="option"
-                  aria-selected={picked}
-                  aria-disabled={isHere || undefined}
-                  data-tip={isHere ? "The documents are in this project now" : undefined}
-                  onClick={() => { if (!isHere) setDestId(entry.id); }}
-                  className={`block w-full truncate border-l-2 px-3 py-[9px] text-left text-[13px] leading-[normal] pointer-coarse:min-h-11 phone:min-h-11 phone:text-[14px] ${
-                    index ? "border-t border-t-[var(--rule)]" : ""
-                  } ${picked ? "border-l-[var(--accent)] bg-[var(--bg-elev-3)]" : "border-l-transparent"} ${
-                    isHere ? "text-[var(--disabled-ink)]" : "text-[var(--ink)]"
-                  }`}
-                >
-                  {entry.name}{isHere ? " (it is here now)" : ""}
-                </button>
-              );
-            })
-          )}
+      <div data-keyboard-reveal-target="list" className="-mt-3 pt-3 flex flex-col gap-[14px]">
+        {searchable ? (
+          <input
+            ref={searchRef}
+            type="text"
+            role="searchbox"
+            enterKeyHint="search"
+            aria-label="Search projects"
+            placeholder="Search projects"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            // 16px on a phone, so iOS never zooms the page (KAL-931 P10).
+            className={`${DIALOG_INPUT} phone:text-[16px]`}
+          />
+        ) : null}
+        {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
+        <div>
+          <p id="move-to-project-list" className="mb-2 text-[11px] font-semibold leading-[normal] text-[var(--ink-muted)]">Destination project</p>
+          <div
+            role="listbox"
+            aria-labelledby="move-to-project-list"
+            className="max-h-[200px] overflow-y-auto rounded-[6px] border border-[var(--rule)] phone:max-h-none phone:overflow-visible"
+          >
+            {loadFailed ? (
+              <div role="alert" className="grid justify-items-start gap-2 p-3 text-[12px] text-[var(--ink-muted)]">
+                {loadFailed}
+                <TryAgainButton className={buttonClass("ghost")} onAgain={() => setAttempt((n) => n + 1)} />
+              </div>
+            ) : projects === null ? (
+              <p role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">Loading projects…</p>
+            ) : shown.length === 0 ? (
+              <div role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">
+                {projects.length === 0 ? "No projects to move into. Make one on the Projects page first." : "No projects match."}
+                {projects.length ? <ClearSearch query={query} onClear={() => setQuery("")} /> : null}
+              </div>
+            ) : (
+              shown.map((entry, index) => {
+                const isHere = here(entry.id);
+                const picked = entry.id === destId;
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    role="option"
+                    aria-selected={picked}
+                    aria-disabled={isHere || undefined}
+                    data-tip={isHere ? "The documents are in this project now" : undefined}
+                    onClick={() => { if (!isHere) setDestId(entry.id); }}
+                    className={`block w-full truncate border-l-2 px-3 py-[9px] text-left text-[13px] leading-[normal] pointer-coarse:min-h-11 phone:min-h-11 phone:text-[14px] ${
+                      index ? "border-t border-t-[var(--rule)]" : ""
+                    } ${picked ? "border-l-[var(--accent)] bg-[var(--bg-elev-3)]" : "border-l-transparent"} ${
+                      isHere ? "text-[var(--disabled-ink)]" : "text-[var(--ink)]"
+                    }`}
+                  >
+                    {entry.name}{isHere ? " (it is here now)" : ""}
+                  </button>
+                );
+              })
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -338,7 +341,7 @@ export async function loadAllProjects(): Promise<ProjectList> {
   let offset: number | null = 0;
   for (let page = 0; offset !== null && page < MAX_PAGES; page += 1) {
     const response = await fetch(`/api/suite/projects?offset=${offset}`, { cache: "no-store" });
-    if (!response.ok) throw new Error("Could not load projects.");
+    if (!response.ok) throw Object.assign(new Error(), { status: response.status });
     const list = (await response.json()) as ProjectList;
     projects.push(...(list.projects ?? []));
     offset = typeof list.nextOffset === "number" && list.nextOffset > offset ? list.nextOffset : null;

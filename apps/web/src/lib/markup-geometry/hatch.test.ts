@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { HATCH_SPACING_PT, hatchSegments, isHatchPattern } from "./hatch";
+import { HATCH_SPACING_PT, isHatchPattern } from "./hatch";
+import { hatchSegments } from "./hatch-lines";
 
 // A 60 x 30 pt box on a 600 x 300 pt page.
 const box = [
@@ -16,11 +17,14 @@ describe("hatch", () => {
     expect(isHatchPattern("dots")).toBe(false);
   });
 
-  it("draws level lines every 6 pt, cut to the box", () => {
+  it("draws level lines about every 6 pt, cut to the box, with the same gap at both edges", () => {
     const lines = hatchSegments(box, "horizontal", 600, 300);
-    // From the middle: -12, -6, 0, 6, 12 pt.
+    // 30 pt: five even gaps, so four lines.
     expect(HATCH_SPACING_PT).toBe(6);
-    expect(lines.length).toBe(5);
+    expect(lines.length).toBe(4);
+    const tops = lines.map(([a]) => (a.yPct - 0.1) * 300).sort((a, b) => a - b);
+    const clear = [tops[0]! - 0.375, ...tops.slice(1).map((y, i) => y - tops[i]! - 0.75), 30 - tops.at(-1)! - 0.375];
+    for (const gap of clear) expect(gap).toBeCloseTo(clear[0]!, 3);
     for (const [a, b] of lines) {
       expect(a.yPct).toBeCloseTo(b.yPct);
       expect(Math.min(a.xPct, b.xPct)).toBeCloseTo(0.1);
@@ -41,6 +45,19 @@ describe("hatch", () => {
         expect(p.yPct).toBeLessThanOrEqual(0.2 + 1e-6);
       }
     }
+  });
+
+  it("leaves the border out of the gap, turns with the shape and runs into a cloud's bumps", () => {
+    const thick = hatchSegments(box, "horizontal", 600, 300, { borderPt: 8 }).map(([a]) => (a.yPct - 0.1) * 300);
+    const gap = thick[1]! - thick[0]! - 0.75;
+    expect(thick[0]! - 0.375 - 4).toBeCloseTo(gap, 3);
+
+    // The box a quarter round: its own level lines now run up the page.
+    for (const [a, b] of hatchSegments(box, "horizontal", 600, 300, { turnDeg: 90 })) expect(a.xPct).toBeCloseTo(b.xPct, 5);
+
+    const cloud = hatchSegments(box, "horizontal", 600, 300, { borderPt: 1, cloud: { kind: "rect" } });
+    expect(Math.min(...cloud.map(([a]) => a.yPct))).toBeLessThan(0.1);
+    expect(Math.min(...cloud.flat().map((p) => p.xPct))).toBeLessThan(0.1);
   });
 
   it("cuts lines at a dent in a polygon", () => {

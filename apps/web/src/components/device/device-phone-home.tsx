@@ -30,11 +30,11 @@ import { EditorialSidebar, ProfileMenu } from "@/components/upload/home/home-sid
 import { sortHomeWalkthroughs, type HomeSort } from "@/components/upload/home/home-sort";
 import { useHomeToast, type HomeToast } from "@/components/upload/home/home-toast";
 import type { HomeSection, Walkthrough } from "@/components/upload/home/home-types";
-import { NewDocumentPicker } from "@/components/upload/home/new-document-picker";
+import { NewDocumentPicker, type Refused } from "@/components/upload/home/new-document-picker";
 import { NewImportWords } from "@/components/upload/home/new-import-words";
 import { PhoneHeaderRow } from "@/components/upload/home/phone-header";
 import { PhoneHomeTabs, useHomeTabsNav } from "@/components/upload/home/phone-home-tabs";
-import { SELECT_ICONS, SelectModeBar, SelectToggle } from "@/components/upload/home/select-mode-bar";
+import { SelectModeBar, SelectToggle } from "@/components/upload/home/select-mode-bar";
 import { SwipeActionsRow } from "@/components/upload/home/swipe-actions-row";
 import { WalkthroughCard } from "@/components/upload/home/walkthrough-card";
 import { filterHomeWalkthroughs } from "@/components/upload/home/walkthrough-status";
@@ -79,7 +79,7 @@ export function DevicePhoneHome({
   /** A picked file is being read in. */
   busy: boolean;
   onOpen: (id: string, name: string) => void;
-  onAddFile: (file: File) => Promise<void> | void;
+  onAddFile: (file: File, refused?: Refused) => Promise<void> | void;
   onRename: (id: string, name: string) => void;
   /** Takes them off this device for good. */
   onDelete: (ids: string[]) => Promise<void> | void;
@@ -128,7 +128,7 @@ export function DevicePhoneHome({
             open={storageAsked}
             storageOnly
             onClose={() => onStorage(false)}
-            onFile={(file) => void onAddFile(file)}
+            onFile={(file, _projectId, refused) => onAddFile(file, refused)}
             onSignIn={goSignIn}
           />
         </OverWalk>
@@ -154,7 +154,7 @@ function DeviceDocuments({
   files: DeviceWalkthrough[] | null;
   busy: boolean;
   onOpen: (id: string, name: string) => void;
-  onAddFile: (file: File) => Promise<void> | void;
+  onAddFile: (file: File, refused?: Refused) => Promise<void> | void;
   onRename: (id: string, name: string) => void;
   onDelete: (ids: string[]) => Promise<void> | void;
   toast: HomeToast;
@@ -269,7 +269,7 @@ function DeviceDocuments({
               if (density === "tiles") return card;
               return (
                 <SwipeActionsRow key={row.id} disabled={selectMode}
-                  actions={[{ key: "delete", label: "Delete", title: "Delete from this device", icon: SELECT_ICONS.delete, danger: true, run: () => remove([row]) }]}>
+                  actions={[{ key: "delete", label: "Delete", danger: true, run: () => remove([row]) }]}>
                   <div data-testid="device-file-row">{card}</div>
                 </SwipeActionsRow>
               );
@@ -295,7 +295,7 @@ function DeviceDocuments({
         <NewDocumentPicker
           open={importing}
           onClose={() => setImporting(false)}
-          onFile={(file) => void onAddFile(file)}
+          onFile={(file, _projectId, refused) => onAddFile(file, refused)}
           existingNames={all.map((row) => row.name)}
           onSignIn={goSignIn}
         />

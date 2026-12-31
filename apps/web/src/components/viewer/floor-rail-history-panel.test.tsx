@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WalkHistoryRow } from "./history/walk-history";
 
-const mocks = vi.hoisted(() => ({ rows: [] as unknown[], since: [] as unknown[], asked: [] as Array<Record<string, unknown>>, bringBack: vi.fn() }));
+const mocks = vi.hoisted(() => ({ rows: [] as unknown[], since: [] as unknown[], asked: [] as Array<Record<string, unknown>>, failing: false, bringBack: vi.fn() }));
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({
     from: () => {
@@ -16,6 +16,7 @@ vi.mock("@/utils/supabase/client", () => ({
         order: () => query,
         limit: async () => {
           mocks.asked.push(asked);
+          if (mocks.failing) return { data: null, error: { message: "Failed to fetch" } };
           return { data: asked.since ? mocks.since : asked.before ? [] : mocks.rows, error: null };
         },
       };
@@ -55,7 +56,7 @@ const line = (patch: Partial<WalkHistoryRow>): WalkHistoryRow => ({
 });
 
 const onJump = vi.fn();
-const onOpenMark = vi.fn();
+const onShowMarks = vi.fn();
 async function open(patch: Partial<Parameters<typeof HistoryPanel>[0]> = {}) {
   const view = render(
     <HistoryPanel
@@ -66,13 +67,15 @@ async function open(patch: Partial<Parameters<typeof HistoryPanel>[0]> = {}) {
       userId="u1"
       isActive
       onJump={onJump}
-      onOpenMark={onOpenMark}
+      onShowMarks={onShowMarks}
       {...patch}
     />,
   );
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1);
-  });
+  if (vi.isFakeTimers()) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+  }
   return view;
 }
 
@@ -81,6 +84,7 @@ beforeEach(() => {
   mocks.rows = [];
   mocks.since = [];
   mocks.asked = [];
+  mocks.failing = false;
   mocks.bringBack.mockReset().mockResolvedValue(null);
   onJump.mockReset();
 });
@@ -119,17 +123,17 @@ describe("History in a walk (KAL-999)", () => {
     expect(screen.queryByRole("button", { name: /^Restore:/ })).toBeNull();
   });
 
-  it("goes back to the whole list after Restore, with the mark picked where it is", async () => {
+  it("goes back to the whole list after Restore, with the mark shown where it is", async () => {
     mocks.rows = [line({ id: "r2", action_type: "delete" })];
     await open();
     fireEvent.click(screen.getAllByRole("button", { name: "Deleted" })[0]!);
     fireEvent.click(screen.getAllByTestId("history-line")[0]!);
-    onOpenMark.mockClear();
+    onShowMarks.mockClear();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /^Restore:/ }));
     });
     expect(screen.getByRole("button", { name: "Everyone" }).getAttribute("aria-pressed")).toBe("true");
-    expect(onOpenMark).not.toHaveBeenCalled();
+    expect(onShowMarks).not.toHaveBeenCalled();
     act(() =>
       publishMarkups(
         "w",
@@ -142,7 +146,33 @@ describe("History in a walk (KAL-999)", () => {
         new Set(),
       ),
     );
-    expect(onOpenMark).toHaveBeenCalledWith(expect.objectContaining({ id: "m1" }));
+    expect(onShowMarks).toHaveBeenCalledWith([expect.objectContaining({ id: "m1" })]);
+  });
+
+  it("puts one blue outline on the page a line is about, until Escape", async () => {
+    vi.useRealTimers();
+    const page = document.body.appendChild(document.createElement("div"));
+    page.dataset.pageKey = "f1:1";
+    publishMarkups(
+      "w",
+      {
+        "f1:1": [{
+          id: "m1", floorId: "f1", pageIndex: 1, clientId: "m1", kind: "pen",
+          stroke: { points: [], color: "#ff0000", widthPx: 1, opacity: 1, shape: { kind: "rect" } },
+        } as unknown as AnnotationRecord],
+      },
+      new Set(),
+    );
+    mocks.rows = [line({})];
+    await open();
+    const outline = () => document.querySelectorAll('[data-history-layer="highlight"]');
+    fireEvent.click(await screen.findByTestId("history-line"));
+    await waitFor(() => expect(outline()).toHaveLength(1));
+    expect(page.querySelector("[data-svg-annotation-layer]")).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getByTestId("history-line").getAttribute("aria-selected")).toBe("false");
+    await waitFor(() => expect(outline()).toHaveLength(0));
+    page.remove();
   });
 
   it("asks only while it shows, and then only for what is new", async () => {
@@ -170,6 +200,13 @@ describe("History in a walk (KAL-999)", () => {
     });
     expect(screen.getAllByTestId("history-line")).toHaveLength(2);
     expect(reading.isConnected).toBe(true);
+  });
+
+  it("counts nothing while the first read has not come in", async () => {
+    mocks.failing = true;
+    const view = await open();
+    expect(view.container.textContent).toContain("Couldn’t reach the server");
+    expect(view.container.textContent).not.toContain("0 entries");
   });
 
   // As Survey's: tap a mark with History open and the list is that mark's own.
@@ -200,12 +237,11 @@ describe("History in a walk (KAL-999)", () => {
     expect(screen.getAllByTestId("history-line")).toHaveLength(2);
   });
 
-  it("keeps the list when a press on a line is what picked the mark", async () => {
+  it("keeps the whole list after a press on a line, which picks nothing", async () => {
     await pick();
     mocks.rows = [line({ id: "r2", mark_ids: ["m2"] }), line({ occurred_at: new Date(Date.now() - 600_000).toISOString() })];
     await open();
     fireEvent.click(screen.getAllByTestId("history-line")[1]!);
-    await pick("m1");
     expect(screen.queryByTestId("history-mark-filter")).toBeNull();
     expect(screen.getAllByTestId("history-line")).toHaveLength(2);
     await pick();

@@ -79,14 +79,28 @@ export function useScrollEdgeFade(axis: ScrollAxis = "x") {
   return { ref, style: scrollEdgeMask(edges, axis) };
 }
 
-/** The phone rail's column: bring a newly opened group's tools into view,
- * up to the picked one, without scrolling the page. */
+/** The phone rail's column: bring a newly opened group's tools into view, as
+ * Survey does (MobilePdfViewerChrome.jsx). It shows all of them that fit under
+ * the icon that stands over them, clear of the edge's fade, and always the
+ * picked one. */
 export function revealRailTools(column: HTMLElement, strip: HTMLElement, active: HTMLElement) {
   const max = column.scrollHeight - column.clientHeight;
   if (max <= 1) return;
   const top = column.getBoundingClientRect().top;
-  const start = strip.getBoundingClientRect().top - top;
-  const end = active.getBoundingClientRect().bottom - top - column.clientHeight;
-  const by = end > 0 ? end : start < 0 ? start : 0;
-  column.scrollTop = Math.min(max, Math.max(0, column.scrollTop + by));
+  const box = strip.getBoundingClientRect();
+  const start = box.top - top;
+  const bottom = top + column.clientHeight;
+  const picked = active.getBoundingClientRect().bottom - bottom;
+  const all = Math.min(box.bottom + EDGE_CLEAR - bottom, start - RAIL_ICON_OVER);
+  const by = Math.max(all, picked) > 0 ? Math.max(all, picked) : start < 0 ? start : 0;
+  if (!by) return;
+  const to = Math.min(max, Math.max(0, column.scrollTop + by));
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (still || !column.scrollTo) column.scrollTop = to;
+  else column.scrollTo({ top: to, behavior: "smooth" });
 }
+
+/** The last tool stands this far from the faded edge. */
+const EDGE_CLEAR = 8;
+/** The icon and its gap that stay over the opened tools. */
+const RAIL_ICON_OVER = 40;

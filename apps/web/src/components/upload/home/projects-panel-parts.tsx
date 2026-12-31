@@ -24,6 +24,7 @@ import type { ProjectTeam } from "./project-people";
 import { ProjectTeamSummary } from "./project-team";
 import { SelectCheckbox } from "./select-mode-bar";
 import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
+import { TryAgainButton } from "@/components/try-again-button";
 
 /** A grey row standing in for one of the picked project's files. */
 const TABLE_ROW =
@@ -38,7 +39,7 @@ export function PlaceholderRows({ count, rowClass, label }: { count: number; row
     <Skeleton label={label}>
       <div data-testid="projects-placeholder">
         {range(count).map((i) => (
-          <div key={i} aria-hidden="true" className={`${rowClass} pointer-events-none`}>
+          <div key={i} aria-hidden="true" className={`${rowClass} pl-[52px]! phone:pl-[42px]! pointer-events-none`}>
             <SkeletonBlock w={skeletonWidth(i)} h={10} />
           </div>
         ))}
@@ -116,7 +117,8 @@ export function ProjectListPane({
   headless?: boolean;
   projects: ProjectEntry[] | null;
   loading: boolean;
-  failed: boolean;
+  /** Why it did not load, in words. */
+  failed: string | null;
   /** Hides the list while one pane shows the picked project (phone or narrow window). */
   hiddenClass: string;
   pickedId: string | null;
@@ -154,8 +156,8 @@ export function ProjectListPane({
         {loading ? <PlaceholderRows count={6} rowClass={LIST_CARD_ROW} label="Loading projects…" /> : null}
         {failed ? (
           <div role="alert" className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
-            <p className={PAGE_COUNT}>Could not load projects.</p>
-            <button type="button" className={BUTTON} onClick={onRetry}>Try again</button>
+            <p className={PAGE_COUNT}>{failed}</p>
+            <TryAgainButton className={BUTTON} onAgain={onRetry} />
           </div>
         ) : null}
         {empty ?? (emptyText ? <p className={`px-4 py-3.5 ${PAGE_COUNT}`}>{emptyText}</p> : null)}
@@ -187,17 +189,17 @@ export function ProjectListPane({
                         className={`${LIST_CARD_ROW} shrink-0 pl-[52px]! phone:pl-[42px]! ${actions.length ? "pr-12" : ""} ${selectMode && !loose ? `cursor-pointer ${checked ? "bg-[var(--bg-elev-3)]" : ""}` : picked && !selectMode ? PICK_ON : "cursor-pointer"}`}
                       >
                         <span className={LIST_CARD_NAME} data-tip={entry.name} data-tip-side="right">{entry.name}</span>
-                        {loose ? looseCount ? <span className="mt-[3px] block h-[18px] truncate text-[11px] tabular-nums leading-[1.3] text-[var(--ink-muted)]">{countLabel(looseCount, "Survey document")}</span> : null : <ProjectTeamSummary team={teamOf?.(entry.id) ?? null} />}
+                        {loose ? looseCount ? <span className="mt-[3px] phone:mt-1.5 block h-[18px] truncate text-[11px] tabular-nums leading-[1.3] text-[var(--ink-muted)]">{countLabel(looseCount, "Survey document")}</span> : null : <ProjectTeamSummary team={teamOf?.(entry.id) ?? null} />}
                       </button>
                       {/* Survey's 28px handle column; only it drags. */}
                       {handle ? <span className="absolute left-4 top-1/2 grid w-7 phone:left-[10px] -translate-y-1/2 place-items-center">{handle}</span> : null}
                       {menu ? (
-                        <span className="absolute right-4 top-1/2 -translate-y-1/2 pointer-coarse:right-1 phone:right-1">
+                        <span className="absolute right-4 top-1/2 -translate-y-1/2 phone:right-1">
                           <RowMoreButton name={entry.name} onOpen={(at) => menu(entry, at)} />
                         </span>
                       ) : selectMode && actions.length ? (
                         // Where the ⋮ was, as Survey's, so the name never moves.
-                        <span className="pointer-events-none absolute right-[21px] top-1/2 grid pointer-coarse:right-[19px] phone:right-[9px] -translate-y-1/2 place-items-center">
+                        <span className="pointer-events-none absolute right-[21px] top-1/2 grid phone:right-[9px] -translate-y-1/2 place-items-center">
                           <SelectCheckbox checked={checked} />
                         </span>
                       ) : null}

@@ -163,6 +163,14 @@ const PATHS = {
       <circle cx="15" cy="19" r="1.5" fill="currentColor" stroke="none" />
     </>
   ),
+  share: (
+    <>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="M8.6 13.5L15.4 17.5M15.4 6.5L8.6 10.5" />
+    </>
+  ),
   editList: (
     <>
       <path d="M3 6h18M3 12h9M3 18h5" />

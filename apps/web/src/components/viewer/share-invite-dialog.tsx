@@ -197,7 +197,7 @@ export function ShareInviteDialog({
             <div className="mt-2 grid grid-cols-[minmax(0,1fr)_82px] items-center gap-1.5">
               <div
                 data-testid="invite-link"
-                className={`h-[30px] truncate rounded-[6px] border border-[var(--rule)] bg-[var(--paper-deep)] px-[11px] text-[12px] leading-7 pointer-coarse:h-11 pointer-coarse:leading-[42px] ${shownLink ? "select-all font-mono text-[var(--ink-soft)]" : "text-[var(--ink-muted)]"}`}
+                className={`h-[30px] truncate rounded-[6px] border border-[var(--rule)] bg-[var(--paper-deep)] px-[11px] text-[12px] leading-7 ${shownLink ? "select-all font-mono text-[var(--ink-soft)]" : "text-[var(--ink-muted)]"}`}
               >
                 {shownLink?.url ?? "No link yet"}
               </div>

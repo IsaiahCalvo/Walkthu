@@ -55,10 +55,10 @@ import {
   ARM_PAGE_COMMENT_EVENT,
   getPagePins,
   putPageCommentDown,
+  requestPageComment,
   setPagePins,
   usePagePins,
 } from "./page-pins-store";
-import { placePageComment } from "./page-comment-tool";
 import "./page-pins.css";
 
 const DRAG_SLOP = 4;
@@ -741,7 +741,7 @@ export function PagePins({ walkthroughId, live, canWrite, activeTool, onArm }: {
       if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
       event.preventDefault();
       if (getPagePins().armedFor === walkthroughId) putPageCommentDown();
-      else placePageComment(walkthroughId);
+      else requestPageComment(walkthroughId);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);

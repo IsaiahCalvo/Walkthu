@@ -2,7 +2,8 @@
 
 import { accountFace, accountName } from "@/lib/account-face";
 import { useBackLayer } from "@/lib/back-layer";
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
 import { searchedFor } from "@/components/clear-search";
@@ -65,6 +66,22 @@ const FILE_GRID =
  * - a ⋮ / right-click menu per row, a desktop drag onto a project in the
  *   side menu, and on a phone a row slides left for the same actions.
  */
+/**
+ * Where a phone's page head takes this list's Select and its bar, as Survey's
+ * and the other Home pages do. Left beside the word Files, the bar needed a
+ * line of its own and pushed every row down (KAL-1018).
+ */
+export type PhoneSelectSlots = {
+  toggle: HTMLElement | null;
+  bar: HTMLElement | null;
+  /** How many are picked, or null when the list isn't picking. */
+  onPicking: (count: number | null) => void;
+  /** The project's own icons, at the end of the word Files: Settings, Team. */
+  tools?: ReactNode;
+  /** The row of buttons under it: Send to Survey, Send to Plot. */
+  sends?: ReactNode;
+};
+
 export function ProjectFiles({
   project,
   entries,
@@ -76,6 +93,7 @@ export function ProjectFiles({
   view = "list",
   userId = null,
   onChanged,
+  phoneSelect = null,
 }: {
   project: ProjectEntry;
   entries: ProjectAsset[];
@@ -90,6 +108,7 @@ export function ProjectFiles({
   userId?: string | null;
   /** The server changed: read the project and Home's list again. */
   onChanged?: () => void;
+  phoneSelect?: PhoneSelectSlots | null;
 }) {
   const toast = useHomeToast();
   const entryIds = useMemo(() => entries.map(({ id }) => id), [entries]);
@@ -124,6 +143,13 @@ export function ProjectFiles({
   const holding = selectMode || selected.size > 0;
   // On a phone, Back leaves Select mode before it leaves the page (KAL-931 P4).
   useBackLayer(phone && selectMode, exitSelectMode);
+  // The page head gives its row to the bar while this list picks.
+  const onPicking = phoneSelect?.onPicking;
+  const selecting = selectMode && shown.length > 0;
+  useEffect(() => {
+    onPicking?.(selecting ? picked.length : null);
+  }, [onPicking, selecting, picked.length]);
+  useEffect(() => () => onPicking?.(null), [onPicking]);
   const sectionRef = useRef<HTMLElement>(null);
   const shownIdsRef = useRef(shownIds);
   useEffect(() => {
@@ -204,9 +230,8 @@ export function ProjectFiles({
   const swipeActions = (entry: ProjectAsset): SwipeAction[] => {
     const why = reasons([entry]);
     return [
-      { key: "move", label: "Move", title: "Move to project…", icon: SELECT_ICONS.move, reason: why.move, run: () => run("move", [entry]) },
-      { key: "remove", label: "Remove", title: "Remove from project", icon: SELECT_ICONS.remove, reason: why.remove, run: () => run("remove", [entry]) },
-      { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: why.delete, run: () => run("delete", [entry]) },
+      { key: "move", label: "Move", reason: why.move, run: () => run("move", [entry]) },
+      { key: "delete", label: "Delete", danger: true, reason: why.delete, run: () => run("delete", [entry]) },
     ];
   };
   const menuItems = (rows: ProjectAsset[]): RowMenuItem[] => {
@@ -289,37 +314,50 @@ export function ProjectFiles({
   } : {};
   useEffect(() => () => documentDrag.end(), []);
 
+  const selectToggle = (
+    <SelectToggle
+      look={phoneSelect ? "count" : "icon"}
+      testId="project-files-select"
+      active={selectMode}
+      onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())}
+    />
+  );
+  const selectBar = (
+    <SelectModeBar
+      label="Document actions"
+      section={!phone}
+      phone={phone}
+      rowBar={Boolean(phoneSelect)}
+      count={picked.length}
+      total={shownIds.length}
+      allSelected={allPicked(selected, shownIds)}
+      onToggleAll={onToggleAll}
+      actions={selectActions(picked)}
+      onExplain={explain}
+    />
+  );
+
   return (
     <section ref={sectionRef} aria-label="Files" className="min-w-0">
+      {phoneSelect?.toggle && shown.length ? createPortal(selectToggle, phoneSelect.toggle) : null}
+      {phoneSelect?.bar && selecting ? createPortal(selectBar, phoneSelect.bar) : null}
       <div className="flex min-h-7 flex-wrap items-center gap-1.5 desk:mb-1">
         <h3 className={`flex h-7 items-center gap-1.5 ${LABEL}`}>
           Files
-          <span className="font-normal tabular-nums">{shown.length}</span>
+          {/* A phone's page head says the count. */}
+          {phoneSelect ? null : <span className="font-normal tabular-nums">{shown.length}</span>}
         </h3>
-        {shown.length ? (
+        {phoneSelect?.tools ? <div className="-mr-[13px] ml-auto flex items-center">{phoneSelect.tools}</div> : null}
+        {shown.length && !phoneSelect ? (
           <div className={`ml-auto flex min-w-0 items-center gap-0.5 ${phone && selectMode ? "w-full" : ""}`}>
-            <SelectToggle
-              look="icon"
-              testId="project-files-select"
-              active={selectMode}
-              onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())}
-            />
-            {holding ? (
-              <SelectModeBar
-                label="Document actions"
-                section={!phone}
-                phone={phone}
-                count={picked.length}
-                total={shownIds.length}
-                allSelected={allPicked(selected, shownIds)}
-                onToggleAll={onToggleAll}
-                actions={selectActions(picked)}
-                onExplain={explain}
-              />
-            ) : null}
+            {selectToggle}
+            {holding ? selectBar : null}
           </div>
         ) : null}
       </div>
+      {phoneSelect?.sends ? (
+        <div className="-mx-2.5 mb-1 flex flex-wrap gap-1.5 border-y border-[var(--rule)] px-2.5 py-2">{phoneSelect.sends}</div>
+      ) : null}
       {shown.length && view === "grid" ? (
         <ul className="home-tiles px-0! pt-1!">
           {shown.map((entry) => {

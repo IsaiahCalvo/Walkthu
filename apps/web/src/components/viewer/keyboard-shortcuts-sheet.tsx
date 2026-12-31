@@ -33,7 +33,7 @@ const focusCard = (card: HTMLDivElement | null) => card?.focus({ preventScroll: 
 const LISTENING = "Press keys…";
 
 /** One key of a row. A key the app owns is plain words in the key's slot; any
- * other is a box: click it, then press the new keys (Survey's fields). */
+ * other is a box: click it or press Enter on it, then press the new keys (Survey's fields). */
 function KeyBox({
   slot,
   label,
@@ -57,6 +57,10 @@ function KeyBox({
     );
   }
   const chord = slotChord(slot);
+  const listen = () => {
+    setListening(true);
+    onError("");
+  };
   const shown = listening ? LISTENING : chord ? words(chordKeycaps(chord)) : "Add key";
   return (
     <>
@@ -70,16 +74,22 @@ function KeyBox({
         // While it listens, Escape only stops listening (not the list).
         data-own-escape={listening ? "" : undefined}
         data-empty={!listening && !chord ? "" : undefined}
-        onFocus={() => {
-          setListening(true);
-          onError("");
-        }}
+        // A press or Enter starts the change. Tab only passes through (as Survey).
+        onClick={listen}
         onBlur={() => setListening(false)}
         onKeyDown={(event) => {
           if (event.key === "Tab") return;
+          if (!listening) {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (!event.repeat) listen();
+            return;
+          }
           // Keeps the key from also switching tools or closing the list.
           event.preventDefault();
           event.stopPropagation();
+          if (event.repeat) return;
           // Done with the field: focus stays in the window, as in Survey, so the
           // next key never reaches the page behind it.
           const card = event.currentTarget.closest<HTMLDivElement>('[role="dialog"]');
@@ -210,7 +220,7 @@ export function KeyboardShortcutsSheet({
           role={keyError ? "alert" : undefined}
           className={`px-[clamp(14px,4vw,24px)] pb-4 text-[13px] leading-[1.2] ${keyError ? "text-[var(--danger-text)]" : "select-none text-[var(--text-muted)]"}`}
         >
-          {keyError || "To change a shortcut, click it, then press the new keys."}
+          {keyError || "To change a shortcut, click it or press Enter on it, then press the new keys."}
         </p>
         <div className="relative flex min-h-0 flex-1 flex-col">
         <div

@@ -35,6 +35,12 @@ const pin = z.object({
   checklist: z.union([z.string().max(100_000), z.object({ summary: z.string().max(100_000) })]).nullish().catch(undefined),
   mediaIds: z.array(z.string()).max(10_000).nullish().catch(undefined),
 });
+const mediaFile = z.string().regex(/^media\/[A-Za-z0-9][A-Za-z0-9._-]*$/).refine((path) => !path.includes(".."));
+const mediaKind = z.enum(["photo", "video", "audio"]);
+/** A Node with no Category, in a walk's own saved copy. */
+const plainNode = pin.extend({
+  media: z.array(z.object({ mediaId: z.string().min(1), kind: mediaKind, file: mediaFile })).max(10_000).nullish().catch(undefined),
+});
 const page = z.object({
   pageId: z.string().min(1),
   file: z.string().regex(/\.[a-z0-9]+$/i),
@@ -60,8 +66,8 @@ const categoryLook = z.object({
 });
 const mediaEntry = z.object({
   mediaId: z.string().min(1),
-  kind: z.enum(["photo", "video", "audio"]),
-  file: z.string().regex(/^media\/[A-Za-z0-9][A-Za-z0-9._-]*$/).refine((path) => !path.includes("..")),
+  kind: mediaKind,
+  file: mediaFile,
   suiteId: z.string().nullish(),
 });
 const manifest = z.object({
@@ -71,6 +77,7 @@ const manifest = z.object({
   job: z.object({ name: z.string().trim().min(1).max(200), note: words, suiteJobId: words }),
   pages: z.array(page).min(1).max(500),
   items: z.array(pin).max(50_000).default([]),
+  plainNodes: z.array(plainNode).max(50_000).nullish(),
   annotations: z.array(z.unknown()).max(50_000).default([]),
   media: z.array(z.unknown()).max(50_000).catch([]).default([]),
 });
@@ -286,7 +293,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
     sizeOf: (pageId: string) => sizes.get(pageId), sourceApp: data.sourceApp,
   };
 
-  const plain: z.infer<typeof pin>[] = [];
+  const plain: z.infer<typeof pin>[] = [...(data.plainNodes ?? [])];
   for (const annotation of data.annotations) {
     if (isWalkMarkup(annotation)) {
       const parts = pieces.get(walkMarkId(annotation))!;
@@ -353,9 +360,11 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
     }
     const found = new Map<z.infer<typeof pin>, ImportMedia[]>();
     const seen = new Set<string>();
-    for (const raw of data.media) {
+    const own = (data.plainNodes ?? []).filter((node) => !skipped.has(node.pageId)).flatMap((node) => (node.media ?? []).map((entry) => ({ entry, node })));
+    const all: { raw: unknown; node?: z.infer<typeof pin> }[] = [...data.media.map((raw) => ({ raw })), ...own.map(({ entry, node }) => ({ raw: entry, node }))];
+    for (const { raw, node } of all) {
       const entry = mediaEntry.safeParse(raw).data;
-      const owner = entry && (owners.get(entry.mediaId) ?? (entry.suiteId ? bySuiteId.get(entry.suiteId) : undefined));
+      const owner = entry && (node ?? owners.get(entry.mediaId) ?? (entry.suiteId ? bySuiteId.get(entry.suiteId) : undefined));
       const file = entry && readEntry(entry.file);
       if (!entry || !owner || !file) {
         leftOut.media += 1;
@@ -382,7 +391,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
 }
 
 const MEDIA_TYPES: Record<string, string> = {
-  jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", heic: "image/heic", webp: "image/webp", gif: "image/gif",
+  jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", heic: "image/heic", heif: "image/heif", webp: "image/webp", gif: "image/gif", avif: "image/avif",
   mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm", m4v: "video/x-m4v",
   mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", wav: "audio/wav",
 };

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type DragEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import Link from "next/link";
 import { lateWindow } from "@/components/late-window";
 import { DIALOG_BODY, DIALOG_HEAD, DIALOG_NATIVE, DIALOG_SUB, DIALOG_TITLE } from "@/components/dialog-look";
+import { useBackLayer } from "@/lib/back-layer";
 import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { SuiteIcon } from "@/components/ui/suite-icon";
@@ -31,6 +32,7 @@ import { PaperTemplatesDialog, SIZE_OPTIONS } from "./paper-templates-dialog";
 import { SURVEY_PDF_ONLY } from "./project-app-files";
 import { OTHER_APPS, useOtherAppWork, type OtherApp } from "./use-other-app-work";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { TryAgainButton } from "@/components/try-again-button";
 import { QUICK_PAPERS, driveWord, keepPaper, lastPaper, sheetPaths, sheetSize, type NewPaper, type QuickPaperId } from "@/vendor/survey-home/newImport.js";
 import { iconChevronLeft, iconChevronRight, iconMoreHorizontal, iconUpload } from "@/vendor/survey-look/suiteIcons";
 import { readUnits } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
@@ -40,12 +42,15 @@ const OneDrivePicker = lateWindow(() => import("../onedrive-picker").then((modul
 export const DOCUMENT_FILE_ACCEPT = ".pdf,.vsdx,.xlsx,.xlsm,.kvjob,.jpg,.jpeg,.png,.webp,.heic,.heif";
 
 type Entry = { id: string; name: string; projectId?: string; projectName?: string; path?: string; transferId?: string; openUrl?: string; hasCloudFile?: boolean; canImport?: boolean };
+/** Shows in the window why a file was refused. False when the window has closed: the caller says it then. */
+export type Refused = (words: string) => boolean;
 type Props = {
   /** The account, for which other apps it has work in. */
   userId?: string | null;
   project?: ProjectEntry | null;
   onClose: () => void;
-  onFile: (file: File, projectId?: string) => void;
+  /** Takes the file in. The window waits for it, and closes unless it is told why the file was refused. */
+  onFile: (file: File, projectId: string | undefined, refused: Refused) => unknown;
   /** Names already on the list, so a made paper takes a free one. */
   existingNames?: readonly string[];
   storageOnly?: boolean;
@@ -171,6 +176,9 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
   /** The paper being made, or the file coming in. */
   const [doing, setDoing] = useState<string | null>(null);
   const busy = doing !== null;
+  /** The file is on its way in. The window may be closed; it comes in all the same. */
+  const [sending, setSending] = useState(false);
+  const held = busy && !sending;
   const making = QUICK_PAPERS.some((item) => item.id === doing);
   const [openTemplates, setOpenTemplates] = useState(false);
   const [openMicrosoft, setOpenMicrosoft] = useState(false);
@@ -193,8 +201,19 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
   // Rows here from the start stand still; ones that come later glide in.
   const [early] = useState(() => new Set(apps));
 
+  // For when a file has come in: is this window still here, and how to close it now.
+  const live = useRef({ open, onClose });
+  useEffect(() => {
+    live.current = { open, onClose };
+    return () => { live.current = { open: false, onClose }; };
+  }, [open, onClose]);
+
   // Opens as a modal and fades out on the dialog exit time (KAL-907 round 5).
   useNativeDialogPresence(dialog, open && !openMicrosoft);
+  // Android's Back: out of an app's list first, then out of the window.
+  const backCloses = open && !openMicrosoft && !openTemplates;
+  useBackLayer(backCloses, () => { if (!held) onClose(); });
+  useBackLayer(backCloses && Boolean(app), () => { if (!held) show(null); });
   // Focus starts on the first paper, so a phone brings up no keyboard.
   useEffect(() => {
     if (open) start.current?.focus({ preventScroll: true });
@@ -242,9 +261,25 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
     keepPaper(deviceStorage(), next);
   }
 
-  function picked(file: File, projectId = project?.id) {
-    onFile(file, projectId);
-    onClose();
+  async function picked(file: File, projectId = project?.id) {
+    let refused = false;
+    const refuse: Refused = (words) => {
+      if (!live.current.open) return false;
+      refused = true;
+      setError(words);
+      return true;
+    };
+    setDoing((now) => now ?? "file");
+    setSending(true);
+    setError("");
+    try {
+      await onFile(file, projectId, refuse);
+    } catch (failure) {
+      refuse(failureWords("Could not import the file.", failure));
+    }
+    setSending(false);
+    setDoing(null);
+    if (!refused && live.current.open) live.current.onClose();
   }
 
   async function importSurvey(entry: Entry) {
@@ -252,7 +287,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
     setError("");
     try {
       if (!entry.path) throw new Error("This document has no PDF to import.");
-      picked(await downloadSurveyPdf(entry.name, entry.path), project?.id ?? entry.projectId);
+      await picked(await downloadSurveyPdf(entry.name, entry.path), project?.id ?? entry.projectId);
     } catch (failure) {
       setError(failureWords("Could not import the document.", failure));
       setDoing(null);
@@ -263,17 +298,17 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
     setDoing(item.id);
     setError("");
     try {
-      picked(await buildBlankPdf({ title: uniqueDocumentName(item.name, existingNames), ...paper, pages: item.pages, paper: item.paper }));
+      await picked(await buildBlankPdf({ title: uniqueDocumentName(item.name, existingNames), ...paper, pages: item.pages, paper: item.paper }));
     } catch (failure) {
       setError(failureWords("Couldn’t make the document", failure));
       setDoing(null);
     }
   }
 
-  if (openMicrosoft) return <OneDrivePicker signInTab={signInTab} connectLabel="Connect OneDrive / SharePoint" onPicked={picked} onClose={() => setOpenMicrosoft(false)} onNotOpened={setError} />;
+  if (openMicrosoft) return <OneDrivePicker signInTab={signInTab} connectLabel="Connect OneDrive / SharePoint" onPicked={(file) => void picked(file)} onClose={() => setOpenMicrosoft(false)} onNotOpened={setError} />;
 
   if (openTemplates && open) return <PaperTemplatesDialog existingNames={existingNames} start={paper}
-    onCreate={(file) => { setOpenTemplates(false); picked(file); }}
+    onCreate={(file) => { setOpenTemplates(false); void picked(file); }}
     onClose={() => { setOpenTemplates(false); onClose(); }} />;
 
   // Inside a project the list holds that project's files alone, so it must not
@@ -289,7 +324,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
       setError("Choose one file at a time.");
       return;
     }
-    picked(list[0]);
+    void picked(list[0]);
   };
   // A file can be dropped anywhere on the window.
   const trackDrag = (event: DragEvent<HTMLElement>, step: number) => {
@@ -312,7 +347,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
       onClick={(event) => {
         const backdrop = pressedBackdrop.current && event.target === event.currentTarget;
         pressedBackdrop.current = false;
-        if (backdrop && !busy) onClose();
+        if (backdrop && !held) onClose();
       }}
       onDragEnter={(event) => trackDrag(event, 1)}
       onDragOver={(event) => trackDrag(event, 0)}
@@ -324,13 +359,13 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
         setDragDepth(0);
         pickFiles(event.dataTransfer.files);
       }}
-      onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
+      onCancel={(event) => { event.preventDefault(); if (!held) onClose(); }}>
       <header className={DIALOG_HEAD}>
         <div className="min-w-0">
           <h2 id="new-document-heading" className={DIALOG_TITLE}>{initialSource ? "Import into Walkthru" : storageOnly ? "Connected Storage" : "New / Import"}</h2>
           {project ? <p className={DIALOG_SUB}>Add to {project.name}</p> : null}
         </div>
-        <DialogCloseButton onClick={onClose} disabled={busy} touchTarget />
+        <DialogCloseButton onClick={onClose} disabled={held} touchTarget />
       </header>
       <div className={DIALOG_BODY}>
         {/* Opened on an app's list, the rows under it are few: the list keeps room of its own. */}
@@ -376,7 +411,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
                 <input ref={fileInput} aria-label="Choose file" type="file" hidden accept={guest ? DEVICE_PLAN_ACCEPT : DOCUMENT_FILE_ACCEPT} disabled={busy}
                   onChange={(event) => { pickFiles(event.target.files); event.target.value = ""; }} />
                 <ImportRow icon={iconUpload} words={dragDepth > 0 ? "Drop it here" : "Choose a file"}
-                  small={<small id={`${id}-formats`}>{guest ? "PDF, Visio or photo" : "PDF, Visio, Excel, job file or photo"}</small>}
+                  small={<small id={`${id}-formats`}>{guest ? "PDF, Visio, Excel or photo" : "PDF, Visio, Excel, job file or photo"}</small>}
                   aria-label="Choose a file" // also while it reads "Drop it here"
                   aria-describedby={`${id}-formats`} data-dragging={dragDepth > 0} disabled={busy}
                   onClick={() => fileInput.current?.click()} />
@@ -384,7 +419,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
               {offers("microsoft") && <ImportRow icon={<OneDriveLogo />} words="OneDrive / SharePoint" disabled={busy}
                 side={driveWord({ signedIn: !guest, connected: microsoftConnected })}
                 onClick={guest ? signIn : openOneDrive} />}
-              {offers("drive") && <GoogleDrivePicker disabled={busy} onSignIn={guest ? signIn : undefined} onPicked={picked} onPickerVisibility={(visible) => {
+              {offers("drive") && <GoogleDrivePicker disabled={busy} onSignIn={guest ? signIn : undefined} onPicked={(file) => void picked(file)} onPickerVisibility={(visible) => {
                 if (visible) dialog.current?.close();
                 else dialog.current?.showModal?.();
               }} />}
@@ -407,7 +442,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
               {entries === null && !error && <p role="status">Loading {app} files…</p>}
               {entries === null && error && <div className="new-import__failed">
                 <span>{`Your ${app} files could not be loaded.`}</span>
-                <button type="button" className="new-import__button" onClick={() => { setError(""); setAttempt(attempt + 1); }}>Try again</button>
+                <TryAgainButton className="new-import__button" onAgain={() => { setError(""); setAttempt(attempt + 1); }} />
               </div>}
               {entries?.length === 0 && <p>{emptyWords}</p>}
               {app === "Survey" && !!entries?.some(({ path }) => path) && <p className="new-import__note">{SURVEY_PDF_ONLY}</p>}
@@ -434,7 +469,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
           </section>}
         </div>
         {/* Always here, so the window never grows when words come (KAL-1001). */}
-        <div className="new-import__said">
+        <div className="new-import__said" style={{ "--new-import-foot": "10px" } as CSSProperties}>
           {busy ? <p role="status">{making ? "Making the document…" : "Importing into Walkthru…"}</p> : null}
           {error && !busy ? <p role="alert">{error}</p> : null}
         </div>

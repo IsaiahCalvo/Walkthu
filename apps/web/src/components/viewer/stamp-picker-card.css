@@ -101,16 +101,11 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .stamp-card {
   padding: 4px 0 12px;
 }
 
-.stamp-card__group {
-  padding: 10px 12px 6px;
-  font-weight: 600;
-}
-
 .stamp-card__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding: 0 12px 12px;
+  padding: 12px;
 }
 
 /* The tile is paper the theme never paints, so hover shows as a ring. */

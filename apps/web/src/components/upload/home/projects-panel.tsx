@@ -9,7 +9,7 @@ import { useReadAgainOnReturn } from "@/lib/read-again-on-return";
 import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { createClient } from "@/utils/supabase/client";
-import { BUTTON, BUTTON_PRIMARY, DETAIL_HEAD, DETAIL_TITLE, ICON_BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_TITLE, PAGE_HEAD_COUNT, PAGE_TITLE, PHONE_CONTROL, PHONE_HEAD, PHONE_HEAD_ACTIONS } from "./home-control-classes";
+import { BUTTON, BUTTON_PRIMARY, CARD_BUTTON, DETAIL_HEAD, DETAIL_TITLE, ICON_BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_TITLE, PAGE_HEAD_COUNT, PAGE_TITLE, PHONE_CONTROL, PHONE_HEAD, PHONE_HEAD_ACTIONS } from "./home-control-classes";
 import { HomeEmptyState } from "./home-empty-state";
 import { HomeSearchField } from "./home-search-field";
 import { NewImportWords } from "./new-import-words";
@@ -24,7 +24,7 @@ import { allPicked, nextSelection, pruneSelection, selectionModeFromEvent, toggl
 import { SELECT_ICONS, SelectModeBar, SelectToggle } from "./select-mode-bar";
 import type { SwipeAction } from "./swipe-actions-row";
 import { PROJECT_EDIT_ONLY, PROJECT_OWNER_ONLY, projectActionReason, useProjectListActions } from "./use-project-list-actions";
-import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
+import { downloadSurveyPdf, NewDocumentPicker, type Refused } from "./new-document-picker";
 import { DetailHeadPlaceholder, DetailPlaceholder, NewProjectButton, ProjectListPane } from "./projects-panel-parts";
 import { NewProjectDialog } from "./new-project-dialog";
 import { inStoredOrder } from "./home-sortable";
@@ -52,11 +52,20 @@ import { endedProjectMessage, useSharedProjectWatch } from "./shared-project-wat
 import { useEdgeSwipeBack } from "../templates/use-edge-swipe-back";
 import type { Walkthrough } from "./home-types";
 import { matchesSearch } from "@/lib/search-match";
+import { forgetProjectUnderDocument, keepProjectUnderDocument, projectUnderDocument } from "./project-under-document";
+import { TryAgainButton } from "@/components/try-again-button";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { searchedFor } from "@/components/clear-search";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
 type Loaded<T> = { path: string; data: T } | { path: string; error: true; status?: number };
+
+/** What did not load and why, or null. No status: nobody answered. */
+function notLoaded<T>(what: string, failed: boolean, result: Loaded<T> | null): string | null {
+  if (!failed) return null;
+  const status = result && "status" in result ? result.status : undefined;
+  return failureWords(what, status ? { status } : new TypeError("Failed to fetch"));
+}
 
 /** The open project rides on the page's own history entry, so Back from Survey ("Open in Survey") returns to it (Survey #2236). */
 function keepProjectForBack(entry: ProjectEntry | null) {
@@ -75,12 +84,17 @@ function readOrder(): string[] {
 
 
 let askedForProject = false;
-/** The project that was open when the person left this page; asked once a page load. */
+/** The project that was open when the person left this page; the history entry is asked once a page load. */
 function projectBeforeLeaving(): ProjectEntry | null {
+  const under = projectUnderDocument();
+  if (under) return under;
   if (askedForProject || typeof window === "undefined") return null;
   askedForProject = true;
   return (window.history.state as { homeProject?: ProjectEntry } | null)?.homeProject ?? null;
 }
+
+/** Survey's 18px icons at the head of a phone's list, 44px under a finger. */
+const PHONE_TOOL = `${ICON_BUTTON} -my-1.5 [&_svg]:h-[18px]! [&_svg]:w-[18px]!`;
 
 /**
  * Home's Projects, built as Survey's (ProjectsFolderTree): on a desktop the
@@ -137,7 +151,7 @@ function ProjectsPanelBody({
   /** A link's ?doc=: that Survey document is marked in it. */
   initialDocumentId?: string | null;
   /** Resolves true once the document is made. `oneOfMany`: this page says how many went in. */
-  onFile?: (file: File, projectId?: string, wanted?: () => boolean, oneOfMany?: boolean) => Promise<boolean>;
+  onFile?: (file: File, projectId?: string, wanted?: () => boolean, oneOfMany?: boolean, refused?: Refused) => Promise<boolean>;
   /** A file is going up: New / Import says so and waits. */
   uploading?: boolean;
 }) {
@@ -318,6 +332,15 @@ function ProjectsPanelBody({
   ) : null;
   const emptyText = noMatch ? "No projects match your search." : null;
 
+  const openProject = useRef<ProjectEntry | null>(null);
+  useEffect(() => {
+    openProject.current = !linkedProjectId && (twoPane || drilled) ? picked : null;
+  });
+  useEffect(() => {
+    forgetProjectUnderDocument();
+    return () => keepProjectUnderDocument(openProject.current);
+  }, []);
+
   function pick(entry: ProjectEntry) {
     keepProjectForBack(entry);
     setPicked(entry);
@@ -442,9 +465,8 @@ function ProjectsPanelBody({
   const deleteReason = (entries: ProjectEntry[]) =>
     entries.map((entry) => projectActionReason(entry, "delete")).find(Boolean) ?? null;
   const rowActions = (entry: ProjectEntry): SwipeAction[] => isLooseSurveyDocuments(entry.id) ? [] : [
-    { key: "link", label: "Share", title: "Share…", icon: SELECT_ICONS.share, reason: ownerReason(entry), run: () => runProjectAction("link", [entry]) },
-    { key: "rename", label: "Rename", icon: SELECT_ICONS.rename, reason: projectActionReason(entry, "rename"), run: () => runProjectAction("rename", [entry]) },
-    { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: projectActionReason(entry, "delete"), run: () => runProjectAction("delete", [entry]) },
+    { key: "share", label: "Share", reason: ownerReason(entry), run: () => runProjectAction("link", [entry]) },
+    { key: "delete", label: "Delete", danger: true, reason: projectActionReason(entry, "delete"), run: () => runProjectAction("delete", [entry]) },
   ];
   // The one project menu of all three apps, in its order (KAL-1001).
   const projectMenu = (entry: ProjectEntry): RowMenuItem[] => [
@@ -529,6 +551,9 @@ function ProjectsPanelBody({
   ) : null;
 
   const showDetailOnPhone = drilled || Boolean(linkedProjectId);
+  const [filesToggleSlot, setFilesToggleSlot] = useState<HTMLElement | null>(null);
+  const [filesBarSlot, setFilesBarSlot] = useState<HTMLElement | null>(null);
+  const [filesPicked, setFilesPicked] = useState<number | null>(null);
   // One pane with a project open: the back gesture, Android's Back and a
   // swipe in from the left edge return to the project list, as Templates'
   // open template does and Survey's projects list does (KAL-931 P4).
@@ -557,11 +582,11 @@ function ProjectsPanelBody({
     <button type="button" className={BUTTON} onClick={showAllProjects}>All projects</button>
   );
   const documentSearch = (
-    <HomeSearchField label="Search documents" narrow compact={countInHeader} value={documentQuery} onChange={setDocumentQuery} />
+    <HomeSearchField label="Search documents" placeholder={countInHeader ? "Search files" : undefined} narrow value={documentQuery} onChange={setDocumentQuery} />
   );
   const settingsButton = !project || loose ? null : (
-    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={`${ICON_BUTTON} phone:-my-2 phone:-mr-[15px]`} onClick={() => setSettingsFor(project)}>
-      <HomeIcon name="settings" size={14} />
+    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={countInHeader ? PHONE_TOOL : ICON_BUTTON} onClick={() => setSettingsFor(project)}>
+      <HomeIcon name="settings" size={countInHeader ? 18 : 14} />
     </button>
   );
   const newInProject = project && !loose && project.role !== "viewer" && onFile ? (
@@ -573,7 +598,7 @@ function ProjectsPanelBody({
   const sendButton = (entry: ProjectEntry, app: SendApp) => {
     const reason = sendReason(entry);
     return (
-      <button key={app} type="button" className={`${BUTTON} ${reason ? "cursor-not-allowed! border-[var(--border-1)]! text-[var(--disabled-ink)]!" : ""}`} aria-disabled={reason ? true : undefined}
+      <button key={app} type="button" className={`${BUTTON} ${CARD_BUTTON} ${reason ? "cursor-not-allowed! border-[var(--border-1)]! text-[var(--disabled-ink)]!" : ""}`} aria-disabled={reason ? true : undefined}
         data-plain-states={reason ? "" : undefined} data-tip={reason ?? undefined} data-tip-side="below"
         onClick={() => reason ? toast.show({ text: reason }) : send(entry, app)}>
         <HomeIcon name={app === "plot" ? "plotApp" : "surveyApp"} size={14} />
@@ -581,6 +606,20 @@ function ProjectsPanelBody({
       </button>
     );
   };
+  const filesSelect = countInHeader && showDetailOnPhone ? {
+    toggle: filesToggleSlot,
+    bar: filesBarSlot,
+    onPicking: setFilesPicked,
+    tools: project && !loose ? (
+      <>
+        {settingsButton}
+        <button type="button" aria-label="Manage team" aria-haspopup="dialog" className={PHONE_TOOL} onClick={() => openTeam(project)}>
+          <HomeIcon name="users" size={18} />
+        </button>
+      </>
+    ) : null,
+    sends: project && !loose ? <>{sendButton(project, "survey")}{sendButton(project, "plot")}</> : null,
+  } : null;
   const canRename = project !== null && !loose && projectActionReason(project, "rename") === null;
   const nameDraft = useProjectNameDraft(canRename ? project : null, projectActions.renameTo);
 
@@ -623,11 +662,12 @@ function ProjectsPanelBody({
         <PhoneHeaderRow
           slot={phoneHeaderSlot}
           count={showDetailOnPhone
-            ? detail ? countLabel(loose ? detail.documents.length : detail.walks.length, "file") : " "
+            ? filesPicked !== null ? `${filesPicked} selected`
+              : detail ? countLabel(loose ? detail.documents.length : detail.walks.length, "file") : " "
             : listSelectMode ? `${pickedProjects.length} selected` : count}
           countTestId="projects-count"
         >
-          {showDetailOnPhone ? null : listSelectToggle}
+          {showDetailOnPhone ? <span ref={setFilesToggleSlot} className="contents" /> : listSelectToggle}
         </PhoneHeaderRow>
       ) : null}
       {/* Survey's page head: a 20px title and its count, search on the right. */}
@@ -640,9 +680,13 @@ function ProjectsPanelBody({
         )}
         {countInHeader && showDetailOnPhone ? (
           <div className={`${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS}`}>
-            {backToProjects}
-            {project ? documentSearch : null}
-            {project ? newInProject : null}
+            {filesPicked !== null ? <div ref={setFilesBarSlot} className="flex min-w-0 flex-1 items-center" /> : (
+              <>
+                {backToProjects}
+                {project ? documentSearch : null}
+                {project ? newInProject : null}
+              </>
+            )}
           </div>
         ) : countInHeader && listSelectMode ? (
           <div className={`${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS}`}>{listSelectHead}</div>
@@ -679,7 +723,7 @@ function ProjectsPanelBody({
       {shownPicker && onFile ? <NewDocumentPicker
         open={picker !== null}
         project={shownPicker.project}
-        onFile={(file, projectId) => { void onFile(file, projectId); }}
+        onFile={(file, projectId, refused) => onFile(file, projectId, undefined, false, refused)}
         onClose={() => setPicker(null)}
         userId={userId}
         existingNames={(documents ?? []).map(({ name }) => name)}
@@ -688,7 +732,7 @@ function ProjectsPanelBody({
         <ProjectListPane
           projects={shownProjects}
           loading={!list && !listFailed}
-          failed={listFailed}
+          failed={notLoaded("Could not load projects.", listFailed, listResult)}
           hiddenClass={showDetailOnPhone ? onePaneHidden : ""}
           pickedId={project?.id ?? null}
           emptyText={emptyText}
@@ -739,14 +783,24 @@ function ProjectsPanelBody({
                   a line above the name. The way back shows whenever one pane
                   shows (a phone, or a desktop window too narrow for two) or
                   a link opened this project; beside the list it hides. */}
+              {countInHeader ? (
+                // A phone's page head holds the name, the count and New /
+                // Import, so the card says none of it again, as Survey's.
+                // Settings, Team and Send stand at the head of the files.
+                loose || coverPath || description ? (
+                  <div className="flex min-w-0 shrink-0 items-center gap-3 px-2.5 pb-3 pt-[11px]" data-testid="project-detail-head">
+                    {coverPath ? <ProjectCover path={coverPath} /> : null}
+                    {loose ? <span className={PAGE_COUNT}>Your Survey documents outside a project</span> : null}
+                    {description ? <p data-project-description="" className="min-w-0 truncate text-[12px] text-[var(--ink-muted)]">{description}</p> : null}
+                  </div>
+                ) : null
+              ) : (
               <div className="@container shrink-0">
               <div className={DETAIL_HEAD} data-testid="project-detail-head">
-                {countInHeader ? null : (
-                  <nav aria-label="Breadcrumb" className={`flex shrink-0 items-center gap-2 ${linkedProjectId || !twoPane ? "" : "desk:hidden"}`}>
-                    {backToProjects}
-                    {linkedProjectId === project.id ? <span aria-current="page" className="sr-only">{project.name}</span> : null}
-                  </nav>
-                )}
+                <nav aria-label="Breadcrumb" className={`flex shrink-0 items-center gap-2 ${linkedProjectId || !twoPane ? "" : "desk:hidden"}`}>
+                  {backToProjects}
+                  {linkedProjectId === project.id ? <span aria-current="page" className="sr-only">{project.name}</span> : null}
+                </nav>
                 {/* The name keeps its whole width: where the buttons don't fit
                     beside it, they wrap under it (KAL-1001). */}
                 <div className="flex min-w-0 max-w-full flex-[999_1_auto] items-center gap-3.5 phone:basis-full">
@@ -754,18 +808,16 @@ function ProjectsPanelBody({
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <h2 className={DETAIL_TITLE} aria-label={project.name}>
-                        {canRename && !phone ? <ProjectNameField draft={nameDraft} /> : project.name}
+                        {canRename ? <ProjectNameField draft={nameDraft} /> : project.name}
                       </h2>
                       {loose ? <span className={`shrink-0 ${PAGE_COUNT}`}>Your Survey documents outside a project</span> : null}
                     </div>
                     {description ? <p data-project-description="" className="mt-0.5 truncate text-[12px] text-[var(--ink-muted)]">{description}</p> : null}
                   </div>
-                  {/* At the end of a phone's name line, so the buttons keep one line. */}
-                  {phone ? settingsButton : null}
                 </div>
                 <div className="flex min-w-0 max-w-full flex-[1_1_auto] flex-wrap items-center gap-2">
-                  {phone ? null : settingsButton}
-                  {countInHeader ? null : newInProject}
+                  {settingsButton}
+                  {newInProject}
                   {loose ? null : (
                     <>
                       {sendButton(project, "survey")}
@@ -776,18 +828,17 @@ function ProjectsPanelBody({
                       </button>
                     </>
                   )}
-                  {countInHeader ? null : (
-                    // Kept in place on the other tabs, so the heading never changes height.
-                    // Where the pane is too narrow for one row of buttons, the
-                    // search runs its width, as Survey's.
-                    <div className={`ml-auto flex min-w-0 flex-none items-center justify-end gap-2 @max-[820px]:ml-0 @max-[820px]:flex-[1_1_100%] ${tab !== "files" && !loose ? "invisible" : ""}`}>
-                      {documentSearch}
-                      {loose ? null : <ProjectViewSwitch view={view} onView={setView} />}
-                    </div>
-                  )}
+                  {/* Kept in place on the other tabs, so the heading never changes height.
+                      Where the pane is too narrow for one row of buttons, the
+                      search runs its width, as Survey's. */}
+                  <div className={`ml-auto flex min-w-0 flex-none items-center justify-end gap-2 @max-[820px]:ml-0 @max-[820px]:flex-[1_1_100%] ${tab !== "files" && !loose ? "invisible" : ""}`}>
+                    {documentSearch}
+                    {loose ? null : <ProjectViewSwitch view={view} onView={setView} />}
+                  </div>
                 </div>
               </div>
               </div>
+              )}
               <div className="project-page">
                 {loose ? null : <ProjectTabs value={tab} onChange={setTab} />}
                 <div className={loose ? "flex min-h-0 flex-1 flex-col overflow-y-auto" : "project-page__body"}>
@@ -797,11 +848,11 @@ function ProjectsPanelBody({
                     ) : tab === "activity" && !loose ? (
                       <ProjectActivity key={project.id} project={project} team={teamOf(project.id)} documents={detail?.walks ?? []} userId={userId} />
                     ) : (
-                      <div className="flex flex-1 flex-col px-3.5 py-2.5">
+                      <div className="flex flex-1 flex-col px-3.5 py-2.5 phone:px-2.5 phone:pt-1.5">
                         <ProjectDetailBody
                           project={project}
                           detail={detail}
-                          failed={detailFailed}
+                          failed={notLoaded("Could not load this project’s files.", detailFailed, detailResult)}
                           transfers={ownTransfers?.list ?? []}
                           sentFiles={sentFiles}
                           onRetrySent={() => setTransfersAttempt((value) => value + 1)}
@@ -811,6 +862,7 @@ function ProjectsPanelBody({
                           query={documentQuery}
                           onClearQuery={() => setDocumentQuery("")}
                           view={view}
+                          phoneSelect={filesSelect}
                           uploading={uploading}
                           onNew={project.role !== "viewer" && onFile ? () => setPicker({ project }) : undefined}
                           userId={userId}
@@ -828,7 +880,7 @@ function ProjectsPanelBody({
                       </div>
                     )}
                   </div>
-                  {loose ? null : <ProjectTeamColumn team={teamOf(project.id)} userId={userId} failed={teamFailed} onRetry={reloadTeams} />}
+                  {loose || countInHeader ? null : <ProjectTeamColumn team={teamOf(project.id)} userId={userId} failed={teamFailed} onRetry={reloadTeams} />}
                 </div>
               </div>
             </>
@@ -842,12 +894,12 @@ function ProjectsPanelBody({
                   <Link href="/" className={BUTTON} data-state-control>Go to Home</Link>
                 </div>
               ) : (
-                <div role="alert" className="flex items-center gap-3">
-                  <p className={PAGE_COUNT}>Could not load this project.</p>
-                  <button type="button" className={BUTTON} onClick={() => {
+                <div role="alert" className="grid justify-items-start gap-2">
+                  <p className={PAGE_COUNT}>{notLoaded("Could not load this project.", detailFailed, detailResult)}</p>
+                  <TryAgainButton className={BUTTON} onAgain={() => {
                     setDetailResult(null);
                     setDetailAttempt((value) => value + 1);
-                  }}>Try again</button>
+                  }} />
                 </div>
               )}
             </div>

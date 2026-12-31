@@ -16,10 +16,10 @@ export const NOT_KEPT = "This browser would not keep the file. Free some space, 
 export const NOT_READ = "Walkthru couldn’t read that file. Try again.";
 
 /** What the no-account Home takes: a PDF, and what Walkthru can turn into one, as Survey does (KAL-1016). */
-export const DEVICE_PLAN_ACCEPT = "application/pdf,.pdf,.vsdx,.jpg,.jpeg,.png,.webp,.heic,.heif";
+export const DEVICE_PLAN_ACCEPT = "application/pdf,.pdf,.vsdx,.xlsx,.xlsm,.jpg,.jpeg,.png,.webp,.heic,.heif";
 
 export function isPlanPick(file: Pick<File, "name" | "type">): boolean {
-  return file.type === "application/pdf" || /\.(pdf|vsdx|jpe?g|png|webp|heic|heif)$/i.test(file.name);
+  return file.type === "application/pdf" || /\.(pdf|vsdx|xls[xm]|jpe?g|png|webp|heic|heif)$/i.test(file.name);
 }
 
 /** The picked plan as a PDF, the one kind this device keeps. A PDF comes back untouched. */
@@ -27,6 +27,15 @@ export async function planAsPdf(picked: File): Promise<{ file: File } | { error:
   if (picked.size === 0) return { error: EMPTY_FILE };
   if (picked.type === "application/pdf" || /\.pdf$/i.test(picked.name)) return { file: picked };
   if (picked.size > DEVICE_WALKTHROUGH_MAX_BYTES) return { error: `This file is over ${MAX_MB} MB, the most this browser keeps in one file.` };
+  if (/\.xls[xm]$/i.test(picked.name)) {
+    try {
+      const { excelReferencePdf } = await import("@/lib/excel-reference-pdf");
+      return { file: await excelReferencePdf(picked) };
+    } catch (error) {
+      // Its own words are about the workbook.
+      return { error: error instanceof Error && /workbook/i.test(error.message) ? error.message : NOT_READ };
+    }
+  }
   try {
     const { planToStore } = await import("@/lib/plan-to-store");
     const plan = await planToStore(picked);
@@ -44,8 +53,8 @@ export async function planAsPdf(picked: File): Promise<{ file: File } | { error:
 export function skippedFilesText(skipped: readonly Pick<File, "name">[]): string | null {
   if (skipped.length === 0) return null;
   return skipped.length === 1
-    ? `Only PDFs, photos and Visio drawings can be added. “${skipped[0].name}” was skipped.`
-    : `Only PDFs, photos and Visio drawings can be added. ${skipped.length} files were skipped.`;
+    ? `Only PDFs, photos, Excel workbooks and Visio drawings can be added. “${skipped[0].name}” was skipped.`
+    : `Only PDFs, photos, Excel workbooks and Visio drawings can be added. ${skipped.length} files were skipped.`;
 }
 
 /** Why pdf.js refused the file, or null when the trouble says nothing about

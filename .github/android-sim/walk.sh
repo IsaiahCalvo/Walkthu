@@ -10,6 +10,9 @@ adb shell settings put global hide_error_dialogs 1
 # own "Try out your stylus" card, once, in place of the keyboard.
 adb shell settings put secure stylus_handwriting_enabled 0
 adb shell settings put secure show_ime_with_hard_keyboard 1
+# One of the phones is set to large text, as many people have it: the app's
+# words, and the words on a plan, must keep their size.
+[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 35 ] && adb shell settings put system font_scale 1.3
 adb shell cmd uimode night no > /dev/null; adb shell cmd uimode night yes > /dev/null
 # The phone reaches the machine's servers at its own 127.0.0.1.
 # A test phone that drops off for a second forgets this, so ask again each time.
@@ -81,8 +84,8 @@ if [ "${on_page:-0}" -lt $want ]; then failed="$failed 6-photos-on-page"; fi
 # Every tool of the web app with a finger, on the plan the flows above left open.
 # The page is the same one in Expo Go and in the installed app.
 if [[ "$APP" = host.exp.exponent && "$failed" != *1-sign-in* ]]; then
-  # Twice, as the flows above: a phone that drops off right after `join` has lost
-  # the way to the machine's servers, and the app says it can't open.
+  # Two tries, as each flow above: a phone that drops its line to this machine
+  # says "Couldn't open Walkthru", and only join gives the line back.
   for try in 1 2; do
     join
     fresh

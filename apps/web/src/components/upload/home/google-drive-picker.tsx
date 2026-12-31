@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { DIALOG_HEAD, DIALOG_NATIVE, DIALOG_TITLE } from "@/components/dialog-look";
+import { TryAgainButton } from "@/components/try-again-button";
 import { createClient } from "@/utils/supabase/client";
+import { useBackLayer } from "@/lib/back-layer";
 import { useTabKeptIn } from "@/lib/dialog-focus";
 import { GoogleDriveSaveError, googleDriveToken, listGooglePdfs, openGooglePdf, signInCode, type GoogleDriveToken, type GooglePdf } from "@/lib/google-drive";
 import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microsoft-drive";
@@ -118,6 +120,8 @@ export function GoogleDrivePicker({ disabled, onSignIn, onPicked, onPickerVisibi
     trigger.current?.focus();
   }
 
+  useBackLayer(open, close);
+
   function failure(error: unknown, signal: AbortSignal) {
     if (signal.aborted) return;
     if (error instanceof GoogleDriveSaveError && error.code) {
@@ -134,7 +138,10 @@ export function GoogleDrivePicker({ disabled, onSignIn, onPicked, onPickerVisibi
     setBusy("Downloading PDF…");
     try {
       const pdf = await openGooglePdf(createClient(), file);
-      if (!signal.aborted) onPicked(pdf);
+      if (signal.aborted) return;
+      // Back to New / Import, which says how the file is doing.
+      close();
+      onPicked(pdf);
     } catch (error) {
       failure(error, signal);
     }
@@ -261,9 +268,9 @@ export function GoogleDrivePicker({ disabled, onSignIn, onPicked, onPickerVisibi
             {busy && <p role="status" className={files?.length ? `${PAGE_COUNT} border-t border-[var(--rule)] px-[18px] py-2` : "my-auto px-[18px] text-center text-[13px] text-[var(--ink-muted)]"}>{busy}</p>}
             {error && <div className={files?.length ? "border-t border-[var(--rule)] px-[18px] py-2" : "my-auto px-[18px] text-center"}>
               <p role="alert" className="text-[13px]">{error}</p>
-              {!files && <button type="button" className={`mt-4 ${needsSignIn ? BUTTON_PRIMARY : BUTTON}`} onClick={() => launch(needsSignIn)}>
-                {needsSignIn ? "Connect Google Drive" : "Try again"}
-              </button>}
+              {files ? null : needsSignIn
+                ? <button type="button" className={`mt-4 ${BUTTON_PRIMARY}`} onClick={() => launch(true)}>Connect Google Drive</button>
+                : <TryAgainButton className={`mt-4 ${BUTTON}`} onAgain={() => launch(false)} />}
             </div>}
             {files && !files.length && !busy && !error && <p className="my-auto px-[18px] text-center text-[13px] text-[var(--ink-muted)]">No PDFs shared with this app yet.</p>}
           </div>

@@ -30,7 +30,7 @@ export function MeasurePageSize({ scope, pageIndex, sourcePageIndex, onResult }:
   }, []);
   return <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
     style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}>
-    <WebView<object> ref={web} source={{ uri: editor.href }} originWhitelist={[editor.origin]}
+    <WebView<object> ref={web} textZoom={100} source={{ uri: editor.href }} originWhitelist={[editor.origin]}
       onShouldStartLoadWithRequest={request => trusted(request.url)}
       onError={() => finish()} onHttpError={() => finish()} onContentProcessDidTerminate={() => finish()}
       onMessage={({ nativeEvent }) => {

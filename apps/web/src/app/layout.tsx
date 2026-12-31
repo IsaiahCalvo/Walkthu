@@ -7,6 +7,7 @@ import DevLogger from "@/components/dev/dev-logger";
 import { CrashReporter } from "@/components/crash/crash-reporter";
 import { FocusRingSource } from "@/components/focus-ring-source";
 import { KeepOnScreen } from "@/components/keep-on-screen";
+import { OwnContextMenu } from "@/components/own-context-menu";
 import { TooltipHost } from "@/components/tooltip-host";
 import { NightlyBrand } from "@/components/nightly/nightly-brand";
 import { NightlyGate } from "@/components/nightly/nightly-gate";
@@ -92,6 +93,7 @@ export default async function RootLayout({
         <FocusRingSource />
         <KeepOnScreen />
         <TooltipHost />
+        <OwnContextMenu />
         {isNightly ? <NightlyBrand /> : null}
         {process.env.NODE_ENV === "development" || user?.accountPlan === "developer" ? (
           <DevLogger />

@@ -270,7 +270,7 @@ export function menuAtButton(button: HTMLElement, touch: boolean, width = ROW_ME
  * .hub-icon-btn, 44px for a finger, quiet ink that brightens on hover while
  * the glyph grows to 112% (88% on a press), never a plate. */
 export const ROW_MORE_BUTTON =
-  "home-icon-btn inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11";
+  "touch-hit home-icon-btn inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] phone:h-11 phone:w-11";
 
 /** The ⋯ button at a row's right end: 24px, 44px for a finger. */
 export function RowMoreButton({
@@ -313,7 +313,9 @@ export function RowMoreButton({
         else onOpen?.(menuAtButton(event.currentTarget, touch.current));
       }}
       data-menu-opener={menuId}
-      className={`${ROW_MORE_BUTTON} ${className}`}
+      // `relative` holds the wider touch area; a caller that places the dots
+      // itself (`absolute`) must not be overruled by it.
+      className={`${ROW_MORE_BUTTON} ${/\babsolute\b/.test(className) ? "" : "relative "}${className}`}
     >
       <MoreDots />
     </button>

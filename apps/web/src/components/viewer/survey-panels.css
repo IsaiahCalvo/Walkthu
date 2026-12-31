@@ -9,6 +9,11 @@
   color: var(--text-2);
   line-height: normal;
 }
+/* History (its look is Survey's own sheet) sits outside .survey-panel. */
+.dh-panel { line-height: normal; }
+/* Its outline of a mark lies over the page and under the pinned bar (75) and
+   the rails (50); Survey's own numbers for those are in the thousands. */
+body #document-history-overlay { z-index: 45; }
 .survey-panel ::placeholder { color: var(--text-3); opacity: 1; }
 .survey-panel button:is(:disabled, [aria-disabled="true"]) {
   color: var(--disabled-ink) !important;
@@ -32,10 +37,13 @@
 .survey-panel .layers-row.is-active:has(> .layers-row__select:active) { background: var(--pressed-2); }
 /* The marks for picked words paint their own hover. */
 .text-selection-action-bar__button { --state-fill-hover: transparent; }
-.app-trash-icon { color: var(--danger); }
-:is([disabled], [aria-disabled="true"]) .app-trash-icon { color: var(--disabled-ink); }
 .survey-panel .button-group { background: var(--surface-2); }
 .survey-panel .layers-panel .layers-panel__focus-switch { min-height: 40px; padding: 2px 4px; }
+.mobile-pdf-sheet .layers-panel .layers-panel__focus-switch { padding-inline: 0; }
+/* The Annotations list's fields on a phone, at Survey's sizes: the words you
+   type at 16px, as every phone field, and the filters at the rows' size. */
+.mobile-pdf-sheet .markups-panel__search input { font-size: 16px; }
+.mobile-pdf-sheet .markups-panel__author .pill-select--field.pill-select--sm > button { height: 40px; min-height: 40px; font-size: 14px; }
 
 /* A row's right-click menu. */
 .hub-menu {
@@ -183,6 +191,13 @@
 }
 
 /* A panel header's icons: the glyph grows on hover, tightens on press. */
+/* History's count and search in the title row (Survey's styles.css): the glyph
+   in the other head icons' ink, and the search field takes the free width. */
+.survey-panel-head > div:has(.dh-headrow), .survey-panel-head div:has(> .dh-headrow) { flex: 1 1 auto; }
+.survey-panel-head .dh-headrow { flex: 1 1 auto; min-width: 0; gap: 6px; }
+.survey-panel-head .dh-count { flex: 0 1 auto; }
+.survey-panel-head .dh-ib { color: var(--text-2); }
+.survey-panel-head .dh-ib[aria-pressed="true"] { color: var(--text-1); }
 .section-icon-btn > svg { transition: scale 120ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .section-icon-btn:not(:disabled):hover { background-color: transparent !important; color: var(--text-1); }
@@ -560,6 +575,33 @@
 .markups-panel__block {
   content-visibility: auto;
   overflow-clip-margin: 4px;
+}
+
+/* A phone on its side, or the keyboard up on a small one: the search, the
+   choices and the counts took the whole drawer, so Annotations showed no row at
+   all and History showed one. The panel scrolls as one piece there, and its
+   list takes the height its rows need. */
+@media (max-height: 499px) {
+  .mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) > * { flex: none; }
+  .mobile-pdf-sheet .search-drawer .survey-panel { height: auto; }
+  .mobile-pdf-sheet :is(.markups-panel__list, .mark-library__body, .mobile-search-panel__results, .dh-body) {
+    min-height: auto;
+    overflow: visible;
+  }
+}
+html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) > * { flex: none; }
+html[data-keyboard-open="true"] .mobile-pdf-sheet .search-drawer .survey-panel { height: auto; }
+html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel__list, .mark-library__body, .mobile-search-panel__results, .dh-body) {
+  min-height: auto;
+  overflow: visible;
 }
 
 /* A field drop-down's list, in the field's own type (Survey's ValueSelect.css). */

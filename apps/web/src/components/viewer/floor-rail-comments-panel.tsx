@@ -593,7 +593,8 @@ export function CommentsPanel({
 
   const newButton = !canWrite || draft || !activeEntry ? null : headActionsHost && !phone ? (
     createPortal(<SectionIconButton action="add" icon={undefined} word={undefined} tooltip={undefined} label="Page comment" data-comment-new="" onClick={newPageComment} />, headActionsHost)
-  ) : (
+  ) : threads.length === 0 && status === "ready" ? null : (
+    // The empty list has its own button for this, so a phone never shows two.
     <button type="button" className="comments-text-btn comments-new" data-comment-new="" onClick={newPageComment}>
       <Glyph name="plus" size={14} /> Page comment
     </button>
@@ -746,7 +747,7 @@ export function CommentsPanel({
           <div className="comments-empty">
             No comments yet.{canWrite ? " Pick a mark and press Comment." : ""}
             {canWrite && activeEntry ? (
-              <button type="button" className="hub-btn panel-empty__btn dialog-touch-pad" onClick={newPageComment}>
+              <button type="button" className="hub-btn panel-empty__btn dialog-touch-pad" data-comment-new="" onClick={newPageComment}>
                 Comment on this page
               </button>
             ) : null}

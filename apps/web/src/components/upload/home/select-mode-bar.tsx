@@ -50,7 +50,7 @@ const ROW_BAR_BUTTON =
 
 /** The desktop ⋯ is Survey's .hub-icon-btn: a quiet 24px box, a 14px glyph. */
 const MORE_BUTTON =
-  "home-icon-btn inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] pointer-coarse:h-11 pointer-coarse:w-11 [&_svg]:h-[14px] [&_svg]:w-[14px]";
+  "touch-hit relative home-icon-btn inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] phone:h-11 phone:w-11 [&_svg]:h-[14px] [&_svg]:w-[14px]";
 
 /** On a phone this many actions show; the rest fold into More, so the bar
  * never scrolls sideways (Survey's "⋯ More actions"). */
@@ -234,7 +234,7 @@ export function SelectModeBar({
  * for a finger, a 16px glyph (18px on a phone) that grows under the mouse with
  * no plate behind it. Goes with data-plain-states. */
 export const SECTION_ICON_BUTTON =
-  "home-count-btn inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:min-h-[44px] pointer-coarse:w-11 phone:h-11 phone:min-h-[44px] phone:w-11 phone:[&_svg]:h-[18px] phone:[&_svg]:w-[18px] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)]";
+  "touch-hit relative home-count-btn inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] [&_svg]:h-4 [&_svg]:w-4 phone:h-11 phone:min-h-[44px] phone:w-11 phone:[&_svg]:h-[18px] phone:[&_svg]:w-[18px] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)]";
 
 /** The count row's Select (Survey's .mobile-header-select-button on the
  * count row, hub.css): a 24px box centred on the count's line with Survey's
@@ -242,7 +242,7 @@ export const SECTION_ICON_BUTTON =
  * (92% on a press), never a plate. A finger gets 44px round it without
  * moving the row. */
 const COUNT_SELECT_BUTTON =
-  "home-count-btn relative inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] [&>svg]:h-4 [&>svg]:w-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 phone:min-h-[44px] phone:min-w-[44px] phone:[&>svg]:h-[18px] phone:[&>svg]:w-[18px]";
+  "home-count-btn relative inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] [&>svg]:h-4 [&>svg]:w-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 phone:after:inset-0! phone:min-h-[44px] phone:min-w-[44px] phone:[&>svg]:h-[18px] phone:[&>svg]:w-[18px]";
 
 /** Select, and Done in its place while Select mode is on. `look="icon"` is
  * Survey's section-head toggle (Templates, its Categories): listChecks, and
@@ -350,7 +350,7 @@ export function SelectAllBox({
       data-plain-states=""
       disabled={total === 0}
       onClick={onToggleAll}
-      className="group inline-flex h-7 w-7 items-center justify-center rounded-[6px] pointer-coarse:h-11 pointer-coarse:w-11"
+      className="touch-hit relative group inline-flex h-7 w-7 items-center justify-center rounded-[6px] phone:h-11 phone:w-11"
     >
       <SelectCheckbox checked={state === "true"} mixed={state === "mixed"} />
     </button>

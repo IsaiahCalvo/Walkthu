@@ -19,7 +19,7 @@ import { PhoneHeaderRow } from "./phone-header";
 import { readMyCompany } from "./project-data";
 
 const NOTHING: LibraryState = { entries: [], outbox: [], company: null, serverRows: [], status: "idle", error: "" };
-const ROW = "group/row flex min-h-10 items-center gap-2 border-b border-[var(--rule)] py-1 pl-3.5 pr-2 transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] desk:hover:bg-[var(--bg-elev-2)] phone:py-0 pointer-coarse:py-0";
+const ROW = "group/row flex min-h-10 items-center gap-2 border-b border-[var(--rule)] py-1 pl-3.5 pr-2 transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] desk:hover:bg-[var(--bg-elev-2)] phone:py-0";
 
 /**
  * Library: My library, and the Company library once the person is in a
@@ -169,7 +169,7 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
         <div className={`${PAGE_CARD} overflow-hidden`} data-testid="library-card">
           <div className="flex items-center justify-between pb-0.5 pl-3.5 pr-2 pt-2.5">
             <h2 className={LABEL}>Categories<span className={`ml-1.5 font-normal tabular-nums ${PAGE_COUNT}`}>{unread ? null : outline.length}</span></h2>
-            <button type="button" aria-label="Add Category" data-tip="Add Category" data-tip-side="below" className={`${ICON_BUTTON} phone:-my-0.5 pointer-coarse:-my-0.5 [&_svg]:h-4! [&_svg]:w-4!`} onClick={() => field.current?.focus()}>
+            <button type="button" aria-label="Add Category" data-tip="Add Category" data-tip-side="below" className={`${ICON_BUTTON} phone:-my-0.5 [&_svg]:h-4! [&_svg]:w-4!`} onClick={() => field.current?.focus()}>
               <HomeIcon name="plus" size={16} />
             </button>
           </div>
@@ -187,7 +187,7 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
               placeholder="New Category, such as Camera"
               aria-label={`New Category in ${LIBRARY_WORDS[scope]}`}
               maxLength={120}
-              className={`h-7 min-w-0 flex-1 rounded-[6px] bg-[var(--paper-deep)] px-2.5 text-[13px] pointer-coarse:h-11 phone:h-11 phone:text-[16px] ${FIELD}`}
+              className={`h-7 min-w-0 flex-1 rounded-[6px] bg-[var(--paper-deep)] px-2.5 text-[13px] phone:h-11 phone:text-[16px] ${FIELD}`}
             />
             <button type="submit" className={buttonClass("primary")} disabled={!newName.trim()}>Add</button>
           </form>

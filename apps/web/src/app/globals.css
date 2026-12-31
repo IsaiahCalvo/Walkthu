@@ -520,6 +520,10 @@ html[data-theme="light"] {
 .viewer-editorial textarea,
 .viewer-editorial select {
   font-family: var(--viewer-font-sans) !important;
+}
+
+/* Settings opens over a walk too, and keeps Survey's spacing of its headings. */
+.viewer-editorial :not(:where(.pdfjsTextLayer *, [data-own-letter-spacing] *)) {
   letter-spacing: 0 !important;
 }
 
@@ -528,6 +532,15 @@ html[data-theme="light"] {
 .viewer-editorial [data-mark-font] {
   font-family: var(--mark-font) !important;
   letter-spacing: var(--mark-letter-spacing, 0) !important;
+}
+
+/* The settings in the bars: Survey's own spacing (styles.css). */
+.viewer-editorial .chrome-pill,
+.viewer-editorial .chrome-pill * {
+  letter-spacing: -0.01em !important;
+}
+.viewer-editorial .chrome-text-toggle--aa {
+  letter-spacing: -0.02em !important;
 }
 
 .viewer-editorial .font-mono {
@@ -930,6 +943,8 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
 
 
 @layer base {
+  /* The words in an empty field: one quiet ink, as Survey's. */
+  ::placeholder { color: var(--text-muted); opacity: 1; }
   /* Chrome words (labels, headings, buttons, rows) are not text to select:
      a drag or a double click must not paint them blue. Fields, notes,
      transcripts and anything marked data-selectable stay selectable. */
@@ -1059,7 +1074,7 @@ html[data-focus-ring="pointer"]
         [type="file"]
       )
   ) {
-  outline: none;
+  outline: none !important;
 }
 
 /* A text field or drop-down reached with Tab shows the same 2px ring as
@@ -1143,6 +1158,11 @@ html[data-focus-ring="keyboard"]
      dark words on a coral fill in dark mode. */
   color: var(--on-accent, #131315);
 }
+
+/* Every trash can is red, as Survey's: on a bar, in a menu, on a row. One that
+   can't be used is as quiet as its button (ui/suite-icon.tsx names it). */
+.app-trash-icon { color: var(--danger); }
+:is([disabled], [aria-disabled="true"]) .app-trash-icon { color: var(--disabled-ink); }
 
 /* A coloured button that drops its fill when disabled (buttonClass in
    home-control-classes.ts: Save changes in Settings) takes the disabled ink.
@@ -2093,7 +2113,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   /* A window stands clear of the clock, the camera and the home bar, and
-     scrolls when it is taller than that. Export PDF fills the screen and keeps
+     scrolls when it is taller than that. Export PDF is a sheet and keeps
      its own margins. */
   .dialog-scrim:not(:has(> .xpdf-card)) {
     padding: max(16px, calc(8px + var(--app-safe-top))) max(16px, var(--app-safe-right)) max(16px, calc(8px + var(--app-safe-bottom))) max(16px, var(--app-safe-left));
@@ -2408,6 +2428,8 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data
 @media (pointer: coarse) {
   .home-tag-popover__field { height: 44px; }
   .home-tag-popover__field input { align-self: stretch; height: auto; font-size: 16px; }
+  /* 16px words stop the phone zooming in; the hint fits its box at 14px. */
+  .home-tag-popover__field input::placeholder { font-size: 14px; }
   .home-tag-popover__chips { gap: 8px; }
   .home-tag-chip.is-toggle { height: 44px; padding: 0 14px; font-size: 13px; border-radius: var(--radius-pill); }
 }
@@ -2876,36 +2898,6 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data
 .home-mid-name { min-width: 0; flex-wrap: wrap; align-items: baseline; overflow: hidden; }
 .home-mid-name__head { min-width: 0; max-width: 100%; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
 .home-mid-name__tail { min-width: 0; flex: 0 0 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
-
-/* Survey's swipe row (components/SwipeActionsRow.css, KAL-907 round 5): one
-   solid block per side, 76px when it sits open; Delete is the danger fill,
-   the other a solid ink block. Blocks paint only while the row is moved. */
-.swipe-row { position: relative; overflow: visible; touch-action: pan-y; overscroll-behavior-x: contain; }
-.swipe-row[data-swipe-revealed] { overflow: hidden; overflow: clip; }
-.swipe-row__layer {
-  position: absolute; inset: 0; width: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; display: none;
-  background: color-mix(in srgb, var(--text-1) 78%, var(--surface-2)); color: var(--surface-1); font: inherit; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.swipe-row__layer.is-danger { background: var(--danger-fill); color: var(--on-destructive, #fff); }
-.swipe-row[data-swipe-revealed][data-swipe-side="leading"] > .contents > .swipe-row__layer[data-side="leading"],
-.swipe-row[data-swipe-revealed][data-swipe-side="trailing"] > .contents > .swipe-row__layer[data-side="trailing"] { display: block; }
-.swipe-row__layer:focus { outline: none; }
-.swipe-row__layer:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
-.swipe-row__glyph {
-  position: absolute; top: 0; bottom: 0; width: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; pointer-events: none;
-  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.swipe-row__layer[data-side="leading"] .swipe-row__glyph { left: 0; }
-.swipe-row__layer[data-side="trailing"] .swipe-row__glyph { right: 0; }
-.swipe-row__icon { display: grid; place-items: center; }
-.swipe-row__icon svg { width: 18px; height: 18px; }
-.swipe-row__label { font-size: 11px; font-weight: 500; line-height: 1.2; white-space: nowrap; }
-.swipe-row__content { position: relative; }
-.swipe-row[data-swipe-revealed] > .swipe-row__content { z-index: 10; background: var(--swipe-row-bg, var(--paper)); border-radius: inherit; }
-.swipe-row[data-swipe-revealed] > .swipe-row__content { user-select: none; -webkit-user-select: none; }
-@media (prefers-reduced-motion: reduce) { .swipe-row__glyph { transition: none; } }
-[data-home-list] > .swipe-row { border-radius: 8px; --swipe-row-bg: var(--surface-2); }
 
 /* Survey's phone Details sheet (hub.css .documents-mobile-detail-*,
    KAL-907 round 5). */

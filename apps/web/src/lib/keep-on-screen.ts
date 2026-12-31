@@ -94,9 +94,11 @@ export function placeMenuAtPoint({
 }): { left: number; top: number; maxHeight: number } {
   const maxHeight = Math.max(0, viewport.height - edge * 2);
   const h = Math.min(height, maxHeight);
-  let left = x + width <= viewport.width - edge ? x : x - width;
+  // It flips only to a side with room for all of it; else it slides the least
+  // it must (Survey's placeAnchoredMenu).
+  let left = x + width > viewport.width - edge && x - width >= edge ? x - width : x;
   left = Math.max(edge, Math.min(left, viewport.width - edge - width));
-  let top = y + h <= viewport.height - edge ? y : y - h;
+  let top = y + h > viewport.height - edge && y - h >= edge ? y - h : y;
   top = Math.max(edge, Math.min(top, viewport.height - edge - h));
   return { left, top, maxHeight };
 }

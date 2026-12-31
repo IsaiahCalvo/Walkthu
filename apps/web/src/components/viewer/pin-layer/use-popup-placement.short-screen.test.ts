@@ -86,4 +86,9 @@ describe("Node pop-up on a short screen", () => {
     expect(POPUP_CARD_STAGE_CLASS.full).toContain("flex-col");
     expect(POPUP_BODY_CLASS).toContain("min-h-0");
   });
+
+  it("scrolls the capped card under a finger at any height, so nothing in it is out of reach (KAL-1018)", () => {
+    expect(POPUP_CARD_STAGE_CLASS.full).toContain("pointer-coarse:overflow-y-auto");
+    expect(POPUP_BODY_CLASS).toContain("pointer-coarse:shrink-0");
+  });
 });

@@ -2,6 +2,10 @@
 // in the browser, and the sign-in server sends the person back with a one-time
 // code (PKCE flow): to walkthrough://auth-callback in the installed app, or to
 // exp://<host>/--/auth-callback inside Expo Go (expo-linking's createURL).
+//
+// From accounts.kalvoe.com the person comes back with the provider's signed
+// answer instead of a code (KAL-1075), so the sign-in server's own address is
+// never on the way. Only this app holds the number that answer needs.
 
 import { PUBLIC_DEFAULTS } from "@/lib/publicDefaults";
 
@@ -28,8 +32,23 @@ export function kalvoeSignInStart(address: string): string {
   return address.startsWith(start) ? address.replace(SIGN_IN_SERVER, "https://accounts.kalvoe.com") : address;
 }
 
+export type SignedAnswerRequest = { provider: MobileOAuthProvider; state: string; nonce: string };
+
+/**
+ * Asks accounts.kalvoe.com for the provider's signed answer. `nonce` is a
+ * one-time number that stays in the app; `nonceHash` is its SHA-256 in hex.
+ * Survey carries the same rule in src/utils/appSignIn.js. An answer with a
+ * code, the older way, can still come back.
+ */
+export function askForSignedAnswer(start: string, state: string, nonceHash: string): string {
+  const url = kalvoeSignInStart(start);
+  // Only Kal Voe's own page knows how; a local stack answers with a code.
+  return url === start ? start : `${url}&app_state=${state}&app_nonce=${nonceHash}`;
+}
+
 export type AuthCallback =
   | { kind: "code"; code: string }
+  | { kind: "signed"; token: string; state: string }
   | { kind: "error"; message: string }
   | null;
 
@@ -44,6 +63,8 @@ export function parseAuthCallback(
   const params = new URLSearchParams(rest.replace(/^[/?#]+/, "").replace(/#/g, "&"));
   const error = params.get("error_description") ?? params.get("error");
   if (error) return { kind: "error", message: error.replace(/\+/g, " ") };
+  const token = params.get("id_token");
+  if (token) return { kind: "signed", token, state: params.get("state") ?? "" };
   const code = params.get("code");
   return code ? { kind: "code", code } : null;
 }

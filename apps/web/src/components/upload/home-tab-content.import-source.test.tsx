@@ -105,9 +105,15 @@ it("offers only the web file picker, waits for a file and routes it through the 
   fireEvent.change(input, { target: { files: [] } });
   expect(mocks.upload).not.toHaveBeenCalled();
   const file = new File(["synthetic"], "Plan.pdf", { type: "application/pdf" });
+  let answer = (_result: unknown) => {};
+  mocks.upload.mockReturnValue(new Promise((done) => { answer = done; }));
   fireEvent.change(input, { target: { files: [file] } });
   expect(mocks.upload.mock.calls[0][0].file).toBe(file);
-  // It fades out on the dialog exit time, then goes.
+  // It waits for the file, says why one is refused (KAL-1067), and goes once one is in.
+  answer({ ok: false, reason: "This file is empty.", code: "empty" });
+  expect((await screen.findByRole("alert")).textContent).toBe("This file is empty.");
+  mocks.upload.mockResolvedValue({ ok: true, walkthroughId: "walk", floorId: "floor" });
+  fireEvent.change(input, { target: { files: [file] } });
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 

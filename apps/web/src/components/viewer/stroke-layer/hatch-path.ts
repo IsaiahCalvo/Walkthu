@@ -1,5 +1,6 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
-import { canHoldHatch, hatchSegments } from "@/lib/markup-geometry/hatch";
+import { canHoldHatch } from "@/lib/markup-geometry/hatch";
+import { hatchSegments, strokeHatchShape } from "@/lib/markup-geometry/hatch-lines";
 
 type Segment = ReturnType<typeof hatchSegments>[number];
 
@@ -11,7 +12,7 @@ const cache = new WeakMap<object, { key: string; segments: Segment[] }>();
  * (an outline now) drops its hatch, as Survey's does.
  */
 export function strokeHatchSegments(
-  stroke: Pick<AnnotationStroke, "shape" | "geometry" | "points" | "measure">,
+  stroke: Pick<AnnotationStroke, "shape" | "geometry" | "points" | "measure" | "widthPx" | "lineStyle" | "rotationDeg">,
   widthPt: number,
   heightPt: number,
 ): Segment[] {
@@ -23,7 +24,7 @@ export function strokeHatchSegments(
   const key = `${pattern}:${widthPt}:${heightPt}`;
   const hit = cache.get(stroke);
   if (hit?.key === key) return hit.segments;
-  const segments = hatchSegments(ring, pattern, widthPt, heightPt);
+  const segments = hatchSegments(ring, pattern, widthPt, heightPt, strokeHatchShape(stroke));
   cache.set(stroke, { key, segments });
   return segments;
 }

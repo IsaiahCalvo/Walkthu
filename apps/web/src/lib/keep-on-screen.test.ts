@@ -35,6 +35,10 @@ describe("placeMenuAtPoint", () => {
     expect(placeMenuAtPoint({ x: 1200, y: 560, width: 200, height: 170, viewport })).toEqual({ left: 1000, top: 390, maxHeight: 584 });
   });
 
+  it("slides up from the pointer when it fits neither above nor below", () => {
+    expect(placeMenuAtPoint({ x: 100, y: 300, width: 200, height: 400, viewport })).toEqual({ left: 100, top: 192, maxHeight: 584 });
+  });
+
   it("pins a menu taller than the window to the top edge", () => {
     expect(placeMenuAtPoint({ x: 100, y: 300, width: 200, height: 900, viewport })).toEqual({ left: 100, top: 8, maxHeight: 584 });
   });

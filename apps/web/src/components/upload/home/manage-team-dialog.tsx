@@ -1,5 +1,6 @@
 "use client";
 
+import { TryAgainButton } from "@/components/try-again-button";
 import { matchesSearch } from "@/lib/search-match";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DIALOG_FOOT, buttonClass } from "@/components/dialog-look";
@@ -282,7 +283,7 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
               aria-label="Find a teammate"
               placeholder="Find a teammate…"
               onChange={(event) => setSearch(event.target.value)}
-              className={`h-7 w-full min-w-0 rounded-[6px] bg-[var(--paper-deep)] pl-[30px] pr-2 text-[12px] pointer-coarse:h-11 phone:text-[16px] ${FIELD}`}
+              className={`h-7 w-full min-w-0 rounded-[6px] bg-[var(--paper-deep)] pl-[30px] pr-2 text-[12px] phone:h-11 phone:text-[16px] ${FIELD}`}
             />
           </label>
           {picking ? (
@@ -304,12 +305,12 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
           <span />{head("name", "Users")}{head("role", "Role")}{head("added", "Added")}<span />
         </div>
         {/* The note under the list takes the list's empty room, so the window stays put. */}
-        <div className="flex min-h-[min(172px,30vh)] flex-1 flex-col">
+        <div className="flex min-h-[min(172px,calc(50vh-104px))] flex-1 flex-col">
         <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-3 pt-1.5" role="list" aria-label="Project members" aria-busy={!team && !loadFailed}>
           {loadFailed && !team ? (
             <div role="alert" className="flex flex-col items-start gap-2 px-2.5 py-[18px] text-[12px] text-[var(--ink-muted)]">
               <p>{loadFailed}</p>
-              <button type="button" className={buttonClass("ghost")} onClick={reload}>Try again</button>
+              <TryAgainButton className={buttonClass("ghost")} onAgain={reload} />
             </div>
           ) : !team ? <p role="status" className="px-2.5 py-[18px] text-[12px] text-[var(--ink-muted)]">Loading team…</p> : null}
           {shown.map((member) => {
@@ -332,7 +333,7 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
                       onOpen={(at) => openMenu({ member }, at)} />
                   ) : member.creator ? null : (
                     <button type="button" role="checkbox" aria-checked={picks.has(member.userId)} aria-label={`Select ${name}`}
-                      className="group grid h-6 w-6 cursor-pointer place-items-center rounded-[6px] pointer-coarse:h-11 pointer-coarse:w-11"
+                      className="touch-hit relative group grid h-6 w-6 cursor-pointer place-items-center rounded-[6px] phone:h-11 phone:w-11"
                       onClick={() => setPicks((was) => was.has(member.userId) ? new Set([...was].filter((id) => id !== member.userId)) : new Set([...was, member.userId]))}
                     ><SelectCheckbox checked={picks.has(member.userId)} /></button>
                   )}

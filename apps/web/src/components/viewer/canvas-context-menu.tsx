@@ -147,6 +147,16 @@ function MenuRows({
  * rows sit in submenus that open beside their row and flip the same way.
  * Taller than the window, it scrolls (KAL-793).
  */
+/** A menu that scrolls ends half way down a row, so the rows under it show. */
+function cutThroughRow(menu: HTMLElement, room: number) {
+  let cut = room;
+  for (const row of menu.querySelectorAll<HTMLElement>(".canvas-menu-row")) {
+    const middle = row.offsetTop + row.offsetHeight / 2;
+    if (middle > 0 && middle <= room) cut = middle;
+  }
+  return cut;
+}
+
 /** The phone's docked pick bar, while it shows. */
 function phoneQuickBarBox() {
   const bar = document.querySelector(".selection-quick-bar");
@@ -196,6 +206,7 @@ export function CanvasContextMenu({
   const phone = usePhoneLayout();
   const [open, setOpen] = useState<{ index: number; row: RowBox; focusFirst: boolean } | null>(null);
   const openRowRef = useRef<HTMLButtonElement | null>(null);
+  const wholeWidthRef = useRef(0);
   const hoverTimer = useRef<number | null>(null);
 
   const clearHoverTimer = () => {
@@ -242,8 +253,15 @@ export function CanvasContextMenu({
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // A row that opens its rows in the same box keeps the box where it is,
+    // under the finger. Only one too tall for that spot is placed again.
+    if (drilledIndex !== undefined && el.style.left) {
+      el.style.minWidth = `${wholeWidthRef.current}px`;
+      if (el.scrollHeight <= el.clientHeight) return;
+    } else el.style.minWidth = "";
     el.style.maxHeight = "";
     const box = el.getBoundingClientRect();
+    if (drilledIndex === undefined) wholeWidthRef.current = box.width;
     const place = placeMenuAtPoint({
       x,
       y,
@@ -255,10 +273,17 @@ export function CanvasContextMenu({
     const naturalHeight = el.scrollHeight + (box.height - el.clientHeight);
     const bar = phone ? phoneQuickBarBox() : null;
     const clear = frame ? placeSelectionMenu(frame, { width: box.width, height: naturalHeight }, place,
-      { scrollable: true, stayInBounds: phone, extra: bar ? [bar] : [] }) : null;
+      {
+        scrollable: true,
+        stayInBounds: phone,
+        extra: bar ? [bar] : [],
+        // At a mouse it has the whole window, the bars at the top too (Survey).
+        ...(phone ? {} : { bounds: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight } }),
+      }) : null;
     el.style.left = `${clear?.left ?? place.left}px`;
     el.style.top = `${clear?.top ?? place.top}px`;
-    el.style.maxHeight = `${clear?.height ?? place.maxHeight}px`;
+    const room = clear?.height ?? place.maxHeight;
+    el.style.maxHeight = `${room < naturalHeight ? cutThroughRow(el, room) : room}px`;
     el.style.visibility = "visible";
   }, [x, y, items.length, touch, drilledIndex, selectionTarget, phone]);
 
@@ -335,7 +360,9 @@ export function CanvasContextMenu({
         data-touch-menu={touch ? "" : undefined}
         data-phone-menu={phone ? "" : undefined}
         className="canvas-menu"
-        style={{ left: x, top: y }}
+        // Unseen until it is placed: the turn handle looks for its own spot
+        // first, and would hop out of the way of a menu that is about to move.
+        style={{ left: x, top: y, visibility: "hidden" }}
         onContextMenu={(event) => event.preventDefault()}
         onPointerEnter={() => {
           if (open && !touch) clearHoverTimer();

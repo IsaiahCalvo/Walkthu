@@ -209,15 +209,15 @@ export function EditorialSidebar({
           {tabsNav ? (
             // The phone app's sections are its tab bar (PhoneHomeTabs), so
             // the title is only a title, as in Survey's phone app.
-            // An open project puts its own name here (at most 60% of the row,
-            // so its count still shows).
-            <h1 className={`m-0 min-w-0 self-start truncate text-[22px] font-bold leading-[1.05] text-[var(--ink)] ${phoneTitle ? "max-w-[60%] shrink-0" : ""}`} data-testid="home-section-title">
+            // An open project puts its own name here. A long one ends in "…";
+            // the count beside it always shows whole, as Survey's.
+            <h1 className="m-0 min-w-0 self-start truncate text-[22px] font-bold leading-[1.05] text-[var(--ink)]" data-testid="home-section-title">
               {phoneTitle ?? phoneSectionTitle(section)}
             </h1>
           ) : (
             <PhoneSectionMenu section={section} onChange={onChange} />
           )}
-          <div ref={phoneHeaderSlotRef} className="flex h-7 min-w-0 flex-1 items-center gap-2" data-home-phone-slot="" />
+          <div ref={phoneHeaderSlotRef} className="flex h-7 min-w-0 flex-[1_0_auto] items-center gap-2" data-home-phone-slot="" />
         </>
       ) : null}
       <p
@@ -387,7 +387,7 @@ export function ProfileMenu({ user: account, onChange, onStorage }: {
         renderFace={({ ref, open, onClick }) => (
           <button ref={ref} type="button" aria-label="Open account menu" data-tip={account ? user.email : "Not signed in"} aria-haspopup="menu" aria-expanded={open}
             data-account-open={open ? "true" : undefined}
-            className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-h-0! phone:p-0! phone:rounded-full phone:after:absolute phone:after:-inset-2 phone:after:content-[''] ${open ? "bg-[var(--surface-3)] text-[var(--ink)]" : RAIL_OFF}`}
+            className={`${ROW} touch-hit h-auto! min-h-0! gap-[7px]! px-1.5! py-1! phone:p-0! phone:rounded-full phone:after:absolute phone:after:-inset-2 phone:after:content-[''] ${open ? "bg-[var(--surface-3)] text-[var(--ink)]" : RAIL_OFF}`}
             onClick={onClick}>
             <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold"
               style={{ background: face.fill, color: face.ink }}>{face.initials}</span>

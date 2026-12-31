@@ -455,7 +455,7 @@ export function TemplateListSidebar({
   onReorder?: (ids: string[]) => void;
   className?: string;
 }) {
-  const canDrag = Boolean(onReorder) && !selectMode && !phone;
+  const canDrag = Boolean(onReorder) && !selectMode;
   const doneToggle = <SelectToggle look="icon" testId="template-select-toggle" active onChange={() => onExitSelect?.()} />;
   const mainAction = (
     <TemplateMainAction
@@ -539,12 +539,14 @@ export function TemplateListSidebar({
                 }}
               />
             );
-            return phone && swipeActions && !selectMode ? (
-              <SwipeActionsRow key={template.id} actions={swipeActions(template)} onExplain={onExplain}>
-                {row()}
-              </SwipeActionsRow>
-            ) : phone ? row() : (
-              <SortableRow key={template.id} id={template.id} name={template.name} disabled={!canDrag}>{row}</SortableRow>
+            return (
+              <SortableRow key={template.id} id={template.id} name={template.name} disabled={!canDrag}>
+                {(handle) => phone && swipeActions && !selectMode ? (
+                  <SwipeActionsRow actions={swipeActions(template)} onExplain={onExplain}>
+                    {row(handle)}
+                  </SwipeActionsRow>
+                ) : row(handle)}
+              </SortableRow>
             );
           })}</SortableRows>
         )}
@@ -657,7 +659,7 @@ function TemplateListItem({
         // Survey's template row (KAL-907): a full-width row, 50px or as tall as its three lines, with a line
         // under it, the picked one filled edge to edge; the 13px/600 name on
         // top and the 14px swatches 3px under it, each line cut with "…".
-        className={`${LIST_CARD_ROW} h-auto! min-h-[51px] py-1.5 relative ${phone ? "" : "pl-[52px]!"} ${showMenu || selectMode ? "pr-12" : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
+        className={`${LIST_CARD_ROW} h-auto! min-h-[51px] phone:min-h-[65px] py-1.5 relative ${phone ? "pl-[42px]!" : "pl-[52px]!"} ${showMenu || selectMode ? "pr-12" : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
       >
         {selectMode ? (
           // Where the ⋯ was, so ticking on moves nothing (Survey).
@@ -679,7 +681,7 @@ function TemplateListItem({
             {template.description}
           </p>
         ) : null}
-        <div className={`mt-[3px] flex items-center gap-[3px] ${template.nodeTypes.length ? "" : "hidden"}`}>
+        <div className={`mt-[3px] phone:mt-1.5 flex items-center gap-[3px] ${template.nodeTypes.length ? "" : "hidden"}`}>
           {template.nodeTypes.slice(0, 5).map((nodeType) => (
             <NodePin
               key={nodeType.id}
@@ -708,7 +710,7 @@ function TemplateListItem({
           </span>
         </div>
       </button>
-      {handle ? <span className="absolute left-[18px] top-1/2 flex -translate-y-1/2 pointer-coarse:left-2">{handle}</span> : null}
+      {handle ? <span className={`absolute top-1/2 -translate-y-1/2 ${phone ? "left-[10px] grid w-7 place-items-center" : "left-[18px] flex pointer-coarse:left-2"}`}>{handle}</span> : null}
       {showMenu ? (
         // Always there, as Survey's; in the middle of the 50px row.
         <MoreButton

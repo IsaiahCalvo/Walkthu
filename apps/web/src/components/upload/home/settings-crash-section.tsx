@@ -40,7 +40,7 @@ export function CrashReportsSection() {
       <h3 id="settings-crash-heading" className="mb-4 text-[15px] font-bold [line-height:normal] tracking-[-0.02em] text-[var(--ink)]">
         Crash reports
       </h3>
-      <p className="mb-3 text-[12px] leading-[1.45] text-[var(--text-3)]">
+      <p className="-mt-2 mb-4 text-[12.5px] leading-[1.5] text-[var(--text-3)]">
         When Walkthru crashes on this device, a short note is kept here (the last 20). While Send usage
         statistics is on in Privacy, we get a copy with no names, emails, file names or drawings.
       </p>
