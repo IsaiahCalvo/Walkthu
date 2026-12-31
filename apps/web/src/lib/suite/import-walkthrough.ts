@@ -9,11 +9,13 @@ import { plainTextToTipTapDoc } from "@/lib/note-content";
 import { audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { uploadAndCreateWalkthrough, uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
+import { pageStays } from "@/lib/page-leaving";
 import { createClient } from "@/utils/supabase/client";
 import { BadJobFile, DAMAGED_JOB_FILE } from "./bad-job-file";
 import { broughtMarkId, broughtPageClientId } from "./brought-media";
 import { MAX_IMPORT_FILE_BYTES, parseImportKvjob, type ImportJob, type ImportMedia, type ImportPage, type ImportPlace } from "./import-kvjob";
 import { parsePlotJob } from "./import-plot-job";
+import { bringJobIn, IMPORTING, type JobFile, type JobStart } from "./job-cut-short";
 import { downloadPlotJob } from "./plot-job";
 import { linkProjectWalk } from "./project-client";
 import { downloadSuiteTransfer } from "./suite-transfer";
@@ -34,21 +36,25 @@ async function requireProjectEditor(projectId: string) {
 export async function importSuiteWalkthrough(projectId: string, transferId: string, userId: string, onLeftOut?: OnLeftOut, onProgress?: OnProgress) {
   if (projectId) await requireProjectEditor(projectId);
   const { blob } = await downloadSuiteTransfer(projectId, transferId);
-  return importLocalWalkthrough(blob, userId, projectId || undefined, onLeftOut, onProgress);
+  return bringJobIn({ blob, userId, projectId: projectId || undefined, from: transferId, onLeftOut, onProgress });
 }
 
 export async function importPlotWalkthrough(projectId: string, jobId: string, userId: string, onLeftOut?: OnLeftOut, onProgress?: OnProgress) {
   await requireProjectEditor(projectId);
   const { blob, title } = await downloadPlotJob(projectId, jobId);
-  return saveImportedWalkthrough(await parsePlotJob(blob, title), userId, projectId, onLeftOut, onProgress);
+  return bringJobIn({ blob, title, plot: true, userId, projectId, from: jobId, onLeftOut, onProgress });
 }
 
-export async function importLocalWalkthrough(blob: Blob, userId: string, projectId?: string, onLeftOut?: OnLeftOut, onProgress?: OnProgress) {
-  const job = await parseImportKvjob(blob).catch((error: unknown) => {
+export const importLocalWalkthrough = (blob: Blob, userId: string, projectId?: string, onLeftOut?: OnLeftOut, onProgress?: OnProgress) =>
+  bringJobIn({ blob, userId, projectId, onLeftOut, onProgress });
+
+/** Reads a job file, or a Plot job, and makes its walk under these ids. */
+export async function importJobFile({ blob, plot, title = "", ...rest }: JobFile, start: JobStart) {
+  const job = await (plot ? parsePlotJob(blob, title) : parseImportKvjob(blob)).catch((error: unknown) => {
     if (error instanceof Error && error.name !== "ZodError" && !(error instanceof SyntaxError)) throw error;
     throw new BadJobFile(DAMAGED_JOB_FILE);
   });
-  return saveImportedWalkthrough(job, userId, projectId, onLeftOut, onProgress);
+  return saveImportedWalkthrough(job, rest, start);
 }
 
 /** Uploads at once: enough to be quick, few enough for a weak connection. */
@@ -159,9 +165,9 @@ export function markBatches(operations: readonly AnnotationMutationOperation[]) 
 }
 
 /** What a walk is called until all of it is in: the page may close on the way. */
-export const importingName = (title: string) => `${title.slice(0, 180)} (importing)`;
+export const importingName = (title: string) => `${title.slice(0, 180)}${IMPORTING}`;
 
-async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId?: string, onLeftOut?: OnLeftOut, onProgress?: OnProgress) {
+async function saveImportedWalkthrough(job: ImportJob, { userId, projectId, onLeftOut, onProgress }: Omit<JobFile, "blob">, { ids, onNamed }: JobStart) {
   const tooLarge = job.pages.find(({ file }) => file.size > MAX_IMPORT_FILE_BYTES);
   if (tooLarge) throw new BadJobFile(`${tooLarge.title} is over 50 MB, the most Walkthru can take.`);
   const db = createClient();
@@ -170,7 +176,7 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
     if (job.pages.length > 1) onProgress?.(`Adding page ${Math.min(pagesIn + 1, job.pages.length)} of ${job.pages.length}…`);
   };
   nextPage();
-  const first = await uploadAndCreateWalkthrough({ file: job.pages[0].file, onProgress: () => {} });
+  const first = await uploadAndCreateWalkthrough({ file: job.pages[0].file, ids, onProgress: () => {} });
   if (!first.ok) throw new Error(first.reason);
   const walkthroughId = first.walkthroughId;
   const places = job.pages.map(pagePlace);
@@ -183,6 +189,7 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
     // Its own name comes last, so a walk whose import was cut short says so.
     const renamed = await renameWalkthroughAction({ walkthroughId, name: importingName(job.title) });
     if (!renamed.ok) throw new Error(renamed.reason);
+    onNamed(job.title);
     const firstFrom = broughtPageClientId(job.pages[0].cameFrom);
     const { error: nameError } = await db.from("floors").update({ name: job.pages[0].title, ...(firstFrom ? { client_id: firstFrom } : {}) }).eq("id", first.floorId);
     if (nameError) throw new Error("Could not name the first sheet.");
@@ -251,6 +258,7 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
     }
     if (projectId) await linkProjectWalk(projectId, walkthroughId);
   } catch (error) {
+    await pageStays();
     const removed = await deleteWalkthroughsAction([walkthroughId]).catch(() => null);
     if (!removed?.ok) throw new Error("Import stopped. A partial document may still be in Documents.");
     throw error;
@@ -287,6 +295,8 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
       left.marks += operations.length;
     }
   }
+  // What Safari cut off on a page that is going counted as left out: the name says it isn't all in.
+  await pageStays();
   // Everything is in, so the walk stays even when its name can't be saved.
   if (!(await saved(renameWalkthroughAction({ walkthroughId, name: job.title.slice(0, 200) })))) {
     onLeftOut?.("The document is in, but its name could not be saved. Rename it on Home.");

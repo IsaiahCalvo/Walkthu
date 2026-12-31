@@ -51,14 +51,14 @@ describe("pen menu and pills (Nightly suite-match)", () => {
     expect(pillWidth("markup-opacity-pill-opacity")).toBe("var(--chrome-field-w-opacity)");
   });
 
-  it("defines the tokens and lets the menu shrink inside its 280px card", () => {
+  it("defines the tokens and lets the menu shrink inside its card", () => {
     expect(globals).toMatch(/--chrome-field-w-pen:\s*118px/);
     expect(globals).toMatch(/--chrome-field-w-opacity:\s*80px/);
     // Survey's width.
     expect(globals).toMatch(/--chrome-field-w-style:\s*104px/);
     const block = css.slice(css.indexOf(".pen-types-popover--suite {"));
     expect(block).toMatch(/min-width:\s*0/);
-    expect(css).toMatch(/\.pen-types-popover--suite \.pen-types \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+    expect(css).toMatch(/\.pen-types \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
     expect(css).toMatch(/\.pen-types-popover--suite \.pen-types__sub \{\s*white-space: normal/);
   });
 });

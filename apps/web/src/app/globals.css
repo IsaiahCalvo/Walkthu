@@ -271,6 +271,7 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --surface-3: var(--bg-elev-3);
   --hover: var(--bg-elev-2);
   --border: var(--border-1);
+  --sheet-divider: 1px solid var(--border);
   --border-strong: var(--edge);
   --text-1: var(--text-primary);
   --text-2: var(--text-secondary);
@@ -2244,7 +2245,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 /* Pinned tools in a column on the right keep their place and the card stands
    beside them. */
-body:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data-docked]) {
+[data-viewer-scope]:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data-docked]) {
   --beside-pins: 52px;
   transform: translateX(calc(-1 * var(--beside-pins)));
 }

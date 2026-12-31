@@ -424,6 +424,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                     onPageNumberChange={handlePageNumberChange}
                     onZoomIn={onZoomIn}
                     onZoomOut={onZoomOut}
+                    onZoomPercentChange={onZoomPercentChange}
                     onFitPage={onFitPage}
                     onFitWidth={onFitWidth}
                     onFitHeight={onFitHeight}

@@ -11,7 +11,7 @@
 //   Select             Box / Lasso / Text, and the lasso's "…"
 // viewer-toolbar.tsx puts "Aa" and "…" after it.
 
-import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { PhoneSheet } from "@/components/phone-sheet";
 import {
@@ -21,7 +21,8 @@ import {
   textFont,
 } from "@/lib/text-format";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
-import { cycleLassoMode } from "@/vendor/survey-selection/lassoGeometry";
+import LassoChoices from "@/vendor/survey-viewer/src/mobile/LassoChoices";
+import "@/vendor/survey-viewer/src/mobile/phoneDrawers.css";
 import { SELECT_MODE_OPTIONS, getSelectModeIconName } from "@/vendor/survey-selection/selectModes";
 import {
   AnchoredLayer,
@@ -38,11 +39,11 @@ import {
   type LineStyleOption,
 } from "./markup-style-controls";
 import { TextAlignGlyph } from "@/vendor/survey-viewer/src/components/TextAlignGrid";
-import { textAlignButtonLabel } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
+import { MobileTextAlignmentCard } from "@/vendor/survey-viewer/src/mobile/ToolDrawer.jsx";
+import { textAlignButtonLabel, textAlignColumn } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
 import { MaskedToolIcon } from "./masked-tool-icon";
 import {
   ERASER_SIZES,
-  TextAlignRows,
   boxBorderWidthPatch,
   boxColourPatch,
   boxKind,
@@ -51,11 +52,11 @@ import {
   toolSheetLineStyles,
   type ToolSheetBinding,
 } from "./phone-tool-sheet";
-import { SheetSection } from "./phone-tool-sheet-controls";
 import type { useSelectionMode } from "./selection/selection-mode";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { MIN_STROKE_OPACITY } from "./suite-opacity";
 import { FLAGS } from "./text-tool-settings";
+import { useTypedBoxRoom } from "./text-typing-store";
 import { useExitPresence, leavingProps } from "./use-exit-presence";
 
 function Divider() {
@@ -209,6 +210,7 @@ function keepTextFocus(event: MouseEvent) {
 /** A text box open for typing: what the words look like, and nothing else. */
 function TypingStrip({ binding }: { binding: ToolSheetBinding }) {
   const { values, set, setText } = binding;
+  const typedRoom = useTypedBoxRoom();
   const [picker, setPicker] = useState(false);
   const [aligning, setAligning] = useState(false);
   const format = values.textFormat;
@@ -291,17 +293,21 @@ function TypingStrip({ binding }: { binding: ToolSheetBinding }) {
                 open={aligning}
                 onClose={() => setAligning(false)}
                 label="Text alignment"
-                head={
-                  <header className="phone-tool-sheet__header">
-                    <strong>Text alignment</strong>
-                  </header>
-                }
+                card="mobile-tool-sheet is-text is-short"
                 testId="tool-settings-sheet"
               >
-                <div className="phone-tool-sheet">
-                  <SheetSection>
-                    <TextAlignRows binding={binding} />
-                  </SheetSection>
+                <header className="mobile-tool-sheet__header">
+                  <strong>Text alignment</strong>
+                </header>
+                <div className="mobile-pdf-text-defaults__scroll">
+                  <MobileTextAlignmentCard
+                    textAlign={values.mixed?.align ? "" : textAlignColumn(format?.textAlign)}
+                    verticalAlign={values.mixed?.align ? "" : format?.verticalAlign ?? "top"}
+                    canMoveUpDown={(typedRoom ?? values.canMoveUpDown) !== false}
+                    keepFocus={keepTextFocus}
+                    onTextAlign={(textAlign: NonNullable<typeof format>["textAlign"]) => setText({ textAlign })}
+                    onVerticalAlign={(verticalAlign: NonNullable<typeof format>["verticalAlign"]) => setText({ verticalAlign })}
+                  />
                 </div>
               </PhoneSheet>
             </>,
@@ -483,26 +489,16 @@ function LassoMore({ selection }: { selection: ReturnType<typeof useSelectionMod
             {(side) => (
               <div
                 ref={menuRef}
-                role={leaving ? undefined : "group"}
-                aria-label={leaving ? undefined : "Lasso options"}
                 {...leavingProps(leaving)}
-                className="chrome-menu phone-strip__lasso"
+                className="phone-strip__lasso"
                 data-side={side}
-                style={{ "--chrome-menu-field-w": "0px" } as CSSProperties}
               >
-                {(["add", "subtract"] as const).map((operation) => (
-                  <button
-                    key={operation}
-                    type="button"
-                    aria-pressed={selection.operation === operation}
-                    onClick={() => selection.setOperation(selection.operation === operation ? "replace" : operation)}
-                  >
-                    {operation}
-                  </button>
-                ))}
-                <button type="button" onClick={() => selection.setLassoMode(cycleLassoMode(selection.lassoMode))}>
-                  {selection.lassoMode}
-                </button>
+                <LassoChoices
+                  operation={selection.operation}
+                  mode={selection.lassoMode}
+                  onOperation={selection.setOperation}
+                  onMode={selection.setLassoMode}
+                />
               </div>
             )}
           </AnchoredLayer>

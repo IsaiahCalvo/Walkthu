@@ -12,6 +12,9 @@ export function setPageAccount(userId: string | null, read: typeof readAccount =
   readAccount = read;
 }
 
+/** Who this page is signed in as; null with no account. */
+export const pageAccount = () => account;
+
 /** Someone else has signed in here since this page opened: it must send nothing more. */
 export function signedInAsSomeoneElse(): boolean {
   if (!account || !readAccount) return false;

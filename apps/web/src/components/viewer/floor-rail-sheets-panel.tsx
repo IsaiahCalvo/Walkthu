@@ -9,7 +9,7 @@ import { BlankPageDialog } from "./blank-page-dialog";
 import { PagePaperPicture } from "./page-paper-picture";
 import { TemplatePageDialog, addTemplatePage } from "./template-page-dialog";
 import { DRAWING_FILE_ACCEPT, DrawingVersionsDialog } from "./drawing-versions-dialog";
-import { uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
+import { addPlanToWalk } from "@/lib/plans-cut-short";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import {
   PageLocationDialog,
@@ -52,9 +52,11 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { reopenRailAfterReload } from "./viewer-session";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { PaperSweep } from "@/components/skeleton/skeleton";
 import { railPageShape, useRailPageShapes } from "./rail-page-shapes";
 import { usePhoneWidth } from "./use-phone-width";
+import { heldTab, watchLostEnd } from "../tab-shell/held-tab";
 import "./phone-pages.css";
 import "./pages-panel.css";
 
@@ -579,20 +581,18 @@ export function SheetsPanel({
       if (!versions) return;
       const fileCount = new Set(entries.map((entry) => entry.floorId)).size;
       setPlanUpload({ state: "uploading" });
-      const result = await uploadFloorPlanToWalkthrough({
+      const result = await addPlanToWalk({
         walkthroughId: versions.walkthroughId,
         floorName: file.name.replace(/\.[^.]+$/, "").slice(0, 80) || `Plan ${fileCount + 1}`,
         levelIndex: fileCount,
         file,
-        onProgress: () => {},
       });
       if (!result.ok) {
         setPlanUpload({ state: "failed", reason: result.reason });
         return;
       }
       setPlanUpload(null);
-      reopenRailAfterReload(versions.walkthroughId, "sheets");
-      versions.onRevised(0);
+      dispatchWalkthroughEvent("walkthrough.content.reload", { walkthroughId: versions.walkthroughId });
     },
     [entries, pageActions?.drawingVersions],
   );
@@ -748,7 +748,19 @@ export function SheetsPanel({
       keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Enter"] },
     }),
   );
-  const startDrag = ({ active }: DragStartEvent) => {
+  const liftedAt = useRef(0);
+  const openPage = (key: string) => {
+    const entry = entries.find((page) => page.key === key);
+    if (entry) onJump(entry.floorId, entry.pageIndex);
+  };
+  const startDrag = (event: DragStartEvent) => {
+    const { active } = event;
+    const at = performance.now();
+    liftedAt.current = at;
+    watchLostEnd(event, () => liftedAt.current !== at, () => {
+      endDrag();
+      openPage(String(active.id));
+    });
     const key = String(active.id);
     const several = picked.length > 1 && picked.includes(key);
     if (!several && !isPhone) pick([key], key, true);
@@ -759,13 +771,21 @@ export function SheetsPanel({
     document.body.classList.add("drag-rearrange-dragging");
   };
   const endDrag = () => {
+    liftedAt.current = 0;
     setDrag(null);
     document.body.classList.remove("drag-rearrange-dragging");
   };
   useEffect(() => () => document.body.classList.remove("drag-rearrange-dragging"), []);
-  const dropPages = ({ active, over }: DragEndEvent) => {
+  const dropPages = (event: DragEndEvent) => {
+    const { active, over } = event;
     const held = drag;
+    const liftedFor = performance.now() - liftedAt.current;
     endDrag();
+    // From the lift on the page hears no click: a slow tap still opens it.
+    if (heldTab(event, liftedFor, TOUCH_LIFT_MS) === "open") {
+      openPage(String(active.id));
+      return;
+    }
     if (!held || !over || !pageActions) return;
     const next = dropOrder(order, String(active.id), String(over.id), held.carried);
     if (next.join(" ") === order.join(" ")) return;

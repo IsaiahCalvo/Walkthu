@@ -611,9 +611,13 @@ export async function createExistingFloorUploadUrlAction(
   if (!storageQuota.ok) return { ok: false, reason: storageQuota.reason };
 
   const walkthroughId = access.walkthroughId;
-  const floorId = randomUUID();
-  const assetId = randomUUID();
-  const previewAssetId = preview ? randomUUID() : null;
+  // Named by the page that sends it, so that an upload cut short can be taken
+  // away at the next open. Used once: a second send names new ones.
+  const { ids } = input;
+  if (ids && !areNewWalkthroughIds(ids)) return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
+  const floorId = ids?.floorId ?? randomUUID();
+  const assetId = ids?.assetId ?? randomUUID();
+  const previewAssetId = preview ? (ids?.previewAssetId ?? randomUUID()) : null;
   const storagePath = storagePathForFloorUpload({
     ownerId: user.id,
     walkthroughId,

@@ -552,11 +552,11 @@ export function useEngineNavigation({
   const onZoomIn = useCallback(() => zoomBy(zoomStepFactor()), [zoomBy]);
   const onZoomOut = useCallback(() => zoomBy(1 / zoomStepFactor()), [zoomBy]);
   const onZoomPercentChange = useCallback(
-    (percent: number) => {
+    (percent: number, { animate = false }: { animate?: boolean } = {}) => {
       const engine = engineRef.current;
       if (!engine || !Number.isFinite(percent)) return;
       const next = Math.min(engine.getMaximumScale(), Math.max(engine.getMinimumScale(), percent / 100));
-      engine.magnificationModule.zoomTo(next * 100);
+      engine.magnificationModule.zoomTo(next * 100, { animate: animate && zoomGlideOn() });
       setZoomMode("custom");
     },
     [engineRef],

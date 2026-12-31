@@ -1,3 +1,4 @@
+import { createContext, useContext } from "react";
 import { SuiteIcon } from "@/components/ui/suite-icon";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import {
@@ -73,6 +74,21 @@ export function SurveyAppRowIcon() {
 
 export function PlotAppRowIcon() {
   return <BrandLogo logo={logoPlot} className={ROW_ICON} data-icon="plot-app" />;
+}
+
+/** True in the phone's Share drawer (share-drawer.tsx), where a tile has room for one short word. */
+export const ShareDrawerLook = createContext(false);
+
+/** A row's words. In the phone's drawer it shows `short`; its name stays the whole of `words`. */
+export function ShareRowWords({ words, short }: { words: string; short?: string }) {
+  if (!useContext(ShareDrawerLook)) return words;
+  if (!short) return <span>{words}</span>;
+  return (
+    <>
+      <span aria-hidden="true">{short}</span>
+      <span className="sr-only">{words}</span>
+    </>
+  );
 }
 
 /** A thin line between two groups of rows, as Survey's export menu has. Gone when the group under it is empty. */

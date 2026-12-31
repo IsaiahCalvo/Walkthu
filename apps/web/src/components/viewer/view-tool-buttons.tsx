@@ -1,6 +1,6 @@
 "use client";
 
-import { viewToolWord } from "./view-card-layout";
+import { viewToolLook, viewToolWord } from "./view-card-layout";
 
 // The view tools: Dark pages and Hide marks (Page grid: view-tool-menus.tsx). They sit at the foot of the left
 // rail, or (Nightly "view-strip") in the Page fit View card (view-card.tsx).
@@ -23,8 +23,8 @@ function cellClass(placement: ViewToolPlacement) {
 
 /** Nightly "suite-match": a View card foot cell, an 18px icon over one
  * short word, the full name as its tooltip (view-card.css). */
-function CalmWord({ name }: { name: string }) {
-  return <span className="view-card-calm__word">{viewToolWord(name, true)}</span>;
+function CalmWord({ name, phone }: { name: string; phone: boolean }) {
+  return <span className={viewToolLook(phone).word}>{viewToolWord(name, true)}</span>;
 }
 
 export function DarkPagesButton({
@@ -32,17 +32,20 @@ export function DarkPagesButton({
   onToggle,
   placement,
   calm = false,
+  phone = false,
 }: {
   on: boolean;
   onToggle: () => void;
   placement: ViewToolPlacement;
   /** Nightly "suite-match", in the View card only. */
   calm?: boolean;
+  /** In the phone's View drawer. */
+  phone?: boolean;
 }) {
   const inStrip = placement === "strip";
   if (calm) {
     return (
-      <div className="view-card-calm__cell-wrap flex">
+      <div className={viewToolLook(phone).cell}>
         <button
           type="button"
           data-testid="dark-pages-toggle"
@@ -53,14 +56,14 @@ export function DarkPagesButton({
           data-tip-side="above"
           data-on={on ? "true" : undefined}
           onClick={onToggle}
-          className="view-card-calm__tool"
+          className={viewToolLook(phone).tool}
         >
           {/* Survey's DarkPagesGlyph: an outline moon, on or off; on shows
               in the accent (view-card.css). */}
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
             <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
           </svg>
-          <CalmWord name="Dark pages" />
+          <CalmWord name="Dark pages" phone={phone} />
         </button>
       </div>
     );
@@ -102,16 +105,19 @@ export function HideMarksButton({
   hidden,
   onToggle,
   calm = false,
+  phone = false,
 }: {
   hidden: boolean;
   onToggle: () => void;
   calm?: boolean;
+  /** In the phone's View drawer. */
+  phone?: boolean;
 }) {
   const glyph = <MarksEye hidden={hidden} className={calm ? undefined : "h-[18px] w-[18px]"} />;
   const tip = hidden ? "Show all marks" : "Hide all marks";
   if (calm) {
     return (
-      <div className="view-card-calm__cell-wrap flex">
+      <div className={viewToolLook(phone).cell}>
         <button
           type="button"
           data-testid="hide-marks-toggle"
@@ -122,10 +128,10 @@ export function HideMarksButton({
           data-tip-side="above"
           data-on={hidden ? "true" : undefined}
           onClick={onToggle}
-          className="view-card-calm__tool"
+          className={viewToolLook(phone).tool}
         >
           {glyph}
-          <CalmWord name="Hide marks" />
+          <CalmWord name="Hide marks" phone={phone} />
         </button>
       </div>
     );

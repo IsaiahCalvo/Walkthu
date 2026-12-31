@@ -72,6 +72,7 @@ function renderHeader() {
           onPageNumberChange={vi.fn()}
           onZoomIn={vi.fn()}
           onZoomOut={vi.fn()}
+          onZoomPercentChange={vi.fn()}
           onFitPage={vi.fn()}
           onFitWidth={vi.fn()}
           onFitHeight={vi.fn()}

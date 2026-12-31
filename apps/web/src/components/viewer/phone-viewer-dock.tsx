@@ -14,7 +14,7 @@ import "./phone-viewer-dock.css";
  * glyph button on each side and the hub pill in the middle.
  *
  *  - The pill opens and shuts the hub sheet (Pages, Search, Bookmarks,
- *    Layers, Library, Comments, Annotations) on the tab used last, and shows
+ *    Layers, Annotations) on the tab used last, and shows
  *    that tab's glyph and name with a caret. It says it is open
  *    (aria-expanded) but keeps its resting colour: a highlight would switch
  *    off on the frame the sheet lands (Survey, owner 2026-10-01).

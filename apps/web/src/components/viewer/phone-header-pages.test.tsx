@@ -43,6 +43,7 @@ function setup(overrides: Partial<Parameters<typeof PhoneHeaderPages>[0]> = {}, 
     onPageNumberChange: vi.fn(),
     onZoomIn: vi.fn(),
     onZoomOut: vi.fn(),
+    onZoomPercentChange: vi.fn(),
     onFitPage: vi.fn(),
     onFitWidth: vi.fn(),
     onFitHeight: vi.fn(),
@@ -57,14 +58,14 @@ function setup(overrides: Partial<Parameters<typeof PhoneHeaderPages>[0]> = {}, 
 }
 
 describe("phone header page and fit (Nightly suite-match)", () => {
-  it("opens the phone View dialog below the header with Snapping, and no Pages or Scroll chooser", async () => {
+  it("opens Survey's View drawer with Snapping, Fit and the zoom, and no Pages or Scroll chooser", async () => {
     flags.add("view-strip").add("suite-match").add("page-spreads");
     const props = setup();
     await act(async () => {});
     const trigger = screen.getByRole("button", { name: "View" });
     fireEvent.click(trigger);
-    const view = screen.getByRole("dialog", { name: "View" });
-    expect(view.getAttribute("data-view")).toBe("true");
+    const view = await screen.findByRole("dialog", { name: "View" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
     expect(within(view).queryByRole("radiogroup", { name: "Pages" })).toBeNull();
     for (const name of ["Across", "Down", "Page by page"]) {
       expect(within(view).queryByRole("radio", { name })).toBeNull();
@@ -75,6 +76,22 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     expect(snap.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(within(view).getByRole("radio", { name: "Fit height" }));
     expect(props.onFitHeight).toHaveBeenCalledOnce();
+    expect(within(view).getByRole("slider", { name: "Zoom" })).toBeTruthy();
+    const field = within(view).getByRole("textbox", { name: "Zoom percent" });
+    fireEvent.change(field, { target: { value: "250" } });
+    fireEvent.blur(field);
+    expect(props.onZoomPercentChange).toHaveBeenLastCalledWith(250, { animate: true });
+  });
+
+  it("a share link's View drawer has Fit and the zoom only", async () => {
+    flags.add("view-strip").add("suite-match");
+    setup({}, "readonly");
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
+    const view = await screen.findByRole("dialog", { name: "View" });
+    expect(within(view).getByRole("radio", { name: "Fit width" }).getAttribute("aria-checked")).toBe("true");
+    expect(within(view).queryByRole("switch", { name: "Snapping" })).toBeNull();
+    expect(within(view).queryByRole("button", { name: "Page grid" })).toBeNull();
   });
 
   it("shows only on a phone", () => {
@@ -226,12 +243,10 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     );
   });
 
-  it("keeps the zoom menu and the View card clear of the bottom dock (KAL-948)", () => {
+  it("keeps the zoom menu clear of the bottom dock (KAL-948)", () => {
     const css = readFileSync(join(__dirname, "phone-header-pages.css"), "utf8");
     const menu = /\n\.phone-header-pages__menu \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(menu).toMatch(/max-height: calc\(100dvh - 104px - var\(--phone-dock-bar, 0px\)\);/);
-    const view = /\.phone-header-pages__menu\[data-view\] \{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(view).toMatch(/max-height: calc\(100dvh - var\(--phone-header-view-top, 48px\) - 72px - var\(--phone-dock-bar, 0px\)\);/);
   });
 
   it("is one header row, Survey's, once the tools stand in the left rail (KAL-948)", () => {
@@ -254,7 +269,7 @@ it("boosts thin lines in the phone View menu", async () => {
   setup();
   await act(async () => {});
   fireEvent.click(screen.getByRole("button", { name: "View" }));
-  const view = within(screen.getByRole("dialog", { name: "View" }));
+  const view = within(await screen.findByRole("dialog", { name: "View" }));
   fireEvent.click(view.getByRole("button", { name: "Thin PDF lines" }));
   const medium = screen.getByRole("radio", { name: "Medium" });
   fireEvent.click(medium);

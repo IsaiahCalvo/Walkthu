@@ -160,8 +160,8 @@ export function addWalkthroughRest(
 /**
  * Takes a fresh full load's content (nodes, marks, notes, attachments, page
  * order) after the server added rows, such as a page copy. Loaded floors keep
- * their file links so open sheets do not reload; an empty cached walk adopts
- * newly loaded floors instead of staying frozen empty until F5 (#417).
+ * their file links so open sheets do not reload, and new ones join them: a
+ * plan added to the walk (KAL-1054), or the first of an empty walk (#417).
  */
 export function replaceWalkthroughContent(
   prev: Map<string, WalkthroughDetails>,
@@ -170,10 +170,9 @@ export function replaceWalkthroughContent(
   const existing = prev.get(details.id);
   if (!existing) return prev;
   const next = new Map(prev);
-  const floors =
-    existing.floors.length === 0 && details.floors.length > 0
-      ? details.floors
-      : existing.floors;
+  const loaded = new Set(existing.floors.map((floor) => floor.id));
+  const added = details.floors.filter((floor) => !loaded.has(floor.id));
+  const floors = !loaded.size ? details.floors : added.length ? [...existing.floors, ...added] : existing.floors;
   next.set(details.id, { ...details, floors });
   return next;
 }

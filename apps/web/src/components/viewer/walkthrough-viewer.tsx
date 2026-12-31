@@ -514,6 +514,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
                   onPageNumberChange={handlePageNumberChange}
                   onZoomIn={onZoomIn}
                   onZoomOut={onZoomOut}
+                  onZoomPercentChange={onZoomPercentChange}
                   onFitPage={onFitPage}
                   onFitWidth={onFitWidth}
                   onFitHeight={onFitHeight}

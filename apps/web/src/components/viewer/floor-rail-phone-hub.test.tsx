@@ -136,9 +136,9 @@ describe("on a phone", () => {
     expect(within(sheet).queryByRole("heading")).toBeNull();
     expect(within(sheet).queryByRole("button", { name: /close/i })).toBeNull();
     const tabs = within(sheet).getByRole("group", { name: "Document panels" });
-    // Every panel, in the desk strip's order.
-    expect(within(tabs).getAllByRole("button").map((tab) => tab.getAttribute("aria-label")).slice(0, 5))
-      .toEqual(["Pages", "Search", "Bookmarks", "Layers", "Library"]);
+    // Five named tabs, as Survey's (KAL-1064).
+    expect(within(tabs).getAllByRole("button").map((tab) => tab.textContent))
+      .toEqual(["Pages", "Search", "Bookmarks", "Layers", "Annotations"]);
     // The rail carries no panel tabs on a phone: the dock's pill is the way in.
     expect(screen.queryByTestId("floor-rail-tabs")).toBeNull();
     expect(within(tabs).getByRole("button", { name: "Pages" }).getAttribute("aria-pressed")).toBe("true");
@@ -220,8 +220,20 @@ describe("on a phone", () => {
       seen.requestShow?.();
     });
     expect(railOpen()).toBe("true");
-    expect(within(hub()).getByRole("button", { name: "Comments" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(hub()).getByRole("button", { name: "Annotations" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(hub()).getByRole("tab", { name: "Comments" }).getAttribute("aria-selected")).toBe("true");
     expect(seen.commentsMounts).toBe(1);
+  });
+
+  it("keeps Marks and Comments under Annotations, on the one used last", async () => {
+    render(rail());
+    await openFromDock("Annotations");
+    expect(within(hub()).getByRole("tab", { name: "Marks" }).getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(within(hub()).getByRole("tab", { name: "Comments" }));
+    await openFromDock("Pages");
+    expect(within(hub()).queryByRole("tab", { name: "Comments" })).toBeNull();
+    await openFromDock("Annotations");
+    expect(within(hub()).getByRole("tab", { name: "Comments" }).getAttribute("aria-selected")).toBe("true");
   });
 
   it("brings up no keyboard when Search opens: the field focuses only when tapped", async () => {

@@ -333,8 +333,12 @@ export async function getWalkthroughDetails(
   }
 
   const storageUrlSigner = createStorageUrlSigner(supabase);
+  // A floor gets its plan once the file is there. Until then, or when the page
+  // that sent it was closed, it was an empty grey page beside the real ones.
+  const allFloors = (floors as FloorRecord[] | null) ?? [];
+  const floorsWithPlan = allFloors.filter((floor) => floor.active_asset_id);
   const floorRows = await Promise.all(
-    ((floors as FloorRecord[] | null) ?? []).map(floor => completeFloorAssets(supabase, walkthroughId, floor)),
+    (floorsWithPlan.length ? floorsWithPlan : allFloors).map(floor => completeFloorAssets(supabase, walkthroughId, floor)),
   ).catch(cause => {
     logDetailsQueryErrors(walkthroughId, { floorsErr: cause });
     throw new WalkthroughFloorsLoadError(walkthroughId, cause);

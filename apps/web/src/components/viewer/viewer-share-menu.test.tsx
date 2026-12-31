@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ViewerShareMenu } from "./viewer-share-menu";
 import { ViewerSaveBackProvider } from "./viewer-save-back";
@@ -67,24 +67,22 @@ describe("saving back and the Excel sync run with the viewer, once (KAL-934)", (
 });
 
 describe("ViewerShareMenu", () => {
-  it("on the phone rail opens beside its button, bottom edges lined up, and slides from the rail", () => {
-    Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 });
+  it("on the phone comes up as Survey's Share drawer, a tile per file, each still named in full (KAL-1064)", async () => {
     render(
       <ViewerShareMenu walkthroughId="w" title="Plan" floors={[]} activeFloorId={null} placement="rail" />,
     );
     const button = screen.getByRole("button", { name: "Share or export" });
-    vi.spyOn(button, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 650, 44, 44));
     // Survey's 28px rail chip, its pad filling the slot (phone-rail.css).
     expect(button.className).toContain("h-7 w-7");
     expect(button.className).toContain("phone-rail-chip");
     fireEvent.click(button);
-    const menu = screen.getByRole("menu", { name: "Share or export" });
-    expect(menu.dataset.placement).toBe("rail");
-    expect(menu.dataset.menuMotion).toBe("right");
-    expect(menu.className).toContain("fixed");
-    expect(menu.className).toContain("phone-rail-menu");
-    expect(menu.style.bottom).toBe("150px");
-    expect(menu.style.left).toContain("39px");
+    const menu = await screen.findByRole("menu", { name: "Share or export" });
+    expect(menu.closest("[data-share-sheet]")).not.toBeNull();
+    const tiles = within(within(menu).getByRole("group", { name: "Export" }));
+    expect(tiles.getByRole("menuitem", { name: "Export Excel (.xlsx)" }).textContent).toContain("Excel");
+    expect(tiles.getByRole("menuitem", { name: "Export node list (.csv)" })).toBeTruthy();
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Invite people or copy link…" }));
+    expect(await screen.findByText("Share dialog")).toBeTruthy();
   });
 
   it("fades its foot while more rows sit below, on a phone held sideways (#729)", () => {

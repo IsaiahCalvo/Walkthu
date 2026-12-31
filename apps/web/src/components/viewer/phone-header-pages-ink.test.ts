@@ -18,14 +18,7 @@ describe("the phone header's page chevrons (Survey mobilePdfViewer.css .mobile-p
   });
 });
 
-describe("the phone's View card", () => {
-  it("never clips the Paper, Lines and Grid cards it opens", () => {
-    const at = css.indexOf(".phone-header-pages__menu[data-view] {");
-    const view = css.slice(at, css.indexOf("\n}", at));
-    expect(view).toContain("transform: none;");
-    expect(view).toContain("margin-inline: auto;");
-  });
-
+describe("the cards the View drawer opens", () => {
   it("gives Survey's cards the bars they stop at", () => {
     const read = (name: string) => readFileSync(path.resolve(__dirname, name), "utf8");
     const card = readFileSync(path.resolve(__dirname, "../../vendor/survey-viewer/src/components/RailFlyout.jsx"), "utf8");

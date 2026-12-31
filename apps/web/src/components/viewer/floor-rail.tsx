@@ -31,7 +31,7 @@ import { isPanelsOverlay, usePanelsOverlay } from "@/lib/phone-layout";
 import { PhoneSheet } from "@/components/phone-sheet";
 import { PHONE_RAIL_WIDTH } from "./phone-rail-look";
 import { useViewerActiveState } from "./viewer-active-state";
-import { PhoneHubTabs } from "./phone-hub-tabs";
+import { PhoneAnnotationViews, PhoneHubTabs, type AnnotationView } from "./phone-hub-tabs";
 import { PhoneViewerDock } from "./phone-viewer-dock";
 import { publishPhoneDockHub, readPhoneDockWorkspace } from "./phone-dock-store";
 import { phoneKeepsSheetOpen } from "./floor-rail-model";
@@ -123,7 +123,6 @@ const libraryTab = { id: "library" as const, label: "Library", icon: "library" a
 const MarkLibraryPanel = SurveyMarkLibraryPanel as ComponentType<{
   phone: boolean;
   headActionsHost: HTMLElement | null;
-  onPlaced?: () => void;
 }>;
 
 export function FloorRail({
@@ -189,8 +188,11 @@ export function FloorRail({
   );
   const [headActions, setHeadActions] = useState<HTMLDivElement | null>(null);
   const isPhone = usePhoneWidth();
-  // Survey's order, on the desk's strip and in the phone's sheet.
-  const extraTabs = [...(layersOn ? [layersTab] : []), ...(libraryOn ? [libraryTab] : []), ...(commentsOn ? [commentsTab] : []), markupsTab];
+  // Survey's order. A phone has five named tabs (KAL-1064): Comments is the
+  // second view of Annotations, and the Library is the Stamp drawer's Saved.
+  const extraTabs = isPhone
+    ? [...(layersOn ? [layersTab] : []), markupsTab]
+    : [...(layersOn ? [layersTab] : []), ...(libraryOn ? [libraryTab] : []), ...(commentsOn ? [commentsTab] : []), markupsTab];
   const railTabs = [...tabs, ...extraTabs].map((tab) =>
     isPhone && tab.id === "search" ? { ...tab, label: "Search" } : tab,
   );
@@ -210,6 +212,20 @@ export function FloorRail({
   // keeps the hub's last tab and opens that.
   const [hubTab, setHubTab] = useState<RailTabId>("sheets");
   if (activeTab !== "history" && hubTab !== activeTab) setHubTab(activeTab);
+  // Annotations opens on the view used last there.
+  const [annotationView, setAnnotationView] = useState<AnnotationView>("markups");
+  const isAnnotations = activeTab === "markups" || activeTab === "comments";
+  if (isAnnotations && annotationView !== activeTab) setAnnotationView(activeTab);
+  const [annotationCounts, setAnnotationCounts] = useState({ markups: 0, comments: 0 });
+  const [countMarks, countComments] = useMemo(
+    () =>
+      (["markups", "comments"] as const).map((view) => (count: number) => {
+        setAnnotationCounts((counts) => (counts[view] === count ? counts : { ...counts, [view]: count }));
+      }),
+    [],
+  );
+  // The hub's tab for a panel: Comments stands under Annotations on a phone.
+  const hubTabOf = (id: RailTabId): RailTabId => (isPhone && id === "comments" ? "markups" : id);
   // A panel that comes back with the walk is there from the start: only one
   // opened by hand slides in.
   const [asLoaded, setAsLoaded] = useState(startLayout.open);
@@ -392,8 +408,8 @@ export function FloorRail({
 
   // A phone sheet has no head row: a panel's own actions stay at its top.
   const actionsFor = (id: RailTabId) => (isPhone ? undefined : activeTab === id ? headActions : null);
-  const activeRailTab = railTabs.find((tab) => tab.id === activeTab);
-  const hubRailTab = railTabs.find((tab) => tab.id === hubTab);
+  const activeRailTab = railTabs.find((tab) => tab.id === hubTabOf(activeTab));
+  const hubRailTab = railTabs.find((tab) => tab.id === hubTabOf(hubTab));
   const activeLabel = activeTab === "history" ? "History" : activeRailTab?.label ?? "";
   const pickTab = (id: RailTabId) => {
     // Survey's strip: a tap on the open tab's icon closes its panel.
@@ -506,7 +522,8 @@ export function FloorRail({
         <MarkupsPanel
           walkthroughId={walkthroughId}
           entries={entries}
-          isActive={activeTab === "markups"}
+          isActive={activeTab === "markups" || (isPhone && activeTab === "comments")}
+          onCount={isPhone ? countMarks : undefined}
           onOpenMarkup={(row, pickedIds) => {
             if (onOpenMarkup) onOpenMarkup(row, pickedIds);
             else if (row.floorId) onJump(row.floorId, row.pageIndex);
@@ -527,6 +544,7 @@ export function FloorRail({
             activePageKey={activePageKey}
             canWrite={Boolean(pageActions) && !locked}
             isActive={!isCollapsed && activeTab === "comments"}
+            onCount={isPhone ? countComments : undefined}
             onOpenMarkup={(row) => {
               if (onOpenMarkup) onOpenMarkup(row, [row.id]);
               else if (row.floorId) onJump(row.floorId, row.pageIndex);
@@ -552,12 +570,11 @@ export function FloorRail({
         </div>
       ) : null}
       {/* Only while it shows: the library is read when somebody looks at it. */}
-      {libraryOn && onScreen && panelShown && activeTab === "library" ? (
+      {libraryOn && !isPhone && onScreen && panelShown && activeTab === "library" ? (
         <div className="survey-panel flex min-h-0 flex-1 flex-col">
           <MarkLibraryPanel
-            phone={isPhone}
-            headActionsHost={isPhone ? null : headActions}
-            onPlaced={isPhone ? closeSheet : undefined}
+            phone={false}
+            headActionsHost={headActions}
           />
         </div>
       ) : null}
@@ -766,11 +783,16 @@ export function FloorRail({
             pageLive={activeTab === "history"}
             // Survey's History names itself in its first row, and a swipe closes it.
             head={activeTab === "history" ? <></> : (
-              <PhoneHubTabs
-                tabs={railTabs}
-                activeTab={activeTab}
-                onPick={(id) => setActiveTab(id)}
-              />
+              <>
+                <PhoneHubTabs
+                  tabs={railTabs}
+                  activeTab={hubTabOf(activeTab)}
+                  onPick={(id) => setActiveTab(id === "markups" ? annotationView : id)}
+                />
+                {isAnnotations && commentsOn ? (
+                  <PhoneAnnotationViews view={annotationView} counts={annotationCounts} onPick={setActiveTab} />
+                ) : null}
+              </>
             )}
           >
             {panelBodies}

@@ -6,7 +6,7 @@ import { timeAgo } from "@/lib/time-ago";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { lateWindow } from "@/components/late-window";
 import type { NodeSheetSync } from "./use-node-sheet-sync";
-import { ExcelRowIcon, SHARE_MENU_ACTION as small, SHARE_MENU_ACTIONS, SHARE_MENU_DETAIL } from "./share-menu-icons";
+import { ExcelRowIcon, SHARE_MENU_ACTION as small, SHARE_MENU_ACTIONS, SHARE_MENU_DETAIL, ShareRowWords } from "./share-menu-icons";
 
 const SaveDialog = lateWindow(() => import("@/components/upload/onedrive-save-dialog").then((module) => module.OneDriveSaveDialog), "Couldn’t open OneDrive");
 
@@ -47,7 +47,7 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
       <button type="button" role="menuitem" disabled={busy} aria-busy={busy} className={item}
         onClick={() => (link || !title ? void sheet.run(!link) : setChoose(true))}>
         <ExcelRowIcon />
-        Sync Excel workbook
+        <ShareRowWords words="Sync Excel workbook" />
       </button>
       {choose && title ? (
         <SaveDialog heading="Create a live Excel workbook" formats={[{ value: "xlsx", label: "Excel", name: `${title} - nodes.xlsx` }]}
