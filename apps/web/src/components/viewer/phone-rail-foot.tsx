@@ -10,6 +10,8 @@ import { setDrawInputSetting, useDrawInputSettings } from "./stroke-layer/draw-i
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { ViewerShareMenu } from "./viewer-share-menu";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
+import { SuiteIcon } from "@/components/ui/suite-icon";
+import { iconCheck } from "@/vendor/survey-look/suiteIcons";
 import { setMarksHidden, useMarksHidden } from "./marks-hidden";
 import { HistoryGlyph } from "./floor-rail-foot";
 import { readPhoneDockHub } from "./phone-dock-store";
@@ -110,11 +112,7 @@ const ANNOTATE_WITH: ReadonlyArray<{ stylusOnly: boolean; short: string; label: 
 
 /** Survey's menu tick: the row's own ink, not the accent. */
 function Tick() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" className="ml-auto shrink-0 text-[var(--ink)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
+  return <SuiteIcon icon={iconCheck} size={16} className="ml-auto shrink-0 text-[var(--ink)]" />;
 }
 
 // The shared menu row, as the Share menu's: the hover, the press and the
