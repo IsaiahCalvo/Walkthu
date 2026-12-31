@@ -2964,7 +2964,8 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-details-open::after { content: ""; position: absolute; inset-block: -9px; inset-inline: 0; }
 .home-details-icon::after { content: ""; position: absolute; inset: -9px; }
 .home-details-open:active { filter: brightness(0.92); }
-.home-details-icon:active { background: var(--pressed); }
+.home-details-icon:not([aria-disabled="true"]):active { background: var(--pressed); }
+.home-details-icon[aria-disabled="true"] { color: var(--disabled-ink); }
 @media (prefers-reduced-motion: reduce) { .home-details-scrim, .home-details-card { animation: none; transition: none; } }
 
 /* The cross and the tick beside a text box you type in (text-edit-actions.tsx).

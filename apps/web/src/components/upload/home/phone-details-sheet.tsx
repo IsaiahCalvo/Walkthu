@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
+import { shareReason } from "@/lib/walkthrough-lock-copy";
 import { useExitPresence } from "@/components/viewer/use-exit-presence";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import { fmtLongDate, fmtSize, relativeTime } from "./home-formatters";
@@ -27,6 +28,7 @@ export function PhoneDetailsSheet({
   onClose,
   onOpen,
   onShare,
+  onExplain,
   onDownload,
 }: {
   walkthrough: Walkthrough | null;
@@ -35,6 +37,8 @@ export function PhoneDetailsSheet({
   onClose: () => void;
   onOpen: (w: Walkthrough) => void;
   onShare?: (w: Walkthrough) => void;
+  /** Says why Share is off (only the owner may). */
+  onExplain?: (reason: string) => void;
   onDownload?: (w: Walkthrough) => void;
 }) {
   const open = Boolean(walkthrough);
@@ -55,12 +59,12 @@ export function PhoneDetailsSheet({
   }, [open, onClose]);
   if (!w || typeof document === "undefined") return null;
   return createPortal(
-    <DetailsCard w={w} leaving={leaving} nowMs={nowMs} labels={labels} onClose={onClose} onOpen={onOpen} onShare={onShare} onDownload={onDownload} />,
+    <DetailsCard w={w} leaving={leaving} nowMs={nowMs} labels={labels} onClose={onClose} onOpen={onOpen} onShare={onShare} onExplain={onExplain} onDownload={onDownload} />,
     document.body,
   );
 }
 
-function DetailsCard({ w, leaving, nowMs, labels, onClose, onOpen, onShare, onDownload }: {
+function DetailsCard({ w, leaving, nowMs, labels, onClose, onOpen, onShare, onExplain, onDownload }: {
   w: Walkthrough;
   leaving: boolean;
   nowMs: number;
@@ -68,6 +72,7 @@ function DetailsCard({ w, leaving, nowMs, labels, onClose, onOpen, onShare, onDo
   onClose: () => void;
   onOpen: (w: Walkthrough) => void;
   onShare?: (w: Walkthrough) => void;
+  onExplain?: (reason: string) => void;
   onDownload?: (w: Walkthrough) => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -78,6 +83,7 @@ function DetailsCard({ w, leaving, nowMs, labels, onClose, onOpen, onShare, onDo
   }, []);
   const size = fmtSize(w.size_bytes);
   const pages = w.stats?.pages ?? 0;
+  const offReason = shareReason([w]);
   const meta = [w.project?.name || null, size || null].filter(Boolean).join(" · ") || "No details";
   const facts: Array<[string, string]> = [
     ["Project", w.project?.name || "None"],
@@ -133,7 +139,9 @@ function DetailsCard({ w, leaving, nowMs, labels, onClose, onOpen, onShare, onDo
         <div className="home-details-foot">
           <button type="button" className="home-details-open" onClick={() => onOpen(w)}>Open file</button>
           {onShare ? (
-            <button type="button" className="home-details-icon" aria-label="Invite people or copy link" onClick={() => onShare(w)}>
+            <button type="button" className="home-details-icon" aria-label="Invite people or copy link"
+              aria-disabled={offReason ? true : undefined}
+              onClick={() => (offReason ? onExplain?.(offReason) : onShare(w))}>
               <HomeIcon name="share" size={18} />
             </button>
           ) : null}

@@ -33,6 +33,8 @@ export function WalkthroughPreviewPane({
   onClose,
   onOpen,
   onShare,
+  shareReason = null,
+  onExplain,
   onDownload,
   labels,
   onLabels,
@@ -51,6 +53,9 @@ export function WalkthroughPreviewPane({
   onOpenMenu?: (at: { x: number; y: number; touch: boolean }) => void;
   /** Share this document (the row menu's Share…), Survey's square Share. */
   onShare?: () => void;
+  /** Why Share is off (only the owner may), said on a press. */
+  shareReason?: string | null;
+  onExplain?: (reason: string) => void;
   /** Download its plan file, Survey's square Download after Share. */
   onDownload?: () => void;
   /** This person's labels on it; with onLabels the Labels fact shows. */
@@ -134,11 +139,12 @@ export function WalkthroughPreviewPane({
           <button
             type="button"
             aria-label="Invite people or copy link"
-            data-tip="Invite people or copy link"
+            data-tip={shareReason ?? "Invite people or copy link"}
             data-tip-side="above"
             data-testid="walkthrough-preview-share"
-            onClick={onShare}
-            className={SQUARE_BUTTON}
+            aria-disabled={shareReason ? true : undefined}
+            onClick={() => (shareReason ? onExplain?.(shareReason) : onShare())}
+            className={`${SQUARE_BUTTON}${shareReason ? " cursor-not-allowed! text-[var(--disabled-ink)]!" : ""}`}
           >
             {ACTION_ICONS.share}
           </button>

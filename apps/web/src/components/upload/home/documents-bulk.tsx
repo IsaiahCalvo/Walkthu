@@ -3,7 +3,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
-import { lockedReason, viewOnlyReason } from "@/lib/walkthrough-lock-copy";
+import { lockedReason, shareReason, viewOnlyReason } from "@/lib/walkthrough-lock-copy";
 import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import type { Walkthrough } from "./home-types";
 import { HomeIcon } from "./home-icons";
@@ -155,7 +155,7 @@ export function useDocumentsBulk({
         label: "Share",
         verb: "share",
         icon: SELECT_ICONS.share,
-        can: docs.length > 1 ? SHARE_ONE_AT_A_TIME : true,
+        can: docs.length > 1 ? SHARE_ONE_AT_A_TIME : shareReason(docs) ?? true,
         run: () => share(docs),
       },
       {
@@ -181,7 +181,7 @@ export function useDocumentsBulk({
   const swipeActions = useCallback((doc: Walkthrough): SwipeAction[] => {
     const deleteMode = deleteModeFor([doc], userId);
     return [
-      { key: "share", label: "Share", run: () => share([doc]) },
+      { key: "share", label: "Share", reason: shareReason([doc]), run: () => share([doc]) },
       { key: "duplicate", label: "Duplicate", reason: viewOnlyReason([doc]), run: () => duplicate([doc]) },
       { key: "move", label: "Move", reason: moveReasonFor([doc]), run: () => setMoveTarget({ docs: [doc], mode: "move" }) },
       {
