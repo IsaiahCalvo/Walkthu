@@ -141,24 +141,25 @@ body #document-history-overlay { z-index: 45; }
 /* The one button under an empty panel's words, as in Survey. */
 .panel-empty__btn { display: block; margin: 12px auto 0; }
 .hub-btn > svg { width: 11px; height: 11px; flex: none; }
-.hub-btn:not(:disabled):hover { background: var(--hover); }
+@media (hover: hover) { .hub-btn:not(:disabled):hover { background: var(--hover); } }
 .hub-btn:not(:disabled):active { background: var(--pressed); transition-duration: 0s; }
 .hub-btn.hub-btn--primary {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-text);
 }
-.hub-btn.hub-btn--primary:not(:disabled):hover { background: var(--accent-light); border-color: var(--accent-light); }
+@media (hover: hover) { .hub-btn.hub-btn--primary:not(:disabled):hover { background: var(--accent-light); border-color: var(--accent-light); } }
 .hub-btn.hub-btn--primary:not(:disabled):active { background: var(--accent-press); border-color: var(--accent-press); }
 .hub-btn.hub-btn--primary.is-danger { background: var(--danger-fill); border-color: var(--danger-fill); color: var(--on-destructive); }
-.hub-btn.hub-btn--primary.is-danger:not(:disabled):hover { background: var(--danger); border-color: var(--danger); }
+@media (hover: hover) { .hub-btn.hub-btn--primary.is-danger:not(:disabled):hover { background: var(--danger); border-color: var(--danger); } }
 .hub-btn.hub-btn--primary.is-danger:not(:disabled):active { background: var(--danger-press); border-color: var(--danger-press); }
 .hub-btn.hub-btn--tertiary {
   background: transparent;
   border-color: transparent;
   color: var(--text-2);
 }
-.hub-btn.hub-btn--tertiary:not(:disabled):is(:hover, :active) { background: transparent; color: var(--text-1); }
+@media (hover: hover) { .hub-btn.hub-btn--tertiary:not(:disabled):hover { background: transparent; color: var(--text-1); } }
+.hub-btn.hub-btn--tertiary:not(:disabled):active { background: transparent; color: var(--text-1); }
 .hub-btn:disabled {
   background: transparent;
   border-color: var(--border);

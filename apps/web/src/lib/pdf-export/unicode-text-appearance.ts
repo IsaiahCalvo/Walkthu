@@ -1,3 +1,4 @@
+import { tabbedParts, tabbedWidth } from "../text-tabs";
 import type { PDFDocument, PDFRef } from "pdf-lib";
 import type { ExportText } from "./export-annotation";
 import { textBoxPaddingYPx, textFont } from "@/lib/text-format";
@@ -184,16 +185,17 @@ export function unicodeTextImage(
   paint.textBaseline = "top";
   paint.fillStyle = a.color;
   const available = Math.max(1, w - 2 * pad);
+  const widthOf = (text: string) => tabbedWidth(text, (part) => paint.measureText(part).width);
   const lines: string[] = [];
   for (const paragraph of a.value.split(/\r?\n/)) {
     let line = "";
     for (const word of paragraph.match(/\S+\s*|\s+/gu) ?? []) {
-      if (line && paint.measureText(line + word.trimEnd()).width > available) {
+      if (line && widthOf(line + word.trimEnd()) > available) {
         lines.push(line.trimEnd());
         line = "";
       }
       for (const char of word) {
-        if (line && paint.measureText(line + char).width > available) {
+        if (line && widthOf(line + char) > available) {
           lines.push(line.trimEnd());
           line = "";
         }
@@ -215,14 +217,14 @@ export function unicodeTextImage(
         ? slack
         : 0);
   for (const line of lines) {
-    const length = paint.measureText(line).width;
+    const { parts, width: length } = tabbedParts(line, (part) => paint.measureText(part).width);
     const x =
       f?.textAlign === "center"
         ? (w - length) / 2
         : f?.textAlign === "right"
           ? w - pad - length
           : pad;
-    paint.fillText(line, x, y);
+    for (const part of parts) paint.fillText(part.text, x + part.x, y);
     if (f?.underline) paint.fillRect(x, y + size, length, size / 16);
     if (f?.strike) paint.fillRect(x, y + size * 0.55, length, size / 16);
     y += step;

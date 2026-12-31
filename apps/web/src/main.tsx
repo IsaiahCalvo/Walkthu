@@ -1,3 +1,5 @@
+// First of all: whoever listens for a key after this sees it as on a US keyboard.
+import "./lib/agree-on-keys";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import "./app/globals.css";

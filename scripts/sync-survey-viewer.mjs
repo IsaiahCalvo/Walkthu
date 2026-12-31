@@ -56,6 +56,7 @@ export const CONFIG = Object.freeze({
     "src/hooks/useDialogGrow.js",
     "src/utils/listGlide.js",
     "src/utils/safariFirstFrames.js",
+    "src/utils/keyboardLetters.js",
     "src/utils/appContextMenuItems.js",
     "src/components/revisions/historyPageOverlay.js",
     "src/components/revisions/historyPanelStyle.js",

@@ -55,10 +55,15 @@
   cursor: pointer;
 }
 
-.canvas-menu-icon:hover:not(:disabled),
 .canvas-menu-icon:focus-visible:not(:disabled) {
   background-color: var(--state-hover);
   outline-offset: -2px;
+}
+@media (hover: hover) {
+  .canvas-menu-icon:hover:not(:disabled) {
+    background-color: var(--state-hover);
+    outline-offset: -2px;
+  }
 }
 
 .canvas-menu-icon:disabled {

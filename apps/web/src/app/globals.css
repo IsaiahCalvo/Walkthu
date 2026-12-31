@@ -533,6 +533,12 @@ html[data-theme="light"] {
 
 /* Words drawn on a sheet (text boxes, callouts, stamps) keep the font and
    spacing the mark picked, which the PDF export writes too. */
+/* A tab's stops, as in Survey and the PDF (lib/text-tabs.ts): every
+   eight spaces, where Tailwind's reset has four. */
+[data-mark-font] {
+  tab-size: 8;
+}
+
 .viewer-editorial [data-mark-font] {
   font-family: var(--mark-font) !important;
   letter-spacing: var(--mark-letter-spacing, 0) !important;

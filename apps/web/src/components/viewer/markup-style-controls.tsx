@@ -8,6 +8,7 @@
  * settings look the same wherever they show.
  */
 
+import { parseTypedNumber } from "@/vendor/survey-viewer/src/utils/typedNumber.js";
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { MIN_STROKE_OPACITY } from "./suite-opacity";
 import { pagePxToPt, ptToPagePx } from "./markup-units";
@@ -465,22 +466,28 @@ function SizeCard({
   // The card mounts each time it opens, so it starts from the current value.
   const [text, setText] = useState(mixed ? "" : String(value));
   const commit = (raw: string) => {
-    const next = Number(raw);
+    const next = parseTypedNumber(raw);
     // Left empty, marks that differ keep their own widths.
-    if (!Number.isFinite(next) || raw.trim() === "") {
+    if (next === null) {
       setText(mixed ? "" : String(value));
       return;
     }
-    onChange(Math.min(max, Math.max(min, next)));
+    const kept = Math.min(max, Math.max(min, next));
+    setText(String(kept));
+    onChange(kept);
   };
   return (
     <div className="size-card">
       <label className="size-card__field">
         <input
-          type="number"
+          // A browser number box drops the comma of "8,5" without a word.
+          type="text"
+          role="spinbutton"
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-valuenow={parseTypedNumber(text) ?? undefined}
           inputMode="decimal"
-          min={min}
-          max={max}
+          autoComplete="off"
           value={text}
           placeholder={mixed ? "Mixed" : undefined}
           aria-label={label}
@@ -490,6 +497,10 @@ function SizeCard({
             if (event.key === "Enter") {
               commit(event.currentTarget.value);
               close();
+            } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+              event.preventDefault();
+              const from = parseTypedNumber(text) ?? value;
+              setText(String(Math.min(max, Math.max(min, from + (event.key === "ArrowUp" ? 1 : -1)))));
             }
           }}
         />

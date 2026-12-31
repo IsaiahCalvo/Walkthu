@@ -1,5 +1,6 @@
 import { canEncodeWinAnsi } from "@/lib/pdf-export/unicode-text-appearance";
 import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
+import { tabbedWidth } from "@/lib/text-tabs";
 import { textBoxPaddingPx, textBoxPaddingYPx, textFont, textLineHeight, type TextFormat } from "@/lib/text-format";
 import { hasTextAlignRoom } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
 import { calloutKneeAfter, calloutTip, withCalloutLeader } from "./callout-leader";
@@ -113,8 +114,9 @@ function measureBrowserTextWidthPx(
 function wrappedLinesWithMeasurer(
   text: string,
   innerWidthPx: number,
-  measure: (segment: string) => number,
+  measureWords: (segment: string) => number,
 ): string[] {
+  const measure = (segment: string) => tabbedWidth(segment, measureWords);
   const available = Math.max(1, innerWidthPx);
   const paragraphs = text.split(/\r?\n/);
   const lines: string[] = [];
@@ -182,8 +184,8 @@ export function textWordRects(
   }
   const pad = textBoxPaddingPx(kind, format);
   const width = Math.max(1, box.w - pad * 2);
-  const measure = (str: string) => measureBrowserTextWidthPx(str, fontSizePx, format)
-    ?? estimateTextWidthPx(str, fontSizePx, format);
+  const measure = (str: string) => tabbedWidth(str, (part) => measureBrowserTextWidthPx(part, fontSizePx, format)
+    ?? estimateTextWidthPx(part, fontSizePx, format));
   const lines = drawnLines(value, width, fontSizePx, format);
   const height = fontSizePx * textLineHeight(kind);
   const padY = textBoxPaddingYPx(kind, format);
@@ -195,13 +197,14 @@ export function textWordRects(
     if (y >= box.y + box.h || y + fontSizePx <= box.y) return;
     const free = width - measure(line.trimEnd());
     const left = box.x + pad + (format?.textAlign === "center" ? free / 2 : format?.textAlign === "right" ? free : 0);
-    let x = left;
+    let before = "";
     for (const token of line.match(/\S+|\s+/gu) ?? []) {
-      const advance = measure(token);
+      const x = left + (before ? measure(before) : 0);
+      const advance = token.trim() ? measure(token) : 0;
       if (token.trim() && advance > 0) {
         words.push({ x, y, w: Math.min(advance, box.x + box.w - x), h: fontSizePx });
       }
-      x += advance;
+      before += token;
     }
   });
   return words;
