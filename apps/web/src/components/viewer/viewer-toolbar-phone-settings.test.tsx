@@ -48,7 +48,7 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     expect(within(row).getByRole("button", { name: "More settings for Rectangle" })).toBeTruthy();
   });
 
-  it("opens Survey's tool sheet: the tool's name, no X, a preview, then 44px rows", async () => {
+  it("opens Survey's tool sheet: the tool's name, no X, a sample, then its rows", async () => {
     renderToolbar("shape-rect");
     const more = screen.getByRole("button", { name: "More settings for Rectangle" });
     expect(more.getAttribute("aria-expanded")).toBe("false");
@@ -56,11 +56,11 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     const sheet = await screen.findByRole("dialog", { name: "Rectangle settings" });
     expect(more.getAttribute("aria-expanded")).toBe("true");
     // The title is the tool's name alone, and there is no close X.
-    expect(sheet.querySelector(".phone-tool-sheet__header")?.textContent).toBe("Rectangle");
+    expect(sheet.querySelector(".mobile-tool-sheet__header")?.textContent).toBe("Rectangle");
     expect(within(sheet).queryByRole("button", { name: /^close/i })).toBeNull();
     // Not the desktop pills: nothing in it opens a list outside the sheet.
     expect(within(sheet).queryByTestId("annotation-tool-dock")).toBeNull();
-    expect(within(sheet).getByTestId("tool-sheet-preview").dataset.previewKind).toBe("shape");
+    expect(sheet.querySelector(".mobile-tool-sheet__preview [data-m='line']")).toBeTruthy();
     expect(within(sheet).getByRole("tablist", { name: "Shape color section" })).toBeTruthy();
     // It opens on the border, the paint you can see; the fill has its own side.
     fireEvent.click(within(sheet).getByRole("tab", { name: "Fill color" }));
@@ -119,7 +119,7 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     expect(within(sheet).getByRole("radiogroup", { name: "Font" })).toBeTruthy();
     expect(within(sheet).getByRole("button", { name: "Bold" })).toBeTruthy();
     fireEvent.click(within(tabs).getByRole("tab", { name: "Shape settings" }));
-    expect(within(sheet).getByRole("slider", { name: "Border width" })).toBeTruthy();
+    expect(within(sheet).getByRole("slider", { name: "Line width" })).toBeTruthy();
   });
 
   it("opens the strip's custom colour as a bottom sheet with a Done, not a floating card", async () => {
@@ -138,7 +138,7 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     fireEvent.click(screen.getByRole("button", { name: "More settings for Pen" }));
     const sheet = await screen.findByRole("dialog", { name: "Pen settings" });
     fireEvent.click(within(sheet).getByRole("button", { name: "Set color #22c55e" }));
-    expect(getStrokeStyleStore().getState().pen.color).toBe("#22c55e");
+    await waitFor(() => expect(getStrokeStyleStore().getState().pen.color).toBe("#22c55e"));
     expect(within(sheet).getByRole("button", { name: "Set color #22c55e" }).getAttribute("aria-pressed")).toBe("true");
   });
 

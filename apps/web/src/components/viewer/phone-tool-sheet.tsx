@@ -10,9 +10,7 @@ import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import type { PenType } from "@/lib/markup-geometry/pen-types";
 import { patchTextFormat, textBoxFrame, type TextFormat, type TextFormatPatch } from "@/lib/text-format";
 import type { WalkthroughStrokeSelectionStyle, WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
-import { textAlignColumn, textAlignRowIsLive } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
-import { ptToPagePx, type ColourChange, type LineStyleOption } from "./markup-style-controls";
-import { SheetRow, SheetSegmented, type SliderMeta } from "./phone-tool-sheet-controls";
+import { ptToPagePx, type ColourChange, type ColourChangeMeta, type LineStyleOption } from "./markup-style-controls";
 import { takesEndings } from "./stroke-layer/shape-geometry";
 import {
   getStrokeStyleStore,
@@ -22,8 +20,7 @@ import {
   type StrokeToolStyle,
 } from "./stroke-layer/stroke-style-store";
 import { SurveyToolSheet, useSurveyToolApi } from "./survey-tool-drawer";
-import { ALIGNS, AlignGlyph, CALLOUT_LINE_STYLES, VERTICAL_ALIGNS } from "./text-tool-settings";
-import { useTypedBoxRoom } from "./text-typing-store";
+import { CALLOUT_LINE_STYLES } from "./text-tool-settings";
 
 /** What the sheet shows for a tool or a picked mark. */
 export type ToolSheetValues = {
@@ -76,8 +73,8 @@ export type ToolSheetPatch = {
 export type ToolSheetBinding = {
   values: ToolSheetValues;
   /** One change. A slider's drag sends `preview` per move and `commit` once. */
-  set: (patch: ToolSheetPatch, meta?: SliderMeta) => void;
-  setText: (patch: TextFormatPatch, meta?: SliderMeta) => void;
+  set: (patch: ToolSheetPatch, meta?: ColourChangeMeta) => void;
+  setText: (patch: TextFormatPatch, meta?: ColourChangeMeta) => void;
   setEraser?: (patch: Partial<EraserSettings>) => void;
 };
 
@@ -121,45 +118,6 @@ export function boxBorderWidthPatch(values: ToolSheetValues, pt: number): TextFo
     borderWidth: ptToPagePx(pt),
     ...(border ? {} : { borderColor: format?.borderColor ?? values.color, borderOpacity: 1 }),
   };
-}
-
-/** The Align and Vertical rows, on the Text side and the typing strip's sheet. */
-export function TextAlignRows({ binding }: { binding: ToolSheetBinding }) {
-  const typedRoom = useTypedBoxRoom();
-  const { values, setText } = binding;
-  const format = values.textFormat;
-  return (
-    <>
-      <SheetRow label="Align">
-        <SheetSegmented
-          ariaLabel="Text alignment"
-          value={values.mixed?.align ? null : (textAlignColumn(format?.textAlign) as "left" | "center" | "right")}
-          options={ALIGNS.map((option) => ({
-            value: option.value,
-            ariaLabel: option.label,
-            preview: <AlignGlyph d={option.d} size={22} />,
-          }))}
-          onChange={(textAlign) => setText({ textAlign })}
-        />
-      </SheetRow>
-      <SheetRow label="Vertical">
-        <SheetSegmented
-          ariaLabel="Vertical text alignment"
-          value={values.mixed?.align ? null : (format?.verticalAlign ?? "top")}
-          options={VERTICAL_ALIGNS.map((option) => ({
-            value: option.value,
-            ariaLabel: option.label,
-            disabled: !textAlignRowIsLive(option.value, {
-              verticalAlign: format?.verticalAlign,
-              canMoveUpDown: typedRoom ?? values.canMoveUpDown,
-            }),
-            preview: <AlignGlyph d={option.d} size={22} />,
-          }))}
-          onChange={(verticalAlign) => setText({ verticalAlign })}
-        />
-      </SheetRow>
-    </>
-  );
 }
 
 /** A picked colour on a text box's or callout's own box. */
@@ -253,7 +211,7 @@ export function useArmedToolSheetBinding(tool: string): ToolSheetBinding {
 export function pickedToolSheetBinding(
   style: WalkthroughStrokeSelectionStyle,
   tool: string,
-  apply: (patch: WalkthroughStrokeStylePatch, meta?: SliderMeta) => void,
+  apply: (patch: WalkthroughStrokeStylePatch, meta?: ColourChangeMeta) => void,
   showOpacity: boolean,
 ): ToolSheetBinding {
   const isText = Boolean(style.textKind);

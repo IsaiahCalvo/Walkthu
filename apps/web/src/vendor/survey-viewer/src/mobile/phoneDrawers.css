@@ -37,6 +37,8 @@ html[data-theme='light'] .mobile-tool-sheet {
 /* The drawers with more in them keep one height each way: Bump comes with the
    Cloud style, and Shape and Text swap, without the top edge moving. */
 .mobile-tool-sheet:is(.for-stroke, .for-highlight) { min-height: 376px; }
+/* One row on its own (Text alignment, while typing). */
+.mobile-tool-sheet.is-short { min-height: 0; }
 .mobile-tool-sheet.for-shape { min-height: 457px; }
 .mobile-tool-sheet.for-text { min-height: 484px; }
 .mobile-tool-sheet.for-callout { min-height: 487px; }
@@ -700,7 +702,7 @@ button.mobile-sheet-counts__row:not(:disabled):active { background: var(--presse
 }
 
 /* On its own (the strip's colour button) it is a drawer of the same height. */
-.mobile-pdf-colorpicker-surface > .mobile-sheet-picker { flex: 1 1 auto; }
+:is(.mobile-pdf-colorpicker-surface, .mobile-tool-sheet) > .mobile-sheet-picker { flex: 1 1 auto; }
 
 .mobile-sheet-picker__header {
   min-height: 28px;
@@ -810,3 +812,81 @@ html[data-theme='light'] .mobile-pdf-sheet {
   .mobile-tool-sheet__preview { break-inside: avoid; }
   .mobile-tool-sheet__preview > svg { max-height: 84px; }
 }
+
+/* The lasso's choices (LassoChoices.jsx), dropped from the Select strip's "...". */
+.mobile-pdf-lasso-controls {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5761;
+  width: min(290px, calc(100vw - 16px));
+  padding: 6px;
+  box-sizing: border-box;
+  color: var(--text-1);
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-popover);
+}
+
+.mobile-pdf-lasso-controls__row {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  font: 500 13px/16px var(--font-ui);
+  text-align: left;
+  transition: background var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
+}
+
+.mobile-pdf-lasso-controls__row > svg { flex: 0 0 auto; color: var(--text-2); }
+.mobile-pdf-lasso-controls__row > span:not(.mobile-pdf-lasso-controls__tick) { flex: 1 1 auto; min-width: 0; }
+.mobile-pdf-lasso-controls__row[aria-pressed='true'] { background: var(--surface-3); }
+.mobile-pdf-lasso-controls__row[aria-pressed='true'] > svg { color: var(--accent); }
+
+.mobile-pdf-lasso-controls__kinds {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.mobile-pdf-lasso-controls__kind { display: flex; align-items: center; }
+
+.mobile-pdf-lasso-controls__tick {
+  display: flex;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity var(--motion-state) var(--ease-out);
+}
+.mobile-pdf-lasso-controls__row[aria-checked='true'] > .mobile-pdf-lasso-controls__tick { opacity: 1; }
+
+.mobile-pdf-lasso-controls__info {
+  width: 40px;
+  height: 44px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  transition: background var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
+}
+.mobile-pdf-lasso-controls__info[aria-expanded='true'] { color: var(--accent); }
+
+.mobile-pdf-lasso-controls p {
+  margin: 0;
+  padding: 0 12px 8px 40px;
+  color: var(--text-2);
+  font: 400 13px/18px var(--font-ui);
+}
+
+.mobile-pdf-lasso-controls button:active { background: var(--pressed); transition: none; }
+.mobile-pdf-lasso-controls button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }

@@ -34,10 +34,20 @@ import {
   iconMoveHorizontal,
   iconPolylineCurve,
   iconOpenDrawer,
+  iconInfoCircle,
+  iconMinus,
+  iconLassoInside,
+  iconLassoTouching,
+  iconLassoLine,
 } from '@/vendor/survey-look/suiteIcons';
 
 // The phone drawers' icons (KAL-1064), each in its own box.
 const SUITE = {
+  infoCircle: iconInfoCircle,
+  minus: iconMinus,
+  lassoInside: iconLassoInside,
+  lassoTouching: iconLassoTouching,
+  lassoLine: iconLassoLine,
   alignLeft: iconAlignLeft,
   alignCenter: iconAlignCenter,
   alignRight: iconAlignRight,

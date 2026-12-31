@@ -40,7 +40,8 @@ import {
 import { quickColoursForTool } from "@/vendor/survey-viewer/src/utils/quickStylePresets";
 import "@/vendor/survey-viewer/src/styles/swatches.css";
 import "./markup-chrome.css";
-import "./phone-tool-sheet.css";
+import SheetColorPicker from "@/vendor/survey-viewer/src/mobile/SheetColorPicker.jsx";
+import "@/vendor/survey-viewer/src/mobile/phoneDrawers.css";
 import { PhoneSheet } from "@/components/phone-sheet";
 import { usePhoneWidth } from "./use-phone-width";
 
@@ -956,13 +957,17 @@ export function pickedColourChange(
 }
 
 /**
- * The colour picker laid in a phone sheet rather than over a swatch, as
- * Survey's phone colour sheet (boards 17/18): it fills the sheet's width,
- * shows Fill and Border tabs for a shape that can be filled, starting on the
- * border (the paint you can see) unless the Fill side asked for it, and has no
- * tap-outside barrier of its own (the sheet closes itself).
+ * The shared color picker as a phone drawer of its own, opened from the strip
+ * (KAL-1064): Survey's SheetColorPicker, with the title, Fill and Border for a
+ * shape that can be filled, and Done on one line. It starts on the border (the
+ * paint you can see) unless asked for the fill, and closes on Done, a tap
+ * outside, a swipe or Back.
  */
-export function SheetColourPicker({
+export function ColourPickerSheet({
+  open,
+  onClose,
+  title = "Color",
+  testId,
   color,
   opacity,
   fillColor,
@@ -973,13 +978,17 @@ export function SheetColourPicker({
   minOpacity,
   onChange,
 }: {
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  testId?: string;
   color: string;
   opacity: number;
   fillColor?: string;
   fillOpacity?: number;
   hasFill?: boolean;
   startTab?: "fill" | "border";
-  /** The second tab's name: what the mark's own colour paints. */
+  /** The second tab's name: what the mark's own color paints. */
   inkLabel?: string;
   minOpacity?: number;
   onChange: (change: ColourChange, meta?: ColourChangeMeta) => void;
@@ -988,65 +997,30 @@ export function SheetColourPicker({
   const filled = Boolean(fillColor && fillColor !== "none");
   const onFillTab = hasFill && tab === "fill";
   return (
-    <CompactColorPicker
-      platform="phone"
-      chrome={false}
-      color={onFillTab ? (filled ? fillColor! : "#ffffff") : color}
-      opacity={onFillTab ? (filled ? fillOpacity ?? 1 : 0) : opacity}
-      minOpacity={onFillTab ? 0 : minOpacity ?? MIN_STROKE_OPACITY}
-      firstPreset="transparent"
-      tabs={
-        hasFill
-          ? {
-              items: [
-                { id: "fill", label: "Fill" },
-                { id: "border", label: inkLabel },
-              ],
-              active: tab,
-              onSelect: (id: string) => setTab(id === "fill" ? "fill" : "border"),
-            }
-          : null
-      }
-      onChange={(hex, alpha, meta) => onChange(pickedColourChange(onFillTab, filled, hex, alpha, minOpacity), meta)}
-    />
-  );
-}
-
-/**
- * The shared colour picker as a phone bottom sheet (Survey's
- * MobileColorPickerSurface, boards 17 and 18): the handle, the title and a
- * gold Done, then the one shared picker edge to edge. It slides up like every
- * other phone sheet and closes on Done, a tap outside, a swipe or Back.
- */
-export function ColourPickerSheet({
-  open,
-  onClose,
-  title = "Color",
-  testId,
-  ...picker
-}: {
-  open: boolean;
-  onClose: () => void;
-  title?: string;
-  testId?: string;
-} & Parameters<typeof SheetColourPicker>[0]) {
-  return (
-    <PhoneSheet
-      open={open}
-      onClose={onClose}
-      label={`${title} picker`}
-      undimmed
-      head={
-        <div className="phone-tool-sheet__header phone-tool-sheet__header--done">
-          <strong>{title}</strong>
-          <button type="button" className="phone-tool-sheet__done" aria-label="Done" onClick={onClose}>
-            Done
-          </button>
-        </div>
-      }
-      testId={testId}
-    >
-      <SheetColourPicker {...picker} />
+    <PhoneSheet open={open} onClose={onClose} label={`${title} picker`} card="mobile-tool-sheet is-color" undimmed testId={testId}>
+      <SheetColorPicker
+        insideSelector=".mobile-tool-sheet"
+        onDone={onClose}
+        config={{
+          title,
+          color: onFillTab ? (filled ? fillColor! : "#ffffff") : color,
+          opacity: onFillTab ? (filled ? fillOpacity ?? 1 : 0) : opacity,
+          minOpacity: onFillTab ? 0 : minOpacity ?? MIN_STROKE_OPACITY,
+          firstPreset: "transparent",
+          tabs: hasFill
+            ? {
+                items: [
+                  { id: "fill", label: "Fill" },
+                  { id: "border", label: inkLabel },
+                ],
+                active: tab,
+                onSelect: (id: string) => setTab(id === "fill" ? "fill" : "border"),
+              }
+            : null,
+          onChange: (hex: string, alpha: number, meta?: ColourChangeMeta) =>
+            onChange(pickedColourChange(onFillTab, filled, hex, alpha, minOpacity), meta),
+        }}
+      />
     </PhoneSheet>
   );
 }

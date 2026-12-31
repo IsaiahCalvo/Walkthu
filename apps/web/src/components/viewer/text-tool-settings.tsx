@@ -38,18 +38,6 @@ export const FLAGS = [
   { key: "strike", label: "Strikethrough", icon: "format-strikethrough" },
 ] as const;
 
-export const ALIGNS = [
-  { value: "left", label: "Align left", d: "M4 6H20M4 12H14M4 18H18" },
-  { value: "center", label: "Align center", d: "M4 6H20M7 12H17M5 18H19" },
-  { value: "right", label: "Align right", d: "M4 6H20M10 12H20M6 18H20" },
-] as const;
-
-export const VERTICAL_ALIGNS = [
-  { value: "top", label: "Align to the top", d: "M4 5H20M7 10H17M7 15H17" },
-  { value: "middle", label: "Align to the middle", d: "M4 12H20M7 7H17M7 17H17" },
-  { value: "bottom", label: "Align to the bottom", d: "M4 19H20M7 14H17M7 9H17" },
-] as const;
-
 /** The six heads Survey offers on a callout, in its order and words. */
 const CALLOUT_HEADS: ReadonlyArray<{ value: ArrowheadStyle; label: string }> = [
   { value: "none", label: "None" },
@@ -131,14 +119,6 @@ function FormatToggle({
     >
       {children}
     </button>
-  );
-}
-
-export function AlignGlyph({ d, size }: { d: string; size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d={d} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
 

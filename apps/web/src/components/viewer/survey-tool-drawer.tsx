@@ -22,7 +22,7 @@ import { composeTextColor, splitTextColor } from "@/vendor/survey-viewer/src/uti
 import "@/vendor/survey-viewer/src/mobile/phoneDrawers.css";
 import { COUNTER_SIZE_MAX, COUNTER_SIZE_MIN } from "@/vendor/survey-viewer/src/utils/annotationSize";
 import { useCounterSettings } from "./counter/counter-settings";
-import { pagePxToPt, ptToPagePx, type ColourChange, type LineStyleOption } from "./markup-style-controls";
+import { pagePxToPt, ptToPagePx, type ColourChange, type ColourChangeMeta, type LineStyleOption } from "./markup-style-controls";
 import {
   boxBorderWidthPatch,
   boxKind,
@@ -33,7 +33,6 @@ import {
   type ToolSheetPatch,
   type ToolSheetTab,
 } from "./phone-tool-sheet";
-import type { SliderMeta } from "./phone-tool-sheet-controls";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { ERASER_MAX_RADIUS_PX, ERASER_MIN_RADIUS_PX } from "./stroke-layer/stroke-style-store";
 import { MIN_STROKE_OPACITY } from "./suite-opacity";
@@ -97,7 +96,7 @@ type Change = { patch?: ToolSheetPatch; text?: TextFormatPatch };
 function joinCalls<T extends object>() {
   let held: { change: T; base: T; meta?: SurveyMeta } | null = null;
   /** `base` is what the change needs beside it, unless another call of the same press has said it. */
-  return (send: (change: T, meta?: SliderMeta) => void, change: T, meta?: SurveyMeta, base?: T) => {
+  return (send: (change: T, meta?: ColourChangeMeta) => void, change: T, meta?: SurveyMeta, base?: T) => {
     const first = !held;
     held = { change: { ...held?.change, ...change }, base: { ...held?.base, ...base } as T, meta };
     if (!first) return;
@@ -119,7 +118,7 @@ function joinedChanges() {
   };
 }
 
-function savedPhase(meta?: SurveyMeta): SliderMeta | undefined {
+function savedPhase(meta?: SurveyMeta): ColourChangeMeta | undefined {
   return meta?.phase ? { phase: meta.phase === "preview" ? "preview" : "commit" } : undefined;
 }
 

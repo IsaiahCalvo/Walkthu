@@ -84,6 +84,8 @@ export const CONFIG = Object.freeze({
     "src/mobile/ToolDrawer.jsx",
     "src/mobile/phoneDrawers.css",
     "src/mobile/slideAway.js",
+    "src/mobile/LassoChoices.jsx",
+    "src/utils/lassoKinds.js",
     "src/mobile/keyboardViewport.js",
     "src/hooks/useLoadoutTransition.js",
     "src/hooks/useTextHighlightMode.js",

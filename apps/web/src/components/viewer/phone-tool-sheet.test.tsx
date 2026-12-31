@@ -1,137 +1,23 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+// The phone's settings drawer is Survey's own (KAL-1064); its rows, sliders and
+// samples are tested in Survey. These check what each row saves in Walkthru.
+
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  SHEET_COLORS,
-  SheetScaleSlider,
-  SheetSizeField,
-  SheetSwatchRow,
-  cloudPreviewPath,
-  fractionOf,
-  isPresetColour,
-  normalizeSheetSize,
-  previewDash,
-} from "./phone-tool-sheet-controls";
-import {
-  TextAlignRows,
+  PhoneToolSheet,
   pickedToolSheetBinding,
-  pickerChange,
-  sheetPreviewFor,
   toolSheetHasFill,
   toolSheetKind,
   toolSheetLineStyles,
+  type ToolSheetTab,
+  type ToolSheetValues,
 } from "./phone-tool-sheet";
+import { ENDING_NAMES, ptToPagePx } from "./markup-style-controls";
 import { useMarkTextTyping } from "./text-typing-store";
 
 afterEach(cleanup);
-
-describe("the sheet's slider scale (Survey MobileToolSheetControls fractionOf)", () => {
-  const stops = [1, 2, 4, 8];
-  it("puts each stop on one equal step, and a value between two stops between them", () => {
-    expect(fractionOf(stops, 1)).toBe(0);
-    expect(fractionOf(stops, 2)).toBeCloseTo(1 / 3);
-    expect(fractionOf(stops, 3)).toBeCloseTo(0.5);
-    expect(fractionOf(stops, 8)).toBe(1);
-    expect(fractionOf(stops, 50)).toBe(1);
-    expect(fractionOf(stops, 0.5)).toBe(0);
-  });
-  it("has no place for a mixed value", () => {
-    expect(fractionOf(stops, null)).toBeNull();
-    expect(fractionOf([3], 3)).toBeNull();
-  });
-});
-
-describe("a typed size", () => {
-  it("is clamped and rounded", () => {
-    expect(normalizeSheetSize("200", 1, 150)).toBe(150);
-    expect(normalizeSheetSize("0", 1, 150)).toBe(1);
-    expect(normalizeSheetSize("2.46", 1, 150, 1)).toBe(2.5);
-    expect(normalizeSheetSize("", 6, 144)).toBe(6);
-  });
-  it("commits on Enter and leaves a mixed field alone when left empty", () => {
-    const onCommit = vi.fn();
-    const { rerender } = render(<SheetSizeField label="Width" value={4} min={1} max={150} onCommit={onCommit} />);
-    const field = screen.getByRole("textbox", { name: "Width" }) as HTMLInputElement;
-    fireEvent.change(field, { target: { value: "300" } });
-    fireEvent.keyDown(field, { key: "Enter" });
-    fireEvent.blur(field);
-    expect(onCommit).toHaveBeenCalledWith(150);
-    onCommit.mockClear();
-    rerender(<SheetSizeField label="Width" value={null} mixed min={1} max={150} onCommit={onCommit} />);
-    const mixed = screen.getByRole("textbox", { name: "Width" }) as HTMLInputElement;
-    expect(mixed.placeholder).toBe("Mixed");
-    fireEvent.blur(mixed);
-    expect(onCommit).not.toHaveBeenCalled();
-  });
-});
-
-describe("the size slider", () => {
-  it("steps through the presets with the arrow keys and commits each step", () => {
-    const onRelease = vi.fn();
-    render(<SheetScaleSlider ariaLabel="Line width" stops={[1, 2, 4]} value={2} unit="pt" onRelease={onRelease} />);
-    const slider = screen.getByRole("slider", { name: "Line width" });
-    expect(slider.getAttribute("aria-valuetext")).toBe("2 pt");
-    fireEvent.keyDown(slider, { key: "ArrowRight" });
-    expect(onRelease).toHaveBeenLastCalledWith(4);
-    fireEvent.keyDown(slider, { key: "Home" });
-    expect(onRelease).toHaveBeenLastCalledWith(1);
-  });
-  it("reads Mixed with no thumb when the picked marks differ", () => {
-    render(<SheetScaleSlider ariaLabel="Line width" stops={[1, 2]} value={null} />);
-    const slider = screen.getByRole("slider", { name: "Line width" });
-    expect(slider.getAttribute("aria-valuetext")).toBe("Mixed");
-    expect(slider.querySelector(".phone-tool-sheet__thumb")).toBeNull();
-  });
-});
-
-describe("the colour row", () => {
-  it("is Survey's eight presets and the custom cell", () => {
-    render(
-      <SheetSwatchRow value="#ff0000" ariaLabel="Color" swatchLabel={(c) => `Set color ${c}`} customLabel="Open color picker" onPick={() => {}} onCustom={() => {}} />,
-    );
-    expect(screen.getAllByRole("button")).toHaveLength(SHEET_COLORS.length + 1);
-    expect(screen.getByRole("button", { name: "Set color #FF0000" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", { name: "Open color picker" }).dataset.selected).toBe("false");
-  });
-  it("shows a colour that is no preset in the custom cell", () => {
-    const onCustom = vi.fn();
-    render(
-      <SheetSwatchRow value="#123456" ariaLabel="Color" swatchLabel={(c) => `Set color ${c}`} customLabel="Open color picker" onPick={() => {}} onCustom={onCustom} />,
-    );
-    const custom = screen.getByRole("button", { name: "Open color picker" });
-    expect(custom.dataset.selected).toBe("true");
-    fireEvent.click(custom);
-    expect(onCustom).toHaveBeenCalled();
-    expect(isPresetColour(SHEET_COLORS, "#F00")).toBe(true);
-    expect(isPresetColour(SHEET_COLORS, "#123456")).toBe(false);
-  });
-});
-
-describe("the preview", () => {
-  it("draws Survey's dash runs", () => {
-    expect(previewDash("dashed", 2)).toBe("6 4");
-    expect(previewDash("solid", 2)).toBeUndefined();
-  });
-  it("draws a cloud as arcs round a closed ring", () => {
-    const d = cloudPreviewPath([[0, 0], [40, 0], [40, 20], [0, 20]], 10);
-    expect(d.startsWith("M0.00 0.00")).toBe(true);
-    expect(d.endsWith("Z")).toBe(true);
-    expect((d.match(/A/g) ?? []).length).toBe(12);
-    expect(cloudPreviewPath([[0, 0], [1, 1]])).toBe("");
-  });
-  it("draws what each tool will draw", () => {
-    const base = { color: "#ff0000", opacity: 1, widthPx: 4 };
-    expect(sheetPreviewFor({ ...base, tool: "pen" }, "shape").kind).toBe("stroke");
-    // The sample draws the heads picked, not one stock head (KAL-1073).
-    expect(sheetPreviewFor({ ...base, tool: "shape-arrow", startArrowhead: "openCircle", endArrowhead: "slash" }, "shape"))
-      .toMatchObject({ kind: "line", ends: { start: "openCircle", end: "slash" }, width: 3 });
-    expect(sheetPreviewFor({ ...base, tool: "shape-cloud" }, "shape")).toMatchObject({ kind: "shape", lineStyle: "cloud" });
-    expect(sheetPreviewFor({ ...base, tool: "shape-ellipse", fillColor: "#00ff00" }, "shape")).toMatchObject({ shape: "ellipse", fill: "#00ff00" });
-    expect(sheetPreviewFor({ ...base, tool: "text", textFormat: { bold: true } }, "text")).toMatchObject({ kind: "text", text: { fontWeight: 700 } });
-    expect(sheetPreviewFor({ ...base, tool: "eraser", eraser: { radiusPx: 8, mode: "partial" } }, "shape")).toMatchObject({ kind: "eraser", width: 16 });
-  });
-});
 
 describe("which rows a tool gets", () => {
   it("sorts tools into Survey's sheet layouts", () => {
@@ -148,17 +34,6 @@ describe("which rows a tool gets", () => {
     expect(toolSheetLineStyles("shape-rect")).toContain("cloud");
     expect(toolSheetLineStyles("shape-line")).not.toContain("cloud");
     expect(toolSheetLineStyles("shape-rect", true)).not.toContain("cloud");
-  });
-});
-
-describe("the shared picker's change", () => {
-  it("writes a text box's fill and border into its format", () => {
-    expect(pickerChange("text-fill", { fillColor: "none" })).toEqual({ text: { fillColor: "transparent" } });
-    expect(pickerChange("text-border", { color: "#ABCDEF", opacity: 1 })).toEqual({ text: { borderColor: "#abcdef", borderOpacity: 1 } });
-  });
-  it("writes a mark's colour as the desk picker does", () => {
-    expect(pickerChange("fill", { fillColor: "#00FF00", fillOpacity: 0.5 })).toEqual({ patch: { fillColor: "#00ff00", fillOpacity: 0.5 } });
-    expect(pickerChange("color", { color: "#FF0000", opacity: 0.4 })).toEqual({ patch: { color: "#ff0000", opacity: 0.4 } });
   });
 });
 
@@ -186,42 +61,118 @@ describe("a picked mark's sheet", () => {
   });
 });
 
-describe("where the words sit, on the phone", () => {
-  const rows = (style: object) => {
-    const onStyle = vi.fn();
-    const binding = pickedToolSheetBinding(
-      { kind: "pen", color: "#000000", widthPx: 1, textKind: "callout", fontSizePx: 16, ...style },
-      "callout",
-      onStyle,
-      true,
-    );
-    render(<TextAlignRows binding={binding} />);
-    return onStyle;
-  };
-  const button = (name: string) => screen.getByLabelText<HTMLButtonElement>(name);
+const spies = () => ({ set: vi.fn(), setText: vi.fn(), setEraser: vi.fn() });
 
-  it("a callout has both rows, and a snug one can't move up or down", () => {
-    const onStyle = rows({ textFormat: { verticalAlign: "middle" }, canMoveUpDown: false });
-    expect(button("Align to the top").disabled).toBe(true);
-    expect(button("Align to the middle").disabled).toBe(false);
-    expect(button("Align to the bottom").disabled).toBe(true);
-    fireEvent.click(button("Align right"));
-    expect(onStyle).toHaveBeenCalledTimes(1);
-    expect(onStyle.mock.calls[0]![0]).toEqual({ textFormat: { textAlign: "right" } });
+function open(values: Partial<ToolSheetValues> & { tool: string }, tab: ToolSheetTab = "shape") {
+  const to = spies();
+  const binding = { values: { color: "#111111", opacity: 1, widthPx: ptToPagePx(4), ...values }, ...to };
+  render(<PhoneToolSheet open onClose={vi.fn()} title="Tool" tab={tab} onTab={vi.fn()} binding={binding} />);
+  return to;
+}
+/** A press, with the calls that go out together joined. */
+const press = (el: HTMLElement) => act(async () => void fireEvent.click(el));
+const radio = (group: string, name: string | RegExp) => within(screen.getByRole("radiogroup", { name: group })).getByRole("radio", { name });
+const type = (field: HTMLElement, value: string) => {
+  fireEvent.change(field, { target: { value } });
+  fireEvent.blur(field);
+};
+
+describe("what each row saves", () => {
+  it("a color, once, with no opacity of its own", async () => {
+    const { set } = open({ tool: "pen", penType: "basic" });
+    await press(within(screen.getByRole("group", { name: "Color" })).getAllByRole("button")[1]!);
+    expect(set).toHaveBeenCalledTimes(1);
+    expect(set.mock.calls[0]![0]).toEqual({ color: expect.stringMatching(/^#[0-9a-f]{6}$/) });
+  });
+
+  it("a fill on a shape that had none comes in solid", async () => {
+    const { set } = open({ tool: "shape-rect" });
+    await press(screen.getByRole("tab", { name: "Fill color" }));
+    await press(within(screen.getByRole("group", { name: "Fill color" })).getAllByRole("button")[1]!);
+    expect(set).toHaveBeenCalledTimes(1);
+    expect(set.mock.calls[0]![0]).toEqual({ fillColor: expect.stringMatching(/^#/), fillOpacity: 1 });
+  });
+
+  it("a typed width, kept inside 1 to 150 pt", () => {
+    const { set } = open({ tool: "shape-line" });
+    type(screen.getByRole("textbox", { name: "Width" }), "300");
+    expect(set).toHaveBeenCalledWith({ widthPx: ptToPagePx(150) });
+  });
+
+  it("a line style, and the bump size a cloud has", async () => {
+    const { set } = open({ tool: "shape-rect", lineStyle: "cloud", cloudIntensity: 2 });
+    expect(screen.getByRole("slider", { name: /bump/i })).toBeTruthy();
+    await press(radio("Stroke style", "Dashed"));
+    expect(set).toHaveBeenCalledWith({ lineStyle: "dashed" });
+  });
+
+  it("a polyline's curve", async () => {
+    const { set } = open({ tool: "shape-polyline" });
+    await press(screen.getByRole("button", { name: /curve/i }));
+    expect(set).toHaveBeenCalledWith({ curved: true });
+  });
+
+  it("each end of a line on its own", async () => {
+    const { set } = open({ tool: "shape-arrow", startArrowhead: "none", endArrowhead: "solidTriangle" });
+    const side = (name: string) => within(screen.getByRole("group", { name })).getByRole("button", { name: ENDING_NAMES.openCircle });
+    await press(side("End ending"));
+    expect(set).toHaveBeenLastCalledWith({ endArrowhead: "openCircle" });
+    await press(within(screen.getByRole("group", { name: "Which end" })).getAllByRole("button")[0]!);
+    await press(side("Start ending"));
+    expect(set).toHaveBeenLastCalledWith({ startArrowhead: "openCircle" });
+  });
+
+  it("the eraser's mode and size", async () => {
+    const { setEraser } = open({ tool: "eraser", eraser: { radiusPx: 8, mode: "partial" } });
+    await press(radio("Eraser mode", /full/i));
+    expect(setEraser).toHaveBeenCalledWith({ mode: "entire" });
+    type(screen.getByRole("textbox", { name: /size/i }), "24");
+    expect(setEraser).toHaveBeenLastCalledWith({ radiusPx: 12 });
+  });
+
+  it("a text box's border in its own format, and its words' look", async () => {
+    const { setText } = open({ tool: "text", textFormat: {} }, "text");
+    await press(screen.getByRole("button", { name: "Bold" }));
+    expect(setText.mock.calls[0]![0]).toEqual({ bold: true });
+    await press(screen.getByRole("button", { name: "Right horizontal alignment" }));
+    expect(setText.mock.lastCall![0]).toEqual({ textAlign: "right" });
+  });
+});
+
+describe("the pen types (KAL-1064): Basic and Pressure, for the Pen and the Highlighter", () => {
+  it.each(["pen", "highlighter"])("the %s offers both and saves the pick", async (tool) => {
+    const { set } = open({ tool, penType: "basic" });
+    const group = screen.getByRole("radiogroup", { name: /type/i });
+    expect(within(group).getAllByRole("radio").map((each) => each.textContent)).toEqual(["Basic", "Pressure"]);
+    expect(within(group).getByRole("radio", { name: "Basic" }).getAttribute("aria-checked")).toBe("true");
+    await press(within(group).getByRole("radio", { name: "Pressure" }));
+    expect(set).toHaveBeenCalledWith({ penType: "pro" });
+  });
+});
+
+describe("where the words sit, on the phone", () => {
+  const top = () => screen.getByRole<HTMLButtonElement>("button", { name: "Top vertical alignment" });
+  const callout = (canMoveUpDown: boolean) => open({ tool: "callout", textFormat: { verticalAlign: "middle" }, canMoveUpDown }, "text");
+
+  it("a snug callout can't move its words up or down", () => {
+    callout(false);
+    expect(top().disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Center vertical alignment" }).disabled).toBe(false);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Bottom vertical alignment" }).disabled).toBe(true);
   });
 
   it("goes by the box open for typing while there is one", () => {
     const Pair = () => (useMarkTextTyping(false), null);
     const { unmount } = render(<Pair />);
-    rows({ textFormat: { verticalAlign: "middle" }, canMoveUpDown: true });
-    expect(button("Align to the top").disabled).toBe(true);
+    callout(true);
+    expect(top().disabled).toBe(true);
     act(unmount);
-    expect(button("Align to the top").disabled).toBe(false);
+    expect(top().disabled).toBe(false);
   });
 
-  it("a taller one takes every spot", () => {
-    const onStyle = rows({ textFormat: { verticalAlign: "middle" }, canMoveUpDown: true });
-    fireEvent.click(button("Align to the top"));
-    expect(onStyle.mock.calls[0]![0]).toEqual({ textFormat: { verticalAlign: "top" } });
+  it("a taller one takes every spot", async () => {
+    const { setText } = callout(true);
+    await press(top());
+    expect(setText.mock.calls[0]![0]).toEqual({ verticalAlign: "top" });
   });
 });
