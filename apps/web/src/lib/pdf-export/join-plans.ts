@@ -17,6 +17,7 @@ import { WALK_PAGE_LINK } from "./adapters";
 import { pageBoxSize, pageRotation } from "./bake-annotations";
 import { pctPointToPdfPoint } from "./coordinate-space";
 import { throwIfPdfExportAborted } from "./errors";
+import { readPageNames, writePageNames, type PageName } from "./page-names";
 import { shareEqualStreams } from "./share-equal-streams";
 
 /** One plan of the walk, already made into its own PDF. */
@@ -198,7 +199,7 @@ function openWalkPages(out: PDFDocument) {
  */
 export async function joinPlanPdfs(parts: readonly PlanPart[], signal?: AbortSignal): Promise<Uint8Array> {
   const out = await PDFDocument.create();
-  const pages: { page: PDFPage; position: number }[] = [];
+  const pages: { page: PDFPage; position: number; name: PageName }[] = [];
   const bookmarks: PDFRef[] = [];
   const fieldNames = new Set<string>();
   for (const part of parts) {
@@ -210,22 +211,24 @@ export async function joinPlanPdfs(parts: readonly PlanPart[], signal?: AbortSig
     // copied, so links land on the pages themselves and not on spare copies.
     const newRefs = (copier as unknown as { traversedObjects: Map<PDFObject, PDFObject> }).traversedObjects;
     const sources = src.getPages();
+    const names = readPageNames(src);
     for (const page of sources) newRefs.set(page.ref, out.context.nextRef());
     sources.forEach((source, index) => {
       const ref = newRefs.get(source.ref) as PDFRef;
       const node = copier.copy(source.node) as PDFPageLeaf;
       out.context.assign(ref, node);
-      pages.push({ page: PDFPage.of(node, ref, out), position: part.positions[index] ?? Infinity });
+      pages.push({ page: PDFPage.of(node, ref, out), position: part.positions[index] ?? Infinity, name: names?.[index] ?? null });
     });
     joinForms(out, src, copier, fieldNames);
     joinPdfLayers(out, src, copier);
     const list = copyBookmarks(out, src, copier, part.name);
     if (list) bookmarks.push(list);
   }
-  pages
+  const ordered = pages
     .map((entry, index) => ({ ...entry, index }))
-    .sort((a, b) => (a.position === b.position ? a.index - b.index : a.position - b.position))
-    .forEach(({ page }) => out.addPage(page));
+    .sort((a, b) => (a.position === b.position ? a.index - b.index : a.position - b.position));
+  for (const { page } of ordered) out.addPage(page);
+  writePageNames(out, ordered.map(({ name }) => name));
   openWalkPages(out);
   if (bookmarks.length) {
     const root = out.context.register(out.context.obj({ Type: "Outlines", First: bookmarks[0], Last: bookmarks.at(-1)!, Count: bookmarks.length }));
