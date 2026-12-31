@@ -1,10 +1,12 @@
 import { createBrowserClient } from "@supabase/ssr";
 
 import { browserAuthCookies, readBrowserAuth, SHARED_AUTH_KEY, usesSharedAuth } from "@/lib/supabase/kalvoe-shared-auth-storage";
+import { withSecondStep } from "@/lib/supabase/second-step";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { signedInAsSomeoneElse } from "@/lib/page-account";
 import { serverWatch } from "@/lib/server-watch";
 import { withQuickOfflineAuth } from "@/vendor/survey-home/quickOfflineAuth.js";
+import { sessionNeedsSecondStep } from "@/vendor/survey-home/secondStep.js";
 import { withDeviceClock, withRenewedSignIn } from "@/vendor/survey-home/signInClock.js";
 import { readStoredSession, withSignedInGuard } from "@/vendor/survey-home/signedInRequestGuard.js";
 import { withoutFilterAnswers } from "@/vendor/survey-home/webFilterAnswer.js";
@@ -30,13 +32,18 @@ export const createClient = () => {
 
   const browser = typeof window !== "undefined";
   const shared = browser && usesSharedAuth(url, window.location.hostname);
-  const readSaved = () => readBrowserAuth(url);
+  const readSaved = () => {
+    const saved = readBrowserAuth(url);
+    // One that waits for its code signs nothing (second-step.ts).
+    return sessionNeedsSecondStep(readStoredSession(() => saved)) ? null : saved;
+  };
   // A sign-in key newer than `used`: one the server or another tab saved, or a fresh one.
   const renew = async (used: string) => {
     if (isPageLeaving()) return null;
     const { data } = await client.auth.getSession();
     if (data.session && data.session.access_token !== used) return data.session.access_token;
-    return (await client.auth.refreshSession()).data.session?.access_token ?? null;
+    const renewed = (await client.auth.refreshSession()).data.session;
+    return sessionNeedsSecondStep(renewed) ? null : renewed?.access_token ?? null;
   };
   // A wrong clock on this computer never ends a sign-in (signInClock.js).
   // Nor does a company's web filter that answers in the server's place (webFilterAnswer.js).
@@ -75,6 +82,7 @@ export const createClient = () => {
   if (browser && !ready.has(client)) {
     ready.add(client);
     withQuickOfflineAuth(client, { watch: serverWatch, readSaved: () => readStoredSession(readSaved) });
+    withSecondStep(client.auth);
   }
   return client;
 };

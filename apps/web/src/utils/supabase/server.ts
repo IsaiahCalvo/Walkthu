@@ -7,6 +7,7 @@ import { createTimeoutFetch } from "@/lib/auth-errors";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { withCachedGetClaims } from "@/lib/supabase/claims-cache";
 import { withKeyTime } from "@/lib/supabase/key-time";
+import { withCheckedSecondStep } from "@/lib/supabase/second-step";
 
 export type CreateServerClientOptions = {
   /** Aborts stalled upstream Supabase fetches after this many milliseconds. */
@@ -48,6 +49,6 @@ export const createClient = async (options?: CreateServerClientOptions) => {
     },
   );
   // One Supabase Auth check per access token, not per call (KAL-944).
-  withCachedGetClaims(withKeyTime(client.auth));
+  withCachedGetClaims(withCheckedSecondStep(withKeyTime(client.auth)));
   return client;
 };

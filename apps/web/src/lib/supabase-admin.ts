@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { parseSupabaseDbSchema } from "@walkthrough/shared";
+import { withSecondStep } from "@/lib/supabase/second-step";
 
 function readDevRootEnv(name: string) {
   if (process.env.NODE_ENV === "production") return undefined;
@@ -44,7 +45,7 @@ export function createSupabaseAdminClient() {
   if (!url || !serviceRoleKey) {
     throw new Error("Supabase admin credentials are not configured.");
   }
-  return createClient(url, serviceRoleKey, {
+  const client = createClient(url, serviceRoleKey, {
     db: {
       schema: parseSupabaseDbSchema(
         process.env.NEXT_PUBLIC_SUPABASE_DB_SCHEMA ??
@@ -56,4 +57,7 @@ export function createSupabaseAdminClient() {
       persistSession: false,
     },
   });
+  // The phone app's routes ask it who a key belongs to: nobody, before the code.
+  withSecondStep(client.auth);
+  return client;
 }

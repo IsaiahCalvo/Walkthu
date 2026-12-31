@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { withSecondStep } from "@/lib/supabase/second-step";
 import { isBlockedFromNightly } from "@/lib/release-channel";
 import { accountPlanFromMetadata } from "@/lib/account-plan";
 import { KVJOB_COMMENTS_LEFT_OUT_HEADER } from "./kvjob-comments-left-out";
@@ -33,7 +34,7 @@ export async function plotTransferClient(request: Request, projectId: string, wa
   const auth = createClient(url, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
-  const { data: { user }, error } = await auth.auth.getUser(token);
+  const { data: { user }, error } = await withSecondStep(auth.auth).getUser(token);
   if (error || !user || user.is_anonymous || user.role !== "authenticated") return { status: 401 } as const;
   const accountPlan = accountPlanFromMetadata({}, user.email_confirmed_at ? user.email : null, process.env, user.app_metadata);
   if (isBlockedFromNightly({ email: user.email, accountPlan }, process.env)) return { status: 403 } as const;

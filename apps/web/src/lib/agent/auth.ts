@@ -6,6 +6,7 @@ import { getPublicSupabaseEnv } from "@/lib/env";
 import { suiteApi } from "@/lib/kalvoe-suite";
 import { isBlockedFromNightly } from "@/lib/release-channel";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { withSecondStep } from "@/lib/supabase/second-step";
 import { createClient } from "@/utils/supabase/server";
 
 export class AgentError extends Error {
@@ -45,9 +46,9 @@ function invalidCredentials(): never {
 
 async function authenticateUserJwt(token: string) {
   const { url, publishableKey, dbSchema } = getPublicSupabaseEnv("Walkthru agent API");
-  const userResult = await createSupabaseClient(url, publishableKey, {
+  const userResult = await withSecondStep(createSupabaseClient(url, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  }).auth.getUser(token);
+  }).auth).getUser(token);
   const db = createSupabaseClient(url, publishableKey, {
     accessToken: async () => token,
     db: { schema: dbSchema },
