@@ -37,3 +37,9 @@ function ensureStorage(name: "localStorage" | "sessionStorage") {
 
 ensureStorage("localStorage");
 ensureStorage("sessionStorage");
+
+// jsdom has no layout, so it has no elementFromPoint: nothing stands at any
+// point. A test that needs a hit sets its own.
+if (typeof document !== "undefined" && typeof document.elementFromPoint !== "function") {
+  Object.defineProperty(document, "elementFromPoint", { configurable: true, writable: true, value: () => null });
+}
