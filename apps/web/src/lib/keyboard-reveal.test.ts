@@ -272,6 +272,29 @@ describe("revealFocusedField", () => {
     dialog.remove();
   });
 
+  // The Wall area card on an iPhone: raised, and given blank space inside as well, so its buttons lay over the field.
+  it("gives a dialog that scrolls no room for the part the raise clears", () => {
+    vi.stubGlobal("innerHeight", 800);
+    vi.stubGlobal("visualViewport", { height: 440, offsetTop: 0 });
+    const dialog = document.createElement("form");
+    dialog.setAttribute("role", "dialog");
+    dialog.style.overflowY = "auto";
+    const lifted = () => Number.parseFloat(dialog.style.translate.split(" ")[1] ?? "") || 0;
+    dialog.getBoundingClientRect = () => ({ top: 280 + lifted(), bottom: 515 + lifted(), left: 0, right: 100, width: 100, height: 235, x: 0, y: 280, toJSON() {} }) as DOMRect;
+    const height = field(382, 426);
+    height.getBoundingClientRect = () => ({ top: 382 + lifted(), bottom: 426 + lifted(), left: 0, right: 100, width: 100, height: 44, x: 0, y: 382, toJSON() {} }) as DOMRect;
+    dialog.appendChild(height);
+    document.body.appendChild(dialog);
+    height.focus();
+    revealFocusedField();
+    revealFocusedField();
+    expect(dialog.style.translate).toBe("0 -83px");
+    expect(dialog.style.paddingBottom).toBe("");
+    expect(dialog.style.maxHeight).toBe("");
+    vi.unstubAllGlobals();
+    dialog.remove();
+  });
+
   it("raises a small box that floats over the page (Add label), and leaves a bar as tall as the screen (KAL-1018)", () => {
     vi.stubGlobal("innerHeight", 393);
     vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });

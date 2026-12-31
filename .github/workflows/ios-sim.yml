@@ -33,7 +33,8 @@ defaults:
 
 env:
   EXPO_GO_VERSION: "58.0.9"
-  EXPO_PUBLIC_RELEASE_CHANNEL: nightly
+  # The live app, not Nightly: what is checked is what people get.
+  EXPO_PUBLIC_RELEASE_CHANNEL: stable
   EXPO_PUBLIC_APP_URL: http://127.0.0.1:4173
   EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:4173
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
@@ -110,7 +111,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:4173
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
           NEXT_PUBLIC_SUPABASE_DB_SCHEMA: walkthru
-          NEXT_PUBLIC_RELEASE_CHANNEL: nightly
+          NEXT_PUBLIC_RELEASE_CHANNEL: stable
           NEXT_PUBLIC_APP_URL: http://127.0.0.1:4173
         run: |
           (cd apps/web && npx vite build --outDir "$RUNNER_TEMP/web" --emptyOutDir > "$OUT/web-build.log" 2>&1)
@@ -197,6 +198,8 @@ jobs:
 
       - name: Keep the results
         if: always() && env.OUT != ''
+        # The pictures are for a person to look at. GitHub failing to take them is not a failed test.
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: ios-sim-${{ github.run_id }}-${{ github.run_attempt }}

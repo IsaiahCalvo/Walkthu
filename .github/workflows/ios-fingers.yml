@@ -41,7 +41,8 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:4173
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
       NEXT_PUBLIC_SUPABASE_DB_SCHEMA: walkthru
-      NEXT_PUBLIC_RELEASE_CHANNEL: nightly
+      # The live app, not Nightly.
+      NEXT_PUBLIC_RELEASE_CHANNEL: stable
       NEXT_PUBLIC_APP_URL: http://127.0.0.1:4173
     steps:
       - uses: actions/checkout@v6
@@ -105,7 +106,8 @@ jobs:
         timeout-minutes: 20
         run: |
           # No film: filming slows this Mac, and the frames are the score.
-          node survey/.github/ios-sim/fingers/run.mjs http://127.0.0.1:4173/try
+          # iosSimPages: Survey's page.js gets past the sign-in form only on an address that has it.
+          node survey/.github/ios-sim/fingers/run.mjs "http://127.0.0.1:4173/try?iosSimPages=1"
 
       - name: Every tool with a finger
         if: success() || failure()
@@ -116,6 +118,8 @@ jobs:
 
       - name: Keep the results
         if: always() && env.OUT != ''
+        # The pictures are for a person to look at. GitHub failing to take them is not a failed test.
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: ios-fingers-${{ github.run_id }}-${{ github.run_attempt }}

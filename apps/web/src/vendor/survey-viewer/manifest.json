@@ -555,7 +555,7 @@
     "src/workers/pageThumbWorker.js": "78f993634f9816a14e34bf6a5150d0bbe8daad32ceb174854fecf850d79e3c40",
     "supabase/functions/_shared/annotationToolCatalog.js": "de063d8f3ab94dab1e2fb6d44810398bcd2f6d597d7437cb28247e2592b75911",
     "supabase/functions/_shared/suite/pdfShownBox.js": "6e70e81bae2ed773f84e098ab771e461300730a4524368439e88663521f2759b",
-    "supabase/functions/_shared/suite/walkMarkup.js": "59379b399c4f46c65145df8a6838c009df66bad5684ad6d0f7995525de985776",
+    "supabase/functions/_shared/suite/walkMarkup.js": "35713fc1119ac4e78f64c195dbc0f230fd213cfe9fe9d284b1574bd7499ff9f7",
     "supabase/functions/_shared/utils/arrayExtrema.js": "d60173c638a718fd5116bcc2ae1f2e53740e17863b995afac389847bfd071282",
     "supabase/functions/_shared/utils/cloudAnnotationGeometry.js": "adfb7f848038b0330739f9f4302193968539bcb724ef4b4ac805a9f6b7189516",
     "supabase/functions/_shared/utils/counterGeometry.js": "f4bd1343fce6a370f30929b2b05aa44a528e05261f4a0816727413ae96b7528c",
