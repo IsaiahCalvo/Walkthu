@@ -155,3 +155,40 @@ it("ends the wait at once when someone signs in again, and not for the same sign
   await vi.advanceTimersByTimeAsync(60_000);
   expect(channels).toHaveLength(asked + 1);
 });
+
+it("reads what is new now and again while a network keeps live notes out", async () => {
+  vi.stubGlobal("document", { visibilityState: "visible" });
+  vi.stubGlobal("navigator", { onLine: true });
+  const same = client();
+  const rows = vi.fn();
+  const comments = vi.fn();
+  listenToRowNotes(same, { ...spec, table: "nodes", onNote: vi.fn(), onJoined: rows });
+  const stop = listenToRowNotes(same, { ...spec, onNote: vi.fn(), onRejoined: comments });
+  channels[0]!.status("CHANNEL_ERROR", new Error("socket closed"));
+  await vi.advanceTimersByTimeAsync(8_000);
+  expect([rows.mock.calls.length, comments.mock.calls.length]).toEqual([1, 1]);
+  vi.stubGlobal("document", { visibilityState: "hidden" });
+  await vi.advanceTimersByTimeAsync(20_000);
+  expect(rows).toHaveBeenCalledTimes(1);
+  vi.stubGlobal("document", { visibilityState: "visible" });
+  await vi.advanceTimersByTimeAsync(20_000);
+  expect(rows).toHaveBeenCalledTimes(2);
+  stop();
+  await vi.advanceTimersByTimeAsync(20_000);
+  expect([rows.mock.calls.length, comments.mock.calls.length]).toEqual([3, 2]);
+  // Notes get through after all: no more reads of its own.
+  channels[0]!.status("SUBSCRIBED");
+  await vi.advanceTimersByTimeAsync(120_000);
+  expect(rows).toHaveBeenCalledTimes(4);
+  vi.unstubAllGlobals();
+});
+
+it("never reads in vain after a refused join", async () => {
+  const onJoined = vi.fn();
+  vi.stubGlobal("document", { visibilityState: "visible" });
+  listenToRowNotes(client(), { ...spec, onNote: vi.fn(), onJoined });
+  channels[0]!.status("CHANNEL_ERROR", refused);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(onJoined).not.toHaveBeenCalled();
+  vi.unstubAllGlobals();
+});
