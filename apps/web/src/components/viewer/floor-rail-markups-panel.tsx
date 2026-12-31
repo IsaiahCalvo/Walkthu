@@ -212,11 +212,14 @@ export function MarkupsPanel({
   entries,
   isActive,
   onOpenMarkup,
+  onCount,
 }: {
   walkthroughId: string;
   entries: SheetEntry[];
   isActive: boolean;
   onOpenMarkup: OpenMarkup;
+  /** How many marks there are, for the phone's Marks | Comments. */
+  onCount?: (count: number) => void;
 }) {
   const snapshot = useMarkupsSnapshot(walkthroughId);
   const [query, setQuery] = useState("");
@@ -261,6 +264,9 @@ export function MarkupsPanel({
     () => (userId ? built.map((row) => (row.authorId === userId ? { ...row, authorId: OWN_AUTHOR } : row)) : built),
     [built, userId],
   );
+  useEffect(() => {
+    if (isActive) onCount?.(rows.length);
+  }, [isActive, onCount, rows.length]);
   const labelFor = useMemo(() => (id: string) => authorLabel(id, userId, people), [people, userId]);
   const kindCounts = useMemo(
     () => groupMarkupRows(rows).map(({ label, rows: list }) => ({ kind: list[0]!.kind, label, count: list.length })),

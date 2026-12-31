@@ -17,6 +17,8 @@ import {
   type MeasureUnit,
   type PaperUnit,
 } from "@/lib/measure/measure-scale";
+import { usePhoneLayout } from "@/lib/phone-layout";
+import MeasureScaleSheet from "@/vendor/survey-viewer/src/mobile/MeasureScaleSheet.jsx";
 import { readUnits } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
 import {
   CUSTOM_SCALE_TITLE_MAX,
@@ -64,6 +66,7 @@ export type ApplyScaleOptions = {
  * line it asks that line's real length; without one, a printed scale, a custom
  * one, or "Calibrate instead". From the Measurement card it adds or edits one
  * measurement's own scale: the custom row, Title, Units and Precision only.
+ * A phone has Survey's drawer (MeasureScaleSheet.jsx) over the same values.
  */
 export function MeasureScaleDialog({
   pageNumber,
@@ -88,6 +91,7 @@ export function MeasureScaleDialog({
   /** The custom scale an edit replaces in the list. */
   editIndex?: number;
 }) {
+  const phone = usePhoneLayout();
   const calibrating = lengthPt !== null && lengthPt > 0;
   const [real, setReal] = useState("");
   // With no scale yet, it starts from the Units picked in Settings > Annotations.
@@ -178,6 +182,83 @@ export function MeasureScaleDialog({
     if (!markMode) rememberRecentMeasureScale(scale);
     onApply(copyMeasureScale(scale), { allPages: allPages && pageCount > 1, setDefault, resetOwn });
   };
+
+  if (phone) {
+    const pickScale = (nextUnit: MeasureUnit, take: () => void) => {
+      setCustom(false);
+      take();
+      followUnit(nextUnit);
+    };
+    return (
+      <MeasureScaleSheet
+        markMode={markMode}
+        pageNumber={pageNumber}
+        pageCount={pageCount}
+        currentScale={currentScale}
+        scale={scale}
+        hint={hint}
+        plusOn
+        line={
+          calibrating
+            ? {
+                unit,
+                real,
+                setReal,
+                setUnit: (next: MeasureUnit) => {
+                  setUnit(next);
+                  followUnit(next);
+                },
+                paper: paperLengthWords(lengthPt, ["m", "cm", "mm"].includes(unit)),
+              }
+            : null
+        }
+        preset={{
+          id: preset,
+          recent,
+          recentPick,
+          pick: (id: string) =>
+            pickScale(MEASURE_PRESETS.find((each) => each.id === id)!.unit, () => {
+              setPreset(id);
+              setRecentPick(null);
+            }),
+          pickRecent: (index: number) => pickScale(recent[index]!.unit, () => setRecentPick(index)),
+        }}
+        custom={{
+          on: custom,
+          turnOn: () => setCustom(true),
+          turnOff: () => setCustom(false),
+          paper,
+          setPaper,
+          paperUnit,
+          setPaperUnit,
+          real: customReal,
+          setReal: setCustomReal,
+          realUnit: customUnit,
+          fractional: isFractionalDisplay(display),
+          title,
+          setTitle,
+          titleHint: customMeasureScale({ paper, paperUnit, realText: customReal, display, precision })?.label,
+          saved: customs,
+          savedIndex: custom ? customMeasureScaleIndex(customs, scale) : -1,
+          pickSaved: pickCustom,
+          removeSaved: (index: number) => setCustoms(forgetCustomMeasureScale(index)),
+        }}
+        units={{
+          display,
+          setDisplay: (next: MeasureDisplay) => {
+            unitsPicked.current = true;
+            pickDisplay(next);
+          },
+          precision,
+          setPrecision,
+        }}
+        reach={{ allPages, setAllPages, resetOwn, setResetOwn, setDefault, setSetDefault }}
+        onCalibrate={onCalibrate}
+        onSubmit={submit}
+        onCancel={onCancel}
+      />
+    );
+  }
 
   const chip = (key: string, label: ReactNode, active: boolean, onPick: () => void) => (
     <button

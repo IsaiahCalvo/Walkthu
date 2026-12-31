@@ -7,7 +7,7 @@ import { PageGridMenu } from "@/vendor/survey-viewer/src/components/PageGridSett
 import { PaperOverlayGlyph, PaperOverlayMenu } from "@/vendor/survey-viewer/src/components/PaperOverlayMenu.jsx";
 import { ThinLinesGlyph, ThinLinesMenu } from "@/vendor/survey-viewer/src/components/ThinLinesMenu.jsx";
 import { usePageGrid } from "./page-grid";
-import { viewToolWord } from "./view-card-layout";
+import { viewToolLook, viewToolWord } from "./view-card-layout";
 import { STRIP_CELL } from "./view-tool-buttons";
 import "./paper-overlays.css";
 import "./thin-lines.css";
@@ -26,6 +26,7 @@ function ToolButton({
   on,
   open,
   calm,
+  phone,
   testId,
   buttonRef,
   onClick,
@@ -36,6 +37,7 @@ function ToolButton({
   on: boolean;
   open: boolean;
   calm: boolean;
+  phone: boolean;
   testId: string;
   buttonRef: Ref<HTMLButtonElement>;
   onClick: () => void;
@@ -71,11 +73,11 @@ function ToolButton({
       data-on={on || open ? "true" : undefined}
       onClick={onClick}
       className={
-        calm ? "view-card-calm__tool" : `${STRIP_CELL} ${on ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`
+        calm ? viewToolLook(phone).tool : `${STRIP_CELL} ${on ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`
       }
     >
       {children}
-      {calm ? <span className="view-card-calm__word">{viewToolWord(name, true)}</span> : null}
+      {calm ? <span className={viewToolLook(phone).word}>{viewToolWord(name, true)}</span> : null}
     </button>
   );
 }
@@ -86,11 +88,11 @@ export function isValueMenuPress(event: Event | undefined): boolean {
   return event?.target instanceof Element && Boolean(event.target.closest(".value-select__menu"));
 }
 
-export function PaperButton({ calm = false }: { calm?: boolean }) {
+export function PaperButton({ calm = false, phone = false }: { calm?: boolean; phone?: boolean }) {
   return (
     <PaperOverlayMenu
       renderButton={({ open, ref, onClick, on }: RenderArgs) => (
-        <ToolButton name="Paper" tip="Paper" on={Boolean(on)} open={open} calm={calm} testId="paper-overlay-toggle" buttonRef={ref} onClick={onClick}>
+        <ToolButton name="Paper" tip="Paper" on={Boolean(on)} open={open} calm={calm} phone={phone} testId="paper-overlay-toggle" buttonRef={ref} onClick={onClick}>
           <PaperOverlayGlyph size={18} />
         </ToolButton>
       )}
@@ -98,11 +100,11 @@ export function PaperButton({ calm = false }: { calm?: boolean }) {
   );
 }
 
-export function ThinLinesButton({ calm = false }: { calm?: boolean }) {
+export function ThinLinesButton({ calm = false, phone = false }: { calm?: boolean; phone?: boolean }) {
   return (
     <ThinLinesMenu
       renderButton={({ open, ref, onClick, on }: RenderArgs) => (
-        <ToolButton name="Thin lines" tip="Thin PDF lines" on={Boolean(on)} open={open} calm={calm} testId="thin-lines-toggle" buttonRef={ref} onClick={onClick}>
+        <ToolButton name="Thin lines" tip="Thin PDF lines" on={Boolean(on)} open={open} calm={calm} phone={phone} testId="thin-lines-toggle" buttonRef={ref} onClick={onClick}>
           <ThinLinesGlyph size={18} />
         </ToolButton>
       )}
@@ -110,7 +112,7 @@ export function ThinLinesButton({ calm = false }: { calm?: boolean }) {
   );
 }
 
-export function PageGridButton({ calm = false }: { calm?: boolean }) {
+export function PageGridButton({ calm = false, phone = false }: { calm?: boolean; phone?: boolean }) {
   const [enabled, on, toggle] = usePageGrid();
   if (!enabled) return null;
   return (
@@ -118,7 +120,7 @@ export function PageGridButton({ calm = false }: { calm?: boolean }) {
       on={on}
       toggle={toggle}
       renderButton={({ open, ref, onClick }: RenderArgs) => (
-        <ToolButton name="Page grid" tip="Page grid" on={on} open={open} calm={calm} testId="page-grid-toggle" buttonRef={ref} onClick={onClick}>
+        <ToolButton name="Page grid" tip="Page grid" on={on} open={open} calm={calm} phone={phone} testId="page-grid-toggle" buttonRef={ref} onClick={onClick}>
           <svg aria-hidden="true" viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="1.5">
             <rect x="4" y="4" width="16" height="16" rx="2" />
             <path d="M9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16" />

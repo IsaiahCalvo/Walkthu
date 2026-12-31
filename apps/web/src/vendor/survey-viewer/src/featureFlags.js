@@ -39,6 +39,14 @@ export const PINNED_FLAGS = Object.freeze({
   'phone-sign': true,
   // The Library panel's review stamps, on for everyone in Survey.
   'review-stamps': true,
+  // The phone drawers (KAL-1064): the eraser's picture, hatches, five line
+  // styles, and a polyline's curve. On for everyone in Survey. Walkthru's own
+  // flag still decides whether the Hatch and Curve rows are offered
+  // (components/viewer/survey-tool-drawer.tsx).
+  'eraser-look': true,
+  'hatch-fill': true,
+  'line-dashes': true,
+  'spline-polyline': true,
 });
 
 export function isFeatureOn(key) {

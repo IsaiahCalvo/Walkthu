@@ -168,7 +168,8 @@ describe("on a phone", () => {
       seen.requestShow?.();
     });
     expect(hubOpen()).toBe(true);
-    expect(pill().textContent).toBe("Comments");
+    // Comments is a view of Annotations on a phone (KAL-1064).
+    expect(pill().textContent).toBe("Annotations");
   });
 
   it("opens the workspace from the right button, one sheet at a time", async () => {

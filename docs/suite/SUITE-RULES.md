@@ -681,6 +681,48 @@ file. A new shared size is added here first.
 - Undo and Redo draw at 14px: their arrowheads are solid, so they look level
   with the 16px icons.
 
+### The drawers
+
+Owner, 2026-12-30 and 31 (KAL-1064), from his notes on a page with every drawer.
+A tool's settings on a phone open in one drawer:
+
+- **It takes the whole width of the screen** and stands on the bar below, its two
+  top corners round (24px). This replaces the card that floated 8px in (KAL-969).
+- **One height per drawer**, whatever tab or switch is pressed, and all of them
+  near the same height. Nothing scrolls, nothing flickers. A change that can't
+  keep the height is one smooth move.
+- **The sample** is the mark itself on the drawer, with no white box and no plan
+  behind it. Words say "Text". Every length, area and volume shows the same size.
+  It fades out with the opacity.
+- **Nothing jumps.** A new ending, line style, hatch or bump glides into the next
+  one (Survey `src/utils/sampleMorph.js`). Tabs slide: the line under them and
+  what they show (`src/mobile/tabSlide.js`).
+- **The color row:** the presets, always the same and in the same places, then the
+  last colors you picked yourself, on a sideways swipe. Every tool shares them.
+  The custom color's button stays at the row's end. It always keeps its rainbow
+  ring and its plus; a custom color fills its middle. The color picker takes over
+  the drawer and Done goes back. Never a drawer on a drawer.
+- **A color picker wherever a color is chosen** (his words: "anywhere where the
+  user is allowed to select a color"): the rainbow button at the right end of the
+  row, on a computer too. Survey `src/components/AnyColorSwatch.jsx`, Walkthru
+  the same file, Plot `dotRowHtml` in `src/shell/note-dialog.ts`.
+- **The rows:** slim fields, a slider of one even height, a chosen segment on a
+  raised grey, never the accent. Ten line endings, once each, in two even rows.
+  Curve sits in Style. Bump sits between Style and Hatch when the style is Cloud.
+- **Pen and Highlighter** have two types, Basic and Pressure.
+- **Lasso** kinds are Window, Crossing and Fence, with an i that says what each
+  one does.
+- **Counts:** each keeps its own color, size and number. The list of counts takes
+  over the drawer. A row has a grip to move it, its name, then rename, duplicate
+  and delete. There is no Edit button.
+- **A signature** takes any color, and has a slider and a field for its width
+  (drawn) or its size (typed).
+- The title is the tool's name alone, with no close X.
+- **Where:** Survey holds the source (`src/mobile/ToolDrawer.jsx`,
+  `phoneDrawers.css`, `MobileToolSheetControls.jsx`); Walkthru carries them byte
+  for byte. Plot has no phone app: its style row, line card and panel tabs follow
+  the same rules on a computer.
+
 ### The bar over a picked mark
 
 Its icons are 16px and its line samples 18px (18 and 20 under a finger), and

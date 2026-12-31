@@ -579,7 +579,7 @@ export function AnnotationToolDock({
         tool={activeTool === "highlighter" ? "highlighter" : activeTool}
       />
       <span className="chrome-divider" aria-hidden="true" />
-      {activeTool === "pen" ? (
+      {activeTool === "pen" || activeTool === "highlighter" ? (
         <PenTypeMenu
           value={style.penType ?? "basic"}
           onPick={(penType) => change({ penType })}

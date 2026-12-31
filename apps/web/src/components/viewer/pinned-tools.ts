@@ -200,7 +200,7 @@ function moreFromTool(tool: string, style: StrokeToolStyle): PinMore {
       cloudIntensity: format.cloudIntensity ?? null,
     };
   }
-  if (tool === "highlighter") return { blendMode: style.blendMode ?? null };
+  if (tool === "highlighter") return { penType: style.penType ?? "basic", blendMode: style.blendMode ?? null };
   if (!isShapeStyleTool(tool)) return { penType: style.penType ?? "basic" };
   return {
     startArrowhead: style.startArrowhead ?? "none",

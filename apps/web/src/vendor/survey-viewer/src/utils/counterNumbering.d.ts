@@ -31,4 +31,5 @@ export function buildCounterSeriesOrderUpdates(
   pages: CounterPages,
   orderedIds: readonly string[],
 ): { ok: boolean; reason?: string; updates: Array<{ pageKey: string; json: { objects: CounterPin[] } }> };
+export function copiedCounterSeriesLabel(list: readonly { label: string }[], label: string): string;
 export function pickNextSeriesColor(existingColors: readonly string[]): string;

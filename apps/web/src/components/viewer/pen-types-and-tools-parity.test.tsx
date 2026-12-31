@@ -75,7 +75,7 @@ describe("Walkthru shared annotation tool parity with Survey", () => {
     expect(variablePenInk({ ...stroke, penType: "basic" }, 2, 1000, 1000)).toBeNull();
   });
 
-  it("renders PenTypeMenu with Basic, Pro, and Calligraphy tiles in the Pen tool dock", () => {
+  it("offers Basic and Pressure in the Pen tool dock (KAL-1064: no Calligraphy)", () => {
     const onPick = vi.fn();
     const { getByTestId, getAllByRole } = render(
       <PenTypeMenu value="basic" onPick={onPick} />,
@@ -84,9 +84,9 @@ describe("Walkthru shared annotation tool parity with Survey", () => {
     expect(pill.textContent).toContain("Basic");
     fireEvent.click(pill);
     const radios = getAllByRole("radio");
-    expect(radios).toHaveLength(3);
-    fireEvent.click(radios[2]!);
-    expect(onPick).toHaveBeenCalledWith("calligraphy");
+    expect(radios).toHaveLength(2);
+    fireEvent.click(radios[1]!);
+    expect(onPick).toHaveBeenCalledWith("pro");
 
     cleanup();
     const dock = render(<AnnotationToolDock activeTool="pen" placement="command-bar" />);

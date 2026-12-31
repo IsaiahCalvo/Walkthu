@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCounterTool, setCounterTool } from "./counter/counter-store";
@@ -50,7 +50,12 @@ describe("the pinned tools bar (Survey's, KAL-990)", () => {
     render(<Harness store={createWalkthruPinnedToolsStore()} />);
     expect(screen.getByRole("toolbar", { name: "Pinned tools" }).dataset.placement).toBe("right");
     fireEvent.click(screen.getByRole("button", { name: "Pin a tool" }));
-    const kinds = [...document.querySelectorAll<HTMLElement>("[data-pin-kind]")].map((el) => el.dataset.pinKind);
+    // One tab for each tool group (KAL-1064).
+    const tabs = within(screen.getByRole("tablist", { name: "Tool groups" })).getAllByRole("tab");
+    const kinds = tabs.flatMap((tab) => {
+      fireEvent.click(tab);
+      return [...document.querySelectorAll<HTMLElement>("[data-pin-kind]")].map((el) => el.dataset.pinKind);
+    });
     expect(kinds).toEqual([
       "pen", "highlighter", "eraser", "rect", "ellipse", "polygon", "cloud", "polyline", "line", "arrow",
       "counter", "text", "callout", "image", "node",

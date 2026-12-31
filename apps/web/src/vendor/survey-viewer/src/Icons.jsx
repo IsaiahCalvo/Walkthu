@@ -2,9 +2,94 @@
 // Survey's pinned tools dock, Bookmarks panel and Layers panel name. The tools
 // are Survey's own svg files, which Walkthru keeps in public/survey-icons/tools;
 // the rest are Survey's paths. Walkthru's own file, never synced.
-import { suiteGlyph } from '@/components/ui/suite-icon';
+import { SuiteIcon, suiteGlyph } from '@/components/ui/suite-icon';
 import { toolIconMask } from '@/components/viewer/survey-tool-icons';
-import { iconOpenDrawer } from '@/vendor/survey-look/suiteIcons';
+import {
+  iconAlignLeft,
+  iconAlignCenter,
+  iconAlignRight,
+  iconAlignTop,
+  iconAlignMiddle,
+  iconAlignBottom,
+  iconArrowEndsNone,
+  iconEraserModeFull,
+  iconEraserModePartial,
+  iconFormatBold,
+  iconFormatItalic,
+  iconFormatUnderline,
+  iconFormatStrikethrough,
+  iconHatchDiagonal,
+  iconHatchBackDiagonal,
+  iconHatchCross,
+  iconHatchHorizontal,
+  iconHatchVertical,
+  iconHatchGrid,
+  iconLineSampleSolid,
+  iconLineSampleDashed,
+  iconLineSampleLongDash,
+  iconLineSampleDashDot,
+  iconLineSampleDotted,
+  iconLineSampleCloud,
+  iconMoveRight,
+  iconMoveHorizontal,
+  iconPolylineCurve,
+  iconOpenDrawer,
+  iconInfoCircle,
+  iconRetry,
+  iconFitPage,
+  iconFitWidth,
+  iconFitHeight,
+  iconMinus,
+  iconLassoInside,
+  iconLassoTouching,
+  iconLassoLine,
+  iconRuler,
+  iconStop,
+  iconVideo,
+} from '@/vendor/survey-look/suiteIcons';
+
+// The phone drawers' icons (KAL-1064), each in its own box.
+const SUITE = {
+  infoCircle: iconInfoCircle,
+  fitPage: iconFitPage,
+  fitWidth: iconFitWidth,
+  fitHeight: iconFitHeight,
+  minus: iconMinus,
+  lassoInside: iconLassoInside,
+  lassoTouching: iconLassoTouching,
+  lassoLine: iconLassoLine,
+  ruler: iconRuler,
+  stop: iconStop,
+  video: iconVideo,
+  alignLeft: iconAlignLeft,
+  alignCenter: iconAlignCenter,
+  alignRight: iconAlignRight,
+  alignTop: iconAlignTop,
+  alignMiddle: iconAlignMiddle,
+  alignBottom: iconAlignBottom,
+  arrowEndsNone: iconArrowEndsNone,
+  eraserModeFull: iconEraserModeFull,
+  eraserModePartial: iconEraserModePartial,
+  formatBold: iconFormatBold,
+  formatItalic: iconFormatItalic,
+  formatUnderline: iconFormatUnderline,
+  formatStrikethrough: iconFormatStrikethrough,
+  hatchDiagonal: iconHatchDiagonal,
+  hatchBackDiagonal: iconHatchBackDiagonal,
+  hatchCross: iconHatchCross,
+  hatchHorizontal: iconHatchHorizontal,
+  hatchVertical: iconHatchVertical,
+  hatchGrid: iconHatchGrid,
+  lineSampleSolid: iconLineSampleSolid,
+  lineSampleDashed: iconLineSampleDashed,
+  lineSampleLongDash: iconLineSampleLongDash,
+  lineSampleDashDot: iconLineSampleDashDot,
+  lineSampleDotted: iconLineSampleDotted,
+  lineSampleCloud: iconLineSampleCloud,
+  moveRight: iconMoveRight,
+  moveHorizontal: iconMoveHorizontal,
+  polylineCurve: iconPolylineCurve,
+};
 
 const TOOL_FILES = {
   pen: 'pen',
@@ -75,6 +160,7 @@ const PATHS = {
   plus: <path d="M12 5V19M5 12H19" />,
   // A pinned tool's Settings (KAL-1066).
   openDrawer: suiteGlyph(iconOpenDrawer),
+  retry: suiteGlyph(iconRetry),
   mic: <path d="M9 6A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11ZM5.5 11A6.5 6.5 0 0 0 18.5 11M12 17.5V21" />,
   paperclip: <path d="M20 11.5L12 19.5A5 5 0 0 1 4.9 12.4L13.4 3.9A3.3 3.3 0 0 1 18.1 8.6L9.7 17A1.7 1.7 0 0 1 7.3 14.6L15 6.9" />,
   comment: (
@@ -253,6 +339,8 @@ export default function Icon({ name, size = 16, color = 'currentColor', classNam
       />
     );
   }
+  const shared = SUITE[name];
+  if (shared) return <SuiteIcon icon={shared} size={size} className={className} style={{ color, ...style }} />;
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={name === 'trash' ? `${className || ''} app-trash-icon`.trim() : className} style={color === 'currentColor' ? style : { ...style, color }} aria-hidden="true">
       {PATHS[name] ?? null}

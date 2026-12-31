@@ -13,11 +13,14 @@ import { unionPolygons, type MultiPolygon, type Position, type Ring } from "./po
  */
 export const PEN_TYPES = [
   { id: "basic", label: "Basic", sub: "Fixed width" },
-  { id: "pro", label: "Pro", sub: "Variable width" },
+  { id: "pro", label: "Pressure", sub: "Variable width" },
   { id: "calligraphy", label: "Calligraphy", sub: "Dynamic width" },
 ] as const;
 
 export type PenType = (typeof PEN_TYPES)[number]["id"];
+
+/** What the tools offer (KAL-1064). A stroke already drawn with Calligraphy keeps its look. */
+export const OFFERED_PEN_TYPES = PEN_TYPES.filter((type) => type.id !== "calligraphy");
 
 export function isPenType(value: unknown): value is PenType {
   return value === "basic" || value === "pro" || value === "calligraphy";

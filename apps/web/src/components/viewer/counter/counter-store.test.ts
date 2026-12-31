@@ -34,6 +34,14 @@ describe("the Counter in hand", () => {
     });
   });
 
+  it("gives a duplicated count its name and start with its first pin", () => {
+    setCounterTool({ seriesId: "copy", copied: { seriesId: "copy", seriesName: "Doors copy", seriesStart: 10 } });
+    const first = nextPin([saved("1", "a", 1)]);
+    expect(first.counter).toMatchObject({ seriesId: "copy", seriesName: "Doors copy", seriesStart: 10, displayNumber: 10 });
+    setCounterTool({ seriesId: "another" });
+    expect(nextPin([]).counter.seriesName).toBeUndefined();
+  });
+
   it("lets go of the count in another document", () => {
     setCounterTool({ seriesId: "a" });
     openCounterDocument("another walk");

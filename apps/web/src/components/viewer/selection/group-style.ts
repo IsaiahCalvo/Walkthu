@@ -64,7 +64,7 @@ export function groupStyle(
   const fillsDiffer = differ(fills);
   const clouded = strokes.find((stroke) => (stroke.text ? stroke.text.format?.lineStyle : stroke.lineStyle) === "cloud");
   const pens = pdf.length === 0 && marks.every(({ kind, stroke }) =>
-    kind === "pen" && !stroke.shape && !stroke.text && !stroke.textMarkup && stroke.geometry?.type !== "outline");
+    (kind === "pen" || kind === "highlighter") && !stroke.shape && !stroke.text && !stroke.textMarkup && stroke.geometry?.type !== "outline");
   const penTypes = strokes.map((stroke) => stroke.penType ?? "basic");
   const ends = bars.flatMap(({ bar, measure }) => (measure || !bar.ends ? [] : [bar.ends]));
   // One measurement alone shows its ends too, though the small bar leaves them out.

@@ -1,7 +1,7 @@
 /* The phone's bottom sheet (phone-sheet.tsx), on Survey's phone sheet scale
    (Survey src/mobile/mobilePdfViewer.css, .mobile-pdf-sheet): one panel
-   colour, a card floating 8px in with round corners and a thin line
-   round it, a 20px handle row with a 36x4 bar, a 16/700 title
+   colour, the whole width of the screen with round top corners and a thin
+   line over them, a 20px handle row with a 36x4 bar, a 16/700 title
    (Survey's --sheet-title) over a 12px caption, 14px rows and 16px fields
    (16px keeps iOS from zooming the page when a field takes focus). */
 
@@ -27,6 +27,11 @@
 /* Only over another sheet, which dims the page already. Opened straight from
    the settings strip there is none, so it dims by itself, as Survey's. */
 html:has(.phone-sheet-backdrop:not([data-undimmed], [data-phase="closing"])) .phone-sheet-backdrop[data-undimmed] {
+  background: transparent;
+}
+
+/* The View drawer's zoom shows on the page behind it, so nothing dims it. */
+.phone-sheet-backdrop:has(+ .view-sheet) {
   background: transparent;
 }
 
@@ -56,17 +61,10 @@ html:has(.phone-sheet-backdrop:not([data-undimmed], [data-phase="closing"])) .ph
      it and the notch beside it when the phone is turned. Nothing inside adds
      to it, so the inset is never doubled. */
   padding: 0 env(safe-area-inset-right, 0px) calc(12px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
-  /* Floats like Drawboard's drawers (owner 2026-12-21, KAL-969; Survey's
-     FLOATING SHEETS in mobilePdfViewer.css): a card 8px in from the sides
-     and the bottom, every corner round. The gap is a transparent border, so
-     the box still reaches the bottom edge and translateY(100%) still parks
-     it fully out of sight. The fill stops at the gap and the hairline goes
-     round the card (::after, below); no outer shadow, which would ring the
-     gap instead. */
+  /* From one side of the screen to the other, its two top corners round
+     (owner 2026-12-31; Survey's FULL-WIDTH SHEETS in mobilePdfViewer.css). */
   background: var(--bg-elev-1);
-  background-clip: padding-box;
-  border: 8px solid transparent;
-  border-radius: 32px;
+  border-radius: 24px 24px 0 0;
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 20px;
@@ -76,14 +74,15 @@ html:has(.phone-sheet-backdrop:not([data-undimmed], [data-phase="closing"])) .ph
 }
 
 /* The hairline, over what is in the sheet, so a head's or a list's own fill
-   never covers it (Survey's FLOATING SHEETS). */
+   never covers it (Survey's FULL-WIDTH SHEETS). */
 .phone-sheet::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 100;
   border: 1px solid var(--border-1);
-  border-radius: calc(32px - 8px);
+  border-width: 1px 0 0;
+  border-radius: inherit;
   pointer-events: none;
 }
 
@@ -343,6 +342,14 @@ html[data-phone-dock][data-keyboard-open="true"] .phone-sheet[data-detent="full"
   html[data-keyboard-open="true"] .phone-sheet__head .phone-sheet__subtitle {
     display: none;
   }
+}
+
+/* One of Survey's drawers (KAL-1064, phoneDrawers.css): it brings its own title,
+   rows and least height; the card, its slide and its place are this sheet's. */
+.phone-sheet.phone-sheet--card {
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  touch-action: pan-y;
 }
 
 /* Buttons pinned under the body, as a dialog's foot: they never scroll away. */

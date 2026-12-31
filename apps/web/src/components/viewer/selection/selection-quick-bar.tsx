@@ -315,7 +315,8 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   // one (Survey #1655). Not while its own card or a field has the keyboard.
   const shiftHeldRef = useRef(false);
   const cardOpenRef = useRef(false);
-  useLayoutEffect(() => { cardOpenRef.current = card !== null || measureOpen; }, [card, measureOpen]);
+  const measureOpenRef = useRef(false);
+  useLayoutEffect(() => { cardOpenRef.current = card !== null || measureOpen; measureOpenRef.current = measureOpen; }, [card, measureOpen]);
   useLayoutEffect(() => {
     if (!visible) return;
     const onDown = (event: KeyboardEvent) => {
@@ -352,6 +353,9 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
     // Someone else moved the mark, or an undo did.
     const moved = new MutationObserver(() => follower.wake());
     const position = () => {
+      // The phone's Measurement drawer covers the mark. The bar stands still
+      // behind it: stepping aside for it took the drawer away too.
+      if (phoneRef.current && measureOpenRef.current) return;
       const target = frameRef.current;
       const bar = barRef.current;
       if (target && bar) {

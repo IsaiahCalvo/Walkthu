@@ -27,8 +27,6 @@
 }
 
 /* Survey's rule stands 6px in from the rows (.mobile-pdf-tools__popover-rule). */
-.phone-rail-menu [data-share-menu-separator] { margin: 4px 6px; background: var(--border); }
-
 .phone-rail-menu__rule {
   height: 1px;
   margin: 6px;
@@ -191,7 +189,7 @@
   [data-phone-strip] :is(
     .quick-style__dot--custom .quick-style__rainbow,
     .quick-style__dot--custom .quick-style__custom-glyph,
-    .quick-style__dot--custom.is-current::before,
+    .quick-style__dot--custom::before,
     .quick-style__swatch .quick-style__swatch-disc,
     .quick-style__swatch .quick-style__rainbow,
     .quick-style__swatch .quick-style__custom-glyph
@@ -200,8 +198,11 @@
   }
 
   [data-phone-strip] :is(.quick-style__dot--custom, .quick-style__swatch) .quick-style__rainbow {
-    -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px);
-    mask: radial-gradient(circle, transparent 5px, #000 5.5px);
+    --quick-style-hole: 5px;
+  }
+
+  [data-phone-strip] .quick-style__dot--custom.is-current .quick-style__rainbow {
+    --quick-style-hole: 6.2px;
   }
 
   [data-phone-strip] .chrome-pill {
@@ -376,29 +377,18 @@
   color: var(--text-1);
 }
 
-/* The lasso's Add / Subtract / Window, side by side. */
-.phone-strip__lasso.chrome-menu {
-  flex-direction: row;
-  gap: 3px;
-  padding: 4px;
-  border-radius: 8px;
+/* Survey's lasso choices (phoneDrawers.css) hang in the strip's own layer, so
+   they stand in it instead of dropping from the button themselves. */
+.phone-strip__lasso {
+  animation: chrome-menu-in var(--motion-menu) var(--ease-out);
 }
 
-.phone-strip__lasso > button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 9px;
-  border-radius: 6px;
-  font: 650 12px/1 var(--font-ui);
-  text-transform: capitalize;
+.phone-strip__lasso[data-leaving] {
+  animation: chrome-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
 }
 
-.phone-strip__lasso > button[aria-pressed="true"] {
-  color: var(--accent);
-}
-
-.phone-strip__lasso > button:active {
-  background: var(--pressed);
+.phone-strip__lasso > .mobile-pdf-lasso-controls {
+  position: static;
 }
 
 /* Your picture at the rail's foot (Survey .mobile-pdf-tools__avatar): a 24px
