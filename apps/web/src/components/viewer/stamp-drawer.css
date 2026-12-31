@@ -1,0 +1,59 @@
+/* What Walkthru's Stamp drawer has over Survey's (StampSheet.css): your own
+   words after the site ones, and the line that adds them. */
+.stamp-drawer__list {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 -4px;
+  padding: 0 4px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.stamp-sheet__grid span {
+  padding: 0 6px;
+  text-align: center;
+}
+.stamp-drawer__own {
+  display: flex;
+  min-width: 0;
+}
+.stamp-drawer__own > button:first-child {
+  flex: 1 1 0;
+}
+/* Long words end in "…" and never push the tile. */
+.stamp-drawer__own b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stamp-drawer__own span {
+  grid-template-columns: minmax(0, 1fr);
+}
+.stamp-sheet__grid .stamp-drawer__remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  padding: 0;
+  color: var(--text-3);
+}
+.stamp-drawer__add {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+}
+.stamp-drawer__add > .sheet-input {
+  flex: 1 1 0;
+}
+.stamp-drawer__add > .sheet-button {
+  flex: none;
+  width: 72px;
+}
+/* A phone on its side: the site words run on into the second column. */
+@media (min-width: 640px) and (max-height: 499px) {
+  .stamp-drawer__list {
+    flex: none;
+    overflow: visible;
+  }
+}

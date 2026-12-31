@@ -70,7 +70,7 @@ function SavedItemGhost({ item }: { item: SavedItem }) {
   const [picture, setPicture] = useState<string | null>(null);
   useEffect(() => {
     let left = false;
-    const drawn = item.builtIn ? reviewStampPreviewItem(item, { authorName: libraryTexts().authorName }) : item;
+    const drawn = item.builtIn ? reviewStampPreviewItem(item, { authorName: libraryTexts().authorName, signedIn: Boolean(libraryTexts().authorName) }) : item;
     void libraryThumbnail(drawn, { px: 320 }).then((url: string | null) => {
       if (!left) setPicture(url);
     });

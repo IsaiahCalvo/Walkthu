@@ -10,7 +10,7 @@ import { railHoldsOpenWidth } from "../rail-open-width";
 import "../side-panel-slide.css";
 import { usePhoneWidth } from "../use-phone-width";
 import { usePanelsOverlay } from "@/lib/phone-layout";
-import { PHONE_HUB_TAB_BUTTON, PHONE_HUB_TAB_ROW } from "../phone-hub-tabs";
+import { PHONE_HUB_TAB_BUTTON, PHONE_HUB_TAB_ROW, slideSheetTab, tabLineAt } from "../phone-hub-tabs";
 import { useViewerActiveState } from "../viewer-active-state";
 import {
   SIDE_OPEN_WIDTH,
@@ -30,8 +30,6 @@ export const RAIL_CLOSED_WIDTH = `${SIDE_STRIP_WIDTH}px`;
  */
 export const RAIL_MAX_WIDTH_DESK = `calc(100vw - ${SIDE_STRIP_WIDTH}px)`;
 
-const RAIL_ACCENT = "var(--accent)";
-
 export type WorkspaceTab = "notes" | "media" | "audio" | "actions";
 
 type WorkspaceIconName =
@@ -46,6 +44,8 @@ const TABS: Array<{ id: WorkspaceTab; label: string; icon: WorkspaceIconName }> 
   { id: "audio", label: "Audio", icon: "audio" },
   { id: "actions", label: "Summary", icon: "actions" },
 ];
+
+const TAB_IDS = TABS.map((tab) => tab.id);
 
 export function WorkspaceIcon({
   name,
@@ -87,14 +87,21 @@ export function WorkspaceIcon({
     case "media":
       return <MediaIcon size={size} color={color} />;
     case "actions":
-      // Summary: lines of text with a spark, for the summary written from
+      // Summary: lines of text with a big filled spark, for the summary written from
       // the recording. The suite's one Summary glyph (SUITE-RULES).
       return (
         <svg {...common}>
-          <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 7h8M4 12h16M4 17h11" />
-            <path d="M18 2.8l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" />
-          </g>
+          <path
+            d="M4 6.5h6M4 12.5h16M4 18.5h10.5"
+            stroke={color}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M17.5 .75C18.15 4.25 19 5.1 22.5 5.75C19 6.4 18.15 7.25 17.5 10.75C16.85 7.25 16 6.4 12.5 5.75C16 5.1 16.85 4.25 17.5 .75z"
+            fill={color}
+          />
         </svg>
       );
   }
@@ -168,7 +175,6 @@ export function GlobalWorkspaceRail({
                 testId="global-workspace-sheet"
                 expandable
                 flush
-                contentKey={activeTab}
                 head={
                   <WorkspaceTabRow
                     activeTab={activeTab}
@@ -289,7 +295,7 @@ export function GlobalWorkspaceRail({
 /**
  * The phone workspace sheet's tab row: the hub's row (phone-hub-tabs.tsx),
  * with the workspace's own glyphs. The open tab is in the accent, the rest
- * in the quiet grey; each button carries its name for screen readers.
+ * in the body ink.
  */
 function WorkspaceTabRow({
   activeTab,
@@ -304,6 +310,7 @@ function WorkspaceTabRow({
       aria-label="Workspace panels"
       data-testid="global-workspace-tabs"
       className={PHONE_HUB_TAB_ROW}
+      style={tabLineAt(TAB_IDS, activeTab)}
     >
       {TABS.map((tab) => {
         const active = tab.id === activeTab;
@@ -313,10 +320,14 @@ function WorkspaceTabRow({
             type="button"
             aria-label={tab.label}
             aria-pressed={active}
-            onClick={() => onPick(tab.id)}
+            onClick={(event) => {
+              if (!active) slideSheetTab(event.currentTarget, TAB_IDS, activeTab, tab.id);
+              onPick(tab.id);
+            }}
             className={PHONE_HUB_TAB_BUTTON}
           >
-            <WorkspaceIcon name={tab.icon} size={22} color={active ? RAIL_ACCENT : "var(--text-secondary)"} />
+            <WorkspaceIcon name={tab.icon} size={22} color="currentColor" />
+            <span className="max-w-full truncate">{tab.label}</span>
           </button>
         );
       })}

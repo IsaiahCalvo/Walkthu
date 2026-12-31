@@ -1056,12 +1056,12 @@
   }
 }
 
-/* Survey PenTypePicker (Basic / Pro / Calligraphy three round tiles). */
+/* Survey PenTypePicker (Basic, Pressure). */
 .pen-types {
   display: grid;
-  /* minmax(0, ...): a tile never grows past its third, so a long line wraps
-     inside it instead of running off the card ("Dynamic widt", #515). */
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* minmax(0, ...): a tile never grows past its half, so a long line wraps
+     inside it instead of running off the card (#515). */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 .pen-types-popover {
@@ -1093,20 +1093,8 @@
 .pen-types__tile:active {
   background: var(--state-pressed);
 }
-.pen-types__disc {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  /* Survey's sample ink on its slate, the same in both modes. */
-  background: #23272e;
-  color: #ff5a5f;
-  box-shadow: 0 0 0 2px transparent;
-}
-.pen-types__tile.is-current .pen-types__disc {
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(0, 0, 0, 0.35);
+.pen-types__tile.is-current:not(:active) {
+  background: var(--bg-elev-3);
 }
 .pen-types__name {
   font-weight: 600;
@@ -1124,18 +1112,17 @@
   line-height: 1.25;
   font-size: 11px;
 }
-/* Survey's sizes (PenTypePicker.css .pen-types-popover--suite): 280px across
-   with the menu card's own 5px inset, tiles 6px in from that, so a tile's
-   words get 77px and "Dynamic width" stays on one line. */
+/* Survey's sizes (PenTypePicker.css .pen-types-popover--suite): 236px across
+   with the menu card's own 5px inset, tiles 6px in from that, so "Variable
+   width" stays on one line. */
 .pen-types-popover--suite {
-  width: 268px;
+  width: 224px;
   min-width: 0;
   max-width: 100%;
   padding: 0;
   box-sizing: border-box;
 }
 .pen-types-popover--suite .pen-types {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 6px;
 }
 .pen-types-popover--suite .pen-types__tile {
@@ -1234,7 +1221,7 @@
 
   .quick-style__dot--custom .quick-style__rainbow,
   .quick-style__dot--custom .quick-style__custom-glyph,
-  .quick-style__dot--custom.is-current::before,
+  .quick-style__dot--custom::before,
   .quick-style__swatch .quick-style__swatch-disc,
   .quick-style__swatch .quick-style__rainbow,
   .quick-style__swatch .quick-style__custom-glyph {
@@ -1243,8 +1230,13 @@
 
   .quick-style__dot--custom .quick-style__rainbow,
   .quick-style__swatch .quick-style__rainbow {
-    -webkit-mask: radial-gradient(circle, transparent 6.5px, #000 7px);
-    mask: radial-gradient(circle, transparent 6.5px, #000 7px);
+    --quick-style-hole: 6.5px;
+  }
+
+  /* Its ring opens to where a chosen preset wears one, 28px round a 20px fill. */
+  .quick-style__dot--custom.is-current:not([data-phone-strip] *) .quick-style__rainbow {
+    --quick-style-hole: 8.4px;
+    transform: scale(1.4);
   }
 
   .quick-style__swatch .quick-style__swatch-pin {

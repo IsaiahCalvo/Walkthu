@@ -3,7 +3,7 @@
 import "@testing-library/jest-dom/vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PhoneHeaderPages } from "./phone-header-pages";
 import { ZoomFitMenu } from "./zoom-fit-menu";
@@ -85,7 +85,7 @@ describe("Walkthru viewer polish", () => {
     expect(card).not.toBeInTheDocument();
   });
 
-  it("returns keyboard focus from the phone View dialog to its chevron on Escape", () => {
+  it("returns keyboard focus from the phone View drawer to its chevron on Escape", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: query.includes("max-device-width: 599px"),
       addEventListener: vi.fn(),
@@ -100,16 +100,18 @@ describe("Walkthru viewer polish", () => {
         onPageNumberChange={vi.fn()}
         onZoomIn={vi.fn()}
         onZoomOut={vi.fn()}
+        onZoomPercentChange={vi.fn()}
         {...fitActions}
       />,
     );
     const trigger = screen.getByRole("button", { name: "View" });
+    trigger.focus();
     fireEvent.click(trigger);
-    const dialog = screen.getByRole("dialog", { name: "View" });
-    const zoomIn = within(dialog).getByRole("button", { name: "Zoom in" });
-    zoomIn.focus();
-    fireEvent.keyDown(zoomIn, { key: "Escape" });
-    expect(trigger).toHaveFocus();
+    const dialog = await screen.findByRole("dialog", { name: "View" });
+    const zoom = within(dialog).getByRole("slider", { name: "Zoom" });
+    zoom.focus();
+    fireEvent.keyDown(zoom, { key: "Escape" });
+    await waitFor(() => expect(trigger).toHaveFocus());
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 });

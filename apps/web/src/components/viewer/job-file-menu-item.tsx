@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Spinner } from "@/components/spinner";
 import { fetchJobFile } from "@/lib/suite/job-file";
 import { saveBlob } from "./export-download";
-import { PackageRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
+import { PackageRowIcon, SHARE_MENU_ROW, ShareRowWords } from "./share-menu-icons";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export type JobFile = { blob: Blob; name: string; warning: string };
@@ -55,7 +55,7 @@ export function JobFileMenuItem({ walkthroughId, title, onDone }: {
     <div className="flex flex-col text-xs">
       <button type="button" role="menuitem" className={SHARE_MENU_ROW} disabled={busy} aria-busy={busy} onClick={() => void download()}>
         {busy ? <Spinner className="shrink-0" /> : <PackageRowIcon />}
-        Save a copy of this document
+        <ShareRowWords words="Save a copy of this document" />
       </button>
       {error ? <p ref={showSelf} role="alert" className="scroll-mb-3 px-2.5 pb-1 text-[var(--danger-text)]">{error}</p> : null}
       {warning ? <p ref={showSelf} role="status" data-testid="job-file-warning" className="scroll-mb-3 px-2.5 pb-1 text-[var(--warn)]">{warning}</p> : null}

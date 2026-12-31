@@ -271,6 +271,7 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --surface-3: var(--bg-elev-3);
   --hover: var(--bg-elev-2);
   --border: var(--border-1);
+  --sheet-divider: 1px solid var(--border);
   --border-strong: var(--edge);
   --text-1: var(--text-primary);
   --text-2: var(--text-secondary);

@@ -93,16 +93,11 @@ export function ViewCardBody({
   fitHandlers,
   spreadsEnabled,
   spread,
-  phone = false,
-  zoom,
 }: {
   zoomMode: ZoomMode;
   fitHandlers: Record<FitMode, () => void>;
   spreadsEnabled: boolean;
   spread: PageSpread;
-  phone?: boolean;
-  /** The phone's zoom steps: they sit under the title, as in Survey. */
-  zoom?: ReactNode;
 }) {
   // Nightly "suite-match": Survey's calmer card (view-card-layout.ts).
   const calm = useWebFeatureOn("suite-match");
@@ -113,15 +108,12 @@ export function ViewCardBody({
         fitHandlers={fitHandlers}
         spreadsEnabled={spreadsEnabled}
         spread={spread}
-        phone={phone}
-        zoom={zoom}
       />
     );
   }
   return (
     <div data-testid="view-card" className="flex flex-col">
       <div className="px-1 pb-1 pt-0.5 text-[12px] font-semibold text-[var(--text-primary)]">View</div>
-      {zoom}
       <WordRow label="Fit">
         {FIT_WORDS.map((option, i) => (
           <WordButton
@@ -283,15 +275,11 @@ function CalmViewCardBody({
   fitHandlers,
   spreadsEnabled,
   spread,
-  phone,
-  zoom,
 }: {
   zoomMode: ZoomMode;
   fitHandlers: Record<FitMode, () => void>;
   spreadsEnabled: boolean;
   spread: PageSpread;
-  phone: boolean;
-  zoom?: ReactNode;
 }) {
   const fitNow = FIT_WORDS.find((option) => option.id === zoomMode)?.label ?? "Custom";
   const spreadNow = SUITE_PAGE_SPREADS.find((option) => option.id === spread)?.label ?? "Single";
@@ -304,9 +292,8 @@ function CalmViewCardBody({
   const scrollNow = PAGE_SCROLLS.find((option) => option.id === scroll)?.label ?? "Down";
   const columnsNow = gridOn ? (columns === "auto" ? "Auto" : `${columns} ${rows ? "down" : "across"}`) : "Grid only";
   return (
-    <div data-testid="view-card" data-calm="true" data-phone={phone || undefined} className="view-card-calm">
+    <div data-testid="view-card" data-calm="true" className="view-card-calm">
       <div className="view-card-calm__head">View</div>
-      {zoom}
       <div className="view-card-calm__rows">
         <CalmRow label="Fit" value={fitNow} cells={FIT_WORDS.length}>
           {FIT_WORDS.map((option) => (
@@ -320,7 +307,7 @@ function CalmViewCardBody({
             </CalmCell>
           ))}
         </CalmRow>
-        {spreadsEnabled && !phone ? (
+        {spreadsEnabled ? (
           <>
             <CalmRow label="Pages" value={spreadNow} cells={SUITE_PAGE_SPREADS.length}>
               {SUITE_PAGE_SPREADS.map((option) => (
@@ -351,7 +338,7 @@ function CalmViewCardBody({
             </CalmRow>
           </>
         ) : null}
-        {spreadsEnabled && !phone ? (
+        {spreadsEnabled ? (
             <CalmRow label="Scroll" value={scrollNow} cells={PAGE_SCROLLS.length}>
               {PAGE_SCROLLS.map((option) => {
                 const off = option.id === "paged" && gridOn;
@@ -372,7 +359,7 @@ function CalmViewCardBody({
         ) : null}
       </div>
       <div className="view-card-calm__foot">
-        <ViewToolButtons calm phone={phone} />
+        <ViewToolButtons calm />
       </div>
     </div>
   );

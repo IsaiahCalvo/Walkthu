@@ -6,7 +6,7 @@ import { MIN_STROKE_OPACITY } from "../suite-opacity";
 import { useSyncExternalStore } from "react";
 import { ARROWHEAD_STYLES, type ArrowheadStyle } from "@/lib/annotation-mutation";
 import { isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
-import { isPenType, type PenType } from "@/lib/markup-geometry/pen-types";
+import { type PenType } from "@/lib/markup-geometry/pen-types";
 import { patchTextFormat, type TextFormat } from "@/lib/text-format";
 import { TEXT_MARKUP_KINDS, type TextDragKind, type TextMarkupKind } from "@/lib/text-markup";
 import { TEXT_MARKUP_DEFAULT_PAINT } from "@/vendor/survey-viewer/src/utils/pdfTextMarkup";
@@ -316,7 +316,8 @@ function sanitizeToolStyle(
       Number.isFinite(raw?.opacity) && Number(raw?.opacity) >= MIN_STROKE_OPACITY && Number(raw?.opacity) <= 1
         ? Number(raw?.opacity)
         : fallback.opacity,
-    ...(isPenType(raw?.penType) && raw.penType !== "basic" ? { penType: raw.penType } : {}),
+    // Calligraphy is no longer offered: a device that had it picked draws Basic.
+    ...(raw?.penType === "pro" ? { penType: raw.penType } : {}),
     lineStyle:
       raw?.lineStyle === "dashed" ||
       raw?.lineStyle === "dotted" ||

@@ -231,7 +231,7 @@ import {
   transformGroup,
   transformGroupMember,
 } from "../selection/group-transform";
-import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
+import { variableWidthPreviewD, type PenType } from "@/lib/markup-geometry/pen-types";
 import { roundPenFactors, variablePenInk, type LivePenSample } from "@/lib/markup-geometry/pen-width";
 import { type CanonicalAnnotationStroke, type StrokeGeometry } from "./geometry-eraser";
 import {
@@ -1235,8 +1235,7 @@ export function StrokeLayer({
                     },
                   }
                 : {}),
-              ...(annotation.kind === "pen" &&
-              !annotation.stroke.shape &&
+              ...(!annotation.stroke.shape &&
               !annotation.stroke.text &&
               !annotation.stroke.textMarkup &&
               !annotation.stroke.image &&
@@ -2675,7 +2674,7 @@ type PageStrokeOverlayProps = {
     | "hatch"
     | "curved"
   > & { opacity?: number };
-  highlighterStyle: { color: string; widthPx: number; opacity?: number; blendMode?: "uniform"; textMarkupKind?: Exclude<TextDragKind, "highlight"> };
+  highlighterStyle: { color: string; widthPx: number; opacity?: number; penType?: PenType; blendMode?: "uniform"; textMarkupKind?: Exclude<TextDragKind, "highlight"> };
   textStyle: { color: string; widthPx: number; opacity: number; textFormat?: TextFormat };
   annotations: AnnotationRecord[];
   selectedAnnotationIds: ReadonlySet<string>;
@@ -4642,9 +4641,8 @@ function PageStrokeOverlay({
         startXPct: point.xPct,
         startYPct: point.yPct,
       });
-      const activePenType = activeTool === "pen"
-        ? (penStyle.penType ?? (e.pointerType === "pen" ? "pro" : "basic"))
-        : undefined;
+      const activePenType =
+        (activeTool === "highlighter" ? highlighterStyle : penStyle).penType ?? (e.pointerType === "pen" ? "pro" : "basic");
       onStrokeStart({
         pageKey,
         floorId,
@@ -4652,7 +4650,7 @@ function PageStrokeOverlay({
         kind: activeTool === "pen" ? "pen" : "highlighter",
         points: [point],
         pointerId: e.pointerId,
-        ...(activePenType && activePenType !== "basic"
+        ...(activePenType !== "basic"
           ? {
               penType: activePenType,
               penSamples: [livePenSample(e.nativeEvent)],
@@ -4698,6 +4696,7 @@ function PageStrokeOverlay({
       pageIndex,
       pageKey,
       penStyle.penType,
+      highlighterStyle.penType,
       trackPartialErase,
       scalePrompt,
       setPathDraft,
@@ -5521,11 +5520,12 @@ function PageStrokeOverlay({
       }
       const lifted = eventToStrokePercent(e);
       if (lifted) addFreehandSamples(e.nativeEvent, activeLiveStroke, lifted);
-      if (activeLiveStroke.kind === "pen" && (activeLiveStroke.penType === "pro" || activeLiveStroke.penType === "calligraphy")) {
+      if (activeLiveStroke.penType === "pro" || activeLiveStroke.penType === "calligraphy") {
         onStrokeEnd(e.pointerId, (rawStroke) => {
           if (rawStroke.points.length === 0) return null;
           const stroke = compactLiveStroke(rawStroke, pageRect.w, pageRect.h);
-          const ink = variablePenInk(stroke, penStyle.widthPx, pageRect.w, pageRect.h);
+          const { widthPx } = activeLiveStroke.kind === "highlighter" ? { ...HIGHLIGHTER_DEFAULT, ...highlighterStyle } : penStyle;
+          const ink = variablePenInk(stroke, widthPx, pageRect.w, pageRect.h);
           return ink
             ? {
                 ...stroke,
@@ -7279,7 +7279,6 @@ function PageStrokeOverlay({
           const inPage = liveStroke.kind === "highlighter" && !liveStroke.shapeTool && !liesOnCover(liveStroke.points, annotations);
           const liveVariablePath =
             !liveStroke.shapeTool &&
-            liveStroke.kind === "pen" &&
             (liveStroke.penType === "pro" || liveStroke.penType === "calligraphy")
               ? (() => {
                   const ink = variablePenInk(liveStroke, liveStyle.widthPx, pageRect.w, pageRect.h);
@@ -7318,6 +7317,7 @@ function PageStrokeOverlay({
           }
           if (liveVariablePath) {
             return (
+              <InPageTint box={inPage ? tintBox : null}>
               <path
                 data-live-stroke=""
                 data-pen-type={liveStroke.penType}
@@ -7327,7 +7327,9 @@ function PageStrokeOverlay({
                 fillOpacity={liveStyle.opacity}
                 fillRule="nonzero"
                 pointerEvents="none"
+                style={liveStroke.kind === "highlighter" ? { mixBlendMode: "multiply" } : undefined}
               />
+              </InPageTint>
             );
           }
           return (

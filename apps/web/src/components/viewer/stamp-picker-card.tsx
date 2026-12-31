@@ -2,15 +2,13 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { saveCustomStampsAction } from "@/app/actions/account-actions";
-import { refreshSavedSettings } from "@/lib/account-settings-sync";
 import { CloseIcon } from "@/components/ui/action-icons";
 import { viewerBounds } from "@/lib/keep-on-screen";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { watchRightCardFrame } from "@/lib/right-card-frame";
-import { MAX_CUSTOM_STAMPS, MAX_STAMP_LENGTH, normalizeCustomStamps } from "@/lib/user-preferences";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { MAX_STAMP_LENGTH } from "@/lib/user-preferences";
 import { hasAnyPageSelection } from "@/vendor/survey-viewer/src/utils/pageSelectionPresence.js";
+import { useOwnStamps } from "./own-stamps";
 import { watchStampDrag } from "./stroke-layer/held-mark";
 import { StampDrawing } from "./stroke-layer/stamp-drawing";
 import {
@@ -18,17 +16,14 @@ import {
   STAMP_PRESETS,
   closeStampPick,
   requestPlaceStamp,
-  setCustomStamps,
   setPickedStamp,
-  useCustomStamps,
   usePickedStamp,
 } from "./stroke-layer/stamp-tool";
 import { leavingProps } from "./use-exit-presence";
-import { useIsDeviceFile } from "./viewer-mode";
 import "./stamp-picker-card.css";
 
 // Walkthru's own words, less the two Survey's list already has.
-const SITE_STAMPS = STAMP_PRESETS.filter((text) => !(REVIEW_STAMP_PRESETS as readonly string[]).includes(text));
+export const SITE_STAMPS = STAMP_PRESETS.filter((text) => !(REVIEW_STAMP_PRESETS as readonly string[]).includes(text));
 
 /**
  * Survey's Stamp card (StampPickerCard.jsx): it floats at the top right of the
@@ -50,12 +45,10 @@ export function StampPickerCard({
   onClose: () => void;
 }) {
   const picked = usePickedStamp();
-  const custom = useCustomStamps();
-  const deviceFile = useIsDeviceFile();
+  const own = useOwnStamps();
   const phone = usePhoneLayout();
   const [frame, setFrame] = useState<{ top: number; right: number } | null>(null);
   const [draft, setDraft] = useState("");
-  const [saveError, setSaveError] = useState<string | null>(null);
   const pointerType = useRef("mouse");
   const press = useRef({ dragging: false });
   const cardRef = useRef<HTMLElement | null>(null);
@@ -92,32 +85,11 @@ export function StampPickerCard({
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [leaving, picked]);
 
-  // The list shows at once; the account save follows and is undone if it fails.
-  const saveWords = (next: string[]) => {
-    const before = [...custom];
-    setCustomStamps(next);
-    setSaveError(null);
-    // With no account the words last until this tab closes.
-    if (deviceFile) return;
-    void saveCustomStampsAction(next)
-      .catch(() => ({ ok: false as const, reason: "Connection interrupted." }))
-      .then((result) => {
-        if (result.ok) {
-          dispatchWalkthroughEvent("walkthrough.preferences.updated", { preferences: result.preferences });
-          void refreshSavedSettings();
-        } else {
-          setCustomStamps(before);
-          setSaveError("Couldn’t save your stamps. Try again.");
-        }
-      });
-  };
   const addWord = () => {
-    const word = draft.replace(/\s+/g, " ").trim();
+    const word = own.add(draft);
     if (!word) return;
-    const next = normalizeCustomStamps([...custom, word]);
     setDraft("");
     if (!phone) setPickedStamp(word);
-    if (next.length !== custom.length) saveWords(next);
   };
   const pick = (text: string) => {
     if (phone || pointerType.current === "touch") {
@@ -150,7 +122,6 @@ export function StampPickerCard({
       <StampDrawing text={text} className="stamp-card__stamp" pad={2} />
     </button>
   );
-  const full = custom.length >= MAX_CUSTOM_STAMPS;
 
   if (!frame || typeof document === "undefined") return null;
   return createPortal(
@@ -162,6 +133,7 @@ export function StampPickerCard({
         </button>
       </header>
       <div className="stamp-card__body">
+        <div className="stamp-card__group">Drawing</div>
         <div className="stamp-card__grid" role="listbox" aria-label="Preset stamps">
           {REVIEW_STAMP_PRESETS.map(tile)}
         </div>
@@ -170,9 +142,9 @@ export function StampPickerCard({
           {SITE_STAMPS.map(tile)}
         </div>
         <div className="stamp-card__group">Your stamps</div>
-        {custom.length > 0 ? (
+        {own.words.length > 0 ? (
           <div className="stamp-card__grid" role="listbox" aria-label="Your stamps">
-            {custom.map((text) => (
+            {own.words.map((text) => (
               <div key={text} className="stamp-card__own">
                 {tile(text)}
                 <button
@@ -183,7 +155,7 @@ export function StampPickerCard({
                   data-tip-side="below"
                   onClick={() => {
                     if (picked === text) setPickedStamp(null);
-                    saveWords(custom.filter((word) => word !== text));
+                    own.remove(text);
                   }}
                 >
                   <CloseIcon size={9} />
@@ -201,19 +173,19 @@ export function StampPickerCard({
         >
           <input
             aria-label="New stamp words"
-            placeholder={full ? "20 stamps is the most" : "New stamp"}
+            placeholder={own.full ? "20 stamps is the most" : "New stamp"}
             value={draft}
             maxLength={MAX_STAMP_LENGTH}
-            disabled={full}
+            disabled={own.full}
             onChange={(event) => setDraft(event.target.value)}
           />
-          <button type="submit" disabled={full || !draft.trim()}>
+          <button type="submit" disabled={own.full || !draft.trim()}>
             Add
           </button>
         </form>
-        {saveError ? (
+        {own.problem ? (
           <div role="status" className="stamp-card__error">
-            {saveError}
+            {own.problem}
           </div>
         ) : null}
       </div>

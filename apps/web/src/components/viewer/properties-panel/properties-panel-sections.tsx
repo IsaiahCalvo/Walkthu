@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { counterPinColor } from "@/lib/counter-marks";
 import { HATCH_PATTERNS } from "@/lib/markup-geometry/hatch";
-import { PEN_TYPES } from "@/lib/markup-geometry/pen-types";
+import { OFFERED_PEN_TYPES, PEN_TYPES } from "@/lib/markup-geometry/pen-types";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { dispatchWalkthroughEvent, type WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
@@ -325,9 +325,10 @@ function PaintSections({ group, marks, onStyle }: { group: GroupStyle; marks: re
         />
         {penType ? (
           <div className="props-panel__row" role="radiogroup" aria-label="Pen type">
-            <span className="props-panel__row-label">Pen</span>
+            <span className="props-panel__row-label">Type</span>
             <div className="props-panel__chips">
-              {PEN_TYPES.map(({ id, label, sub }) => {
+              {/* An old Calligraphy stroke still names its own type. */}
+              {(penType.value === "calligraphy" ? PEN_TYPES : OFFERED_PEN_TYPES).map(({ id, label, sub }) => {
                 const current = penType.value === id;
                 return (
                   <button
