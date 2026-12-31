@@ -602,10 +602,15 @@ export function useEngineNavigation({
         mode === "fit-width" ? "fitw" : mode === "fit-height" ? "fith" : "fit",
       );
     };
-    // The engine measures its new size at the end of this frame: fit in the next.
+    // Fit in this same frame, once the app has taken its new size (AppViewport's
+    // frame runs first), so the zoom and the room over the page change in one
+    // step: fitted a frame later, a phone turned sideways and back kept its page
+    // 44px too low. Again in the next frame, for a size the engine only measures
+    // at the end of this one; that does nothing when the first was right.
     const refit = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        fit();
         frame = requestAnimationFrame(fit);
       });
     };

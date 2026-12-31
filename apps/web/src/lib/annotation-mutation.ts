@@ -78,6 +78,8 @@ export type CanonicalAnnotationStroke = {
     /** Inside colour of a rect, ellipse or polygon (#rgb or #rrggbb). */
     fillColor?: string;
     fillOpacity?: number;
+    /** A rect that is a sticky note placed in Survey, so it goes on to the other apps as one. */
+    sticky?: true;
     /** Survey's Hatch fill: a line pattern inside a rect, ellipse or polygon, in the border colour. */
     hatch?: HatchPattern;
     /** Survey's Curved polyline: points are the drawn curve; clicked corner j is points[j * step]. */
@@ -408,6 +410,7 @@ function validShape(
       "startArrowheadStyle",
       "fillColor",
       "fillOpacity",
+      "sticky",
       "hatch",
       "spline",
       "midpoint",
@@ -444,6 +447,7 @@ function validShape(
       return false;
     }
   }
+  if (value.sticky !== undefined && (value.sticky !== true || value.kind !== "rect")) return false;
   if (
     value.hatch !== undefined &&
     (!isHatchPattern(value.hatch) || !(FILL_SHAPE_KINDS as readonly unknown[]).includes(value.kind))
@@ -908,6 +912,7 @@ function copyShape(
       : {}),
     ...(shape.hatch ? { hatch: shape.hatch } : {}),
     ...(shape.midpoint ? { midpoint: { ...shape.midpoint } } : {}),
+    ...(shape.sticky ? { sticky: true as const } : {}),
     ...(shape.spline ? { spline: { step: shape.spline.step } } : {}),
   };
 }

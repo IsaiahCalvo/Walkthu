@@ -180,7 +180,7 @@ export function strokeFromWalkMarkup(
 
   /** Survey's sticky note is a small square whose words show when it is picked, as a mark's note does here. */
   const stickyNote = (color: string) => mark.box ? drawn([ringOf(mark.box)], {
-    shape: { kind: "rect", fillColor: color, fillOpacity: 1 }, note: mark.note ?? (cleanMarkWords({ note: mark.text ?? "" }).note || undefined),
+    shape: { kind: "rect", fillColor: color, fillOpacity: 1, sticky: true }, note: mark.note ?? (cleanMarkWords({ note: mark.text ?? "" }).note || undefined),
   }) : null;
 
   /**
@@ -320,7 +320,8 @@ export function strokeFromWalkMarkup(
           lineStyle: look.dash, penType: look.penType, penWidths: pieces.length === 1 ? look.penWidths : undefined,
         });
     }
-    if (mark.rings) {
+    // Older Plot files have the pieces of an erased ink with no rings.
+    if (mark.rings || (mark.shape === "polygon" && pieces.length > 1)) {
       const polygons = pieces.map((piece) => (piece.rings ?? [piece.points]).map((ring) => ring.map(at)));
       return { ...base, points: polygons[0]![0]!, geometry: { type: "outline", polygons }, ...only({ penType: look.penType }) };
     }

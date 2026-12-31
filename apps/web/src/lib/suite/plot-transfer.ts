@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { isBlockedFromNightly } from "@/lib/release-channel";
 import { accountPlanFromMetadata } from "@/lib/account-plan";
+import { KVJOB_COMMENTS_LEFT_OUT_HEADER } from "./kvjob-comments-left-out";
 import { KVJOB_MEDIA_LEFT_OUT_HEADER } from "./kvjob-media-left-out";
 import { KVJOB_MARKS_LEFT_OUT_HEADER } from "./kvjob-redactions";
 import { KVJOB_NODES_LEFT_OUT_HEADER } from "./kvjob-nodes-left-out";
@@ -17,7 +18,7 @@ export function plotTransferHeaders(request: Request): Headers | null {
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization",
-    "Access-Control-Expose-Headers": `${KVJOB_MEDIA_LEFT_OUT_HEADER}, ${KVJOB_NODES_LEFT_OUT_HEADER}, ${KVJOB_MARKS_LEFT_OUT_HEADER}, ${KVJOB_PLANS_LEFT_OUT_HEADER}`,
+    "Access-Control-Expose-Headers": `${KVJOB_MEDIA_LEFT_OUT_HEADER}, ${KVJOB_NODES_LEFT_OUT_HEADER}, ${KVJOB_MARKS_LEFT_OUT_HEADER}, ${KVJOB_PLANS_LEFT_OUT_HEADER}, ${KVJOB_COMMENTS_LEFT_OUT_HEADER}`,
     "Cache-Control": "private, no-store",
     Vary: "Origin",
   });

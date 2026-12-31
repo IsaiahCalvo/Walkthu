@@ -40,6 +40,7 @@ import {
 import { choseNoAccount, keepNoAccountChoice } from "@/components/auth/sign-in-dialog-host";
 import { DeviceTry } from "@/components/device/device-try";
 import { fileIdFromLocation } from "@/components/device/file-address";
+import { WalkthroughLoadFailure } from "@/components/tab-shell/walkthrough-load-failure";
 import { WalkthroughMount } from "@/components/tab-shell/walkthrough-mount";
 import { HomeTabContent } from "@/components/upload/home-tab-content";
 import { PublicShareViewer } from "@/components/viewer/public-share-viewer";
@@ -53,6 +54,7 @@ import {
   safeNextPath,
   type OAuthProvider,
 } from "@/lib/auth-redirect";
+import { loadFailureWords } from "@/lib/desktop/desktop-app";
 import { isWebFeatureOn, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import { KAL_VOE_SUITE_URL } from "@/lib/legal-info";
 import { shareTitle } from "@/lib/share-links";
@@ -520,12 +522,14 @@ export function SurveyProjectWalkRoute({
   const [state, setState] = useState<
     | { status: "loading" }
     | { status: "not-found" }
+    | { status: "failed"; noAnswer: boolean }
     | {
         status: "ready";
         details: WalkthroughDetails;
         linkMeta: { createdAt: string; expiresAt: string | null };
       }
   >({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -537,12 +541,17 @@ export function SurveyProjectWalkRoute({
         const data = await res.json().catch(() => null);
         if (res.status === 401 && data?.redirectTo) {
           navigateTo(data.redirectTo, { replace: true });
-          return null;
+          return;
         }
-        return res.ok ? data : null;
-      })
-      .then((data) => {
         if (cancelled) return;
+        if (data?.movedTo) {
+          navigateTo(data.movedTo, { replace: true });
+          return;
+        }
+        if (!res.ok && res.status !== 404) {
+          setState({ status: "failed", noAnswer: false });
+          return;
+        }
         if (!data?.details) {
           setState({ status: "not-found" });
           return;
@@ -558,15 +567,29 @@ export function SurveyProjectWalkRoute({
         });
       })
       .catch(() => {
-        if (!cancelled) setState({ status: "not-found" });
+        if (!cancelled) setState({ status: "failed", noAnswer: true });
       });
     return () => {
       cancelled = true;
     };
-  }, [projectId, walkthroughId]);
+  }, [attempt, projectId, walkthroughId]);
 
   if (state.status === "loading") return <LoadingScreen />;
   if (state.status === "not-found") return <NotFound />;
+  if (state.status === "failed") {
+    return (
+      <WalkthroughLoadFailure
+        {...loadFailureWords(state.noAnswer, {
+          title: "Couldn’t load walkthrough",
+          message: "The problem may be on our side. Try again in a minute.",
+        })}
+        onRetry={() => {
+          setState({ status: "loading" });
+          setAttempt((value) => value + 1);
+        }}
+      />
+    );
+  }
   return (
     <PublicShareViewer
       initialData={state.details}

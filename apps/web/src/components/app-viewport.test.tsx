@@ -45,6 +45,20 @@ describe("AppViewport", () => {
     expect(screen.getByLabelText("Notes")).toBe(notes);
   });
 
+  it("takes a turned phone's size at once, before the others that listen measure themselves", () => {
+    render(<AppViewport>Workspace</AppViewport>);
+    let read = "";
+    const listener = () => { read = value("width") + " " + value("height"); };
+    window.addEventListener("resize", listener);
+    vi.stubGlobal("innerWidth", 852); vi.stubGlobal("innerHeight", 393);
+    viewport.width = 852; viewport.height = 393;
+    window.dispatchEvent(new Event("resize"));
+    window.removeEventListener("resize", listener);
+    expect(read).toBe("852px 393px");
+    paint();
+    expect(value("height")).toBe("393px");
+  });
+
   it("follows keyboard height and Safari's viewport pan, then restores the bounds", () => {
     render(<AppViewport>Workspace</AppViewport>);
     viewport.height = 420; viewport.offsetTop = 180; viewport.offsetLeft = 12;
