@@ -38,9 +38,12 @@
 /* A phone sheet (Properties) is modal and sits below the bar's layer: the
    bar steps away while one is open, as Survey's does under its sheets. A
    shut sheet (Pages) stays in the page, hidden, and must not count, or the
-   phone never shows the bar, Delete and all. */
-body:has([data-canvas-menu]) .selection-quick-bar,
-body:has(.phone-sheet:not([hidden])) .selection-quick-bar,
+   phone never shows the bar, Delete and all.
+   The menu is a child of the body, and says so here: without the `>` the
+   browser searched all of Home, behind the walk, at each move of a mark
+   (0.05 s with 1,000 files). Only a phone has sheets. */
+body:has(> [data-canvas-menu]) .selection-quick-bar,
+body:has(.phone-sheet:not([hidden])) .selection-quick-bar[data-phone="true"],
 .selection-quick-bar[data-visible="false"] {
   visibility: hidden;
   pointer-events: none;
@@ -487,7 +490,7 @@ button.selection-quick-bar__fill:focus-visible {
 
 /* On a phone the "No scale set" chip rests where this bar can stand: it steps
    up to 8px over the bar, as Survey's does (phone-bar-chip.ts). */
-body:has(.selection-quick-bar[data-visible="true"][data-over-chip="true"]) [data-measure-scale-chip] {
+body:has(> .selection-quick-bar[data-visible="true"][data-over-chip="true"]) [data-measure-scale-chip] {
   bottom: var(--over-phone-bar);
 }
 

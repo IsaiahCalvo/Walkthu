@@ -406,6 +406,7 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(sheetSelector).toBeTruthy();
     const bar = document.createElement("div");
     bar.className = "selection-quick-bar";
+    bar.dataset.phone = "true";
     const sheet = document.createElement("div");
     sheet.className = "phone-sheet";
     document.body.append(bar, sheet);

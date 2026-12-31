@@ -23,9 +23,9 @@ export function SidePanelHead({
 }) {
   return (
     <div className={`survey-panel survey-panel-head relative ${SIDE_PANEL_HEAD}`}>
-      <div className="flex min-w-0 items-center gap-1.5">
+      <div className="survey-panel-head__title flex min-w-0 items-center gap-1.5">
         <h2 className={SIDE_PANEL_TITLE}>{title}</h2>
-        {actionsRef ? <div ref={actionsRef} className="flex min-w-0 items-center gap-0.5" /> : null}
+        {actionsRef ? <div ref={actionsRef} className="survey-panel-head__actions flex min-w-0 items-center gap-0.5" /> : null}
       </div>
       <button type="button" onClick={onClose} aria-label={closeLabel} className={SIDE_PANEL_CLOSE}>
         <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round">
