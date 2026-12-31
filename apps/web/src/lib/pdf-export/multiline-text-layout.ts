@@ -1,8 +1,10 @@
 import { TextAlignment, type PDFFont, type PDFHexString } from "pdf-lib";
+import { tabbedParts, tabbedWidth } from "../text-tabs";
 
 export type MultilineTextLine = {
   text: string;
-  encoded: PDFHexString;
+  /** What to draw, each part at its own `x`: one, or one between every two tabs. */
+  parts: Array<{ encoded: PDFHexString; x: number }>;
   width: number;
   height: number;
   x: number;
@@ -30,10 +32,11 @@ function splitOutLine(
   font: PDFFont,
   fontSize: number,
 ): { line: string; remainder: string | undefined } {
+  const measure = (part: string) => font.widthOfTextAtSize(part, fontSize);
   let fitEnd = 0;
   for (let index = 1; index <= input.length; index++) {
     if (index < input.length && !/\s/.test(input[index]!)) continue;
-    if (font.widthOfTextAtSize(input.substring(0, index), fontSize) >= maxWidth) break;
+    if (tabbedWidth(input.substring(0, index), measure) >= maxWidth) break;
     fitEnd = index;
   }
   if (fitEnd === 0) return { line: input, remainder: undefined };
@@ -43,7 +46,7 @@ function splitOutLine(
 /**
  * Lays out text the way pdf-lib's `layoutMultilineText` does with a fixed font
  * size (same breaks, positions and line height), in time that grows with the
- * text's length instead of its cube.
+ * text's length instead of its cube. A tab goes to its stop, as on the page.
  */
 export function layoutMultilineTextFast(
   text: string,
@@ -51,7 +54,7 @@ export function layoutMultilineTextFast(
 ): MultilineTextLayout {
   const { font, fontSize, alignment, bounds } = options;
   const paragraphs = text
-    .replace(/\t|\u0085|\u2028|\u2029/g, "    ")
+    .replace(/\u0085|\u2028|\u2029/g, "    ")
     .replace(/[\b\v]/g, "")
     .split(/[\n\f\r\v]/);
   const height = font.heightAtSize(fontSize);
@@ -64,7 +67,7 @@ export function layoutMultilineTextFast(
     let remaining: string | undefined = paragraph;
     while (remaining !== undefined) {
       const { line, remainder } = splitOutLine(remaining, bounds.width, font, fontSize);
-      const width = font.widthOfTextAtSize(line, fontSize);
+      const { parts, width } = tabbedParts(line, (part) => font.widthOfTextAtSize(part, fontSize));
       const x =
         alignment === TextAlignment.Center
           ? bounds.x + bounds.width / 2 - width / 2
@@ -72,7 +75,14 @@ export function layoutMultilineTextFast(
             ? bounds.x + bounds.width - width
             : bounds.x;
       y -= lineHeight;
-      lines.push({ text: line, encoded: font.encodeText(line), width, height, x, y: y + lift });
+      lines.push({
+        text: line,
+        parts: parts.map((part) => ({ encoded: font.encodeText(part.text), x: x + part.x })),
+        width,
+        height,
+        x,
+        y: y + lift,
+      });
       remaining = remainder?.trim();
     }
   }

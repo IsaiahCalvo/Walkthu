@@ -56,6 +56,7 @@ export const CONFIG = Object.freeze({
     "src/hooks/useDialogGrow.js",
     "src/utils/listGlide.js",
     "src/utils/safariFirstFrames.js",
+    "src/utils/keyboardLetters.js",
     "src/utils/appContextMenuItems.js",
     "src/components/revisions/historyPageOverlay.js",
     "src/components/revisions/historyPanelStyle.js",
@@ -84,11 +85,14 @@ export const CONFIG = Object.freeze({
     "src/services/pageThumbStore.js",
     "src/utils/viewerMotion.js",
     "src/mobile/sheetMotionMath.js",
+    // A tap beside a menu over a drawer shuts the menu alone (KAL-1076).
+    "src/mobile/oneTapOneLayer.js",
     // The phone drawers (KAL-1064): Survey's own rows, samples and color picker.
     "src/mobile/ToolDrawer.jsx",
     "src/mobile/phoneDrawers.css",
     "src/mobile/slideAway.js",
     "src/mobile/tabSlide.js",
+    "src/mobile/useDockPress.js",
     "src/mobile/LassoChoices.jsx",
     "src/mobile/ViewSheet.jsx",
     "src/mobile/ShareSheet.css",

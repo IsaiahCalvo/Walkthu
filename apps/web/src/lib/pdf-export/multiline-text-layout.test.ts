@@ -22,10 +22,16 @@ async function fonts() {
   };
 }
 
-function plain(layout: { lineHeight: number; lines: { text: string; encoded: { toString(): string }; width: number; height: number; x: number; y: number }[] }) {
+type Words = { encoded: { toString(): string }; x: number };
+type Line = { text: string; width: number; height: number; x: number; y: number } & (Words | { parts: Words[] });
+
+function plain(layout: { lineHeight: number; lines: Line[] }) {
   return {
     lineHeight: layout.lineHeight,
-    lines: layout.lines.map((line) => ({ ...line, encoded: line.encoded.toString() })),
+    lines: layout.lines.map((line) => ({
+      text: line.text, width: line.width, height: line.height, x: line.x, y: line.y,
+      drawn: ("parts" in line ? line.parts : [line]).map((part) => ({ x: part.x, encoded: part.encoded.toString() })),
+    })),
   };
 }
 
@@ -38,7 +44,6 @@ describe("layoutMultilineTextFast", () => {
       "Short note",
       "  leading spaces and trailing spaces  ",
       "Line one\nLine two\r\nLine three\n\nAfter a blank line",
-      "Tabs\tand\tmore\ttabs inside a longer sentence that has to wrap at least once",
       "AVAVAVAV WAWAWA To Ty Yo kerning pairs that sit right on the edge of the box width",
       "Word followed by many spaces          then more words to wrap across lines",
       "Ends with spaces that should wrap onto a line of their own                                    ",
@@ -58,6 +63,18 @@ describe("layoutMultilineTextFast", () => {
           }
         }
       }
+    }
+  });
+
+  it("sets a tab on its stop, as the page does, so cells from Excel keep their columns", async () => {
+    const { helvetica } = await fonts();
+    const { lines } = layoutMultilineTextFast("Tag\tType\tRoom\nC-1\tDome\tLobby", {
+      font: helvetica, fontSize: 12, alignment: TextAlignment.Left, bounds: { x: 2, y: 2, width: 400, height: 100 },
+    });
+    const stop = helvetica.widthOfTextAtSize(" ", 12) * 8;
+    // "Type" ends a hair before the second stop, so what follows it goes on to the third.
+    for (const line of lines) {
+      expect(line.parts.map((part) => part.x)).toEqual([2, 2 + stop, 2 + stop * 3].map((x) => expect.closeTo(x, 5)));
     }
   });
 

@@ -33,6 +33,7 @@ import {
   swallowNextClick,
   type Detent,
 } from "./sheet-motion";
+import "@/vendor/survey-viewer/src/mobile/oneTapOneLayer.js";
 import "./phone-sheet.css";
 
 export { SHEET_DISMISS_DY, SHEET_DISMISS_VY, releaseOutcome };

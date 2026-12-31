@@ -10,6 +10,7 @@ import { contentsLine } from "./home-formatters";
 import { forgetTeams } from "@/lib/kept-teams";
 import { DocumentTeam } from "./document-team";
 import type { Walkthrough } from "./home-types";
+import { keepOnlyFileListsOf } from "@/lib/file-lists";
 import { NewDocumentPicker } from "./new-document-picker";
 import { useDocumentLock } from "./use-document-lock";
 
@@ -19,9 +20,8 @@ vi.mock("@/app/actions/walkthrough-invite-actions", () => ({ listWalkthroughInvi
 vi.mock("@/components/viewer/export-download", () => ({ saveBlob: (blob: Blob, name: string) => mocks.save(blob, name) }));
 vi.mock("@/lib/suite/suite-transfer", () => ({ listSuiteTransfers: vi.fn() }));
 vi.mock("@/lib/microsoft-drive", () => ({
-  microsoftStatus: async () => ({ connected: false }), isDriveError: () => false,
+  driveConnections: async () => null, isDriveError: () => false,
 }));
-vi.mock("./google-drive-picker", () => ({ GoogleDrivePicker: () => null }));
 const db = vi.hoisted(() => ({
   auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "me" } } }) },
   schema: vi.fn().mockReturnThis(), from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
@@ -219,7 +219,7 @@ describe("New / Import", () => {
   });
 
   it("offers no papers where nothing can be created", () => {
-    render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} initialSource="survey" />);
+    render(<NewDocumentPicker userId="me" onClose={vi.fn()} onFile={vi.fn()} initialSource="survey" />);
     expect(document.querySelector("[data-new-paper]")).toBeNull();
   });
 
@@ -229,16 +229,17 @@ describe("New / Import", () => {
       { id: "b", name: "Roof plan", file_path: "/b.pdf", project_id: null },
     ] };
     db.order.mockResolvedValueOnce(files);
-    db.in.mockResolvedValueOnce({ data: [{ id: "p1", name: "School fit-out" }] });
-    render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} initialSource="survey" />);
+    db.rpc.mockResolvedValueOnce({ data: [{ project_id: "p1", name: "School fit-out", role: "owner" }] });
+    render(<NewDocumentPicker userId="me" onClose={vi.fn()} onFile={vi.fn()} initialSource="survey" />);
     const line = (name: string) => screen.getByText(name).closest("li")!.querySelector("small")?.textContent;
     await screen.findByText("Level 1");
     expect(line("Level 1")).toBe("School fit-out");
     expect(line("Roof plan")).toBeUndefined();
     cleanup();
+    keepOnlyFileListsOf(null);
     db.order.mockResolvedValueOnce(files);
-    db.in.mockRejectedValueOnce(new Error("no"));
-    render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} initialSource="survey" />);
+    db.rpc.mockRejectedValueOnce(new Error("no"));
+    render(<NewDocumentPicker userId="me" onClose={vi.fn()} onFile={vi.fn()} initialSource="survey" />);
     await screen.findByText("Level 1");
     expect(line("Level 1")).toBeUndefined();
   });

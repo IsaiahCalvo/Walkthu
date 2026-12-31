@@ -1,5 +1,6 @@
 "use client";
 
+import { keepOnlyFileListsOf } from "@/lib/file-lists";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { SharePasswordGate } from "@/components/viewer/share-password-gate";
 import { browserAuthCookies, readBrowserAccount, watchSharedAccount } from "@/lib/supabase/kalvoe-shared-auth-storage";
@@ -193,6 +194,7 @@ function SpaShell() {
     const show = (data: BootstrapPayload | null) => {
       if (cancelled) return;
       const userId = data?.user?.id ?? null;
+      if (data) keepOnlyFileListsOf(userId);
       setPageAccount(userId, () => readBrowserAccount(getPublicSupabaseEnv().url));
       const draw = () => {
         if (!cancelled) setBootstrap(data ?? signedOut());

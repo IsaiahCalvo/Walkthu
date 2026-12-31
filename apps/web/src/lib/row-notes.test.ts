@@ -109,3 +109,49 @@ it("shares one channel between two tables, and leaves only when both have stoppe
     expect(close).toHaveLength(1);
   });
 });
+
+it("asks again when the server itself shuts the topic, as after a sign-out elsewhere", async () => {
+  const onRejoined = vi.fn();
+  listenToRowNotes(client(), { ...spec, onNote: vi.fn(), onRejoined });
+  channels[0]!.status("SUBSCRIBED");
+  channels[0]!.status("CLOSED");
+  await flush();
+  close.shift()!();
+  await flush();
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(channels).toHaveLength(2);
+  channels[1]!.status("SUBSCRIBED");
+  expect(onRejoined).toHaveBeenCalledOnce();
+});
+
+it("ends the wait at once when someone signs in again, and not for the same sign-in twice", async () => {
+  let say: (event: string, session: { access_token: string } | null) => void = () => {};
+  const setAuth = vi.fn(async () => {});
+  const signedIn = Object.assign(client(), {
+    auth: { onAuthStateChange: (hear: typeof say) => { say = hear; return { data: { subscription: { unsubscribe() {} } } }; } },
+    realtime: { setAuth },
+  }) as unknown as Parameters<typeof listenToRowNotes>[0];
+  listenToRowNotes(signedIn, { ...spec, onNote: vi.fn() });
+  say("INITIAL_SESSION", { access_token: "old" });
+  for (const wait of [2_000, 8_000, 32_000]) {
+    channels.at(-1)!.status("CHANNEL_ERROR", refused);
+    await flush();
+    close.shift()!();
+    await vi.advanceTimersByTimeAsync(wait);
+  }
+  channels.at(-1)!.status("CHANNEL_ERROR", refused);
+  await flush();
+  close.shift()!();
+  const asked = channels.length;
+  say("SIGNED_OUT", null);
+  await vi.advanceTimersByTimeAsync(10);
+  expect(channels).toHaveLength(asked);
+  say("SIGNED_IN", { access_token: "new" });
+  await vi.advanceTimersByTimeAsync(10);
+  expect(channels).toHaveLength(asked + 1);
+  expect(setAuth).toHaveBeenCalled();
+  channels.at(-1)!.status("SUBSCRIBED");
+  say("SIGNED_IN", { access_token: "new" });
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(channels).toHaveLength(asked + 1);
+});
