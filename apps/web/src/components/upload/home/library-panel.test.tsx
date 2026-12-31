@@ -67,7 +67,7 @@ it("lists Categories with their Category Types under them", async () => {
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("My library");
   // The phone's header row shows the same title.
   expect(titles.at(-1)).toBe("My library");
-  expect(screen.getByTestId("library-status").textContent).toBe("Up to date");
+  expect(screen.getByTestId("library-status").textContent).toBe("1 category");
   expect(within(screen.getByRole("list", { name: "Camera Category Types" })).getByText("PTZ")).toBeTruthy();
   expect(screen.getByText("1 type")).toBeTruthy();
   expect(screen.queryByText("Gone")).toBeNull();
@@ -142,5 +142,5 @@ it("says a list that could not be read failed, not that it is empty, and reads i
     await new Promise((done) => setTimeout(done, 60));
   });
   expect(screen.getByText("Camera")).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Categories1" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Categories" })).toBeTruthy();
 });

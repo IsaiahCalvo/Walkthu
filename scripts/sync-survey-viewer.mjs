@@ -132,6 +132,7 @@ export const CONFIG = Object.freeze({
     "src/utils/measure/dimensionLine.js",
     "src/utils/measure/drawReadout.js",
     "src/utils/measure/measureKeys.js",
+    "src/utils/menuCut.js",
     "src/utils/moveGripRoom.js",
     "src/utils/ownPress.js",
     "src/utils/pagePins.js",

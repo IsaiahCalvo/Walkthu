@@ -2,7 +2,8 @@
 
 import { accountFace, accountName } from "@/lib/account-face";
 import { useBackLayer } from "@/lib/back-layer";
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
+import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { useRouter } from "next/navigation";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
 import { searchedFor } from "@/components/clear-search";
@@ -76,8 +77,11 @@ export function ProjectFiles({
   view = "list",
   userId = null,
   onChanged,
+  headActions = null,
 }: {
   project: ProjectEntry;
+  /** A phone's Team and project menu, at the end of the count's line. */
+  headActions?: ReactNode;
   entries: ProjectAsset[];
   documentsById?: ReadonlyMap<string, Walkthrough>;
   editableWalkIds: string[];
@@ -293,8 +297,10 @@ export function ProjectFiles({
     <section ref={sectionRef} aria-label="Files" className="min-w-0">
       <div className="flex min-h-7 flex-wrap items-center gap-1.5 desk:mb-1">
         <h3 className={`flex h-7 items-center gap-1.5 ${LABEL}`}>
-          Files
-          <span className="font-normal tabular-nums">{shown.length}</span>
+          {headActions ? countLabel(shown.length, "file") : <>
+            Files
+            <span className="font-normal tabular-nums">{shown.length}</span>
+          </>}
         </h3>
         {shown.length ? (
           <div className={`ml-auto flex min-w-0 items-center gap-0.5 ${phone && selectMode ? "w-full" : ""}`}>
@@ -319,6 +325,7 @@ export function ProjectFiles({
             ) : null}
           </div>
         ) : null}
+        {headActions && !selectMode ? <div className={`flex items-center phone:-mr-[15px] ${shown.length ? "" : "ml-auto"}`}>{headActions}</div> : null}
       </div>
       {shown.length && view === "grid" ? (
         <ul className="home-tiles px-0! pt-1!">

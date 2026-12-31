@@ -19,7 +19,7 @@ import { FileDropOverlay } from "./file-drop-overlay";
 import useFileDropZone from "@/vendor/survey-viewer/src/hooks/useFileDropZone.js";
 import { resolveProjectDropTarget } from "@/vendor/survey-viewer/src/utils/fileDrop.js";
 import { useKeptWhileLeaving } from "./home-popover";
-import { HomeRowMenu, useRowMenu, type RowMenuItem } from "./home-row-menu";
+import { HomeRowMenu, RowMoreButton, useRowMenu, type RowMenuItem } from "./home-row-menu";
 import { allPicked, nextSelection, pruneSelection, selectionModeFromEvent, toggleAll } from "./document-selection";
 import { SELECT_ICONS, SelectModeBar, SelectToggle } from "./select-mode-bar";
 import type { SwipeAction } from "./swipe-actions-row";
@@ -448,14 +448,14 @@ function ProjectsPanelBody({
   ];
   // The one project menu of all three apps, in its order (KAL-1001).
   const projectMenu = (entry: ProjectEntry): RowMenuItem[] => [
-    { key: "open", label: "Open", icon: <HomeIcon name="document" /> },
+    ...(showDetailOnPhone && countInHeader && entry.id === project?.id ? [] : [{ key: "open", label: "Open", icon: <HomeIcon name="document" /> }]),
     { key: "rename", label: "Rename", icon: SELECT_ICONS.rename, reason: projectActionReason(entry, "rename") },
     { key: "settings", label: "Project settings", icon: <HomeIcon name="settings" /> },
     { key: "duplicate", label: "Duplicate", icon: SELECT_ICONS.duplicate, reason: viewerReason(entry) },
     { key: "survey", label: "Send to Survey", icon: <HomeIcon name="surveyApp" />, line: true, reason: sendReason(entry) },
     { key: "plot", label: "Send to Plot", icon: <HomeIcon name="plotApp" />, reason: sendReason(entry) },
     { key: "team", label: "Manage team", icon: <HomeIcon name="users" />, line: true },
-    { key: "link", label: "Get link", icon: <HomeIcon name="link" />, reason: ownerReason(entry) },
+    { key: "link", label: "Share", icon: SELECT_ICONS.share, reason: ownerReason(entry) },
     { key: "export", label: "Export", icon: SELECT_ICONS.download, line: true },
     ...(projectActionReason(entry, "delete") && userId ? [{ key: "leave", label: "Leave project", icon: <HomeIcon name="signout" />, line: true }] : []),
     { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: projectActionReason(entry, "delete") },
@@ -623,7 +623,8 @@ function ProjectsPanelBody({
         <PhoneHeaderRow
           slot={phoneHeaderSlot}
           count={showDetailOnPhone
-            ? detail ? countLabel(loose ? detail.documents.length : detail.walks.length, "file") : " "
+            // An open project's count stands over its files, so its name has the header's width (KAL-1076).
+            ? loose && detail ? countLabel(detail.documents.length, "file") : " "
             : listSelectMode ? `${pickedProjects.length} selected` : count}
           countTestId="projects-count"
         >
@@ -739,6 +740,13 @@ function ProjectsPanelBody({
                   a line above the name. The way back shows whenever one pane
                   shows (a phone, or a desktop window too narrow for two) or
                   a link opened this project; beside the list it hides. */}
+              {countInHeader && !loose ? (coverPath || description ? (
+                // A phone's header says the name, so the card doesn't again (Survey's phone project page).
+                <div className="flex shrink-0 items-center gap-3 border-b border-[var(--rule)] px-3 py-2.5" data-testid="project-detail-head">
+                  {coverPath ? <ProjectCover path={coverPath} /> : null}
+                  {description ? <p data-project-description="" className="min-w-0 flex-1 text-[12px] leading-[1.4] text-[var(--ink-muted)]">{description}</p> : null}
+                </div>
+              ) : null) : (
               <div className="@container shrink-0">
               <div className={DETAIL_HEAD} data-testid="project-detail-head">
                 {countInHeader ? null : (
@@ -788,6 +796,7 @@ function ProjectsPanelBody({
                 </div>
               </div>
               </div>
+              )}
               <div className="project-page">
                 {loose ? null : <ProjectTabs value={tab} onChange={setTab} />}
                 <div className={loose ? "flex min-h-0 flex-1 flex-col overflow-y-auto" : "project-page__body"}>
@@ -819,6 +828,16 @@ function ProjectsPanelBody({
                             reloadTeams();
                             onChanged?.();
                           }}
+                          headActions={countInHeader && !loose ? (
+                            // Team, then the project's own menu, which holds its settings and the Send rows, as Survey's phone (KAL-1076).
+                            <>
+                              <button type="button" aria-label="Manage team" aria-haspopup="dialog" className={ICON_BUTTON} onClick={() => openTeam(project)}>
+                                <HomeIcon name="users" size={14} />
+                              </button>
+                              <RowMoreButton name={project.name} label="Project menu" menuId={project.id} open={menuEntry?.id === project.id}
+                                onOpen={(at) => rowMenu.open(project, at)} />
+                            </>
+                          ) : undefined}
                           onImportPdf={onFile ? (entry) => importSurveyDocument(entry, project.id) : undefined}
                           onRetry={() => {
                             setDetailResult(null);

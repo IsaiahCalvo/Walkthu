@@ -51,7 +51,7 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
   project: ProjectEntry;
   user: HomeAccount;
   plan: AccountPlan | undefined;
-  /** Opens the invite box at once (Get link). */
+  /** Opens the invite box at once (Share). */
   openInvite?: boolean;
   /** The team is not what it was. */
   onChanged?: () => void;

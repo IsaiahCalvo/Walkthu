@@ -66,7 +66,7 @@ describe("the project list", () => {
     render(<ProjectsPanel userId="user-1" documents={documents} />);
     fireEvent.contextMenu(await screen.findByRole("button", { name: "Hospital wing" }), { clientX: 5, clientY: 5 });
     const menu = screen.getByRole("menu", { name: "Actions for Hospital wing" });
-    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Open", "Rename", "Project settings", "Duplicate", "Send to Survey", "Send to Plot", "Manage team", "Get link", "Export", "Leave project", "Delete"]);
+    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Open", "Rename", "Project settings", "Duplicate", "Send to Survey", "Send to Plot", "Manage team", "Share", "Export", "Leave project", "Delete"]);
     const remove = within(menu).getByRole("menuitem", { name: "Delete" });
     expect(remove.getAttribute("aria-disabled")).toBe("true");
     expect(remove.getAttribute("data-tip")).toBe("Only the project owner can do this");

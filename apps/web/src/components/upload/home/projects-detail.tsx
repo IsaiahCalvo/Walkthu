@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry } from "@/lib/suite/project-types";
 import type { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { matchesSearch } from "@/lib/search-match";
@@ -36,7 +36,10 @@ export function ProjectDetailBody({
   documentsById,
   userId = null,
   onChanged,
+  headActions = null,
 }: {
+  /** A phone's Team and project menu (ProjectFiles). */
+  headActions?: ReactNode;
   userId?: string | null;
   /** The server changed (a document moved, left or went to Archive). */
   onChanged?: () => void;
@@ -124,6 +127,7 @@ export function ProjectDetailBody({
           view={view}
           userId={userId}
           onChanged={onChanged}
+          headActions={headActions}
         />
       )}
       <ProjectAppFiles
