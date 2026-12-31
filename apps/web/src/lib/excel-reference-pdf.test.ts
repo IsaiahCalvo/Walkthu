@@ -73,4 +73,21 @@ describe("a workbook as pages", () => {
   it("says so when the file can't be read", async () => {
     await expect(excelReferencePdf(new File(["not a workbook"], "sheet.xlsx"))).rejects.toThrow("can’t read that workbook");
   });
+
+  it("opens one another program wrote its own way", async () => {
+    const book = new Workbook();
+    book.addWorksheet("Doors").addRows([["Door", "Lock"], ["101", "Mortise"]]);
+    const files = unzipSync(new Uint8Array(await book.xlsx.writeBuffer()));
+    const change = (name: string, work: (xml: string) => string) => { files[name] = strToU8(work(strFromU8(files[name]))); };
+    const prefix = (xml: string) => xml.replace(/<(\/?)(?=[a-zA-Z])/g, "<$1x:").replace(" xmlns=", " xmlns:x=");
+    change("xl/workbook.xml", prefix);
+    change("xl/worksheets/sheet1.xml", (xml) => prefix(xml.replace(/(<(?:c|row)[^>]*?) r="[A-Z]*\d+"/g, "$1")));
+    const pdf = await PDFDocument.load(await (await excelReferencePdf(new File([zipSync(files) as BlobPart], "doors.xlsx"))).arrayBuffer());
+    expect(pdf.getPageCount()).toBe(1);
+  });
+
+  it("names a password or the old kind when Excel wrapped the file", async () => {
+    const wrapped = new File([new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])], "sheet.xlsx");
+    await expect(excelReferencePdf(wrapped)).rejects.toThrow("has a password or is the old .xls kind");
+  });
 });

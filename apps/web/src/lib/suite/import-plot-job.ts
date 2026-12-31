@@ -73,6 +73,8 @@ const plot = z.object({
   stencil: plotStencil.catch({ blocks: [], categories: [] }),
   sections: z.array(z.object({ sheets: z.array(z.object({
     id: z.string().optional(),
+    /** What Plot calls this Sheet for other apps once its number is not the one it went out by. */
+    suiteKey: words,
     name: z.string(),
     building: words,
     wing: words,
@@ -285,7 +287,7 @@ export async function parsePlotJob(blob: Blob, title: string): Promise<ImportJob
     if (sheet.id) turns.set(sheet.id, turn);
     pages.push({
       title: sheetTitle, file: pdfFile(new Uint8Array(bytes), sheetTitle), place: sheetPlace(sheet),
-      cameFrom: pageCameFrom({ app: "plot", jobId: job.data.project.id, nativeId: sheet.id, part: "plan" }),
+      cameFrom: pageCameFrom({ app: "plot", jobId: job.data.project.id, nativeId: sheet.suiteKey || sheet.id, part: "plan" }),
       pins: [], marks: plotMarks(sheet, size, leftOut),
     });
   }

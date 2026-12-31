@@ -1,8 +1,8 @@
 "use client";
 
 // What came with the PDF, on one of the engine's pages. Survey's engine draws
-// the page without its annotations (AnnotationMode.DISABLE), because each app
-// draws them itself: here the marks you can pick (rectangles, ink, text
+// the page with a signature, a button or a watermark in it and no other
+// annotation, because each app draws the rest itself: here the marks you can pick (rectangles, ink, text
 // highlights...), what can't be edited (filled form fields, notes), and links.
 
 import "./engine-pdf-marks.css";
@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { createPortal } from "react-dom";
 import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
 import PdfjsLinkLayer from "@/vendor/survey-viewer/src/components/PdfjsLinkLayer.jsx";
+import { isDrawnWithThePage } from "@/vendor/survey-viewer/src/utils/pdfFormPaint.js";
 import { PdfImportedAnnotationOverlay } from "../pdf-imported-annotation-overlay";
 import {
   isControlledImportedPdfAnnotation,
@@ -286,8 +287,9 @@ function PdfHighlights({
 }
 
 /**
- * Notes, signatures and other marks Walkthru shows but can't edit, and the
- * form fields where they are not live.
+ * Notes and other marks Walkthru shows but can't edit, and the form fields
+ * where they are not live. A signature, a button and a watermark come with the
+ * page's own picture (`isDrawnWithThePage`).
  */
 function FixedPdfMarks({
   page,
@@ -314,7 +316,7 @@ function FixedPdfMarks({
     const canvases: HTMLCanvasElement[] = [];
     void (async () => {
       const marks = (await page.getAnnotations({ intent: "display" }))
-        .filter((raw) => !isControlledImportedPdfAnnotation(raw.subtype) && raw.subtype !== "Popup")
+        .filter((raw) => !isControlledImportedPdfAnnotation(raw.subtype) && raw.subtype !== "Popup" && !isDrawnWithThePage(raw))
         .map((raw, index) => mapPdfAnnotation(raw, index, page, pageKey, CSS_PX_PER_PT))
         .filter((mark): mark is PdfImportedAnnotation => mark !== null);
       if (!marks.length || abort.signal.aborted) return;

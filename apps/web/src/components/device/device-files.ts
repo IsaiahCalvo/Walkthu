@@ -54,6 +54,7 @@ export async function planAsPdf(picked: File): Promise<{ file: File } | { error:
 /** What was left out of a pick or a drop, or null when all could be added. */
 export function skippedFilesText(skipped: readonly Pick<File, "name">[]): string | null {
   if (skipped.length === 0) return null;
+  if (skipped.length === 1 && /\.xls$/i.test(skipped[0].name)) return `“${skipped[0].name}” is the old .xls kind. Save it from Excel as .xlsx and try that copy.`;
   return skipped.length === 1
     ? `Only PDFs, photos, Excel workbooks and Visio drawings can be added. “${skipped[0].name}” was skipped.`
     : `Only PDFs, photos, Excel workbooks and Visio drawings can be added. ${skipped.length} files were skipped.`;

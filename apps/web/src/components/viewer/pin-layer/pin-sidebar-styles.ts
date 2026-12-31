@@ -7,11 +7,12 @@
 // `pointer-events-auto` is required because the portal parent is
 // `pointer-events-none` (so the canvas underneath the strip stays
 // clickable when the sidebar is closed/translated off-screen).
+// In a narrow window it stops at the left strip (48px).
 // Its portal root already sits left of the right rail. On a desk it floats
 // on the popover shadow. On a phone the Node panel is not this aside: it is
 // the shared bottom sheet (PhoneSheet, pin-sidebar-panel.tsx), as Survey's.
 export const SIDEBAR_OUTER_CLASS =
-  "pointer-events-auto absolute inset-y-0 right-0 z-[50] w-[380px] max-w-[calc(100vw-var(--notes-rail-width,0px))] bg-[var(--surface-card)] text-[var(--text-on-surface)] border-l-[1px] border-[var(--divider-on-surface)] transition-[transform,translate,box-shadow] duration-[var(--motion-panel)] ease-[var(--ease-out)] flex flex-col";
+  "pointer-events-auto absolute inset-y-0 right-0 z-[50] w-[380px] max-w-[calc(100vw-48px-var(--notes-rail-width,0px))] bg-[var(--surface-card)] text-[var(--text-on-surface)] border-l-[1px] border-[var(--divider-on-surface)] transition-[transform,translate,box-shadow] duration-[var(--motion-panel)] ease-[var(--ease-out)] flex flex-col";
 
 // Only while it is open: parked under the rail, it would still show at the rail's edge.
 export const SIDEBAR_SHADOW_CLASS = "shadow-[var(--shadow-popover)]";

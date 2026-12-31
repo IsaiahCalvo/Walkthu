@@ -51,6 +51,7 @@ import { getMoveModifierHeld } from "./move-modifier";
 import {
   computeSelectionQuickBarPosition,
   fitSelectionQuickBar,
+  overTheRails,
   selectionKeepOut,
   stepFontSize,
 } from "@/vendor/survey-viewer/src/utils/selectionQuickBar.js";
@@ -389,13 +390,14 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         }
         const width = bar.offsetWidth;
         const height = bar.offsetHeight;
-        const bounds = phoneRef.current ? area : besideSidePanels(area, width + 2 * MARGIN_PX);
+        const beside = phoneRef.current ? area : besideSidePanels(area, width + 2 * MARGIN_PX);
+        const bounds = phoneRef.current ? area : overTheRails(beside, width + 2 * MARGIN_PX, window.innerWidth);
         const bare = parts.filter((part) => !isResizeGrabber(part));
         const rect = keepGrabberRoom(protectedSelection(target, area, parts),
           bare.length < parts.length ? protectedSelection(target, area, bare) : null, grabberRoom, getMoveModifierHeld());
         // No room beside the full properties panel: it holds the same settings,
         // so the bar steps aside rather than lie over it (as Survey's).
-        const behindPanel = !phoneRef.current && bounds === area
+        const behindPanel = !phoneRef.current && beside.left === area.left && beside.right === area.right
           && standingParts(".properties-panel").some((panel) => (panel as HTMLElement).offsetWidth > 0);
         if (behindPanel || (!rect && target.getBoundingClientRect().width)) {
           if (bar.dataset.visible !== "false") bar.dataset.visible = "false";
