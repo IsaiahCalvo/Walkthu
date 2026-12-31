@@ -94,7 +94,7 @@ it("a guest's Node card has nothing that changes the walk", () => {
       <NodeTitleInput aria-label="Tag" value="C-1" onValueChange={nothing} />
     </>
   );
-  const edits = /^(Record|Upload|Link|Remove audio|Delete range)$/;
+  const edits = /^(Record|Upload|From this walk|Remove audio|Delete range)$/;
 
   const { unmount } = render(card, { wrapper: as({ mode: "edit" }) });
   expect(screen.getAllByRole("button", { name: edits })).toHaveLength(6);

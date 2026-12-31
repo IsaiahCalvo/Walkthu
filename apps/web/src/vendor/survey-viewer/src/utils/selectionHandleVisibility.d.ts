@@ -16,3 +16,5 @@ export function getAdaptiveSelectionHandleSpec(options: {
   edgeHandleShape: "pill" | "dot";
   edgeDotOutset: { x: number; y: number };
 };
+export function getSelectionHandleVisualMetrics(inverseScale: number, options?: { phone?: boolean }): { cornerR: number; minGap: number };
+export function loneGrabberOutset(options: { boxWidth: number; boxHeight: number; cornerR: number; minGap?: number }): number;

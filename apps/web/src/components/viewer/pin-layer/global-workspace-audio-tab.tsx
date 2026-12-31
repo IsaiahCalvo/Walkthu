@@ -33,6 +33,12 @@ export type GlobalWorkspaceAudioTabProps = GlobalWorkspaceAudioTabState & {
   onPlayRequestStarted?: () => void;
 };
 
+/** On a phone the question opened under the sheet's foot, its buttons unseen. */
+function bringIntoView(element: HTMLElement | null) {
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  element?.scrollIntoView?.({ block: "nearest", behavior: still ? "auto" : "smooth" });
+}
+
 export function GlobalWorkspaceAudioTab({
   audioCurrentMs,
   audioError,
@@ -219,7 +225,7 @@ export function GlobalWorkspaceAudioTab({
               aria-label="Delete recording session"
               title="Delete recording session"
               onClick={onDeleteRecordingRequest}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover-strong)] hover:text-[var(--danger-text)]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md pointer-coarse:size-11 text-[var(--text-secondary)] hover:bg-[var(--surface-hover-strong)] hover:text-[var(--danger-text)]"
             >
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M3 6h18" />
@@ -235,7 +241,7 @@ export function GlobalWorkspaceAudioTab({
             type="button"
             onClick={onRunTranscription}
             disabled={!canRunTranscription}
-            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] pointer-coarse:min-h-11 enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {transcriptionButtonLabel ??
             (status === "transcribing" || status === "cleaning"
@@ -277,6 +283,7 @@ export function GlobalWorkspaceAudioTab({
             role="dialog"
             aria-modal="true"
             aria-label="Delete recording confirmation"
+            ref={bringIntoView}
             className="mt-3 flex flex-col gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-3"
           >
             <p className="text-[12px] text-[var(--text-primary)]">
@@ -286,7 +293,7 @@ export function GlobalWorkspaceAudioTab({
               <button
                 type="button"
                 onClick={() => onConfirmDeleteRecording("audio_only")}
-                className="rounded border border-[var(--destructive)] px-3 py-1.5 text-left text-[12px] font-medium text-[var(--danger-text)] hover:bg-[var(--bg-elev-1)]"
+                className="rounded-md border border-[var(--destructive)] px-3 py-1.5 text-left text-[12px] font-medium text-[var(--danger-text)] hover:bg-[var(--bg-elev-1)]"
               >
                 Delete audio only
                 <span className="block text-[11px] font-normal text-[var(--text-muted)]">
@@ -296,7 +303,7 @@ export function GlobalWorkspaceAudioTab({
               <button
                 type="button"
                 onClick={() => onConfirmDeleteRecording("audio_and_derived")}
-                className="rounded bg-[var(--danger-fill)] px-3 py-1.5 text-left text-[12px] font-medium text-[var(--on-destructive)]"
+                className="rounded-md bg-[var(--danger-fill)] px-3 py-1.5 text-left text-[12px] font-medium text-[var(--on-destructive)]"
               >
                 Delete audio and everything made from it
                 <span className="block text-[11px] font-normal text-[var(--on-destructive)] opacity-80">

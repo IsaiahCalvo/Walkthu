@@ -8072,6 +8072,7 @@ function PageStrokeOverlay({
             scale={handleScale}
             angle={frameAngle}
             corners={modifierMove ? [] : selectedResizeCorners}
+            loneOutset={selectedHandleSpec?.loneOutset}
             edges={modifierMove ? false : selectedEdgeHandles}
             edgeHandleShape={selectedHandleSpec?.edgeHandleShape}
             edgeDotOutset={selectedHandleSpec?.edgeDotOutset}
@@ -8206,6 +8207,7 @@ function PageStrokeOverlay({
               scale={handleScale}
               angle={0}
               corners={modifierMove ? [] : groupHandleSpec.corners}
+              loneOutset={groupHandleSpec.loneOutset}
               edges={modifierMove ? false : groupHandleSpec.edges}
               edgeHandleShape={groupHandleSpec.edgeHandleShape}
               edgeDotOutset={groupHandleSpec.edgeDotOutset}

@@ -421,7 +421,7 @@ export function WalkthroughAudioPlayer({
           onClick={handlePlayPause}
           data-testid="audio-play"
           disabled={!src}
-          className="inline-flex h-5 w-5 items-center justify-center text-[var(--text-primary)] rounded-full hover:text-[var(--accent)] focus-visible:outline-2 phone:size-11 pointer-coarse:size-11"
+          className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--bg-elev-3)] text-[var(--text-primary)] focus-visible:outline-2 phone:size-11 pointer-coarse:size-11"
         >
           {playing ? (
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden>
@@ -462,7 +462,7 @@ export function WalkthroughAudioPlayer({
             data-testid="audio-rate"
             aria-expanded={rateOpen}
             onClick={() => setRateOpen((open) => !open)}
-            className="rounded-full bg-[var(--bg-elev-2)] px-2 py-0.5 phone:min-h-11 phone:min-w-11 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-[11px] tabular-nums text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
+            className="rounded-full px-2 py-0.5 phone:min-h-11 phone:min-w-11 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-[12px] tabular-nums text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
           >
             {rate}&times;
           </button>
