@@ -9,6 +9,7 @@ import {
   startDrawingRevisionAction,
 } from "@/app/actions/drawing-revision-actions";
 import type { PdfFirstPagePreview } from "./pdf-first-page-preview";
+import { asOnlySender } from "./one-sender";
 import { savePdfPageRastersInBackground } from "./pdf-page-rasters-background";
 import { plainPicturePlan } from "./plain-picture-plan";
 import { putSignedUploads, sniffSvgPrefix } from "./upload-flow";
@@ -19,21 +20,57 @@ export type DrawingRevisionUploadResult =
   | { ok: true; version: number }
   | { ok: false; reason: string };
 
-/**
- * Uploads a new version of one drawing (KAL-600). The old file is kept; the
- * new one becomes current only once both files are checked on the server.
- */
-export async function uploadDrawingRevision({
-  walkthroughId,
-  floorId,
-  file,
-  onProgress,
-}: {
+type RevisionUpload = {
   walkthroughId: string;
   floorId: string;
   file: File;
   onProgress?: (percent: number) => void;
-}): Promise<DrawingRevisionUploadResult> {
+};
+
+/**
+ * The one going up for a floor, remembered on this device. The server takes
+ * one at a time and holds a floor half an hour for one that never came, so one
+ * cut short with its page is called off before the next.
+ */
+const cutKey = (floorId: string) => `walkthru.revision-on-its-way.v1:${floorId}`;
+function remembered(floorId: string): string | null {
+  try {
+    return window.localStorage.getItem(cutKey(floorId));
+  } catch {
+    return null;
+  }
+}
+function remember(floorId: string, assetId: string | null) {
+  try {
+    if (assetId) window.localStorage.setItem(cutKey(floorId), assetId);
+    else window.localStorage.removeItem(cutKey(floorId));
+  } catch {
+    // No room: the next one waits as the server says.
+  }
+}
+
+export async function uploadDrawingRevision(upload: RevisionUpload): Promise<DrawingRevisionUploadResult> {
+  const { walkthroughId, floorId } = upload;
+  const sent = await asOnlySender(`revision:${floorId}`, async () => {
+    const cut = remembered(floorId);
+    if (cut) {
+      await cancelDrawingRevisionAction({ walkthroughId, floorId, assetId: cut }).catch(() => undefined);
+      remember(floorId, null);
+    }
+    const result = await sendRevision(upload);
+    remember(floorId, null);
+    return result;
+  });
+  return sent === "busy"
+    ? { ok: false, reason: "Another new version of this drawing is still uploading. Try again in a minute." }
+    : sent;
+}
+
+/**
+ * Uploads a new version of one drawing (KAL-600). The old file is kept; the
+ * new one becomes current only once both files are checked on the server.
+ */
+async function sendRevision({ walkthroughId, floorId, file, onProgress }: RevisionUpload): Promise<DrawingRevisionUploadResult> {
   const plain = await plainPicturePlan(file);
   if ("error" in plain) return { ok: false, reason: plain.error };
   file = plain.file;
@@ -83,6 +120,7 @@ export async function uploadDrawingRevision({
   });
   if (!start.ok) return start;
   const ref = { walkthroughId, floorId, assetId: start.assetId };
+  remember(floorId, start.assetId);
 
   try {
     if (preview && !start.previewUpload) throw new Error("PDF preview upload was not prepared.");

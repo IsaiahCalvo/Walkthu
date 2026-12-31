@@ -66,3 +66,20 @@ it("releases the dialog when upload rejects, then permits selecting the same fil
   expect(upload).toHaveBeenCalledTimes(2);
   expect(upload).toHaveBeenCalledWith(expect.objectContaining({ ...ref, file }));
 });
+
+it("has the browser ask before the page closes while a version goes up, and not after", async () => {
+  list.mockResolvedValue(history);
+  let done: (result: unknown) => void = () => {};
+  upload.mockReturnValue(new Promise((resolve) => { done = resolve; }));
+  render(<DrawingVersionsDialog {...ref} pageLabel="Page 3" initialFile={new File(["pdf"], "Plan 3.pdf")} onClose={vi.fn()} onRevised={vi.fn()} />);
+  await waitFor(() => expect(upload).toHaveBeenCalled());
+  const leave = () => {
+    const event = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  await waitFor(() => expect(leave()).toBe(true));
+  done({ ok: false, reason: "No room." });
+  await screen.findByText("No room.");
+  expect(leave()).toBe(false);
+});

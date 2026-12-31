@@ -2,6 +2,7 @@ import { cancelFloorAssetUploadAction, type NewWalkthroughIds } from "@/app/acti
 import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
 import { lineOf, makeNewWalkIds, newWalkRow, newWalkStore, planOfNewWalk, type NewWalk } from "@/lib/desktop/new-walk-store";
 import { asOnlySender } from "@/lib/one-sender";
+import { pageStays } from "@/lib/page-leaving";
 import { serverReached } from "@/lib/server-watch";
 import { createClient } from "@/utils/supabase/client";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast.js";
@@ -69,6 +70,7 @@ async function bringIn(file: JobFile, job: KeptJob, ids: NewWalkthroughIds, putA
     return walkthroughId;
   } catch (error) {
     await kept;
+    await pageStays();
     // The import takes its part away itself, if it can. The next open looks.
     // One brought in again with the connection gone waits for it instead.
     if (!named || serverReached()) {
