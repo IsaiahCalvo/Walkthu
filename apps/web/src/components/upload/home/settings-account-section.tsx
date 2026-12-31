@@ -45,10 +45,12 @@ import {
   SETTINGS_BUTTON_PRIMARY,
   SETTINGS_BUTTON_SM,
   SETTINGS_DANGER_SM,
+  SETTINGS_LINK_SM,
   SettingsSection,
   SettingsSectionHead,
 } from "./settings-row-primitives";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { accountsUrl, usesAccountsPage } from "@/vendor/survey-home/kalvoeAccounts";
 import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 /**
@@ -138,6 +140,7 @@ export function AccountSection({
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
+  const [onAccountsPage] = useState(() => usesAccountsPage());
   // null, or { done, total } while an export runs (Survey's exportProgress).
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
   const [exportNote, setExportNote] = useState<{ kind: "done" | "error"; text: string } | null>(null);
@@ -396,9 +399,23 @@ export function AccountSection({
       {children}
 
       {/* Survey's Account rows: words on the left, the button on the right,
-          Your data first, Delete last, away from the everyday ones. */}
+          Delete last, away from the everyday ones. */}
       <SettingsSection title="Account" labelId="settings-account-heading">
-        <div data-account-data-export="">
+        <PrefRow
+          title="Passkeys and two-step sign-in"
+          description="Sign in with your face or finger, and ask for a code after your password."
+          action
+          rowKey="sign-in-security"
+        >
+          <a
+            href={accountsUrl("security")}
+            {...(onAccountsPage ? {} : { target: "_blank", rel: "noreferrer" })}
+            className={SETTINGS_LINK_SM}
+          >
+            Manage
+          </a>
+        </PrefRow>
+        <div data-account-data-export="" className="mt-[18px]">
           <PrefRow
             title="Your data"
             description={

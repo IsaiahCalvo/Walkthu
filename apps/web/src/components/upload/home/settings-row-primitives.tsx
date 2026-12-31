@@ -110,6 +110,10 @@ export function PrefRow({
 export const SETTINGS_BUTTON_SM =
   "inline-flex min-h-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[var(--border-strong)] bg-transparent px-3 py-1 text-[12px] font-medium leading-[1.2] text-[var(--ink)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:hover:bg-[var(--hover-ground)] enabled:active:bg-[var(--pressed-ground)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] pointer-coarse:min-h-[44px] phone:min-h-[44px]";
 
+/** The same button for a link, which is never "enabled". */
+export const SETTINGS_LINK_SM =
+  "inline-flex min-h-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[var(--border-strong)] bg-transparent px-3 py-1 text-[12px] font-medium leading-[1.2] text-[var(--ink)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--hover-ground)] active:bg-[var(--pressed-ground)] active:duration-0 pointer-coarse:min-h-[44px] phone:min-h-[44px]";
+
 /** Survey's account-btn-danger account-btn-sm (KAL-851): 28px, 12px
  * semibold red words on the soft red, a red line, 28% red on hover, 40%
  * pressed, at once (KAL-925). */
