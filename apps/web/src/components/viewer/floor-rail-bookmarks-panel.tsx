@@ -11,17 +11,15 @@ import {
 import { noteContextMenuPress } from "@/vendor/survey-viewer/src/utils/listContextMenu";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { hasNameConflict } from "@/vendor/survey-viewer/src/viewerShared";
-import { normalizeBookmarkRecords } from "./floor-rail-bookmark-records";
+import { addFileBookmarks, bookmarkFilesRead, changeBookmarks, getBookmarks, useBookmarks } from "./bookmarks/bookmarks-store";
 import {
   findBookmarkEntry,
   generateBookmarkId,
-  safeReadBookmarks,
-  storageKeyForWalkthrough,
   type RailBookmark,
   type SheetEntry,
 } from "./floor-rail-model";
 import type { PdfDocumentLike } from "./floor-rail-pdf";
-import { addOutline, filesToRead, noteFileRead, readOutline } from "./floor-rail-pdf-outline";
+import { filesToRead, outlineRows, readOutline } from "./floor-rail-pdf-outline";
 import { useSidePanelActionsHost } from "./side-panel-head";
 import { usePhoneWidth } from "./use-phone-width";
 import "./survey-panels.css";
@@ -74,8 +72,9 @@ function pagePlace(page: number | undefined, entries: SheetEntry[]) {
 }
 
 /**
- * Survey's own Bookmarks panel (KAL-990) over this walk's bookmarks, which this
- * browser keeps. A PDF's own bookmarks join them the first time the panel shows.
+ * Survey's own Bookmarks panel (KAL-990) over this walk's bookmarks, the same
+ * for everyone who opens it (bookmarks/bookmarks-store.ts). A PDF's own
+ * bookmarks join them the first time the panel shows.
  */
 export function BookmarksPanel({
   walkthroughId,
@@ -84,6 +83,8 @@ export function BookmarksPanel({
   isActive,
   pdfCache,
   onJump,
+  shared = false,
+  canWrite = false,
 }: {
   walkthroughId: string;
   entries: SheetEntry[];
@@ -91,36 +92,27 @@ export function BookmarksPanel({
   isActive: boolean;
   pdfCache: Map<string, Promise<PdfDocumentLike>>;
   onJump: (floorId: string, pageIndex: number) => void;
+  /** False on a guest link: its bookmarks stay in this browser. */
+  shared?: boolean;
+  /** False for a person who may only look: theirs stay in this browser too. */
+  canWrite?: boolean;
 }) {
-  const [rows, setRows] = useState<RailBookmark[]>(() => normalizeBookmarkRecords(safeReadBookmarks(walkthroughId)));
-  // The panel can send many changes in one go (a drop renumbers every row),
-  // so each one builds on the last, not on the last render.
-  const latest = useRef(rows);
-  const change = useCallback((next: RailBookmark[]) => {
-    latest.current = next;
-    setRows(next);
-    try {
-      window.localStorage.setItem(storageKeyForWalkthrough(walkthroughId), JSON.stringify(next));
-    } catch {
-      // Browser storage can be unavailable in private modes.
-    }
-  }, [walkthroughId]);
-  // Another tab of this browser keeps the same list. Without its changes here,
-  // this tab's next one wrote over them (KAL-1048).
-  useEffect(() => {
-    const onOtherTab = ({ key, newValue }: StorageEvent) => {
-      if (key !== storageKeyForWalkthrough(walkthroughId) || newValue === null) return;
-      latest.current = normalizeBookmarkRecords(safeReadBookmarks(walkthroughId));
-      setRows(latest.current);
-    };
-    window.addEventListener("storage", onOtherTab);
-    return () => window.removeEventListener("storage", onOtherTab);
-  }, [walkthroughId]);
+  const { rows, ready } = useBookmarks(walkthroughId, { shown: isActive, shared, mayWrite: canWrite });
+  const change = useCallback(
+    (next: (rows: RailBookmark[]) => RailBookmark[]) => changeBookmarks(walkthroughId, next),
+    [walkthroughId],
+  );
 
-  // The files whose own bookmarks have not been taken in here yet.
-  const [reading, setReading] = useState(() => filesToRead(walkthroughId, entries).length > 0);
-  const files = useMemo(() => filesToRead(walkthroughId, entries), [entries, walkthroughId]);
-  const filesKey = files.map((entry) => entry.assetId).join();
+  // The files whose own bookmarks have not been taken in yet. `rows` changes
+  // when one is.
+  const files = useMemo(
+    () => (ready ? filesToRead(bookmarkFilesRead(walkthroughId), entries) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [entries, ready, rows, walkthroughId],
+  );
+  // A file that would not open is asked again next time, not now.
+  const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
+  const filesKey = files.map((entry) => entry.assetId).filter((id) => !failed.has(id!)).join();
   const latestFiles = useRef(files);
   useEffect(() => {
     latestFiles.current = files;
@@ -129,20 +121,19 @@ export function BookmarksPanel({
     if (!isActive || !filesKey) return;
     let live = true;
     void (async () => {
+      const missed: string[] = [];
       for (const entry of latestFiles.current) {
         const outline = await readOutline(entry, pdfCache);
         if (!live) return;
-        // A file that would not open is asked again next time.
-        if (!outline) continue;
-        noteFileRead(walkthroughId, entry);
-        if (outline.length) change(addOutline(latest.current, outline, entry.floorId));
+        if (outline) addFileBookmarks(walkthroughId, entry.assetId!, outlineRows(getBookmarks(walkthroughId).rows, outline, entry));
+        else missed.push(entry.assetId!);
       }
-      setReading(false);
+      if (missed.length) setFailed((before) => new Set([...before, ...missed]));
     })();
     return () => {
       live = false;
     };
-  }, [change, filesKey, isActive, pdfCache, walkthroughId]);
+  }, [filesKey, isActive, pdfCache, walkthroughId]);
 
   const bookmarks = useMemo<SurveyBookmark[]>(
     () =>
@@ -167,11 +158,11 @@ export function BookmarksPanel({
       showToast(`Please enter a ${kindOf(type)} name.`, "warn");
       return;
     }
-    const current = latest.current;
+    const current = getBookmarks(walkthroughId).rows;
     if (!nameIsFree(current, name, type)) return;
     const parentId = bookmark.parentId ?? null;
     const siblings = current.filter((row) => row.parentId === parentId);
-    change([
+    change((current) => [
       ...current,
       {
         id: bookmark.id ?? generateBookmarkId(),
@@ -185,7 +176,7 @@ export function BookmarksPanel({
   };
 
   const update = (id: string, updates: SurveyBookmarkChange) => {
-    const current = latest.current;
+    const current = getBookmarks(walkthroughId).rows;
     const target = current.find((row) => row.id === id);
     if (!target) return;
     const next = { ...target };
@@ -201,18 +192,18 @@ export function BookmarksPanel({
     if (updates.pageIds) Object.assign(next, pagePlace(updates.pageIds[0], entries));
     if (updates.parentId !== undefined) next.parentId = updates.parentId;
     if (updates.order !== undefined) next.order = updates.order;
-    change(current.map((row) => (row.id === id ? next : row)));
+    change((rows) => rows.map((row) => (row.id === id ? next : row)));
   };
 
   const remove = (id: string) => {
-    const { next, removed } = removeBookmarkWithDescendants(latest.current, id);
+    const { removed } = removeBookmarkWithDescendants(getBookmarks(walkthroughId).rows, id);
     if (!removed.length) return;
-    change(next);
+    change((rows) => removeBookmarkWithDescendants(rows, id).next);
     showToast(bookmarkDeleteMessage(removed), "info", {
       action: {
         label: "Undo",
         id: `bookmark:${id}`,
-        onClick: () => change(restoreRemovedBookmarks(latest.current, removed)),
+        onClick: () => change((rows) => restoreRemovedBookmarks(rows, removed)),
       },
     });
   };
@@ -233,7 +224,7 @@ export function BookmarksPanel({
     window.addEventListener("mousedown", onPress, true);
     return () => window.removeEventListener("mousedown", onPress, true);
   }, []);
-  const waiting = reading && rows.length === 0;
+  const waiting = (!ready || filesKey !== "") && rows.length === 0;
   return (
     <div className="survey-panel contents">
       {waiting ? <PanelRowsSkeleton label="Loading bookmarks…" className="px-1" /> : null}

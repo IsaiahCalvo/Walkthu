@@ -17,13 +17,21 @@ const OWNER = "walkthru:waiting-work-of";
 const ASIDE = "walkthru:pending-for:";
 
 const WORK =
-  /^walkthru:(?:pending-(?:marks|mark-changes|nodes|node-changes):|pending-walk-renames$|pending-template-edits$|form-values-waiting:)|^walkthrough:[^:]+:(?:notes|node:[^:]+:(?:notes|title))(?::|$)/;
+  /^walkthru:(?:pending-(?:marks|mark-changes|nodes|node-changes):|pending-walk-renames$|pending-template-edits$|form-values-waiting:|bookmarks-waiting:)|^walkthrough:[^:]+:(?:notes|node:[^:]+:(?:notes|title))(?::|$)/;
 const LAYERS = /^walkthru:layers:/;
+/** A walk's bookmarks, and the files they came from, kept here until the server has them (bookmarks-store.ts). */
+const BOOKMARKS = /^walkthrough:leftRail:bookmarks:([^:]+)(?::files-read)?$/;
+
+/** A change to them waits. Without one they are this browser's, whoever is signed in. */
+const isWaitingBookmarks = (key: string) => {
+  const walk = BOOKMARKS.exec(key)?.[1];
+  return walk !== undefined && workStorage.getItem(`walkthru:bookmarks-waiting:${walk}`) !== null;
+};
 
 const asideOf = (userId: string) => `${ASIDE}${userId}:`;
 
 const isWork = (key: string) =>
-  WORK.test(key) || (LAYERS.test(key) && /"pending":true/.test(workStorage.getItem(key) ?? ""));
+  WORK.test(key) || isWaitingBookmarks(key) || (LAYERS.test(key) && /"pending":true/.test(workStorage.getItem(key) ?? ""));
 
 /** Moves one value. First out, then in: a full storage has no room for both. */
 function move(from: string, to: string) {

@@ -99,11 +99,11 @@ export function NewPasswordFields({
                   : "text-[var(--text-muted)]"
             }`}
           >
-            {/* Coral and red sit close, so a met rule shows a coral tick on
-                plain words rather than coral words. */}
+            {/* Green only ever says done: a met rule shows a green tick on
+                plain words, as in Survey. */}
             <span
               aria-hidden="true"
-              className={`inline-flex w-3 shrink-0 justify-center ${rule.met ? "text-[var(--accent)]" : ""}`}
+              className={`inline-flex w-3 shrink-0 justify-center ${rule.met ? "text-[var(--ok)]" : ""}`}
             >
               {rule.met ? (
                 <svg viewBox="0 0 12 12" className="mt-[5px] h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

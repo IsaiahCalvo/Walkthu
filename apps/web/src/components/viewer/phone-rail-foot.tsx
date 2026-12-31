@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import { useBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
@@ -10,6 +10,8 @@ import { setDrawInputSetting, useDrawInputSettings } from "./stroke-layer/draw-i
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { ViewerShareMenu } from "./viewer-share-menu";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
+import { SuiteIcon } from "@/components/ui/suite-icon";
+import { iconCheck, iconPencilOnly, iconTouchDraw } from "@/vendor/survey-look/suiteIcons";
 import { setMarksHidden, useMarksHidden } from "./marks-hidden";
 import { HistoryGlyph } from "./floor-rail-foot";
 import { readPhoneDockHub } from "./phone-dock-store";
@@ -82,39 +84,14 @@ export function PhoneRailFoot({
   );
 }
 
-const ANNOTATE_WITH: ReadonlyArray<{ stylusOnly: boolean; short: string; label: string; icon: ReactNode }> = [
-  {
-    stylusOnly: false,
-    short: "Pencil or Touch",
-    label: "Annotate with Pencil or Touch",
-    icon: (
-      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10" />
-        <path d="M12 9.5a1.5 1.5 0 0 1 3 0V11" />
-        <path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.8-2.4L4.3 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16" />
-      </g>
-    ),
-  },
-  {
-    stylusOnly: true,
-    short: "Stylus only",
-    label: "Stylus / Apple Pencil only",
-    icon: (
-      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
-        <path d="M14.5 5.5l3 3" />
-      </g>
-    ),
-  },
-];
+const ANNOTATE_WITH = [
+  { stylusOnly: false, short: "Pencil or Touch", label: "Annotate with Pencil or Touch", icon: iconTouchDraw },
+  { stylusOnly: true, short: "Stylus only", label: "Stylus / Apple Pencil only", icon: iconPencilOnly },
+] as const;
 
 /** Survey's menu tick: the row's own ink, not the accent. */
 function Tick() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" className="ml-auto shrink-0 text-[var(--ink)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
+  return <SuiteIcon icon={iconCheck} size={16} className="ml-auto shrink-0 text-[var(--ink)]" />;
 }
 
 // The shared menu row, as the Share menu's: the hover, the press and the
@@ -189,9 +166,7 @@ export function PhoneMoreMenu({ walkthroughId, title }: { walkthroughId: string;
                 }}
                 className={ROW}
               >
-                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" className="shrink-0">
-                  {option.icon}
-                </svg>
+                <SuiteIcon icon={option.icon} size={16} className="shrink-0" />
                 <span>{option.short}</span>
                 {checked ? <Tick /> : null}
               </button>

@@ -123,6 +123,35 @@ export function getInFlightReservedCloudSeconds(
   return inFlightByAccountMonth.get(monthKeyFor(userId, now))?.seconds ?? 0;
 }
 
+function postedThisMonth(supabase: BillingUsageSupabase, userId: string, now: Date) {
+  const monthStart = new Date(now.getTime());
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+  return supabase
+    .from("billing_usage_events")
+    .select("quantity")
+    .eq("owner_id", userId)
+    .eq("feature", "cloud_transcription")
+    .gte("created_at", monthStart.toISOString());
+}
+
+/** What is left of the plan's own minutes this month, for the Settings meter.
+ * null where the plan has no monthly limit. */
+export async function getMonthlyCloudTranscriptionQuota(input: {
+  userId: string;
+  billingPlanId: BillingPlanId;
+  supabase: unknown;
+  now?: Date;
+}): Promise<{ ok: true; limitSeconds: number; availableSeconds: number } | { ok: false } | null> {
+  const limitSeconds = cloudTranscriptionLimitSecondsForBillingPlan(input.billingPlanId);
+  if (limitSeconds === null) return null;
+  const now = input.now ?? new Date();
+  const { data, error } = await postedThisMonth(input.supabase as BillingUsageSupabase, input.userId, now);
+  if (error) return { ok: false };
+  const used = (data ?? []).reduce((sum, row) => sum + Number(row.quantity ?? 0), 0);
+  return { ok: true, limitSeconds, availableSeconds: limitSeconds - used - getInFlightReservedCloudSeconds(input.userId, now) };
+}
+
 export async function reserveCloudTranscriptionMinutes(input: {
   userId: string;
   billingPlanId: BillingPlanId;
@@ -345,15 +374,7 @@ export async function reserveCloudTranscriptionMinutes(input: {
   // Fallback path (when the DB RPC is unavailable or not yet deployed): read
   // posted monthly usage and atomically reserve against the per-account
   // in-flight ledger before yielding to the next microtask.
-  const monthStart = new Date(now.getTime());
-  monthStart.setUTCDate(1);
-  monthStart.setUTCHours(0, 0, 0, 0);
-  const { data, error } = await input.userSupabase
-    .from("billing_usage_events")
-    .select("quantity")
-    .eq("owner_id", input.userId)
-    .eq("feature", "cloud_transcription")
-    .gte("created_at", monthStart.toISOString());
+  const { data, error } = await postedThisMonth(input.userSupabase, input.userId, now);
   if (error) {
     return {
       ok: false,

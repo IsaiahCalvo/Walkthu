@@ -10,6 +10,7 @@ const OUTBOXES = [
   "walkthru:pending-node-changes:",
   "walkthru:comment-outbox:",
   "walkthru:form-values-waiting:",
+  "walkthru:bookmarks-waiting:",
 ];
 const LAYERS = "walkthru:layers:";
 /** Typed notes and Node titles (draft-resend.ts). */

@@ -77,13 +77,13 @@ export function WalkthroughPreviewPane({
         </button>
       </div>
       <h2
-        className="mt-2.5 flex-none truncate text-[15px] font-bold leading-[1.4]"
+        className="mt-2.5 line-clamp-2 flex-none text-[15px] font-bold leading-[1.4] [overflow-wrap:anywhere]"
         style={{ color: "var(--ink)" }}
       >
         {w.name}
       </h2>
       <p
-        className="mt-1 h-[17px] flex-none truncate text-[12px] leading-[1.4]"
+        className="mt-1 min-h-[17px] flex-none text-[12px] leading-[1.4] [overflow-wrap:anywhere]"
         style={{ color: "var(--ink-muted)" }}
         data-testid="walkthrough-preview-meta"
       >

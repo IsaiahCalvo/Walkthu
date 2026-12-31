@@ -84,10 +84,13 @@ export function DocumentTeam({ walkthrough: w, account }: {
               >
                 {face.initials}
               </span>
-              <span className="min-w-0 truncate text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+              {/* As in Survey: a long name takes the line and "Owner" drops under it. */}
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+              <span className="min-w-0 text-[12px] font-semibold [overflow-wrap:anywhere]" style={{ color: "var(--ink)" }}>
                 {person.you ? `${name} (you)` : name}
               </span>
               {person.owner ? <span className="shrink-0 text-[11px]" style={{ color: "var(--ink-muted)" }}>Owner</span> : null}
+              </span>
             </li>
           );
         })}

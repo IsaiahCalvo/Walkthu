@@ -58,6 +58,7 @@ import { viewerScopeFor } from "./viewer-scope";
 import "./side-panel-slide.css";
 import {
   SIDE_OPEN_WIDTH,
+  SIDE_PANEL_WIDTH,
   SIDE_STRIP_BUTTON,
   SIDE_STRIP_SHORT_SCREEN,
   SIDE_STRIP_SHORT_TABS,
@@ -65,6 +66,7 @@ import {
   SIDE_STRIP_VERY_SHORT,
   SIDE_STRIP_WIDTH,
 } from "./side-rail-look";
+import { useSidePanelRoom } from "./side-panel-room";
 
 type Props = {
   walkthroughId: string;
@@ -322,6 +324,7 @@ export function FloorRail({
     if (!isPhone || onScreen) return;
     queueMicrotask(() => setIsCollapsed(true));
   }, [isPhone, onScreen]);
+  useSidePanelRoom(walkthroughId, !isCollapsed && !isPhone, SIDE_PANEL_WIDTH, closeSheet);
   // How much room the open panel takes, for the page engine that runs on
   // under it (survey-engine/engine-side-room.tsx). None where it covers the
   // drawing instead of pushing it.
@@ -494,6 +497,8 @@ export function FloorRail({
             isActive={!isCollapsed && activeTab === "bookmarks"}
             pdfCache={caches.pdf}
             onJump={jump}
+            shared={commentsOn}
+            canWrite={Boolean(pageActions) && !locked}
           />
         </SidePanelActionsProvider>
       </div>

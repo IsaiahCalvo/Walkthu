@@ -40,13 +40,14 @@ afterEach(() => {
 });
 
 describe("line and arrow opacity rules", () => {
-  it("covers the Line and Arrow tools only", () => {
-    expect([...LINE_OPACITY_TOOLS]).toEqual(["shape-line", "shape-arrow"]);
+  it("covers the Line, Arrow and Polyline tools only", () => {
+    expect([...LINE_OPACITY_TOOLS]).toEqual(["shape-line", "shape-arrow", "shape-polyline"]);
     // New marks take the armed pill's stroke opacity: lines, arrows and the
     // shapes with a Border opacity pill, measured ones too.
     expect([...DRAWN_OPACITY_TOOLS]).toEqual([
       "shape-line",
       "shape-arrow",
+      "shape-polyline",
       "shape-rect",
       "shape-ellipse",
       "shape-polygon",
@@ -56,15 +57,15 @@ describe("line and arrow opacity rules", () => {
       "measure-wall-area",
       "measure-volume",
     ]);
-    expect(DRAWN_OPACITY_TOOLS.has("shape-polyline")).toBe(false);
     expect(DRAWN_OPACITY_TOOLS.has("measure-length")).toBe(false);
     expect(DRAWN_OPACITY_TOOLS.has("pen")).toBe(false);
   });
 
-  it("reads a picked line or arrow, never a polyline, a measurement or a text box", () => {
+  it("reads a picked line, arrow or polyline, never a measurement or a text box", () => {
     expect(isPickedLine({ shapeKind: "line" })).toBe(true);
     expect(isPickedLine({ shapeKind: "arrow" })).toBe(true);
-    expect(isPickedLine({ shapeKind: "polyline" })).toBe(false);
+    expect(isPickedLine({ shapeKind: "polyline" })).toBe(true);
+    expect(isPickedLine({ shapeKind: "polyline", measure: true })).toBe(false);
     expect(isPickedLine({ shapeKind: "line", measure: true })).toBe(false);
     expect(isPickedLine({ shapeKind: "rect" })).toBe(false);
     expect(isPickedLine({})).toBe(false);
@@ -88,7 +89,7 @@ describe("line and arrow opacity rules", () => {
     // Flag off: exactly as before.
     expect(withDrawnOpacity(line, "shape-line", 0.5, false)).toBe(line);
     // Other tools, and opacities the save would refuse, change nothing.
-    expect(withDrawnOpacity(line, "shape-polyline", 0.5, true)).toBe(line);
+    expect(withDrawnOpacity(line, "measure-length", 0.5, true)).toBe(line);
     expect(withDrawnOpacity(line, "shape-line", 0, true)).toEqual({ ...line, opacity: 0 });
     expect(withDrawnOpacity(line, "shape-line", -0.1, true)).toBe(line);
     expect(withDrawnOpacity(line, "shape-line", Number.NaN, true)).toBe(line);
@@ -177,11 +178,11 @@ describe("armed line and arrow opacity pill (suite-match)", () => {
     expect(loaded.shapes["shape-arrow"].opacity).toBe(0.75);
   });
 
-  it("gives the polyline and the measures no opacity pill", async () => {
+  it("gives the armed polyline an opacity pill, and the measures none", async () => {
     flags.add("suite-match");
     const { rerender } = render(<AnnotationToolDock activeTool="shape-polyline" />);
     await settle();
-    expect(screen.queryByTestId("markup-opacity-pill-opacity")).toBeNull();
+    expect(screen.getByTestId("markup-opacity-pill-opacity")).toBeTruthy();
     rerender(<AnnotationToolDock activeTool="measure-length" />);
     expect(screen.queryByTestId("markup-opacity-pill-opacity")).toBeNull();
   });
@@ -257,7 +258,7 @@ describe("picked line and arrow opacity pill (suite-match)", () => {
     remove();
   });
 
-  it("gives a picked measurement and a picked polyline no opacity pill", async () => {
+  it("gives a picked polyline an opacity pill, and a picked measurement none", async () => {
     flags.add("suite-match");
     const first = renderSelected({ ...line, measure: true });
     await settle();
@@ -266,7 +267,7 @@ describe("picked line and arrow opacity pill (suite-match)", () => {
     cleanup();
     const second = renderSelected({ ...line, shapeKind: "polyline" });
     await settle();
-    expect(screen.queryByTestId("markup-opacity-pill-opacity")).toBeNull();
+    expect(screen.getByTestId("markup-opacity-pill-opacity")).toBeTruthy();
     second.remove();
   });
 });

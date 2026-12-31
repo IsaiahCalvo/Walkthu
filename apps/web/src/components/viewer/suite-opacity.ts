@@ -22,12 +22,12 @@ export function strokeWithOpacity(
   return { ...stroke, shape: { ...stroke.shape, fillOpacity: value } };
 }
 
-/** Line and Arrow get one Opacity pill: the stroke's opacity. */
-export const LINE_OPACITY_TOOLS: ReadonlySet<string> = new Set(["shape-line", "shape-arrow"]);
+/** Line, Arrow and Polyline get one Opacity pill: the stroke's opacity. */
+export const LINE_OPACITY_TOOLS: ReadonlySet<string> = new Set(["shape-line", "shape-arrow", "shape-polyline"]);
 
 /**
  * Tools whose armed opacity pill sets the stroke opacity a new mark is drawn
- * with: Line and Arrow (Opacity), and the shapes (Border opacity). Survey
+ * with: Line, Arrow and Polyline (Opacity), and the shapes (Border opacity). Survey
  * draws these at the opacity the pill shows (buildLineCommitJSON,
  * buildBoundaryShapeCommitJSON, buildPolyShapeCommitJSON).
  */
@@ -43,10 +43,10 @@ export const DRAWN_OPACITY_TOOLS: ReadonlySet<string> = new Set([
   "measure-volume",
 ]);
 
-/** A picked plain line or arrow (not a polyline, not a measurement). */
+/** A picked plain line, arrow or polyline (not a measurement). */
 export function isPickedLine(selection: { shapeKind?: string; measure?: boolean; textKind?: string }): boolean {
   return (
-    (selection.shapeKind === "line" || selection.shapeKind === "arrow") &&
+    (selection.shapeKind === "line" || selection.shapeKind === "arrow" || selection.shapeKind === "polyline") &&
     !selection.measure &&
     !selection.textKind
   );

@@ -22,7 +22,12 @@ export type LinkRequest = { walkthroughId: string } & (
 export type RedactionRequest = {
   walkthroughId: string;
   marks: readonly { id: string; pageKey: string; rects: readonly PctRect[] }[];
+  /** A box drawn for this ask: Cancel takes it off the page again. */
+  newBoxId?: string;
 };
+
+/** What the card shows: the ask, with every other box shown on the plan. */
+export type RedactionCardRequest = RedactionRequest & { onCancel: () => void };
 
 function channel<T extends { walkthroughId: string }>(name: string) {
   return {
@@ -41,3 +46,4 @@ function channel<T extends { walkthroughId: string }>(name: string) {
 export const markRequests = channel<MarkRequest>("walkthru:mark-request");
 export const linkRequests = channel<LinkRequest>("walkthru:link-request");
 export const redactionRequests = channel<RedactionRequest>("walkthru:redaction-request");
+export const redactionCards = channel<RedactionCardRequest>("walkthru:redaction-card");

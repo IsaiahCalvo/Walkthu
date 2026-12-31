@@ -58,8 +58,8 @@ export function ArchivePreviewPane({ entry, kept, urgent, busy = false, deleteRe
           <HomeIcon name="close" size={13} style={{ width: 13, height: 13 }} />
         </button>
       </div>
-      <h2 className="mt-2.5 flex-none truncate text-[15px] font-bold leading-[1.4]" style={{ color: "var(--ink)" }}>{entry.name}</h2>
-      <p className="mt-1 h-[17px] flex-none truncate text-[12px] leading-[1.4]" style={{ color: "var(--ink-muted)" }}>{meta}</p>
+      <h2 className="mt-2.5 line-clamp-2 flex-none text-[15px] font-bold leading-[1.4] [overflow-wrap:anywhere]" style={{ color: "var(--ink)" }}>{entry.name}</h2>
+      <p className="mt-1 min-h-[17px] flex-none text-[12px] leading-[1.4] [overflow-wrap:anywhere]" style={{ color: "var(--ink-muted)" }}>{meta}</p>
       {project ? (
         <div className="mt-3.5 flex h-[120px] flex-none items-center justify-center rounded-[6px] bg-[var(--bg-elev-2)] text-[var(--ink-muted)]" aria-hidden="true">
           <HomeIcon name="folder" size={40} />
