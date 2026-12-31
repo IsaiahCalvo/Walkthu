@@ -209,15 +209,15 @@ export function EditorialSidebar({
           {tabsNav ? (
             // The phone app's sections are its tab bar (PhoneHomeTabs), so
             // the title is only a title, as in Survey's phone app.
-            // An open project puts its own name here (at most 78% of the row,
-            // so its count still shows).
-            <h1 className={`m-0 min-w-0 self-start truncate text-[22px] font-bold leading-[1.05] text-[var(--ink)] ${phoneTitle ? "max-w-[78%] shrink-0" : ""}`} data-testid="home-section-title">
+            // An open project puts its own name here. A long one ends in "…";
+            // the count beside it always shows whole, as Survey's.
+            <h1 className="m-0 min-w-0 self-start truncate text-[22px] font-bold leading-[1.05] text-[var(--ink)]" data-testid="home-section-title">
               {phoneTitle ?? phoneSectionTitle(section)}
             </h1>
           ) : (
             <PhoneSectionMenu section={section} onChange={onChange} />
           )}
-          <div ref={phoneHeaderSlotRef} className="flex h-7 min-w-0 flex-1 items-center gap-2" data-home-phone-slot="" />
+          <div ref={phoneHeaderSlotRef} className="flex h-7 min-w-0 flex-[1_0_auto] items-center gap-2" data-home-phone-slot="" />
         </>
       ) : null}
       <p

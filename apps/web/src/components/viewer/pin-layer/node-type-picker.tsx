@@ -125,7 +125,7 @@ export function NodeTypePicker({
         label="Category"
         testId="node-type-select"
         size="sm"
-        className="node-type-select"
+        className="node-type-select phone:-my-1 phone:bg-transparent phone:px-0"
         value={currentId ?? ""}
         options={[
           { value: "", label: "No category" },

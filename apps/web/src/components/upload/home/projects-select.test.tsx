@@ -181,6 +181,31 @@ describe("a project's files", () => {
     ]);
   });
 
+  it("puts Select and its bar in a phone's page head, so no row moves (KAL-1018)", async () => {
+    stubPhoneMedia(true);
+    const head = document.body.appendChild(document.createElement("div"));
+    render(<ProjectsPanel userId="user-1" documents={documents} phoneHeaderSlot={head} />);
+    fireEvent.click(await screen.findByRole("button", { name: "School fit-out" }));
+    const files = await screen.findByRole("region", { name: "Files" });
+    const toggle = await screen.findByTestId("project-files-select");
+    expect(head.contains(toggle)).toBe(true);
+    expect(screen.getByRole("button", { name: "All projects" })).toBeTruthy();
+    fireEvent.click(toggle);
+    const bar = screen.getByRole("toolbar", { name: "Document actions" });
+    expect(files.contains(bar)).toBe(false);
+    expect(screen.getByRole("banner").contains(bar)).toBe(true);
+    // The bar takes the row of the way back, the search and New / Import.
+    expect(screen.queryByRole("button", { name: "All projects" })).toBeNull();
+    fireEvent.click(within(files).getByRole("button", { name: "Roof walk" }));
+    expect(screen.getByTestId("projects-count").textContent).toBe("1 selected");
+    fireEvent.click(screen.getByTestId("project-files-select"));
+    expect(screen.queryByRole("toolbar", { name: "Document actions" })).toBeNull();
+    // The count stands over the files, so the name has the header's width (KAL-1076).
+    expect(within(files).getByRole("heading", { level: 3 }).textContent).toBe("2 files");
+    expect(screen.getByRole("button", { name: "All projects" })).toBeTruthy();
+    head.remove();
+  });
+
   it("picks every document on Cmd/Ctrl+A, but not while a dialog is open (D15)", async () => {
     render(<ProjectsPanel userId="user-1" documents={documents} />);
     const first = await screen.findByRole("button", { name: "Level one walk" });

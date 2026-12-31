@@ -14,6 +14,10 @@
   .project-page__panel { flex: 1 0 auto; overflow-y: visible; }
   .project-page-team { flex: none; overflow-y: visible; border-left: 0; border-top: 1px solid var(--border); }
 }
+/* A phone shows the team in a window of its own. Turned sideways it is wide
+   enough for two columns, and the second one stood empty (KAL-1018). */
+.project-page__body:not(:has(> .project-page-team)) { display: flex; flex-direction: column; overflow-y: auto; }
+.project-page__body:not(:has(> .project-page-team)) > .project-page__panel { flex: 1 0 auto; overflow-y: visible; }
 
 .project-photos { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
 .project-photos[data-over]::after {
@@ -109,6 +113,10 @@
   position: absolute; top: 50%; display: grid; place-items: center; width: 28px; height: 28px; margin-top: -14px;
   border: 0; border-radius: 6px; background: var(--surface-2); color: var(--text-1); cursor: pointer;
 }
+@media (hover: hover) and (pointer: fine) {
+  .photo-viewer-nav:hover { background: var(--bg-elev-2); }
+}
+.photo-viewer-nav:active { background: var(--bg-elev-3); }
 .photo-viewer-nav.is-prev { left: 8px; }
 .photo-viewer-nav.is-next { right: 8px; }
 .photo-viewer-info { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; font-size: 12px; }
@@ -123,5 +131,12 @@
   .photo-groupings { height: 44px; }
   .photo-viewer { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .photo-viewer-nav { width: 44px; height: 44px; margin-top: -22px; }
-  .photo-check::after { content: ""; position: absolute; width: 36px; height: 36px; }
+  .photo-check:not(.photo-tile-check) { position: relative; }
+  .photo-check::after, .photo-tile-download::after { content: ""; position: absolute; }
+  .photo-check::after { inset: -14px; }
+  .photo-tile-check::after { inset: -7px -8px -16px -7px; }
+  .photo-tile-download::after { inset: -4px -4px -8px -8px; }
+  .photo-filter-card { gap: 4px; }
+  .photo-filter-row { min-height: 40px; font-size: 13px; }
+  .photo-filter-date { height: 40px; }
 }

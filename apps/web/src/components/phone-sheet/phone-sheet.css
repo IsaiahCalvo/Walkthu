@@ -321,6 +321,31 @@ html[data-phone-dock][data-keyboard-open="true"] .phone-sheet[data-size="tall"] 
   max-height: calc(var(--app-viewport-height, 100dvh) - 56px);
 }
 
+/* A drawer grows to Full while you type and stands on the keyboard, not on the
+   dock behind it, so it takes back the dock's height: on a small phone the
+   results had no room under the field. */
+html[data-phone-dock][data-keyboard-open="true"] .phone-sheet[data-detent="full"] {
+  height: calc(var(--app-viewport-height, 100dvh) - 8px - env(safe-area-inset-top, 0px));
+}
+
+/* A phone on its side leaves about 180px over the keys: a sheet may take all
+   of it but 8px, or the field you type in has no room. */
+@media (max-height: 499px) {
+  html[data-keyboard-open="true"] .phone-sheet,
+  html[data-keyboard-open="true"] .phone-sheet[data-size="tall"],
+  html[data-phone-dock][data-keyboard-open="true"] .phone-sheet,
+  html[data-phone-dock][data-keyboard-open="true"] .phone-sheet[data-size="tall"] {
+    max-height: calc(var(--app-viewport-height, 100dvh) - 8px);
+  }
+
+  /* The pinned buttons and the second line of the head left 28px for a 44px
+     field, so both wait until the typing ends (KAL-1018). */
+  html[data-keyboard-open="true"] .phone-sheet > .phone-sheet__foot,
+  html[data-keyboard-open="true"] .phone-sheet__head .phone-sheet__subtitle {
+    display: none;
+  }
+}
+
 /* Buttons pinned under the body, as a dialog's foot: they never scroll away. */
 .phone-sheet__foot {
   display: flex;

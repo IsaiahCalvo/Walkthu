@@ -51,7 +51,7 @@ type Access = { invites: WalkthroughInvite[]; owner: WalkthroughOwner };
 type AccessRowTarget = { kind: "owner"; owner: WalkthroughOwner } | { kind: "invite"; invite: WalkthroughInvite };
 
 const GRID =
-  "grid grid-cols-[30px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_24px] items-center gap-[14px] phone:grid-cols-[30px_minmax(0,1fr)_auto_auto]";
+  "grid grid-cols-[30px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_24px] items-center gap-[14px] phone:grid-cols-[30px_minmax(0,1fr)_auto_auto] phone:gap-y-2.5";
 
 /**
  * Survey's Document access window (AccessManagementModal): who has the
@@ -204,7 +204,7 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
           </div>
 
           {/* The note under the list takes the list's empty room, so the window stays put. */}
-          <div className="flex min-h-[min(172px,30vh)] flex-1 flex-col">
+          <div className="flex min-h-[min(172px,calc(50vh-104px))] flex-1 flex-col">
           <div data-testid="access-list" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden px-2 pb-3 pt-1.5">
             {access ? (
               <ul className="flex flex-col gap-0.5" aria-label="People with access">
@@ -368,7 +368,7 @@ function AccessRow({
       </span>
       <span className="truncate text-[12px] leading-[1.3] text-[var(--ink-soft)] phone:col-start-2">{role}</span>
       <span className="truncate text-[12px] leading-[1.3] text-[var(--ink-soft)]">{status}</span>
-      <RowMoreButton name={primary} onOpen={onMenu} open={menuOpen} className="justify-self-end" />
+      <RowMoreButton name={primary} onOpen={onMenu} open={menuOpen} className="justify-self-end pointer-coarse:-m-2.5" />
     </li>
   );
 }

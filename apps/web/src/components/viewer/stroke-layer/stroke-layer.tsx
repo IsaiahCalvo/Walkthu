@@ -148,6 +148,7 @@ import { EraserHalos } from "./eraser-halos";
 import { fullEraserSweep } from "./full-eraser";
 import { strokeHitPaths, strokeHitSlop } from "../selection/stroke-hit-paths";
 import { getAdaptiveSelectionHandleSpec } from "../selection/selection-handle-visibility";
+import { pressOnLayer, startsNextLine } from "../selection/next-line-press";
 import { POLY_SIDE_REACH_PX, PolyVertexHandles } from "../selection/poly-vertex-handles";
 import { useVertexPick, type PolySideSpot } from "../selection/use-vertex-pick";
 import { VertexMenu } from "../selection/vertex-menu";
@@ -6500,7 +6501,7 @@ function PageStrokeOverlay({
         ...arrangeMenuItems(menuTargets, onMarkCommand),
         {
           label: "Arrange",
-          icon: "layers",
+          icon: "arrange",
           // Drawboard's four Arrange rows, with its keys; the whole pick moves.
           submenu: arrangeStackItems({
             // A lock does not hold a mark's place in the stack, as in Survey.
@@ -7986,7 +7987,11 @@ function PageStrokeOverlay({
           scale={handleScale}
           look={lineLook}
           hidden={selectionGesture}
-          onStart={(event,index) => beginTransform(event, selectedAnnotation, "line-handle", undefined, {index})}
+          onStart={(event, index) => {
+            if (svgRef.current && startsNextLine(activeTool, event.pointerType, index)) {
+              handlePointerDown(pressOnLayer(event as unknown as ReactPointerEvent<SVGSVGElement>, svgRef.current));
+            } else beginTransform(event, selectedAnnotation, "line-handle", undefined, { index });
+          }}
           onPointerMove={event => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
           onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
           onPointerCancel={event => handlePointerCancel(event)}

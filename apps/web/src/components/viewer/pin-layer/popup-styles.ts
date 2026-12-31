@@ -27,31 +27,35 @@ export const POPUP_CARD_STAGE_CLASS: Record<
   "compact-mid": "w-[220px] pointer-coarse:w-[288px] max-w-[var(--popup-max-w,none)] rounded-[8px]",
   // Capped to the room on the card's side (use-popup-floating-position.ts).
   // On a short screen (a phone held sideways) the cap leaves no room for the
-  // notes editor, so the card scrolls instead (#692).
-  "full": "w-[220px] pointer-coarse:w-[288px] max-w-[var(--popup-max-w,none)] rounded-[8px] flex flex-col max-h-[var(--popup-max-h,none)] [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:overscroll-contain",
+  // notes editor, so the card scrolls instead (#692). So it does under a finger
+  // at any height: beside a node in the middle of a phone the cap left the note
+  // field and Upload out of reach (KAL-1018).
+  "full": "w-[220px] pointer-coarse:w-[288px] max-w-[var(--popup-max-w,none)] rounded-[8px] flex flex-col max-h-[var(--popup-max-h,none)] [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:overscroll-contain pointer-coarse:overflow-y-auto pointer-coarse:overscroll-contain",
 };
 
 // One fill for the whole card, as Survey's: the header is not a darker well.
 export const POPUP_HEAD_CLASS =
-  "flex h-9 items-center pointer-coarse:min-h-11 gap-0.5 pl-1 pr-0.5 border-b-[1px] border-[var(--divider-on-surface)] select-none";
+  "@container flex h-9 items-center pointer-coarse:min-h-11 gap-0.5 pl-1 pr-0.5 border-b-[1px] border-[var(--divider-on-surface)] select-none";
 
 // 03.5-09 polish round 5: 15px → 13px to match the tighter card width.
 export const POPUP_TITLE_INPUT_CLASS =
-  "flex-1 min-w-0 text-ellipsis bg-transparent border-none outline-none text-[13px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
+  "flex-1 min-w-0 phone:-my-2.5 phone:py-2.5 text-ellipsis bg-transparent border-none outline-none text-[13px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
 
 // Survey's quick bar button: 32px, 5px corners. Hover and press come from
-// the shared state tints in globals.css, so no own hover fill here.
+// the shared state tints in globals.css, so no own hover fill here. On a small
+// phone the card narrows to the room beside the node: the buttons give up 8px
+// each there, or a Tag as short as "Node 2" reads "No…" (KAL-1018).
 export const POPUP_HEAD_BTN_CLASS =
-  "flex h-8 w-8 shrink-0 items-center pointer-coarse:h-11 pointer-coarse:w-11 justify-center rounded-[5px] text-[var(--text-on-surface-muted)] hover:text-[var(--text-on-surface)] transition-colors";
+  "flex h-8 w-8 shrink-0 items-center pointer-coarse:h-11 pointer-coarse:w-11 @max-[240px]:pointer-coarse:w-9 justify-center rounded-[5px] text-[var(--text-on-surface-muted)] hover:text-[var(--text-on-surface)] transition-colors";
 
 export const POPUP_BTN_GHOST_CLASS =
   "flex w-full items-center gap-1.5 px-2 py-1 text-left text-[12px] text-[var(--text-on-surface)] hover:bg-[var(--surface-hover)] transition-colors";
 
 // min-h-0: when the card is capped, the body (and its tab body) gives up the
-// height, not the head and Category rows. On a short screen it keeps its
-// height and the card scrolls (#692).
+// height, not the head and Category rows. On a short screen, and under a
+// finger, it keeps its height and the card scrolls (#692, KAL-1018).
 export const POPUP_BODY_CLASS =
-  "flex min-h-0 flex-col [@media(max-height:500px)]:shrink-0";
+  "flex min-h-0 flex-col [@media(max-height:500px)]:shrink-0 pointer-coarse:shrink-0";
 
 // 03.5-09 polish round 6: tighter section + smaller eyebrow.
 // gap-2 → gap-1, px-3 py-3 → px-2 py-1.5; eyebrow 12 → 10px, tighter tracking.

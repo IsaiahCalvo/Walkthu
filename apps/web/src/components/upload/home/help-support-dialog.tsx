@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { DIALOG_CARD, DIALOG_FOOT, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE, buttonClass } from "@/components/dialog-look";
+import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-info";
 import { usePhoneLayout } from "@/lib/phone-layout";
@@ -89,6 +90,7 @@ function HelpCard({ leaving, onClose }: { leaving: boolean; onClose: () => void 
     if (at && at !== document.body && !card.current?.contains(at)) return;
     document.querySelector<HTMLElement>('button[aria-label="Open account menu"]')?.focus({ preventScroll: true });
   }, [leaving]);
+  useBackLayer(!leaving, onClose);
   const pressedGround = useRef(false);
   return (
     <div

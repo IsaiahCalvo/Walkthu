@@ -1,12 +1,12 @@
 import { HomeIcon } from "@/components/upload/home/home-icons";
 import { DIALOG_CLOSE } from "./dialog-look";
 
-/** A dialog close button with Survey's 13px cross. */
+/** A dialog close button with Survey's 13px cross. A finger gets 44px round it. */
 export function DialogCloseButton({
   onClick,
   label = "Close",
   disabled,
-  touchTarget = false,
+  touchTarget = true,
 }: {
   onClick: () => void;
   label?: string;

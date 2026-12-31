@@ -123,7 +123,7 @@ describe("Projects in two panes, as Survey's (KAL-907)", () => {
     render(<ProjectsPanel />);
     expect(screen.getAllByTestId("projects-placeholder").length).toBeGreaterThan(0);
     await act(async () => fail(new Error("offline")));
-    expect(await screen.findByText("Could not load projects.")).toBeTruthy();
+    expect(await screen.findByText("Could not load projects. We can’t reach the server. Check your connection and try again.")).toBeTruthy();
     fetch.mockImplementation(routeFetch());
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("button", { name: "Hospital wing" })).toBeTruthy();

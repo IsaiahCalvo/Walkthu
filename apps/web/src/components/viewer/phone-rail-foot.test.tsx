@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetBackLayersForTests } from "@/lib/back-layer";
 import { FloorRail } from "./floor-rail";
 import { PhoneMoreMenu, PhoneRailFoot } from "./phone-rail-foot";
+import { PhoneWalkFrameProvider } from "./phone-walk-frame";
 import { PHONE_RAIL_WIDTH, railMenuPlace } from "./phone-rail-look";
 import { setDrawInputSetting } from "./stroke-layer/draw-input-settings";
 
@@ -12,7 +13,9 @@ vi.mock("./floor-rail-search-panel", () => ({ SearchPanel: () => <div>Search bod
 vi.mock("./floor-rail-bookmarks-panel", () => ({ BookmarksPanel: () => <div>Bookmarks body</div> }));
 vi.mock("./floor-rail-markups-panel", () => ({ MarkupsPanel: () => <div>Markups body</div> }));
 vi.mock("./floor-rail-comments-panel", () => ({ CommentsPanel: () => <div>Comments body</div> }));
+vi.mock("./floor-rail-history-panel", () => ({ HistoryPanel: ({ userId }: { userId: string | null }) => <div>History of {userId ?? "nobody"}</div> }));
 vi.mock("./floor-rail-layers-panel", () => ({ LayersPanel: () => <div>Layers body</div> }));
+vi.mock("@/lib/use-signed-out", () => ({ useSignedOut: () => false }));
 vi.mock("./sync-status-rail", () => ({ SyncStatusRailFoot: () => null }));
 vi.mock("./use-floor-rail-thumbnails", () => ({
   useFloorRailThumbnails: () => ({
@@ -106,6 +109,19 @@ describe("the phone's slim left rail (Survey's mobile rail)", () => {
     fireEvent.click(screen.getByTestId("phone-dock-hub"));
     expect(screen.getByTestId("floor-rail-sheet").getAttribute("aria-label")).toBe("Pages");
     expect(screen.getByTestId("phone-dock-hub").getAttribute("aria-expanded")).toBe("true");
+  });
+
+  // It got nobody, so every line showed your name in place of You and Only me was empty.
+  it("tells History whose lines are yours", () => {
+    setPhone(true);
+    const user = { id: "u1", email: null, displayName: null };
+    render(
+      <PhoneWalkFrameProvider value={{ onBack: vi.fn(), onRename: vi.fn(), user }}>
+        {rail(<PhoneRailFoot walkthroughId="w" title="W" floors={[]} activeFloorId="f" canShare={false} canDraw />)}
+      </PhoneWalkFrameProvider>,
+    );
+    fireEvent.click(screen.getByTestId("phone-rail-history"));
+    expect(screen.getByText("History of u1")).toBeTruthy();
   });
 
   it("keeps Share and More on a phone while the walk has no pages yet, with no panel tabs", () => {

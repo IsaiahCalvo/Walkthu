@@ -28,6 +28,7 @@
       <button id="stop">End the take</button>
       <button id="google">Link Google</button>
       <button id="outside">Open an outside page</button>
+      <button id="signout">Sign out</button>
       <a href="/try">Open the real web app</a>
       <a href="https://example.com/">Follow an outside link</a>
     </div>
@@ -62,6 +63,7 @@
         history.pushState(null, "", "/walkthroughs/{{WALK}}" + location.search);
         showPath();
       };
+      $("signout").onclick = () => send({ type: "signed-out" });
       // A real one-page PDF, sent in pieces as the export does.
       $("pdf").onclick = async () => {
         $("file").textContent = "File: sending";

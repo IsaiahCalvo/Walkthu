@@ -27,6 +27,11 @@ describe("compact load notice placement (#651)", () => {
     expect(alert.closest("[data-load-failure]")?.className).toContain("right-[calc(var(--notes-rail-width,48px)+12px)]");
   });
 
+  it("stands clear of the tool rail on a phone (KAL-1018)", () => {
+    render(<div data-popup-portal>{notice}</div>);
+    expect(document.querySelector("[data-load-failure]")?.className).toContain("phone:left-[48px]");
+  });
+
   it("moves into the viewer's area when the viewer mounts after it", async () => {
     let mountViewer = () => {};
     function Tab() {

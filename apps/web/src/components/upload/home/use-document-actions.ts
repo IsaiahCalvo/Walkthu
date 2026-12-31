@@ -180,9 +180,10 @@ export function useDocumentActions({
     });
     hide(done.map(({ id }) => id), false);
     onChanged?.();
-    showToast(failed
-      ? { kind: "error", text: reason || resultWords(done.length, failed, { past: "restored", verb: "restore" }, why) }
-      : { text: done.length === 1 ? "Restored" : `Restored ${done.length} documents` });
+    // The rows coming back say it worked, as in Survey.
+    if (failed) {
+      showToast({ kind: "error", text: reason || resultWords(done.length, failed, { past: "restored", verb: "restore" }, why) });
+    }
   }, [hide, onChanged, showToast]);
 
   const restoreUndo = useCallback((docs: readonly DocumentRef[]) => () => {

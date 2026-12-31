@@ -60,7 +60,7 @@ export function TemplatesSkeleton() {
           </div>
           <Skeleton label="Loading templates…" className={`${LIST_CARD_LIST} -mb-2 phone:m-0 phone:border-t-0`}>
             {range(ROWS).map((i) => (
-              <div key={i} className={`${LIST_CARD_ROW} gap-[7px]`} data-testid="templates-skeleton-row">
+              <div key={i} className={`${LIST_CARD_ROW} pl-[52px]! phone:pl-[42px]! gap-[7px]`} data-testid="templates-skeleton-row">
                 <SkeletonBlock w={skeletonWidth(i)} h={11} />
                 <SkeletonBlock w={skeletonWidth(i + 4, 0.5)} h={10} />
               </div>

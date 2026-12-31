@@ -123,6 +123,8 @@ html[data-page-comment-armed] [data-testid="viewer-viewport"] :is([data-page-key
 }
 @media (pointer: coarse) {
   .pin-input { font-size: 16px; }
-  .pin-card .pin-icon-btn { width: 44px; height: 44px; }
+  /* The buttons keep their look and reach 44px, as Survey's (mobilePdfViewer.css). */
+  .pin-card :is(.pin-icon-btn, .pin-text-btn) { position: relative; }
+  .pin-card :is(.pin-icon-btn, .pin-text-btn)::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
   .pin-menu button { min-height: 44px; }
 }

@@ -699,6 +699,7 @@ export function PhoneSheet({
         // key rules to find, and nothing in it can be reached.
         role={mounted ? "dialog" : undefined}
         aria-modal={mounted && !pageLive ? "true" : undefined}
+        data-page-live={mounted && pageLive ? "" : undefined}
         aria-label={label}
         tabIndex={-1}
         hidden={!mounted || undefined}

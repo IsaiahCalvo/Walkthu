@@ -130,3 +130,25 @@ it("a click before the first answer never opens a sign-in tab, and an ended sign
   expect(within(dialog).getByRole("alert").textContent).toMatch(/Your browser stopped the Google sign-in tab/);
   expect(within(dialog).getByRole("button", { name: "Connect Google Drive" })).toBeTruthy();
 });
+
+it("loads the list again by itself when the signal comes back (KAL-1018)", async () => {
+  vi.stubEnv("NEXT_PUBLIC_GOOGLE_PICKER_API_KEY", undefined);
+  let off = true;
+  invoke.mockImplementation(async (_endpoint, { body }) => {
+    if (body.action === "status") return { data: { google: { connected: true } }, error: null };
+    return off
+      ? { data: null, error: { name: "FunctionsFetchError" } }
+      : { data: { accessToken: "list-token", appId: null }, error: null };
+  });
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ files: [{ id: "plan-id", name: "Floor plan.pdf" }] })));
+  vi.useFakeTimers({ toFake: ["setTimeout"] });
+  render(<GoogleDrivePicker onPicked={vi.fn()} onPickerVisibility={vi.fn()} />);
+  await act(async () => {});
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Google Drive" })); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+  expect(screen.getByRole("button", { name: "Try again", hidden: true })).toBeTruthy();
+  off = false;
+  await act(async () => { window.dispatchEvent(new Event("online")); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+  expect(screen.getByRole("button", { name: "Floor plan.pdf", hidden: true })).toBeTruthy();
+});

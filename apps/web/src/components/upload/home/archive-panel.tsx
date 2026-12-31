@@ -1,5 +1,6 @@
 "use client";
 
+import { TryAgainButton } from "@/components/try-again-button";
 import { useBackLayer } from "@/lib/back-layer";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -571,7 +572,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
             error ? (
               <div role="alert" className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
                 <p className="text-[13px] text-[var(--ink-soft)]">{error}</p>
-                <button type="button" className={BUTTON_PRIMARY} onClick={() => { setError(""); setAttempt((value) => value + 1); }}>Try again</button>
+                <TryAgainButton className={BUTTON_PRIMARY} onAgain={() => { setError(""); setAttempt((value) => value + 1); }} />
               </div>
             ) : (
               <ListRowsSkeleton rows={5} secondLine={false} label="Loading Archive…" className="[&_.sk-list-row]:px-3!" />

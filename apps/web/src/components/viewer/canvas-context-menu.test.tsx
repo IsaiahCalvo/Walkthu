@@ -60,6 +60,31 @@ describe("CanvasContextMenu quick action icon row (#440)", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("opens a submenu in the same spot under a finger, no narrower than the menu", () => {
+    const small = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 240, 300));
+    render(
+      <CanvasContextMenu
+        x={120}
+        y={140}
+        touch
+        label="Annotation"
+        items={[
+          { label: "Copy format", onSelect: vi.fn() },
+          { label: "Flip", submenu: [{ label: "Horizontal", onSelect: vi.fn() }, { label: "Vertical", onSelect: vi.fn() }] },
+        ]}
+        onClose={vi.fn()}
+      />,
+    );
+    const menu = document.querySelector<HTMLElement>(".canvas-menu")!;
+    const at = [menu.style.left, menu.style.top];
+    small.mockReturnValue(new DOMRect(0, 0, 150, 100));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Flip" }));
+    expect(screen.getByRole("menuitem", { name: "Horizontal" })).toBeTruthy();
+    expect([menu.style.left, menu.style.top]).toEqual(at);
+    expect(menu.style.minWidth).toBe("240px");
+    small.mockRestore();
+  });
+
   it("keeps canvas-context-menu.css comments balanced and defines fixed positioning for .canvas-menu (#489)", () => {
     const css = readFileSync(resolve(__dirname, "canvas-context-menu.css"), "utf8");
     const opens = css.match(/\/\*/g)?.length ?? 0;

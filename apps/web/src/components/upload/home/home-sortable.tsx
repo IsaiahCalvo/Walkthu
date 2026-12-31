@@ -62,7 +62,7 @@ export function SortableRow({ id, name, disabled = false, children }: {
           aria-label={`Drag ${name}`}
           data-tip="Drag to reorder"
           data-tip-side="below"
-          data-no-swipe=""
+          data-drag-handle=""
           data-plain-states=""
           className={`home-icon-btn touch-hit relative grid h-7 w-6 shrink-0 touch-none place-items-center rounded-[6px] text-[var(--ink-soft)] hover:text-[var(--ink)] phone:h-11 phone:w-8 ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
           onClick={(event) => event.stopPropagation()}

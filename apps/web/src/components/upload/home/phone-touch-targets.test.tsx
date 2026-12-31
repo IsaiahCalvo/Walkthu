@@ -4,6 +4,7 @@ import { createRef } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
+import { DialogCloseButton } from "@/components/dialog-close-button";
 import { EditorialSidebar } from "./home-sidebar";
 import { HomeIndex } from "./home-index";
 import { buttonClass } from "./home-control-classes";
@@ -39,6 +40,11 @@ const SAMPLE_TEMPLATE: TemplateRecord = {
 describe("Phone 44px touch targets (#411)", () => {
   afterEach(() => {
     cleanup();
+  });
+
+  it("gives every dialog's Close 44px under a finger, with nothing to ask for", () => {
+    render(<DialogCloseButton onClick={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Close" }).className).toContain("pointer-coarse:after:-inset-2.5");
   });
 
   it("enlarges top navigation tabs (Documents, Projects, Templates) to >=44px on both pointer-coarse and phone while keeping desktop compact", () => {

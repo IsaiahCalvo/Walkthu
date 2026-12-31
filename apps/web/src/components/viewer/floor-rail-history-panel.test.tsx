@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WalkHistoryRow } from "./history/walk-history";
 
-const mocks = vi.hoisted(() => ({ rows: [] as unknown[], since: [] as unknown[], asked: [] as Array<Record<string, unknown>>, bringBack: vi.fn() }));
+const mocks = vi.hoisted(() => ({ rows: [] as unknown[], since: [] as unknown[], asked: [] as Array<Record<string, unknown>>, failing: false, bringBack: vi.fn() }));
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({
     from: () => {
@@ -16,6 +16,7 @@ vi.mock("@/utils/supabase/client", () => ({
         order: () => query,
         limit: async () => {
           mocks.asked.push(asked);
+          if (mocks.failing) return { data: null, error: { message: "Failed to fetch" } };
           return { data: asked.since ? mocks.since : asked.before ? [] : mocks.rows, error: null };
         },
       };
@@ -83,6 +84,7 @@ beforeEach(() => {
   mocks.rows = [];
   mocks.since = [];
   mocks.asked = [];
+  mocks.failing = false;
   mocks.bringBack.mockReset().mockResolvedValue(null);
   onJump.mockReset();
 });
@@ -198,6 +200,13 @@ describe("History in a walk (KAL-999)", () => {
     });
     expect(screen.getAllByTestId("history-line")).toHaveLength(2);
     expect(reading.isConnected).toBe(true);
+  });
+
+  it("counts nothing while the first read has not come in", async () => {
+    mocks.failing = true;
+    const view = await open();
+    expect(view.container.textContent).toContain("Couldn’t reach the server");
+    expect(view.container.textContent).not.toContain("0 entries");
   });
 
   // As Survey's: tap a mark with History open and the list is that mark's own.

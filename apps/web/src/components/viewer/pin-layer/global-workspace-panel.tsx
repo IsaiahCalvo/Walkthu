@@ -269,7 +269,8 @@ export function GlobalWorkspacePanel({
                 onDiscardMyDraft={handleDiscardMyDraft}
               />
             ) : null}
-            <div className="min-h-0 flex-1">
+            {/* Never shorter than its note: a line drawn at its foot ran through the words (KAL-1018). */}
+            <div className="shrink-0 grow basis-auto">
               <DeferredTipTapEditor
                 content={content}
                 placeholder="Notes for the whole walkthrough. Type anything you want to remember."

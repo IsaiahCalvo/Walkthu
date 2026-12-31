@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry } from "@/lib/suite/project-types";
 import type { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { matchesSearch } from "@/lib/search-match";
@@ -8,9 +8,10 @@ import { BUTTON, PAGE_COUNT } from "./home-control-classes";
 import { useHomeToast } from "./home-toast";
 import type { Walkthrough } from "./home-types";
 import { ProjectAppFiles, type AppFile } from "./project-app-files";
-import { ProjectFiles } from "./project-files";
+import { ProjectFiles, type PhoneSelectSlots } from "./project-files";
 import type { ProjectView } from "./project-view-switch";
 import { DetailPlaceholder } from "./projects-panel-parts";
+import { TryAgainButton } from "@/components/try-again-button";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
 
@@ -36,10 +37,9 @@ export function ProjectDetailBody({
   documentsById,
   userId = null,
   onChanged,
-  headActions = null,
+  phoneSelect = null,
 }: {
-  /** A phone's Team and project menu (ProjectFiles). */
-  headActions?: ReactNode;
+  phoneSelect?: PhoneSelectSlots | null;
   userId?: string | null;
   /** The server changed (a document moved, left or went to Archive). */
   onChanged?: () => void;
@@ -48,7 +48,8 @@ export function ProjectDetailBody({
   selectedDocumentId?: string | null;
   project: ProjectEntry;
   detail: ProjectAssets | null;
-  failed: boolean;
+  /** Why it did not load, in words. */
+  failed: string | null;
   transfers: Transfers;
   /** How the read of the files sent here from the other apps went. */
   sentFiles?: "loading" | "failed" | "ready";
@@ -69,9 +70,9 @@ export function ProjectDetailBody({
   const [importError, setImportError] = useState<{ id: string; error: unknown } | null>(null);
   if (failed) {
     return (
-      <div role="alert" className="flex items-center gap-3 py-2">
-        <p className={PAGE_COUNT}>Could not load this project’s files.</p>
-        <button type="button" className={BUTTON} onClick={onRetry}>Try again</button>
+      <div role="alert" className="grid justify-items-start gap-2 py-2">
+        <p className={PAGE_COUNT}>{failed}</p>
+        <TryAgainButton className={BUTTON} onAgain={onRetry} />
       </div>
     );
   }
@@ -127,7 +128,7 @@ export function ProjectDetailBody({
           view={view}
           userId={userId}
           onChanged={onChanged}
-          headActions={headActions}
+          phoneSelect={phoneSelect}
         />
       )}
       <ProjectAppFiles

@@ -154,7 +154,7 @@ jobs:
           failed=""
           for flow in .github/ios-sim/flows/*.yaml; do
             name=$(basename "$flow" .yaml)
-            # Flows 2 to 5b start from the signed-in app; 6 and 7 can run in Safari.
+            # Flows 2 to 5c start from the signed-in app; 6 and 7 can run in Safari.
             [[ "$failed" == *1-sign-in* && "$name" != [67]-* ]] && continue
             # The label ios-sim-short keeps to the files and the no-signal walk.
             [[ "$SHORT" == true && "$name" != [125]-* ]] && continue

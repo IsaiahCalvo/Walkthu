@@ -1,4 +1,5 @@
 "use client";
+import { useBackLayer } from "@/lib/back-layer";
 import { useTabKeptIn } from "@/lib/dialog-focus";
 import { useEffect, useRef } from "react";
 import {
@@ -46,6 +47,7 @@ export function SmartDeleteDialog({
 }: SmartDeleteDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const keepTab = useTabKeptIn(dialogRef);
+  useBackLayer(open, onClose);
   const displayName = nodeTitle?.trim() || "Untitled node";
   const isSet = nodeCount + annotationCount > 1;
   const setName = annotationCount > 0

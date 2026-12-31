@@ -12,11 +12,12 @@ import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-cont
 import { usePhoneWidth } from "./use-phone-width";
 import { useSubRowExitGhost } from "./use-sub-row-exit-ghost";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { useBackLayer } from "@/lib/back-layer";
 import { setSignatureCardOpen, useSignatureCardOpen } from "@/vendor/survey-viewer/src/components/insertCardStore.js";
 import { AUDIO_NOTE_OPEN_EVENT } from "@/vendor/survey-viewer/src/utils/audioNote.js";
 import { ImageInsertButton } from "./image-insert-menu";
-import { PageCommentToolButton, placePageComment } from "./comments/page-comment-tool";
-import { usePagePins } from "./comments/page-pins-store";
+import { PageCommentToolButton } from "./comments/page-comment-tool";
+import { requestPageComment, usePagePins } from "./comments/page-pins-store";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import { MOTION_MS } from "@/lib/motion";
 import { StampPickerCard } from "./stamp-picker-card";
@@ -651,6 +652,14 @@ export function ViewerToolbar({
   // Only the tool in hand lights up, as in Survey.
   const groupLit = contextTool === activeTool;
 
+  // On the phone's rail, Back folds the open group's tools away and keeps the
+  // tool in hand, as Survey's; another tool, or its group's button, opens them.
+  const railRow = railColumn && activeGroup && activeGroup !== "node" ? `${activeGroup}:${activeTool}` : null;
+  const [foldedRow, setFoldedRow] = useState<string | null>(null);
+  if (foldedRow && foldedRow !== railRow) setFoldedRow(null);
+  const rowFolded = railRow !== null && foldedRow === railRow;
+  useBackLayer(railRow !== null && !rowFolded, () => setFoldedRow(railRow));
+
   // The laser catches every press on the plan, so picking a tool, by any way
   // or the same one again (handleClick), puts it down, as Survey's.
   const laserToolRef = useRef(activeTool);
@@ -752,8 +761,9 @@ export function ViewerToolbar({
   const measureTool =
     VIEWER_TOOLS.find((tool) => tool.id === lastMeasureTool) ?? MEASURE_TOOLS[0];
 
-  const setTools =
-    activeGroup === "draw"
+  const setTools = rowFolded
+    ? []
+    : activeGroup === "draw"
       ? DRAW_TOOLS
       : activeGroup === "shapes"
         ? SHAPE_TOOLS
@@ -964,7 +974,9 @@ export function ViewerToolbar({
   /** On a phone a second tap on the open group closes it and goes back to Pan, as in Survey and Drawboard. */
   function closeOpenGroup(group: NonNullable<typeof activeGroup>): boolean {
     if (!toolsInRail || !groupLit || activeGroup !== group) return false;
-    handleClick("pan");
+    // Its tools are put away already: this press brings them back.
+    if (rowFolded) setFoldedRow(null);
+    else handleClick("pan");
     return true;
   }
 
@@ -1114,7 +1126,7 @@ export function ViewerToolbar({
                         return;
                       }
                       openInsertRow();
-                      placePageComment(commentWalk);
+                      requestPageComment(commentWalk);
                       revealGroup(event.currentTarget, event.detail === 0);
                     }}
                     className={TOOL_BUTTON}

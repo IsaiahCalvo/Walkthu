@@ -12,6 +12,9 @@ import { currentLocation } from "./pin-layer/node-location-overrides";
 import { useIsReadonly } from "./viewer-mode";
 import type { OptimisticPosition } from "./pin-layer/pin-state";
 import { ClearSearch } from "@/components/clear-search";
+import Icon from "@/vendor/survey-viewer/src/Icons";
+import "@/vendor/survey-viewer/src/sidebar/searchTextPanel.css";
+import "./survey-panels.css";
 
 type SearchData = {
   nodes: readonly NodeRecord[];
@@ -79,6 +82,7 @@ export function NodeSearchPanel({ walkthroughId, entries, nodes, nodeTypes, onJu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entries, live, nodes, nodeTypes, walkthroughId, locationVersion, readonly]);
 
+  const search = (next: string) => { setQuery(next); setLimit(PAGE_SIZE); };
   const words = query.trim().toLowerCase().split(/\s+/);
   const matches = rows.filter(({ text }) => words.every((word) => text.includes(word)));
   const counts = new Map<string, number>();
@@ -89,14 +93,35 @@ export function NodeSearchPanel({ walkthroughId, entries, nodes, nodeTypes, onJu
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto text-[13px]">
       <div className="grid gap-2 border-b border-[var(--rule)] p-2 phone:px-4">
-        <input
-          type="search"
-          aria-label="Search nodes"
-          placeholder="Tag, category or location"
-          value={query}
-          onChange={(event) => { setQuery(event.target.value); setLimit(PAGE_SIZE); }}
-          className="h-[30px] min-w-0 rounded-[6px] border border-[var(--border-strong)] bg-[var(--panel-well)] px-[10px] text-[13px] text-[var(--text-1)] outline-none focus:border-[var(--text-3)] phone:h-[42px] phone:text-base"
-        />
+        {/* The same field as PDF text, one press away. */}
+        <div className="relative flex items-center">
+          <span className="pointer-events-none absolute left-[10px]">
+            <Icon name="search" size={16} color="var(--text-3)" className={undefined} style={undefined} />
+          </span>
+          <input
+            type="text"
+            aria-label="Search nodes"
+            placeholder="Tag, category or location"
+            value={query}
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            onChange={(event) => search(event.target.value)}
+            className="search-text-panel__input phone:h-[42px]! phone:pl-[38px]! phone:text-base! phone:text-[var(--text-1)]! placeholder:text-[var(--text-3)] placeholder:opacity-100"
+          />
+          {query ? (
+            <button
+              type="button"
+              className="search-text-panel__icon-button search-text-panel__clear phone:-mt-[18px]! phone:h-9! phone:w-9!"
+              onClick={() => search("")}
+              aria-label="Clear search"
+              data-tip="Clear search"
+            >
+              <Icon name="close" size={14} color="var(--text-3)" className={undefined} style={undefined} />
+            </button>
+          ) : null}
+        </div>
         <ValueSelect
           label="Filter nodes by category"
           value={active}
@@ -109,10 +134,13 @@ export function NodeSearchPanel({ walkthroughId, entries, nodes, nodeTypes, onJu
           onChange={(value) => { setCategory(value); setLimit(PAGE_SIZE); }}
         />
       </div>
-      <div role="status" className="px-3 pt-2 text-[12px] text-[var(--text-muted)] phone:px-4">
+      <div
+        role="status"
+        className={`px-3 pt-2 text-[12px] text-[var(--text-muted)] phone:px-4 ${results.length ? "" : "pt-6 text-center phone:text-[14px]"}`}
+      >
         {!rows.length ? "No nodes on these pages." : !results.length ? "No matching nodes." :
           `${results.length} ${results.length === 1 ? "node" : "nodes"}`}
-        {rows.length && !results.length ? <ClearSearch query={query} onClear={() => { setQuery(""); setLimit(PAGE_SIZE); }} /> : null}
+        {rows.length && !results.length ? <ClearSearch query={query} onClear={() => search("")} center /> : null}
       </div>
       <ul aria-label="Matching nodes" className="p-1 phone:px-2">
         {results.slice(0, limit).map(({ node, name, location, page }) => (
