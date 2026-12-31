@@ -2,7 +2,8 @@
 // all its files (seen live 2026-12-22, KAL-983): Walkthru then sat blank until
 // someone reloaded. Until the app has drawn, a missing file is asked for every
 // two seconds and the page loads again as soon as it is there (KAL-1054; it
-// used to wait up to ten seconds more). After two minutes it says so.
+// used to wait up to ten seconds more). After six seconds it says it is still
+// trying, after two minutes that it gave up; with no internet it says that.
 // Survey's index.html and Plot's site-load-boot.js do much the same. A file of
 // its own because the CSP blocks inline scripts; first in the head so it hears
 // every file after it.
@@ -21,35 +22,45 @@
     var html = document.documentElement;
     return empty() || (html.getAttribute("data-boot-frame") === "shell" && !html.hasAttribute("data-frame-ready"));
   }
-  function say() {
-    var root = document.getElementById("root");
-    if (!root) return;
+  var note = null;
+  // On the body, not in #root: a word in there would read as the app drawn.
+  function say(text, reload) {
+    if (!document.body) return;
+    hush();
     // boot-frame.js has set Light or Dark by now; the app's colours may be
     // among the missing files, so these are written out.
     var light = document.documentElement.getAttribute("data-theme") === "light";
-    var note = document.createElement("div");
-    note.setAttribute("role", "alert");
+    note = document.createElement("div");
+    note.setAttribute("role", "status");
     note.style.cssText =
-      "position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:24px;font:14px/20px Geist,system-ui,sans-serif;" +
+      "position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:24px;font:14px/20px Geist,system-ui,sans-serif;" +
       (light ? "color:#666666;background:#f4f4f6" : "color:#9a9a97;background:#131315");
     var words = document.createElement("p");
-    words.textContent = "Walkthru didn't load. Reload the page to try again.";
+    words.style.margin = "0";
+    words.textContent = text;
+    note.append(words);
+    document.body.append(note);
+    if (!reload) return;
     var button = document.createElement("button");
     button.type = "button";
     button.textContent = "Reload";
     button.style.cssText =
       "font:inherit;color:inherit;background:none;border-radius:6px;padding:6px 14px;cursor:pointer;border:1px solid " + (light ? "#8a8a8f" : "#737378");
     button.addEventListener("click", function () { window.location.reload(); });
-    note.append(words, button);
-    root.append(note);
+    note.append(button);
+  }
+  function hush() {
+    if (note) note.remove();
+    note = null;
   }
   // `bare`: the page's own stylesheet is missing, so the app draws with no
   // looks at all. That page is no use to anyone, drawn or not.
   function miss(file, bare) {
     if (waiting || !(bare || starting())) return;
     waiting = true;
-    function again() { if (bare || starting()) window.location.reload(); }
+    function again() { if (bare || starting()) window.location.reload(); else hush(); }
     if (window.navigator.onLine === false) {
+      say("You're offline. Walkthru opens when your internet is back.", false);
       window.addEventListener("online", again);
       return;
     }
@@ -63,9 +74,12 @@
       }
     } catch (error) { /* no memory between loads, so never loop */ }
     if (now - first > 120000) {
-      if (empty()) say();
+      say("Walkthru didn't load. Reload the page to try again.", true);
       return;
     }
+    setTimeout(function () {
+      if (bare || starting()) say("Walkthru is taking a while to load. Still trying.", true);
+    }, first ? Math.max(0, first + 6000 - now) : 6000);
     // Ten seconds on, the page loads again whatever the file answers: another
     // one may be what is wrong.
     var left = 5;
