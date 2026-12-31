@@ -4,7 +4,8 @@
 // tabs on the same file never wipe each other's work.
 
 import { removeLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
-import { mendDeviceWalkthrough, type DeviceWalkthrough } from "./model";
+import { dropLeftBehindMarks, leftBehindMarks, takeLeftBehindMarks } from "./leaving-marks";
+import { applyAnnotationMutation, mendDeviceWalkthrough, type DeviceWalkthrough } from "./model";
 
 export const DEVICE_WALKTHROUGH_DB_NAME = "walkthru-device-files";
 const DB_VERSION = 1;
@@ -102,9 +103,10 @@ export async function listDeviceWalkthroughs(env?: DeviceStoreEnv): Promise<Devi
   const db = await open(env);
   if (!db) return [];
   try {
-    const rows = await result(db.transaction(FILES, "readonly").objectStore(FILES).getAll());
-    return (rows ?? [])
-      .flatMap((row) => mendDeviceWalkthrough(row) ?? [])
+    const files = ((await result(db.transaction(FILES, "readonly").objectStore(FILES).getAll())) ?? [])
+      .flatMap((row) => mendDeviceWalkthrough(row) ?? []);
+    const whole = await Promise.all(files.map(async (file) => (await putInLeftBehindMarks(file.id, env)) ?? file));
+    return whole
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   } catch {
     return [];
@@ -118,6 +120,8 @@ export async function readDeviceWalkthrough(
   const db = await open(env);
   if (!db) return null;
   try {
+    const whole = await putInLeftBehindMarks(id, env);
+    if (whole) return whole;
     const row = await result(db.transaction(FILES, "readonly").objectStore(FILES).get(id));
     return mendDeviceWalkthrough(row);
   } catch {
@@ -170,6 +174,24 @@ export async function updateDeviceWalkthrough<T>(
   }
 }
 
+/** What a closed page did not get into the file (leaving-marks.ts). One already in it is refused and changes nothing. */
+async function putInLeftBehindMarks(id: string, env?: DeviceStoreEnv): Promise<DeviceWalkthrough | null> {
+  const waiting = leftBehindMarks(id);
+  if (!waiting.length) return null;
+  let putBack = () => {};
+  const whole = await updateDeviceWalkthrough<DeviceWalkthrough>(
+    id,
+    (file) => {
+      putBack = takeLeftBehindMarks(waiting);
+      const next = waiting.reduce((now, { mutation }) => applyAnnotationMutation(now, mutation).file, file);
+      return { file: next, result: next };
+    },
+    env,
+  );
+  if (!whole) putBack();
+  return whole;
+}
+
 export async function removeDeviceWalkthrough(id: string, env?: DeviceStoreEnv): Promise<boolean> {
   const db = await open(env);
   if (!db) return false;
@@ -179,7 +201,10 @@ export async function removeDeviceWalkthrough(id: string, env?: DeviceStoreEnv):
     transaction.objectStore(BYTES).delete(id);
     const gone = await done(transaction);
     // Its Home picture goes with it.
-    if (gone) void removeLiveThumbnail(id, env);
+    if (gone) {
+      dropLeftBehindMarks(id);
+      void removeLiveThumbnail(id, env);
+    }
     return gone;
   } catch {
     return false;

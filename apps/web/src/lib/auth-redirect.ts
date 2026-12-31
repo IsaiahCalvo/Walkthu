@@ -89,6 +89,16 @@ export function authCallbackUrl(origin: string, next?: string): string {
   return url.toString();
 }
 
+/** Where the desktop app waits for a sign-in in the person's own browser (KAL-1078). */
+export const DESKTOP_RETURN_FIELD = "desktopReturn";
+const DESKTOP_RETURN = /^http:\/\/127\.0\.0\.1:\d{4,5}\/[a-f0-9]{24}$/;
+
+/** Only an address on the person's own computer, in the shape the app makes. */
+export function desktopReturn(formData: FormData): string | null {
+  const value = formData.get(DESKTOP_RETURN_FIELD);
+  return typeof value === "string" && DESKTOP_RETURN.test(value) ? value : null;
+}
+
 function firstValue(value: string | null): string | null {
   if (!value) return null;
   const first = value.split(",")[0]?.trim();

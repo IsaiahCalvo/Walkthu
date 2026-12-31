@@ -65,7 +65,7 @@ describe("HomeIndex", () => {
       />,
     );
 
-    const button = screen.getByRole("button", { name: "Loading..." });
+    const button = screen.getByRole("button", { name: "Loading…" });
     expect((button as HTMLButtonElement).disabled).toBe(true);
   });
 

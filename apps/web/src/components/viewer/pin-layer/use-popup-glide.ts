@@ -3,6 +3,7 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { canGlide, fadeIn } from "@/lib/layout-glide";
 import { EASE_IN, EASE_OUT, MOTION_MS } from "@/lib/motion";
+import { afterExit } from "@/vendor/survey-viewer/src/utils/safariFirstFrames.js";
 
 const REVEAL_ID = "popup-reveal";
 const FOLD_ID = "popup-fold";
@@ -393,5 +394,5 @@ export function playPopupExit(card: HTMLElement, root: HTMLElement) {
   };
   fade.onfinish = drop;
   fade.oncancel = drop;
-  window.setTimeout(drop, MOTION_MS.menuExit + 100);
+  afterExit(drop, MOTION_MS.menuExit + 100);
 }

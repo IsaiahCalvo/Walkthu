@@ -276,6 +276,23 @@ describe("Undo while an offline delete is going up", () => {
     expect(listPendingNodeChanges("w1")).toEqual([]);
   });
 
+  it("keeps an offline move when the Node is brought back, moved, deleted and brought back again (KAL-1054)", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    await restoreNodeKeepingOffline("w1", "n1");
+    await saveNodeChange("w1", "n1", { xPct: 0.7513 }, { xPct: 0.7521 });
+    await deleteNodeKeepingOffline("w1", "n1");
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+    await restoreNodeKeepingOffline("w1", "n1");
+    await saveNodeChange("w1", "n1", { xPct: 0.7442 }, { xPct: 0.7513 });
+    vi.restoreAllMocks();
+
+    restoreNodeAction.mockResolvedValue({ ok: true, updatedAt: "now" });
+    updateNodeAction.mockResolvedValue({ ok: true, updatedAt: "now" });
+    await flushPendingNodeChanges("w1");
+    expect(updateNodeAction).toHaveBeenCalledExactlyOnceWith({ nodeId: "n1", xPct: 0.7442, expected: { xPct: 0.7521 } });
+    expect(refused).toEqual([]);
+  });
+
   it("keeps the Undo of a saved delete until the server answers", async () => {
     restoreNodeAction.mockReset();
     restoreNodeAction.mockImplementation(offline);

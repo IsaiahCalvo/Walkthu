@@ -145,7 +145,7 @@ export function PrefSwitch({ checked, onChange, labelledBy }: { checked: boolean
 /** A setting that didn't save, in words under its rows. */
 export function PrefError({ children }: { children: string }) {
   return (
-    <p role="alert" className="mt-3 text-[12px] leading-[1.45]" style={{ color: "var(--danger-text)" }}>
+    <p role="alert" className="pt-3 text-[12px] leading-[1.45]" style={{ color: "var(--danger-text)" }}>
       Couldn’t save: {children}
     </p>
   );

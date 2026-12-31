@@ -231,15 +231,13 @@ export function EditorialSidebar({
         />
         {nightly ? NIGHTLY_NAME : "Walkthru"}
       </p>
-      {/* Survey's .nav: a grid of rows 2px apart (KAL-907). A grid, not the
-          rail's flex column, because the fold pulls up by -2px: an empty grid
-          row can't be shorter than nothing, so with the fold shut Projects
-          sits 4px under Documents, as in Survey; a flex column let the -2px
-          through and drew every row below it 2px high. On a phone the rows
-          are hidden and the grid steps aside (display: contents).
+      {/* Survey's .nav: a column of rows 2px apart (KAL-907). A flex column,
+          so the fold's -2px margin counts and the gap under Documents is the
+          same 2px with the fold shut (Survey 2959; a grid row made it 4px).
+          On a phone the rows are hidden and it steps aside (contents).
           In a short window (a page zoomed to 200%) these rows scroll, so
           Archive and your picture at the foot always stay in view. */}
-      <div className="-mx-2.5 -my-0.5 grid min-h-0 auto-rows-max grid-cols-[minmax(0,1fr)] gap-0.5 overflow-y-auto px-2.5 py-0.5 phone:contents" data-home-nav-rows="">
+      <div className="-mx-2.5 -my-0.5 flex min-h-0 flex-col gap-0.5 overflow-y-auto *:min-w-0 *:flex-none px-2.5 py-0.5 phone:contents" data-home-nav-rows="">
       {/* Documents with its fold (Survey's .nav-docs-row): the row, its All
           files count while folded, the chevron over the row's right end (a
           sibling: a button can't hold a button), then the fold, which glides

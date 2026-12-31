@@ -1,5 +1,6 @@
 "use client";
 
+import { NoteFold } from "@/components/ui/note-fold";
 import { useEffect, useState } from "react";
 import { getCloudTranscriptionQuotaAction } from "@/app/actions/account-actions";
 import { useTranscriptionReady } from "@/components/transcription-ready-context";
@@ -49,7 +50,7 @@ export function CaptureAudioSection({ user, onPreferences }: { user: SettingsUse
             ]}
           />
         </PrefRow>
-        {error ? <PrefError>{error}</PrefError> : null}
+        <NoteFold note={error}>{(words) => <PrefError>{words}</PrefError>}</NoteFold>
       </SettingsSection>
 
       <SettingsSection title="Transcription" labelId="settings-transcription-heading">

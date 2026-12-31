@@ -5,6 +5,7 @@ import { useState } from "react";
 import { formatRestoreTimeLeft } from "@walkthrough/shared";
 import { formatCueTime } from "./global-workspace-model";
 import type { DeletedRecording } from "@/lib/deleted-recordings";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 type Props = {
   deletedRecordings: DeletedRecording[];
@@ -65,7 +66,7 @@ export function GlobalWorkspaceDeletedRecordings({
                 disabled={restoringRecordingId === item.recordingId}
                 className={buttonClass("ghost")}
               >
-                {restoringRecordingId === item.recordingId ? "Restoring" : "Restore"}
+                <BusyLabel busy={restoringRecordingId === item.recordingId} doing="Restoring">Restore</BusyLabel>
               </button>
             </li>
           ))}

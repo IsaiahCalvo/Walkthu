@@ -20,6 +20,7 @@ import { Segment } from "./settings-controls-primitives";
 import { matchesSearch } from "@/lib/search-match";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { ClearSearch } from "@/components/clear-search";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 /** Survey's MoveCopyModal: 11px words round the 13px rows. */
 const SMALL = "text-[11px] leading-[1.4] text-[var(--ink-muted)]";
@@ -265,7 +266,7 @@ export function MoveToProjectDialog({
         aria-busy={busy || undefined}
         onClick={() => void confirm()}
       >
-        {busy ? (mode === "move" ? "Moving…" : "Copying…") : mode === "move" ? "Move here" : "Copy here"}
+        <BusyLabel busy={busy} doing={mode === "move" ? "Moving…" : "Copying…"}>{mode === "move" ? "Move here" : "Copy here"}</BusyLabel>
       </button>
     </>
   );

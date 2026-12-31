@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   act,
   cleanup,
@@ -17,6 +19,7 @@ import {
   type WalkthroughBrowserEvent,
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
+import { hasAnyPageSelection } from "@/vendor/survey-viewer/src/utils/pageSelectionPresence.js";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { useViewerToolState } from "../use-viewer-tool-state";
 import { useStrokeAnnotationState } from "../stroke-layer/use-stroke-annotation-state";
@@ -29,6 +32,7 @@ import {
   useAvailableAnnotationIds,
   useEscapeDropsPick,
   useNodesHideWithMarks,
+  usePickedNodesPresence,
   useSelectAllHotkey,
 } from "./use-pin-layer-selection-events";
 
@@ -38,6 +42,22 @@ afterEach(() => {
 });
 
 describe("active viewer annotation events", () => {
+  it("gives the arrow keys back to the pages once no Node is picked", () => {
+    function Picked({ ids }: { ids: ReadonlySet<string> }) {
+      usePickedNodesPresence(ids);
+      return null;
+    }
+    const layer = (ids: string[]) => (
+      <ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}><Picked ids={new Set(ids)} /></ViewerActiveStateProvider>
+    );
+    const { rerender } = render(layer(["node"]));
+    expect(hasAnyPageSelection()).toBe(true);
+    rerender(layer([]));
+    expect(hasAnyPageSelection()).toBe(false);
+    // A page's own overlay skips drawing for picks elsewhere, so it must not be the one to tell.
+    expect(readFileSync(join(__dirname, "pin-overlay.tsx"), "utf8")).not.toContain("usePickPresence");
+  });
+
   it("hands direct picks between native marks, imported marks, and nodes while retaining mixed marquee results", () => {
     let state = pinReducer(INITIAL_PIN_STATE, {type:"PIN_SELECTED",pinId:"node"});
     const dispatch = (action:PinLayerAction) => { state = pinReducer(state,action); };

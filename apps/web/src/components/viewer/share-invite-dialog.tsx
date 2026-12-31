@@ -7,7 +7,6 @@
 import { useState, type KeyboardEvent } from "react";
 import { inviteToWalkthroughAction, resendWalkthroughInviteAction } from "@/app/actions/walkthrough-invite-actions";
 import { DialogScrim } from "@/components/dialog-presence";
-import { Spinner } from "@/components/spinner";
 import { ValueSelect } from "@/components/ui/value-select";
 import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
 import { ownEmail } from "@/lib/own-account";
@@ -22,6 +21,7 @@ import { makeShareLink } from "./make-share-link";
 import { clampLinkExpiry } from "./share-link-kinds";
 import { SHARE_HEAD, SHARE_KICKER, SHARE_NAME } from "./share-modal-styles";
 import { useDefaultLinkExpiry } from "./use-default-link-expiry";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 const ROLES: readonly { value: WalkthroughInviteRole; label: string }[] = [
   { value: "viewer", label: "Viewer" },
@@ -256,7 +256,7 @@ export function ShareInviteDialog({
               )) : null}
               {summary.items.some((item) => item.inviteId) ? (
                 <button type="button" onClick={() => void retry()} disabled={busy !== null} className={`${buttonClass("ghost")} self-end`}>
-                  {busy === "send" ? "Trying again…" : "Try again"}
+                  <BusyLabel busy={busy === "send"} doing="Trying again…">Try again</BusyLabel>
                 </button>
               ) : null}
             </div>
@@ -277,8 +277,7 @@ export function ShareInviteDialog({
             data-tone="accent"
             className={buttonClass("primary")}
           >
-            {busy === "send" ? <Spinner size={14} /> : null}
-            {busy === "send" ? "Sending invite…" : `Send ${role} invite`}
+            <BusyLabel busy={busy === "send"} doing="Sending invite…">{`Send ${role} invite`}</BusyLabel>
           </button>
         </div>
       </div>

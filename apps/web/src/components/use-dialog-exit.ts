@@ -3,6 +3,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { handFocusToTopDialog } from "@/lib/dialog-focus";
 import { MOTION_MS, prefersReducedMotion } from "@/lib/motion";
+import { afterExit } from "@/vendor/survey-viewer/src/utils/safariFirstFrames.js";
 
 /**
  * Opens a native <dialog> as a modal while `open`, and closes it on the
@@ -52,11 +53,10 @@ export function useNativeDialogPresence(
       return;
     }
     dialog.setAttribute("data-leaving", "");
-    const timer = window.setTimeout(() => {
+    return afterExit(() => {
       dialog.removeAttribute("data-leaving");
       close();
     }, MOTION_MS.dialogExit);
-    return () => window.clearTimeout(timer);
   }, [dialogRef, open, returnFocus]);
 }
 

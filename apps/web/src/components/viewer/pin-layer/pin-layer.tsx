@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type ReactElement } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type ReactElement } from "react";
 import { usePublishSearchNodes } from "../floor-rail-node-search";
 import { nextDefaultNodeTitle } from "./node-default-title";
 import { NotesLoadedContext } from "./notes-loaded-context";
@@ -39,6 +39,7 @@ import {
   useAvailableAnnotationIds,
   useEscapeDropsPick,
   useNodesHideWithMarks,
+  usePickedNodesPresence,
   useSelectAllHotkey,
 } from "./use-pin-layer-selection-events";
 import { usePinLayerSmartDelete } from "./use-pin-layer-smart-delete";
@@ -219,8 +220,9 @@ export function PinLayer({
   usePendingNodes({ walkthroughId, dispatch, enabled: !readonly && !isDeviceWalkthrough(walkthroughId) });
   const audioRanges = useLiveAudioRanges(walkthroughId, serverAudioRanges);
 
-  // Sync activeTool prop into reducer state (single source of truth: parent's tool state).
-  useEffect(() => {
+  // Sync activeTool prop into reducer state (single source of truth: parent's
+  // tool state), in the same turn: a press right behind the key takes the new tool.
+  useLayoutEffect(() => {
     dispatch({ type: "TOOL_CHANGED", tool: activeTool });
   }, [activeTool, dispatch]);
 
@@ -265,6 +267,7 @@ export function PinLayer({
   useDirectMarkSelection(dispatch);
   useAnnotationSelectionChangedEvent(state.selectedAnnotationIds);
   usePinchKeepsPick(state.selectedPinIds, dispatch);
+  usePickedNodesPresence(state.selectedPinIds);
   const pickingWords = useSelectionMode().textSelect;
   useSelectAllHotkey({
     dispatch,

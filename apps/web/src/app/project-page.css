@@ -36,7 +36,8 @@
   transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
 }
 .photo-groupings > button + button { border-left: 1px solid var(--border); }
-.photo-groupings > button[aria-pressed="true"] { background: var(--surface-3); color: var(--text-1); font-weight: 600; cursor: default; }
+/* One weight, picked or not: bolder words are wider and pushed the next button along. */
+.photo-groupings > button[aria-pressed="true"] { background: var(--surface-3); color: var(--text-1); cursor: default; }
 .photo-groupings > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 .photo-group { margin-top: 10px; }

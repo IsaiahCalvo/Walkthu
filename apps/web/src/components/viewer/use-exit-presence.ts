@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { afterExit } from "@/vendor/survey-viewer/src/utils/safariFirstFrames.js";
 
 /** --motion-menu-exit: a menu or card leaves a little faster than it came. */
 export const MENU_EXIT_MS = 80;
@@ -21,8 +22,7 @@ export function useExitPresence(open: boolean, exitMs = MENU_EXIT_MS): [boolean,
   }
   useEffect(() => {
     if (!leaving) return;
-    const timer = window.setTimeout(() => setLeaving(false), exitMs);
-    return () => window.clearTimeout(timer);
+    return afterExit(() => setLeaving(false), exitMs);
   }, [leaving, exitMs]);
   return [open || leaving, leaving];
 }

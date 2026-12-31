@@ -58,6 +58,15 @@ p{margin:0;color:var(--muted)}
   var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
   var code = hash.get('code') || '';
   if (result === 'finish' && !/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) result = 'failed';
+  // Walkthru's desktop app opens this page in the person's own browser and waits
+  // at an address on this computer (desktop/browserSignIn.cjs). It gets the code,
+  // or the refusal, and sends a refusal back here (&told=1) to be explained.
+  var back = params.get('app') === 'desktop' && !params.has('told') && /^(\d{4,5})-([a-f0-9]{24})$/.exec(params.get('back') || '');
+  if (back) {
+    location.replace('http://127.0.0.1:' + back[1] + '/' + back[2] + '?provider=' + provider + '&result=' + encodeURIComponent(result)
+      + (result === 'finish' ? '&code=' + encodeURIComponent(code) : '&next=' + encodeURIComponent(location.origin + location.pathname + location.search + '&told=1')));
+    return;
+  }
   // Walkthru's phone app opens this page in the phone's sign-in sheet, which
   // shares no storage with the app. It comes here first (#start), so this page
   // knows the app's address, then goes on to the company's sign-in. The code

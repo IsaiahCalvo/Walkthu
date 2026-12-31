@@ -280,18 +280,18 @@ describe("Project and Size cells", () => {
 });
 
 describe("Rail rows, as Survey's", () => {
-  it("keeps Documents, its fold, Projects and Templates in one grid 2px apart, as Survey's .nav", () => {
+  it("keeps Documents, its fold, Projects and Templates in one column 2px apart, as Survey's .nav", () => {
     render(<EditorialSidebar section="home" onChange={vi.fn()} walkthroughCount={0} />);
-    const grid = document.querySelector<HTMLElement>("[data-home-nav-rows]")!;
-    for (const cls of ["grid", "grid-cols-[minmax(0,1fr)]", "gap-0.5", "phone:contents"]) expect(grid.className.split(/\s+/)).toContain(cls);
-    const children = Array.from(grid.children);
+    const rows = document.querySelector<HTMLElement>("[data-home-nav-rows]")!;
+    for (const cls of ["flex", "flex-col", "gap-0.5", "phone:contents"]) expect(rows.className.split(/\s+/)).toContain(cls);
+    const children = Array.from(rows.children);
     expect(children[0]!.hasAttribute("data-docs-nav-row")).toBe(true);
-    // The fold sits in the grid, so its -2px can't pull the rows below up.
+    // The fold's -2px takes back its own gap, so the rows round it stay 2px apart when shut.
     expect(children[1]!.hasAttribute("data-docs-nav-fold")).toBe(true);
     expect(children[1]!.className).toContain("-mt-0.5");
-    expect(within(grid).getByRole("button", { name: "Projects" })).toBeTruthy();
-    expect(within(grid).getByRole("button", { name: "Templates" })).toBeTruthy();
+    expect(within(rows).getByRole("button", { name: "Projects" })).toBeTruthy();
+    expect(within(rows).getByRole("button", { name: "Templates" })).toBeTruthy();
     // Survey's 28.8px rows.
-    expect(within(grid).getByRole("button", { name: "Projects" }).className).toContain("h-[28.8px]");
+    expect(within(rows).getByRole("button", { name: "Projects" }).className).toContain("h-[28.8px]");
   });
 });

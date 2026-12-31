@@ -10,6 +10,7 @@
  * Web Animations (jsdom), so the change then lands at once, as before.
  */
 import { EASE_IN, EASE_OUT, MOTION_MS, prefersReducedMotion } from "./motion";
+import { afterExit } from "@/vendor/survey-viewer/src/utils/safariFirstFrames.js";
 
 export const GLIDE_ID = "layout-glide";
 export const FADE_ID = "layout-fade";
@@ -164,7 +165,7 @@ export function playExitGhost(
   fade.onfinish = drop;
   fade.oncancel = drop;
   // A safety net: a tab in the background may never finish the fade.
-  window.setTimeout(drop, duration + 100);
+  afterExit(drop, duration + 100);
   return node;
 }
 

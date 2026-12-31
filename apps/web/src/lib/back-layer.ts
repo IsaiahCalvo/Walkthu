@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { closeTopBackLayer } from "@/vendor/survey-viewer/src/utils/backNavigation.js";
 import { closeTopLightPopover } from "./dismiss-rules";
+import { finishTyping } from "./finish-typing";
 import { usePhoneLayout } from "./phone-layout";
 
 /**
@@ -153,6 +154,9 @@ function onPopState(event: PopStateEvent) {
   liveToken = null;
   if (hasStaleMark(win)) clearStaleMark(win);
   const top = layers[layers.length - 1];
+  // Back takes no focus from a field, so one that saves when you leave it (a
+  // Node's Location) lost its words with the card it stood on.
+  finishTyping();
   top.close();
   sync(win);
 }

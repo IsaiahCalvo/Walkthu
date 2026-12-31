@@ -10,7 +10,6 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { usePickPresence } from "../selection/pick-presence";
 import { useSelectionMode } from "../selection/selection-mode";
 import { registerAreaSelect } from "../selection/area-select-press";
 import { idsOnPageOf } from "../selection/one-page-pick";
@@ -312,7 +311,6 @@ function PinOverlayComponent({
   const activeViewer = useViewerActiveState();
   const ownsActiveViewer =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
-  usePickPresence(overlayState.selectedPinIds, ownsActiveViewer);
   const [, startTransition] = useTransition();
   const trackNodeStep = useTrackNodeStep();
   const [marquee, setMarquee] = useState<{

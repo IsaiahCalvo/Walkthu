@@ -17,6 +17,7 @@ import { useDialogFocus } from "@/lib/dialog-focus";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { ValueSelect } from "@/components/ui/value-select";
 import { Segment } from "../home/settings-controls-primitives";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 export type CategoryMoveMode = "move" | "copy";
 
@@ -131,7 +132,7 @@ export function CategoryDestinationDialog({
         onClick={() => onConfirm(effectiveTemplateId, accept ? undefined : mode)}
         className={buttonClass("primary")}
       >
-        {pending ? `${verb === "Copy" ? "Copying" : verb === "Move" ? "Moving" : "Accepting"}…` : verb}
+        <BusyLabel busy={pending} doing={`${verb === "Copy" ? "Copying" : verb === "Move" ? "Moving" : "Accepting"}…`}>{verb}</BusyLabel>
       </button>
     </>
   );

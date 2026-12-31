@@ -155,9 +155,11 @@
   background: transparent;
 }
 
-/* The caption hangs off the row's start, so the row centres on its controls. */
+/* The caption hangs off the colours, and its room counts as the row centres:
+   Survey's TEXT_ROW_CAPTION_ROOM (responsiveToolbar.js). */
 .chrome-text-caption {
   position: relative;
+  margin-left: 34px;
   display: inline-flex;
   align-items: center;
 }
@@ -166,6 +168,7 @@
   position: absolute;
   right: 100%;
   margin-right: var(--chrome-gap);
+  letter-spacing: -0.01em;
 }
 
 /* The rule between groups in a bar: 16px tall, 8px clear each side. */

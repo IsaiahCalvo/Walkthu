@@ -77,7 +77,7 @@ export function SaveToDriveWindow<Id, Made>({ heading, logo, ask, help, onClose 
         if (event.target === event.currentTarget && !busy) onClose();
       }}
     >
-      <div role="dialog" aria-modal="true" aria-label={heading} data-save-to-drive=""
+      <div role="dialog" aria-modal="true" aria-label={heading} data-save-to-drive="" data-own-glide=""
         className={`${DIALOG_CARD} flex max-h-[calc(100dvh-32px)] max-w-[420px] flex-col`}>
         <div className={`${DIALOG_HEAD} shrink-0`}>
           <p className={`${DIALOG_TITLE} save-drive-title min-w-0`}>{logo}{heading}</p>

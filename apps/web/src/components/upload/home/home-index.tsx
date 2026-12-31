@@ -77,6 +77,7 @@ import { PhoneDetailsSheet } from "./phone-details-sheet";
 import { PANEL_EXIT_MS, useExitPresence } from "@/components/viewer/use-exit-presence";
 import { searchedFor } from "@/components/clear-search";
 import { LOCKED_NO_RENAME, LOCK_OWNER_ONLY, lockedReason } from "@/lib/walkthrough-lock-copy";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 // Loaded only when someone opens it, so the home page stays small.
 const OneDrivePicker = lateWindow(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), "Couldn’t open OneDrive");
@@ -961,7 +962,7 @@ export function HomeIndex({
                   aria-busy={isLoadingMoreWalkthroughs || undefined}
                   className={`ml-auto ${BUTTON}`}
                 >
-                  {isLoadingMoreWalkthroughs ? "Loading..." : "Load more"}
+                  <BusyLabel busy={isLoadingMoreWalkthroughs} doing="Loading…">Load more</BusyLabel>
                 </button>
               ) : null}
             </div>

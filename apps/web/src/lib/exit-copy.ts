@@ -2,6 +2,7 @@
 
 import { useCallback, useLayoutEffect, useRef, type Ref, type RefCallback } from "react";
 import { MOTION_MS, prefersReducedMotion } from "@/lib/motion";
+import { afterExit } from "@/vendor/survey-viewer/src/utils/safariFirstFrames.js";
 
 /**
  * Things leave the way they came (SUITE-RULES Motion; Survey's MotionPresence
@@ -70,7 +71,7 @@ export function playExitCopy(
   } else {
     doc.body.appendChild(copy);
   }
-  window.setTimeout(() => copy.remove(), ms);
+  afterExit(() => copy.remove(), ms);
   return copy;
 }
 

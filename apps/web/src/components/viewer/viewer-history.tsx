@@ -85,6 +85,9 @@ export type ViewerHistoryShow = (
   back: boolean,
 ) => void;
 
+/** Gives what shows a saved step as undone, and with false as it is, while its Undo waits. */
+export type ViewerHistoryShownUndone = (command: AnnotationHistoryCommand<unknown>) => (undone: boolean) => void;
+
 type ViewerHistoryCommand = AnnotationHistoryCommand<ViewerHistoryStep>;
 
 export type ViewerHistoryApi = {
@@ -102,6 +105,8 @@ export type ViewerHistoryApi = {
       ) => AnnotationHistoryCommand<unknown> | null;
       /** Kept on this device with no connection: it does not wait for a save. */
       offline?: boolean;
+      /** Made at once, with no turn in the line of saves. Node and media steps always are. */
+      apart?: boolean;
     },
   ) => void;
   /**
@@ -126,6 +131,7 @@ export type ViewerHistoryApi = {
     beforeReplay?: () => void,
     show?: ViewerHistoryShow,
     beforeWait?: () => void,
+    shownUndone?: ViewerHistoryShownUndone,
   ) => () => void;
   reportBusy: (kind: ViewerHistoryKind, busy: boolean) => void;
 };
@@ -206,6 +212,7 @@ export function ViewerHistoryProvider({
   const beforeReplayRef = useRef(new Map<ViewerHistoryKind, () => void>());
   const showRef = useRef(new Map<ViewerHistoryKind, ViewerHistoryShow>());
   const beforeWaitRef = useRef(new Map<ViewerHistoryKind, () => void>());
+  const shownUndoneRef = useRef(new Map<ViewerHistoryKind, ViewerHistoryShownUndone>());
   const [busyKinds, setBusyKinds] = useState<ReadonlySet<ViewerHistoryKind>>(
     () => new Set(),
   );
@@ -250,6 +257,15 @@ export function ViewerHistoryProvider({
     [],
   );
 
+  const shownUndone = useCallback((command: ViewerHistoryCommand) => {
+    const parts = [...command.undo.parts].reverse();
+    if (!parts.every((part) => shownUndoneRef.current.has(part.kind))) return null;
+    const shows = parts.map((part) => shownUndoneRef.current.get(part.kind)!(part.command));
+    return (undone: boolean) => {
+      for (const showPart of undone ? shows : [...shows].reverse()) showPart(undone);
+    };
+  }, []);
+
   const history = useUndoStack<ViewerHistoryStep>({
     walkthroughId,
     ownsActiveViewer,
@@ -258,6 +274,7 @@ export function ViewerHistoryProvider({
     beforeReplay,
     beforeWait,
     show,
+    shownUndone,
   });
   const { commit: commitStep, beginStep, reconcile: reconcileStack, undo, redo, canUndo, canRedo, busy } = history;
 
@@ -271,6 +288,7 @@ export function ViewerHistoryProvider({
         { walkthroughId: command.walkthroughId, undo: step, redo: step },
         {
           ignoreMutationGate: kind !== "annotation" || options?.offline === true,
+          apart: kind !== "annotation" || options?.apart === true,
           merge: groupId
             ? (top) => {
                 if (top.undo.groupId !== groupId) return null;
@@ -371,11 +389,12 @@ export function ViewerHistoryProvider({
   );
 
   const register = useCallback<ViewerHistoryApi["register"]>(
-    (kind, handler, before, showStep, wait) => {
+    (kind, handler, before, showStep, wait, undoneStep) => {
       handlersRef.current.set(kind, handler);
       if (before) beforeReplayRef.current.set(kind, before);
       if (showStep) showRef.current.set(kind, showStep);
       if (wait) beforeWaitRef.current.set(kind, wait);
+      if (undoneStep) shownUndoneRef.current.set(kind, undoneStep);
       return () => {
         if (handlersRef.current.get(kind) === handler) {
           handlersRef.current.delete(kind);
@@ -385,6 +404,7 @@ export function ViewerHistoryProvider({
         }
         if (showStep && showRef.current.get(kind) === showStep) showRef.current.delete(kind);
         if (wait && beforeWaitRef.current.get(kind) === wait) beforeWaitRef.current.delete(kind);
+        if (undoneStep && shownUndoneRef.current.get(kind) === undoneStep) shownUndoneRef.current.delete(kind);
       };
     },
     [],

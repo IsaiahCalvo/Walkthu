@@ -38,6 +38,22 @@ describe("the back gesture closes the top layer first (Survey's useBackLayer)", 
     expect(backLayerCount()).toBe(0);
   });
 
+  it("ends the typing first, so a field that saves when you leave it keeps its words", async () => {
+    const field = document.body.appendChild(document.createElement("input"));
+    const saved = vi.fn();
+    field.addEventListener("blur", () => saved(field.value));
+    const remove: () => void = pushBackLayer(() => {
+      expect(saved).toHaveBeenCalledWith("Lobby");
+      field.remove();
+      remove();
+    });
+    field.focus();
+    field.value = "Lobby";
+    await back();
+    expect(saved).toHaveBeenCalledTimes(1);
+    expect(backLayerCount()).toBe(0);
+  });
+
   it("keeps a layer whose close refuses (busy), so the next back asks it again", async () => {
     let busy = true;
     const asked = vi.fn();

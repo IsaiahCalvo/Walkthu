@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
-import { registerKeyboardPan, releaseKeyboardRoom, revealAboveKeyboard, revealFocusedField, visibleBottomPx } from "./keyboard-reveal";
+import { hangOnPlan, registerKeyboardPan, releaseKeyboardRoom, revealAboveKeyboard, revealFocusedField, visibleBottomPx } from "./keyboard-reveal";
 
 function scroller(scrollHeight: number, clientHeight: number): HTMLDivElement {
   const el = document.createElement("div");
@@ -134,6 +134,26 @@ describe("keyboard room", () => {
     expect(pans).toEqual([]);
     unregister();
     plan.remove();
+  });
+});
+
+describe("a box drawn on body that hangs on the plan", () => {
+  it("lifts the plan it hangs on, not itself", () => {
+    const plan = document.createElement("div");
+    plan.setAttribute("data-keyboard-room", "");
+    const handle = plan.appendChild(document.createElement("button"));
+    const box = document.createElement("span");
+    const input = box.appendChild(field(420, 448));
+    document.body.append(plan, box);
+    const unhang = hangOnPlan(box, handle);
+    revealAboveKeyboard(input, { win: win(667, 407) });
+    expect(plan.style.transform).toBe(`translateY(-${448 + 16 - 407}px)`);
+    releaseKeyboardRoom(document);
+    expect(plan.style.transform).toBe("");
+    unhang();
+    expect(revealAboveKeyboard(input, { win: win(667, 407) })).toBe(0);
+    plan.remove();
+    box.remove();
   });
 });
 
@@ -424,6 +444,33 @@ describe("revealFocusedField", () => {
     expect(card.style.translate).toBe("");
     vi.unstubAllGlobals();
     card.remove();
+  });
+
+  it("brings the button that finishes a field out from under the window's foot (Document access, KAL-1018)", async () => {
+    vi.stubGlobal("innerHeight", 667);
+    vi.stubGlobal("visualViewport", { height: 407, offsetTop: 0 });
+    const at = (top: number, bottom: number) => () => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top, toJSON() {} }) as DOMRect;
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.getBoundingClientRect = at(67, 625);
+    const list = scroller(500, 450);
+    list.getBoundingClientRect = at(121, 571);
+    const group = document.createElement("div");
+    group.setAttribute("data-keyboard-reveal-target", "");
+    group.getBoundingClientRect = at(398, 582);
+    const password = field(502, 546);
+    group.appendChild(password);
+    list.appendChild(group);
+    dialog.appendChild(list);
+    document.body.appendChild(dialog);
+    password.focus();
+    revealFocusedField();
+    // The group's button ends 11px under the list's foot: up by that and 8 more.
+    await vi.waitFor(() => expect(list.scrollTop).toBe(19));
+    expect(dialog.style.translate).toBe("0 -226px");
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    dialog.remove();
   });
 
   it("never raises a Node's pop-up so far that its field goes behind the bars (KAL-1018)", () => {

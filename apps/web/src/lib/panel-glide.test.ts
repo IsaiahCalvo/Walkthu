@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installFakeAnimations, setReducedMotion } from "@/test/fake-animations";
 import { EASE_OUT, MOTION_MS } from "./motion";
 import { PANEL_GLIDE_ID, beginPanelGlide, glidePanelChange, parseInset } from "./panel-glide";
@@ -117,6 +117,18 @@ describe("a side panel takes room in one glide", () => {
       room = 320;
     });
     expect(column.style.overflowClipMargin).toBe("320px");
+  });
+
+  it("stops the column clipping where the browser has no clip margin (Safari)", () => {
+    vi.stubGlobal("CSS", { supports: () => false });
+    const column = el({ "data-panel-glide-host": "" });
+    placed(el({ "data-panel-glide": "move" }, column), () => ({ left: 56 + room, top: 12, width: 40, height: 140 }));
+    glidePanelChange(scope, () => {
+      room = 320;
+    });
+    expect(column.style.overflow).toBe("visible");
+    expect(column.style.overflowClipMargin ?? "").toBe("");
+    vi.unstubAllGlobals();
   });
 
   it("does not glide a thing that just appeared or went away", () => {

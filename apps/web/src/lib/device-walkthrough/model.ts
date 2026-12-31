@@ -318,6 +318,20 @@ export function applyAnnotationMutation(
   };
 }
 
+/** What the file holds now of the marks a change names: the change is in it already. */
+export function annotationMutationInFile(file: DeviceWalkthrough, input: unknown): AnnotationMutationResult {
+  const mutation = normalizeAnnotationMutation(input);
+  if (!mutation.ok) return mutation;
+  const marks = new Map(file.annotations.map((mark) => [mark.id, mark]));
+  return parseAnnotationMutationResult(mutation.value, {
+    mutationId: mutation.value.mutationId,
+    annotations: mutation.value.operations.flatMap(({ annotationId }) => {
+      const mark = marks.get(annotationId);
+      return mark ? [rowOf(mark)] : [];
+    }),
+  });
+}
+
 function rowOf(mark: DeviceAnnotation) {
   return {
     id: mark.id,

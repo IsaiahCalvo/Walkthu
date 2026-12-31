@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { PhoneSheet } from "@/components/phone-sheet";
 import { buttonClass } from "@/components/dialog-look";
 import { MOTION_MS, prefersReducedMotion } from "@/lib/motion";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
+import { afterExit } from "@/vendor/survey-viewer/src/utils/safariFirstFrames.js";
 
 export const NOTHING_TO_SAVE_REASON = "Nothing to save yet. Change the look first.";
 
@@ -44,9 +46,9 @@ export function NodeLookSheet({
   const [open, setOpen] = useState(true);
   const [saveHint, setSaveHint] = useState(false);
   const leaving = useRef(false);
-  const timer = useRef<number | null>(null);
+  const callOff = useRef<(() => void) | null>(null);
   useEffect(() => () => {
-    if (timer.current !== null) window.clearTimeout(timer.current);
+    callOff.current?.();
   }, []);
   // Slide out first, then let the panel act (and unmount the sheet).
   const leave = useCallback((then: () => void) => {
@@ -57,7 +59,7 @@ export function NodeLookSheet({
       then();
       return;
     }
-    timer.current = window.setTimeout(then, MOTION_MS.panel);
+    callOff.current = afterExit(then, MOTION_MS.panel);
   }, []);
   const close = useCallback(() => leave(onClose), [leave, onClose]);
 
@@ -104,7 +106,7 @@ export function NodeLookSheet({
             : undefined
         }
       >
-        {pending ? "Saving…" : "Save"}
+        <BusyLabel busy={pending} doing="Saving…">Save</BusyLabel>
       </button>
     </>
   );
