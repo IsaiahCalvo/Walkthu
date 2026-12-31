@@ -27,6 +27,7 @@
 import { Fragment, useCallback, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { importedLineLabels, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { createPortal } from "react-dom";
+import { overThePage } from "@/lib/over-the-page";
 import { useWheelThrough } from "@/lib/wheel-through";
 import { watchLightPopover } from "@/vendor/survey-viewer/src/components/dismissRules";
 import { ColourCluster, EndingsCard, LineEndsSample, PillChevron, type ColourChange, type ColourChangeMeta } from "../markup-style-controls";
@@ -41,7 +42,7 @@ import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
 import { standingParts } from "@/lib/standing-parts";
 import { followFrames, onCameraMove } from "@/lib/follow-frames";
-import { besideSidePanels, occludedViewerBounds, pinnedToolsRect, placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
+import { besideSidePanels, leastOverDockedPanel, occludedViewerBounds, pinnedToolsRect, placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { phoneFootInset } from "@/lib/phone-foot-inset";
 import { DOCKED_BAR_GAP, dockedBarPosition, isSelectionBarDocked, useSelectionBarDocked } from "@/vendor/survey-viewer/src/utils/selectionBarDock";
@@ -51,6 +52,7 @@ import { getMoveModifierHeld } from "./move-modifier";
 import {
   computeSelectionQuickBarPosition,
   fitSelectionQuickBar,
+  leastOverPanel,
   overTheRails,
   selectionKeepOut,
   stepFontSize,
@@ -391,7 +393,11 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         const width = bar.offsetWidth;
         const height = bar.offsetHeight;
         const beside = phoneRef.current ? area : besideSidePanels(area, width + 2 * MARGIN_PX);
-        const bounds = phoneRef.current ? area : overTheRails(beside, width + 2 * MARGIN_PX, window.innerWidth);
+        // Too wide for the room beside a panel, it lies over as little of the
+        // panel as it can (as Survey's): over the middle it hid the page buttons.
+        const needed = width + 2 * MARGIN_PX + 1;
+        const bounds = phoneRef.current || room >= width ? beside
+          : overTheRails(leastOverDockedPanel(leastOverPanel(area, clearArea, needed), needed, window.innerWidth), needed - 1, window.innerWidth);
         const bare = parts.filter((part) => !isResizeGrabber(part));
         const rect = keepGrabberRoom(protectedSelection(target, area, parts),
           bare.length < parts.length ? protectedSelection(target, area, bare) : null, grabberRoom, getMoveModifierHeld());
@@ -812,7 +818,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
             </Fragment>
           ))}
         </div>,
-        document.body,
+        overThePage(),
       )}
       {measureOpen && shown && place && measure && onMeasure ? (
         <MeasurementCard barRef={barRef} place={place} measure={measure} onPatch={onMeasure} onClose={closeMeasure} />

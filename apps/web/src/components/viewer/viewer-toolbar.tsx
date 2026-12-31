@@ -1428,7 +1428,9 @@ export function ViewerToolbar({
       // Survey's phone header (markup-chrome.css).
       data-tools-in-rail={toolsInRail ? "" : undefined}
       // mobile-pdf-header: Survey's own cards (RailFlyout.jsx) stay below it.
-      className={`viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]${activeViewer.isActive ? " mobile-pdf-header" : ""}`}
+      // While Share is open the bar is over a picked mark's own bar (100): the
+      // menu hangs in here, and that bar lay across its rows.
+      className={`viewer-toolbar-bar relative z-[95] has-[[data-rail-menu]]:z-[101] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]${activeViewer.isActive ? " mobile-pdf-header" : ""}`}
     >
       {/* On a computer use-tool-row-place.ts holds the tools where they are when
           the set of tools changes or the recording buttons come and go. */}

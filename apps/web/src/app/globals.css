@@ -563,6 +563,13 @@ html[data-theme="light"] {
    canvas's overflow-auto becomes the only scroll surface. Without this the
    flex height chain falls through (intrinsic content size wins) and the
    browser ends up scrolling the document instead of the canvas. */
+/* The bars, rails and words are in px, as Survey's. Tailwind's own steps are in
+   rem: with bigger letters set in the browser only the boxes grew, and pushed
+   buttons out of their bars. The browser's zoom makes everything bigger. */
+html {
+  font-size: 16px;
+}
+
 html,
 body {
   height: 100%;

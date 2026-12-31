@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { overThePage } from "@/lib/over-the-page";
 import { ACTION_GLYPHS } from "@/components/ui/action-icons";
 import { followFrames, onCameraMove } from "@/lib/follow-frames";
 import { occludedViewerBounds, offPinnedTools } from "@/lib/keep-on-screen";
@@ -249,6 +250,6 @@ export function TextSelectionQuickMenu({
         </svg>
       </button>
     </div>,
-    document.body,
+    overThePage(),
   );
 }

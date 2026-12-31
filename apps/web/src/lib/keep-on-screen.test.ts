@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { tidyCanvasMenu, type CanvasMenuItem } from "@/components/viewer/canvas-context-menu";
-import { besideRightPanel, besideSidePanels, keepOnScreenFit, occlusionInsets, placeHangingPopover, placeMenuAtPoint, placeSubmenu } from "./keep-on-screen";
+import { besideRightPanel, besideSidePanels, keepOnScreenFit, leastOverDockedPanel, occlusionInsets, placeHangingPopover, placeMenuAtPoint, placeSubmenu } from "./keep-on-screen";
 
 const viewport = { width: 1280, height: 600 };
 const noop = () => undefined;
@@ -177,5 +177,20 @@ describe("besideSidePanels", () => {
     layer.removeAttribute("data-tab-behind");
     expect(besideSidePanels(area, 300)).toEqual({ ...area, right: 1120 });
     layer.remove();
+  });
+});
+
+describe("leastOverDockedPanel", () => {
+  const area = { left: 368, top: 69, right: 872, bottom: 760 };
+
+  it("lies over the panel by no more than it is short", () => {
+    expect(leastOverDockedPanel(area, 547, 920)).toEqual({ ...area, left: 325 });
+    expect(leastOverDockedPanel({ ...area, left: 48, right: 552 }, 547, 920)).toEqual({ ...area, left: 48, right: 595 });
+  });
+
+  it("leaves the area alone with room enough, or with only the rails beside it", () => {
+    expect(leastOverDockedPanel(area, 500, 920)).toEqual(area);
+    const rails = { ...area, left: 48, right: 542 };
+    expect(leastOverDockedPanel(rails, 547, 590)).toEqual(rails);
   });
 });

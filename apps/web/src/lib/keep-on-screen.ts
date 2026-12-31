@@ -297,3 +297,20 @@ export function besideSidePanels(area: Box, width: number): Box {
   const clear = { ...area, left: area.left + left, right: area.right - right };
   return clear.right - clear.left < width ? area : clear;
 }
+
+/** Deeper than a rail: a side panel stands there and has made the page area narrower. */
+const DOCKED_PANEL_MIN = 120;
+
+/**
+ * `area`, let out just far enough over the side panel standing beside it for
+ * something `width` wide. Any further and it hid the panel's own buttons.
+ */
+export function leastOverDockedPanel(area: Box, width: number, windowWidth: number): Box {
+  const short = width - (area.right - area.left);
+  if (short <= 0) return area;
+  const left = area.left;
+  const right = windowWidth - area.right;
+  if (left >= right && left > DOCKED_PANEL_MIN && short <= left) return { ...area, left: left - short };
+  if (right > left && right > DOCKED_PANEL_MIN && short <= right) return { ...area, right: area.right + short };
+  return area;
+}
