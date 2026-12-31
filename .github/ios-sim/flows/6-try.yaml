@@ -18,6 +18,7 @@ name: 6-try
     when:
       notVisible: "Pan"
     commands:
+      - evalScript: ${output.safari = true}
       - openLink: http://127.0.0.1:4173/try
       # Safari's own one-time tip covers the page.
       - extendedWaitUntil:
@@ -100,3 +101,35 @@ name: 6-try
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 6-keyboard-down
+# Words still being typed as the app goes behind, where the phone then ends its
+# page to save memory: they are on the page that comes back.
+- runFlow:
+    when:
+      true: ${!output.safari}
+    commands:
+      - tapOn: "Text"
+      - tapOn:
+          point: 55%,35%
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - inputText: "Kept when away"
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - runScript:
+          file: switch.js
+          env:
+            SWITCH: end-web-view
+      - launchApp:
+          appId: host.exp.Exponent
+          stopApp: false
+      - extendedWaitUntil:
+          visible: "Pan"
+          timeout: 90000
+      - waitForAnimationToEnd:
+          timeout: 8000
+      - takeScreenshot: 6-words-kept
+      - runScript:
+          file: switch.js
+          env:
+            SWITCH: words-kept

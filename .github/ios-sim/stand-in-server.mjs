@@ -299,6 +299,17 @@ const switches = {
     must(last.pageMoved === 0, `the whole app moved: ${JSON.stringify(last)}`);
     must(!ANDROID || last.pageShrank === 0, `the keyboard made the app shorter: ${JSON.stringify(last)}`);
   },
+  // Words still being typed as the phone app went away and the phone ended its
+  // page: the page that came back has them.
+  "words-kept"() {
+    const words = measured("words");
+    const typed = words.find((line) => line.now.includes("Kept when away"));
+    must(typed, `the words never reached the page: ${JSON.stringify(words)}`);
+    const again = measured("start").findLast((line) => line.n > typed.n);
+    must(again, "the page was never ended");
+    const last = words.findLast((line) => line.n > again.n);
+    must(last?.now.split("Kept when away").length === 2, `not there once: ${JSON.stringify(words)}`);
+  },
   // A PDF opened again shows its page, where it was the first time.
   "same-page-again"() {
     const pages = measured("page").filter((line) => line.ink > 0);

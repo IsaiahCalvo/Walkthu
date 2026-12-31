@@ -98,3 +98,31 @@ name: 5-try
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 5-keyboard-down
+# Words still being typed as the app goes behind, where the phone then ends its
+# page to save memory: they are on the page that comes back.
+- tapOn: "Text"
+- tapOn:
+    point: 55%,35%
+- waitForAnimationToEnd:
+    timeout: 5000
+- inputText: "Kept when away"
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: end-web-view
+- launchApp:
+    appId: ${APP_ID}
+    stopApp: false
+- extendedWaitUntil:
+    visible: "Pan"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 5-words-kept
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: words-kept
