@@ -8,7 +8,7 @@ import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { LIBRARY_KIND, LIBRARY_SCOPE, LIBRARY_WORDS, libraryOutline, manageRefusal, type LibraryEntry, type LibraryScope } from "@/vendor/survey-home/library/libraryModel.js";
 import { failureReason } from "@/vendor/survey-home/failureWords.js";
 import { libraryStatusLine, libraryStoreFor, type LibraryChange, type LibraryState } from "@/vendor/survey-home/library/libraryStore.js";
-import { FIELD, ICON_BUTTON, LABEL, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_COUNT, PAGE_HEAD_TITLE, PAGE_TITLE, buttonClass } from "./home-control-classes";
+import { FIELD, ICON_BUTTON, LABEL, PAGE_CARD, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_COUNT, PAGE_HEAD_TITLE, PAGE_TITLE, buttonClass } from "./home-control-classes";
 import { CountWords } from "./count-words";
 import { HomeEmptyState } from "./home-empty-state";
 import { HomeIcon } from "./home-icons";
