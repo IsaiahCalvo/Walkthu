@@ -241,7 +241,6 @@ export function PopupMediaTabPanel({
         ) : null}
         <MediaCarousel
           items={nodeMedia}
-          thumbSize="compact"
           pendingUploads={pendingMediaUploads}
           onItemClick={onOpenLightbox}
           onDeleted={onMediaDeleted}

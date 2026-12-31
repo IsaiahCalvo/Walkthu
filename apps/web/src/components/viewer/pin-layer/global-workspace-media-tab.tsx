@@ -211,7 +211,6 @@ export function GlobalWorkspaceMediaTab({
             ) : null}
             <MediaCarousel
               items={visibleGlobalMedia}
-              thumbSize="full"
               pendingUploads={pendingMediaUploads}
               onItemClick={(index) => setMediaLightboxIndex(index)}
               onDeleted={(mediaId) => {

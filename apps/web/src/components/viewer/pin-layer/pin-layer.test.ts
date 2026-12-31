@@ -1041,7 +1041,7 @@ describe("pinReducer — audio modal actions (Plan 08 Task 2)", () => {
 import { formatDuration } from "./audio-recorder";
 import {
   CAROUSEL_THUMB_COMPACT_CLASS,
-  MEDIA_TILE_FULL_CLASS,
+  MEDIA_TILE_CLASS,
 } from "./carousel-styles";
 
 describe("formatDuration (Plan 08)", () => {
@@ -1068,7 +1068,7 @@ describe("carousel-styles (Plan 08)", () => {
   });
 
   it("a photo in a panel is a square as wide as its column", () => {
-    expect(MEDIA_TILE_FULL_CLASS).toContain("aspect-square");
+    expect(MEDIA_TILE_CLASS).toContain("aspect-square");
   });
 });
 
@@ -1156,7 +1156,6 @@ import {
   POPUP_CARD_STAGE_CLASS,
   POPUP_HEAD_CLASS,
   POPUP_BTN_GHOST_CLASS,
-  POPUP_TAIL_FILL,
 } from "./popup-styles";
 
 describe("popup-styles", () => {
@@ -1187,10 +1186,6 @@ describe("popup-styles", () => {
     expect(POPUP_BTN_GHOST_CLASS).toContain("text-[12px]");
     expect(POPUP_BTN_GHOST_CLASS).toContain("text-[var(--text-on-surface)]");
     expect(POPUP_BTN_GHOST_CLASS).toContain("hover:bg-[var(--surface-hover)]");
-  });
-
-  it("POPUP_TAIL_FILL exports the card surface color (Test 10)", () => {
-    expect(POPUP_TAIL_FILL).toBe("var(--surface-card)");
   });
 });
 

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { MEDIA_TILE_COMPACT_CLASS, MEDIA_TILE_FULL_CLASS } from "./carousel-styles";
+import { MEDIA_TILE_CLASS, MEDIA_TILE_FAILED_CLASS } from "./carousel-styles";
 import { deleteMediaAction } from "@/app/actions/media-actions";
 import { useRecordMediaDelete } from "./use-media-history";
 import { orUnreachable } from "@/lib/server-reach";
@@ -12,7 +12,6 @@ import type { PendingMediaUpload } from "./pin-state";
 
 export type MediaCarouselProps = {
   items: MediaRecord[];
-  thumbSize: "compact" | "full";
   onDeleted?: (id: string) => void;
   onItemClick?: (index: number) => void;
   /** Files on their way up, shown as tiles after the saved ones. */
@@ -28,7 +27,6 @@ export type MediaCarouselProps = {
  */
 export function MediaCarousel({
   items,
-  thumbSize,
   onDeleted,
   onItemClick,
   pendingUploads = [],
@@ -44,8 +42,6 @@ export function MediaCarousel({
   );
   const [, startDelete] = useTransition();
   const recordMediaDelete = useRecordMediaDelete();
-  const compact = thumbSize === "compact";
-  const thumbClass = compact ? MEDIA_TILE_COMPACT_CLASS : MEDIA_TILE_FULL_CLASS;
 
   // A file just added comes into sight, even under a long list of photos.
   const lastPendingRef = useRef<HTMLLIElement>(null);
@@ -82,18 +78,18 @@ export function MediaCarousel({
   }
 
   return (
-    <div data-testid="media-carousel" className="w-full">
+    <div data-testid="media-carousel" className="w-full self-start">
       {deleteError ? (
         <p role="alert" className="mb-2 text-center text-[11px] leading-tight text-[var(--danger-text)]">
           {deleteError}
         </p>
       ) : null}
-      <ul className={compact ? "flex flex-wrap justify-center gap-2" : "grid grid-cols-3 gap-2"}>
+      <ul className="grid grid-cols-3 gap-2">
         {visibleItems.map((item) => (
           <li key={item.id} className="min-w-0">
             <RealMediaSlide
               item={item}
-              thumbClass={thumbClass}
+              thumbClass={MEDIA_TILE_CLASS}
               safeIndex={items.indexOf(item)}
               onItemClick={onItemClick}
               onDelete={isReadonly ? undefined : () => deleteRecord(item)}
@@ -113,11 +109,11 @@ export function MediaCarousel({
               key={entry.localId}
               ref={at === pendingCount - 1 ? lastPendingRef : undefined}
               // The reason a file failed needs a whole row to read.
-              className={entry.status === "error" ? (compact ? "w-full" : "col-span-full") : "min-w-0"}
+              className={entry.status === "error" ? "col-span-full" : "min-w-0"}
             >
               <PendingMediaSlide
                 entry={entry}
-                thumbClass={entry.status === "error" ? MEDIA_TILE_COMPACT_CLASS : thumbClass}
+                thumbClass={entry.status === "error" ? MEDIA_TILE_FAILED_CLASS : MEDIA_TILE_CLASS}
                 savedUrl={saved?.signedUrl}
                 savedOnNode={saved?.node_id !== null}
                 onRetry={onRetryUpload}

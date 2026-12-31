@@ -8,10 +8,11 @@ export const CAROUSEL_VIEWPORT_CLASS =
 export const CAROUSEL_THUMB_COMPACT_CLASS =
   "h-[56px] w-[56px] rounded-md object-cover bg-[var(--surface-section)]";
 
-/** A photo or video in the Node pop-up, and in a panel's three to a row. */
-export const MEDIA_TILE_COMPACT_CLASS =
+/** A file that failed: a small tile, with its reason beside it. */
+export const MEDIA_TILE_FAILED_CLASS =
   "h-[72px] w-[72px] rounded-md object-cover bg-[var(--surface-section)]";
-export const MEDIA_TILE_FULL_CLASS =
+/** A photo or video, three to a row in the Node pop-up and in the panels. */
+export const MEDIA_TILE_CLASS =
   "aspect-square h-auto w-full rounded-md object-cover bg-[var(--surface-section)]";
 
 export const CAROUSEL_CHEVRON_CLASS =
