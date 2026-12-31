@@ -1,4 +1,5 @@
 import { createNodeAction } from "@/app/actions/node-actions";
+import { sendWaitingBookmarks } from "@/components/viewer/bookmarks/bookmarks-store";
 import { sendFormValues } from "@/components/viewer/form-fields/form-values-store";
 import { getLayersSnapshot, layersWaiting, startLayers } from "@/components/viewer/layers/layers-store";
 import { getCommentsSnapshot, keepComments, startComments, stopComments } from "@/components/viewer/comments/comments-store";
@@ -151,6 +152,7 @@ export async function sendWaiting(walkthroughId: string): Promise<number> {
     await flushPendingRecordings(walkthroughId);
     if (layersWaiting(walkthroughId)) startLayers(walkthroughId);
     await sendFormValues(walkthroughId);
+    await sendWaitingBookmarks(walkthroughId);
     if (commentsWait(walkthroughId)) await sendComments(walkthroughId);
   }
   const left = await countUnsent(walkthroughId);

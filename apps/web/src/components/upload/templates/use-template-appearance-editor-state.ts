@@ -46,6 +46,9 @@ export function useTemplateAppearanceEditorState({
   setAppearancePatches,
   takeLookDraft,
 }: UseTemplateAppearanceEditorStateOptions) {
+  // The Category the fields below hold. Until they hold the picked one they are
+  // the last one's (or the defaults), and saving them would write over its look.
+  const [loadedTypeId, setLoadedTypeId] = useState<string | null>(null);
   const [ringColor, setRingColor] = useState("#e07a5e");
   const [fillColor, setFillColor] = useState("#ffffff");
   const [textColor, setTextColor] = useState("");
@@ -109,6 +112,7 @@ export function useTemplateAppearanceEditorState({
     if (!selectedType) return;
     return deferStateSync(() => {
       const nextState = takeLookDraft?.(selectedType.id) ?? editorStateFromNodeType(selectedType);
+      setLoadedTypeId(selectedType.id);
       setRingColor(nextState.ringColor);
       setFillColor(nextState.fillColor);
       setTextColor(nextState.textColor);
@@ -124,6 +128,7 @@ export function useTemplateAppearanceEditorState({
   }, [selectedType?.id]);
 
   const isAppearanceDirty = useMemo(() => {
+    if (selectedType?.id !== loadedTypeId) return false;
     // An icon with no ring clears the colours on screen by itself (the
     // effect above); that is not an edit, so it never asks to be saved.
     const base = selectedType && iconOnlyMode ? editorStateFromNodeType(selectedType) : null;
@@ -143,6 +148,7 @@ export function useTemplateAppearanceEditorState({
     });
   }, [
     selectedType,
+    loadedTypeId,
     ringColor,
     fillColor,
     textColor,

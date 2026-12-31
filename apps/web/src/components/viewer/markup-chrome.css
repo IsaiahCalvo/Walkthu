@@ -1214,17 +1214,18 @@
   }
 
   /* Keep the visual colour circle small inside the 44x44 interactive hit box
-     and paint the chosen ring around the circle rather than the outer button. */
-  .quick-style__dot.hero-swatch {
+     and paint the chosen ring around the circle rather than the outer button.
+     A phone's strip has 22px buttons, so it keeps Survey's own swatch. */
+  .quick-style__dot.hero-swatch:not([data-phone-strip] *) {
     border: 0 !important;
   }
 
-  .quick-style__dot.hero-swatch .quick-style__dot-fill.hero-swatch__fill {
+  .quick-style__dot.hero-swatch .quick-style__dot-fill.hero-swatch__fill:not([data-phone-strip] *) {
     width: 20px !important;
     height: 20px !important;
   }
 
-  .quick-style__dot.hero-swatch[data-selected="true"] .quick-style__dot-fill.hero-swatch__fill {
+  .quick-style__dot.hero-swatch[data-selected="true"] .quick-style__dot-fill.hero-swatch__fill:not([data-phone-strip] *) {
     transform: none;
     box-shadow:
       0 0 0 2px var(--quick-style-gap, var(--bg-chrome)),

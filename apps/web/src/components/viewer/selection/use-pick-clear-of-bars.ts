@@ -4,8 +4,8 @@ import { phoneFootInset } from "@/lib/phone-foot-inset";
 import { isPhoneLayout } from "@/lib/phone-layout";
 import { PICK_CLEAR_WAIT_MS, boxRound, scrollToClear } from "@/vendor/survey-viewer/src/utils/pickClearOfBars.js";
 import { startPageGlide } from "@/vendor/survey-viewer/src/utils/pageScrollGlide.js";
+import { DOCKED_BAR_GAP } from "@/vendor/survey-viewer/src/utils/selectionBarDock";
 import { selectionParts, toolbarSelection } from "./clear-menu-placement";
-import { QUICK_BAR_MARGIN_PX } from "./quick-bar-margin";
 
 /** As `--motion-panel`. */
 const GLIDE_MS = 200;
@@ -26,7 +26,7 @@ export function pickClearScroll(bar: HTMLElement, frame: Element) {
     .filter((rect) => rect.width > 0 || rect.height > 0);
   const area = occludedViewerBounds(frame);
   // Where the bar stands, or will: a mark wholly under it has none yet.
-  const bottom = area.bottom - phoneFootInset() - QUICK_BAR_MARGIN_PX - bar.offsetHeight;
+  const bottom = area.bottom - phoneFootInset() - DOCKED_BAR_GAP - bar.offsetHeight;
   return scrollToClear(boxRound(rects), { ...area, bottom });
 }
 

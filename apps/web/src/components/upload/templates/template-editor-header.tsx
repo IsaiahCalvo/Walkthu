@@ -2,7 +2,6 @@ import { useRef, useState, type CSSProperties } from "react";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { MAX_TEMPLATE_DESCRIPTION_LENGTH, SharedBadge } from "./template-navigation";
-import { categoryCountLabel } from "./template-panel-model";
 
 type TemplateEditorHeaderProps = {
   template: TemplateRecord;
@@ -95,7 +94,7 @@ export function TemplateEditorHeader({
               className={`block w-auto max-w-full origin-left bg-transparent p-0 pb-[2px] font-bold leading-[1.2] focus:outline-none ${phone ? "text-[18px]! tracking-[-0.4px]" : "text-[22px] tracking-[-0.6px]"}`}
               style={
                 {
-                  borderBottom: `1px solid ${shownHint ? "var(--destructive)" : "var(--accent)"}`,
+                  borderBottom: `1px solid ${shownHint ? "var(--destructive)" : "var(--ink-muted)"}`,
                   color: "var(--ink)",
                   fieldSizing: "content",
                   minWidth: "1ch",
@@ -143,14 +142,6 @@ export function TemplateEditorHeader({
           </p>
         ) : null}
       </div>
-      {phone ? null : (
-        <div
-          className="shrink-0 pt-1 text-right text-[11px] font-medium tabular-nums"
-          style={{ color: "var(--ink-soft)" }}
-        >
-          <div>{categoryCountLabel(template.nodeTypes.length)}</div>
-        </div>
-      )}
     </div>
   );
 }
@@ -199,7 +190,7 @@ function DescriptionField({
         onBlur={() => finish(true)}
         // As tall as the words it stands in for, so nothing under it moves.
         className="mt-1 block w-full min-w-0 bg-transparent p-0 pb-[2px] text-[12px] leading-[1.5] outline-none placeholder:text-[var(--ink-quiet)] pointer-coarse:h-[44px] phone:h-[44px] phone:text-[16px]"
-        style={{ color: "var(--ink)", borderBottom: "1px solid var(--accent)" }}
+        style={{ color: "var(--ink)", borderBottom: "1px solid var(--ink-muted)" }}
       />
     );
   }

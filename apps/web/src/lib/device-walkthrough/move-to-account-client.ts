@@ -5,6 +5,7 @@ import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
 import { saveAnnotationLayersAction } from "@/app/actions/annotation-layer-actions";
 import { commitImportedPdfAnnotationEditsAction } from "@/app/actions/imported-pdf-annotation-actions";
 import { savePageOrderAction } from "@/app/actions/page-order-actions";
+import { handOverBookmarks } from "@/components/viewer/bookmarks/bookmarks-store";
 import { handOverFormValues, sendFormValues } from "@/components/viewer/form-fields/form-values-store";
 import { planLimitWords } from "@/lib/purchase-ui";
 import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
@@ -38,7 +39,11 @@ export function accountMoveDeps(onUploadProgress?: (fraction: number) => void): 
     readBytes: (id) => readDeviceWalkthroughBytes(id),
     saveProgress: async (id, move) =>
       (await updateDeviceWalkthrough(id, (file) => ({ file: { ...file, move }, result: true }))) === true,
-    remove: (id) => removeDeviceWalkthrough(id),
+    remove: async (id) => {
+      const move = (await readDeviceWalkthrough(id))?.move;
+      if (move) await handOverBookmarks(id, move);
+      return removeDeviceWalkthrough(id);
+    },
     newId: () => crypto.randomUUID(),
   };
 }

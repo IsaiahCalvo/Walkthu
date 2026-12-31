@@ -108,7 +108,8 @@ export const PAGE_HEAD_ACTIONS = "ml-auto flex min-w-0 items-center gap-1.5 [@me
 /** Both the loading and loaded Documents headers reserve the same rows. */
 /** A phone's second header row, the same on every Home page: the search
  * field and the page's coral button on one line, a line under it. */
-export const PHONE_HEAD = "phone:flex-col phone:items-stretch phone:gap-3 phone:px-3 phone:pt-3 phone:pb-[14px] phone:border-b phone:border-[var(--rule)]";
+/** With no row of its own (an empty page) it keeps no room for one, as Survey. */
+export const PHONE_HEAD = "phone:flex-col phone:items-stretch phone:gap-3 phone:px-3 phone:pt-3 phone:not-has-[>:not([hidden])]:pt-0! phone:pb-[14px] phone:border-b phone:border-[var(--rule)]";
 export const PHONE_HEAD_ACTIONS = "phone:ml-0 phone:gap-2";
 /** A button in that row: painted 28px like the field beside it, with 8px
  * more to touch above and below. */

@@ -5,16 +5,11 @@ import { MediaFileInput } from "./media-file-input";
 import { useMediaDrop } from "./use-media-drop";
 import { useIsReadonly } from "../viewer-mode";
 import { useCallback, useEffect, useMemo, useState, type Dispatch } from "react";
-import {
-  FloatingPortal,
-  FloatingArrow,
-} from "@floating-ui/react";
+import { FloatingPortal } from "@floating-ui/react";
 import {
   POPUP_CARD_CLASS,
   POPUP_CARD_STAGE_CLASS,
   POPUP_BODY_CLASS,
-  POPUP_TAIL_FILL,
-  POPUP_TAIL_STROKE,
 } from "./popup-styles";
 import { PopupHeader } from "./popup-header";
 import { NodeTypePicker } from "./node-type-picker";
@@ -269,11 +264,9 @@ export function Popup({
   const hasNotes = !isNotesEmpty(recentNoteText ?? notes?.text ?? null);
   const stage = computeStage({ hasMedia, hasAudio, hasNotes, activeTab });
   const {
-    context,
     floatingStyles,
     portalRoot,
     popupScale,
-    setArrowElement,
     setFloatingRef,
     transformOrigin,
   } = usePopupFloatingPosition({ pinElement, zoom, stage });
@@ -296,6 +289,8 @@ export function Popup({
   usePopupKeyboardFocus(card, node.id, pinElement);
   // In a card cut to its room, the tab just pressed opens below the cut: bring
   // it up. A note's field is brought up by the keyboard (keyboard-reveal.ts).
+  // Nothing may hang out of the card: a tail under it counted as a cut, and the
+  // scroll took the card's head off.
   useEffect(() => {
     if (!card || !activeTab || activeTab === "notes") return;
     if (card.scrollHeight <= card.clientHeight + 1) return;
@@ -488,15 +483,6 @@ export function Popup({
         />
 
         {mediaDrop.veil}
-        <FloatingArrow
-          ref={setArrowElement}
-          context={context}
-          // In a card that scrolls it would ride up over the words.
-          className="[@media(max-height:500px)]:hidden pointer-coarse:hidden"
-          fill={POPUP_TAIL_FILL}
-          stroke={POPUP_TAIL_STROKE}
-          strokeWidth={1}
-        />
       </div>
 
       {/* 03.5-09g: lightbox lives outside the popup card so it isn't clipped

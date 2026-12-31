@@ -314,7 +314,7 @@ export function TemplateCategoryGrid({
             ? "No categories in this template."
             : phone
             ? "No categories yet. Tap + to add one."
-            : "No categories yet. Add one to set how its Nodes look."}
+            : "No categories yet. Press + to add one."}
           {filtered && onClearSearch ? <ClearSearch query={query} onClear={onClearSearch} /> : null}
         </div>
       ) : null}
@@ -714,7 +714,7 @@ function CategoryNameInput({
         className="block w-full min-w-0 bg-transparent p-0 pb-[2px] text-[13px] font-medium leading-tight outline-none phone:text-[16px]"
         style={{
           color: "var(--ink)",
-          borderBottom: `1px solid ${hint ? "var(--danger-text)" : "var(--accent)"}`,
+          borderBottom: `1px solid ${hint ? "var(--danger-text)" : "var(--ink-muted)"}`,
         }}
       />
       {hint ? (
@@ -867,7 +867,7 @@ function CreateCategoryRow({
         className={`w-full min-w-0 bg-transparent p-0 pb-[2px] placeholder:text-[var(--ink-quiet)] focus:outline-none ${phone ? "text-[16px] leading-none" : "text-[13px] font-medium leading-tight"}`}
         style={{
           color: "var(--ink)",
-          borderBottom: "1px solid var(--accent)",
+          borderBottom: "1px solid var(--ink-muted)",
         }}
       />
       {phone ? (

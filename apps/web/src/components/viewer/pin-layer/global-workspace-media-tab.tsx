@@ -205,12 +205,12 @@ export function GlobalWorkspaceMediaTab({
 
         {visibleGlobalMedia.length > 0 || pendingMediaUploads.length > 0 ? (
           <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
-            <div className="mb-3 text-[12px] font-semibold text-[var(--text-muted)]">
-              Media
-            </div>
+            {/* The panel says Media. A name helps only beside "On Nodes". */}
+            {nodesHaveMedia ? (
+              <h3 className="mb-3 text-[12px] font-semibold text-[var(--text-muted)]">Whole walkthrough</h3>
+            ) : null}
             <MediaCarousel
               items={visibleGlobalMedia}
-              thumbSize="full"
               pendingUploads={pendingMediaUploads}
               onItemClick={(index) => setMediaLightboxIndex(index)}
               onDeleted={(mediaId) => {

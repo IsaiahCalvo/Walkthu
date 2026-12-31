@@ -17,6 +17,7 @@ afterEach(() => {
 });
 
 const markupChromeCss = readFileSync(join(__dirname, "markup-chrome.css"), "utf8");
+const phoneRailCss = readFileSync(join(__dirname, "phone-rail.css"), "utf8");
 const tabletTouchCss = readFileSync(join(__dirname, "../../app/tablet-touch.css"), "utf8");
 const viewerToolbarSrc = readFileSync(join(__dirname, "viewer-toolbar.tsx"), "utf8");
 const guestHomeSrc = readFileSync(join(__dirname, "../device/guest-home.tsx"), "utf8");
@@ -100,7 +101,10 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     expect(phoneTouchMedia).toBeTruthy();
     expect(phoneTouchMedia).toMatch(/\.chrome-pill \{[^}]*height: 44px;[^}]*min-height: 44px;/s);
     expect(phoneTouchMedia).toMatch(/\.quick-style__dot,\s*\.quick-style__swatch \{[^}]*width: 44px;[^}]*height: 44px;/s);
-    expect(phoneTouchMedia).toMatch(/\.quick-style__dot\.hero-swatch \.quick-style__dot-fill\.hero-swatch__fill \{[^}]*width: 20px !important;[^}]*height: 20px !important;/s);
+    expect(phoneTouchMedia).toMatch(/\.quick-style__dot\.hero-swatch \.quick-style__dot-fill\.hero-swatch__fill:not\(\[data-phone-strip\] \*\) \{[^}]*width: 20px !important;[^}]*height: 20px !important;/s);
+
+    // The strip's 22px discs are Survey's own swatches: nothing here resizes them.
+    expect(phoneRailCss).not.toMatch(/hero-swatch__fill/);
 
     const subRowBlock = viewerToolbarSrc.match(/data-testid="viewer-tool-subrow"[\s\S]{0,340}/)?.[0];
     expect(subRowBlock).toContain("phone:h-12");

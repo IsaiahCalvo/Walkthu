@@ -247,7 +247,6 @@ export function PinSidebarPanel({
             <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Media</h3>
             <MediaCarousel
               items={nodeMedia}
-              thumbSize="full"
               pendingUploads={waitingMedia}
               onItemClick={onMediaItemClick}
               onDeleted={onDeleteMedia}

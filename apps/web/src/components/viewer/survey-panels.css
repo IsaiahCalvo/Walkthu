@@ -43,7 +43,7 @@ body #document-history-overlay { z-index: 45; }
 /* The Annotations list's fields on a phone, at Survey's sizes: the words you
    type at 16px, as every phone field, and the filters at the rows' size. */
 .mobile-pdf-sheet .markups-panel__search input { font-size: 16px; }
-.mobile-pdf-sheet .markups-panel__author .pill-select--field.pill-select--sm > button { height: 40px; min-height: 40px; font-size: 14px; }
+.mobile-pdf-sheet .markups-panel__menus .pill-select--field.pill-select--sm > button { height: 40px; min-height: 40px; font-size: 14px; }
 
 /* A row's right-click menu. */
 .hub-menu {
