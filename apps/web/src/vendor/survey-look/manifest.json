@@ -3,7 +3,7 @@
   "files": {
     "src/styles/suite-tokens.css": "7833390a8a48e428349f260b31e741ef836ce4973ad67c5a4e6c55c22f502cbc",
     "src/styles/contrastTheme.css": "8852d3e8829d52dd147a3345c160895caa410e06ddea1abbb3e8c5f19942d3de",
-    "src/utils/suiteIcons.js": "f0342d604831444f61fe7999892abde7a11830cb77bf985ac71ec323adbc6c01",
+    "src/utils/suiteIcons.js": "134807b5ed1fba5e885865751b445c4c02882e899dd7bc7743a09a1e8fbeb877",
     "src/utils/brandLogos.js": "34d52c0ac05c0845a68d3d4e1e784c7805e5cfd67e928b26361689d77438a1cd",
     "src/utils/lightInkPictures.js": "31c59f8c6f173c75ef4a476b9cd39773f29fc6c4447d5605c8be9bb1a3894946",
     "src/utils/glyphOnlyButtons.js": "d8234b8f3ca9b32505bab56ab09aa0b0a0b50a742864839a55c726802b229ce9",
