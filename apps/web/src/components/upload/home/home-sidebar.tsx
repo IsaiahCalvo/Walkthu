@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useServerReached } from "@/lib/server-watch";
 import { AccountMenu } from "@/components/account-menu";
 import { HomeIcon } from "./home-icons";
+import "./home-narrow.css";
 import { useHomePhone } from "./home-pointer";
 import { PhoneSectionMenu, phoneSectionTitle } from "./phone-section-menu";
 import { useHomeTabsNav } from "./phone-home-tabs";
@@ -196,6 +197,7 @@ export function EditorialSidebar({
     <nav
       aria-label="Home navigation"
       data-testid="home-rail"
+      data-home-rail=""
       // A phone: Survey's header row, 14px 12px round 28px rows, 8px apart:
       // the menu and title, then the page's count and Select, then the
       // avatar. The page's search row sits under it and draws the line.
