@@ -184,6 +184,7 @@ export const CONFIG = Object.freeze({
     "src/utils/squareSnap.js",
     "src/utils/swipeActions.js",
     "src/utils/excel/excel-pages.ts",
+    "src/utils/excel/loadWorkbook.js",
     "src/utils/visio/visio-page-import.ts",
     "src/utils/visio/visio-read.ts",
   ],
