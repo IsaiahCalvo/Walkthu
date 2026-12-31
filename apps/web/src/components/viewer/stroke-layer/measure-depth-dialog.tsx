@@ -10,6 +10,8 @@ import {
   type DepthMeasureKind,
   type MeasureScale,
 } from "@/lib/measure/measure-scale";
+import { usePhoneLayout } from "@/lib/phone-layout";
+import MeasureDepthSheet from "@/vendor/survey-viewer/src/mobile/MeasureDepthSheet.jsx";
 import { measureDepthText, readMeasureDepthText } from "@/vendor/survey-viewer/src/utils/measure/measureScale";
 import { lengthHint } from "@/vendor/survey-viewer/src/utils/measure/realLength";
 import "./measure-scale-dialog.css";
@@ -23,6 +25,7 @@ const WORDS: Record<DepthMeasureKind, { title: string; sum: string; field: strin
  * Survey's card for a Wall area's height or a Volume's depth
  * (MeasureDepthDialog.jsx), asked when the tool is picked. The number is in
  * the page scale's unit, so 8 on a 1/4" = 1' page means 8 feet.
+ * A phone asks in Survey's drawer (MeasureDepthSheet.jsx).
  */
 export function MeasureDepthDialog({
   kind,
@@ -37,12 +40,30 @@ export function MeasureDepthDialog({
   onApply: (depth: number) => void;
   onCancel: () => void;
 }) {
+  const phone = usePhoneLayout();
   const [value, setValue] = useState(measureDepthText(initialDepth));
   const fieldRef = useRef<HTMLInputElement | null>(null);
   const { title, sum, field } = WORDS[kind];
   const unit = scale?.unit ?? "in";
   const depth = readMeasureDepthText(value, scale, initialDepth);
   const hint = depth ? null : lengthHint(value, unit);
+
+  if (phone) {
+    return (
+      <MeasureDepthSheet
+        kind={kind}
+        title={title}
+        value={value}
+        onType={setValue}
+        unit={MEASURE_UNITS[unit].label}
+        scale={scale}
+        hint={hint}
+        ready={Boolean(depth)}
+        onUse={() => depth && onApply(depth)}
+        onClose={onCancel}
+      />
+    );
+  }
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

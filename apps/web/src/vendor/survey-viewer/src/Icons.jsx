@@ -42,6 +42,9 @@ import {
   iconLassoInside,
   iconLassoTouching,
   iconLassoLine,
+  iconRuler,
+  iconStop,
+  iconVideo,
 } from '@/vendor/survey-look/suiteIcons';
 
 // The phone drawers' icons (KAL-1064), each in its own box.
@@ -54,6 +57,9 @@ const SUITE = {
   lassoInside: iconLassoInside,
   lassoTouching: iconLassoTouching,
   lassoLine: iconLassoLine,
+  ruler: iconRuler,
+  stop: iconStop,
+  video: iconVideo,
   alignLeft: iconAlignLeft,
   alignCenter: iconAlignCenter,
   alignRight: iconAlignRight,
