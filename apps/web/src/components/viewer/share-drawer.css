@@ -1,0 +1,12 @@
+/* What Walkthru adds to Survey's ShareSheet.css: its rows bring their own icons,
+   and a row that is making a file says so in place. */
+.share-sheet [role="menuitem"] > :is(svg, img) { width: 18px; height: 18px; margin: 0; }
+.share-sheet__tiles [role="menuitem"] > :is(svg, img) { width: 20px; height: 20px; }
+.share-sheet [role="menuitem"]:is([aria-busy="true"], [aria-disabled="true"]) { cursor: progress; }
+.share-sheet [role="menuitem"]:disabled { opacity: 0.6; }
+/* A tile's problem takes a line under all the tiles, never a gap between them. */
+.share-sheet__tiles > p { grid-column: 1 / -1; order: 1; padding: 2px 6px 4px; }
+/* With the clouds off there is nothing to save to. */
+.share-sheet__group:has(> .share-sheet__pair:empty), .share-sheet__group:has(> .share-sheet__rows:empty) { display: none; }
+/* An account has five files to export: one row of five. */
+.share-sheet__tiles:has(> a) { grid-template-columns: repeat(5, minmax(0, 1fr)); }

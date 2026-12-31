@@ -27,8 +27,6 @@
 }
 
 /* Survey's rule stands 6px in from the rows (.mobile-pdf-tools__popover-rule). */
-.phone-rail-menu [data-share-menu-separator] { margin: 4px 6px; background: var(--border); }
-
 .phone-rail-menu__rule {
   height: 1px;
   margin: 6px;

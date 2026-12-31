@@ -3,7 +3,6 @@
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
-import { useBackLayer } from "@/lib/back-layer";
 import { watchLightPopover } from "@/lib/dismiss-rules";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { nodeListFileName } from "@/lib/node-list-export";
@@ -16,6 +15,7 @@ import { PdfPrintItem } from "./pdf-print-item";
 import { modalOpen } from "./fit-shortcut-keys";
 import { exportPlans, walkExportName } from "./export-plans";
 import { usePdfExport } from "./use-pdf-export";
+import { ShareDrawer } from "./share-drawer";
 import { ShareModal } from "./share-modal";
 import { fetchWalkFile } from "@/lib/walk-file-source";
 import { useGuestSession } from "@/lib/use-guest-session";
@@ -32,10 +32,10 @@ import { useViewerSaveBack } from "./viewer-save-back";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { useIsDeviceFile, useViewerMode } from "./viewer-mode";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
-import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, useRailMenuPlace } from "./phone-rail-look";
+import { PHONE_RAIL_BUTTON } from "./phone-rail-look";
 import "./phone-rail.css";
 import { useScrollEdges } from "./scroll-more-hint";
-import { FilePdfRowIcon, CsvRowIcon, SHARE_MENU_ROW, ShareMenuSeparator, ShareRowIcon, ExcelRowIcon } from "./share-menu-icons";
+import { FilePdfRowIcon, CsvRowIcon, SHARE_MENU_ROW, ShareMenuSeparator, ShareRowIcon, ShareRowWords, ExcelRowIcon } from "./share-menu-icons";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
@@ -48,8 +48,8 @@ type Props = {
   title: string;
   floors: ReadonlyArray<FloorRecord>;
   activeFloorId: string | null;
-  /** "rail": the phone's left rail foot, where the menu opens beside the
-   * button, bottom edges lined up (SUITE-RULES, "Where things sit"). */
+  /** "rail": the phone's left rail foot, where the same rows come up in the
+   * Share drawer (share-drawer.tsx). */
   placement?: "top" | "rail";
 };
 
@@ -67,8 +67,6 @@ export function ViewerShareMenu({
 }: Props) {
   const rail = placement === "rail";
   const [menuOpen, setMenuOpen] = useState(false);
-  // On the phone the back gesture closes the menu first (Survey's useBackLayer).
-  useBackLayer(rail && menuOpen, () => setMenuOpen(false));
   // The menu slides back up and fades on the menu exit time when it closes.
   const [menuShown, menuLeaving] = useExitPresence(menuOpen);
   const [shareOpen, setShareOpen] = useState(false);
@@ -157,10 +155,10 @@ export function ViewerShareMenu({
   useEffect(() => {
     if (!menuOpen) setPrintNow(false);
   }, [menuOpen]);
-  const menuKeys = useMenuKeyboard({ open: menuOpen, menuRef, triggerRef, onClose: closeMenu });
+  const menuKeys = useMenuKeyboard({ open: menuOpen && !rail, menuRef, triggerRef, onClose: closeMenu });
   // On a short screen (a phone held sideways) the menu scrolls; a fade at its
   // foot says there are more rows, as no scrollbar shows (#729).
-  const edges = useScrollEdges(menuRef, menuOpen);
+  const edges = useScrollEdges(menuRef, menuOpen && !rail);
   // Saving back and the Excel sync run with the viewer, once
   // (viewer-save-back.tsx), so they keep going wherever Share is drawn, or
   // when it is not. A menu used alone, with no viewer round it, runs its own.
@@ -183,15 +181,13 @@ export function ViewerShareMenu({
     setMenuOpen(true);
   }, [deviceFile, walkthroughId]);
 
-  // Beside its button, however it was opened (a tap, or ?share=1 above).
-  useRailMenuPlace(rail && menuShown, menuRef, triggerRef);
-
   // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
   // the menu and still does its job (R1), a press on the bare page only
   // closes it (R2), and Escape closes only the topmost layer (R5): with Save
   // to OneDrive's dialog up, Escape closes the dialog, then the menu.
   useEffect(() => {
-    if (!menuOpen) return undefined;
+    // The phone's drawer closes itself (components/phone-sheet).
+    if (!menuOpen || rail) return undefined;
     return watchLightPopover({
       // A dialog a menu item opened (the live Excel workbook's) sits outside
       // the menu but belongs to it: closing the menu would close it too.
@@ -202,12 +198,13 @@ export function ViewerShareMenu({
         if (reason === "escape") triggerRef.current?.focus({ preventScroll: true });
       },
     });
-  }, [menuOpen]);
+  }, [menuOpen, rail]);
 
   // Who the document is shared with is its owner's to change. Sending it on
   // stays with everyone who can edit it (SUITE-RULES, The Share menu).
   const canSend = !guestSession && !viewOnly;
   const canShare = canSend && !editInvite;
+  const cloudAndCopy = !deviceFile && !publicLink;
   const shareRow = (
     <button
       type="button"
@@ -220,107 +217,134 @@ export function ViewerShareMenu({
       className={SHARE_MENU_ROW}
     >
       <ShareRowIcon />
-      Invite people or copy link…
+      <ShareRowWords words="Invite people or copy link…" />
       {deviceFile ? (
         <span className="ml-auto pl-3 text-[11px] text-[var(--ink-muted)]">Needs an account</span>
       ) : null}
     </button>
   );
 
+  const sendRows = canSend && !deviceFile
+    ? <SendToAppRows onPick={(app) => { setMenuOpen(false); setSendTo(app); }} />
+    : null;
+  const exportRows = (
+    <>
+      {pdf.canExport ? (
+        <button
+          type="button"
+          role="menuitem"
+          data-testid="pdf-export-button"
+          className={SHARE_MENU_ROW}
+          onClick={() => {
+            setMenuOpen(false);
+            setExportOpen(true);
+          }}
+        >
+          <FilePdfRowIcon />
+          <ShareRowWords words="Export PDF…" short="PDF" />
+        </button>
+      ) : null}
+      <PdfPrintItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title}
+        startNow={printNow} onDone={() => setMenuOpen(false)} />
+      {publicLink ? null : (
+        <ExportPowerPointItem walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId}
+          onDone={() => setMenuOpen(false)} />
+      )}
+      {cloudAndCopy ? (
+        <>
+          <a
+            role="menuitem"
+            href={csvBusy ? undefined : `${csvUrl}?format=xlsx`}
+            download={!csvBusy}
+            tabIndex={csvBusy ? -1 : 0}
+            aria-disabled={csvBusy}
+            aria-busy={pendingFormat === "xlsx"}
+            onClick={exportNodeList}
+            className={`${SHARE_MENU_ROW} aria-disabled:cursor-progress`}
+          >
+            {pendingFormat === "xlsx" ? <Spinner className="shrink-0" /> : <ExcelRowIcon />}
+            <ShareRowWords words="Export Excel (.xlsx)" short="Excel" />
+          </a>
+          {csvError?.excel ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError.words}</p> : null}
+          <a
+            role="menuitem"
+            href={csvBusy ? undefined : csvUrl}
+            download={!csvBusy}
+            tabIndex={csvBusy ? -1 : 0}
+            aria-disabled={csvBusy}
+            aria-busy={pendingFormat === "csv"}
+            onClick={exportNodeList}
+            className={`${SHARE_MENU_ROW} aria-disabled:cursor-progress`}
+          >
+            {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <CsvRowIcon />}
+            <ShareRowWords words="Export node list (.csv)" short="Node list" />
+          </a>
+          {csvError && !csvError.excel ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError.words}</p> : null}
+        </>
+      ) : null}
+    </>
+  );
+  const driveRows = cloudAndCopy ? <SaveToDriveRows onPick={(drive) => { setMenuOpen(false); setSaveTo(drive); }} /> : null;
+  const linkedRows = cloudAndCopy && !viewOnly ? (
+    <>
+      <SaveBackToOneDrive saveBack={saveBack} />
+      <SyncNodeListWithExcel sheet={sheet} title={title} />
+    </>
+  ) : null;
+  const copyRow = cloudAndCopy && canSend
+    ? <JobFileMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} />
+    : null;
+
   return (
     <>
+      {rail ? (
+        <ShareDrawer
+          open={menuOpen}
+          onClose={closeMenu}
+          share={canShare ? shareRow : null}
+          send={sendRows}
+          exports={exportRows}
+          drives={driveRows}
+          rest={linkedRows || copyRow ? <>{linkedRows}{copyRow}</> : null}
+        />
+      ) : null}
       <div ref={rootRef} className="relative flex">
-        {menuShown ? (
+        {menuShown && !rail ? (
           <div
             ref={menuRef}
             onKeyDown={menuKeys}
             role={menuLeaving ? undefined : "menu"}
             aria-label={menuLeaving ? undefined : "Share or export"}
             data-rail-menu=""
-            data-menu-motion={rail ? "right" : ""}
+            data-menu-motion=""
             {...leavingProps(menuLeaving)}
             // Opens down from the top bar, right edges lined up, as Survey's
             // export menu does. A short screen scrolls the menu, not the page.
             // As wide as its longest row, as Survey's, so no label wraps
             // (#900); never wider than the screen.
-            // On the phone's rail it opens beside its button instead
-            // (useRailMenuPlace), as Survey's phone rail menus do.
             data-placement={placement}
-            style={rail ? { left: RAIL_MENU_LEFT } : undefined}
-            className={`${rail
-              ? "fixed max-w-[calc(100vw-60px)]"
-              : "absolute right-0 top-full mt-1.5 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))] [&_.menu-row>svg:not([data-logo])]:h-3.5 [&_.menu-row>svg:not([data-logo])]:w-3.5 [&_.menu-row>svg]:text-[var(--text-3)] [&_.menu-row>[data-logo]]:-m-px"
-            }${rail ? " phone-rail-menu" : ""} z-[90] w-max min-w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]`}
+            className="absolute right-0 top-full mt-1.5 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))] [&_.menu-row>svg:not([data-logo])]:h-3.5 [&_.menu-row>svg:not([data-logo])]:w-3.5 [&_.menu-row>svg]:text-[var(--text-3)] [&_.menu-row>[data-logo]]:-m-px z-[90] w-max min-w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]"
           >
             {/* One order in all three apps, a thin line between groups: share,
                 send to another app, the files, the clouds, the job file. */}
             {canShare ? shareRow : null}
             {canShare ? <ShareMenuSeparator /> : null}
-            {canSend && !deviceFile ? <SendToAppRows onPick={(app) => { setMenuOpen(false); setSendTo(app); }} /> : null}
-            {canSend && !deviceFile ? <ShareMenuSeparator /> : null}
-            {pdf.canExport ? (
-              <button
-                type="button"
-                role="menuitem"
-                data-testid="pdf-export-button"
-                className={SHARE_MENU_ROW}
-                onClick={() => {
-                  setMenuOpen(false);
-                  setExportOpen(true);
-                }}
-              >
-                <FilePdfRowIcon />
-                Export PDF…
-              </button>
-            ) : null}
-            <PdfPrintItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title}
-              startNow={printNow} onDone={() => setMenuOpen(false)} />
-            {publicLink ? null : (
-              <ExportPowerPointItem walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId}
-                onDone={() => setMenuOpen(false)} />
-            )}
-            {deviceFile || publicLink ? null : (
+            {sendRows}
+            {sendRows ? <ShareMenuSeparator /> : null}
+            {exportRows}
+            {cloudAndCopy ? (
               <>
-                <a
-                  role="menuitem"
-                  href={csvBusy ? undefined : `${csvUrl}?format=xlsx`}
-                  download={!csvBusy}
-                  tabIndex={csvBusy ? -1 : 0}
-                  aria-disabled={csvBusy}
-                  aria-busy={pendingFormat === "xlsx"}
-                  onClick={exportNodeList}
-                  className={`${SHARE_MENU_ROW} aria-disabled:cursor-progress`}
-                >
-                  {pendingFormat === "xlsx" ? <Spinner className="shrink-0" /> : <ExcelRowIcon />}
-                  Export Excel (.xlsx)
-                </a>
-                {csvError?.excel ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError.words}</p> : null}
-                <a
-                  role="menuitem"
-                  href={csvBusy ? undefined : csvUrl}
-                  download={!csvBusy}
-                  tabIndex={csvBusy ? -1 : 0}
-                  aria-disabled={csvBusy}
-                  aria-busy={pendingFormat === "csv"}
-                  onClick={exportNodeList}
-                  className={`${SHARE_MENU_ROW} aria-disabled:cursor-progress`}
-                >
-                  {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <CsvRowIcon />}
-                  Export node list (.csv)
-                </a>
-                {csvError && !csvError.excel ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError.words}</p> : null}
                 {/* Empty with the clouds off: its line goes with it. */}
                 <ShareMenuSeparator />
                 {/* As wide as its longest row can be, so the menu holds still when a row's words change. */}
                 <div data-share-menu-group="" className="min-w-[234px]">
-                  <SaveToDriveRows onPick={(drive) => { setMenuOpen(false); setSaveTo(drive); }} />
-                  {viewOnly ? null : <SaveBackToOneDrive saveBack={saveBack} />}
-                  {viewOnly ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
+                  {driveRows}
+                  {linkedRows}
                 </div>
                 {canSend ? <ShareMenuSeparator /> : null}
-                {canSend ? <JobFileMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} /> : null}
+                {copyRow}
               </>
-            )}
+            ) : null}
             <div aria-hidden="true" className="pointer-events-none sticky bottom-0 z-[1] h-0">
               <div
                 data-testid="share-menu-more-below"

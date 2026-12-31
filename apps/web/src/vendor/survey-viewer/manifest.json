@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "343cddaeb5836bac21077e8fb90738b3c1e2c881",
+  "surveyCommit": "cd8f4a7f00ea0ae8251559d84c3362dd4d3cc8f7",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -61,6 +61,7 @@
     "src/mobile/slideAway.js",
     "src/mobile/LassoChoices.jsx",
     "src/mobile/ViewSheet.jsx",
+    "src/mobile/ShareSheet.css",
     "src/utils/lassoKinds.js",
     "src/mobile/keyboardViewport.js",
     "src/hooks/useLoadoutTransition.js",
@@ -268,6 +269,7 @@
     "src/mobile/LassoChoices.jsx": "06abea6b9807fe74f034caf86d704fa9f42aa7f94e5d6ceb0d7e42889279703e",
     "src/mobile/MobileToolSheetControls.jsx": "f0ee407349ec1ed76a54d2d93f55126bdd233e4d04373bbca0b4d34c7f2d75fd",
     "src/mobile/RedactSheet.jsx": "4d1ec87a8ec02c8a48ab145f5d618888f47c92a939a4f35b557d5d038f1dc2b6",
+    "src/mobile/ShareSheet.css": "cc51a93d80134dfb2ea58d49459d5e21f7c9338d6a4f34942edd44a58df135b5",
     "src/mobile/SheetColorPicker.jsx": "fed62e6ff33ea50b68144090d71c58a74ee0f23beeb254bfcf3a5c2777ddaa74",
     "src/mobile/SheetCounts.jsx": "ac784f536cb1997870d561bb8023f9db19e664fea754d5c93e23c6e2fa79e092",
     "src/mobile/SheetForm.css": "659c5c09743763759e2363741af1b95139fa25456bff16b3459844c103b06e2b",

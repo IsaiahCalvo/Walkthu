@@ -6,7 +6,7 @@ import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { useEffect, useState } from "react";
 import { MicrosoftCodeBox } from "@/components/upload/microsoft-code-box";
 import { timeAgo } from "@/lib/time-ago";
-import { OneDriveRowIcon, SHARE_MENU_DETAIL } from "./share-menu-icons";
+import { OneDriveRowIcon, SHARE_MENU_DETAIL, ShareRowWords } from "./share-menu-icons";
 import { SAVE_BACK_MINUTE_CHOICES, type FloorSaveBack } from "./use-floor-save-back";
 
 /** The line under the file's name: what saving back is doing now. */
@@ -57,7 +57,7 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
         className="menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress disabled:opacity-60"
       >
         <OneDriveRowIcon />
-        Save back to OneDrive
+        <ShareRowWords words="Save back to OneDrive" />
       </button>
       {/* Several short lines, as for the live Excel list: the menu is narrow. */}
       <div className={`${SHARE_MENU_DETAIL} grid gap-0.5 text-[var(--text-muted)]`}>

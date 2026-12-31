@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { isExportRunning, startRunningExport, useIsExportRunning } from "./running-exports";
-import { PrintRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
+import { PrintRowIcon, SHARE_MENU_ROW, ShareRowWords } from "./share-menu-icons";
 import { usePdfExport } from "./use-pdf-export";
 
 /** Print…: the browser's print window on the marked-up PDF, not on the app round it. */
@@ -60,7 +60,7 @@ export function PdfPrintItem({ walkthroughId, floors, activeFloorId, title, onDo
         className={SHARE_MENU_ROW}
       >
         <PrintRowIcon />
-        {working ? "Preparing to print…" : "Print…"}
+        <ShareRowWords words={working ? "Preparing to print…" : "Print…"} short={working ? "Preparing…" : "Print"} />
       </button>
       {status === "error" && error ? (
         <p data-testid="pdf-export-error" role="alert" className="whitespace-normal break-words px-2.5 pb-1 text-xs text-[var(--danger-text)]">
