@@ -774,7 +774,9 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       key: "more",
       node: button("More", "more", (element, touch) => {
         const rect = element.getBoundingClientRect();
-        onMore({ x: rect.left, y: rect.bottom + 4, touch });
+        // A phone's bar stands at the foot, with no room for a menu under it: it
+        // opens from the button's far side, as Survey's does.
+        onMore(phoneRef.current ? { x: rect.right + 4, y: rect.top, touch } : { x: rect.left, y: rect.bottom + 4, touch });
       }),
     });
   }
