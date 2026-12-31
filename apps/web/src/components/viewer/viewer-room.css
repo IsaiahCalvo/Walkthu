@@ -33,3 +33,33 @@
   body:has([data-testid="global-workspace-panel"][data-open="true"]:not([data-viewer-occluder], [data-tab-behind] *)) [data-measure-scale-chip] { --chip-right: 320px; }
   body:has([data-testid="pin-sidebar"][data-open="true"]:not([data-tab-behind] *)) [data-measure-scale-chip] { --chip-node: 380px; }
 }
+
+/* The app beside another one on an iPad, or in a narrow window: the tools took
+   what Undo, Share and Record left, and four of them were off the bar's end.
+   They get a row of their own under those, as Survey's do. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) and (not (hover: none)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5)))) {
+  @media (max-width: 540px) {
+    .viewer-toolbar-grid {
+      height: auto;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0 8px;
+    }
+    .viewer-toolbar-grid > * {
+      height: calc(var(--chrome-bar-h) - 1px);
+    }
+    .viewer-toolbar-grid > .viewer-toolbar-actions {
+      grid-area: 1 / 2;
+    }
+    .viewer-toolbar-grid > .viewer-tool-row-scroller {
+      grid-area: 2 / 1 / auto / span 2;
+      height: var(--chrome-bar-h);
+      margin-inline: calc(-1 * var(--kv-size-tool-bar-pad));
+      padding-inline: var(--kv-size-tool-bar-pad);
+      border-top: 1px solid var(--border-1);
+    }
+    .viewer-toolbar-grid > .viewer-tool-row-scroller > .viewer-tool-groups {
+      /* The bar's own code sets its place in one row (useToolRowPlace). */
+      margin-inline: 0 !important;
+    }
+  }
+}

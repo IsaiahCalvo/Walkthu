@@ -97,6 +97,12 @@
         width: 168px;
         border-right: 1px solid var(--rule, #2c2c2f);
       }
+      /* A third of an iPad's screen: the menu is icons only (home-narrow.css). */
+      @media (max-width: 480px) {
+        #boot-frame .boot-home-menu {
+          width: 48px;
+        }
+      }
       #boot-frame .boot-walk-bar,
       #boot-frame .boot-walk-rail {
         display: none;
