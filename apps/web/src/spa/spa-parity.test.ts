@@ -18,7 +18,7 @@ describe("Walkthru Vite SPA auth footer and bootstrap parity", () => {
     const spaAppSrc = readFileSync(resolve(process.cwd(), "src/SpaApp.tsx"), "utf8");
     const pagesSrc = readFileSync(resolve(process.cwd(), "src/spa/pages.tsx"), "utf8");
     expect(spaAppSrc).toMatch(/<HomeRoute\s+user=\{user\}\s+bootstrapped=\{bootstrapped\}\s+oauthProviders=\{oauthProviders\}\s*\/>/);
-    expect(spaAppSrc).toMatch(/\[refreshNonce\]/);
+    expect(spaAppSrc).toMatch(/\[attempt, refreshNonce\]/);
     expect(pagesSrc).toMatch(/if\s*\(!bootstrapped\)\s*\{/);
   });
   it("passes server-provided oauthProviders to AuthRoute with auth-state fallback", () => {

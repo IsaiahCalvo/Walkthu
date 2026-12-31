@@ -3,6 +3,7 @@ const config = {
     "@tailwindcss/postcss": {},
     "./postcss-finger-press.cjs": {},
     "./postcss-pen-phone.cjs": {},
+    "./postcss-mouse-hover.cjs": {},
   },
 };
 

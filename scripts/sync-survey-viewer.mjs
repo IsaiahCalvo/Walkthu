@@ -135,6 +135,7 @@ export const CONFIG = Object.freeze({
     "src/utils/eraserLook.js",
     "src/utils/commentsCsv.js",
     "src/utils/fileDrop.js",
+    "src/utils/pastedText.js",
     "src/hooks/useFileDropZone.js",
     "src/utils/focusRingSource.js",
     "src/utils/groupResize.js",

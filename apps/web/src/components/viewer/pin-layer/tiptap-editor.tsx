@@ -19,6 +19,7 @@ import { savableNote } from "./note-pictures";
 import { ResizableImage } from "./tiptap-image-node";
 import { DrawingCanvas } from "./tiptap-drawing-node";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
+import { cleanPastedNote } from "@/lib/clean-pasted-note";
 import { parseNoteContent } from "@/lib/note-content";
 import { useIsReadonly } from "../viewer-mode";
 import {
@@ -233,6 +234,7 @@ export function TipTapEditor({
     extensions,
     content: parseNoteContent(content),
     editorProps: {
+      ...cleanPastedNote,
       attributes: {
         class: `${TIPTAP_EDITOR_PROSE_CLASS} ${minHeightClass}`,
         "aria-label": label,
