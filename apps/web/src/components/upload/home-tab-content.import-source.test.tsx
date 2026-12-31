@@ -2,11 +2,12 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
+import { keepOnlyFileListsOf } from "@/lib/file-lists";
 import { HomeTabContent } from "./home-tab-content";
 
 const mocks = vi.hoisted(() => ({
   upload: vi.fn(), replace: vi.fn(), search: new URLSearchParams(),
-  microsoft: vi.fn(), google: vi.fn(), download: vi.fn(), order: vi.fn(),
+  drives: vi.fn(), rpc: vi.fn(), download: vi.fn(), order: vi.fn(),
   eq: vi.fn().mockReturnThis(), is: vi.fn().mockReturnThis(), from: vi.fn().mockReturnThis(),
   schema: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
 }));
@@ -17,7 +18,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/upload-flow", () => ({ shownReason: String }));
 vi.mock("@/lib/plans-cut-short", () => ({ sendPlanFromBrowser: (file: File) => mocks.upload({ file }) }));
 vi.mock("@/lib/microsoft-drive", () => ({
-  microsoftStatus: mocks.microsoft, driveConnectionStatus: mocks.google, isDriveError: () => false,
+  driveConnections: mocks.drives, isDriveError: () => false,
 }));
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => Object.assign(mocks, {
@@ -45,15 +46,17 @@ function open(source: string) {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.upload.mockReturnValue(new Promise(() => {}));
-  mocks.google.mockResolvedValue({ connected: false });
-  mocks.microsoft.mockResolvedValue({ connected: false });
-  vi.stubGlobal("fetch", vi.fn(async (path: string) => {
-    if (path.startsWith("/api/suite/projects?offset=")) return Response.json({
-      projects: [{ id: "guest", role: "viewer" }, { id: "editor", role: "editor" }], nextOffset: null,
-    });
-    if (path.startsWith("/api/suite/projects?project=")) return Response.json({
-      drawings: [{ id: "drawing", name: path.split("=")[1], hasCloudFile: true, transferId: "sent" }],
-    });
+  mocks.drives.mockResolvedValue({ microsoft: false, google: false });
+  mocks.rpc.mockImplementation((name: string) => {
+    const data = name === "plot_my_projects"
+      ? [{ project_id: "guest", name: "Theirs", role: "viewer" }, { project_id: "editor", name: "Mine", role: "editor" }]
+      : name === "plot_list_jobs"
+        ? ["guest", "editor"].map((id) => ({ id: "drawing", project_id: id, name: id, file_key: "k" }))
+        : [{ id: "sent", project_id: "editor", source_app: "plot", target_app: "walkthru", title: "Sent", metadata: { sourceId: "drawing" } }];
+    const answer = Promise.resolve({ data, error: null });
+    return Object.assign(answer, { limit: () => answer, order: () => ({ range: () => answer }) });
+  });
+  vi.stubGlobal("fetch", vi.fn(async () => {
     return Response.json({});
   }));
   Object.assign(HTMLDialogElement.prototype, {
@@ -64,6 +67,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  window.localStorage.clear();
+  keepOnlyFileListsOf(null);
   vi.unstubAllGlobals();
   Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
   Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
@@ -123,7 +128,7 @@ it.each([["drive", "Connect Google Drive"], ["microsoft", "Connect OneDrive / Sh
     const popup = vi.spyOn(window, "open").mockReturnValue(null);
     open(source);
     expect(await screen.findByRole("button", { name: label })).toBeTruthy();
-    expect(source === "drive" ? mocks.microsoft : mocks.google).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: source === "drive" ? /OneDrive/ : /Google/ })).toBeNull();
     expect(screen.queryByLabelText("Choose file")).toBeNull();
     expect(popup).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));

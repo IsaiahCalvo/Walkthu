@@ -17,7 +17,7 @@ describe("Survey's Home rules", () => {
     const files = Object.keys(manifest.files);
     expect(files.sort()).toEqual([
       "src/home/accessRows.js", "src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js",
-      "src/home/fileNameDisplay.js", "src/home/inviteSendSummary.js", "src/home/newImport.css", "src/home/newImport.js", "src/home/paperTemplates.js", "src/home/projectNameRules.js", "src/home/saveToDrive.css", "src/home/saveToDrive.js",
+      "src/home/driveSource.js", "src/home/fileBrowser.css", "src/home/fileBrowser.js", "src/home/fileNameDisplay.js", "src/home/inviteSendSummary.js", "src/home/keptLists.js", "src/home/newImport.css", "src/home/newImport.js", "src/home/paperTemplates.js", "src/home/projectNameRules.js", "src/home/saveToDrive.css", "src/home/saveToDrive.js",
       "src/library/libraryModel.js", "src/library/libraryStore.js", "src/projectAccess/projectAccess.js",
       "src/projectItems/projectActivity.js", "src/projectItems/projectItems.js", "src/projectPhotos/projectPhotos.js", "src/teamPlus/teamCsv.js",
       "src/utils/failureWords.js", "src/utils/kalvoeAccounts.js", "src/utils/quickOfflineAuth.js", "src/utils/searchText.js", "src/utils/serverReachable.js",

@@ -16,6 +16,11 @@ follows the same rules as Survey's and Plot's:
   of New / Import, as line marks (KAL-1001).
 - `saveToDrive.js`, `saveToDrive.css` (Survey `src/home/`): Save to OneDrive and
   Save to Google Drive, the one small window (KAL-1073).
+- `fileBrowser.js`, `fileBrowser.css`, `driveSource.js` (Survey `src/home/`): the
+  one window that opens a file from OneDrive, SharePoint or Google Drive, and
+  what feeds it (KAL-1082).
+- `keptLists.js` (Survey `src/home/`): the last lists of files, kept on the
+  device for each account (KAL-1082).
 - `failureWords.js` (Survey `src/utils/`): the words for something that failed:
   what failed, why, and what to do (KAL-1003).
 - `serverReachable.js` (Survey `src/utils/`): whether the server answers, not

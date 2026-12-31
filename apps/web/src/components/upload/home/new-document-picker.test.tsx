@@ -2,24 +2,37 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { keepWork } from "@/vendor/survey-home/newImport.js";
-import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
+import { driveConnections } from "@/lib/microsoft-drive";
+import { warmFileLists } from "../file-browser-window";
+import { fileListsFor, keepOnlyFileListsOf } from "@/lib/file-lists";
 import { NewDocumentPicker } from "./new-document-picker";
 
-vi.mock("@/lib/suite/suite-transfer", () => ({ listSuiteTransfers: vi.fn() }));
 vi.mock("@/lib/microsoft-drive", () => ({
-  microsoftStatus: async () => ({ connected: false }), isDriveError: () => false,
+  driveConnections: vi.fn(async (): Promise<unknown> => null), isDriveError: () => false,
 }));
-vi.mock("./google-drive-picker", () => ({ GoogleDrivePicker: () => null }));
+vi.mock("../file-browser-window", () => ({
+  warmFileLists: vi.fn(async () => {}),
+  FileBrowserWindow: ({ start, intoName, onClose }: { start: string; intoName: string; onClose: () => void }) =>
+    <div>{`Files: ${start}, ${intoName}`}<button type="button" onClick={onClose}>Shut files</button></div>,
+}));
 const db = vi.hoisted(() => ({
   auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "me" } } }) },
   schema: vi.fn().mockReturnThis(), from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
   is: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), not: vi.fn().mockReturnThis(), rpc: vi.fn().mockReturnThis(),
   limit: vi.fn(), order: vi.fn(),
 }));
+/** What each question to the database answers, by its name. */
+const answers = (rows: Record<string, unknown>) => db.rpc.mockImplementation((name: string) => {
+  const answer = Promise.resolve({ data: rows[name] ?? [], error: null });
+  const page = { order: () => page, range: () => answer, eq: () => page, limit: db.limit, then: answer.then.bind(answer) };
+  return page as never;
+});
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => db }));
 
 afterEach(() => {
   vi.clearAllMocks();
+  db.rpc.mockReset().mockReturnThis();
+  keepOnlyFileListsOf(null);
   cleanup();
   window.localStorage.clear();
   vi.unstubAllGlobals();
@@ -29,16 +42,11 @@ afterEach(() => {
 it("offers direct Plot import, prefers an existing transfer and labels the local-only drawing", async () => {
   vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", "nightly");
   const project = { id: "project-1", name: "School", role: "owner" };
-  vi.mocked(listSuiteTransfers).mockResolvedValue({ transfers: [
-    { transferId: "transfer-1", title: "Sent", sourceApp: "plot", metadata: { sourceId: "sent" } },
-  ] });
-  vi.stubGlobal("fetch", vi.fn(async () => Response.json({
-    drawings: [
-      { id: "direct", name: "Cloud drawing", hasCloudFile: true },
-      { id: "sent", name: "Sent drawing", hasCloudFile: true },
-      { id: "local", name: "Local drawing", hasCloudFile: false },
-    ],
-  })));
+  const job = (id: string, name: string, file_key: string | null) => ({ id, project_id: "project-1", name, file_key });
+  answers({
+    plot_list_jobs: [job("direct", "Cloud drawing", "k"), job("sent", "Sent drawing", "k"), job("local", "Local drawing", null)],
+    suite_list_transfers: [{ id: "transfer-1", project_id: "project-1", source_app: "plot", target_app: "walkthru", title: "Sent", metadata: { sourceId: "sent" } }],
+  });
   keepWork(window.localStorage, "me", { Survey: true, Plot: true });
   render(<NewDocumentPicker userId="me" project={project} onClose={vi.fn()} onFile={vi.fn()} />);
   // jsdom does not implement showModal or close.
@@ -65,13 +73,12 @@ it("lists current Survey documents in the same window (no search), marks unavail
     { id: "a", name: "Level 1", file_path: "/test.pdf" },
     { id: "b", name: "Roof plan", file_path: null },
   ] });
-  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ projects: [], nextOffset: null })));
+  answers({});
   keepWork(window.localStorage, "me", { Survey: true, Plot: true });
   render(<NewDocumentPicker userId="me" onClose={vi.fn()} onFile={vi.fn()} />);
   const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
   dialog.open = true;
   dialog.close = () => { dialog.open = false; };
-  expect(db.order).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Survey" }));
   await screen.findByText("Level 1");
   expect(screen.queryByRole("searchbox")).toBeNull();
@@ -91,7 +98,7 @@ const rowNames = () => within(screen.getByRole("region", { name: "Import", hidde
 it("offers another app only when the account has work there, and asks for one row of each (KAL-1067)", async () => {
   db.limit.mockResolvedValueOnce({ data: [], error: null }).mockResolvedValueOnce({ data: [{ id: "j" }], error: null });
   render(<NewDocumentPicker userId="me" onClose={vi.fn()} onFile={vi.fn()} />);
-  expect(rowNames()).toEqual(["Choose a file", "OneDrive / SharePoint"]);
+  expect(rowNames()).toEqual(["Choose a file", "OneDrive / SharePoint", "Google Drive"]);
   await waitFor(() => expect(rowNames()).toContain("Plot"));
   expect(rowNames()).not.toContain("Survey");
   expect(db.limit.mock.calls).toEqual([[1], [1]]);
@@ -109,7 +116,7 @@ it("asks a guest to sign in on the cloud rows, and offers no app", () => {
   const onClose = vi.fn();
   keepWork(window.localStorage, "me", { Survey: true, Plot: true });
   render(<NewDocumentPicker userId="me" onSignIn={onSignIn} onClose={onClose} onFile={vi.fn()} />);
-  expect(rowNames()).toEqual(["Choose a file", "OneDrive / SharePoint"]);
+  expect(rowNames()).toEqual(["Choose a file", "OneDrive / SharePoint", "Google Drive"]);
   fireEvent.click(screen.getByRole("button", { name: "OneDrive / SharePoint", hidden: true }));
   expect(onClose).toHaveBeenCalledTimes(1);
   expect(onSignIn).toHaveBeenCalledTimes(1);
@@ -161,4 +168,60 @@ it("can be closed while a file comes in, and leaves the reason to the page", asy
   await act(async () => { finish(); });
   expect(shown).toBe(false);
   expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+it("shows an app's last list at once, reads it again behind it, and asks once for all Projects (KAL-1082)", async () => {
+  const project = (id: string, role = "owner") => ({ project_id: id, name: `Project ${id}`, role });
+  const jobs = [{ id: "j1", project_id: "1", name: "Riser", file_key: "k" }];
+  answers({ plot_my_projects: [project("1"), project("2"), project("3", "viewer")], plot_list_jobs: jobs });
+  keepWork(window.localStorage, "me", { Survey: false, Plot: true });
+  const open = () => {
+    render(<NewDocumentPicker userId="me" onClose={vi.fn()} onFile={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Plot", hidden: true }));
+  };
+  open();
+  expect(screen.getByRole("status", { name: "Loading Plot files\u2026", hidden: true })).toBeTruthy();
+  await screen.findByText("Riser");
+  expect(db.rpc.mock.calls.map(([name]) => name).sort()).toEqual(["plot_list_jobs", "plot_my_projects", "suite_list_transfers"]);
+  expect(db.rpc).toHaveBeenCalledWith("suite_list_transfers", { p_project_ids: ["1", "2"] });
+  cleanup();
+  // Seconds later: there from the first frame, and not asked again.
+  open();
+  expect(screen.getByText("Riser")).toBeTruthy();
+  expect(db.rpc).toHaveBeenCalledTimes(3);
+  cleanup();
+  // Later: still there at once; a new file comes in under it.
+  const later = Date.now() + 60_000;
+  vi.spyOn(Date, "now").mockReturnValue(later);
+  answers({ plot_my_projects: [project("1")], plot_list_jobs: [{ id: "j0", project_id: "1", name: "Atrium", file_key: "k" }, ...jobs] });
+  open();
+  expect(screen.getByText("Riser")).toBeTruthy();
+  await screen.findByText("Atrium");
+  expect(screen.getAllByRole("listitem", { hidden: true }).map((row) => row.textContent)).toEqual([expect.stringContaining("Riser"), expect.stringContaining("Atrium")]);
+  vi.mocked(Date.now).mockRestore();
+});
+
+it("keeps the old rows when they can't be read again, and says so", async () => {
+  fileListsFor("me").put("apps/Survey", { rows: [{ id: "a", name: "Level 1", path: "/a.pdf" }] });
+  const later = Date.now() + 60_000;
+  vi.spyOn(Date, "now").mockReturnValue(later);
+  db.order.mockResolvedValueOnce({ data: null, error: new Error("no") });
+  keepWork(window.localStorage, "me", { Survey: true, Plot: false });
+  render(<NewDocumentPicker userId="me" onClose={vi.fn()} onFile={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Survey", hidden: true }));
+  await screen.findByText("Your Survey files could not be loaded again.");
+  expect(screen.getByText("Level 1")).toBeTruthy();
+  vi.mocked(Date.now).mockRestore();
+});
+
+it("opens the one file window over the drives, and reads the connected ones ahead", async () => {
+  vi.mocked(driveConnections).mockResolvedValueOnce({ microsoft: true, google: false });
+  render(<NewDocumentPicker userId="me" project={{ id: "p", name: "School", role: "owner" }} onClose={vi.fn()} onFile={vi.fn()} />);
+  await waitFor(() => expect(screen.getByRole("button", { name: "Connect Google Drive", hidden: true })).toBeTruthy());
+  await waitFor(() => expect(warmFileLists).toHaveBeenCalledWith(expect.anything(), { microsoft: true, google: false }));
+  fireEvent.click(screen.getByRole("button", { name: "OneDrive / SharePoint", hidden: true }));
+  expect(await screen.findByText("Files: recent, School")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Shut files" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Connect Google Drive", hidden: true }));
+  expect(await screen.findByText("Files: google, School")).toBeTruthy();
 });
