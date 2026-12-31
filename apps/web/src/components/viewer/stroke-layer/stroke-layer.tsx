@@ -4353,14 +4353,22 @@ function PageStrokeOverlay({
   // Switching tools (or leaving the page) keeps a path that is already long
   // enough to save. So does a reload or a closed window: capture, so it goes
   // with the last sends (lib/finish-typing.ts does the same for typing).
+  // Safari keeps nothing written as late as pagehide when a window closes, so
+  // beforeunload does it too; a path too short to save stays, as the person may.
   useEffect(() => {
     if (!isPathToolActive) return;
     const keep = () => {
       const draft = pathDraftRef.current;
       if (draft) commitPathDraftRef.current(draft, true);
     };
+    const keepIfLongEnough = () => {
+      const draft = pathDraftRef.current;
+      if (draft) flushSync(() => commitPathDraftRef.current(draft));
+    };
+    window.addEventListener("beforeunload", keepIfLongEnough, true);
     window.addEventListener("pagehide", keep, true);
     return () => {
+      window.removeEventListener("beforeunload", keepIfLongEnough, true);
       window.removeEventListener("pagehide", keep, true);
       keep();
     };

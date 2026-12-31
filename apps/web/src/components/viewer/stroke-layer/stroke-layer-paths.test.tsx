@@ -261,6 +261,7 @@ describe("StrokeLayer polyline and polygon", () => {
     const svg = await renderLayer("shape-polyline");
     click(svg, 100, 100);
     click(svg, 400, 100);
+    fireEvent(window, new Event("beforeunload"));
     fireEvent(window, new Event("pagehide"));
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     expect(createAnnotationAction.mock.calls[0]![0].stroke.shape).toEqual({ kind: "polyline" });
