@@ -272,7 +272,7 @@ export function GlobalWorkspacePanel({
             <div className="min-h-0 flex-1">
               <DeferredTipTapEditor
                 content={content}
-                placeholder="Notes for the whole walkthrough - type anything you want to remember."
+                placeholder="Notes for the whole walkthrough. Type anything you want to remember."
                 label="Walkthrough notes"
                 density="full"
                 onChange={handleNotesChange}

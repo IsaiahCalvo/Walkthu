@@ -191,7 +191,7 @@ export function GlobalWorkspaceMediaTab({
           <>
             <button
               type="button"
-              className="flex h-8 w-full items-center justify-center gap-1.5 rounded-[2px] border border-[var(--edge)] px-2 text-[12px] font-medium text-[var(--text-primary)]"
+              className="flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 text-[13px] pointer-coarse:min-h-11 font-medium text-[var(--text-primary)]"
               onClick={() => mediaInputRef.current?.click()}
             >
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
@@ -204,7 +204,7 @@ export function GlobalWorkspaceMediaTab({
         )}
 
         {visibleGlobalMedia.length > 0 || pendingMediaUploads.length > 0 ? (
-          <section className="rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
+          <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
             <div className="mb-3 text-[12px] font-semibold text-[var(--text-muted)]">
               Media
             </div>

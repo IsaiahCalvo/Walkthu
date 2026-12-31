@@ -169,12 +169,15 @@ describe("where RecordingToggle draws it", () => {
 
 describe("its look (phone-viewer-dock.css)", () => {
   const css = readFileSync(join(__dirname, "phone-viewer-dock.css"), "utf8");
-  it("is the hub pill's size, red while a take runs, and drops its word on the narrowest phones", () => {
+  it("is the hub pill's size, red while a take runs, amber when paused, and drops its word on the narrowest phones", () => {
     const base = /\n\.phone-viewer-dock__record \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(base).toMatch(/height: 30px;/);
     expect(base).toMatch(/border-radius: 15px;/);
     expect(base).toMatch(/font-size: 12px;/);
-    expect(css).toMatch(/\[data-state="recording"\],\s*\.phone-viewer-dock__record\[data-state="paused"\] \{\s*min-width: 76px;\s*border-color: var\(--destructive\);/);
+    expect(css).toMatch(/\[data-state="recording"\],\s*\.phone-viewer-dock__record\[data-state="paused"\] \{\s*min-width: 76px;/);
+    expect(css).toMatch(/__record\[data-state="recording"\] \{\s*border-color: var\(--destructive\);/);
+    // Paused is amber: in red it looked as if it still recorded.
+    expect(css).toMatch(/__record\[data-state="paused"\] \{\s*border-color: var\(--warn\);/);
     const narrow = css.slice(css.indexOf("@media (max-width: 374px)"));
     expect(narrow).toMatch(/\[data-state="idle"\] \.phone-viewer-dock__record-words/);
     // Its finger target is pinned to the bar, as the other dock buttons'.
