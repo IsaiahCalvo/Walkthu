@@ -18,6 +18,7 @@ import ToolDrawer, {
   toolSettings,
   useToolDrawer,
 } from "@/vendor/survey-viewer/src/mobile/ToolDrawer.jsx";
+import { useDockPress } from "@/vendor/survey-viewer/src/mobile/useDockPress.js";
 import { composeTextColor, splitTextColor } from "@/vendor/survey-viewer/src/utils/textColorOpacity.js";
 import "@/vendor/survey-viewer/src/mobile/phoneDrawers.css";
 import { COUNTER_SIZE_MAX, COUNTER_SIZE_MIN } from "@/vendor/survey-viewer/src/utils/annotationSize";
@@ -328,6 +329,7 @@ export function SurveyToolSheet({
       setCountsOpen(false);
     }
   }
+  useDockPress(open, onClose, false);
   const tool = api.activeTool;
   const settings = toolSettings(api, tool, drawer);
   // Escape in the color picker or the counts goes back to the drawer, as in Survey.
