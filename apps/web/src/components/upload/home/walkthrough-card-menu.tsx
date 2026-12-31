@@ -121,6 +121,8 @@ export function WalkthroughCardMenu({
   renameReason = null,
   moveReason = null,
   copyReason = null,
+  sendReason = null,
+  shareReason = null,
   locked = false,
   lockReason = null,
   offline = "none",
@@ -155,6 +157,10 @@ export function WalkthroughCardMenu({
   moveReason?: string | null;
   /** Why Duplicate, Copy and Copy to project are off (this person may only look). */
   copyReason?: string | null;
+  /** Why Send to Survey and Send to Plot are off (this person may only look). */
+  sendReason?: string | null;
+  /** Why Invite is off (only the owner changes who can see it). */
+  shareReason?: string | null;
   /** The document is locked: "Unlock document". */
   locked?: boolean;
   /** Why this person can't lock or unlock it. */
@@ -196,7 +202,8 @@ export function WalkthroughCardMenu({
           : item.action === "duplicate" || item.action === "clipboard-copy" || item.action === "copy" ? copyReason
           : item.action === "lock" ? lockReason
           : item.action === "offline" && offline === "saving" ? "It is being kept on this device now"
-          : bulk && item.action === "share" ? SHARE_ONE_AT_A_TIME : null,
+          : item.action === "send-survey" || item.action === "send-plot" ? sendReason
+          : item.action === "share" ? (bulk ? SHARE_ONE_AT_A_TIME : shareReason) : null,
     }));
   return (
     <HomeRowMenu

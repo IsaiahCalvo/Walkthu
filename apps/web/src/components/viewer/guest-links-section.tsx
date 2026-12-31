@@ -144,7 +144,7 @@ export function GuestLinksSection({
         </span>
       </div>
       {/* On a phone the keyboard leaves Make link in sight, not only the password. */}
-      <div data-keyboard-reveal-target="" className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 phone:grid-cols-1">
+      <div data-keyboard-reveal-target="" className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 max-[599px]:grid-cols-1">
         <ValueSelect
           size="sm"
           label="Guests"
@@ -182,17 +182,17 @@ export function GuestLinksSection({
       {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
       {loadFailed ? <div className="-mx-3"><LoadFailed words={loadFailed} onRetry={() => { setLoadFailed(null); setRound((now) => now + 1); }} /></div> : null}
       {links.length ? (
-        <ul className="grid gap-1 phone:gap-4">
+        <ul className="grid gap-1 max-[599px]:gap-4">
           {links.map((link) => (
             <li
               key={link.id}
               data-testid="guest-link-row"
-              className="grid min-h-[34px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-2.5 text-[12px] phone:grid-cols-[minmax(0,1fr)_auto] phone:gap-x-3 phone:gap-y-1"
+              className="grid min-h-[34px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-2.5 text-[12px] max-[599px]:grid-cols-[minmax(0,1fr)_auto] max-[599px]:gap-x-3 max-[599px]:gap-y-1"
             >
               <span className="font-medium text-[var(--ink)]">{link.role === "editor" ? "Edit" : "View"}{link.hasPassword ? ", password" : ""}</span>
               <span className="text-[var(--ink-muted)]">{linkEnds(link.expiresAt)}</span>
               <span className="truncate text-[var(--ink-muted)]">{link.who}</span>
-              <button type="button" onClick={() => void turnOff(link)} disabled={busy} className={`${buttonClass("ghost")} phone:col-start-2 phone:row-span-3 phone:row-start-1`}>
+              <button type="button" onClick={() => void turnOff(link)} disabled={busy} className={`${buttonClass("ghost")} max-[599px]:col-start-2 max-[599px]:row-span-3 max-[599px]:row-start-1`}>
                 Turn off
               </button>
             </li>

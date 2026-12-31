@@ -1477,14 +1477,29 @@
   .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-history [data-action="redo"] { padding-right: 8px; }
 
   /* Survey's numbers (mobilePdfViewer.css .mobile-pdf-header): no gaps and
-     no side padding past the notch's, so the 44px arrows, the pill and
-     Undo and Redo fit one row from 360px up; the page cluster has no gaps
-     of its own either. */
+     no side padding, so the 44px arrows, the pill and Undo and Redo fit one
+     row from 360px up; the page cluster has no gaps of its own either. The
+     camera's side is .app-viewport's: taken here too, the back arrow stood
+     twice as far in as the rail and the dock on a phone on its side. */
   .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-grid {
     column-gap: 0;
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
+    padding-left: 0;
+    padding-right: 0;
   }
+
+  /* A phone on its side: the bars' fills run to the screen's edges, as the
+     dock's does (Survey's #root:has(.mobile-pdf-header)). */
+  .app-viewport:has(.viewer-toolbar-bar[data-tools-in-rail].mobile-pdf-header) {
+    --edge-bar-h: calc(var(--app-safe-top) + 45px);
+    --edge-strip-h: 0px;
+    background:
+      linear-gradient(var(--border-1), var(--border-1)) 0 calc(var(--edge-bar-h) - 1px) / 100% 1px no-repeat,
+      linear-gradient(var(--bg-elev-1), var(--bg-elev-1)) 0 0 / 100% var(--edge-bar-h) no-repeat,
+      linear-gradient(var(--border-1), var(--border-1)) 0 calc(var(--edge-bar-h) + var(--edge-strip-h) - 1px) / 100% 1px no-repeat,
+      linear-gradient(var(--bg-elev-1), var(--bg-elev-1)) 100% var(--edge-bar-h) / var(--app-safe-right) var(--edge-strip-h) no-repeat,
+      linear-gradient(var(--bg-elev-1), var(--bg-elev-1)) 0 0 / var(--app-safe-left) 100% no-repeat;
+  }
+  .app-viewport:has(.viewer-toolbar-bar[data-tools-in-rail].mobile-pdf-header):has([data-phone-strip]:not(:empty)) { --edge-strip-h: 36px; }
 
   .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .phone-header-pages {
     gap: 0;

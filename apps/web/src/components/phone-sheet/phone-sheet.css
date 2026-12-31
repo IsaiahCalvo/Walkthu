@@ -35,6 +35,11 @@ html:has(.phone-sheet-backdrop:not([data-undimmed], [data-phase="closing"])) .ph
   background: transparent;
 }
 
+/* On a view link it holds Fit and Zoom alone: no room kept for the switches. */
+.view-sheet:not(:has(.view-sheet__toggles)) {
+  min-height: 0;
+}
+
 .phone-sheet-backdrop[data-phase="closing"] {
   opacity: 0;
   pointer-events: none;

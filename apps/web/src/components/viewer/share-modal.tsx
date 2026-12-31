@@ -51,7 +51,7 @@ type Access = { invites: WalkthroughInvite[]; owner: WalkthroughOwner };
 type AccessRowTarget = { kind: "owner"; owner: WalkthroughOwner } | { kind: "invite"; invite: WalkthroughInvite };
 
 const GRID =
-  "grid grid-cols-[30px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_24px] items-center gap-[14px] phone:grid-cols-[30px_minmax(0,1fr)_auto_auto] phone:gap-y-2.5";
+  "grid grid-cols-[30px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_24px] items-center gap-[14px] max-[599px]:grid-cols-[30px_minmax(0,1fr)_auto_auto] max-[599px]:gap-y-2.5";
 
 /**
  * Survey's Document access window (AccessManagementModal): who has the
@@ -199,12 +199,12 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
           <div className={`${GRID} shrink-0 border-b border-[var(--rule)] px-[18px] pb-1.5 pt-2 text-[11px] font-semibold text-[var(--ink-muted)]`}>
             <span />
             <span>Users</span>
-            <span className="phone:hidden">Role</span>
-            <span className="phone:hidden">Last opened</span>
+            <span className="max-[599px]:hidden">Role</span>
+            <span className="max-[599px]:hidden">Last opened</span>
           </div>
 
           {/* The note under the list takes the list's empty room, so the window stays put. */}
-          <div className="flex min-h-[min(172px,calc(50vh-104px))] flex-1 flex-col">
+          <div className="flex min-h-[min(172px,calc(50vh-140px))] flex-1 flex-col">
           <div data-testid="access-list" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden px-2 pb-3 pt-1.5">
             {access ? (
               <ul className="flex flex-col gap-0.5" aria-label="People with access">
@@ -359,14 +359,14 @@ function AccessRow({
           <span data-online-dot="" className="absolute -bottom-px -right-px h-[9px] w-[9px] rounded-full bg-[var(--ok)] shadow-[0_0_0_2px_var(--paper)]" />
         ) : null}
       </span>
-      <span className="min-w-0 leading-[1.3] phone:col-span-3">
+      <span className="min-w-0 leading-[1.3] max-[599px]:col-span-3">
         <span className="block truncate text-[13px] font-semibold" data-tip={primary}>
           {primary}
           {you ? <span className="font-normal text-[var(--ink-muted)]"> (you)</span> : null}
         </span>
         {secondary ? <span className="mt-0.5 block truncate text-[12px] text-[var(--ink-muted)]">{secondary}</span> : null}
       </span>
-      <span className="truncate text-[12px] leading-[1.3] text-[var(--ink-soft)] phone:col-start-2">{role}</span>
+      <span className="truncate text-[12px] leading-[1.3] text-[var(--ink-soft)] max-[599px]:col-start-2">{role}</span>
       <span className="truncate text-[12px] leading-[1.3] text-[var(--ink-soft)]">{status}</span>
       <RowMoreButton name={primary} onOpen={onMenu} open={menuOpen} className="justify-self-end pointer-coarse:-m-2.5" />
     </li>

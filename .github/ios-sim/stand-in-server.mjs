@@ -299,6 +299,23 @@ const switches = {
     must(last.pageMoved === 0, `the whole app moved: ${JSON.stringify(last)}`);
     must(!ANDROID || last.pageShrank === 0, `the keyboard made the app shorter: ${JSON.stringify(last)}`);
   },
+  // One press on Pan while typing puts the keyboard away and picks Pan.
+  "pan-after-typing"() {
+    const typed = measured("field").at(-1);
+    const next = measured("tap").find((line) => line.n > (typed?.n ?? 0));
+    must(next?.label === "Pan", `the press on Pan was lost: ${JSON.stringify([typed, next])}`);
+  },
+  // Words still being typed as the phone app went away and the phone ended its
+  // page: the page that came back has them.
+  "words-kept"() {
+    const words = measured("words");
+    const typed = words.find((line) => line.now.includes("Kept when away"));
+    must(typed, `the words never reached the page: ${JSON.stringify(words)}`);
+    const again = measured("start").findLast((line) => line.n > typed.n);
+    must(again, "the page was never ended");
+    const last = words.findLast((line) => line.n > again.n);
+    must(last?.now.split("Kept when away").length === 2, `not there once: ${JSON.stringify(words)}`);
+  },
   // A PDF opened again shows its page, where it was the first time.
   "same-page-again"() {
     const pages = measured("page").filter((line) => line.ink > 0);
@@ -347,6 +364,15 @@ const switches = {
       if (error.status !== 1) throw error;
       log("no web view was running");
     }
+  },
+  // Android: the app that was in front before Home, as a person goes back to it.
+  // Starting Expo Go afresh opens Expo Go's own first page, not the walk.
+  "back-to-app"() {
+    phone("input keyevent KEYCODE_APP_SWITCH; sleep 2; input keyevent KEYCODE_APP_SWITCH; sleep 2");
+    if (!/topResumedActivity=.*(launcher|recents)/i.test(phone("dumpsys activity activities"))) return;
+    // Still among the open apps: the one in the middle is the last one used.
+    const [, wide, high] = phone("wm size").trim().match(/(\d+)x(\d+)$/);
+    phone(`input tap ${wide / 2} ${high / 2}`);
   },
   "look-light": () => void (look = "light"),
   "look-dark": () => void (look = "dark"),

@@ -125,7 +125,8 @@ export function NodeTypePicker({
         label="Category"
         testId="node-type-select"
         size="sm"
-        className="node-type-select phone:-my-1 phone:bg-transparent phone:px-0"
+        // Someone who can only view reads the name: no arrow, since no list opens.
+        className={`node-type-select phone:-my-1 phone:bg-transparent phone:px-0 ${readonly ? "bg-none! bg-transparent! px-0! [&>svg]:hidden" : ""}`}
         value={currentId ?? ""}
         options={[
           { value: "", label: "No category" },

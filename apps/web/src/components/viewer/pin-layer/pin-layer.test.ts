@@ -966,6 +966,15 @@ describe("isNotesEmpty (Test 30)", () => {
     expect(isNotesEmpty('{"type":"doc","content":[{"type":"paragraph"}]}')).toBe(true);
   });
 
+  it("returns true for a tick box or list line with no words", () => {
+    expect(isNotesEmpty('{"type":"doc","content":[{"type":"taskList","content":[{"type":"taskItem","attrs":{"checked":false},"content":[{"type":"paragraph"}]}]}]}')).toBe(true);
+  });
+
+  it.each(["image", "drawingCanvas", "youtube"])("a note with only a picture, a drawing or a video is not empty (%s)", (type) => {
+    expect(isNotesEmpty(JSON.stringify({ type: "doc", content: [{ type, attrs: {} }, { type: "paragraph" }] }))).toBe(false);
+    expect(isNotesEmpty(JSON.stringify({ type: "doc", content: [{ type: "listItem", content: [{ type, attrs: {} }] }] }))).toBe(false);
+  });
+
   it("returns false when text node with content exists", () => {
     expect(
       isNotesEmpty(

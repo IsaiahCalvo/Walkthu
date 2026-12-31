@@ -52,9 +52,10 @@ export function ownerOf(entry: ProjectAsset, documentsById?: ReadonlyMap<string,
 }
 
 // In a narrow pane (an upright tablet) the owner is a face alone and the columns
-// close up, as Survey's: the fixed ones left the name no room at all.
+// close up, as Survey's: the fixed ones left the name no room at all. In a third
+// of an iPad's screen the row is its picture, its name and its menu.
 const FILE_GRID =
-  "grid grid-cols-[24px_40px_minmax(0,1fr)_90px_90px_28px] items-center gap-3 px-2.5 @max-[480px]:grid-cols-[24px_32px_minmax(0,1fr)_36px_52px_28px] @max-[480px]:gap-x-2 phone:grid-cols-[40px_minmax(0,1fr)_44px]";
+  "grid grid-cols-[24px_40px_minmax(0,1fr)_90px_90px_28px] items-center gap-3 px-2.5 @max-[480px]:grid-cols-[24px_32px_minmax(0,1fr)_36px_52px_28px] @max-[480px]:gap-x-2 @max-[300px]:grid-cols-[24px_32px_minmax(0,1fr)_28px] @max-[300px]:[&>:nth-child(4)]:hidden @max-[300px]:[&>:nth-child(5)]:hidden phone:grid-cols-[40px_minmax(0,1fr)_44px]";
 
 /**
  * The picked project's Walkthru documents, as Survey lists a project's files

@@ -729,6 +729,8 @@ export function SheetsPanel({
     setSelectOn(false);
     pick(activePageKey ? [activePageKey] : []);
   };
+  // Android's Back ends Select first, as on Home; the next one shuts the sheet.
+  usePhoneBackLayer(selecting && isActive, leaveSelect);
   const pickedArePdf = entries.every((entry) => !pickedLive.includes(entry.key) || entry.assetFormat === "pdf");
   const actOnPicked = (act: "copy" | "duplicate" | "delete") => {
     if (act === "copy") pageActions?.onCopyPages?.(pickedLive);

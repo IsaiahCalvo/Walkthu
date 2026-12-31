@@ -58,6 +58,8 @@ type Props = {
    * this device (guest-home.tsx). Null when saved, else why not. */
   onRename?: (walkthroughId: string, name: string) => Promise<string | null>;
   isNightly?: boolean;
+  /** A guest from a link has this document alone: no Home tab, no closing the last one. */
+  noHome?: boolean;
   onActivateHome: () => void;
   onActivateWalkthrough: (walkthroughId: string, index: number) => void;
 };
@@ -84,6 +86,7 @@ export function TabStrip({
   renameAsked = null,
   onRename,
   isNightly,
+  noHome = false,
   onActivateHome,
   onActivateWalkthrough,
 }: Props) {
@@ -296,15 +299,17 @@ export function TabStrip({
         ref={scroller}
         className="relative flex h-8 min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain touch-manipulation"
       >
-        <TabPill
-          tab={{ kind: "home" }}
-          compactHome={compactHome}
-          isActive={state.activeIndex === 0}
-          onActivate={() => {
-            actions.setActive(0);
-            onActivateHome();
-          }}
-        />
+        {noHome ? null : (
+          <TabPill
+            tab={{ kind: "home" }}
+            compactHome={compactHome}
+            isActive={state.activeIndex === 0}
+            onActivate={() => {
+              actions.setActive(0);
+              onActivateHome();
+            }}
+          />
+        )}
         <DndContext
           id="walkthrough-tabs"
           sensors={sensors}
@@ -334,7 +339,7 @@ export function TabStrip({
                       tab={tab}
                       isActive={index === state.activeIndex}
                       onActivate={() => showWalkthrough(tab.walkthroughId)}
-                      onClose={() => actions.closeTab(index)}
+                      onClose={noHome && drawings.length < 2 ? undefined : () => actions.closeTab(index)}
                       onOpenMenu={(at) => setMenu({ walkthroughId: tab.walkthroughId, at })}
                       onRename={renameOff.has(tab.walkthroughId) ? undefined : () =>
                         setRenaming({ walkthroughId: tab.walkthroughId, name: tab.name })

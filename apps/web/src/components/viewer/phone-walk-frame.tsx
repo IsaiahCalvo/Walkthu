@@ -9,10 +9,12 @@ import { accountFace, accountName } from "@/lib/account-face";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { useSyncTracked } from "@/lib/sync-badge-target";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { VIEW_ONLY, WALKTHROUGH_LOCKED } from "@/lib/walkthrough-lock-copy";
 import { PHONE_RAIL_BUTTON } from "./phone-rail-look";
 import { signInHereHref } from "@/lib/sign-in-here";
 import { RetryIcon } from "./sync-status-rail";
 import { useSyncStatus } from "./use-sync-status";
+import { useViewerMode } from "./viewer-mode";
 
 // Survey's phone has no tab strip over an open document (AppShell: "The phone
 // viewer has no tab strip"): Back stands at the left of its one header row,
@@ -30,6 +32,8 @@ type PhoneWalkFrame = {
   user: { id: string; email: string | null; displayName: string | null } | null;
   /** Home, opened at an address of its own: Settings, or Connected Storage. */
   onOpenHome?: (query: string) => void;
+  /** Came by a guest link: this document is all there is, so nothing leads Home. */
+  noHome?: boolean;
 };
 
 const FrameContext = createContext<PhoneWalkFrame | null>(null);
@@ -51,7 +55,8 @@ export function usePhoneWalkFrame(): PhoneWalkFrame | null {
 export type WalkAccount = {
   /** Null for a file kept on this device: the Guest face. */
   user: PhoneWalkFrame["user"];
-  onOpenHome: (query: string) => void;
+  /** Null for a guest from a link, who has no Home to open. */
+  onOpenHome: ((query: string) => void) | null;
 };
 
 /**
@@ -63,16 +68,17 @@ export function useWalkAccount(): WalkAccount | null {
   const phone = usePhoneLayout();
   const user = frame?.user ?? null;
   const onOpenHome = frame?.onOpenHome;
+  const noHome = frame?.noHome ?? false;
   return useMemo(
-    () => (!phone && onOpenHome ? { user, onOpenHome } : null),
-    [phone, user, onOpenHome],
+    () => (!phone && onOpenHome ? { user, onOpenHome: noHome ? null : onOpenHome } : null),
+    [phone, user, onOpenHome, noHome],
   );
 }
 
 /** Survey's header Back: a 17px chevron on a 44px target. */
 export function PhoneBackButton() {
   const frame = usePhoneWalkFrame();
-  if (!frame) return null;
+  if (!frame || frame.noHome) return null;
   return (
     <button
       type="button"
@@ -112,6 +118,7 @@ export function PhoneRailAccount({ walkthroughId }: { walkthroughId: string }) {
 
 function RailAccount({ walkthroughId, user }: { walkthroughId: string; user: NonNullable<PhoneWalkFrame["user"]> }) {
   const [open, setOpen] = useState(false);
+  const { mode, locked } = useViewerMode();
   const flagOn = useWebFeatureOn("sync-status");
   const synced = useSyncTracked(walkthroughId) && flagOn;
   const { status, retry } = useSyncStatus(walkthroughId, synced);
@@ -179,6 +186,9 @@ function RailAccount({ walkthroughId, user }: { walkthroughId: string; user: Non
               </button>
             )}
           </div>
+        ) : mode === "readonly" ? (
+          // Nothing of theirs is saved here, so there is no save status to show.
+          <p className="-mt-3 mb-0 flex min-h-11 items-center py-2 text-[13px] leading-[18px] text-[var(--text-secondary)]">{locked ? WALKTHROUGH_LOCKED : VIEW_ONLY}</p>
         ) : null}
       </PhoneSheet>,
       document.body,

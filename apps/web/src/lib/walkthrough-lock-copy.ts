@@ -31,6 +31,14 @@ export function viewOnlyReason(docs: readonly { can_edit?: boolean }[]): string 
   return docs.length > 1 ? "Some of these are view only. Ask their owner if you need to edit them." : VIEW_ONLY;
 }
 
+/** Why Invite is off for these: only a document's owner, or
+ * an admin of the company it belongs to, changes who can see it. That is the
+ * right that also deletes it. Null when they may, or it can't be told. */
+export function shareReason(docs: readonly { can_delete?: boolean }[]): string | null {
+  if (!docs.some((doc) => doc.can_delete === false)) return null;
+  return `Only the owner or a company admin can share ${docs.length > 1 ? "some of these" : "this"}.`;
+}
+
 /** The database refused because the document is locked. */
 export function isLockedError(error: unknown): boolean {
   return Boolean(error) && typeof error === "object" && "message" in error! &&

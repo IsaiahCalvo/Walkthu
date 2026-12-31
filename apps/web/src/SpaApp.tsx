@@ -296,7 +296,7 @@ function SpaShell() {
           ? <DesktopOffline key={user.id} userId={user.id} />
           : <WaitingWork key={user.id} userId={user.id} />
         : null}
-      {user && !blockedFromNightly ? <PlansCutShort key={user.id} userId={user.id} /> : null}
+      {user && !blockedFromNightly ? <PlansCutShort key={`plans-${user.id}`} userId={user.id} /> : null}
       <FocusRingSource />
       <KeepOnScreen />
       <TooltipHost />

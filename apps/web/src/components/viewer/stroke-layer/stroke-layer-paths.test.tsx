@@ -267,6 +267,39 @@ describe("StrokeLayer polyline and polygon", () => {
     expect(createAnnotationAction.mock.calls[0]![0].stroke.shape).toEqual({ kind: "polyline" });
   });
 
+  it("keeps an open path when Home or another tab comes to the front", async () => {
+    const svg = await renderLayer("shape-polyline");
+    click(svg, 100, 100);
+    fireEvent(window, new Event("walkthru:finish-drafts"));
+    expect(document.querySelectorAll("[data-path-corner]")).toHaveLength(1);
+    click(svg, 400, 100);
+    fireEvent(window, new Event("walkthru:finish-drafts"));
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    expect(document.querySelectorAll("[data-path-corner]")).toHaveLength(0);
+  });
+
+  it("keeps an open path when a phone puts the app behind, not when a computer does", async () => {
+    const svg = await renderLayer("shape-polyline");
+    click(svg, 100, 100);
+    click(svg, 400, 100);
+    const state = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    const media = window.matchMedia;
+    const asPhone = (yes: boolean) => {
+      window.matchMedia = ((query: string) => ({ matches: yes, media: query, addEventListener() {}, removeEventListener() {} })) as never;
+    };
+    try {
+      asPhone(false);
+      fireEvent(document, new Event("visibilitychange", { bubbles: true }));
+      expect(document.querySelectorAll("[data-path-corner]")).toHaveLength(2);
+      asPhone(true);
+      fireEvent(document, new Event("visibilitychange", { bubbles: true }));
+      await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    } finally {
+      window.matchMedia = media;
+      state.mockRestore();
+    }
+  });
+
   it("keeps an open path when the user switches tools", async () => {
     const svg = await renderLayer("shape-polyline");
     click(svg, 100, 100);

@@ -259,6 +259,7 @@ export function Popup({
   // content + active tab state. recentNoteText is the in-session
   // cached notes text (pinReducer.recentNoteText.get(node.id)) — see
   // PopupProps doc above. Opening a tab forces stage = "full".
+  const readonly = useIsReadonly();
   const hasMedia = nodeMedia.length + waitingMedia.length > 0;
   const hasAudio = nodeAudio.length + waitingAudio.length > 0;
   const hasNotes = !isNotesEmpty(recentNoteText ?? notes?.text ?? null);
@@ -293,9 +294,11 @@ export function Popup({
   // scroll took the card's head off.
   useEffect(() => {
     if (!card || !activeTab || activeTab === "notes") return;
+    // Nothing to see or press there on a view link: the head stays in sight.
+    if (readonly && !(activeTab === "audio" ? hasAudio || audioRanges.length > 0 : hasMedia)) return;
     if (card.scrollHeight <= card.clientHeight + 1) return;
     card.scrollTo?.({ top: card.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [card, activeTab]);
+  }, [card, activeTab, readonly, hasAudio, hasMedia, audioRanges.length]);
 
   function selectPopupTab(next: PopupTab) {
     dispatch({ type: "FRESH_NODE_CONSUMED" });
@@ -309,7 +312,6 @@ export function Popup({
     setActiveTab(next);
   }
 
-  const readonly = useIsReadonly();
   const mediaDrop = useMediaDrop({
     inputRef: fileInputRef,
     enabled: !readonly,

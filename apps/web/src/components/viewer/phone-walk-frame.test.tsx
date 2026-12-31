@@ -8,7 +8,7 @@ vi.mock("@/lib/phone-layout", async (original) => ({
   usePhoneLayout: () => phone.on,
 }));
 vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => true }));
-vi.mock("@/lib/sync-badge-target", () => ({ useSyncTracked: () => true }));
+vi.mock("@/lib/sync-badge-target", () => ({ useSyncTracked: (id: string) => id !== "not-tracked" }));
 const sync = vi.hoisted(() => ({
   status: { state: "synced", label: "Up to date", message: "Everything is saved.", dot: "green", signIn: false },
   retry: vi.fn(),
@@ -17,6 +17,7 @@ vi.mock("./use-sync-status", () => ({ useSyncStatus: () => sync }));
 
 import { PhoneBackBar, PhoneRailAccount, PhoneWalkFrameProvider } from "./phone-walk-frame";
 import { PhoneMoreMenu } from "./phone-rail-foot";
+import { ViewerModeProvider } from "./viewer-mode";
 import { useMarkTextTyping, useTextTyping } from "./text-typing-store";
 
 const onBack = vi.fn();
@@ -52,6 +53,15 @@ describe("a walk's frame on a phone, as Survey's (KAL-992)", () => {
     expect(screen.queryByTestId("phone-back")).toBeNull();
   });
 
+  it("offers no Back to a guest from a link, who has no Home", () => {
+    render(
+      <PhoneWalkFrameProvider value={{ onBack, onRename, user, noHome: true }}>
+        <PhoneBackBar />
+      </PhoneWalkFrameProvider>,
+    );
+    expect(screen.queryByTestId("phone-back")).toBeNull();
+  });
+
   it("shows your picture with the save words behind it, out of the rail", async () => {
     render(held(<nav data-testid="rail"><PhoneRailAccount walkthroughId="w" /></nav>));
     fireEvent.click(screen.getByRole("button", { name: "Up to date. Your account" }));
@@ -68,6 +78,14 @@ describe("a walk's frame on a phone, as Survey's (KAL-992)", () => {
     fireEvent.click(screen.getByTestId("phone-rail-account"));
     fireEvent.click(await screen.findByRole("button", { name: "Retry now" }));
     expect(sync.retry).toHaveBeenCalledOnce();
+  });
+
+  it("says why there is no save status for someone who may only look", async () => {
+    render(held(
+      <ViewerModeProvider value={{ mode: "readonly", invite: true }}><PhoneRailAccount walkthroughId="not-tracked" /></ViewerModeProvider>,
+    ));
+    fireEvent.click(screen.getByTestId("phone-rail-account"));
+    expect((await screen.findByTestId("phone-account-sheet")).textContent).toContain("View only. Ask the owner if you need to edit.");
   });
 
   it("shows no picture for a file kept on this device", () => {

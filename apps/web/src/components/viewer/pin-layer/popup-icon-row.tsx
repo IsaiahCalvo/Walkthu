@@ -4,6 +4,7 @@
 // Notes / Audio / Media. Icons match the left ViewerToolbar style (1.5px
 // stroke, currentColor, round line caps + line joins).
 
+import { useIsReadonly } from "../viewer-mode";
 import { ICON_ROW_CLASS, ICON_BTN_CLASS } from "./popup-icon-row-styles";
 
 export type PopupIconRowProps = {
@@ -67,6 +68,7 @@ export function PopupIconRow({
   onAudio,
   onMedia,
 }: PopupIconRowProps) {
+  const readonly = useIsReadonly();
   return (
     <div
       className={ICON_ROW_CLASS}
@@ -76,8 +78,8 @@ export function PopupIconRow({
     >
       <button
         type="button"
-        aria-label="Add notes"
-        title="Add notes"
+        aria-label={readonly ? "Notes" : "Add notes"}
+        title={readonly ? "Notes" : "Add notes"}
         className={ICON_BTN_CLASS}
         onClick={() => {
           onNotes();
@@ -87,8 +89,8 @@ export function PopupIconRow({
       </button>
       <button
         type="button"
-        aria-label="Add audio"
-        title="Add audio"
+        aria-label={readonly ? "Audio" : "Add audio"}
+        title={readonly ? "Audio" : "Add audio"}
         className={ICON_BTN_CLASS}
         onClick={() => {
           onAudio();
@@ -98,8 +100,8 @@ export function PopupIconRow({
       </button>
       <button
         type="button"
-        aria-label="Add media"
-        title="Add media"
+        aria-label={readonly ? "Media" : "Add media"}
+        title={readonly ? "Media" : "Add media"}
         className={ICON_BTN_CLASS}
         onClick={() => {
           onMedia();

@@ -146,7 +146,7 @@ export function AudioCarousel({
   }
 
   return (
-    <div ref={rootRef} data-testid="audio-carousel" className="px-1">
+    <div ref={rootRef} data-testid="audio-carousel" className="relative px-1">
       {deleteError ? (
         <p role="alert" className="m-0 text-center text-[11px] text-[var(--danger-text)]">
           {deleteError}
@@ -187,13 +187,15 @@ export function AudioCarousel({
         <AudioPlayer key={item.id} item={item} onDelete={isReadonly ? undefined : () => handleDelete(item)} />
       )}
 
-      <div className="mt-2 flex items-center justify-between">
+      {/* Under a finger the arrows stand left of Play: a row of their own ran
+          out of the Node card, which cut Play in half and hid them. */}
+      <div className="mt-2 flex items-center justify-between phone:absolute phone:-bottom-1 phone:left-0 phone:mt-0 pointer-coarse:absolute pointer-coarse:-bottom-1 pointer-coarse:left-0 pointer-coarse:mt-0">
         <button
           type="button"
           aria-label="Previous audio"
           disabled={safeIndex === 0}
           onClick={() => setIndex((i) => getPreviousAudioCarouselIndex(i))}
-          className="inline-flex h-7 w-7 items-center justify-center text-[18px] leading-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
+          className="inline-flex h-7 w-7 phone:h-11 phone:w-9 pointer-coarse:h-11 pointer-coarse:w-9 items-center justify-center text-[18px] leading-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
         >
           &lsaquo;
         </button>
@@ -205,7 +207,7 @@ export function AudioCarousel({
           aria-label="Next audio"
           disabled={safeIndex === totalCount - 1}
           onClick={() => setIndex((i) => getNextAudioCarouselIndex(i, totalCount))}
-          className="inline-flex h-7 w-7 items-center justify-center text-[18px] leading-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
+          className="inline-flex h-7 w-7 phone:h-11 phone:w-9 pointer-coarse:h-11 pointer-coarse:w-9 items-center justify-center text-[18px] leading-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
         >
           &rsaquo;
         </button>

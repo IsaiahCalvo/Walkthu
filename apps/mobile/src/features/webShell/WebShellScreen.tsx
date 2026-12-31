@@ -39,7 +39,7 @@ import { emptyPageReloadScript } from "./emptyPageReload";
 import { createShellFileSaver } from "./shellFiles";
 import { createOfflineKeeper } from "./shellOfflineKeeper";
 import { placeForAddress, shellMayLoad, shellPathForLink, shellPathOf } from "./shellLinks";
-import { LOAD_STALL_MS, createCrashGuard, retryWaitMs } from "./shellRecovery";
+import { LOAD_STALL_MS, START_STALL_MS, createCrashGuard, retryWaitMs } from "./shellRecovery";
 
 // The address that closes the sign-in sheet: walkthrough://drive-connected in
 // the installed app, exp://…/--/drive-connected in Expo Go.
@@ -162,21 +162,29 @@ export function WebShellScreen({
   // Once the page has started it owns the screen: one slow picture must not
   // count as a stalled load.
   const pageReady = useRef(false);
-  const watchLoad = useCallback(() => {
+  const watchLoad = useCallback((limit = LOAD_STALL_MS) => {
     if (stall.current) clearTimeout(stall.current);
     if (pageReady.current) return;
     const since = Date.now();
     stall.current = setTimeout(() => {
       // The phone slept in between: give the load its full time again.
-      if (Date.now() - since > LOAD_STALL_MS * 1.5) watchLoad();
+      if (Date.now() - since > limit * 1.5) watchLoad(limit);
       else loadFailed();
-    }, LOAD_STALL_MS);
+    }, limit);
   }, [loadFailed]);
   const loadDone = useCallback(() => {
     if (stall.current) clearTimeout(stall.current);
     stall.current = null;
   }, []);
   useEffect(() => loadDone, [loadDone]);
+  // A web view whose process never comes up says nothing, not even that it
+  // began to load, so each start is watched from the start itself.
+  const watchStart = useRef(watchLoad);
+  watchStart.current = watchLoad;
+  useEffect(() => {
+    pageReady.current = false;
+    watchStart.current(START_STALL_MS);
+  }, [reloadKey]);
 
   useEffect(() => {
     if (failure !== "connection") return;

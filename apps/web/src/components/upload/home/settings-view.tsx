@@ -147,7 +147,7 @@ export function SettingsView({
   // on --surface-0 (12px 8px, plain 12.5px/500 tabs); each section 18px 24px.
   return (
     <div
-      className={`fixed inset-0 z-[120] flex items-center justify-center bg-[var(--scrim)] p-5 [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] phone:p-0 ${leaving ? "[animation:wt-scrim-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]! pointer-events-none" : ""}`}
+      className={`fixed inset-0 z-[120] flex items-center justify-center bg-[var(--scrim)] p-5 [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] compact:p-0 ${leaving ? "[animation:wt-scrim-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]! pointer-events-none" : ""}`}
       data-plain-states=""
       data-settings-scrim=""
       {...(leaving ? { inert: true, "aria-hidden": true } : {})}
@@ -170,7 +170,7 @@ export function SettingsView({
         aria-modal="true"
         aria-labelledby="settings-dialog-title"
         onKeyDown={keepFocus}
-        className={`flex h-[min(760px,90vh)] max-h-[90vh] w-[95%] max-w-[900px] flex-col overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-1)] [line-height:normal] text-[var(--ink)] shadow-[var(--shadow-dialog)] [animation:wt-dialog-in_var(--motion-dialog)_var(--ease-out)] phone:h-[100dvh] phone:max-h-[100dvh] phone:w-full phone:rounded-none phone:border-0 ${leaving ? "[animation:wt-dialog-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]!" : ""}`}
+        className={`flex h-[min(760px,90vh)] max-h-[90vh] w-[95%] max-w-[900px] flex-col overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-1)] [line-height:normal] text-[var(--ink)] shadow-[var(--shadow-dialog)] [animation:wt-dialog-in_var(--motion-dialog)_var(--ease-out)] compact:h-[100dvh] compact:max-h-[100dvh] compact:w-full compact:rounded-none compact:border-0 ${leaving ? "[animation:wt-dialog-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]!" : ""}`}
       >
         <header className="flex shrink-0 items-center justify-between border-b border-[var(--border)] bg-[var(--surface-2)] px-[18px] py-[14px]">
           <h1 id="settings-dialog-title" className="text-[18px] font-bold tracking-[-0.03em] text-[var(--ink)]">Settings</h1>
@@ -186,7 +186,7 @@ export function SettingsView({
       <div className="grid min-h-0 flex-1 grid-cols-[200px_minmax(0,1fr)] compact:grid-cols-1 compact:grid-rows-[auto_minmax(0,1fr)]">
         <aside
           aria-label="Settings navigation"
-          className="border-r bg-[var(--surface-0)] phone:bg-[var(--paper)] compact:border-b compact:border-r-0"
+          className="border-r bg-[var(--surface-0)] compact:bg-[var(--paper)] compact:border-b compact:border-r-0"
           style={{ borderColor: "var(--border)" }}
         >
           {/* On a phone, and in a window too narrow for the side column (Walkthru
@@ -207,7 +207,7 @@ export function SettingsView({
                   }}
                   // Survey's .account-sidebar-btn: 8px 10px, 12.5px/500 in
                   // --text-3; hover --hover and full ink; picked --surface-3.
-                  className={`flex items-center truncate whitespace-nowrap rounded-[6px] px-2.5 py-2 text-left text-[12.5px] font-medium [line-height:normal] transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)] compact:shrink-0 phone:min-h-[44px] ${
+                  className={`flex items-center truncate whitespace-nowrap rounded-[6px] px-2.5 py-2 text-left text-[12.5px] font-medium [line-height:normal] transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)] compact:shrink-0 compact:min-h-[44px] ${
                     active
                       ? "cursor-default bg-[var(--surface-3)] text-[var(--ink)] active:bg-[var(--pressed-2)] active:duration-0"
                       : "cursor-pointer text-[var(--text-3)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)] active:bg-[var(--pressed-ground)] active:duration-0"
@@ -223,7 +223,7 @@ export function SettingsView({
         <main
           role="tabpanel"
           aria-label={currentLabel}
-          className="min-h-0 min-w-0 overflow-y-auto bg-[var(--surface-1)] px-6 py-[18px] phone:bg-[var(--paper)]"
+          className="min-h-0 min-w-0 overflow-y-auto bg-[var(--surface-1)] px-6 py-[18px] compact:bg-[var(--paper)]"
           data-surface="settings"
           data-surface-current=""
         >

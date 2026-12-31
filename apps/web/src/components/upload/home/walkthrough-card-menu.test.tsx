@@ -141,6 +141,31 @@ describe("a walkthrough this person can't delete", () => {
     expect(screen.getByRole("menuitem", { name: "Open" }).getAttribute("aria-disabled")).not.toBe("true");
   });
 
+  it("dims Send and Invite for someone who may only look, and Invite alone for an invited editor", () => {
+    const onWalkthroughAction = vi.fn();
+    const tip = (name: string) => screen.getByRole("menuitem", { name }).getAttribute("data-tip");
+    const share = "Only the owner or a company admin can share this.";
+    renderHome({ walkthroughs: [{ ...companyWalk, can_edit: false }], onWalkthroughAction });
+    fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
+    for (const name of ["Send to Survey", "Send to Plot"]) expect(tip(name)).toBe("View only. Ask the owner if you need to edit.");
+    expect(tip("Invite people or copy link…")).toBe(share);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Invite people or copy link…" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Send to Survey" }));
+    expect(onWalkthroughAction).not.toHaveBeenCalled();
+    cleanup();
+    renderHome({ walkthroughs: [{ ...companyWalk, can_edit: true }], onWalkthroughAction });
+    fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
+    expect(tip("Invite people or copy link…")).toBe(share);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Send to Survey" }));
+    expect(onWalkthroughAction).toHaveBeenCalledWith("send-survey", expect.objectContaining({ id: companyWalk.id }));
+  });
+
+  it("dims Select mode's Share and the preview's for someone who can't change who sees it", () => {
+    renderHome({ walkthroughs: [companyWalk], selectMode: true, selectedIds: new Set(["w-1"]) });
+    const off = screen.getAllByRole("button", { name: "Share" }).filter((button) => button.getAttribute("aria-disabled") === "true");
+    expect(off.length).toBeGreaterThan(0);
+  });
+
   it("greys out Select mode's Delete while such a walkthrough is picked", () => {
     renderHome({
       walkthroughs: [companyWalk],

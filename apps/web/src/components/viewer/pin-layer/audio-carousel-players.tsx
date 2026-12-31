@@ -47,7 +47,7 @@ export function UploadingPlayer() {
           --:--
         </span>
       </div>
-      <div className="relative flex h-7 items-center justify-center text-[11px] text-[var(--text-secondary)]">
+      <div className="relative flex h-7 items-center justify-center phone:h-11 pointer-coarse:h-11 text-[11px] text-[var(--text-secondary)]">
         Uploading recording
       </div>
     </div>
@@ -101,13 +101,13 @@ export function RecordingPlayer({
           {paused ? "PAUSED" : "REC"}
         </span>
       </div>
-      <div className="relative flex h-7 items-center justify-center">
+      <div className="relative flex h-7 items-center justify-center phone:h-11 pointer-coarse:h-11">
         <button
           type="button"
           onClick={onPauseToggle}
           disabled={!onPauseToggle}
           aria-label={paused ? "Resume recording" : "Pause recording"}
-          className="rounded px-2 py-0.5 text-[11px] text-[var(--text-primary)] enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded px-2 py-0.5 phone:min-h-11 phone:px-4 pointer-coarse:min-h-11 pointer-coarse:px-4 text-[11px] text-[var(--text-primary)] enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-40"
           data-testid="audio-recording-pause-toggle"
         >
           {paused ? "Resume" : "Pause"}
@@ -148,7 +148,7 @@ export function AudioPlayer({
         header={
           // On touch the 44px cross reaches down over the end of the wave, so
           // its row takes no more height and Play stays in a short pop-up.
-          <div className="relative z-[1] flex min-h-5 items-center justify-end phone:-mb-4 pointer-coarse:-mb-4">
+          <div className="relative z-[1] flex min-h-5 items-center justify-end phone:-mb-7 pointer-coarse:-mb-7">
             <WalkthroughSessionBadge startedAt={item.createdDuringRecordingStartedAt} className="mr-auto" />
             {onDelete ? (
               <button

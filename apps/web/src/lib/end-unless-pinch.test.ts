@@ -62,3 +62,39 @@ it("ends all that one press would end", () => {
   expect(end).toHaveBeenCalledTimes(1);
   expect(other).toHaveBeenCalledTimes(1);
 });
+
+it("lets a tap on a button beside the pages land before the typing ends, for an iPhone gives no tap when the page changes under the finger (KAL-1018)", () => {
+  vi.useFakeTimers();
+  document.body.innerHTML = '<div data-testid="viewer-viewport"><p id="page"></p></div><button id="pan"></button>';
+  const heard: string[] = [];
+  end.mockImplementation(() => heard.push("end"));
+  const pan = document.getElementById("pan")!;
+  pan.addEventListener("click", () => heard.push("pan"));
+  const sendTo = (target: Element, type: string, facts = first) => {
+    const event = Object.assign(new Event(type, { bubbles: true }), facts) as unknown as PointerEvent;
+    fireEvent(target, event);
+    return event;
+  };
+  for (const pointerType of ["touch", "pen"]) {
+    heard.length = 0;
+    endUnlessPinch(sendTo(pan, "pointerdown", { ...first, pointerType }), end);
+    sendTo(pan, "pointerup", { ...first, pointerType });
+    expect(heard).toEqual([]);
+    fireEvent.click(pan);
+    vi.advanceTimersByTime(1000);
+    expect(heard).toEqual(["end", "pan"]);
+  }
+  // Plain content sends no tap, a new press waits for nothing, and a scroll is no tap.
+  heard.length = 0;
+  endUnlessPinch(sendTo(pan, "pointerdown"), end);
+  sendTo(pan, "pointerup");
+  vi.advanceTimersByTime(400);
+  expect(heard).toEqual(["end"]);
+  endUnlessPinch(sendTo(pan, "pointerdown"), end);
+  sendTo(pan, "pointercancel");
+  expect(heard).toEqual(["end", "end"]);
+  endUnlessPinch(sendTo(document.getElementById("page")!, "pointerdown"), end);
+  sendTo(document.getElementById("page")!, "pointerup");
+  expect(heard).toEqual(["end", "end", "end"]);
+  vi.useRealTimers();
+});

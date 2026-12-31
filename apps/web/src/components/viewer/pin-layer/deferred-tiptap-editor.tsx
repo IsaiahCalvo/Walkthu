@@ -2,6 +2,9 @@
 
 import { useContext, useEffect, useState, type ComponentType } from "react";
 import { NotesLoadedContext } from "./notes-loaded-context";
+import { isNotesEmpty } from "./smart-delete-behavior";
+import { PanelEmptyLine } from "./panel-empty-line";
+import { useIsReadonly } from "../viewer-mode";
 import type { TipTapEditorProps } from "./tiptap-editor";
 import { Skeleton, SkeletonBlock } from "@/components/skeleton/skeleton";
 
@@ -15,6 +18,7 @@ export function DeferredTipTapEditor(props: TipTapEditorProps) {
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const notesLoaded = useContext(NotesLoadedContext);
+  const readonly = useIsReadonly();
 
   useEffect(() => {
     let active = true;
@@ -41,6 +45,9 @@ export function DeferredTipTapEditor(props: TipTapEditorProps) {
     window.addEventListener("online", again);
     return () => window.removeEventListener("online", again);
   }, [loadFailed]);
+
+  // Someone who can only view has nothing to type here: say so, not a blank box.
+  if (readonly && notesLoaded && isNotesEmpty(props.content)) return <PanelEmptyLine>No notes yet</PanelEmptyLine>;
 
   if (loadFailed) {
     return (

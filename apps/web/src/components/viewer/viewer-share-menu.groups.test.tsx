@@ -113,9 +113,14 @@ describe("the Share menu's groups", () => {
 
     it("sends the document on with an invite to edit, and leaves who it is shared with to its owner", () => {
       const list = menuFor({ mode: "edit", editInvite: true });
-      expect(list.slice(0, 2)).toEqual(["Send to Survey", "Send to Plot"]);
+      expect(list.slice(0, 3)).toEqual(["Invite people or copy link…", "Send to Survey", "Send to Plot"]);
       expect(list.at(-1)).toBe("Save a copy of this document");
-      expect(list).not.toContain("Invite people or copy link…");
+      const invite = screen.getByRole("menuitem", { name: "Invite people or copy link…" });
+      expect(invite.getAttribute("aria-disabled")).toBe("true");
+      fireEvent.click(invite);
+      // It only says why: the menu stays and no window opens.
+      expect(screen.getByRole("menu", { name: "Share or export" })).toBeTruthy();
+      expect(screen.queryByRole("dialog")).toBeNull();
     });
 
     it("exports and prints on a public link, with nothing that needs an account", () => {

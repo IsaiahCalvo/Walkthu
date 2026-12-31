@@ -528,7 +528,7 @@ function TemplateCategoryRow({
   const pressRenames = Boolean(onStartRename) && !selectMode && !phone;
   return (
     <div
-      className={`group relative flex min-w-0 items-center text-left transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] ${phone ? "min-h-11 pl-1.5 pr-1" : "min-h-10 gap-1.5 pl-2 pr-1.5 pointer-coarse:min-h-12"} ${renaming ? "py-1.5" : ""} ${
+      className={`group relative flex min-w-0 items-center text-left transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] ${phone ? "min-h-11 pl-1.5 pr-1" : "min-h-10 gap-1.5 pl-2 pr-1.5 pointer-coarse:min-h-12 max-[480px]:gap-1 max-[480px]:pl-0 max-[480px]:pr-0"} ${renaming ? "py-1.5" : ""} ${
         active ? "bg-[var(--bg-elev-3)]" : "bg-[var(--paper)]"
       }`}
       data-held-menu=""
@@ -618,7 +618,7 @@ function TemplateCategoryRow({
         </span>
       )}
       {nodeType.category_types && !renaming ? (
-        <span className="pointer-events-none relative shrink-0 text-[11px] tabular-nums text-[var(--ink-muted)] phone:pl-3 phone:text-[13px]" data-category-type-count="">
+        <span className="pointer-events-none relative shrink-0 text-[11px] tabular-nums text-[var(--ink-muted)] desk:max-[480px]:hidden phone:pl-3 phone:text-[13px]" data-category-type-count="">
           {countLabel(typeCount, "type")}
         </span>
       ) : null}

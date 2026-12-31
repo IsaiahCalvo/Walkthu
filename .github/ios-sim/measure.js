@@ -11,10 +11,13 @@
 //   picked what the phone handed over for a picked photo, and whether it opens
 //   got    the same file, the moment it came
 //   photos how many pictures stand on the pages
+//   start  the page began
+//   words  the words of the text boxes on the pages
 (() => {
   const report = (kind, data) =>
     fetch("/measure", { method: "POST", keepalive: true, body: JSON.stringify({ kind, ...data }) }).catch(() => {});
   addEventListener("error", (event) => report("error", { message: event.message, at: `${event.filename}:${event.lineno}:${event.colno}`, stack: String(event.error?.stack ?? "").slice(0, 600) }));
+  report("start", {});
   // What the app itself says about a picture it could not open.
   const warn = console.warn;
   console.warn = (...said) => {
@@ -182,6 +185,12 @@
     const now = document.querySelectorAll("svg[data-stroke-layer-page] image").length;
     if (now !== photos) report("photos", { count: now });
     photos = now;
+  }, 500);
+  let words = "";
+  setInterval(() => {
+    const now = [...document.querySelectorAll("svg[data-stroke-layer-page] foreignObject")].map((box) => box.textContent.trim()).filter(Boolean).join(" | ");
+    if (now !== words) report("words", { now });
+    words = now;
   }, 500);
 
   let down = 0;

@@ -279,6 +279,8 @@ export function MarkupsPanel({
         .sort((a, b) => a.label.localeCompare(b.label)),
     [labelFor, rows],
   );
+  // A view link names nobody: "Unknown" under every row tells nothing.
+  const nobodyNamed = rows.every((row) => !row.authorId);
   // Only offered when the marks sit on more than one.
   const layers = useMemo(() => [...new Map(rows.map((row) => [row.layerId, row.layerName]))], [rows]);
   const manyLayers = layers.length > 1;
@@ -347,14 +349,14 @@ export function MarkupsPanel({
       <MarkupRowButton
         key={row.id}
         row={row}
-        author={labelFor(row.authorId)}
+        author={nobodyNamed ? "" : labelFor(row.authorId)}
         showLayer={manyLayers}
         showPage={showPage}
         openRow={openRow}
         onMenu={setRowMenu}
       />
     ),
-    [labelFor, manyLayers, showPage],
+    [labelFor, manyLayers, nobodyNamed, showPage],
   );
 
   return (

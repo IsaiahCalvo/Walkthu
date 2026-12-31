@@ -158,7 +158,7 @@ function setLift(room: HTMLElement, lift: number) {
  */
 export function revealAboveKeyboard(
   field: Element,
-  options: { win?: RevealWindow; marginPx?: number; nativeInset?: number; glide?: boolean } = {},
+  options: { win?: RevealWindow; marginPx?: number; nativeInset?: number; glide?: boolean; back?: boolean } = {},
 ): number {
   const win = options.win ?? (typeof window !== "undefined" ? window : null);
   if (!win) return 0;
@@ -191,6 +191,23 @@ export function revealAboveKeyboard(
   // strip its first line shows, not its last. Both ride up with the window.
   if (list) needed = Math.min(needed, rect.top - gliding - (list.getBoundingClientRect().top + DIALOG_GAP_PX));
   let moved = 0;
+  // A turned phone lays the plan out again and can take its text box up behind
+  // the bars: it comes back to where a covered one would stand.
+  const under = options.back && !list && field instanceof HTMLElement ? rect.top - gliding - planTop(field, win) - DIALOG_GAP_PX : 0;
+  if (under < 0) {
+    let down = Math.min(rect.bottom - gliding + margin - bottom, under);
+    for (let el = carrierOf(field); el && el !== room && down < -0.5; el = carrierOf(el)) {
+      const pan = keyboardPans.get(el);
+      const at = scrollGoal(el);
+      const step = pan ? pan.panBy(down) : scrollsY(el, win) ? Math.max(down, -at) : 0;
+      if (pan) panTaken.set(el, (panTaken.get(el) ?? 0) + step);
+      else if (step) glideList(el, at + step);
+      moved += step;
+      down -= step;
+    }
+    return moved;
+  }
+  let inner = 0; // how far the lists passed so far take the field up in the next one
   for (let el = carrierOf(field); el && needed > 0.5; el = carrierOf(el)) {
     if (el === room) break;
     const pan = keyboardPans.get(el);
@@ -203,8 +220,14 @@ export function revealAboveKeyboard(
     }
     if (!scrollsY(el, win)) continue;
     const at = scrollGoal(el);
-    const step = Math.min(needed, el.scrollHeight - el.clientHeight - at);
+    // A list inside a list takes the field no further than under its own head
+    // (a template's Node card, below the Categories on an iPad): the list
+    // around it does the rest.
+    inner += at - el.scrollTop;
+    const headroom = rect.top - inner - el.getBoundingClientRect().top - DIALOG_GAP_PX;
+    const step = Math.min(needed, el.scrollHeight - el.clientHeight - at, headroom);
     if (step <= 0) continue;
+    inner += step;
     if (options.glide) glideList(el, at + step);
     else el.scrollTop = at + step;
     moved += step;
@@ -485,17 +508,48 @@ function giveListRooms(field: HTMLElement, win: RevealWindow) {
     if (keyboardPans.has(el)) return;
     const style = win.getComputedStyle(el);
     if (!/auto|scroll|overlay/.test(style.overflowY)) continue;
-    const box = el.getBoundingClientRect();
-    const held = listRooms.get(el);
-    const px = Math.ceil(box.bottom - clear);
-    if (px <= (held?.px ?? 0)) continue;
-    const room = held ?? { px: 0, padding: el.style.paddingBottom, maxHeight: el.style.maxHeight, from: el.scrollTop };
-    const own = (Number.parseFloat(style.paddingBottom) || 0) - room.px;
-    // The list keeps its size: only what it can scroll grows.
-    el.style.maxHeight = `${box.height}px`;
-    el.style.paddingBottom = `${own + px}px`;
-    listRooms.set(el, { ...room, px });
+    giveListRoom(el, win, el.getBoundingClientRect().bottom - clear);
   }
+}
+
+function giveListRoom(el: HTMLElement, win: RevealWindow, covered: number) {
+  const held = listRooms.get(el);
+  const px = Math.ceil(covered);
+  if (px <= (held?.px ?? 0)) return;
+  const room = held ?? { px: 0, padding: el.style.paddingBottom, maxHeight: el.style.maxHeight, from: el.scrollTop };
+  const own = (Number.parseFloat(win.getComputedStyle(el).paddingBottom) || 0) - room.px;
+  // The list keeps its size: only what it can scroll grows.
+  el.style.maxHeight = `${el.getBoundingClientRect().height}px`;
+  el.style.paddingBottom = `${own + px}px`;
+  listRooms.set(el, { ...room, px });
+}
+
+const LIST_DEPTH = 8;
+
+/** A list of rows, full or not: what a search finds can fill it later. A strip that only scrolls sideways is none. */
+function isRowList(el: HTMLElement, win: RevealWindow): boolean {
+  if (el instanceof HTMLTextAreaElement || el.clientHeight <= 40) return false;
+  if (el.scrollWidth > el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1) return false;
+  return /auto|scroll|overlay/.test(win.getComputedStyle(el).overflowY);
+}
+
+/** The list a window's search is over stands under the field, not round it (the
+ * file window). Its last rows need the same room, or no finger can bring them
+ * out from under the keys. */
+function giveResultsRoom(field: HTMLElement, win: RevealWindow) {
+  const dialog = field.closest(MOVES_ITSELF) ? null : field.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]');
+  const clear = visibleBottomPx(win);
+  if (!dialog || !(clear < win.innerHeight - 1)) return;
+  // Where the window stands once its own lift is done.
+  const rising = (dialogLifts.get(dialog) ?? 0) + shownTranslateY(dialog, win);
+  const visit = (node: Element, depth: number) => {
+    for (const el of node.children) {
+      if (!(el instanceof HTMLElement)) continue;
+      if (!el.contains(field) && isRowList(el, win)) giveListRoom(el, win, el.getBoundingClientRect().bottom - rising - clear);
+      else if (depth < LIST_DEPTH) visit(el, depth + 1);
+    }
+  };
+  visit(dialog, 0);
 }
 
 function dropListRooms() {
@@ -509,6 +563,73 @@ function dropListRooms() {
     const end = Math.max(0, el.scrollHeight - room.px - el.clientHeight);
     glideList(el, Math.min(room.from, end), giveBack);
   }
+}
+
+/** The lists' spare rooms were measured for the old size: measured afresh,
+ * each still knowing where it goes back to when the typing ends. */
+function refitListRooms(field: HTMLElement, win: RevealWindow) {
+  const held = [...listRooms];
+  if (!held.length) return;
+  const at = held.map(([el]) => el.scrollTop);
+  for (const [el, room] of held) {
+    listRooms.delete(el);
+    el.style.paddingBottom = room.padding;
+    el.style.maxHeight = room.maxHeight;
+  }
+  giveListRooms(field, win);
+  held.forEach(([el, room], i) => {
+    const fresh = listRooms.get(el);
+    if (fresh) listRooms.set(el, { ...fresh, from: room.from });
+    el.scrollTop = at[i] ?? 0;
+  });
+}
+
+const TURN_SETTLES_MS = 1500;
+const STILL_FRAMES = 3;
+let turnFrame = 0;
+/** The phone is being turned: nothing moves until the field stands still. */
+let turning = false;
+let turned = false;
+
+/**
+ * The phone is turned (or the window sized) while a field has the focus. What
+ * holds the field takes its new place some frames later: a sheet its new
+ * height, a Node's pop-up its new spot. So the field is looked for each time
+ * it comes to rest, not once at the turn, when it was still in its old place.
+ */
+export function revealAfterTurn(doc: Document = document) {
+  const win = doc.defaultView;
+  if (!win || !isTypingField(doc.activeElement)) return;
+  win.cancelAnimationFrame(turnFrame);
+  const until = performance.now() + TURN_SETTLES_MS;
+  let last = "";
+  let shownFor = "";
+  let still = 0;
+  turning = turned = true;
+  const step = () => {
+    turnFrame = 0;
+    const field = doc.activeElement;
+    if (!isTypingField(field)) {
+      turning = turned = false;
+      return;
+    }
+    const holder = liftHolder(field, win);
+    const at = field.getBoundingClientRect();
+    const top = at.top - (holder ? shownTranslateY(holder, win) : 0);
+    const place = [top, at.height, visibleBottomPx(win)].map(Math.round).join();
+    still = place === last ? still + 1 : 0;
+    last = place;
+    const over = performance.now() >= until;
+    if ((still === STILL_FRAMES || over) && place !== shownFor) {
+      shownFor = place;
+      turning = false;
+      refitListRooms(field, win);
+      revealFocusedField(doc);
+    }
+    if (over) turned = false;
+    else turnFrame = win.requestAnimationFrame(step);
+  };
+  turnFrame = win.requestAnimationFrame(step);
 }
 
 /** Lowers every lifted keyboard room and pans back what the reveal took
@@ -551,11 +672,15 @@ function isTypingField(el: Element | null): el is HTMLElement {
  */
 export function revealFocusedField(doc: Document | null = typeof document !== "undefined" ? document : null): number {
   const field = doc?.activeElement ?? null;
-  if (!isTypingField(field)) return 0;
-  if (doc?.defaultView && raiseToFoot(field, doc.defaultView)) return 0;
+  if (turning || !isTypingField(field)) return 0;
+  if (doc?.defaultView && raiseToFoot(field, doc.defaultView)) {
+    giveResultsRoom(field, doc.defaultView);
+    return 0;
+  }
   if (doc?.defaultView) giveListRooms(field, doc.defaultView);
-  const moved = revealFieldOrHolder(field, doc);
-  return moved + (doc?.defaultView ? liftDialog(field, doc.defaultView) : 0);
+  const moved = revealFieldOrHolder(field, doc) + (doc?.defaultView ? liftDialog(field, doc.defaultView) : 0);
+  if (doc?.defaultView) giveResultsRoom(field, doc.defaultView);
+  return moved;
 }
 
 /** What `list` must show with `field`: the group it is marked to move with, or the form's button when that is in the list too. */
@@ -615,5 +740,5 @@ function revealFieldOrHolder(field: HTMLElement, doc: Document | null): number {
     if (holder instanceof HTMLElement && holder.getAttribute(KEYBOARD_REVEAL_TARGET_ATTR) === "list") showInList(holder, doc.defaultView);
     showInList(field, doc.defaultView);
   }
-  return revealAboveKeyboard(field, { glide: true });
+  return revealAboveKeyboard(field, { glide: true, back: turned });
 }

@@ -90,8 +90,8 @@ describe("the narrow-width rules (markup-chrome.css)", () => {
   const scoped = (selector: string) =>
     new RegExp(`\\.viewer-toolbar-bar\\[data-tools-in-rail\\]\\[data-tools-in-rail\\] ${selector} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
 
-  it("has Survey's gapless row: no column gap, no side padding but the notch's", () => {
-    expect(css).toMatch(/\[data-tools-in-rail\]\[data-tools-in-rail\] \.viewer-toolbar-grid \{\s*column-gap: 0;\s*padding-left: env\(safe-area-inset-left, 0px\);/);
+  it("has Survey's gapless row: no column gap, no side padding (the camera's side is .app-viewport's)", () => {
+    expect(css).toMatch(/\[data-tools-in-rail\]\[data-tools-in-rail\] \.viewer-toolbar-grid \{\s*column-gap: 0;\s*padding-left: 0;\s*padding-right: 0;/);
     expect(scoped("\\.phone-header-pages")).toMatch(/gap: 0;\s*margin-right: 0;/);
   });
 

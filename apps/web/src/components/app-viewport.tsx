@@ -3,7 +3,7 @@
 import { useLayoutEffect, type ReactNode } from "react";
 import { PHONE_WEB_SHELL_EVENT, parseShellToWeb } from "@walkthrough/shared";
 import { PHONE_KEYBOARD_INSET_VAR } from "@/lib/phone-foot-inset";
-import { releaseKeyboardRoom, revealFocusedField } from "@/lib/keyboard-reveal";
+import { releaseKeyboardRoom, revealAfterTurn, revealFocusedField } from "@/lib/keyboard-reveal";
 import { installFocusWithoutPan, isAppleTouchWebKit, isKeyboardEditable, startKeyboardClock } from "@/vendor/survey-viewer/src/mobile/keyboardViewport";
 
 const properties = ["--app-viewport-width", "--app-viewport-height", "--app-viewport-left", "--app-viewport-top", "--app-shell-height", "--keyboard-inset"] as const;
@@ -99,6 +99,7 @@ export function AppViewport({ children }: { children: ReactNode }) {
       if (window.innerWidth !== widthWas) {
         widthWas = window.innerWidth;
         if (frame !== null) window.cancelAnimationFrame(frame);
+        if (keyboardWas > 0) revealAfterTurn();
         measure();
       }
       schedule();

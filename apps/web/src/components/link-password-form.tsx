@@ -51,7 +51,7 @@ export function LinkPasswordForm({
   }
 
   return (
-    <form onSubmit={submit} data-testid="link-password" className={LINK_CARD}>
+    <form data-keyboard-room="" onSubmit={submit} data-testid="link-password" className={LINK_CARD}>
       <h1 className={LINK_TITLE}>This link has a password</h1>
       <p className={LINK_TEXT}>
         Type the password the person who shared it gave you.

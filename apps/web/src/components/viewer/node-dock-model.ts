@@ -96,7 +96,7 @@ export function splitNodeDockCategories(
   const overflowCategories = nodeTypes.slice(clampedVisibleLimit);
   const overflowCount = Math.max(0, nodeTypes.length - visibleCategories.length);
   const overflowColumns = Math.max(1, Math.min(3, overflowCategories.length));
-  const overflowWidth = overflowColumns * 76 + 8;
+  const overflowWidth = overflowColumns * 92 + 8;
 
   return {
     visibleCategories,

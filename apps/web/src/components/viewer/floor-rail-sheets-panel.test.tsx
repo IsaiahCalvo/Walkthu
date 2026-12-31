@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { backLayerCount } from "@/lib/back-layer";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -186,6 +187,29 @@ describe("SheetsPanel", () => {
     expect(ticked()).toEqual([null, null, null]);
     fireEvent.click(screen.getByRole("button", { name: "Page 3" }));
     expect(onJump).toHaveBeenCalledWith("c:0", 0);
+  });
+
+  it("ends Select with Back before the sheet shuts, and only while Pages is showing", () => {
+    vi.stubGlobal("matchMedia", vi.fn((query: string) => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    const panel = (isActive: boolean) => (
+      <SheetsPanel
+        entries={[sheet({ key: "a:0", floorId: "a:0", sheetNumber: 1 })]}
+        activePageKey="a:0"
+        isActive={isActive}
+        thumbnails={{}}
+        onThumbnailVisible={vi.fn()}
+        onJump={vi.fn()}
+        pageActions={{ onMovePage: vi.fn(), onDeletePages: vi.fn(), onInsertBlankPage: vi.fn() }}
+      />
+    );
+    const { rerender } = render(panel(true));
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    expect(backLayerCount()).toBe(1);
+    rerender(panel(false));
+    expect(backLayerCount()).toBe(0);
+    rerender(panel(true));
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(backLayerCount()).toBe(0);
   });
 
   it("renders PDF thumbnails when available", () => {
