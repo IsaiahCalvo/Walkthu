@@ -207,3 +207,24 @@ describe("TabStrip on a phone", () => {
     expect(renderStrip({ tabCount: 1 }).strip.className).toMatch(/(^| )phone:hidden( |$)/);
   });
 });
+
+describe("TabStrip for a guest from a link (KAL-1018)", () => {
+  const strip = (count: number) => (
+    <TabStrip
+      state={{ tabs: makeTabs(count), activeIndex: 1 }}
+      actions={{ openWalkthrough: vi.fn(), closeTab: vi.fn(), setActive: vi.fn(), reorderTabs: vi.fn() }}
+      onCloseTabs={vi.fn()}
+      isNightly={false}
+      noHome
+      onActivateHome={vi.fn()}
+      onActivateWalkthrough={vi.fn()}
+    />
+  );
+  it("shows no Home, and no Close on the one document they have", () => {
+    const view = render(strip(1));
+    expect(screen.queryByText("Home")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Close/ })).toBeNull();
+    view.rerender(strip(2));
+    expect(screen.getAllByRole("button", { name: /^Close/ })).toHaveLength(2);
+  });
+});

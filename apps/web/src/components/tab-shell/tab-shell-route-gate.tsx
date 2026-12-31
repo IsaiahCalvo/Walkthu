@@ -40,6 +40,7 @@ export function TabShellRouteGate({ user, isNightly, children }: Props) {
         isNightly={isNightly}
         user={{
           id: user.id,
+          isGuest: user.isGuest,
           email: user.email ?? null,
           displayName: user.displayName,
           accountPlan: user.accountPlan,

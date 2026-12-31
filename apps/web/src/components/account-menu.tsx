@@ -51,7 +51,8 @@ export function AccountMenu({ user: account, renderFace, beside, status, onSetti
   beside?: AccountMenuBeside;
   /** Under your name: the open walk's save status. */
   status?: ReactNode;
-  onSettings: () => void;
+  /** Left out for a guest from a link: an open document is all they have. */
+  onSettings?: () => void;
   /** Home on a phone, which has no Archive row of its own. */
   onArchive?: () => void;
   onStorage?: () => void;
@@ -119,9 +120,11 @@ export function AccountMenu({ user: account, renderFace, beside, status, onSetti
             <HomeIcon name="clock" /> Archive
           </button>
         ) : null}
-        <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(onSettings)}>
-          <HomeIcon name="settings" /> Settings / Account
-        </button>
+        {onSettings ? (
+          <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(onSettings)}>
+            <HomeIcon name="settings" /> Settings / Account
+          </button>
+        ) : null}
         {onStorage ? (
           <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(onStorage)}>
             <HomeIcon name="cloud" /> Connected Storage

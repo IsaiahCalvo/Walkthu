@@ -161,7 +161,7 @@ it("opens Settings over the file you are in, and closes back to it", async () =>
   window.history.replaceState(null, "", `/?file=${A}`);
   render(<GuestHome oauthProviders={[]} />);
   await screen.findByTestId("viewer");
-  act(() => frame!.onOpenHome("section=settings"));
+  act(() => frame!.onOpenHome?.("section=settings"));
   const settings = await screen.findByRole("dialog", { name: "Settings" });
   expect(settings.closest("[data-tab-layer]")).toBeNull();
   expect(screen.getByTestId("viewer").dataset.active).toBe("true");

@@ -32,6 +32,8 @@ type PhoneWalkFrame = {
   user: { id: string; email: string | null; displayName: string | null } | null;
   /** Home, opened at an address of its own: Settings, or Connected Storage. */
   onOpenHome?: (query: string) => void;
+  /** Came by a guest link: this document is all there is, so nothing leads Home. */
+  noHome?: boolean;
 };
 
 const FrameContext = createContext<PhoneWalkFrame | null>(null);
@@ -53,7 +55,8 @@ export function usePhoneWalkFrame(): PhoneWalkFrame | null {
 export type WalkAccount = {
   /** Null for a file kept on this device: the Guest face. */
   user: PhoneWalkFrame["user"];
-  onOpenHome: (query: string) => void;
+  /** Null for a guest from a link, who has no Home to open. */
+  onOpenHome: ((query: string) => void) | null;
 };
 
 /**
@@ -65,16 +68,17 @@ export function useWalkAccount(): WalkAccount | null {
   const phone = usePhoneLayout();
   const user = frame?.user ?? null;
   const onOpenHome = frame?.onOpenHome;
+  const noHome = frame?.noHome ?? false;
   return useMemo(
-    () => (!phone && onOpenHome ? { user, onOpenHome } : null),
-    [phone, user, onOpenHome],
+    () => (!phone && onOpenHome ? { user, onOpenHome: noHome ? null : onOpenHome } : null),
+    [phone, user, onOpenHome, noHome],
   );
 }
 
 /** Survey's header Back: a 17px chevron on a 44px target. */
 export function PhoneBackButton() {
   const frame = usePhoneWalkFrame();
-  if (!frame) return null;
+  if (!frame || frame.noHome) return null;
   return (
     <button
       type="button"

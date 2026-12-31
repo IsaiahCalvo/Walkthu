@@ -69,7 +69,7 @@ export function PdfOpenFailure({
     if (!corner) boxRef.current?.focus({ preventScroll: true });
   }, [corner]);
   const back = (look: string) =>
-    !corner && frame ? (
+    !corner && frame && !frame.noHome ? (
       <button type="button" onClick={() => (frame.onCloseWalk ? frame.onCloseWalk(walkthroughId) : frame.onBack())} className={look}>
         Back to documents
       </button>

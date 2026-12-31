@@ -160,8 +160,8 @@ function RailAccount({ account, walkthroughId, band }: { account: WalkAccount; w
       user={account.user}
       beside={band ? "panel" : "rail"}
       status={account.user ? <SyncStatusMenuRow walkthroughId={walkthroughId} /> : null}
-      onSettings={() => onOpenHome("section=settings")}
-      onStorage={() => onOpenHome("storage=1")}
+      onSettings={onOpenHome ? () => onOpenHome("section=settings") : undefined}
+      onStorage={onOpenHome ? () => onOpenHome("storage=1") : undefined}
       onShortcuts={() => window.dispatchEvent(new Event(OPEN_KEYBOARD_SHORTCUTS_EVENT))}
       renderFace={({ ref, open, onClick }) => (
         <span className="relative inline-flex">

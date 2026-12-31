@@ -34,6 +34,8 @@ import { useWalkFileDrop } from "./use-walk-file-drop";
 type Props = {
   user: {
     id: string;
+    /** Came by a guest link: "/" only leads back to the document (page-data.ts). */
+    isGuest?: boolean;
     email: string | null;
     displayName: string | null;
     accountPlan: AccountPlan;
@@ -213,7 +215,7 @@ export function TabShell({ user, isNightly, children }: Props) {
       router.push(`/?${query}`);
     };
   });
-  const { id: userId, email, displayName } = user;
+  const { id: userId, email, displayName, isGuest = false } = user;
   const phoneFrame = useMemo(
     () => ({
       user: { id: userId, email, displayName },
@@ -221,8 +223,9 @@ export function TabShell({ user, isNightly, children }: Props) {
       onCloseWalk: (walkthroughId: string) => closeWalkRef.current(walkthroughId),
       onRename: (walkthroughId: string, name: string) => setRenameAsked({ walkthroughId, name }),
       onOpenHome: (query: string) => openHomeRef.current(query),
+      noHome: isGuest,
     }),
-    [userId, email, displayName],
+    [userId, email, displayName, isGuest],
   );
 
   // Home pressed while a walk was still opening: its drawn rails come off now
@@ -254,6 +257,7 @@ export function TabShell({ user, isNightly, children }: Props) {
         onCloseTabs={closeTabsWithViewerCleanup}
         renameAsked={renameAsked}
         isNightly={isNightly}
+        noHome={isGuest}
         onActivateHome={activateHome}
         onActivateWalkthrough={activateWalkthrough}
       />

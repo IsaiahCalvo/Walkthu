@@ -53,6 +53,15 @@ describe("a walk's frame on a phone, as Survey's (KAL-992)", () => {
     expect(screen.queryByTestId("phone-back")).toBeNull();
   });
 
+  it("offers no Back to a guest from a link, who has no Home", () => {
+    render(
+      <PhoneWalkFrameProvider value={{ onBack, onRename, user, noHome: true }}>
+        <PhoneBackBar />
+      </PhoneWalkFrameProvider>,
+    );
+    expect(screen.queryByTestId("phone-back")).toBeNull();
+  });
+
   it("shows your picture with the save words behind it, out of the rail", async () => {
     render(held(<nav data-testid="rail"><PhoneRailAccount walkthroughId="w" /></nav>));
     fireEvent.click(screen.getByRole("button", { name: "Up to date. Your account" }));
