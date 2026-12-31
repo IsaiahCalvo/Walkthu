@@ -13,7 +13,8 @@ import {
   type CreateAnnotationResult,
 } from "@/app/actions/annotation-actions";
 import type { AnnotationMutationResult } from "@/lib/annotation-mutation";
-import { applyAnnotationMutation } from "./model";
+import { keepLeavingMarks } from "./leaving-marks";
+import { annotationMutationInFile, applyAnnotationMutation } from "./model";
 import { isDeviceWalkthrough } from "./registry";
 import { updateDeviceWalkthrough } from "./store";
 
@@ -78,6 +79,21 @@ function walkthroughIdOf(input: unknown): string | null {
 function newId(): string {
   return crypto.randomUUID();
 }
+
+/** Kept at once, then put into the file: the page may be closing. */
+async function saveOnDevice(walkthroughId: string, mutation: unknown): Promise<AnnotationMutationResult | null> {
+  const kept = keepLeavingMarks(walkthroughId, mutation);
+  try {
+    return await updateDeviceWalkthrough(walkthroughId, (file) =>
+      kept.taken()
+        ? { file, result: annotationMutationInFile(file, mutation) }
+        : applyAnnotationMutation(file, mutation),
+    );
+  } finally {
+    kept.drop();
+  }
+}
+
 export async function createAnnotationAction(
   input: CreateAnnotationInput,
 ): Promise<CreateAnnotationResult> {
@@ -85,22 +101,20 @@ export async function createAnnotationAction(
     return withAnnotationSaveTimeout(createAnnotationOnServer(input));
   }
   const annotationId = input.annotationId ?? newId();
-  const saved = await updateDeviceWalkthrough(input.walkthroughId, (file) =>
-    applyAnnotationMutation(file, {
-      walkthroughId: input.walkthroughId,
-      mutationId: input.mutationId ?? newId(),
-      operations: [
-        {
-          type: "create",
-          annotationId,
-          floorId: input.floorId,
-          pageIndex: input.pageIndex,
-          kind: input.kind,
-          stroke: input.stroke,
-        },
-      ],
-    }),
-  );
+  const saved = await saveOnDevice(input.walkthroughId, {
+    walkthroughId: input.walkthroughId,
+    mutationId: input.mutationId ?? newId(),
+    operations: [
+      {
+        type: "create",
+        annotationId,
+        floorId: input.floorId,
+        pageIndex: input.pageIndex,
+        kind: input.kind,
+        stroke: input.stroke,
+      },
+    ],
+  });
   if (!saved) return { ok: false, reason: NOT_KEPT };
   if (!saved.ok) return saved;
   const row = saved.annotations[0];
@@ -125,6 +139,6 @@ export async function mutateSavedAnnotationsAction(input: unknown): Promise<Anno
   if (!walkthroughId || !isDeviceWalkthrough(walkthroughId)) {
     return withAnnotationSaveTimeout(mutateSavedAnnotationsOnServer(input));
   }
-  const saved = await updateDeviceWalkthrough(walkthroughId, (file) => applyAnnotationMutation(file, input));
+  const saved = await saveOnDevice(walkthroughId, input);
   return saved ?? { ok: false, reason: NOT_KEPT };
 }
