@@ -44,7 +44,7 @@ function Tile({ words, signature, color, onPick }: { words: string; signature?: 
   return (
     <button type="button" aria-label={words} data-stamp-preset={words} data-plain-states="" onClick={onPick}>
       <span style={color ? { color } : undefined}>
-        <b>{words}</b>
+        <b>{words.toUpperCase()}</b>
         {signature ? <small>{signature}</small> : null}
       </span>
     </button>
