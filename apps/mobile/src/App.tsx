@@ -29,6 +29,7 @@ import { WebShellScreen } from "@/features/webShell/WebShellScreen";
 import { BackOnlineBar, useBackOnline } from "@/features/webShell/BackOnlineBar";
 import { TopBarContext } from "@/components/screenTop";
 import { useOrphanedTake } from "@/features/capture/useOrphanedTake";
+import { keepScreenOnWhilePaused } from "@/features/capture/pausedTakeKeepsScreenOn";
 import { withVoiceSettings } from "@/features/capture/recordingSettings";
 import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
 import { OrphanedRecordingBar } from "@/features/capture/OrphanedRecordingBar";
@@ -175,6 +176,8 @@ function AppShell() {
   useEffect(() => {
     activeAudioCapture.setRecorder(withVoiceSettings(recorder, USUAL_RECORDING));
   }, [recorder]);
+
+  useEffect(() => keepScreenOnWhilePaused(), []);
 
   useEffect(() => installMobileCrashReporter(supabase, Platform.OS), []);
 

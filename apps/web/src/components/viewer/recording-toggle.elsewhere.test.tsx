@@ -96,7 +96,7 @@ describe("a take another screen is making (#596)", () => {
     render(<Harness initialActive={RECORDING} />);
     expect(screen.getByTestId("recording-elsewhere").textContent).toContain("Recording on another screen");
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Stop Walkthrough" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "End recording" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
     expect(mocks.endAction).not.toHaveBeenCalled();
   });
@@ -131,7 +131,7 @@ describe("a take another screen is making (#596)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     await act(async () => {});
     expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Stop Walkthrough" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "End recording" })).toBeTruthy();
     expect(screen.queryByTestId("recording-elsewhere")).toBeNull();
   });
 });

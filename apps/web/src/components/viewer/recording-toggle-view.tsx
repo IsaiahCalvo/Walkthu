@@ -44,7 +44,7 @@ export function RecordingToggleView({
   /** "info" for good news that still needs saying (KAL-684: kept on the device). */
   errorTone?: "danger" | "info";
   onStart: () => void;
-  /** Left out where the recorder can't pause (the phone app's own recorder). */
+  /** Left out where the recorder can't pause (older builds of the phone app). */
   onPause?: () => void;
   onResume?: () => void;
   onStop: () => void;
@@ -169,10 +169,10 @@ export function RecordingToggleView({
             type="button"
             onClick={onStop}
             disabled={isPending}
-            aria-label="Stop Walkthrough"
+            aria-label="End recording"
             className="inline-flex h-7 items-center whitespace-nowrap rounded-md border border-[var(--danger-fill)] bg-[var(--danger-fill)] px-3 text-[12px] font-medium text-[var(--on-destructive)] disabled:opacity-60 phone:h-11 phone:text-[13px] bar-zone"
           >
-            Stop<span className="whitespace-pre phone:hidden"> Walkthrough</span>
+            End<span className="whitespace-pre phone:hidden"> recording</span>
           </button>
         </>
       )}

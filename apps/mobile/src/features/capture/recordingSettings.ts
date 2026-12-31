@@ -40,6 +40,7 @@ export function withVoiceSettings<Options extends object>(
       }
     },
     record: () => recorder.record(),
+    pause: () => recorder.pause?.(),
     stop: () => recorder.stop(),
     getStatus: () => recorder.getStatus(),
   };

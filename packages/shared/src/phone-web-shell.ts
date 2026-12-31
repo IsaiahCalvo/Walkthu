@@ -123,13 +123,17 @@ export type ShellFileChunk = {
   data: string;
 };
 
+/** What the page's recording buttons ask for. */
+export type RecordCommand = "start" | "stop" | "pause" | "resume";
+const RECORD_COMMANDS: readonly RecordCommand[] = ["start", "stop", "pause", "resume"];
+
 /**
- * start, stop: the page's Start and Stop. show-stop, hide-stop: the page
- * shows a Stop for this walk's take, or stops showing it, so native shows
- * its own "A recording is still on" bar only when the page has no Stop.
+ * show-stop, hide-stop: the page shows a Stop for this walk's take, or stops
+ * showing it, so native shows its own "A recording is still on" bar only when
+ * the page has no Stop.
  */
-export type RecordAction = "start" | "stop" | "show-stop" | "hide-stop";
-const RECORD_ACTIONS: readonly RecordAction[] = ["start", "stop", "show-stop", "hide-stop"];
+export type RecordAction = RecordCommand | "show-stop" | "hide-stop";
+const RECORD_ACTIONS: readonly RecordAction[] = [...RECORD_COMMANDS, "show-stop", "hide-stop"];
 
 export type NativeRecordingPhase = "idle" | "starting" | "recording" | "stopping";
 
@@ -142,11 +146,17 @@ export type ShellToWebMessage =
       walkthroughId: string | null;
       /** When the take started (ms since 1970); null unless recording. */
       startedAtMs: number | null;
+      /** This phone build can pause a take. Older phone builds leave this out. */
+      canPause?: boolean;
+      /** When the pause the take is in now began; null while it records. */
+      pausedAtMs?: number | null;
+      /** How long the take's earlier pauses lasted, all together. */
+      pausedMs?: number;
     }
   | {
       v: 1;
       type: "record-result";
-      action: "start" | "stop";
+      action: RecordCommand;
       walkthroughId: string;
       ok: boolean;
       /** Words for the person: why it failed, or where the take is. */
@@ -263,15 +273,18 @@ export function parseShellToWeb(raw: unknown): ShellToWebMessage | null {
       phase: m.phase as NativeRecordingPhase,
       walkthroughId: typeof m.walkthroughId === "string" && m.walkthroughId ? m.walkthroughId : null,
       startedAtMs: typeof m.startedAtMs === "number" && Number.isFinite(m.startedAtMs) ? m.startedAtMs : null,
+      canPause: m.canPause === true,
+      pausedAtMs: typeof m.pausedAtMs === "number" && Number.isFinite(m.pausedAtMs) ? m.pausedAtMs : null,
+      pausedMs: typeof m.pausedMs === "number" && Number.isFinite(m.pausedMs) ? Math.max(0, m.pausedMs) : 0,
     };
   }
   if (m.type === "record-result") {
-    if (m.action !== "start" && m.action !== "stop") return null;
+    if (!RECORD_COMMANDS.includes(m.action as RecordCommand)) return null;
     if (typeof m.walkthroughId !== "string" || !m.walkthroughId) return null;
     return {
       v: 1,
       type: "record-result",
-      action: m.action,
+      action: m.action as RecordCommand,
       walkthroughId: m.walkthroughId,
       ok: m.ok === true,
       message: typeof m.message === "string" && m.message ? m.message : null,

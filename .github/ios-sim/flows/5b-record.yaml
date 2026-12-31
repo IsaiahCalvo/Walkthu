@@ -1,4 +1,5 @@
-# The web screens' Record starts the phone's own recorder; Stop keeps the take.
+# The web screens' Record starts the phone's own recorder; Pause leaves
+# its time out of the file, and Stop keeps the take.
 # The stand-in server reads the kept file: length, rate, channels, loudness.
 appId: host.exp.Exponent
 name: 5b-record
@@ -16,6 +17,20 @@ name: 5b-record
     timeout: 10000
     optional: true
 - takeScreenshot: 5b-recording
+- tapOn: "Pause the take"
+- extendedWaitUntil:
+    visible: "Recording: paused"
+    timeout: 20000
+- takeScreenshot: 5b-paused
+# Longer than the take, so a pause that kept recording can't pass.
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 30000
+    optional: true
+- tapOn: "Go on with the take"
+- extendedWaitUntil:
+    visible: "Recording: recording"
+    timeout: 20000
 - tapOn: "End the take"
 - extendedWaitUntil:
     visible: "Recording: (stop worked|idle)"
