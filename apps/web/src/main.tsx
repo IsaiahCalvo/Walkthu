@@ -13,6 +13,7 @@ import { installMenuExits } from "./lib/exit-copy";
 import { finishTypingOnLeave } from "./lib/finish-typing";
 import { installInputKindTracker } from "./lib/input-kind";
 import { restoreHomePage } from "./lib/last-home-page";
+import { takeLockedStoresAway } from "./lib/locked-stores";
 import { installLiftMove } from "./lib/lift-move";
 import { keepTranslatedPageWhole } from "./vendor/survey-home/translatedPage.js";
 import { installStrayFileDropGuard } from "./vendor/survey-viewer/src/utils/fileDrop.js";
@@ -47,6 +48,7 @@ function renderInNativeShell() {
 }
 
 if (!redirectLegacySpa(window)) {
+  takeLockedStoresAway(window);
   keepTranslatedPageWhole(window);
   takeNoWebPageForAnAnswer(window);
   // Before anything that hears the mouse: a drag whose release the browser never heard ends where it was.
