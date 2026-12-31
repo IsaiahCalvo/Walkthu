@@ -15,7 +15,7 @@ const REFUSED_RETRY_MS = 2_000;
 const REFUSED_RETRY_MAX_MS = 10 * 60_000;
 
 export type RowNote = { table: string; op: "INSERT" | "UPDATE" | "DELETE"; rows: Array<{ id?: string; version?: number }> };
-type Client = Pick<SupabaseClient, "channel" | "removeChannel">;
+type Client = Pick<SupabaseClient, "channel" | "removeChannel"> & Partial<Pick<SupabaseClient, "auth" | "realtime">>;
 
 // client -> topic -> the channel on its way out. supabase.channel(topic) hands
 // back a channel that is still closing, so a new listener waits for it.
@@ -31,11 +31,34 @@ type Listener = {
   onJoined?: () => void;
   missedSome: boolean;
 };
-type SharedTopic = { listeners: Set<Listener>; add: (listener: Listener) => void; remove: (listener: Listener) => void };
+type SharedTopic = {
+  listeners: Set<Listener>;
+  add: (listener: Listener) => void;
+  remove: (listener: Listener) => void;
+  /** A new sign-in: a refused ask starts over. */
+  signedInAnew: () => void;
+};
 
 // client -> topic -> its one channel, shared by everyone on this page who
 // listens to it (an open walk's comments and its Nodes).
 const shared = new WeakMap<Client, Map<string, SharedTopic>>();
+
+// Signed out elsewhere (a changed password), every ask is refused and the next
+// one waits up to ten minutes. A new sign-in ends that wait, as in Survey.
+function askAgainOnSignIn(client: Client, topics: Map<string, SharedTopic>) {
+  let token: string | null = null;
+  client.auth?.onAuthStateChange?.((event, session) => {
+    if (event === "SIGNED_OUT") { token = null; return; }
+    const next = session?.access_token;
+    if (!next || next === token) return; // a tab that comes back says SIGNED_IN too
+    token = next;
+    // Not inside the call: Realtime reads the same sign-in, which is held here.
+    setTimeout(async () => {
+      try { await client.realtime?.setAuth?.(); } catch { /* the join says so */ }
+      for (const topic of [...topics.values()]) topic.signedInAnew();
+    }, 0);
+  });
+}
 
 /**
  * Hears every note about `table` on one topic. `onRejoined` runs when the
@@ -55,13 +78,18 @@ export function listenToRowNotes(
   },
 ): () => void {
   const topic = `rows:${scope}:${id}`;
-  const topics = shared.get(client) ?? new Map<string, SharedTopic>();
-  shared.set(client, topics);
-  let entry = topics.get(topic);
+  let topics = shared.get(client);
+  if (!topics) {
+    topics = new Map<string, SharedTopic>();
+    shared.set(client, topics);
+    askAgainOnSignIn(client, topics);
+  }
+  const byTopic = topics;
+  let entry = byTopic.get(topic);
   if (!entry) {
-    const mine: SharedTopic = openTopic(client, topic, () => { if (topics.get(topic) === mine) topics.delete(topic); });
+    const mine: SharedTopic = openTopic(client, topic, () => { if (byTopic.get(topic) === mine) byTopic.delete(topic); });
     entry = mine;
-    topics.set(topic, mine);
+    byTopic.set(topic, mine);
   }
   const listener: Listener = { table, onNote, onRejoined, onJoined, missedSome: false };
   entry.add(listener);
@@ -119,7 +147,9 @@ function openTopic(client: Client, topic: string, onEmpty: () => void): SharedTo
         }
         joined = false;
         for (const listener of listeners) listener.missedSome = true;
-        if (status !== "CHANNEL_ERROR" || !isRefused(error)) return;
+        // CLOSED here is the server's own: it shuts a topic when the sign-in
+        // behind it ends, and Realtime never opens that channel again.
+        if (status !== "CLOSED" && (status !== "CHANNEL_ERROR" || !isRefused(error))) return;
         // Realtime would ask again within seconds, each time at the database's cost.
         leave();
         retryTimer = setTimeout(join, Math.min(REFUSED_RETRY_MAX_MS, REFUSED_RETRY_MS * 4 ** refusals));
@@ -141,6 +171,13 @@ function openTopic(client: Client, topic: string, onEmpty: () => void): SharedTo
         refusals = 0;
         join();
       }
+    },
+    signedInAnew() {
+      // An ask still on its way went out as the old sign-in: refused, it waits the short time.
+      refusals = 0;
+      if (channel) return;
+      clearTimeout(retryTimer);
+      join();
     },
     remove(listener) {
       if (!listeners.delete(listener) || listeners.size > 0) return;

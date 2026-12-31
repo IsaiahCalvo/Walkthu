@@ -844,8 +844,10 @@
 .selection-handle-hit[data-suite-handle] {
   transition: scale var(--motion-state) var(--ease-state);
 }
-.selection-handle-hit[data-suite-handle]:is(:hover, :active) {
-  scale: 1.1;
+.selection-handle-hit[data-suite-handle]:active { scale: 1.1; }
+/* A finger leaves :hover behind when it lifts: only a mouse grows it by hovering. */
+@media (hover: hover) {
+  .selection-handle-hit[data-suite-handle]:hover { scale: 1.1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .selection-handle-hit[data-suite-handle] {
@@ -941,10 +943,12 @@
   font-size: 12px;
   cursor: pointer;
 }
-.document-view-pill__btn:hover:not(:disabled),
-.document-view-pill__picker:hover {
-  background: var(--bg-elev-2);
-  color: var(--text-primary);
+@media (hover: hover) {
+  .document-view-pill__btn:hover:not(:disabled),
+  .document-view-pill__picker:hover {
+    background: var(--bg-elev-2);
+    color: var(--text-primary);
+  }
 }
 .document-view-pill__btn:disabled {
   opacity: 0.35;
@@ -1036,10 +1040,15 @@
   text-align: left;
   cursor: pointer;
 }
-.document-view-pill__row:hover,
 .document-view-pill__row.is-picked {
   background: var(--bg-elev-2);
   color: var(--text-primary);
+}
+@media (hover: hover) {
+  .document-view-pill__row:hover {
+    background: var(--bg-elev-2);
+    color: var(--text-primary);
+  }
 }
 @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   .document-view-pill__step {
