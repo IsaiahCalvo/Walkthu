@@ -36,6 +36,7 @@ import { PHONE_RAIL_BUTTON } from "./phone-rail-look";
 import "./phone-rail.css";
 import { useScrollEdges } from "./scroll-more-hint";
 import { FilePdfRowIcon, CsvRowIcon, SHARE_MENU_ROW, ShareMenuSeparator, ShareRowIcon, ShareRowWords, ExcelRowIcon } from "./share-menu-icons";
+import { shareReason } from "@/lib/walkthrough-lock-copy";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
@@ -200,21 +201,27 @@ export function ViewerShareMenu({
     });
   }, [menuOpen, rail]);
 
-  // Who the document is shared with is its owner's to change. Sending it on
-  // stays with everyone who can edit it (SUITE-RULES, The Share menu).
+  // Who the document is shared with is its owner's to change: someone invited
+  // to edit sees Invite dimmed with the reason, as on Home and in Survey.
+  // Sending it on stays with everyone who can edit it (SUITE-RULES, The Share menu).
   const canSend = !guestSession && !viewOnly;
-  const canShare = canSend && !editInvite;
+  const inviteOff = editInvite ? shareReason([{ can_delete: false }]) : null;
   const cloudAndCopy = !deviceFile && !publicLink;
   const shareRow = (
     <button
       type="button"
       role="menuitem"
+      aria-disabled={inviteOff ? true : undefined}
       onClick={() => {
+        if (inviteOff) {
+          showToast(inviteOff, "info");
+          return;
+        }
         setMenuOpen(false);
         if (deviceFile) askForAccount("sharing");
         else setShareOpen(true);
       }}
-      className={SHARE_MENU_ROW}
+      className={`${SHARE_MENU_ROW} aria-disabled:opacity-50`}
     >
       <ShareRowIcon />
       <ShareRowWords words="Invite people or copy link…" />
@@ -301,7 +308,7 @@ export function ViewerShareMenu({
         <ShareDrawer
           open={menuOpen}
           onClose={closeMenu}
-          share={canShare ? shareRow : null}
+          share={canSend ? shareRow : null}
           send={sendRows}
           exports={exportRows}
           drives={driveRows}
@@ -327,8 +334,8 @@ export function ViewerShareMenu({
           >
             {/* One order in all three apps, a thin line between groups: share,
                 send to another app, the files, the clouds, the job file. */}
-            {canShare ? shareRow : null}
-            {canShare ? <ShareMenuSeparator /> : null}
+            {canSend ? shareRow : null}
+            {canSend ? <ShareMenuSeparator /> : null}
             {sendRows}
             {sendRows ? <ShareMenuSeparator /> : null}
             {exportRows}
