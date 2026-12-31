@@ -379,7 +379,7 @@ function raiseToFoot(field: HTMLElement, win: RevealWindow): boolean {
     return false;
   }
   // With the button that finishes it: Document access cut "Make link" in half.
-  if (list) showInList(finishOf(field), win, field);
+  if (list) showInList(finishOf(field, list), win, field);
   const at = field.getBoundingClientRect();
   const top = at.top - shown - (list ? scrollGoal(list) - list.scrollTop : 0);
   const want = box.bottom - shown + DIALOG_GAP_PX - clear;
@@ -532,12 +532,13 @@ export function revealFocusedField(doc: Document | null = typeof document !== "u
   return moved + (doc?.defaultView ? liftDialog(field, doc.defaultView) : 0);
 }
 
-/** What must show with `field`: the group it is marked to move with, or the form's button. */
-function finishOf(field: HTMLElement): HTMLElement {
+/** What `list` must show with `field`: the group it is marked to move with, or the form's button when that is in the list too. */
+function finishOf(field: HTMLElement, list: HTMLElement): HTMLElement {
   const group = field.closest<HTMLElement>(`[${KEYBOARD_REVEAL_TARGET_ATTR}]`);
   if (group && group.getAttribute(KEYBOARD_REVEAL_TARGET_ATTR) !== "list") return group;
   const form = field.closest("form");
-  return (form && formButton(field, form)) ?? field;
+  const button = form && formButton(field, form);
+  return button && list.contains(button) ? button : field;
 }
 
 /** Brings `target` out from under the foot of the window's list it is in, as far as `keep` stays under the list's top. */
