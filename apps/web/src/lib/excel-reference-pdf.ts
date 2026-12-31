@@ -1,4 +1,5 @@
 import { Workbook } from "exceljs";
+import { WORDS_ONLY } from "@/vendor/survey-viewer/src/utils/excel/excel-cell-words.ts";
 import { excelPages } from "@/vendor/survey-viewer/src/utils/excel/excel-pages.ts";
 import { UNREADABLE_EXCEL } from "./plan-file-words";
 import { safeUnzip } from "@/vendor/survey-viewer/src/utils/visio/safe-unzip.ts";
@@ -13,7 +14,7 @@ export async function excelReferencePdf(file: File): Promise<File> {
   const workbook = new Workbook();
   try {
     safeUnzip(new Uint8Array(bytes), () => false, MAX_XML_BYTES);
-    await workbook.xlsx.load(bytes);
+    await workbook.xlsx.load(bytes, WORDS_ONLY);
   } catch (error) {
     throw new Error(UNREADABLE_EXCEL, { cause: error });
   }
