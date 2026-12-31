@@ -418,8 +418,26 @@ export function HistoryPanel({
     );
   }
 
+  const searchButton = (
+    <button
+      type="button"
+      className="dh-ib"
+      data-glyph-only=""
+      aria-label={searchOpen ? "Close search" : "Search history"}
+      aria-pressed={searchOpen}
+      onClick={() => {
+        if (searchOpen) setQuery("");
+        setSearchOpen(!searchOpen);
+      }}
+    >
+      <span><Icon name={searchOpen && !headHost ? "close" : "search"} size={phone ? 20 : 16} /></span>
+    </button>
+  );
+  // In the rail's title row the glyph comes first, so it holds still when the
+  // field opens beside it, as Survey's.
   const head = (
     <div className="dh-headrow">
+      {headHost ? searchButton : null}
       {searchOpen ? (
         <input
           ref={searchRef}
@@ -429,7 +447,10 @@ export function HistoryPanel({
           aria-label="Search history"
           placeholder="Search history"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setMarkFilter(null);
+            setQuery(event.target.value);
+          }}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.stopPropagation();
@@ -445,22 +466,10 @@ export function HistoryPanel({
       ) : (
         <span className="dh-count">
           {headHost ? null : <span className="dh-title">History</span>}
-          <span>{rows === null ? "" : feed.groupCount === 1 ? "1 entry" : `${feed.groupCount} entries`}</span>
+          <span>{rows === null ? "" : feed.groupCount === 1 ? "1 entry" : `${feed.groupCount}${older === "none" ? "" : "+"} entries`}</span>
         </span>
       )}
-      <button
-        type="button"
-        className="dh-ib"
-        data-glyph-only=""
-        aria-label={searchOpen ? "Close search" : "Search history"}
-        aria-pressed={searchOpen}
-        onClick={() => {
-          if (searchOpen) setQuery("");
-          setSearchOpen(!searchOpen);
-        }}
-      >
-        <span><Icon name={searchOpen && !headHost ? "close" : "search"} size={phone ? 20 : 16} /></span>
-      </button>
+      {headHost ? null : searchButton}
     </div>
   );
 

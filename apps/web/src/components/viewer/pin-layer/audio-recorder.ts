@@ -3,7 +3,16 @@
 import { seekableSound } from "@/vendor/survey-viewer/src/utils/seekableSound.js";
 
 export type AudioRecorderHandle = {
-  stop: () => Promise<{ blob: Blob; mimeType: string; fileExtension: string; durationMs: number }>;
+  stop: () => Promise<{
+    blob: Blob;
+    mimeType: string;
+    fileExtension: string;
+    durationMs: number;
+    /** What this device keeps it under already (keep-while-recording.ts). */
+    localId?: string;
+  }>;
+  /** What was said until now. Null before the first second. */
+  soFar: () => { blob: Blob; mimeType: string; fileExtension: string } | null;
   cancel: () => void;
   pause: () => void;
   resume: () => void;
@@ -177,6 +186,10 @@ export async function startAudioRecording(): Promise<AudioRecorderHandle> {
       stream.getTracks().forEach((t) => t.stop());
       teardownLevelTap();
     },
+    soFar: () =>
+      chunks.length > 0
+        ? { blob: new Blob(chunks, { type: recorder.mimeType }), mimeType: recorder.mimeType, fileExtension }
+        : null,
     pause: () => {
       if (recorder.state !== "recording") return;
       recorder.pause();

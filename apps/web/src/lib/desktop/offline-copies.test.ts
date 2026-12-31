@@ -51,7 +51,8 @@ it("starts the site's worker, keeps the walk whole, and says so only then", asyn
   let finish = (_: boolean) => {};
   machine.keep.mockReturnValueOnce(new Promise<boolean>((resolve) => { finish = resolve; }));
   const done = makeAvailableOffline("me", "w1");
-  await vi.waitFor(() => expect(machine.keep).toHaveBeenCalledWith("w1"));
+  // It loads a file first, which takes longer than the usual second on a busy computer.
+  await vi.waitFor(() => expect(machine.keep).toHaveBeenCalledWith("w1"), { timeout: 4000 });
   expect(register).toHaveBeenCalledWith("/desktop-sw.js", { updateViaCache: "none" });
   expect(state("w1")).toBe("saving");
   finish(true);

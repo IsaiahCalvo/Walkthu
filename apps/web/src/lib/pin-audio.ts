@@ -99,6 +99,9 @@ export type UploadPinAudioArgs = {
   /** Length of the clip. A live recording knows it; a picked file is measured here. */
   durationMs?: number;
   onProgress?: (p: UploadProgress) => void;
+  /** Hears the server's id for the clip as it starts: the next `resumeAssetId` if the page closes. */
+  onAsset?: (mediaAssetId: string) => void;
+  resumeAssetId?: string;
   /** Its id in the job file it came with. */
   fromMediaId?: string;
 };
@@ -132,6 +135,15 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
   const refusal = audioRefusal(blob, args.fileType);
   if (refusal) return refusal;
 
+  // The page closed on the last try, and the clip may have landed: finish that
+  // one. A refusal means it never got there, so send again.
+  if (args.resumeAssetId) {
+    const finish = await attachAudioAction({ nodeId, mediaAssetId: args.resumeAssetId });
+    if (finish.ok) {
+      return { ok: true, audioId: args.resumeAssetId, createdDuringRecordingId: null, createdDuringRecordingStartedAt: null };
+    }
+  }
+
   // The clip's length goes on its row so the walk's Audio total counts it (tester report Walkthu #347).
   const durationMs = validDurationMs(args.durationMs) ?? (await readAudioDurationMs(blob));
 
@@ -149,6 +161,8 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
   if (!prep.ok) {
     return { ok: false, reason: prep.reason, code: "server" };
   }
+
+  args.onAsset?.(prep.mediaAssetId);
 
   // 3. Browser XHR PUT to Storage with progress callback (mirrors upload-flow.ts pattern).
   //    `xhr.send(blob)` works for both Blob (MediaRecorder) and File (upload path).

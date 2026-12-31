@@ -106,10 +106,16 @@ export async function tryGlobalUpload(
   kind: Kind,
   env: GlobalMediaEnv = DEFAULT_ENV,
   resumeAssetId?: string,
+  localId?: string,
 ): Promise<GlobalUploadOutcome> {
   let result: Awaited<ReturnType<typeof uploadWalkthroughMedia>>;
   try {
-    result = await env.upload({ walkthroughId, file, ...(resumeAssetId ? { resumeAssetId } : {}) });
+    result = await env.upload({
+      walkthroughId,
+      file,
+      ...(localId ? { onAsset: (assetId: string) => void noteLeftAsset(localId, assetId) } : {}),
+      ...(resumeAssetId ? { resumeAssetId } : {}),
+    });
   } catch {
     return { state: "offline" };
   }
@@ -151,7 +157,7 @@ export async function uploadOrKeepGlobalMedia(
   const settle = isDeviceWalkthrough(walkthroughId)
     ? () => {}
     : uploadsInFlight.track(localId, { localId, walkthroughId, nodeId: null, kind, file });
-  const outcome = await tryGlobalUpload(walkthroughId, file, kind, env);
+  const outcome = await tryGlobalUpload(walkthroughId, file, kind, env, undefined, localId);
   settle(outcome.state === "offline" ? "kept" : "done");
   if (outcome.state !== "offline") return outcome;
   if (
@@ -180,8 +186,7 @@ export function flushPendingGlobalMedia(
     let sent = 0;
     for (const media of await listPendingGlobalMedia(walkthroughId)) {
       if (media.kind === "audio") continue; // Audio belongs to a Node.
-      if (uploadsInFlight.has(media.localId)) continue; // Going up right now.
-      const outcome = await tryGlobalUpload(walkthroughId, media.file, media.kind, env, media.leftAssetId);
+      const outcome = await tryGlobalUpload(walkthroughId, media.file, media.kind, env, media.leftAssetId, media.localId);
       if (outcome.state === "offline") {
         await noteLeftAsset(media.localId, outcome.leftAssetId);
         break;

@@ -112,6 +112,16 @@ describe("uploadPinAudio — codec-tagged MIME validation", () => {
     });
   });
 
+  it("finishes the clip a closed page left, and sends it afresh when it never landed", async () => {
+    const clip = { nodeId: "node-1", blob: new Blob(["a"], { type: "audio/webm" }), fileName: "a.webm", fileType: "audio/webm", resumeAssetId: "left-1" };
+    const onAsset = vi.fn();
+    expect(await uploadPinAudio({ ...clip, onAsset })).toMatchObject({ ok: true, audioId: "left-1" });
+    expect(createSignedUploadUrlForPinMediaAction).not.toHaveBeenCalled();
+    vi.mocked(attachAudioAction).mockResolvedValueOnce({ ok: false, reason: "Audio not found." });
+    expect(await uploadPinAudio({ ...clip, onAsset })).toMatchObject({ ok: true, audioId: "asset-1" });
+    expect(onAsset.mock.calls).toEqual([["asset-1"]]);
+  });
+
   it("accepts bare audio/webm", async () => {
     const result = await uploadPinAudio({
       nodeId: "node-1",
