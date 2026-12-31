@@ -8,7 +8,8 @@ import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { LIBRARY_KIND, LIBRARY_SCOPE, LIBRARY_WORDS, libraryOutline, manageRefusal, type LibraryEntry, type LibraryScope } from "@/vendor/survey-home/library/libraryModel.js";
 import { failureReason } from "@/vendor/survey-home/failureWords.js";
 import { libraryStatusLine, libraryStoreFor, type LibraryChange, type LibraryState } from "@/vendor/survey-home/library/libraryStore.js";
-import { FIELD, ICON_BUTTON, LABEL, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_COUNT, PAGE_HEAD_TITLE, PAGE_TITLE, buttonClass } from "./home-control-classes";
+import { FIELD, ICON_BUTTON, LABEL, PAGE_CARD, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_COUNT, PAGE_HEAD_TITLE, PAGE_TITLE, buttonClass } from "./home-control-classes";
+import { CountWords } from "./count-words";
 import { HomeEmptyState } from "./home-empty-state";
 import { HomeIcon } from "./home-icons";
 import { HomeNameDialog, type AskName } from "./home-name-dialog";
@@ -73,9 +74,9 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
   // A list that could not be read is not an empty one (Survey's LibraryScreen).
   const unread = outline.length === 0 && (!checked || !reached || state.status === "offline");
   const failed = unread && (!reached || state.status === "offline");
-  // The suite's save words (Survey's LibraryScreen).
+  // The count, as on every Home page; what isn't saved or can't be read says so instead (Survey's LibraryScreen).
   const line = libraryStatusLine(state);
-  const status = line === "Syncing…" ? "Saving..." : line !== "Synced" ? line : !reached ? "Offline" : unread ? "Loading…" : "Up to date";
+  const status = line !== "Synced" && line !== "Syncing…" ? line : !reached ? "Offline" : unread ? "Loading…" : countLabel(outline.length, "category", "categories");
   const title = company ? "Library" : LIBRARY_WORDS.mine;
   useLayoutEffect(() => {
     onPhoneTitle?.(title);
@@ -160,7 +161,7 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
           {phoneHead ? null : (
             <div className={PAGE_HEAD_TITLE}>
               <h1 className={PAGE_TITLE}>{title}</h1>
-              <div className={PAGE_HEAD_COUNT}><span role="status" data-testid="library-status">{status}</span></div>
+              <div className={PAGE_HEAD_COUNT}><span role="status" data-testid="library-status"><CountWords label={status} /></span></div>
             </div>
           )}
           {tabs ? <div className={`${PAGE_HEAD_ACTIONS} phone:ml-0`}>{tabs}</div> : null}
@@ -169,7 +170,7 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 phone:px-2.5 phone:pb-2.5 phone:pt-2">
         <div className={`${PAGE_CARD} overflow-hidden`} data-testid="library-card">
           <div className="flex items-center justify-between pb-0.5 pl-3.5 pr-2 pt-2.5">
-            <h2 className={LABEL}>Categories<span className={`ml-1.5 font-normal tabular-nums ${PAGE_COUNT}`}>{unread ? null : outline.length}</span></h2>
+            <h2 className={LABEL}>Categories</h2>
             <button type="button" aria-label="Add Category" data-tip="Add Category" data-tip-side="below" className={`${ICON_BUTTON} phone:-my-0.5 [&_svg]:h-4! [&_svg]:w-4!`} onClick={() => field.current?.focus()}>
               <HomeIcon name="plus" size={16} />
             </button>

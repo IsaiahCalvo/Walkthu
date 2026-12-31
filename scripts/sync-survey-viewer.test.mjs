@@ -129,6 +129,21 @@ test("walks the engine's imports and stops at the shims", () => {
   }
 });
 
+test("a stylesheet brings its fonts, and a missing one stops the sync", () => {
+  const { dir, survey } = fixture();
+  try {
+    write(survey, "src/styles/fonts/hand.woff2", "font");
+    write(survey, "src/styles/reveal.css", '@font-face { src: url("./fonts/hand.woff2") format("woff2"); }\n/* url("./fonts/gone.woff2") */\n');
+    const graph = walkGraph(survey, CONFIG);
+    assert.deepEqual(graph.problems, []);
+    assert.ok(graph.files.includes("src/styles/fonts/hand.woff2"));
+    write(survey, "src/styles/reveal.css", ".a { mask: url(./fonts/gone.woff2); }\n");
+    assert.match(walkGraph(survey, CONFIG).problems.join("\n"), /cannot resolve "\.\/fonts\/gone\.woff2"/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("stops on a new package or on Survey plumbing with no shim", () => {
   const { dir, survey } = fixture();
   try {

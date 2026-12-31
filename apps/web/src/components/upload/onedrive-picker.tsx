@@ -62,7 +62,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
   const [search, setSearch] = useState("");
   const [link, setLink] = useState("");
   const [email, setEmail] = useState<string | null>(null);
-  // The newest PDFs the sign-in reaches, shown above the folders as Survey's
+  // The newest files the sign-in reaches, shown above the folders as Survey's
   // picker and Microsoft's own do. Asked once; a refusal hides the list only.
   const [recent, setRecent] = useState<DriveFile[] | null>(null);
   const listed = view.kind === "list";
@@ -97,8 +97,6 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
   const load = useCallback(async function open(request: { folder?: string; search?: string; folderLink?: string }, title: string) {
     setFilter("");
     setView({ kind: "busy", text: request.search ? "Searching…" : "Opening…" });
-    // No kind: Survey's driveBrowse already lists PDFs and Visio drawings,
-    // and its request check refuses any kind it doesn't know (#916).
     const res = await browseDrive(createClient(), request);
     if (isDriveError(res)) {
       setView({ kind: "error", error: res.error, reconnect: res.code === "reconnect" || res.code === "not_connected", again: request.folderLink ? undefined : () => void open(request, title) });
@@ -298,8 +296,8 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder={atSiteList ? "Search SharePoint sites" : "Search plans in OneDrive, SharePoint and Teams"}
-                aria-label={atSiteList ? "Search SharePoint sites" : "Search PDFs"}
+                placeholder={atSiteList ? "Search SharePoint sites" : "Search OneDrive, SharePoint and Teams"}
+                aria-label={atSiteList ? "Search SharePoint sites" : "Search files"}
                 className={`${DIALOG_INPUT} flex-1`}
               />
               <button type="submit" className={buttonClass("ghost", "md")}>
@@ -388,7 +386,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
               ) : null}
               {!places.length && !folders.length && !files.length && !showRecent ? (
                 <div className="px-[18px] py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
-                  {scope === "sites" && atTop && !filter ? "Paste a SharePoint or Teams link to browse its files." : filter ? "No matches in this location." : view.search ? "No plans match your search." : "No folders or PDFs here."}
+                  {scope === "sites" && atTop && !filter ? "Paste a SharePoint or Teams link to browse its files." : filter ? "No matches in this location." : view.search ? "No files match your search." : "No PDF, Visio or Excel files here."}
                   <ClearSearch query={filter || (view.search ?? "")} onClear={() => {
                     if (filter) setFilter("");
                     else {

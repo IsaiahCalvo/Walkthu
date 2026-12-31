@@ -56,8 +56,10 @@ export const TIPTAP_EDITOR_COMPACT_MIN_H = "min-h-[80px]";    // popup
 // Leave room to type when the editor is empty, scaled down for short screens.
 export const TIPTAP_EDITOR_FULL_MIN_H = "min-h-[min(160px,35dvh)]";
 
+// For a keyboard user only: after a press the caret says where you type, and
+// the line read as a stray rule across the foot of the card.
 export const TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS =
-  "border-b-[1px] border-transparent focus-within:border-[var(--text-muted)]";
+  "border-b-[1px] border-transparent [[data-focus-ring=keyboard]_&]:focus-within:border-[var(--text-muted)]";
 
 // Phase 03.5 Plan 04 (D-14, D-15) — image NodeView class fragments. The
 // global CSS rules for `.ProseMirror [data-type="block-image"]` live in

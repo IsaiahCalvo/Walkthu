@@ -223,8 +223,17 @@ html[data-phone-dock] {
 .phone-viewer-dock__record[data-state="recording"],
 .phone-viewer-dock__record[data-state="paused"] {
   min-width: 76px;
+}
+
+/* Red only while it records: paused in the same red, with three small dots,
+   looked like it was still going. */
+.phone-viewer-dock__record[data-state="recording"] {
   border-color: var(--destructive);
   background-color: var(--danger-soft);
+}
+
+.phone-viewer-dock__record[data-state="paused"] {
+  border-color: var(--warn);
 }
 
 .phone-viewer-dock__record[aria-expanded="true"] {
@@ -259,7 +268,16 @@ html[data-phone-dock] {
   transition: height 100ms linear;
 }
 
+/* The pause sign. */
+.phone-viewer-dock__record-level[data-paused] {
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
 .phone-viewer-dock__record-level[data-paused] > span {
+  width: 3px;
+  height: 11px;
   background: var(--warn);
 }
 

@@ -219,9 +219,9 @@ export function PinSidebarPanel({
   const body = node ? (
     <>
       {/* Lines up with the header's and the sections' left edge. */}
-      {fields ? <div className="px-2">{fields}</div> : null}
+      {fields ? <div className="phone:-mx-4 [&>*]:px-4">{fields}</div> : null}
 
-      <div className={SIDEBAR_BODY_CLASS}>
+      <div className={`${SIDEBAR_BODY_CLASS} phone:-mx-4`}>
         {/* Two plain buttons in a row, not loose lines of text that read
             as labels. */}
         {readonly ? null : <div className="flex gap-2 border-b-[1px] border-[var(--divider-on-surface-quiet)] px-4 py-2">
@@ -274,7 +274,7 @@ export function PinSidebarPanel({
             <div
               role="status"
               data-testid="sidebar-audio-loading"
-              className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
+              className="py-1 text-[11px] text-[var(--text-secondary)]"
             >
               Loading audio…
             </div>
@@ -298,7 +298,7 @@ export function PinSidebarPanel({
         <section className={`${SIDEBAR_SECTION_CLASS} flex-1`}>
           <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Notes</h3>
           {notesConflictBanner}
-          <div className="flex flex-1 flex-col">
+          <div className="-mx-2 flex flex-1 flex-col">
             <DeferredTipTapEditor
               content={notesContent}
               placeholder="Type notes for this node…"

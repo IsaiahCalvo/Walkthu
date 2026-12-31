@@ -13,6 +13,7 @@ export function driveProblem(message: string, code?: string): SaveProblem {
   const problem: SaveProblem = new Error(message);
   if (code === "reconnect" || code === "not_connected") problem.kind = "connect";
   else if (code === "gone") problem.kind = "gone";
+  else if (code === "taken") problem.kind = "taken";
   return problem;
 }
 

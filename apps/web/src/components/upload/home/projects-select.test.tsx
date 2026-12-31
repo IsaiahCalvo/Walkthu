@@ -66,7 +66,7 @@ describe("the project list", () => {
     render(<ProjectsPanel userId="user-1" documents={documents} />);
     fireEvent.contextMenu(await screen.findByRole("button", { name: "Hospital wing" }), { clientX: 5, clientY: 5 });
     const menu = screen.getByRole("menu", { name: "Actions for Hospital wing" });
-    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Open", "Rename", "Project settings", "Duplicate", "Send to Survey", "Send to Plot", "Manage team", "Get link", "Export", "Leave project", "Delete"]);
+    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Open", "Rename", "Project settings", "Duplicate", "Send to Survey", "Send to Plot", "Manage team", "Share", "Export", "Leave project", "Delete"]);
     const remove = within(menu).getByRole("menuitem", { name: "Delete" });
     expect(remove.getAttribute("aria-disabled")).toBe("true");
     expect(remove.getAttribute("data-tip")).toBe("Only the project owner can do this");
@@ -200,7 +200,8 @@ describe("a project's files", () => {
     expect(screen.getByTestId("projects-count").textContent).toBe("1 selected");
     fireEvent.click(screen.getByTestId("project-files-select"));
     expect(screen.queryByRole("toolbar", { name: "Document actions" })).toBeNull();
-    expect(screen.getByTestId("projects-count").textContent).toBe("2 files");
+    // The count stands over the files, so the name has the header's width (KAL-1076).
+    expect(within(files).getByRole("heading", { level: 3 }).textContent).toBe("2 files");
     expect(screen.getByRole("button", { name: "All projects" })).toBeTruthy();
     head.remove();
   });

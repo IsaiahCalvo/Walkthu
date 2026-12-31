@@ -5,6 +5,7 @@ import { useBackLayer } from "@/lib/back-layer";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
 import { searchedFor } from "@/components/clear-search";
 import { LABEL } from "./home-control-classes";
@@ -77,10 +78,9 @@ export type PhoneSelectSlots = {
   bar: HTMLElement | null;
   /** How many are picked, or null when the list isn't picking. */
   onPicking: (count: number | null) => void;
-  /** The project's own icons, at the end of the word Files: Settings, Team. */
+  /** Team and the project's own menu, at the end of the count's line, as
+   *  Survey's: the menu holds Settings and the Send rows (KAL-1076). */
   tools?: ReactNode;
-  /** The row of buttons under it: Send to Survey, Send to Plot. */
-  sends?: ReactNode;
 };
 
 export function ProjectFiles({
@@ -345,9 +345,10 @@ export function ProjectFiles({
       {phoneSelect?.bar && selecting ? createPortal(selectBar, phoneSelect.bar) : null}
       <div className="flex min-h-7 flex-wrap items-center gap-1.5 desk:mb-1">
         <h3 className={`flex h-7 items-center gap-1.5 ${LABEL}`}>
-          Files
-          {/* A phone's page head says the count. */}
-          {phoneSelect ? null : <span className="font-normal tabular-nums">{shown.length}</span>}
+          {phoneSelect ? countLabel(shown.length, "file") : <>
+            Files
+            <span className="font-normal tabular-nums">{shown.length}</span>
+          </>}
         </h3>
         {phoneSelect?.tools ? <div className="-mr-[13px] ml-auto flex items-center">{phoneSelect.tools}</div> : null}
         {shown.length && !phoneSelect ? (
@@ -357,9 +358,6 @@ export function ProjectFiles({
           </div>
         ) : null}
       </div>
-      {phoneSelect?.sends ? (
-        <div className="-mx-2.5 mb-1 flex flex-wrap gap-1.5 border-y border-[var(--rule)] px-2.5 py-2">{phoneSelect.sends}</div>
-      ) : null}
       {shown.length && view === "grid" ? (
         <ul className="home-tiles px-0! pt-1!">
           {shown.map((entry) => {

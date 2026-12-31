@@ -19,7 +19,7 @@ import { FileDropOverlay } from "./file-drop-overlay";
 import useFileDropZone from "@/vendor/survey-viewer/src/hooks/useFileDropZone.js";
 import { resolveProjectDropTarget } from "@/vendor/survey-viewer/src/utils/fileDrop.js";
 import { useKeptWhileLeaving } from "./home-popover";
-import { HomeRowMenu, useRowMenu, type RowMenuItem } from "./home-row-menu";
+import { HomeRowMenu, RowMoreButton, useRowMenu, type RowMenuItem } from "./home-row-menu";
 import { allPicked, nextSelection, pruneSelection, selectionModeFromEvent, toggleAll } from "./document-selection";
 import { SELECT_ICONS, SelectModeBar, SelectToggle } from "./select-mode-bar";
 import type { SwipeAction } from "./swipe-actions-row";
@@ -470,14 +470,15 @@ function ProjectsPanelBody({
   ];
   // The one project menu of all three apps, in its order (KAL-1001).
   const projectMenu = (entry: ProjectEntry): RowMenuItem[] => [
-    { key: "open", label: "Open", icon: <HomeIcon name="document" /> },
+    // An open project on a phone is already open.
+    ...(showDetailOnPhone && countInHeader && entry.id === project?.id ? [] : [{ key: "open", label: "Open", icon: <HomeIcon name="document" /> }]),
     { key: "rename", label: "Rename", icon: SELECT_ICONS.rename, reason: projectActionReason(entry, "rename") },
     { key: "settings", label: "Project settings", icon: <HomeIcon name="settings" /> },
     { key: "duplicate", label: "Duplicate", icon: SELECT_ICONS.duplicate, reason: viewerReason(entry) },
     { key: "survey", label: "Send to Survey", icon: <HomeIcon name="surveyApp" />, line: true, reason: sendReason(entry) },
     { key: "plot", label: "Send to Plot", icon: <HomeIcon name="plotApp" />, reason: sendReason(entry) },
     { key: "team", label: "Manage team", icon: <HomeIcon name="users" />, line: true },
-    { key: "link", label: "Get link", icon: <HomeIcon name="link" />, reason: ownerReason(entry) },
+    { key: "link", label: "Share", icon: SELECT_ICONS.share, reason: ownerReason(entry) },
     { key: "export", label: "Export", icon: SELECT_ICONS.download, line: true },
     ...(projectActionReason(entry, "delete") && userId ? [{ key: "leave", label: "Leave project", icon: <HomeIcon name="signout" />, line: true }] : []),
     { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: projectActionReason(entry, "delete") },
@@ -585,8 +586,8 @@ function ProjectsPanelBody({
     <HomeSearchField label="Search documents" placeholder={countInHeader ? "Search files" : undefined} narrow value={documentQuery} onChange={setDocumentQuery} />
   );
   const settingsButton = !project || loose ? null : (
-    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={countInHeader ? PHONE_TOOL : ICON_BUTTON} onClick={() => setSettingsFor(project)}>
-      <HomeIcon name="settings" size={countInHeader ? 18 : 14} />
+    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={ICON_BUTTON} onClick={() => setSettingsFor(project)}>
+      <HomeIcon name="settings" size={14} />
     </button>
   );
   const newInProject = project && !loose && project.role !== "viewer" && onFile ? (
@@ -612,13 +613,13 @@ function ProjectsPanelBody({
     onPicking: setFilesPicked,
     tools: project && !loose ? (
       <>
-        {settingsButton}
         <button type="button" aria-label="Manage team" aria-haspopup="dialog" className={PHONE_TOOL} onClick={() => openTeam(project)}>
           <HomeIcon name="users" size={18} />
         </button>
+        <RowMoreButton name={project.name} label="Project menu" menuId={project.id} open={menuEntry?.id === project.id}
+          onOpen={(at) => rowMenu.open(project, at)} />
       </>
     ) : null,
-    sends: project && !loose ? <>{sendButton(project, "survey")}{sendButton(project, "plot")}</> : null,
   } : null;
   const canRename = project !== null && !loose && projectActionReason(project, "rename") === null;
   const nameDraft = useProjectNameDraft(canRename ? project : null, projectActions.renameTo);
@@ -663,7 +664,8 @@ function ProjectsPanelBody({
           slot={phoneHeaderSlot}
           count={showDetailOnPhone
             ? filesPicked !== null ? `${filesPicked} selected`
-              : detail ? countLabel(loose ? detail.documents.length : detail.walks.length, "file") : " "
+              // An open project's count stands over its files, so its name has the header's width (KAL-1076).
+              : loose && detail ? countLabel(detail.documents.length, "file") : " "
             : listSelectMode ? `${pickedProjects.length} selected` : count}
           countTestId="projects-count"
         >
@@ -787,7 +789,7 @@ function ProjectsPanelBody({
               {countInHeader ? (
                 // A phone's page head holds the name, the count and New /
                 // Import, so the card says none of it again, as Survey's.
-                // Settings, Team and Send stand at the head of the files.
+                // Team and the project's menu stand at the head of the files.
                 loose || coverPath || description ? (
                   <div className="flex min-w-0 shrink-0 items-center gap-3 px-2.5 pb-3 pt-[11px]" data-testid="project-detail-head">
                     {coverPath ? <ProjectCover path={coverPath} /> : null}
