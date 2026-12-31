@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { usePhoneLayout } from "@/lib/phone-layout";
+import { usePanelsOverlay, usePhoneLayout } from "@/lib/phone-layout";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { PhoneSheet } from "@/components/phone-sheet";
 import { PanelRightIcon } from "@/components/ui/action-icons";
@@ -102,7 +102,10 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
   const pinned = usePropertiesPanelPinned() && !phone;
   const visible = open && count > 0;
   // A pinned dock stays with nothing picked; the floating card goes.
-  const deskShown = !phone && open && (pinned || count > 0);
+  // In a window too narrow to give it room it lies over the drawing instead,
+  // so there it goes too.
+  const overlay = usePanelsOverlay();
+  const deskShown = !phone && open && ((pinned && !overlay) || count > 0);
   const [deskMounted, deskLeaving] = useExitPresence(deskShown, MOTION_MS.panelExit);
   // The phone sheet slides out after its marks are gone: it keeps showing
   // what it last showed while it leaves.
@@ -124,7 +127,7 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
 
   // Pinned, the drawing makes room beside the rail and glides over to it
   // (lib/panel-glide.ts), as it does for the Node side panel.
-  const docked = pinned && deskShown;
+  const docked = pinned && deskShown && !overlay;
   // The person pinned it, so it stays and the others make room.
   useSidePanelRoom(walkthroughId, docked, 260, null);
   const glideRef = useRef<PanelGlide | null>(null);

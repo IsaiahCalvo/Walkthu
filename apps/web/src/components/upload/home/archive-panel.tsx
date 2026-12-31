@@ -615,11 +615,11 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                       onClick={() => setSort((now) => ({ key: "name", dir: now.key === "name" && now.dir === "asc" ? "desc" : "asc" }))} />
                   </span>
                   <span className="archive-col-type">Type</span>
-                  <span>
+                  <span className="archive-col-archived">
                     <SortHead label="Archived" active={sort.key === "archived"} dir={sort.dir}
                       onClick={() => setSort((now) => ({ key: "archived", dir: now.key === "archived" && now.dir === "desc" ? "asc" : "desc" }))} />
                   </span>
-                  <span>Days remaining</span>
+                  <span className="archive-col-days">Days remaining</span>
                   <span />
                 </div>
               )}
@@ -669,12 +669,15 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                         {art}
                       </span>
                       <span className="pointer-events-none relative flex min-w-0 items-center px-[14px]">
-                        <span className="truncate text-[13px] font-semibold text-[var(--ink)]" data-archive-name="">{entry.name}</span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-[13px] font-semibold text-[var(--ink)]" data-archive-name="">{entry.name}</span>
+                          <span className="archive-row-meta truncate text-[11px] text-[var(--ink-muted)]">{archiveRowMeta(entry)}</span>
+                        </span>
                         {entry.documentCount ? <span className="ml-2 shrink-0 text-[11px] text-[var(--ink-muted)]">{countLabel(entry.documentCount, "Survey document")}</span> : null}
                       </span>
                       <span className="archive-col-type pointer-events-none relative text-[12px] text-[var(--ink-muted)]">{KIND_NAME[entry.kind]}</span>
-                      <span className="pointer-events-none relative text-[11px] tabular-nums text-[var(--ink)]">{fmtLongDate(entry.archivedAt) || "\u2014"}</span>
-                      <span className="pointer-events-none relative text-[11px] tabular-nums" style={{ color: isUrgent(entry) ? "var(--danger-text)" : "var(--ink)" }}>{keptFor(entry)}</span>
+                      <span className="archive-col-archived pointer-events-none relative text-[11px] tabular-nums text-[var(--ink)]">{fmtLongDate(entry.archivedAt) || "\u2014"}</span>
+                      <span className="archive-col-days pointer-events-none relative text-[11px] tabular-nums" style={{ color: isUrgent(entry) ? "var(--danger-text)" : "var(--ink)" }}>{keptFor(entry)}</span>
                       <span className="relative flex justify-center">
                         <RowMoreButton name={entry.name} menuId={entry.key} open={rowMenu.menu?.row.key === entry.key} onOpen={(at) => rowMenu.open(entry, at)} />
                       </span>

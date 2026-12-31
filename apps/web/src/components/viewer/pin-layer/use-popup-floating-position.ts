@@ -270,6 +270,20 @@ export function popupPlacementMiddleware({
     return computePopupBoundaryPadding({ viewport, floating, obstacles, squeeze });
   };
 
+  // The card is drawn smaller about the middle of its node's side, but measured
+  // at full size: kept inside by that size, a card near one edge was pushed
+  // over whatever stands at the other.
+  const slidePadding = (state: { placement: Placement; rects: { floating: { width: number; height: number } } }) => {
+    const { width, height } = state.rects.floating;
+    const padding = resolvePadding({ width: width * scale, height: height * scale });
+    const sides = typeof padding === "number" ? { top: padding, right: padding, bottom: padding, left: padding } : padding;
+    const across = /^(top|bottom)/.test(state.placement);
+    const unseen = ((across ? width : height) * (1 - scale)) / 2;
+    return across
+      ? { ...sides, left: sides.left - unseen, right: sides.right - unseen }
+      : { ...sides, top: sides.top - unseen, bottom: sides.bottom - unseen };
+  };
+
   const boundaryNow = () => {
     const rect = getBoundaryRect?.();
     return rect ? { x: rect.left, y: rect.top, width: rect.width, height: rect.height } : boundary;
@@ -297,7 +311,7 @@ export function popupPlacementMiddleware({
     // inside the viewport, off the node, and off the floating tool dock. The
     // default crossAxis:false is what keeps it from sliding over the node.
     shift((state) => ({
-      padding: resolvePadding(state.rects.floating),
+      padding: slidePadding(state),
       boundary: boundaryNow(),
       rootBoundary: wholeWindow(),
     })),

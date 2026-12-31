@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
 import { createPortal } from "react-dom";
-import { usePhoneLayout } from "@/lib/phone-layout";
+import { usePanelsOverlay, usePhoneLayout } from "@/lib/phone-layout";
 import { usePhoneWidth } from "../use-phone-width";
 import { useSidePanelRoom } from "../side-panel-room";
 import { BeforeCommit } from "../before-commit";
@@ -442,11 +442,12 @@ export function PinSidebar({
   // take their new room at once and glide over from their old places on the
   // panel time (lib/panel-glide.ts); nothing animates `right`. It lives on
   // this viewer's own root (viewer-scope.ts), so another drawing tab never
-  // inherits it. On a phone the sidebar covers the drawing rather than
-  // pushing it.
+  // inherits it. On a phone, and in a window too narrow for both, the sidebar
+  // covers the drawing rather than pushing it.
   const isPhone = usePhoneWidth();
-  const width = open && !isPhone ? "380px" : "";
-  useSidePanelRoom(walkthroughId, width !== "", 380, () => dispatch({ type: "SIDEBAR_CLOSED" }));
+  const overlay = usePanelsOverlay();
+  const width = open && !overlay ? "380px" : "";
+  useSidePanelRoom(walkthroughId, open && !isPhone, 380, () => dispatch({ type: "SIDEBAR_CLOSED" }));
   const glideRef = useRef<PanelGlide | null>(null);
   const measureBefore = () => {
     glideRef.current = beginPanelGlide(viewerScopeForId(portalRootId));
@@ -477,6 +478,7 @@ export function PinSidebar({
     <BeforeCommit change={width} read={measureBefore} />
     <PinSidebarPanel
       open={open}
+      overlay={overlay}
       node={node}
       fields={fields}
       titleVal={titleVal}

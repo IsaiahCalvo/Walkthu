@@ -633,12 +633,13 @@ export function FloorRail({
       // z-10 and lives in the sibling `[data-popup-portal]` container; the
       // popup is intentionally allowed to extend leftward into rail
       // territory and be visually covered).
-      // No fill of its own above a phone: the strip and the panel bring
+      // In a third of an iPad's screen it stops at the right strip (Survey's
+      // leftPanelWidth). No fill of its own above a phone: the strip and the panel bring
       // theirs. Its left edge cuts off the panel while it waits under the
       // strip; the other three sides reach far out, so menus
       // are never cut. None on a phone, which has no sliding panel: Safari
       // doesn't draw the strip's Share and More menus inside a clip.
-      className={`absolute inset-y-0 left-0 flex h-full flex-col max-w-[100vw] phone:bg-[var(--bg-chrome)] [clip-path:inset(-9999px_-9999px_-9999px_0px)] phone:[clip-path:none] ${
+      className={`absolute inset-y-0 left-0 flex h-full flex-col max-w-[calc(100vw-48px)] phone:max-w-[100vw] phone:bg-[var(--bg-chrome)] [clip-path:inset(-9999px_-9999px_-9999px_0px)] phone:[clip-path:none] ${
         overlay && !isPhone && (!isCollapsed || panelLeaving) ? "shadow-[var(--shadow-float)]" : ""
       }`}
       style={{
@@ -740,7 +741,7 @@ export function FloorRail({
             inert={panelLeaving || undefined}
             className={`left-rail__panel ${panelShown ? "flex" : "hidden"} isolate min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)]`}
           >
-          <div className="flex min-h-0 w-full flex-1 flex-col desk:w-[319px] desk:shrink-0">
+          <div className="flex min-h-0 w-full flex-1 flex-col desk:w-[319px] desk:max-w-[calc(100vw-97px)] desk:shrink-0">
             <SidePanelHead
               title={activeLabel}
               onClose={() => setIsCollapsed(true)}

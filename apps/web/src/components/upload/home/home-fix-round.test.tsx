@@ -232,7 +232,9 @@ describe("Archive's dates and projects", () => {
     // Newest archived first, across both kinds.
     expect([...document.querySelectorAll("[data-archive-name]")].map((el) => el.textContent)).toEqual(["Old school", "Lobby walk"]);
     const row = document.querySelector("[data-archive-row='proj-1']")!.closest("li")!;
-    expect(row.textContent).toContain("Old school2 Survey documentsProjectDec 11, 2026");
+    expect(row.textContent).toContain("2 Survey documentsProjectDec 11, 2026");
+    // Too narrow for the columns, the same facts stand under the name (globals.css).
+    expect(row.querySelector(".archive-row-meta")?.textContent).toContain("Project · 2 Survey documents · Archived Dec 11, 2026");
     // The first row shows in the pane; a project is deleted forever in Survey.
     const pane = screen.getByTestId("archive-preview");
     const forever = within(pane).getByRole("button", { name: "Delete forever" });

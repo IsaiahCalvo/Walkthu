@@ -1968,9 +1968,17 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   align-items: center;
   grid-template-columns: 32px 54px minmax(150px, 1fr) 96px 112px 140px 36px;
 }
+.archive-row-meta { display: none; }
 @container (max-width: 680px) {
   .archive-ledger-grid { grid-template-columns: 32px 54px minmax(0, 1fr) 100px 132px 36px; }
   .archive-ledger-grid .archive-col-type { display: none; }
+}
+/* A third of an iPad's screen: the name keeps the room, as on Documents, and
+   the rest stands under it, as on a phone. */
+@container (max-width: 480px) {
+  .archive-ledger-grid { grid-template-columns: 32px 54px minmax(0, 1fr) 36px; }
+  .archive-ledger-grid :is(.archive-col-archived, .archive-col-days) { display: none; }
+  .archive-ledger-grid .archive-row-meta { display: block; }
 }
 /* KAL-907 6(b), as Survey's hub.css: a card too narrow for the list and the
    Preview side by side drops the pane and gives the list the card. The pane
@@ -2260,6 +2268,16 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 [data-viewer-scope]:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data-docked]) {
   --beside-pins: 52px;
   transform: translateX(calc(-1 * var(--beside-pins)));
+}
+/* A third of an iPad's screen has no room beside them: over the pins, and never
+   over the left strip. */
+@media (max-width: 480px) {
+  [data-viewer-scope]:has(.pinned-dock-shell.is-right:not(.is-phone)) .properties-panel:not([data-docked]) {
+    --beside-pins: 0px;
+  }
+  .properties-panel {
+    max-width: calc(100vw - 106px);
+  }
 }
 .properties-panel[data-leaving] {
   animation: wt-props-out var(--motion-panel-exit) var(--ease-in) forwards;
