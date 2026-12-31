@@ -7,7 +7,7 @@ import { failureWords } from "@/vendor/survey-home/failureWords";
 import ApplyRedactionsModalJsx from "@/vendor/survey-viewer/src/components/ApplyRedactionsModal.jsx";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast.js";
 import { usePdfExport } from "../use-pdf-export";
-import { redactionRequests, type RedactionRequest } from "./insert-requests";
+import { redactionCards, type RedactionCardRequest, type RedactionRequest } from "./insert-requests";
 
 const ApplyRedactionsModal = ApplyRedactionsModalJsx as unknown as ComponentType<{
   open: boolean;
@@ -39,7 +39,8 @@ export function RedactionCard({ walkthroughId, isActive, floors, title }: {
   floors: readonly FloorRecord[];
   title: string;
 }) {
-  const [marks, setMarks] = useState<RedactionRequest["marks"] | null>(null);
+  const [request, setRequest] = useState<RedactionCardRequest | null>(null);
+  const marks = request?.marks ?? null;
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<RedactionProgress | null>(null);
   const [error, setError] = useState("");
@@ -47,10 +48,10 @@ export function RedactionCard({ walkthroughId, isActive, floors, title }: {
 
   useEffect(() => {
     if (!isActive) return;
-    return redactionRequests.listen(walkthroughId, (request) => {
+    return redactionCards.listen(walkthroughId, (request) => {
       setError("");
       setProgress(null);
-      setMarks(request.marks);
+      setRequest(request);
     });
   }, [isActive, walkthroughId]);
 
@@ -69,12 +70,12 @@ export function RedactionCard({ walkthroughId, isActive, floors, title }: {
         if (!marked) throw new Error("Only a PDF can be redacted.");
         const bytes = await permanentlyRedact(new Uint8Array(await marked.blob.arrayBuffer()), boxes, setProgress);
         files.push({
-          name: marked.fileName.replace(/( \(annotated\))?\.pdf$/i, "-redacted.pdf"),
+          name: marked.fileName.replace(/(-annotated)?\.pdf$/i, "-redacted.pdf"),
           blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" }),
         });
       }
       for (const { blob, name } of files) triggerBrowserDownload(blob, name);
-      setMarks(null);
+      setRequest(null);
       showToast("Permanent redacted copy created. The open PDF was not changed.", "success");
     } catch (caught) {
       console.error("[redaction] Copy failed:", caught);
@@ -94,7 +95,8 @@ export function RedactionCard({ walkthroughId, isActive, floors, title }: {
       error={error}
       onCancel={() => {
         if (busy) return;
-        setMarks(null);
+        setRequest(null);
+        request?.onCancel();
         showToast("Permanent redaction cancelled.", "info");
       }}
       onConfirm={() => void redact()}

@@ -9,10 +9,9 @@
   position: fixed;
   inset: 0;
   z-index: 94;
-  background: var(--scrim);
-  /* Survey's sheets dim the page lightly, so the mark being changed stays
-     in sight behind the sheet. */
-  opacity: 0.5;
+  /* Survey's own dim behind a phone sheet, the same in Light and Dark: light
+     enough that the mark being changed stays in sight. */
+  background: rgba(0, 0, 0, 0.3);
   -webkit-tap-highlight-color: transparent;
   /* The dim fades in on the dialog time (Survey's sheet backdrop) and out
      with the sheet's slide down. */

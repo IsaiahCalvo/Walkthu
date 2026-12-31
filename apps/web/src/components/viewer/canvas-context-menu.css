@@ -177,7 +177,8 @@
 }
 
 .canvas-menu[data-phone-menu] .canvas-menu-row {
-  padding: 0 8px;
+  gap: 12px;
+  padding: 0 12px;
   font: 400 15px/20px var(--font-geist-sans), sans-serif;
 }
 

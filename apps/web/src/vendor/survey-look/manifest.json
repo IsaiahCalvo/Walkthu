@@ -1,12 +1,12 @@
 {
-  "surveyCommit": "e72472ef6c104cea53c99fad0bc6a9b73514a1f5",
+  "surveyCommit": "f89db2b5e3167c8260faaf2d2cb89597f2e22fab",
   "files": {
     "src/styles/suite-tokens.css": "f740407383d754c0597b404b3cea891649f961cbd768576449f43e9a0123d799",
     "src/styles/contrastTheme.css": "8852d3e8829d52dd147a3345c160895caa410e06ddea1abbb3e8c5f19942d3de",
     "src/utils/suiteIcons.js": "7399a85c468eb1f5b446412d791ffd8110cd70ca87d2f6d32f1035eaad832fd1",
     "src/utils/brandLogos.js": "34d52c0ac05c0845a68d3d4e1e784c7805e5cfd67e928b26361689d77438a1cd",
     "src/utils/lightInkPictures.js": "31c59f8c6f173c75ef4a476b9cd39773f29fc6c4447d5605c8be9bb1a3894946",
-    "src/utils/glyphOnlyButtons.js": "d2d9b3b3da690f03a9d0f6ce4333db4a0285cb9c0482fd9cfc0d89f17ddaa3b9",
+    "src/utils/glyphOnlyButtons.js": "d8234b8f3ca9b32505bab56ab09aa0b0a0b50a742864839a55c726802b229ce9",
     "supabase/functions/_shared/suite/pdfOwnPictures.js": "93ae3d0668e52946e422fc7e2d955926cde5970a944c0fab3175e26abb0f9df4"
   }
 }

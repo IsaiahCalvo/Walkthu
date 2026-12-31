@@ -325,9 +325,9 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     );
     const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
     await waitFor(() => expect(bar.dataset.visible).toBe("true"));
-    // Drawboard's phone bar: fixed at the foot, standing 10px over the bar
+    // Drawboard's phone bar: fixed at the foot, standing 8px (Survey's DOCKED_BAR_GAP) over the bar
     // that starts at 700, centred in the 390px page, whatever the mark.
-    expect(Number.parseFloat(bar.style.top)).toBe(700 - 10 - 48);
+    expect(Number.parseFloat(bar.style.top)).toBe(700 - 8 - 48);
     expect(Number.parseFloat(bar.style.left)).toBe(120);
     expect(screen.getByRole("status", { name: "1 mark picked" }).textContent).toBe("1");
   });
@@ -387,7 +387,7 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
       const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
       await waitFor(() => expect(bar.dataset.visible).toBe("true"));
       // The page area ends at the window's foot (jsdom's 768).
-      expect(Number.parseFloat(bar.style.top)).toBe(window.innerHeight - 62 - 10 - 48);
+      expect(Number.parseFloat(bar.style.top)).toBe(window.innerHeight - 62 - 8 - 48);
     } finally {
       document.documentElement.style.removeProperty("--phone-foot-inset");
     }

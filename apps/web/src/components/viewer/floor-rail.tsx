@@ -510,6 +510,8 @@ export function FloorRail({
             isActive={!isCollapsed && activeTab === "bookmarks"}
             pdfCache={caches.pdf}
             onJump={jump}
+            shared={commentsOn}
+            canWrite={Boolean(pageActions) && !locked}
           />
         </SidePanelActionsProvider>
       </div>

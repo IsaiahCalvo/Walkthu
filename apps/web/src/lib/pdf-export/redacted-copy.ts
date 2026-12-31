@@ -18,7 +18,7 @@ const applyPermanentPdfRedactions = applyJsx as unknown as (options: {
   onProgress?: (progress: RedactionProgress) => void;
 }) => Promise<Uint8Array>;
 
-/** The page's marks with only the boxes asked for marked to redact: others waiting on the plan are left out, as in Survey. */
+/** The page's marks with only the boxes asked for marked to redact: one on a hidden layer is left out, as in Survey. */
 export function withOnlyTheseRedactions(
   annotationsByPage: ExportAnnotationsByPage,
   boxes: readonly RedactionBoxes[],

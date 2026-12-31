@@ -43,7 +43,7 @@ import { followFrames, onCameraMove } from "@/lib/follow-frames";
 import { besideSidePanels, occludedViewerBounds, pinnedToolsRect, placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { phoneFootInset } from "@/lib/phone-foot-inset";
-import { dockedBarPosition, isSelectionBarDocked, useSelectionBarDocked } from "@/vendor/survey-viewer/src/utils/selectionBarDock";
+import { DOCKED_BAR_GAP, dockedBarPosition, isSelectionBarDocked, useSelectionBarDocked } from "@/vendor/survey-viewer/src/utils/selectionBarDock";
 import { authorChipText, type AuthorGroup } from "./mark-authors";
 import { bindSelectionToolbar, isResizeGrabber, keepGrabberRoom, placeSelectionMenu, protectedSelection, selectionParts, type ScreenBox } from "./clear-menu-placement";
 import { getMoveModifierHeld } from "./move-modifier";
@@ -408,7 +408,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
             // native's pinned tools bar when that floats there.
             clear = {
               left: Math.round(Math.max(bounds.left, (bounds.left + bounds.right - width) / 2)),
-              top: Math.round(Math.max(bounds.top + MARGIN_PX, bounds.bottom - phoneFootInset() - MARGIN_PX - height)),
+              top: Math.round(Math.max(bounds.top + MARGIN_PX, bounds.bottom - phoneFootInset() - DOCKED_BAR_GAP - height)),
             };
           } else if (isSelectionBarDocked()) {
             clear = shiftHeldRef.current ? null : dockedBarPosition(bounds, width, height);
@@ -778,7 +778,9 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       key: "more",
       node: button("More", "more", (element, touch) => {
         const rect = element.getBoundingClientRect();
-        onMore({ x: rect.left, y: rect.bottom + 4, touch });
+        // A phone's bar stands at the foot, with no room for a menu under it: it
+        // opens from the button's far side, as Survey's does.
+        onMore(phoneRef.current ? { x: rect.right + 4, y: rect.top, touch } : { x: rect.left, y: rect.bottom + 4, touch });
       }),
     });
   }
