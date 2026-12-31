@@ -274,6 +274,34 @@ describe("revealFocusedField", () => {
     list.remove();
   });
 
+  it("gives the list a window's search is over room for its last rows, and takes it back (KAL-1018)", () => {
+    vi.stubGlobal("innerHeight", 852);
+    vi.stubGlobal("visualViewport", { height: 516, offsetTop: 0 });
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const at = (top: number, bottom: number) => () => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top, toJSON() {} }) as DOMRect;
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.getBoundingClientRect = at(105, 748);
+    const search = document.createElement("input");
+    search.getBoundingClientRect = at(162, 206);
+    const list = scroller(1600, 359);
+    list.getBoundingClientRect = at(319, 678);
+    const side = document.createElement("div");
+    side.append(list);
+    dialog.append(search, side);
+    document.body.append(dialog);
+    search.focus();
+    revealFocusedField();
+    const lift = -(Number.parseFloat(dialog.style.translate.split(" ")[1] ?? "") || 0);
+    expect(list.style.paddingBottom).toBe(`${678 - lift - 516}px`);
+    expect(list.style.maxHeight).toBe("359px");
+    releaseKeyboardRoom();
+    expect(list.style.paddingBottom).toBe("");
+    expect(list.style.maxHeight).toBe("");
+    vi.unstubAllGlobals();
+    dialog.remove();
+  });
+
   it("raises a dialog in the middle of the screen whole, so its buttons stay in sight", () => {
     vi.stubGlobal("innerHeight", 800);
     vi.stubGlobal("visualViewport", { height: 440, offsetTop: 0 });

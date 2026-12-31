@@ -502,17 +502,48 @@ function giveListRooms(field: HTMLElement, win: RevealWindow) {
     if (keyboardPans.has(el)) return;
     const style = win.getComputedStyle(el);
     if (!/auto|scroll|overlay/.test(style.overflowY)) continue;
-    const box = el.getBoundingClientRect();
-    const held = listRooms.get(el);
-    const px = Math.ceil(box.bottom - clear);
-    if (px <= (held?.px ?? 0)) continue;
-    const room = held ?? { px: 0, padding: el.style.paddingBottom, maxHeight: el.style.maxHeight, from: el.scrollTop };
-    const own = (Number.parseFloat(style.paddingBottom) || 0) - room.px;
-    // The list keeps its size: only what it can scroll grows.
-    el.style.maxHeight = `${box.height}px`;
-    el.style.paddingBottom = `${own + px}px`;
-    listRooms.set(el, { ...room, px });
+    giveListRoom(el, win, el.getBoundingClientRect().bottom - clear);
   }
+}
+
+function giveListRoom(el: HTMLElement, win: RevealWindow, covered: number) {
+  const held = listRooms.get(el);
+  const px = Math.ceil(covered);
+  if (px <= (held?.px ?? 0)) return;
+  const room = held ?? { px: 0, padding: el.style.paddingBottom, maxHeight: el.style.maxHeight, from: el.scrollTop };
+  const own = (Number.parseFloat(win.getComputedStyle(el).paddingBottom) || 0) - room.px;
+  // The list keeps its size: only what it can scroll grows.
+  el.style.maxHeight = `${el.getBoundingClientRect().height}px`;
+  el.style.paddingBottom = `${own + px}px`;
+  listRooms.set(el, { ...room, px });
+}
+
+const LIST_DEPTH = 8;
+
+/** A list of rows, full or not: what a search finds can fill it later. A strip that only scrolls sideways is none. */
+function isRowList(el: HTMLElement, win: RevealWindow): boolean {
+  if (el instanceof HTMLTextAreaElement || el.clientHeight <= 40) return false;
+  if (el.scrollWidth > el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1) return false;
+  return /auto|scroll|overlay/.test(win.getComputedStyle(el).overflowY);
+}
+
+/** The list a window's search is over stands under the field, not round it (the
+ * file window). Its last rows need the same room, or no finger can bring them
+ * out from under the keys. */
+function giveResultsRoom(field: HTMLElement, win: RevealWindow) {
+  const dialog = field.closest(MOVES_ITSELF) ? null : field.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]');
+  const clear = visibleBottomPx(win);
+  if (!dialog || !(clear < win.innerHeight - 1)) return;
+  // Where the window stands once its own lift is done.
+  const rising = (dialogLifts.get(dialog) ?? 0) + shownTranslateY(dialog, win);
+  const visit = (node: Element, depth: number) => {
+    for (const el of node.children) {
+      if (!(el instanceof HTMLElement)) continue;
+      if (!el.contains(field) && isRowList(el, win)) giveListRoom(el, win, el.getBoundingClientRect().bottom - rising - clear);
+      else if (depth < LIST_DEPTH) visit(el, depth + 1);
+    }
+  };
+  visit(dialog, 0);
 }
 
 function dropListRooms() {
@@ -636,10 +667,14 @@ function isTypingField(el: Element | null): el is HTMLElement {
 export function revealFocusedField(doc: Document | null = typeof document !== "undefined" ? document : null): number {
   const field = doc?.activeElement ?? null;
   if (turning || !isTypingField(field)) return 0;
-  if (doc?.defaultView && raiseToFoot(field, doc.defaultView)) return 0;
+  if (doc?.defaultView && raiseToFoot(field, doc.defaultView)) {
+    giveResultsRoom(field, doc.defaultView);
+    return 0;
+  }
   if (doc?.defaultView) giveListRooms(field, doc.defaultView);
-  const moved = revealFieldOrHolder(field, doc);
-  return moved + (doc?.defaultView ? liftDialog(field, doc.defaultView) : 0);
+  const moved = revealFieldOrHolder(field, doc) + (doc?.defaultView ? liftDialog(field, doc.defaultView) : 0);
+  if (doc?.defaultView) giveResultsRoom(field, doc.defaultView);
+  return moved;
 }
 
 /** What `list` must show with `field`: the group it is marked to move with, or the form's button when that is in the list too. */
