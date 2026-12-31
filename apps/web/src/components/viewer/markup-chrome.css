@@ -345,12 +345,6 @@
   text-align: left;
 }
 
-.size-card__field > input::-webkit-inner-spin-button,
-.size-card__field > input::-webkit-outer-spin-button {
-  appearance: none;
-  margin: 0;
-}
-
 .size-card__unit {
   color: var(--text-3);
   font: 500 11px/1 var(--font-ui);

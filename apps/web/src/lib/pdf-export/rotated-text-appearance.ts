@@ -62,15 +62,18 @@ export function getStandardTextFont(
   return font;
 }
 
+/** Signs no font draws: the layout breaks the line or moves on to a stop. */
+const LAID_OUT = new Set(["\n", "\r", "\t"]);
+
 function sanitizeForPdfFont(value: string, font: PDFFont): { safeValue: string; needBrowserFont: boolean } {
   const supported = new Set(font.getCharacterSet());
   const needBrowserFont = [...value].some(
-    (char) => char !== "\n" && char !== "\r" && !supported.has(char.codePointAt(0)!),
+    (char) => !LAID_OUT.has(char) && !supported.has(char.codePointAt(0)!),
   );
   const safeValue = needBrowserFont
     ? [...value]
         .map((char) =>
-          char === "\n" || char === "\r" || supported.has(char.codePointAt(0)!) ? char : "?",
+          LAID_OUT.has(char) || supported.has(char.codePointAt(0)!) ? char : "?",
         )
         .join("")
     : value;
@@ -213,9 +216,11 @@ export function layoutFreeTextCommands(
   const commands = ["/Text gs", color + " rg", color + " RG"];
   for (const line of layout.lines) {
     const y = line.y - dy;
-    commands.push(
-      `BT /F0 ${n(fontSize)} Tf 1 0 0 1 ${n(line.x)} ${n(y)} Tm ${line.encoded.toString()} Tj ET`,
-    );
+    for (const part of line.parts) {
+      commands.push(
+        `BT /F0 ${n(fontSize)} Tf 1 0 0 1 ${n(part.x)} ${n(y)} Tm ${part.encoded.toString()} Tj ET`,
+      );
+    }
     for (const enabled of [
       format?.underline ? -0.1 : null,
       format?.strike ? 0.3 : null,

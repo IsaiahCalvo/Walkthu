@@ -6,6 +6,7 @@
 // top-left of the box round the picked marks; W and H are that box's size.
 // On a phone W and H are always the box's own, and "Turn" turns the picked
 // marks by the typed degrees, clockwise, round their middle.
+import { parseTypedNumber } from "@/vendor/survey-viewer/src/utils/typedNumber.js";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import type { CommentPerson } from "@/lib/annotation-comments";
 import { OWN_AUTHOR } from "@/lib/walkthrough-read-model/types";
@@ -34,11 +35,8 @@ export function formatPt(value: number): string {
 }
 
 /** A typed number, or null when the box holds no number. */
-export function parseTyped(text: string): number | null {
-  const trimmed = text.trim();
-  if (!trimmed || !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(trimmed)) return null;
-  return Number(trimmed);
-}
+/** The number typed, "2,5" as well as "2.5". */
+export const parseTyped: (text: string) => number | null = parseTypedNumber;
 
 export function headerCountText(count: number): string {
   const n = Math.max(0, Math.floor(count) || 0);
