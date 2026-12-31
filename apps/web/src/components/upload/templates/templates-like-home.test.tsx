@@ -195,6 +195,15 @@ function MenuHarness({ onAction, onExplain }: { onAction: (a: string) => void; o
 }
 
 describe("Templates' row menu is Home's", () => {
+  it("lets a row place its own dots: never two placings on one button", () => {
+    render(<>
+      <MoreButton label="Placed" open={false} onOpen={vi.fn()} className="absolute right-4" />
+      <MoreButton label="In line" open={false} onOpen={vi.fn()} />
+    </>);
+    expect(screen.getByRole("button", { name: "Placed" }).classList.contains("relative")).toBe(false);
+    expect(screen.getByRole("button", { name: "In line" }).classList.contains("relative")).toBe(true);
+  });
+
   it("moves with the arrows, closes on Escape and gives focus back to its ⋯", () => {
     render(<MenuHarness onAction={vi.fn()} onExplain={vi.fn()} />);
     const more = screen.getByRole("button", { name: "More actions for Electrical" });

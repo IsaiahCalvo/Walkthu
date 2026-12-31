@@ -313,7 +313,9 @@ export function RowMoreButton({
         else onOpen?.(menuAtButton(event.currentTarget, touch.current));
       }}
       data-menu-opener={menuId}
-      className={`${ROW_MORE_BUTTON} relative ${className}`}
+      // `relative` holds the wider touch area; a caller that places the dots
+      // itself (`absolute`) must not be overruled by it.
+      className={`${ROW_MORE_BUTTON} ${/\babsolute\b/.test(className) ? "" : "relative "}${className}`}
     >
       <MoreDots />
     </button>
