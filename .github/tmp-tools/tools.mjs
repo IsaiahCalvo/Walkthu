@@ -101,7 +101,7 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     await stands();
     // Whatever stayed open is put away with Pan, so the next step starts clean.
     const left = rows.at(-1).ok ? null : await ask("drawer()");
-    if (left) { await tap([wide / 2, Math.max(150, left.box[1] - 60)]); await wait(900); }
+    if (left) { await tap([wide / 2, left.box[1] - 24]); await wait(900); }
     if (!rows.at(-1).ok) for (const way of ["^(Cancel|Close|Done|Discard)$", exact("Pan")]) { const found = await find(way); if (found) { await tap(found.at); await wait(500); } }
   };
 
@@ -291,7 +291,7 @@ export async function walk(hand, { only, word = "Page" } = {}) {
   const lower = async () => {
     const now = await ask("drawer()");
     if (!now) return;
-    await tap([now.box[0] + now.box[2] / 2, Math.max(150, now.box[1] - 60)]);
+    await tap([now.box[0] + now.box[2] / 2, now.box[1] - 24]);
     await until(async () => !(await ask("drawer()")), "a tap beside the drawer did not shut it");
     await wait(300);
   };
