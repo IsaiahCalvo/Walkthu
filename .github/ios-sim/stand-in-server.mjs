@@ -272,12 +272,12 @@ function lastAndroidRecording() {
 }
 const SCREEN_OFF_S = 40;
 const switches = {
-  // A take of ten seconds, with the voice settings (recordingSettings.ts) and
-  // sound in it.
+  // A take of ten seconds and a pause of thirty, with the voice settings
+  // (recordingSettings.ts) and sound in it.
   "recording-kept"() {
     const take = lastRecording();
     const said = JSON.stringify(take);
-    must(take.seconds > 8 && take.seconds < 20, `not a ten-second take: ${said}`);
+    must(take.seconds > 8 && take.seconds < 35, `not a ten-second take, its pause left out: ${said}`);
     must(take.rate === 24_000 && take.channels === 1, `the voice settings were refused: ${said}`);
     must(ANDROID || take.loudest > 0.01, `the take is silent, so this Mac's sound input proves nothing: ${said}`);
   },

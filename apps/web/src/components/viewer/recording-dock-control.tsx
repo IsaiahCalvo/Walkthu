@@ -4,22 +4,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
+import { iconPlay, iconStop } from "@/vendor/survey-look/suiteIcons.js";
 import { readMicLevel, type MicLevel } from "./mic-level";
 import { formatElapsed } from "./recording-toggle-model";
 import { otherDevicesText } from "./recording-toggle-view";
-import { leavingProps, useExitPresence } from "./use-exit-presence";
+import { leavingProps, PANEL_EXIT_MS, useExitPresence } from "./use-exit-presence";
 
 /**
- * Recording on the phone's bottom dock, in its left place (KAL-948), as the
- * native Walkthru app's dock carries Record on one side (apps/mobile
- * CaptureScreen.tsx, recordPill). Walkthru has no Spaces, so the web dock's
- * left place was empty and the one-row header had no room for it.
+ * Recording on the phone's bottom dock, in its right place (KAL-948,
+ * KAL-1080): the one-row header has no room for it.
  *
  *  - At rest it is the native pill: a red dot and "Record". A tap starts.
  *  - While recording it turns red and shows the live level and the time, so
- *    the state is always in view. A tap opens a small menu above it with
- *    Pause (or Resume) and Stop Walkthrough, so both stay in reach.
- *  - A take running on another screen reads "Elsewhere"; its menu says so
+ *    the state is always in view. A tap slides a small card up out of the
+ *    bar, in the bottom right corner, with Pause (or Resume) and End
+ *    recording side by side. A pick, or a tap elsewhere, slides it back.
+ *  - A take running on another screen reads "Elsewhere"; its card says so
  *    and offers End it where the screen may end it.
  *  - Saving a take keeps the pill's size with a spinner in place of the dot.
  *  - On the narrowest phones the word goes and the dot stays
@@ -52,16 +52,19 @@ export function RecordingDockControl({
   otherDevices?: readonly { recordingId: string; label: string; paused: boolean }[];
   ownDeviceLabel?: string | null;
   onStart: () => void;
-  /** Left out where the recorder can't pause (the phone app's own recorder). */
+  /** Left out where the recorder can't pause (older builds of the phone app). */
   onPause?: () => void;
   onResume?: () => void;
   onStop: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  // The menu is only for a take: it shuts on its own when the take ends.
+  // The card is only for a take: it shuts on its own when the take ends.
   const hasMenu = isRecording || (recordingElsewhere && Boolean(onEndElsewhere));
   const open = menuOpen && hasMenu;
-  const [shown, leaving] = useExitPresence(open);
+  const [shown, leaving] = useExitPresence(open, PANEL_EXIT_MS);
+  // A picked Pause must not read Resume while its card slides away.
+  const [offersResume, setOffersResume] = useState(isPaused);
+  if (open && offersResume !== isPaused) setOffersResume(isPaused);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -88,11 +91,11 @@ export function RecordingDockControl({
   if (isRecording) state = isPaused ? "paused" : "recording";
   else if (recordingElsewhere) state = "elsewhere";
 
-  // The phone app records without a pause: say only what the menu offers.
+  // Say only what the card offers.
   const canPause = Boolean(onPause && onResume);
   const label =
-    state === "recording" ? (canPause ? "Recording. Pause or stop" : "Recording. Stop")
-      : state === "paused" ? (canPause ? "Recording paused. Resume or stop" : "Recording paused. Stop")
+    state === "recording" ? (canPause ? "Recording. Pause or end" : "Recording. End")
+      : state === "paused" ? (canPause ? "Recording paused. Resume or end" : "Recording paused. End")
         : state === "elsewhere" ? "Recording on another screen"
           : isUploading ? "Saving the recording"
             : otherDevices.length > 0 ? "Start recording here too" : "Start recording";
@@ -104,54 +107,47 @@ export function RecordingDockControl({
           ref={menuRef}
           role={leaving ? undefined : "menu"}
           aria-label={leaving ? undefined : "Recording"}
+          aria-orientation={leaving ? undefined : "horizontal"}
           data-testid="dock-recording-menu"
-          data-menu-motion="up"
+          // It places itself, and its slide would be read as off the screen.
+          data-keep-on-screen="off"
           {...leavingProps(leaving)}
           onKeyDown={menuKeys}
-          className="phone-viewer-dock__record-menu"
+          className="phone-viewer-dock__record-card"
         >
-          <p className="phone-viewer-dock__record-heading">
-            {state === "elsewhere"
-              ? "Recording on another screen"
-              : `${state === "paused" ? "Paused" : "Recording"} · ${elapsed}`}
-            {devices && state !== "elsewhere" ? <span>{devices.long}</span> : null}
-          </p>
-          {state === "elsewhere" ? (
-            <button
-              type="button"
-              role="menuitem"
-              disabled={isPending}
-              className="menu-row phone-viewer-dock__record-row"
-              onClick={() => pick(() => onEndElsewhere?.())}
-            >
-              End it
-            </button>
-          ) : (
-            <>
-              {onPause && onResume ? (
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={isPending}
-                  className="menu-row phone-viewer-dock__record-row"
-                  onClick={() => pick(isPaused ? onResume : onPause)}
-                >
-                  {isPaused ? "Resume" : "Pause"}
-                </button>
-              ) : null}
+          {state === "elsewhere" || devices ? (
+            <p className="phone-viewer-dock__record-note">
+              {state === "elsewhere" ? "Recording on another screen" : devices?.long}
+            </p>
+          ) : null}
+          <div className="phone-viewer-dock__record-actions">
+            {state !== "elsewhere" && onPause && onResume ? (
               <button
                 type="button"
                 role="menuitem"
                 disabled={isPending}
-                aria-label="Stop Walkthrough"
-                data-danger="true"
-                className="menu-row phone-viewer-dock__record-row"
-                onClick={() => pick(onStop)}
+                className="phone-viewer-dock__record-action"
+                data-plain-states=""
+                data-action="pause"
+                onClick={() => pick(isPaused ? onResume : onPause)}
               >
-                Stop Walkthrough
+                {offersResume ? <Glyph html={PLAY} /> : <PauseGlyph />}
+                {offersResume ? "Resume" : "Pause"}
               </button>
-            </>
-          )}
+            ) : null}
+            <button
+              type="button"
+              role="menuitem"
+              disabled={isPending}
+              className="phone-viewer-dock__record-action"
+              data-plain-states=""
+              data-action="end"
+              onClick={() => pick(state === "elsewhere" ? () => onEndElsewhere?.() : onStop)}
+            >
+              <Glyph html={STOP} />
+              {state === "elsewhere" ? "End it" : "End recording"}
+            </button>
+          </div>
         </div>
       ) : null}
       <button
@@ -187,6 +183,24 @@ export function RecordingDockControl({
         ) : null}
       </button>
     </div>
+  );
+}
+
+// One object each: a new one is written into the page again on every draw, and
+// the clock draws four times a second.
+const PLAY = { __html: iconPlay.body };
+const STOP = { __html: iconStop.body };
+
+function Glyph({ html }: { html: { __html: string } }) {
+  return <svg aria-hidden="true" width={20} height={20} viewBox="0 0 24 24" dangerouslySetInnerHTML={html} />;
+}
+
+function PauseGlyph() {
+  return (
+    <svg aria-hidden="true" width={20} height={20} viewBox="0 0 24 24" fill="currentColor">
+      <rect x="7" y="5.5" width="3.5" height="13" rx="1" />
+      <rect x="13.5" y="5.5" width="3.5" height="13" rx="1" />
+    </svg>
   );
 }
 

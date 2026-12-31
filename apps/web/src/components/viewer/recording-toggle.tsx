@@ -40,7 +40,7 @@ import {
 } from "./recording-toggle-model";
 import { RecordingNote, RecordingToggleView } from "./recording-toggle-view";
 import { RecordingDockControl } from "./recording-dock-control";
-import { usePhoneDockStart } from "./phone-dock-store";
+import { usePhoneDockRecordPlace } from "./phone-dock-store";
 import { recordingRoom } from "@walkthrough/shared";
 import { unreachableReason } from "@/lib/server-reach";
 import { recordingBitsPerSecond } from "@/lib/recording-quality";
@@ -100,7 +100,7 @@ export function RecordingToggle({
   onActiveRecordingPausedChange,
   onRecordingCompleted,
 }: Props) {
-  const dockStart = usePhoneDockStart(walkthroughId);
+  const dockPlace = usePhoneDockRecordPlace(walkthroughId);
   const [error, setError] = useState<string | null>(null);
   const [errorTone, setErrorTone] = useState<"danger" | "info">("danger");
   const micLevelRef = useRef(0);
@@ -912,11 +912,11 @@ export function RecordingToggle({
     });
   }
 
-  // On a phone with the bottom dock, Recording stands in the dock's left
-  // place (KAL-948): the one-row header has no room for it. It stays
+  // On a phone with the bottom dock, Recording stands in the dock's right
+  // place (KAL-948, KAL-1080): the one-row header has no room for it. It stays
   // mounted here either way, so a take never stops when the dock comes or
   // goes.
-  if (dockStart) {
+  if (dockPlace) {
     return (
       <>
       {confirmDialog}
@@ -937,7 +937,7 @@ export function RecordingToggle({
           onResume={handleResume}
           onStop={handleStop}
         />,
-        dockStart,
+        dockPlace,
       )}
       <RecordingNote error={error} errorTone={errorTone} onDismissError={() => setError(null)} />
       </>

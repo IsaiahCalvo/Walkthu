@@ -36,7 +36,8 @@ export function tabStops(root: HTMLElement | null): HTMLElement[] {
 /**
  * A menu opened from a button works from the keyboard as Survey's and Plot's
  * menus do (#952): focus goes to the first row when it opens, the arrows
- * (and Home, End) move between rows, Escape closes it and puts focus back on
+ * (and Home, End) move between rows (left and right too where the menu lays
+ * them side by side, aria-orientation="horizontal"), Escape closes it and puts focus back on
  * the button, and Tab out of it closes it onto the button. Spread the
  * returned handler on the menu as `onKeyDown`. `rows` picks the rows where
  * they are not ARIA menu rows (Home's account list keeps its buttons).
@@ -113,8 +114,9 @@ export function useMenuKeyboard({
       // Arrows step between rows; a field in a row keeps its own keys.
       if (at < 0 && event.target !== menuRef.current) return;
       if (!list.length) return;
-      if (event.key === "ArrowDown") go(at + 1);
-      else if (event.key === "ArrowUp") go(at < 0 ? list.length - 1 : at - 1);
+      const across = menuRef.current.getAttribute("aria-orientation") === "horizontal";
+      if (event.key === "ArrowDown" || (across && event.key === "ArrowRight")) go(at + 1);
+      else if (event.key === "ArrowUp" || (across && event.key === "ArrowLeft")) go(at < 0 ? list.length - 1 : at - 1);
       else if (event.key === "Home") go(0);
       else if (event.key === "End") go(list.length - 1);
     },

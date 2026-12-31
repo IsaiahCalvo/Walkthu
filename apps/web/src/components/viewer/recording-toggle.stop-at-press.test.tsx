@@ -110,12 +110,12 @@ describe("Stop ends capture at the press", () => {
 
     const pressedAt = Date.now();
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Stop Walkthrough" }));
+      fireEvent.click(screen.getByRole("button", { name: "End recording" }));
     });
     // The server has not answered, yet capture has stopped and the button is back.
     expect(mocks.finish).toHaveBeenCalledTimes(1);
     expect(changes).toEqual([RECORDING, null]);
-    expect(screen.queryByRole("button", { name: "Stop Walkthrough" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "End recording" })).toBeNull();
     expect(mocks.trackStop).toHaveBeenCalled();
     const sent = mocks.endAction.mock.calls[0]![0] as { recordingId: string; endedAt: string };
     expect(sent.recordingId).toBe(RECORDING);

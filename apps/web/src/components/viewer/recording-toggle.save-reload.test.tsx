@@ -115,7 +115,7 @@ async function startThenStop() {
     fireEvent.click(screen.getAllByRole("button")[0]!);
   });
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Stop Walkthrough" }));
+    fireEvent.click(screen.getByRole("button", { name: "End recording" }));
   });
 }
 

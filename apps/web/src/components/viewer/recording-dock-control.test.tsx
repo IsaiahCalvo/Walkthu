@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 // KAL-948 review: on a phone the one-row header has no room for Recording,
-// so it stands in the bottom dock's left place, as the native Walkthru
-// app's dock carries Record (apps/mobile CaptureScreen.tsx). The state of a
+// so it stands in the bottom dock's right place (KAL-1080). The state of a
 // take stays in view and Pause and Stop stay in reach.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { resetBackLayersForTests } from "@/lib/back-layer";
 import { RecordingDockControl } from "./recording-dock-control";
 import { RecordingToggle } from "./recording-toggle";
-import { publishPhoneDockStart, resetPhoneDockStore } from "./phone-dock-store";
+import { publishPhoneDockRecordPlace, resetPhoneDockStore } from "./phone-dock-store";
 
 vi.mock("@/app/actions/audio-actions", () => ({
   startWalkthroughRecordingAction: vi.fn(),
@@ -69,7 +68,7 @@ describe("Recording on the phone dock", () => {
     expect(screen.queryByTestId("dock-recording-menu")).toBeNull();
   });
 
-  it("shows a running take's level and time, and its menu holds Pause and Stop Walkthrough", async () => {
+  it("shows a running take's level and time, and its card holds Pause and End recording", async () => {
     const props = setup({ isRecording: true });
     expect(control().dataset.state).toBe("recording");
     expect(control().textContent).toBe("1:23");
@@ -78,22 +77,48 @@ describe("Recording on the phone dock", () => {
     fireEvent.click(control());
     const menu = screen.getByRole("menu", { name: "Recording" });
     expect(control().getAttribute("aria-expanded")).toBe("true");
-    expect(menu.textContent).toContain("Recording · 1:23");
+    // The pill keeps the time, so the card holds its two buttons and no more.
+    expect(menu.textContent).toBe("PauseEnd recording");
+    expect(menu.getAttribute("aria-orientation")).toBe("horizontal");
+    fireEvent.keyDown(within(menu).getByRole("menuitem", { name: "Pause" }), { key: "ArrowRight" });
+    expect(document.activeElement?.textContent).toBe("End recording");
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Pause" }));
     expect(props.onPause).toHaveBeenCalledTimes(1);
     expect(props.onStart).not.toHaveBeenCalled();
     fireEvent.click(control());
-    fireEvent.click(within(screen.getByRole("menu", { name: "Recording" })).getByRole("menuitem", { name: "Stop Walkthrough" }));
+    fireEvent.click(within(screen.getByRole("menu", { name: "Recording" })).getByRole("menuitem", { name: "End recording" }));
     expect(props.onStop).toHaveBeenCalledTimes(1);
   });
 
   it("offers Resume while paused", () => {
     const props = setup({ isRecording: true, isPaused: true });
     expect(control().dataset.state).toBe("paused");
-    expect(control().getAttribute("aria-label")).toBe("Recording paused. Resume or stop");
+    expect(control().getAttribute("aria-label")).toBe("Recording paused. Resume or end");
     fireEvent.click(control());
     fireEvent.click(screen.getByRole("menuitem", { name: "Resume" }));
     expect(props.onResume).toHaveBeenCalledTimes(1);
+  });
+
+  it("slides its card back into the bar as it was, on a pick or a second press", () => {
+    vi.useFakeTimers();
+    try {
+      setup({ isRecording: true });
+      fireEvent.click(control());
+      fireEvent.click(control());
+      const card = screen.getByTestId("dock-recording-menu");
+      expect(card.hasAttribute("data-leaving")).toBe(true);
+      expect(card.textContent).toBe("PauseEnd recording");
+      act(() => vi.advanceTimersByTime(300));
+      expect(screen.queryByTestId("dock-recording-menu")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("holds only End recording where the phone app can't pause", () => {
+    setup({ isRecording: true, onPause: undefined, onResume: undefined });
+    fireEvent.click(control());
+    expect(screen.getAllByRole("menuitem").map((row) => row.textContent)).toEqual(["End recording"]);
   });
 
   it("closes its menu on Escape and gives focus back to the pill", async () => {
@@ -150,16 +175,16 @@ describe("where RecordingToggle draws it", () => {
   it("in this walk's dock while one shows, else in the top bar, without unmounting", async () => {
     const slot = document.createElement("div");
     document.body.appendChild(slot);
-    act(() => publishPhoneDockStart(WALK, slot));
+    act(() => publishPhoneDockRecordPlace(WALK, slot));
     const { rerender } = render(toggle());
     await act(async () => {});
     expect(within(slot).getByRole("button", { name: "Start recording" })).toBeTruthy();
     expect(within(screen.getByTestId("header-place")).queryByRole("button")).toBeNull();
     // Another walk's dock is not this walk's.
-    act(() => publishPhoneDockStart("other-walk", document.createElement("div")));
+    act(() => publishPhoneDockRecordPlace("other-walk", document.createElement("div")));
     expect(within(slot).getByRole("button", { name: "Start recording" })).toBeTruthy();
     // The dock goes (a desk, or no pages): back to the top bar.
-    act(() => publishPhoneDockStart(WALK, null));
+    act(() => publishPhoneDockRecordPlace(WALK, null));
     rerender(toggle());
     expect(within(slot).queryByRole("button")).toBeNull();
     expect(within(screen.getByTestId("header-place")).getByRole("button", { name: "Start" })).toBeTruthy();
@@ -169,12 +194,21 @@ describe("where RecordingToggle draws it", () => {
 
 describe("its look (phone-viewer-dock.css)", () => {
   const css = readFileSync(join(__dirname, "phone-viewer-dock.css"), "utf8");
+  it("slides its card up from behind the bar, right-aligned", () => {
+    const card = /\n\.phone-viewer-dock__record-card \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(card).toMatch(/right: 0;/);
+    expect(card).toMatch(/z-index: -1;/);
+    expect(card).toMatch(/animation: phone-dock-card-in var\(--motion-panel\) var\(--ease-out\);/);
+    expect(css).toMatch(/__record-card\[data-leaving\] \{\s*animation: phone-dock-card-out var\(--motion-panel-exit\)/);
+  });
+
   it("is the hub pill's size, red while a take runs, amber when paused, and drops its word on the narrowest phones", () => {
     const base = /\n\.phone-viewer-dock__record \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(base).toMatch(/height: 30px;/);
     expect(base).toMatch(/border-radius: 15px;/);
     expect(base).toMatch(/font-size: 12px;/);
-    expect(css).toMatch(/\[data-state="recording"\],\s*\.phone-viewer-dock__record\[data-state="paused"\] \{\s*min-width: 76px;/);
+    // One width from Record to a running clock: nothing in the dock shifts.
+    expect(base).toMatch(/min-width: 84px;/);
     expect(css).toMatch(/__record\[data-state="recording"\] \{\s*border-color: var\(--destructive\);/);
     // Paused is amber: in red it looked as if it still recorded.
     expect(css).toMatch(/__record\[data-state="paused"\] \{\s*border-color: var\(--warn\);/);

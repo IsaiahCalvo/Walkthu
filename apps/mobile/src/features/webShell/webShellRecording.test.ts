@@ -16,7 +16,10 @@ function take(walkthroughId: string): ActiveRecordingSession {
     allowsBackgroundRecording: true,
     notice: null,
     levelSamples: [],
-    recorder: {} as ActiveRecordingSession["recorder"],
+    recorder: { pause: () => {} } as ActiveRecordingSession["recorder"],
+    pausedAtMs: null,
+    pausedMs: 0,
+    endsIfLeftPaused: true,
   };
 }
 
@@ -59,6 +62,14 @@ function fakeCapture() {
         walkthroughId: current.walkthroughId,
       };
       return { executed: true as const, result };
+    }),
+    pause: vi.fn(async () => {
+      set({ active: { ...snapshot.active!, pausedAtMs: 4000 } });
+      return true;
+    }),
+    resume: vi.fn(async () => {
+      set({ active: { ...snapshot.active!, pausedAtMs: null, pausedMs: 2000 } });
+      return true;
     }),
     handleAppStateChange: vi.fn(async () => null),
   };
@@ -105,6 +116,36 @@ describe("the phone records for the web screens", () => {
     expect(sent.at(-2)).toMatchObject({ type: "record-state", phase: "idle", walkthroughId: null });
   });
 
+  it("pauses and goes on, and tells the page both times", async () => {
+    const capture = fakeCapture();
+    capture.set({ active: take("w1") });
+    const { bridge, sent } = bridgeWith(capture);
+    bridge.handle({ v: 1, type: "record", action: "pause", walkthroughId: "w1" });
+    await flush();
+    expect(sent).toEqual([expect.objectContaining({ phase: "recording", canPause: true, pausedAtMs: 4000, pausedMs: 0 })]);
+    bridge.handle({ v: 1, type: "record", action: "resume", walkthroughId: "w1" });
+    await flush();
+    expect(sent.at(-1)).toMatchObject({ phase: "recording", pausedAtMs: null, pausedMs: 2000 });
+    // Another walk's page can't pause this take.
+    bridge.handle({ v: 1, type: "record", action: "pause", walkthroughId: "w2" });
+    await flush();
+    expect(capture.pause).toHaveBeenCalledTimes(1);
+  });
+
+  it("says so when a take can't go on", async () => {
+    const capture = fakeCapture();
+    capture.set({ active: { ...take("w1"), pausedAtMs: 4000 } });
+    capture.resume = vi.fn(async () => {
+      throw new Error("a phone call holds the microphone");
+    });
+    const { bridge, sent } = bridgeWith(capture);
+    bridge.handle({ v: 1, type: "record", action: "resume", walkthroughId: "w1" });
+    await flush();
+    expect(sent).toEqual([
+      { v: 1, type: "record-result", action: "resume", walkthroughId: "w1", ok: false, message: "The recording could not go on. Try Resume again." },
+    ]);
+  });
+
   it("refuses a second Start while a take is on", async () => {
     const capture = fakeCapture();
     capture.set({ active: take("w2") });
@@ -113,7 +154,7 @@ describe("the phone records for the web screens", () => {
     await flush();
     expect(capture.start).not.toHaveBeenCalled();
     expect(sent).toEqual([
-      { v: 1, type: "record-result", action: "start", walkthroughId: "w1", ok: false, message: "A recording is already on. Stop it first." },
+      { v: 1, type: "record-result", action: "start", walkthroughId: "w1", ok: false, message: "A recording is already on. End it first." },
     ]);
   });
 
@@ -158,9 +199,14 @@ describe("the phone records for the web screens", () => {
       ownerId: "u1",
       walkthroughId: "w1",
     }));
-    const { bridge, afterKeep } = bridgeWith(capture);
+    const { bridge, afterKeep, sent } = bridgeWith(capture);
     await bridge.appStateChanged("background");
     expect(afterKeep).toHaveBeenCalledTimes(1);
+    expect(sent.at(-1)).toMatchObject({ type: "record-result", ok: true, message: null });
+    // A paused take says why it ended.
+    capture.set({ active: { ...take("w1"), pausedAtMs: 4000 } });
+    await bridge.appStateChanged("background");
+    expect(sent.at(-1)).toMatchObject({ type: "record-result", ok: true, message: expect.stringContaining("paused when you left") });
   });
 });
 
@@ -172,6 +218,9 @@ describe("recordStateOf", () => {
       phase: "starting",
       walkthroughId: "w9",
       startedAtMs: null,
+      canPause: false,
+      pausedAtMs: null,
+      pausedMs: 0,
     });
   });
 });

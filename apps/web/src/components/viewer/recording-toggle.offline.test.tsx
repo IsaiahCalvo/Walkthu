@@ -130,7 +130,7 @@ describe("recording with no connection", () => {
     expect(mocks.recorderPause).toHaveBeenCalledTimes(1);
     expect(mocks.pauseAction).not.toHaveBeenCalled();
 
-    await press("Stop Walkthrough");
+    await press("End recording");
     expect(mocks.endAction).not.toHaveBeenCalled();
     expect(mocks.keep).toHaveBeenCalledWith(
       expect.objectContaining({

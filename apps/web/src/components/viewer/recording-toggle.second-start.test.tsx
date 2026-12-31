@@ -109,7 +109,7 @@ describe("a second Start on the same walk (#597)", () => {
     await act(async () => {});
 
     expect(screen.getByTestId("recording-elsewhere")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Stop Walkthrough" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "End recording" })).toBeNull();
     expect(screen.getAllByText("This walk is already recording on another screen.").length).toBeGreaterThan(0);
     // The mic opened for the try is let go at once.
     expect(mocks.trackStop).toHaveBeenCalled();
