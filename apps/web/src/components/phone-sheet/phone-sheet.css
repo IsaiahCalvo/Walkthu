@@ -31,6 +31,11 @@ html:has(.phone-sheet-backdrop:not([data-undimmed], [data-phase="closing"])) .ph
   background: transparent;
 }
 
+/* The View drawer's zoom shows on the page behind it, so nothing dims it. */
+.phone-sheet-backdrop:has(+ .view-sheet) {
+  background: transparent;
+}
+
 .phone-sheet-backdrop[data-phase="closing"] {
   opacity: 0;
   pointer-events: none;

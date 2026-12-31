@@ -48,3 +48,11 @@ export const VIEW_CARD_VIEWPORT_INSET = 72;
 
 /** Survey's View card: how far it stands off the rail and the foot (ViewStripMenu.jsx). */
 export const VIEW_CARD_GAP = 8;
+
+/** A view tool's classes: a cell in the View card's foot, or Survey's switch in
+ * the phone's View drawer (vendor/survey-viewer/src/mobile/phoneDrawers.css). */
+export function viewToolLook(phone: boolean) {
+  return phone
+    ? { tool: "view-drawer__toggle", word: "view-drawer__word", cell: "min-w-0" }
+    : { tool: "view-card-calm__tool", word: "view-card-calm__word", cell: "view-card-calm__cell-wrap flex" };
+}

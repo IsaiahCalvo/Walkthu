@@ -4,8 +4,10 @@ import { useBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import ViewSheet from "@/vendor/survey-viewer/src/mobile/ViewSheet";
 import { usePageScroll, usePageSpread, spreadIndex } from "./page-spread";
-import { ViewCardBody } from "./view-card";
+import type { SurveyFit } from "@/vendor/survey-viewer/src/mobile/ViewSheet";
+import { ViewToolButtons } from "./view-strip-menu";
 import { useDarkPages } from "./dark-pages";
 import { setMarksHidden, useMarksHidden } from "./marks-hidden";
 import { PageGridSettingsPanel } from "@/vendor/survey-viewer/src/components/PageGridSettings.jsx";
@@ -43,10 +45,15 @@ type Props = {
   onPageNumberChange: (pageNumber: number, step?: boolean) => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
+  onZoomPercentChange: (percent: number, options?: { animate?: boolean }) => void;
   onFitPage: () => void;
   onFitWidth: () => void;
   onFitHeight: () => void;
 };
+
+// Survey's names for the three fits (utils/zoomController.js ZOOM_MODES).
+const WALKTHRU_FITS: Record<SurveyFit, FitMode> = { fitPage: "fit-page", fitWidth: "fit-width", fitHeight: "fit-height" };
+const SURVEY_FITS: Partial<Record<ZoomMode, SurveyFit>> = { "fit-page": "fitPage", "fit-width": "fitWidth", "fit-height": "fitHeight" };
 
 function Chevron({ direction }: { direction: "back" | "forward" | "down" }) {
   // Survey's chevronLeft, chevronRight and chevronDown (src/Icons.jsx).
@@ -94,6 +101,7 @@ function PhoneHeaderPagesBody({
   onPageNumberChange,
   onZoomIn,
   onZoomOut,
+  onZoomPercentChange,
   onFitPage,
   onFitWidth,
   onFitHeight,
@@ -138,8 +146,8 @@ function PhoneHeaderPagesBody({
   const [pageGridEnabled, pageGridOn, togglePageGrid] = usePageGrid();
   const showViewTools = mode === "edit";
   const viewStrip = useWebFeatureOn("view-strip");
-  const spreadsEnabled = useWebFeatureOn("page-spreads");
-  const showViewCard = showViewTools && viewStrip;
+  // Survey's own View drawer (KAL-1064): the switches, Fit, then the zoom.
+  const [viewOpen, setViewOpen] = useState(false);
   const paged = usePageScroll() === "paged";
   const spread = usePageSpread();
   const step = (delta: number) => paged ? onPageNumberChange(page + delta, true) : onPageNumberChange(page + delta);
@@ -262,13 +270,14 @@ function PhoneHeaderPagesBody({
           type="button"
           ref={menuButtonRef}
           className="phone-header-pages__chevron"
-          aria-label={showViewCard ? "View" : "Zoom and fit options"}
-          data-tip={showViewCard ? "View" : undefined}
-          aria-haspopup={showViewCard ? "dialog" : true}
-          aria-expanded={menuOpen}
+          aria-label={viewStrip ? "View" : "Zoom and fit options"}
+          data-tip={viewStrip ? "View" : undefined}
+          aria-haspopup={viewStrip ? "dialog" : true}
+          aria-expanded={viewStrip ? viewOpen : menuOpen}
           onClick={() => {
             setEditing(false);
-            setMenuOpen((open) => !open);
+            if (viewStrip) setViewOpen(true);
+            else setMenuOpen((open) => !open);
           }}
         >
           <Chevron direction="down" />
@@ -278,19 +287,12 @@ function PhoneHeaderPagesBody({
           <div
             data-testid="phone-header-zoom-menu"
             className="phone-header-pages__menu"
-            data-view={showViewCard || undefined}
-            style={showViewCard ? { "--phone-header-view-top": `${(rootRef.current?.getBoundingClientRect().bottom ?? 40) + 8}px` } as CSSProperties : undefined}
-            role={showViewCard && !menuLeaving ? "dialog" : undefined}
-            aria-label={showViewCard ? "View" : undefined}
             ref={menuRef}
             {...leavingProps(menuLeaving)}
             onAnimationEnd={(event) => {
               if (event.target === event.currentTarget && menuLeaving) setMenuLeaving(false);
             }}
           >
-            {showViewCard ? (
-              <ViewCardBody zoomMode={zoomMode} fitHandlers={fitHandlers} spreadsEnabled={spreadsEnabled} spread="single" phone zoom={zoomSteps} />
-            ) : <>
             {zoomSteps}
             <div role="listbox" aria-label="Zoom and fit mode" className="phone-header-pages__rows">
               {FIT_OPTIONS.map((option) => {
@@ -354,7 +356,6 @@ function PhoneHeaderPagesBody({
                 <span>{allMarksHidden ? "Show marks" : "Hide marks"}</span>
               </button>
             </div>
-            </>}
           </div>
         ) : null}
       </div>
@@ -368,6 +369,19 @@ function PhoneHeaderPagesBody({
       >
         <Chevron direction="forward" />
       </button>
+      {viewStrip ? (
+        <ViewSheet
+          open={viewOpen}
+          onClose={() => setViewOpen(false)}
+          percent={percent}
+          api={{
+            zoomMode: SURVEY_FITS[zoomMode] ?? "manual",
+            handleZoomModeSelect: (mode) => fitHandlers[WALKTHRU_FITS[mode]](),
+            setZoomPercent: onZoomPercentChange,
+          }}
+          toggles={showViewTools ? <ViewToolButtons calm phone /> : null}
+        />
+      ) : null}
     </div>
   );
 }

@@ -35,6 +35,9 @@ import {
   iconPolylineCurve,
   iconOpenDrawer,
   iconInfoCircle,
+  iconFitPage,
+  iconFitWidth,
+  iconFitHeight,
   iconMinus,
   iconLassoInside,
   iconLassoTouching,
@@ -44,6 +47,9 @@ import {
 // The phone drawers' icons (KAL-1064), each in its own box.
 const SUITE = {
   infoCircle: iconInfoCircle,
+  fitPage: iconFitPage,
+  fitWidth: iconFitWidth,
+  fitHeight: iconFitHeight,
   minus: iconMinus,
   lassoInside: iconLassoInside,
   lassoTouching: iconLassoTouching,
