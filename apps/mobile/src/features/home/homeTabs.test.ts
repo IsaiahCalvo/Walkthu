@@ -94,8 +94,10 @@ vi.mock("@react-native-async-storage/async-storage", () => ({ default: { getItem
 vi.mock("@/lib/supabase", () => ({ supabase: {
   schema: () => ({ rpc: mocks.rpc }), from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
   in: vi.fn().mockReturnThis(), is: vi.fn().mockReturnThis(), order: mocks.order,
-  auth: { signInWithOAuth: mocks.OAuth, exchangeCodeForSession: mocks.exchange },
+  auth: { signInWithOAuth: mocks.OAuth, exchangeCodeForSession: mocks.exchange,
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: vi.fn() } } }) },
 } }));
+vi.mock("@/features/auth/passkey", () => ({ passkeysAreOnHere: async () => false }));
 vi.mock("./projectPage", () => ({
   PAGE_SIZE: 50, loadProjectPage: mocks.page, createProject: mocks.createProject,
 }));

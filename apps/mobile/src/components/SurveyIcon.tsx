@@ -86,7 +86,8 @@ export type SurveyIconName =
   | "selectLasso"
   | "selectText"
   | "touchDraw"
-  | "pencilOnly";
+  | "pencilOnly"
+  | "passkey";
 
 export function SurveyIcon({ name, size = 17, color = "#d2d1cc", strokeWidth = 1.5 }: {
   name: SurveyIconName;
@@ -780,6 +781,13 @@ export function SurveyIcon({ name, size = 17, color = "#d2d1cc", strokeWidth = 1
       return (
         <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
           <Path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+    case "passkey":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <Path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+          <Circle cx="16.5" cy="7.5" r="0.75" fill={color} />
         </Svg>
       );
   }

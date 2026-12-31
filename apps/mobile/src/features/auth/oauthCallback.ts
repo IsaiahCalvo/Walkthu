@@ -49,6 +49,8 @@ export function askForSignedAnswer(start: string, state: string, nonceHash: stri
 export type AuthCallback =
   | { kind: "code"; code: string }
   | { kind: "signed"; token: string; state: string }
+  /** From accounts.kalvoe.com/passkey: locked, and only passkey.ts can read it (KAL-1086). */
+  | { kind: "passkey"; address: string }
   | { kind: "error"; message: string }
   | null;
 
@@ -61,6 +63,10 @@ export function parseAuthCallback(
   const rest = url.slice(callback.length);
   if (!/^\/?[?#]/.test(rest)) return null;
   const params = new URLSearchParams(rest.replace(/^[/?#]+/, "").replace(/#/g, "&"));
+  // Only that page answers with a state and nothing else but a code or a plain no.
+  if (params.get("state") && !params.has("id_token") && !params.has("error_description")) {
+    return { kind: "passkey", address: url };
+  }
   const error = params.get("error_description") ?? params.get("error");
   if (error) return { kind: "error", message: error.replace(/\+/g, " ") };
   const token = params.get("id_token");

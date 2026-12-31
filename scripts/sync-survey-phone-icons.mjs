@@ -33,6 +33,8 @@ const names = {
   selectBox: "selectCursor", selectLasso: "lassoSelect", selectText: "textSelect",
   // More's "Annotate with" rows, as Survey's pencilMode.js draws them.
   touchDraw: "touchDraw", pencilOnly: "pencilOnly",
+  // Sign in with a passkey (KAL-1086).
+  passkey: "passkey",
 };
 
 const survey = resolve(process.argv[2] || "../Survey", "src/Icons.jsx");
