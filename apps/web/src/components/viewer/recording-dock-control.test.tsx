@@ -68,7 +68,7 @@ describe("Recording on the phone dock", () => {
     expect(screen.queryByTestId("dock-recording-menu")).toBeNull();
   });
 
-  it("shows a running take's level and time, and its card holds Pause and End recording", async () => {
+  it("shows a running take's level and time, and its stack holds End over Pause", async () => {
     const props = setup({ isRecording: true });
     expect(control().dataset.state).toBe("recording");
     expect(control().textContent).toBe("1:23");
@@ -77,11 +77,11 @@ describe("Recording on the phone dock", () => {
     fireEvent.click(control());
     const menu = screen.getByRole("menu", { name: "Recording" });
     expect(control().getAttribute("aria-expanded")).toBe("true");
-    // The pill keeps the time, so the card holds its two buttons and no more.
-    expect(menu.textContent).toBe("PauseEnd recording");
-    expect(menu.getAttribute("aria-orientation")).toBe("horizontal");
-    fireEvent.keyDown(within(menu).getByRole("menuitem", { name: "Pause" }), { key: "ArrowRight" });
-    expect(document.activeElement?.textContent).toBe("End recording");
+    // No wider than the pill, so End is short on screen and whole by name.
+    expect(menu.textContent).toBe("EndPause");
+    expect(menu.getAttribute("aria-orientation")).toBe("vertical");
+    fireEvent.keyDown(within(menu).getByRole("menuitem", { name: "End recording" }), { key: "ArrowDown" });
+    expect(document.activeElement?.textContent).toBe("Pause");
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Pause" }));
     expect(props.onPause).toHaveBeenCalledTimes(1);
     expect(props.onStart).not.toHaveBeenCalled();
@@ -99,7 +99,7 @@ describe("Recording on the phone dock", () => {
     expect(props.onResume).toHaveBeenCalledTimes(1);
   });
 
-  it("slides its card back into the bar as it was, on a pick or a second press", () => {
+  it("folds its buttons back into the bar as they were, on a pick or a second press", () => {
     vi.useFakeTimers();
     try {
       setup({ isRecording: true });
@@ -107,7 +107,7 @@ describe("Recording on the phone dock", () => {
       fireEvent.click(control());
       const card = screen.getByTestId("dock-recording-menu");
       expect(card.hasAttribute("data-leaving")).toBe(true);
-      expect(card.textContent).toBe("PauseEnd recording");
+      expect(card.textContent).toBe("EndPause");
       act(() => vi.advanceTimersByTime(300));
       expect(screen.queryByTestId("dock-recording-menu")).toBeNull();
     } finally {
@@ -118,7 +118,7 @@ describe("Recording on the phone dock", () => {
   it("holds only End recording where the phone app can't pause", () => {
     setup({ isRecording: true, onPause: undefined, onResume: undefined });
     fireEvent.click(control());
-    expect(screen.getAllByRole("menuitem").map((row) => row.textContent)).toEqual(["End recording"]);
+    expect(screen.getAllByRole("menuitem").map((row) => row.getAttribute("aria-label"))).toEqual(["End recording"]);
   });
 
   it("closes its menu on Escape and gives focus back to the pill", async () => {
@@ -194,12 +194,16 @@ describe("where RecordingToggle draws it", () => {
 
 describe("its look (phone-viewer-dock.css)", () => {
   const css = readFileSync(join(__dirname, "phone-viewer-dock.css"), "utf8");
-  it("slides its card up from behind the bar, right-aligned", () => {
-    const card = /\n\.phone-viewer-dock__record-card \{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(card).toMatch(/right: 0;/);
-    expect(card).toMatch(/z-index: -1;/);
-    expect(card).toMatch(/animation: phone-dock-card-in var\(--motion-panel\) var\(--ease-out\);/);
-    expect(css).toMatch(/__record-card\[data-leaving\] \{\s*animation: phone-dock-card-out var\(--motion-panel-exit\)/);
+  it("stacks its buttons at the pill's width, one unfolding after the other from behind the bar", () => {
+    const stack = /\n\.phone-viewer-dock__record-stack \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(stack).toMatch(/flex-direction: column;/);
+    expect(stack).toMatch(/\n {2}width: 100%;/);
+    expect(stack).toMatch(/z-index: -1;/);
+    expect(stack).toMatch(/animation: phone-dock-record-rise var\(--motion-state\) var\(--ease-out\);/);
+    expect(css).toMatch(/\[data-action="end"\]:not\(:last-child\) \{\s*animation: phone-dock-record-unfold var\(--motion-state\) var\(--ease-out\) calc\(/);
+    // On the narrowest phones the running pill is as wide as they need.
+    const need = /min-width: (\d+)px;/.exec(stack)?.[1];
+    expect(css.slice(css.indexOf("@media (max-width: 374px)"))).toContain(`min-width: ${need}px;`);
   });
 
   it("is the hub pill's size, red while a take runs, amber when paused, and drops its word on the narrowest phones", () => {

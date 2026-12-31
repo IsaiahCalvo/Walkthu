@@ -33,6 +33,7 @@ export const RAIL_MAX_WIDTH_DESK = `calc(100vw - ${SIDE_STRIP_WIDTH}px)`;
 export type WorkspaceTab = "notes" | "media" | "audio" | "actions";
 
 type WorkspaceIconName =
+  | "workspace"
   | "notes"
   | "media"
   | "audio"
@@ -68,14 +69,28 @@ export function WorkspaceIcon({
   switch (name) {
     case "notes":
       return (
+        // Lucide notebook-text (the suite's one Notes glyph, SUITE-RULES).
         <svg {...common}>
           <path
-            d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2Z"
+            d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM2 6h4M2 10h4M2 14h4M2 18h4M9.5 8h5M9.5 12H16M9.5 16H14"
             stroke={color}
             strokeWidth="1.5"
+            strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <path d="M14 3v5h5M8 13h8M8 17h6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "workspace":
+      return (
+        // Lucide gallery-vertical-end: all that a walk collects, in one stack.
+        <svg {...common}>
+          <path
+            d="M7 2h10M5 6h14M5 10h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"
+            stroke={color}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
     case "audio":
@@ -152,7 +167,7 @@ export function GlobalWorkspaceRail({
           onClick={() => onOpenChange(true)}
           className="pointer-events-auto absolute right-2 top-2 z-[65] hidden h-11 w-11 items-center justify-center rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-[var(--text-secondary)] shadow-[var(--shadow-float)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] phone:inline-flex"
         >
-          <WorkspaceIcon name="notes" size={20} color="currentColor" />
+          <WorkspaceIcon name="workspace" size={20} color="currentColor" />
         </button>
       ) : null;
 

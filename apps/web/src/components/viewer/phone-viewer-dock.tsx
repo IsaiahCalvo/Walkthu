@@ -77,7 +77,7 @@ export function PhoneViewerDock({
               workspace.setOpen(!workspace.open);
             }}
           >
-            <WorkspaceIcon name="notes" size={20} color="currentColor" />
+            <WorkspaceIcon name="workspace" size={20} color="currentColor" />
           </button>
         ) : null}
       </div>

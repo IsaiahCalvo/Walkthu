@@ -298,103 +298,166 @@ html[data-phone-dock] {
   }
 }
 
-/* Its card is a small drawer: it slides up out of the bar and back down into
-   it on the panel time. It stands behind the bar's own surface, so the bar
-   covers it until it is clear. */
-.phone-viewer-dock__record-card {
+/* Its buttons stand over it in one stack, no wider than the pill (owner
+   2026-12-31). They open like an accordion: Pause comes up out of the bar,
+   then End from behind Pause. Each lies under the one it comes from: the
+   stack behind the bar's own surface, End behind Pause. Going back, End
+   folds in first. */
+.phone-viewer-dock__record-stack {
+  --record-step: 46px; /* a button and the gap under it */
   position: absolute;
   right: 0;
   /* 8px over the bar's top edge, whatever room the home bar takes. */
   bottom: calc(100% + 11px + var(--phone-dock-drop, 0px));
   z-index: -1;
-  width: max-content;
-  max-width: calc(100vw - 28px);
-  padding: 6px;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: var(--paper);
-  box-shadow: var(--shadow-popover);
-  animation: phone-dock-card-in var(--motion-panel) var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 68px;
+  animation: phone-dock-record-rise var(--motion-state) var(--ease-out);
 }
 
-.phone-viewer-dock__record-card[data-leaving] {
-  animation: phone-dock-card-out var(--motion-panel-exit) var(--ease-in) forwards;
-  pointer-events: none;
-}
-
-@keyframes phone-dock-card-in {
-  from {
-    translate: 0 calc(100% + 24px);
-  }
-}
-
-@keyframes phone-dock-card-out {
-  to {
-    translate: 0 calc(100% + 24px);
-  }
+.phone-viewer-dock__record-action[data-action="end"]:not(:last-child) {
+  animation: phone-dock-record-unfold var(--motion-state) var(--ease-out) calc(var(--motion-state) * 0.5) backwards;
 }
 
 .phone-viewer-dock__record-note {
   margin: 0;
-  padding: 4px 6px 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: var(--shadow-popover);
   color: var(--text-secondary);
   font: 400 12px/16px var(--font-ui);
+  overflow-wrap: anywhere;
+  animation: phone-dock-record-note var(--motion-state) var(--ease-out) calc(var(--motion-state) * 0.9) backwards;
 }
 
-.phone-viewer-dock__record-actions {
-  display: flex;
-  gap: 6px;
+.phone-viewer-dock__record-stack[data-leaving] {
+  pointer-events: none;
+  animation: phone-dock-record-sink calc(var(--motion-panel-exit) * 0.6) var(--ease-in) calc(var(--motion-panel-exit) * 0.4) forwards;
 }
+
+.phone-viewer-dock__record-stack[data-leaving] > [data-action="end"]:not(:last-child) {
+  animation: phone-dock-record-fold calc(var(--motion-panel-exit) * 0.6) var(--ease-in) forwards;
+}
+
+.phone-viewer-dock__record-stack[data-leaving] > .phone-viewer-dock__record-note {
+  animation: phone-dock-record-note-out calc(var(--motion-panel-exit) * 0.3) var(--ease-in) forwards;
+}
+
+@keyframes phone-dock-record-rise {
+  from {
+    translate: 0 calc(var(--record-step) + 6px);
+  }
+}
+
+@keyframes phone-dock-record-unfold {
+  from {
+    translate: 0 var(--record-step);
+  }
+}
+
+@keyframes phone-dock-record-note {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes phone-dock-record-sink {
+  to {
+    translate: 0 calc(var(--record-step) + 6px);
+  }
+}
+
+@keyframes phone-dock-record-fold {
+  to {
+    translate: 0 var(--record-step);
+  }
+}
+
+@keyframes phone-dock-record-note-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The pill's own look, on a finger's height. */
 
 .phone-viewer-dock__record-action {
+  position: relative;
   display: flex;
-  flex: 1 0 auto;
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 44px;
-  padding: 0 14px 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background-color: var(--bg-elev-2);
+  gap: 2px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  background-color: var(--bg-elev-1);
+  box-shadow: var(--shadow-popover);
   color: var(--text-primary);
-  font: 500 13px/16px var(--font-ui);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--motion-state) var(--ease-state);
 }
 
-/* Pause and Resume take the same room. */
+/* A finger gets the gap too. */
+.phone-viewer-dock__record-action::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+}
+
 .phone-viewer-dock__record-action[data-action="pause"] {
-  min-width: 100px;
+  z-index: 1;
 }
 
 .phone-viewer-dock__record-action[data-action="end"] {
+  border-color: transparent;
   background-color: var(--danger-fill);
   color: var(--on-destructive);
 }
 
 @media (hover: hover) {
   .phone-viewer-dock__record-action:not(:disabled):hover {
-    background-color: var(--bg-elev-3);
+    background-image: linear-gradient(var(--state-hover), var(--state-hover));
   }
   .phone-viewer-dock__record-action[data-action="end"]:not(:disabled):hover {
+    background-image: none;
     background-color: var(--danger-hover);
   }
 }
 
 .phone-viewer-dock__record-action:not(:disabled):active {
-  background-color: var(--pressed-2);
+  background-image: linear-gradient(var(--state-pressed), var(--state-pressed));
   transition-duration: 0s;
 }
 
 .phone-viewer-dock__record-action[data-action="end"]:not(:disabled):active {
+  background-image: none;
   background-color: var(--danger-pressed);
 }
 
 .phone-viewer-dock__record-action:disabled {
   cursor: not-allowed;
+}
+
+/* The drawing has room of its own on each side; the word has none. */
+.phone-viewer-dock__record-action > svg {
+  flex: none;
+  margin-inline-start: -4px;
+}
+
+.phone-viewer-dock__record-action:disabled > svg {
   opacity: 0.6;
 }
 
@@ -437,7 +500,8 @@ html[data-phone-dock] {
 
   .phone-viewer-dock__record[data-state="recording"],
   .phone-viewer-dock__record[data-state="paused"] {
-    min-width: 0;
+    /* As wide as the buttons that open over it need. */
+    min-width: 68px;
     padding: 0 8px;
   }
 }
