@@ -68,8 +68,7 @@ describe("a finished upload in the Node's Media tab (#586)", () => {
         onItemClick={onItemClick}
       />,
     );
-    await waitFor(() => expect(screen.getByText("2 / 2")).toBeTruthy());
-    fireEvent.click(screen.getByRole("button", { name: "Open photo" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Open photo" })[1]!);
     expect(onItemClick).toHaveBeenCalledWith(1);
   });
 
@@ -85,8 +84,7 @@ describe("a finished upload in the Node's Media tab (#586)", () => {
         onDismissUpload={onDismissUpload}
       />,
     );
-    await waitFor(() => expect(screen.getByText("2 / 2")).toBeTruthy());
-    fireEvent.click(screen.getByRole("button", { name: "Remove item" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove item" })[1]!);
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
     await waitFor(() => expect(onDeleted).toHaveBeenCalledWith("media-new"));
     expect(onDismissUpload).toHaveBeenCalledWith("local-1");
@@ -115,11 +113,10 @@ describe("a finished upload in the Node's Media tab (#586)", () => {
     arrange();
     const onDeleted = vi.fn();
     render(<MediaCarousel items={[olderPhoto, savedPhoto]} thumbSize="compact" onDeleted={onDeleted} />);
-    expect(screen.getByText("2 / 2")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Remove item" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove item" })[1]!);
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Couldn’t delete the photo.");
-    expect(screen.getByText("2 / 2")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Remove item" })).toHaveLength(2);
     expect(onDeleted).not.toHaveBeenCalled();
   });
 
@@ -142,8 +139,9 @@ describe("a finished upload in the Node's Media tab (#586)", () => {
         onDeleted={vi.fn()}
       />,
     );
-    await waitFor(() => expect(screen.getByText("2 / 2")).toBeTruthy());
-    expect(screen.queryByRole("button", { name: "Open photo" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Remove item" })).toBeNull();
+    // Both show at once; only the saved one opens and goes.
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Open photo" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Remove item" })).toHaveLength(1);
   });
 });

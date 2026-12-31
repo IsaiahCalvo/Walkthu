@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClass } from "@/components/upload/home/home-control-classes";
 import { useState } from "react";
 import {
   formatRestoreTimeLeft,
@@ -38,6 +39,8 @@ function bringIntoView(element: HTMLElement | null) {
   const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   element?.scrollIntoView?.({ block: "nearest", behavior: still ? "auto" : "smooth" });
 }
+
+const TRANSCRIPT_VIEWS = [["raw", "Original"], ["cleaned", "Polished"]] as const;
 
 export function GlobalWorkspaceAudioTab({
   audioCurrentMs,
@@ -152,31 +155,25 @@ export function GlobalWorkspaceAudioTab({
         selected={selectedRecording}
         cuesByRecording={cuesByRecording}
       />
-      <div className="flex items-center justify-between gap-2">
-        {showOriginalPolished ? (
-          <div className="grid grid-cols-2 overflow-hidden rounded-md border border-[var(--border-2)] text-[12px]">
+      {showOriginalPolished ? (
+        <div className="grid grid-cols-2 gap-0.5 rounded-[8px] bg-[var(--bg-canvas-deep)] p-0.5 text-[12px] font-medium">
+          {TRANSCRIPT_VIEWS.map(([view, label]) => (
             <button
+              key={view}
               type="button"
-              onClick={() => onTranscriptViewChange("raw")}
-              className={`px-3 py-1.5 ${transcriptView === "raw" ? "bg-[var(--accent)] text-[var(--on-accent)]" : "text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)]"}`}
+              aria-pressed={transcriptView === view}
+              onClick={() => onTranscriptViewChange(view)}
+              className={`touch-hit relative h-7 rounded-[6px] ${
+                transcriptView === view
+                  ? "bg-[var(--bg-elev-3)] text-[var(--text-primary)]"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
             >
-              Original
+              {label}
             </button>
-            <button
-              type="button"
-              onClick={() => onTranscriptViewChange("cleaned")}
-              className={`px-3 py-1.5 ${transcriptView === "cleaned" ? "bg-[var(--accent)] text-[var(--on-accent)]" : "text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)]"}`}
-            >
-              Polished
-            </button>
-          </div>
-        ) : (
-          <span className="text-[12px] text-[var(--text-muted)]">Walkthrough audio</span>
-        )}
-        {/* The dedicated Polish (wand) button was removed because Transcribe
-            already creates raw transcripts, cleaned transcripts, and action
-            items in one server-side pass. */}
-      </div>
+          ))}
+        </div>
+      ) : null}
 
       <div className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
         {sourceAudioDeleted ? (
@@ -192,7 +189,7 @@ export function GlobalWorkspaceAudioTab({
                 type="button"
                 onClick={() => onRestoreRecording(sourceAudioDeleted.recordingId)}
                 disabled={restoringRecordingId === sourceAudioDeleted.recordingId}
-                className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-60"
+                className={buttonClass("ghost")}
               >
                 {restoringRecordingId === sourceAudioDeleted.recordingId
                   ? "Restoring"
@@ -241,7 +238,7 @@ export function GlobalWorkspaceAudioTab({
             type="button"
             onClick={onRunTranscription}
             disabled={!canRunTranscription}
-            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] pointer-coarse:min-h-11 enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
+            className={buttonClass("ghost", "md")}
           >
             {transcriptionButtonLabel ??
             (status === "transcribing" || status === "cleaning"
@@ -333,7 +330,7 @@ export function GlobalWorkspaceAudioTab({
                 <button
                   type="button"
                   onClick={onCancelTranscriptEdit}
-                  className="rounded px-2 py-1 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+                  className={buttonClass("word")}
                 >
                   Cancel
                 </button>
@@ -341,7 +338,7 @@ export function GlobalWorkspaceAudioTab({
                   type="button"
                   onClick={onSaveTranscriptEdit}
                   disabled={savingTranscript}
-                  className="rounded bg-[var(--accent)] px-2 py-1 text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-60"
+                  className={buttonClass("primary")}
                 >
                   {savingTranscript ? "Saving" : "Save"}
                 </button>
@@ -350,7 +347,7 @@ export function GlobalWorkspaceAudioTab({
               <button
                 type="button"
                 onClick={onStartTranscriptEdit}
-                className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)]"
+                className={buttonClass("ghost")}
               >
                 Edit
               </button>
@@ -369,7 +366,7 @@ export function GlobalWorkspaceAudioTab({
             {onRetryTranscript ? (
               <TryAgainButton
                 onAgain={onRetryTranscript}
-                className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)]"
+                className={buttonClass("ghost")}
               />
             ) : null}
           </div>
@@ -402,7 +399,7 @@ export function GlobalWorkspaceAudioTab({
                 type="button"
                 onClick={onSaveTranscriptEdit}
                 disabled={savingTranscript}
-                className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-60"
+                className={buttonClass("ghost")}
               >
                 Try again
               </button>
@@ -444,7 +441,7 @@ export function GlobalWorkspaceAudioTab({
             type="button"
             onClick={onCopyMeetingNotes}
             disabled={!copyText}
-            className="mt-3 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
+            className={`mt-3 ${buttonClass("ghost")}`}
           >
             {copyState === "copied"
               ? "Copied"

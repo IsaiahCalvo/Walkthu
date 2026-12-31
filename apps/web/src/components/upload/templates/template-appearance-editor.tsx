@@ -11,7 +11,7 @@ import { IconFramingModal } from "./icon-framing-modal";
 import { NodePin } from "./node-pin";
 import { PRESET_COLORS } from "./template-node-appearance";
 import type { TemplateIconMode } from "./template-appearance-model";
-import { GHOST } from "../home/home-control-classes";
+import { buttonClass, GHOST } from "../home/home-control-classes";
 import { NAME_BUTTON } from "./template-editor-header";
 
 type ColorSection = "ring" | "fill" | "text";
@@ -55,6 +55,8 @@ type TemplateAppearanceEditorProps = {
   onUploadIcon: (file: File) => void;
   onClearIcon: () => void;
   onResetAppearance: () => void;
+  /** The look on screen isn't the saved one, so Reset has something to put back. */
+  edited: boolean;
   /** A template someone else owns: every control shows, none can change. */
   readOnly?: boolean;
 };
@@ -97,6 +99,7 @@ export function TemplateAppearanceEditor({
   onUploadIcon,
   onClearIcon,
   onResetAppearance,
+  edited,
   readOnly = false,
 }: TemplateAppearanceEditorProps) {
   if (!selectedType) {
@@ -112,7 +115,7 @@ export function TemplateAppearanceEditor({
             color: "var(--ink-muted)",
           }}
         >
-          Pick a category, or add one, to set how its Node looks.
+          Pick a category to set how its Node looks.
         </p>
       </aside>
     );
@@ -182,7 +185,7 @@ export function TemplateAppearanceEditor({
                       borderBottom: `1px solid ${
                         renameHint || renameDraft.trim().length > MAX_TEMPLATE_NAME_LENGTH
                           ? "var(--destructive)"
-                          : "var(--accent)"
+                          : "var(--ink-muted)"
                       }`,
                       color: "var(--ink)",
                       transform: "scale(1.04)",
@@ -230,12 +233,22 @@ export function TemplateAppearanceEditor({
                 </div>
               )}
               <div
-                className="mt-0.5 text-[11px] font-semibold"
+                className="mt-0.5 text-[11px] font-semibold phone:hidden"
                 style={{ color: "var(--ink-quiet)" }}
               >
                 Node appearance
               </div>
             </div>
+            {readOnly ? null : (
+              <button
+                type="button"
+                disabled={!edited}
+                onClick={onResetAppearance}
+                className={`${buttonClass("word", "xs")} -mr-1.5 shrink-0`}
+              >
+                Reset
+              </button>
+            )}
           </div>
 
           <div
@@ -325,20 +338,6 @@ export function TemplateAppearanceEditor({
             ) : null}
           </div>
 
-          <div
-            className="flex justify-end border-b px-3 py-1.5"
-            style={{ borderColor: "var(--rule)" }}
-          >
-            <button
-              type="button"
-              disabled={readOnly}
-              onClick={onResetAppearance}
-              className={`inline-flex items-center justify-center rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-3 phone:min-h-[44px] phone:min-w-[44px] phone:px-3 ${GHOST}`}
-            >
-              Reset
-            </button>
-          </div>
-
           <CollapsibleSection
             label="Ring"
             open={openSection === "ring"}
@@ -406,28 +405,18 @@ export function TemplateAppearanceEditor({
       </aside>
 
       <aside data-role="preview" className="self-start">
-        <div
-          className="overflow-hidden rounded-[6px] border"
-          style={{
-            background: "var(--paper)",
-            borderColor: "var(--rule)",
-          }}
-        >
-          <div className="p-3">
-            <FloorSnippet
-              pinColor={ringColor}
-              pinFill={fillColor}
-              pinTextColor={textColor.trim() || null}
-              glyph={glyph}
-              iconUrl={selectedType?.iconSignedUrl ?? null}
-              name={selectedType?.name ?? null}
-              iconMode={iconMode}
-              iconOffsetX={iconOffsetX}
-              iconOffsetY={iconOffsetY}
-              iconScale={iconScale}
-            />
-          </div>
-        </div>
+        <FloorSnippet
+          pinColor={ringColor}
+          pinFill={fillColor}
+          pinTextColor={textColor.trim() || null}
+          glyph={glyph}
+          iconUrl={selectedType?.iconSignedUrl ?? null}
+          name={selectedType?.name ?? null}
+          iconMode={iconMode}
+          iconOffsetX={iconOffsetX}
+          iconOffsetY={iconOffsetY}
+          iconScale={iconScale}
+        />
       </aside>
 
       {framingOpen && selectedType?.iconSignedUrl ? (

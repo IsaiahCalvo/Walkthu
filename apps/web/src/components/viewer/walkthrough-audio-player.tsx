@@ -447,7 +447,7 @@ export function WalkthroughAudioPlayer({
                   aria-pressed={option === rate}
                   className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums phone:size-11 pointer-coarse:size-11 ${
                     option === rate
-                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                      ? "bg-[var(--bg-elev-3)] font-semibold text-[var(--text-primary)]"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >

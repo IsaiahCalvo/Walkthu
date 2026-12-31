@@ -20,6 +20,7 @@ import {
   LIGHTBOX_PREV_CLASS,
   LIGHTBOX_SCRUBBER_CLASS,
   LIGHTBOX_STAGE_CLASS,
+  LIGHTBOX_STAGE_GUTTERS_CLASS,
   LIGHTBOX_TITLE_CLASS,
   LIGHTBOX_TRACK_CLASS,
   LIGHTBOX_TRACK_FILL_CLASS,
@@ -200,6 +201,10 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
     return () => document.removeEventListener("keydown", handler, true);
   }, [open, close, goPrev, goNext]);
 
+  // A finger swipes to the next photo, as in any photo app. Two fingers, or a
+  // mostly up and down move, do nothing.
+  const swipeFrom = useRef<{ x: number; y: number } | null>(null);
+
   if (items.length === 0) return null;
 
   const isImage = item.kind === "photo";
@@ -290,7 +295,23 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
       </header>
 
       <div className={LIGHTBOX_BODY_CLASS}>
-        <div className={LIGHTBOX_STAGE_CLASS} data-testid="lightbox-stage">
+        <div className={`${LIGHTBOX_STAGE_CLASS} ${last > 0 ? LIGHTBOX_STAGE_GUTTERS_CLASS : ""}`} data-testid="lightbox-stage"
+          onTouchStart={(e) => {
+            const touch = e.touches[0];
+            swipeFrom.current = e.touches.length === 1 && touch ? { x: touch.clientX, y: touch.clientY } : null;
+          }}
+          onTouchCancel={() => { swipeFrom.current = null; }}
+          onTouchEnd={(e) => {
+            const from = swipeFrom.current;
+            const touch = e.changedTouches[0];
+            swipeFrom.current = null;
+            if (!from || !touch) return;
+            const dx = touch.clientX - from.x;
+            if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(touch.clientY - from.y) * 1.5) return;
+            if (dx < 0) goNext();
+            else goPrev();
+          }}
+        >
           {safeIndex > 0 && (
             <button
               ref={prevRef}

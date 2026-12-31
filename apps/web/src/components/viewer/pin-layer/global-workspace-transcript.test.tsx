@@ -27,7 +27,8 @@ describe("TimedTranscript", () => {
 
     const buttons = screen.getAllByRole("button");
     expect(buttons[0].className).toContain("hover:bg-[var(--bg-elev-2)]");
-    expect(buttons[1].className).toContain("bg-[var(--accent)]");
+    expect(buttons[1].className).toContain("bg-[var(--accent-bg)]");
+    expect(buttons[1].getAttribute("aria-current")).toBe("true");
   });
 
   it("renders editable cue ranges and emits changed cues", () => {
@@ -86,9 +87,9 @@ describe("TimedTranscript", () => {
     );
 
     const buttons = screen.getAllByRole("button");
-    expect(buttons[0].textContent).toBe("0:00 A First speaker");
-    expect(buttons[1].textContent).toBe("0:03 B Second speaker");
-    expect(buttons[2].textContent).toBe("0:09 C Third speaker");
+    expect(buttons[0].textContent).toBe("A 0:00 First speaker");
+    expect(buttons[1].textContent).toBe("B 0:03 Second speaker");
+    expect(buttons[2].textContent).toBe("C 0:09 Third speaker");
 
     rerender(
       <TimedTranscript

@@ -103,7 +103,7 @@ export function TemplatesPanelHeader({
           {phoneSelect}
         </PhoneHeaderRow>
         <header data-toast-chrome="" className={`${PAGE_HEAD} ${PHONE_HEAD}`}>
-          <div className={`${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS}`}>
+          <div className={`${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS} ${back || onQueryChange || phoneActions ? "" : "hidden"}`}>
             {back ? (
               <button
                 ref={back.buttonRef}

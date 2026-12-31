@@ -34,8 +34,6 @@ describe("Node pop-up Media tab in a short pop-up", () => {
     const slot = screen.getByTestId("popup-media-slot");
     expect(slot.className).toContain("items-center-safe");
     expect(slot.className.split(/\s+/)).not.toContain("items-center");
-    // The carousel pulls itself up 10px; the slot gives that back.
-    expect(slot.className).toContain("pt-[10px]");
     expect(slot.contains(screen.getByTestId("media-carousel"))).toBe(true);
     expect(screen.getByRole("button", { name: "Upload" })).toBeTruthy();
   });

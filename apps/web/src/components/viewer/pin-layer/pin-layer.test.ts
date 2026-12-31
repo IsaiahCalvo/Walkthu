@@ -1041,7 +1041,7 @@ describe("pinReducer — audio modal actions (Plan 08 Task 2)", () => {
 import { formatDuration } from "./audio-recorder";
 import {
   CAROUSEL_THUMB_COMPACT_CLASS,
-  CAROUSEL_THUMB_FULL_CLASS,
+  MEDIA_TILE_FULL_CLASS,
 } from "./carousel-styles";
 
 describe("formatDuration (Plan 08)", () => {
@@ -1067,8 +1067,8 @@ describe("carousel-styles (Plan 08)", () => {
     expect(CAROUSEL_THUMB_COMPACT_CLASS).toContain("56px");
   });
 
-  it("CAROUSEL_THUMB_FULL_CLASS contains 80px", () => {
-    expect(CAROUSEL_THUMB_FULL_CLASS).toContain("80px");
+  it("a photo in a panel is a square as wide as its column", () => {
+    expect(MEDIA_TILE_FULL_CLASS).toContain("aspect-square");
   });
 });
 

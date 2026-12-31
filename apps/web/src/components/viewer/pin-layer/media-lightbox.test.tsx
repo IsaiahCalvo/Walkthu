@@ -147,4 +147,20 @@ describe("Walkthru's photo viewer wears Survey's look (KAL-925)", () => {
     rerender(<MediaLightbox open items={ITEMS} initialIndex={2} onClose={vi.fn()} />);
     expect(screen.getByTestId("lightbox-counter")).toHaveTextContent("Photo 3 of 3");
   });
+
+  it("goes to the next photo on a sideways swipe, not on an up and down one", () => {
+    render(<MediaLightbox open items={ITEMS} initialIndex={0} onClose={vi.fn()} />);
+    const stage = screen.getByTestId("lightbox-stage");
+    const swipe = (dx: number, dy: number) => {
+      fireEvent.touchStart(stage, { touches: [{ clientX: 200, clientY: 200 }] });
+      fireEvent.touchEnd(stage, { changedTouches: [{ clientX: 200 + dx, clientY: 200 + dy }] });
+    };
+    swipe(-90, 10);
+    expect(screen.getByTestId("lightbox-counter")).toHaveTextContent("Photo 2 of 3");
+    swipe(-60, 200);
+    expect(screen.getByTestId("lightbox-counter")).toHaveTextContent("Photo 2 of 3");
+    swipe(90, 0);
+    swipe(90, 0);
+    expect(screen.getByTestId("lightbox-counter")).toHaveTextContent("Photo 1 of 3");
+  });
 });

@@ -692,7 +692,8 @@ function ProjectsPanelBody({
           </div>
         ) : countInHeader && listSelectMode ? (
           <div className={`${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS}`}>{listSelectHead}</div>
-        ) : (
+        ) : noProjects ? null : (
+          // No projects at all: no search over nothing, and the page's one button is the empty page's (as Archive).
           <div className={`${PAGE_HEAD_ACTIONS} ${countInHeader ? PHONE_HEAD_ACTIONS : "phone:w-full phone:justify-start"} ${showDetailOnPhone ? onePaneHidden : ""}`}>
             <HomeSearchField shortcut label="Search projects" value={query} onChange={(next) => {
               const term = next.trim().toLowerCase();

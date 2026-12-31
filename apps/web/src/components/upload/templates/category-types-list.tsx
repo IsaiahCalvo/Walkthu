@@ -88,7 +88,7 @@ export function CategoryTypesList({ categoryName, types, readOnly = false, onCha
               setProblem(null);
             }}
             onBlur={() => add()}
-            className="h-6 min-w-[100px] flex-1 rounded-none border-0 border-b border-dashed border-b-[var(--rule-strong)] bg-transparent px-0.5 text-[12px] outline-none focus:border-solid focus:border-b-[var(--accent)] text-[var(--ink)] placeholder:text-[var(--ink-muted)] pointer-coarse:h-9 phone:text-[16px]"
+            className="h-6 min-w-[100px] flex-1 rounded-none border-0 border-b border-dashed border-b-[var(--rule-strong)] bg-transparent px-0.5 text-[12px] outline-none focus:border-solid focus:border-b-[var(--ink-muted)] text-[var(--ink)] placeholder:text-[var(--ink-muted)] pointer-coarse:h-9 phone:text-[16px]"
           />
         </form>
       )}
@@ -131,7 +131,7 @@ function TypeName({ type, problemOf, onRename }: { type: CategoryType; problemOf
             setName(type.name);
           }
         }}
-        className="h-6 w-full min-w-0 truncate rounded-none border-0 border-b border-b-transparent bg-transparent px-0.5 text-[12px] outline-none focus:border-b-[var(--accent)] text-[var(--ink)] pointer-coarse:h-9 phone:text-[16px]"
+        className="h-6 w-full min-w-0 truncate rounded-none border-0 border-b border-b-transparent bg-transparent px-0.5 text-[12px] outline-none focus:border-b-[var(--ink-muted)] text-[var(--ink)] pointer-coarse:h-9 phone:text-[16px]"
       />
       {problem ? <span role="alert" className="block pb-1 text-[11px] text-[var(--danger-text)]">{problem}</span> : null}
     </span>
