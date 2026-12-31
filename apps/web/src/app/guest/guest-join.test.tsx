@@ -36,7 +36,13 @@ describe("GuestJoin", () => {
     render(<GuestJoin />);
     fireEvent.change(await screen.findByLabelText("Your name"), { target: { value: "  Gus " } });
     await act(async () => {
-      fireEvent.click(screen.getByText("Open walkthrough"));
+      fireEvent.click(screen.getByText("Join as guest"));
+    });
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Agree to the terms/);
+    expect(supabase.auth.signInAnonymously).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("checkbox"));
+    await act(async () => {
+      fireEvent.click(screen.getByText("Join as guest"));
     });
     expect(supabase.auth.signInAnonymously).toHaveBeenCalledWith({
       options: { data: { display_name: "Gus", guest: true } },
@@ -56,8 +62,9 @@ describe("GuestJoin", () => {
     }));
     render(<GuestJoin />);
     fireEvent.change(await screen.findByLabelText("Your name"), { target: { value: "Gus" } });
-    fireEvent.click(screen.getByText("Open walkthrough"));
-    expect((await screen.findByRole("heading")).textContent).toBe("Join a walkthrough as a guest");
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByText("Join as guest"));
+    expect((await screen.findByRole("heading")).textContent).toBe("You're invited as a guest");
     const field = await screen.findByLabelText("Password");
     expect(screen.queryByRole("alert")).toBeNull();
     fireEvent.change(field, { target: { value: "nope" } });
@@ -97,7 +104,7 @@ describe("GuestJoin", () => {
     window.location.hash = "";
     supabase.auth.getSession.mockReturnValue(new Promise(() => {}));
     render(<GuestJoin />);
-    expect(screen.getByRole("heading").textContent).toBe("This guest link is not whole");
+    expect(screen.getByRole("heading").textContent).toBe("Part of this link is missing");
   });
 
   it("never signs a guest in over an account whose session is slow to load", async () => {
@@ -105,8 +112,9 @@ describe("GuestJoin", () => {
     supabase.auth.getSession.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
     render(<GuestJoin />);
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Ann" } });
-    expect(screen.queryByText("Sign in instead")).toBeNull();
-    fireEvent.click(screen.getByText("Open walkthrough"));
+    expect(screen.queryByText("I have an account")).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByText("Join as guest"));
     await act(async () => {
       answer({ data: { session: { user: { user_metadata: { display_name: "Ann Lee" } } } } });
     });
@@ -148,17 +156,20 @@ describe("GuestJoin", () => {
     supabase.auth.signInAnonymously.mockResolvedValue({ error: { message: "Anonymous sign-ins are disabled" } });
     render(<GuestJoin />);
     fireEvent.change(await screen.findByLabelText("Your name"), { target: { value: "Gus" } });
+    fireEvent.click(screen.getByRole("checkbox"));
     await act(async () => {
-      fireEvent.click(screen.getByText("Open walkthrough"));
+      fireEvent.click(screen.getByText("Join as guest"));
     });
     expect((await screen.findByRole("alert")).textContent).toMatch(/Sign in with an account/);
 
     supabase.auth.signInAnonymously.mockResolvedValue({ error: null });
     supabase.rpc.mockResolvedValue({ data: null, error: { message: "This guest link has ended or was turned off" } });
     await act(async () => {
-      fireEvent.click(screen.getByText("Open walkthrough"));
+      fireEvent.click(screen.getByText("Join as guest"));
     });
     expect((await screen.findByRole("alert")).textContent).toMatch(/ended or was turned off/);
+    // Trying again can't help, so the button is gone.
+    expect(screen.queryByText("Join as guest")).toBeNull();
     expect(replace).not.toHaveBeenCalled();
   });
 
@@ -169,13 +180,13 @@ describe("GuestJoin", () => {
     });
     supabase.auth.getSession.mockResolvedValue({ data: { session: null } });
     render(<GuestJoin />);
-    expect(await screen.findByText("This guest link is not whole")).toBeTruthy();
+    expect(await screen.findByText("Part of this link is missing")).toBeTruthy();
   });
 
-  it("keeps the link through \"Sign in instead\" without putting the secret in a URL", async () => {
+  it("keeps the link through \"I have an account\" without putting the secret in a URL", async () => {
     supabase.auth.getSession.mockResolvedValue({ data: { session: null } });
     render(<GuestJoin />);
-    const link = await screen.findByText("Sign in instead");
+    const link = await screen.findByText("I have an account");
     expect(link.getAttribute("href")).toBe("/auth?next=%2Fguest");
     fireEvent.click(link);
     cleanup();

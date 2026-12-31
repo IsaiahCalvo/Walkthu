@@ -106,7 +106,7 @@ describe("phone plan lines on a wide sheet", () => {
   });
 
   it.each([
-    ["longDash", [26, 12]], ["dashed", [12, 8]], ["dotted", [4, 8]], ["dashDot", [22, 8, 4, 8]],
+    ["longDash", [26, 12]], ["dashed", [12, 8]], ["dotted", [0, 8.64]], ["dashDot", [22, 8, 4, 8]],
   ] as const)("paints a stored %s line without changing its tone or width", (lineStyle, pattern) => {
     const stroke = { ...line(), lineStyle, color: "#a10c55", widthPx: 4, opacity: 0.65 };
     const [shaft] = drawing(stroke);

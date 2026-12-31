@@ -264,6 +264,7 @@ export function DrawnMark({
             strokeOpacity={frame.border?.opacity}
             strokeWidth={boxBorderWidth}
             strokeDasharray={boxBorderDash}
+            strokeLinecap={dashCap(boxLineStyle, true)}
           />
         ) : stamp ? (
           <rect
@@ -436,7 +437,7 @@ export function DrawnMark({
       strokeDasharray={
         stroke.shape ? svgStrokeDasharray(stroke.lineStyle, stroke.widthPx) : undefined
       }
-      strokeLinecap={dimension ? "butt" : dashCap(stroke.lineStyle, isClosedShape(stroke.shape?.kind))}
+      strokeLinecap={dimension && stroke.lineStyle !== "dotted" ? "butt" : dashCap(stroke.lineStyle, isClosedShape(stroke.shape?.kind))}
       strokeLinejoin={square ? "miter" : "round"}
       fill={filledOutline ? stroke.color : !cloud && fillPaint ? fillPaint.fill : "none"}
       fillOpacity={filledOutline ? stroke.opacity : !cloud && fillPaint ? fillPaint.fillOpacity : undefined}

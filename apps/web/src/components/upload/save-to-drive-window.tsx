@@ -17,34 +17,60 @@ export function driveProblem(message: string, code?: string): SaveProblem {
   return problem;
 }
 
-export type SaveToDriveAsk<Id, Made> = Omit<SaveToDriveOptions<Id, Made>, "classes" | "close" | "connectHelp" | "onBusy" | "words">;
+export type SaveToDriveAsk<Id, Made> = Omit<SaveToDriveOptions<Id, Made>, "choices" | "classes" | "close" | "connectHelp" | "onBusy" | "onType" | "words">;
+
+/** What goes in the file: words on one line, and the choices folded under them. */
+export type SaveChoices = {
+  label: string;
+  words: (type: string) => string;
+  /** A file type that always holds the same thing: its words, and nothing to change. */
+  fixed: (type: string) => boolean;
+  form: ReactNode;
+};
 
 /**
  * Save to OneDrive and Save to Google Drive (KAL-1073): the one small window
  * all three apps share (saveToDrive.js), in Walkthru's dialog. `ask` is read
  * once, when it opens.
  */
-export function SaveToDriveWindow<Id, Made>({ heading, logo, ask, help, onClose }: {
+export function SaveToDriveWindow<Id, Made>({ heading, logo, ask, choices, help, onClose }: {
   heading: string;
   logo?: ReactNode;
   ask: SaveToDriveAsk<Id, Made>;
+  choices?: SaveChoices;
   /** Under the fields while not connected. `done` says the sign-in finished here. */
   help?: (done: () => void) => ReactNode;
   onClose: () => void;
 }) {
-  const latest = useRef({ ask, onClose });
+  const latest = useRef({ ask, choices, onClose });
   useLayoutEffect(() => {
-    latest.current = { ask, onClose };
+    latest.current = { ask, choices, onClose };
   });
   const body = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
   const view = useRef<ReturnType<typeof mountSaveToDrive> | null>(null);
   const [helpHost, setHelpHost] = useState<HTMLElement | null>(null);
+  const [choiceHost, setChoiceHost] = useState<HTMLElement | null>(null);
   const [busy, setBusy] = useState(false);
 
   useLayoutEffect(() => {
+    let type = latest.current.ask.types[0]!.id;
     const mounted = mountSaveToDrive<Id, Made>({ body: body.current!, foot: foot.current! }, {
       ...latest.current.ask,
+      // The name a file starts with follows the choices.
+      types: latest.current.ask.types.map((each, index) => ({ ...each, get name() { return latest.current.ask.types[index]!.name; } })),
+      ...(latest.current.choices ? {
+        choices: {
+          label: latest.current.choices.label,
+          words: () => latest.current.choices!.words(type),
+          fixed: (each) => latest.current.choices!.fixed(each),
+          mount: (host) => {
+            setChoiceHost(host);
+            return () => setChoiceHost(null);
+          },
+        },
+        onType: (next) => { type = next; },
+      } : {}),
       make: (type, how) => latest.current.ask.make(type, how),
       save: (file, to) => latest.current.ask.save(file, to),
       saved: (saved) => {
@@ -67,6 +93,14 @@ export function SaveToDriveWindow<Id, Made>({ heading, logo, ask, help, onClose 
     };
   }, []);
 
+  // A choice changed: the words and the name follow, and the file is made again.
+  const chosen = ask.types.map(({ id, name }) => `${name} ${choices?.words(id) ?? ""}`).join("\n");
+  const shown = useRef(chosen);
+  useLayoutEffect(() => {
+    if (shown.current !== chosen) view.current?.changed();
+    shown.current = chosen;
+  }, [chosen]);
+
   return createPortal(
     <DialogScrim
       onClose={onClose}
@@ -85,6 +119,7 @@ export function SaveToDriveWindow<Id, Made>({ heading, logo, ask, help, onClose 
         </div>
         <div ref={body} className={`${DIALOG_BODY} min-h-0 overflow-y-auto`} />
         <div ref={foot} className={`${DIALOG_FOOT} shrink-0`} />
+        {choices && choiceHost ? createPortal(choices.form, choiceHost) : null}
         {help && helpHost ? createPortal(help(() => view.current?.connected()), helpHost) : null}
       </div>
     </DialogScrim>,

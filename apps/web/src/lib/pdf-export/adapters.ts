@@ -3,7 +3,7 @@
 
 import { counterDrawing, counterOutline } from "@/lib/counter-marks";
 import type { LinkRect } from "@/lib/survey-tool-marks";
-import { dashCap, lineDash } from "@/lib/line-dash";
+import { dashCap, describedDash, lineDash } from "@/lib/line-dash";
 import { REDACTION_OUTLINE, textMarkupDrawing, textMarkupSubtype } from "@/lib/text-markup";
 import { textBoxFrame, textBoxPaddingPx, textFont, type TextFormat } from "@/lib/text-format";
 import {
@@ -1394,7 +1394,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
     rect.x2 - box.x2,
     box.y1 - rect.y1,
   ];
-  const borderDash = dashStyle && frame.border ? lineDash(dashStyle, borderWidthPt) : [];
+  const borderDash = dashStyle && frame.border ? describedDash(dashStyle, borderWidthPt) : [];
 
   return registerAnnotationDict(ctx.pdfDoc, {
     Type: "Annot",
@@ -1851,6 +1851,7 @@ export const adaptDimension: Adapter<ExportDimension> = (annotation, ctx) => {
     `${pdfNumberToken(DIMENSION_EXTENSION_PT)} w`,
     ...draw(thin),
     `${pdfNumberToken(strokeWidth)} w`,
+    ...(annotation.lineStyle === "dotted" ? ["1 J"] : []),
     lineDashCommand(annotation.lineStyle, strokeWidth),
     ...draw(segments),
     "[] 0 d",

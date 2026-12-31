@@ -22,7 +22,7 @@
 //                  → at the 40% default it reads as a real-world highlighter (D-16b/D-17).
 //   - Eraser:      16px, destination-out.
 //
-// Tool UI (D-17): tool buttons + native <input type="color"> + native <input type="range">
+// Tool UI (D-17): tool buttons + the color picker + native <input type="range">
 // for opacity live INSIDE the NodeView wrapper (per RESEARCH A3 — per-NodeView
 // local state is sufficient). The toolbar's Draw loadout reduces to just a
 // Done button (Plan 07 supersedes Plan 03's placeholder controls — see
@@ -49,6 +49,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Eraser, Highlighter, Pencil } from "lucide";
 import { MorphIcon } from "morphicons/react";
+import { ColourDisc } from "../colour-pick";
 import {
   type DrawTool,
   configureContext,
@@ -63,7 +64,6 @@ import {
   DRAWING_TOOLROW_CLASS,
   DRAWING_TOOL_BTN_CLASS,
   DRAWING_TOOL_BTN_ACTIVE_CLASS,
-  DRAWING_COLOR_INPUT_CLASS,
   DRAWING_OPACITY_INPUT_CLASS,
   DRAWING_CANVAS_CLASS,
 } from "./tiptap-drawing-styles";
@@ -276,15 +276,9 @@ export function DrawingCanvasView({
         >
           <MorphIcon icon={Eraser} size={14} strokeWidth={1.8} reducedMotion="user" />
         </button>
-        <input
-          type="color"
-          data-tool-input="color"
-          aria-label="Stroke color"
-          title="Stroke color"
-          value={color}
-          onChange={(e) => setColor(e.target.value)}
-          className={DRAWING_COLOR_INPUT_CLASS}
-        />
+        <span data-tool-input="color" className="inline-flex h-6 w-6 items-center justify-center">
+          <ColourDisc value={color} isCurrent title="Stroke color" onPick={setColor} onChange={setColor} />
+        </span>
         {tool === "highlighter" ? (
           <>
             <input

@@ -16,6 +16,12 @@ vi.mock("@/lib/send-work-first", () => ({ sendWorkFirst: async () => "" }));
 vi.mock("./use-pdf-export", () => ({
   usePdfExport: () => ({ canExport: true, exportWalk, lastFailure: () => failure }),
 }));
+const entries = [0, 1, 2].map((pageIndex) => ({ key: `f:${pageIndex}`, floorId: "f", pageIndex, nodeCount: pageIndex === 1 ? 2 : 0 }));
+vi.mock("./export-pages", () => ({
+  readExportPages: () => ({ entries, activePageKey: "f:2" }),
+  pagesWithSourceMarks: async () => new Set(),
+}));
+vi.mock("./floor-rail-sheet-marks", () => ({ useSheetMarks: () => ({ marksOf: () => undefined }) }));
 vi.mock("@/lib/microsoft-drive", async (importActual) => ({
   ...(await importActual<typeof import("@/lib/microsoft-drive")>()),
   saveToOneDrive: (...args: unknown[]) => saveToOneDrive(...args),
@@ -67,7 +73,7 @@ it("saves the Excel node list from the same window", async () => {
   saveToOneDrive.mockResolvedValue({ name: "Collier - nodes.xlsx", webUrl: null });
   vi.stubGlobal("fetch", vi.fn(async () => new Response("xlsx", { headers: { "Content-Type": XLSX_CONTENT_TYPE } })));
   show();
-  expect(screen.getAllByRole("radio").map((type) => type.textContent)).toEqual(["PDF", "PowerPoint", "Excel"]);
+  expect([...document.querySelectorAll("[data-type]")].map((type) => type.textContent)).toEqual(["PDF", "PowerPoint", "Excel"]);
   fireEvent.click(screen.getByRole("radio", { name: "Excel" }));
   expect(nameNow()).toBe("Collier - nodes");
   await press();
@@ -85,4 +91,39 @@ it("saves nothing when the PDF could not be made, shows why, and can try again",
   expect(saveToOneDrive).not.toHaveBeenCalled();
   await press();
   await waitFor(() => expect(saveToOneDrive).toHaveBeenCalled());
+});
+
+// KAL-1076: the save window gives Export PDF's own choices, as Survey's does.
+it("saves the pages picked, and the name says which", async () => {
+  exportWalk.mockResolvedValue(built());
+  saveToOneDrive.mockResolvedValue({ name: "Collier-p3.pdf", webUrl: null });
+  show();
+  expect(screen.getByText("All pages, editable marks")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Change pages" }));
+  fireEvent.click(screen.getByRole("radio", { name: "This page (3)" }));
+  expect(screen.getByText("1 page, editable marks")).toBeTruthy();
+  expect(nameNow()).toBe("Collier-annotated-p3");
+  fireEvent.click(screen.getByRole("radio", { name: /^Plain/ }));
+  expect(nameNow()).toBe("Collier-p3");
+  await press();
+  await waitFor(() => expect(saveToOneDrive).toHaveBeenCalled());
+  expect(exportWalk).toHaveBeenCalledWith("save", { marks: "plain", pages: [3] });
+});
+
+it("saves nothing while the pages typed are not pages of the walk", async () => {
+  show();
+  fireEvent.click(screen.getByRole("button", { name: "Change pages" }));
+  fireEvent.click(screen.getByRole("radio", { name: "Choose pages" }));
+  fireEvent.change(screen.getByLabelText("Pages to export"), { target: { value: "2-9" } });
+  expect(screen.getByText("No pages picked, editable marks")).toBeTruthy();
+  await press();
+  expect((await screen.findByRole("alert")).textContent).toBe("This PDF has pages 1 to 3.");
+  expect(exportWalk).not.toHaveBeenCalled();
+});
+
+it("says what goes in the Excel file, with nothing to change", () => {
+  show();
+  fireEvent.click(screen.getByRole("radio", { name: "Excel" }));
+  expect(screen.getByText("All Nodes")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Change pages" })).toBeNull();
 });
