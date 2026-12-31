@@ -545,7 +545,7 @@ function SizeCard({
 
 /**
  * The size card's slider, as Survey's (src/components/AnnotationSizeControl.jsx
- * SizeSlider): a wedge filled to the thumb, on Survey's size scale (the vendored
+ * SizeSlider): one even height, filled to the thumb, on Survey's size scale (the vendored
  * annotationSize.js), so thin widths get most of the track. The field follows
  * the thumb; letting go sets the width once, so a drag is one change.
  */
@@ -639,12 +639,6 @@ function SizeSlider({
       onLostPointerCapture={end}
     >
       <span className="size-card__track" style={{ "--size-slider-at": at } as CSSProperties}>
-        <svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
-          <path className="size-card__wedge" d="M0 5.3 L100 0 L100 12 L0 6.7 Z" />
-        </svg>
-        <svg className="size-card__wedge-fill" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 5.3 L100 0 L100 12 L0 6.7 Z" />
-        </svg>
         {fraction !== null && <span className="size-card__thumb" style={{ left: at }} />}
       </span>
     </div>
