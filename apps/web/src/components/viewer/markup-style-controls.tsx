@@ -46,7 +46,7 @@ import { PhoneSheet } from "@/components/phone-sheet";
 import { usePhoneWidth } from "./use-phone-width";
 
 // Survey's parts are plain JavaScript; these are the props Walkthru passes.
-const CompactColorPicker = CompactColorPickerJs as unknown as ComponentType<{
+export const CompactColorPicker = CompactColorPickerJs as unknown as ComponentType<{
   color: string;
   opacity: number;
   onChange: (hex: string, alpha: number, meta?: { phase: "preview" | "commit" }) => void;

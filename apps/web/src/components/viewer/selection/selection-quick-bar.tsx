@@ -29,7 +29,8 @@ import { importedLineLabels, type ImportedLineStyle } from "@/lib/imported-shape
 import { createPortal } from "react-dom";
 import { useWheelThrough } from "@/lib/wheel-through";
 import { watchLightPopover } from "@/vendor/survey-viewer/src/components/dismissRules";
-import { ColourCluster, EndingsCard, LineEndsSample, PillChevron, QuickColourDots, type ColourChange, type ColourChangeMeta } from "../markup-style-controls";
+import { ColourCluster, EndingsCard, LineEndsSample, PillChevron, type ColourChange, type ColourChangeMeta } from "../markup-style-controls";
+import { ColourDots } from "../colour-pick";
 import { MaskedToolIcon } from "../masked-tool-icon";
 import { usePropertiesPanelOpen } from "../properties-panel/properties-panel-store";
 import { FILL_QUICK_COLOURS, FILL_QUICK_COLOUR_NAMES } from "@/vendor/survey-viewer/src/utils/quickStylePresets";
@@ -853,11 +854,12 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
               {shownCard === "Text color" && style?.mark.text ? (
                 <div className="selection-quick-bar__fill-row">
                   {/* The fill's colours: white words read on a dark fill. */}
-                  <QuickColourDots
+                  <ColourDots
                     value={style.mark.text.color}
+                    title="Text color"
                     colours={FILL_QUICK_COLOURS}
                     names={FILL_QUICK_COLOUR_NAMES}
-                    onPick={(hex: string) => style.onStyle({ textColor: hex.toLowerCase() })}
+                    onPick={(hex) => style.onStyle({ textColor: hex.toLowerCase() })}
                   />
                 </div>
               ) : null}
@@ -941,11 +943,12 @@ function FillCard<S extends ImportedLineStyle>({ mark, onStyle }: CardProps<S>) 
         data-tip-side="below"
         onClick={() => onStyle({ fillColor: "none" })}
       />
-      <QuickColourDots
+      <ColourDots
         value={none || mark.mixed?.fill ? null : (mark.fillColor ?? null)}
+        title="Fill color"
         colours={FILL_QUICK_COLOURS}
         names={FILL_QUICK_COLOUR_NAMES}
-        onPick={(hex: string) =>
+        onPick={(hex) =>
           onStyle({ fillColor: hex.toLowerCase(), fillOpacity: noFill(mark) ? 1 : mark.fillOpacity ?? 1 })
         }
       />
