@@ -139,6 +139,7 @@ import { deviceCanHover } from "@/vendor/survey-viewer/src/utils/panTextSelect.j
 import { liveDragPaint, useTextHighlightMode } from "@/vendor/survey-viewer/src/hooks/useTextHighlightMode.js";
 import { AREA_REDACT_MIN_PX, AreaRedactBox } from "../insert-tools/area-redact-box";
 import { linkRequests, redactionRequests } from "../insert-tools/insert-requests";
+import { useRedactionAsks } from "../insert-tools/use-redaction-asks";
 import { MarkLinks } from "../insert-tools/mark-links";
 import { isTextLink } from "@/lib/link-marks";
 import { LinkBox, linkPreviewLook } from "../insert-tools/link-box";
@@ -1273,15 +1274,27 @@ export function StrokeLayer({
   const justDrawnRef = useRef<{ tool: string; id: string } | null>(null);
   const finishDrawnMark = useCallback(
     (stroke: LiveStroke) => {
-      if (!picksWhenDrawn(activeTool)) return handleStrokeFinalized(stroke);
       const shown: string[] = [];
+      const box = stroke.shapeStroke?.textMarkup;
+      if (box?.kind === "redact" && walkthroughId) {
+        const save = handleStrokeFinalized(stroke, { onShown: (id) => shown.push(id) });
+        const id = shown[0] && savedMarkId(shown[0]);
+        if (id) redactionRequests.send({ walkthroughId, newBoxId: id, marks: [{ id, pageKey: stroke.pageKey, rects: box.quads.map(rectFromQuad) }] });
+        return save;
+      }
+      if (!picksWhenDrawn(activeTool)) return handleStrokeFinalized(stroke);
       const save = handleStrokeFinalized(stroke, { onShown: (id) => shown.push(id) });
       if (shown[0]) justDrawnRef.current = { tool: activeTool, id: shown[0].replace(/^optimistic-/, "") };
       void pickNewMarksRef.current?.(shown, [save]);
       return save;
     },
-    [activeTool, handleStrokeFinalized],
+    [activeTool, handleStrokeFinalized, walkthroughId],
   );
+  const removeBox = useCallback(
+    (annotation: AnnotationRecord) => void handlePartialErase([{ annotation, stroke: null }]),
+    [handlePartialErase],
+  );
+  useRedactionAsks({ walkthroughId, isActive: isFrontViewer, shownByPage, loadAll: loadAllAnnotations, remove: removeBox });
   // While that shape is still the pick, a change to its tool's colour, width
   // and the rest is a change to the shape too.
   const toolStyle = styleForTool(strokeStyles, activeTool);
@@ -5411,8 +5424,7 @@ function PageStrokeOverlay({
             }];
             const [{ left, top, right, bottom }] = rects;
             if ((right - left) * pageRect.w < AREA_REDACT_MIN_PX || (bottom - top) * pageRect.h < AREA_REDACT_MIN_PX) return null;
-            // The mark is saved, then the card asks whether to cut it out.
-            if (walkthroughId) redactionRequests.send({ walkthroughId, marks: [{ id: crypto.randomUUID(), pageKey, rects }] });
+            // The mark is saved, then the card asks whether to cut it out (finishDrawnMark).
             const mark = textHighlightStroke({ text: "", rects }, REDACTION_OUTLINE.color, "redact");
             return { ...stroke, points: mark.points, shapeStroke: mark };
           }
