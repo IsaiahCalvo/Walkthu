@@ -16,6 +16,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ExpoLinking from "expo-linking";
 import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
@@ -32,10 +33,23 @@ import {
 import { HomeIcon } from "@/components/homeIcons";
 import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
-import { kalvoeSignInStart, MOBILE_OAUTH_PROVIDERS, parseAuthCallback, type MobileOAuthProvider } from "./oauthCallback";
+import {
+  askForSignedAnswer, kalvoeSignInStart, MOBILE_OAUTH_PROVIDERS, parseAuthCallback,
+  type AuthCallback, type MobileOAuthProvider, type SignedAnswerRequest,
+} from "./oauthCallback";
 
 // walkthrough://auth-callback in the installed app, exp://…/--/auth-callback in Expo Go.
 const AUTH_CALLBACK = ExpoLinking.createURL("auth-callback");
+
+// The sign-in the app asked for, until its signed answer comes back. On the
+// phone's disk, as the code's own secret is: Android can end the app while the
+// person is on Google's page.
+const ASKED_KEY = "kalvoe.sign-in.asked";
+async function takeAsked(): Promise<SignedAnswerRequest | null> {
+  const kept = await AsyncStorage.getItem(ASKED_KEY);
+  await AsyncStorage.removeItem(ASKED_KEY);
+  return kept ? JSON.parse(kept) as SignedAnswerRequest : null;
+}
 
 /** True for a link that brings back a sign-in's answer: this screen takes it. */
 export function isSignInAnswer(url: string | null): boolean {
@@ -63,7 +77,7 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
   }, []);
 
   // The in-app browser and the link listener can both hand back the same code.
-  const usedCodes = useRef(new Set<string>());
+  const answers = useRef(new Map<string, Promise<"older" | void>>());
   const wide = useWindowDimensions().width >= 768;
   const reduceMotion = useReduceMotion();
   const enter = useRef(new Animated.Value(0)).current;
@@ -149,19 +163,42 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
     }
   }
 
-  async function finish(url: string | null) {
+  /** Answers "older" when the server refused a signed answer: the sheet then asks for a code. */
+  async function finish(url: string | null): Promise<"older" | void> {
     const answer = parseAuthCallback(url, AUTH_CALLBACK);
     if (!answer) return;
     if (answer.kind === "error") {
       fail(`Sign-in failed: ${answer.message}`);
       return;
     }
-    if (usedCodes.current.has(answer.code)) return;
-    usedCodes.current.add(answer.code);
+    // Android brings one answer twice: from the sheet and as a link.
+    const once = answer.kind === "code" ? answer.code : answer.token;
+    const running = answers.current.get(once) ?? takeAnswer(answer);
+    answers.current.set(once, running);
+    return running;
+  }
+
+  async function takeAnswer(answer: Extract<AuthCallback, { kind: "code" | "signed" }>): Promise<"older" | void> {
     setPending("finishing");
     try {
-      const { error } = await supabase.auth.exchangeCodeForSession(answer.code);
-      if (error) fail(error.message);
+      if (answer.kind === "code") {
+        const { error } = await supabase.auth.exchangeCodeForSession(answer.code);
+        if (error) fail(error.message);
+        return;
+      }
+      const request = await takeAsked();
+      // An old link, long after its sign-in ended.
+      if (!request) return;
+      if (answer.state !== request.state) {
+        fail("Sign-in did not come back to Walkthru. Try again.");
+        return;
+      }
+      const { error } = await supabase.auth.signInWithIdToken({
+        provider: request.provider, token: answer.token, nonce: request.nonce,
+      });
+      if (!error) return;
+      console.warn("The server refused the signed answer", error.message);
+      return "older";
     } catch {
       fail("Sign-in failed. Check your connection and start sign-in again.");
     } finally {
@@ -171,7 +208,10 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
 
   useEffect(() => {
     // A return link can also arrive from outside the in-app browser.
-    void Linking.getInitialURL().then((url) => finish(url ?? null)).catch(() => setPending(null));
+    void Linking.getInitialURL().then((url) => finish(url ?? null)).then((next) => {
+      // No sheet is open to ask again.
+      if (next === "older") fail("Sign-in failed. Try again.");
+    }).catch(() => setPending(null));
     const subscription = Linking.addEventListener("url", (event) => void finish(event.url));
     return () => subscription.remove();
   }, []);
@@ -215,7 +255,7 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
     }
   }
 
-  async function signInWith(provider: MobileOAuthProvider | "company") {
+  async function signInWith(provider: MobileOAuthProvider | "company", olderWay = false) {
     if (pending) return;
     const domain = provider === "company" ? companyDomainFrom(work) : "";
     if (provider === "company" && !domain) {
@@ -244,13 +284,21 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
         else fail(error?.message ?? "Sign-in failed. Could not open the sign-in page.");
         return;
       }
-      const result = await WebBrowser.openAuthSessionAsync(kalvoeSignInStart(data.url), AUTH_CALLBACK);
+      let start = kalvoeSignInStart(data.url);
+      if (provider !== "company" && !olderWay) {
+        const request: SignedAnswerRequest = { provider, state: Crypto.randomUUID(), nonce: Crypto.randomUUID() };
+        await AsyncStorage.setItem(ASKED_KEY, JSON.stringify(request));
+        start = askForSignedAnswer(
+          data.url, request.state, await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, request.nonce),
+        );
+      }
+      const result = await WebBrowser.openAuthSessionAsync(start, AUTH_CALLBACK);
       if (result.type === "success") {
         if (!parseAuthCallback(result.url, AUTH_CALLBACK)) {
           fail("Sign-in failed. The sign-in page did not return a code. Try again.");
           return;
         }
-        await finish(result.url);
+        if (await finish(result.url) === "older") await signInWith(provider, true);
       }
     } catch {
       fail("Could not open or complete sign-in. Check your connection and try again.");

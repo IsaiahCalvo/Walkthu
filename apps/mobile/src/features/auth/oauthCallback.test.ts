@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kalvoeSignInStart, MOBILE_AUTH_CALLBACK, parseAuthCallback } from "./oauthCallback";
+import { askForSignedAnswer, kalvoeSignInStart, MOBILE_AUTH_CALLBACK, parseAuthCallback } from "./oauthCallback";
 
 describe("parseAuthCallback", () => {
   it("reads the one-time code", () => {
@@ -37,4 +37,14 @@ it("starts Google and Microsoft on accounts.kalvoe.com, so the phone's question 
   for (const other of [`http://127.0.0.1:54321${rest}`, `https://other.supabase.co${rest}`, "https://sso.example/start"]) {
     expect(kalvoeSignInStart(other)).toBe(other);
   }
+});
+
+it("asks accounts.kalvoe.com for the signed answer and reads it (KAL-1075)", () => {
+  const rest = "/auth/v1/authorize?provider=google&redirect_to=walkthrough%3A%2F%2Fauth-callback";
+  expect(askForSignedAnswer(`https://cvamwtpsuvxvjdnotbeg.supabase.co${rest}`, "s1", "h1"))
+    .toBe(`https://accounts.kalvoe.com${rest}&app_state=s1&app_nonce=h1`);
+  const local = `http://127.0.0.1:54321${rest}`;
+  expect(askForSignedAnswer(local, "s1", "h1")).toBe(local);
+  expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}?id_token=a.b.c&state=s1`))
+    .toEqual({ kind: "signed", token: "a.b.c", state: "s1" });
 });

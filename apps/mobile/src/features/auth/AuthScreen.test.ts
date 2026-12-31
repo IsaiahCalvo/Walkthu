@@ -18,5 +18,6 @@ it("opens Google and Microsoft in the sign-in sheet, always with the account cho
   expect(call).toContain("redirectTo: AUTH_CALLBACK");
   expect(call).toContain("skipBrowserRedirect: true");
   expect(call).toContain('queryParams: { prompt: "select_account" }');
-  expect(source).toMatch(/WebBrowser\.openAuthSessionAsync\(kalvoeSignInStart\(data\.url\), AUTH_CALLBACK\)/);
+  expect(source).toMatch(/let start = kalvoeSignInStart\(data\.url\);/);
+  expect(source).toMatch(/WebBrowser\.openAuthSessionAsync\(start, AUTH_CALLBACK\)/);
 });
