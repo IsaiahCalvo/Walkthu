@@ -25,7 +25,7 @@ export type FileBrowserOptions<File = unknown> = FileSource<File> & {
   open: (file: File, ask: Ask) => Promise<unknown>;
   connect: (drive: string, ask: { signal: AbortSignal }) => Promise<boolean | void>;
   connectHelp?: (host: HTMLElement, drive: string) => void | (() => void);
-  drives: Record<string, { company: string; name: string }>;
+  drives: Record<string, { company: string; name: string; hint?: string }>;
   kinds: string;
   kindWords: Record<string, string>;
   icons: Record<string, string>;

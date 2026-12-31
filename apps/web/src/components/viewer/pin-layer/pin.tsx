@@ -513,8 +513,11 @@ function PinComponent({
         }
         activatePin();
       }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      // A finger's tap enters and never leaves: the Node stayed grown.
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "touch") setIsHovered(true);
+      }}
+      onPointerLeave={() => setIsHovered(false)}
       className={`${PIN_CIRCLE_CLASS} ${dragClass}`.trim()}
       style={circleStyle}
     >

@@ -10,7 +10,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { EASE_OUT, MOTION_MS, TOAST_DURATION_MS, prefersReducedMotion, type ToastKind } from "@/lib/motion";
+import { besideSidePanels, inFrontTab, viewerBounds } from "@/lib/keep-on-screen";
+import { glideByAdding } from "@/lib/layout-glide";
 import { isPhoneLayout } from "@/lib/phone-layout";
+import { toastShift } from "@/vendor/survey-home/toastShift.js";
 import { useExitPresence } from "./viewer/use-exit-presence";
 import { TOAST_SPOT } from "./toast-look";
 
@@ -31,6 +34,8 @@ import { TOAST_SPOT } from "./toast-look";
  *    stays 3s, a warning or an error 9s, and the mouse over a toast, focus
  *    in it or a finger held on it pauses it. A caller passes its kind and
  *    what to do when the time is up;
+ *  - in a small window the stack moves aside for an open side panel, and
+ *    glides with one that opens or closes (Survey utils/toastShift.js);
  *  - on a phone the stack hangs from the top, just under the top bar, so the
  *    bottom bars, an open sheet and the keyboard can never cover it (Survey
  *    styles.css, PHONE TOASTS). It drops in from above;
@@ -111,6 +116,48 @@ export function placeToastStack(host: HTMLElement, doc: Document = host.ownerDoc
   else host.style.removeProperty("--toast-chrome-bottom");
 }
 
+/** In a small window the middle lies partly over an open side panel, and a
+ * notice that stays covered the panel's rows: how far the stack moves aside. */
+export function placeBesidePanels(host: HTMLElement, glide = false, doc: Document = host.ownerDocument) {
+  const view = doc.defaultView;
+  if (!view) return;
+  const viewer = isPhoneLayout(view)
+    ? undefined
+    : Array.from(doc.querySelectorAll<HTMLElement>('[data-testid="viewer-viewport"]'))
+        .find((node) => inFrontTab(node) && node.getClientRects().length > 0);
+  let shift = 0;
+  if (viewer) {
+    const { left, right } = besideSidePanels(viewerBounds(viewer), 0);
+    const width = Math.max(0, ...Array.from(host.children, (row) => (row as HTMLElement).offsetWidth));
+    shift = toastShift({ width, window: view.innerWidth, left, right: view.innerWidth - right });
+  }
+  const before = parseFloat(host.style.translate) || 0;
+  if (shift === before) return;
+  if (shift) host.style.translate = `${shift}px`;
+  else host.style.removeProperty("translate");
+  if (glide) glideByAdding(host, before - shift, 0, MOTION_MS.panel);
+}
+
+/** Keeps the stack beside the side panels while a toast is up. */
+function watchPanels(host: HTMLElement): () => void {
+  let frame = 0;
+  const again = () => {
+    frame ||= requestAnimationFrame(() => {
+      frame = 0;
+      placeBesidePanels(host, true);
+    });
+  };
+  const panels = typeof MutationObserver === "function" ? new MutationObserver(again) : null;
+  panels?.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-viewer-occluder"] });
+  const room = typeof ResizeObserver === "function" ? new ResizeObserver(again) : null;
+  document.querySelectorAll('[data-testid="viewer-viewport"]').forEach((node) => room?.observe(node));
+  return () => {
+    cancelAnimationFrame(frame);
+    panels?.disconnect();
+    room?.disconnect();
+  };
+}
+
 /** The one stack on the page (and a phone's second, at its foot), made on first use. */
 export function toastStack(foot = false): HTMLElement {
   const made = foot ? footStack : stack;
@@ -134,7 +181,9 @@ export function toastStack(foot = false): HTMLElement {
   // A turned phone, a window made narrow or wide: the bars move, so does it.
   const view = host.ownerDocument.defaultView;
   view?.addEventListener("resize", () => {
-    if (host.isConnected) placeToastStack(host);
+    if (!host.isConnected) return;
+    placeToastStack(host);
+    placeBesidePanels(host);
   });
   return host;
 }
@@ -224,6 +273,11 @@ export function StackedToast({
   useLayoutEffect(() => {
     if (show && host) placeToastStack(host);
   }, [show, host]);
+  useLayoutEffect(() => {
+    if (!shown || !host) return;
+    placeBesidePanels(host);
+    return watchPanels(host);
+  }, [shown, host]);
   if (!shown || !host) return null;
   const card = cloneElement(show ? children : held.current, {
     // On a phone the stack hangs from the top bar, so a toast drops in.
