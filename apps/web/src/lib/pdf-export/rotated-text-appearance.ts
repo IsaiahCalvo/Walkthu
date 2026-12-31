@@ -15,6 +15,7 @@ import {
 import { pdfNumberToken as n } from "./appearance-stream";
 import { unicodeTextImage, verticalPad } from "./unicode-text-appearance";
 import { layoutMultilineTextFast } from "./multiline-text-layout";
+import { linePieces } from "@/vendor/survey-viewer/src/utils/linePieces";
 import { dashCap, lineDash } from "@/lib/line-dash";
 import { textBoxFrame, textBoxPaddingPx, textFont } from "@/lib/text-format";
 import {
@@ -95,11 +96,10 @@ function breakOverlongWordsForPdfFont(
   return value
     .split(/\r?\n/)
     .map((paragraph) =>
-      paragraph
-        .split(/(\s+)/)
-        .map((token) => {
-          if (!token || /^\s+$/.test(token)) return token;
-          if (font.widthOfTextAtSize(token, fontSize) <= maxW) return token;
+      linePieces(paragraph)
+        .map((part) => {
+          const token = part.trimEnd();
+          if (font.widthOfTextAtSize(token, fontSize) <= maxW) return part;
           const chunks: string[] = [];
           let piece = "";
           for (const ch of token) {
@@ -111,7 +111,7 @@ function breakOverlongWordsForPdfFont(
             }
           }
           if (piece) chunks.push(piece);
-          return chunks.join("\n");
+          return chunks.join("\n") + part.slice(token.length);
         })
         .join(""),
     )

@@ -1,4 +1,5 @@
 import { TextAlignment, type PDFFont, type PDFHexString } from "pdf-lib";
+import { linePieces } from "@/vendor/survey-viewer/src/utils/linePieces";
 import { tabbedParts, tabbedWidth } from "../text-tabs";
 
 export type MultilineTextLine = {
@@ -18,25 +19,37 @@ export type MultilineTextLayout = {
 
 type Bounds = { x: number; y: number; width: number; height: number };
 
+/** Every place a line of `paragraph` may end: before a space, after a hyphen, between Chinese letters. */
+function lineEnds(paragraph: string): number[] {
+  const ends = new Set<number>([paragraph.length]);
+  for (let index = 1; index < paragraph.length; index++) if (/\s/.test(paragraph[index]!)) ends.add(index);
+  let at = 0;
+  for (const piece of linePieces(paragraph)) if (/\S$/.test(piece)) ends.add(at += piece.length); else at += piece.length;
+  return [...ends].sort((a, b) => a - b);
+}
+
 /**
- * The longest start of `input` that ends before a whitespace character (or is
- * all of it) and is narrower than `maxWidth`. pdf-lib's own splitter tries the
- * whole remaining text first and measures and encodes it again for every word
- * it drops, which grows with the cube of the text length: a 4,000-character
- * Text box took about 10 seconds per call, so its PDF timed out (Walkthru #721).
+ * The longest start of `input` (its paragraph from `from` on) that ends at one
+ * of `ends` and is narrower than `maxWidth`, or all of it. pdf-lib's own
+ * splitter tries the whole remaining text first and measures and encodes it
+ * again for every word it drops, which grows with the cube of the text length:
+ * a 4,000-character Text box took about 10 seconds per call, so its PDF timed out (Walkthru #721).
  * This walks the break points forward and measures each candidate once.
  */
 function splitOutLine(
   input: string,
+  from: number,
+  ends: readonly number[],
   maxWidth: number,
   font: PDFFont,
   fontSize: number,
 ): { line: string; remainder: string | undefined } {
   const measure = (part: string) => font.widthOfTextAtSize(part, fontSize);
   let fitEnd = 0;
-  for (let index = 1; index <= input.length; index++) {
-    if (index < input.length && !/\s/.test(input[index]!)) continue;
-    if (tabbedWidth(input.substring(0, index), measure) >= maxWidth) break;
+  for (const end of ends) {
+    const index = end - from;
+    if (index <= 0) continue;
+    if (index > input.length || tabbedWidth(input.substring(0, index), measure) >= maxWidth) break;
     fitEnd = index;
   }
   if (fitEnd === 0) return { line: input, remainder: undefined };
@@ -45,7 +58,7 @@ function splitOutLine(
 
 /**
  * Lays out text the way pdf-lib's `layoutMultilineText` does with a fixed font
- * size (same breaks, positions and line height), in time that grows with the
+ * size (same positions and line height; the breaks are the browser's), in time that grows with the
  * text's length instead of its cube. A tab goes to its stop, as on the page.
  */
 export function layoutMultilineTextFast(
@@ -64,9 +77,11 @@ export function layoutMultilineTextFast(
   const lines: MultilineTextLine[] = [];
   let y = bounds.y + bounds.height;
   for (const paragraph of paragraphs) {
+    const ends = lineEnds(paragraph);
+    let from = 0;
     let remaining: string | undefined = paragraph;
     while (remaining !== undefined) {
-      const { line, remainder } = splitOutLine(remaining, bounds.width, font, fontSize);
+      const { line, remainder } = splitOutLine(remaining, from, ends, bounds.width, font, fontSize);
       const { parts, width } = tabbedParts(line, (part) => font.widthOfTextAtSize(part, fontSize));
       const x =
         alignment === TextAlignment.Center
@@ -83,6 +98,7 @@ export function layoutMultilineTextFast(
         x,
         y: y + lift,
       });
+      from += line.length + (remainder ? remainder.length - remainder.trimStart().length : 0);
       remaining = remainder?.trim();
     }
   }

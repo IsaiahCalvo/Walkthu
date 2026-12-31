@@ -8,6 +8,7 @@ import {
   type PDFDocument,
   type PDFPage,
 } from "pdf-lib";
+import { browserLines } from "../text-lines";
 import { PdfExportError, throwIfPdfExportAborted } from "./errors";
 import { measureStandardPdfText } from "./node-label-layout";
 import { PDF_EXPORT_LIMITS } from "./limits";
@@ -36,31 +37,8 @@ const PHOTO_WIDTH = (TEXT_WIDTH - PHOTO_GAP) / 2;
 const PHOTO_MAX_HEIGHT = 200;
 const PHOTO_TOP_GAP = 4;
 
-function* wrapLines(value: string, measure: (line: string) => number) {
-  for (const paragraph of value.split(/\r\n|\r|\n/)) {
-    let line = "";
-    for (const word of paragraph.replace(/\t/g, " ").match(/\S+\s*|\s+/g) ?? []) {
-      if (measure(line + word.trimEnd()) <= TEXT_WIDTH) {
-        line += word;
-        continue;
-      }
-      if (line.trimEnd()) yield line.trimEnd();
-      line = "";
-      if (measure(word.trimEnd()) <= TEXT_WIDTH) {
-        line = word.trimStart();
-        continue;
-      }
-      for (const char of word.trimStart()) {
-        if (line && measure(line + char) > TEXT_WIDTH) {
-          yield line;
-          line = "";
-        }
-        line += char;
-      }
-    }
-    yield line.trimEnd();
-  }
-}
+const wrapLines = (value: string, measure: (line: string) => number) =>
+  browserLines(value.replace(/\t/g, " "), TEXT_WIDTH, measure).map((line) => line.trimEnd());
 
 export async function appendNodeNotes(
   doc: PDFDocument,
@@ -120,7 +98,7 @@ export async function appendNodeNotes(
   }
 
   const heightOf = (value: string, heading: boolean) =>
-    [...wrapLines(value, lineMeasure(heading))].length * LINE_HEIGHT;
+    wrapLines(value, lineMeasure(heading)).length * LINE_HEIGHT;
 
   function printLines(value: string, heading: boolean) {
     const size = heading ? 12 : 10;

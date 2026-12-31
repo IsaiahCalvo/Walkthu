@@ -1,3 +1,4 @@
+import { browserLines } from "../text-lines";
 import { tabbedParts, tabbedWidth } from "../text-tabs";
 import type { PDFDocument, PDFRef } from "pdf-lib";
 import type { ExportText } from "./export-annotation";
@@ -186,24 +187,7 @@ export function unicodeTextImage(
   paint.fillStyle = a.color;
   const available = Math.max(1, w - 2 * pad);
   const widthOf = (text: string) => tabbedWidth(text, (part) => paint.measureText(part).width);
-  const lines: string[] = [];
-  for (const paragraph of a.value.split(/\r?\n/)) {
-    let line = "";
-    for (const word of paragraph.match(/\S+\s*|\s+/gu) ?? []) {
-      if (line && widthOf(line + word.trimEnd()) > available) {
-        lines.push(line.trimEnd());
-        line = "";
-      }
-      for (const char of word) {
-        if (line && widthOf(line + char) > available) {
-          lines.push(line.trimEnd());
-          line = "";
-        }
-        line += char;
-      }
-    }
-    lines.push(line.trimEnd());
-  }
+  const lines = browserLines(a.value, available, widthOf).map((line) => line.trimEnd());
   const step = size * (a.lineHeight ?? 1.25),
     padY = verticalPad(a, pad),
     slack = Math.max(0, h - padY * 2 - lines.length * step);
