@@ -18,6 +18,7 @@ const MARKS = [
   { id: "words", subtype: "Highlight", rect: [72, 200, 172, 220] },
   { id: "note", subtype: "Text", rect: [300, 72, 320, 92] },
   { id: "field", subtype: "Widget", rect: [72, 300, 222, 330] },
+  { id: "seal", subtype: "Widget", fieldType: "Sig", hasAppearance: true, rect: [400, 600, 500, 650] },
   { id: "outside", subtype: "Link", rect: [72, 400, 172, 420], url: "https://example.com/spec" },
   { id: "inside", subtype: "Link", rect: [272, 400, 372, 420], dest: [SECOND_PAGE, { name: "Fit" }] },
 ];
@@ -110,6 +111,8 @@ describe("what came with the PDF, on the engine's pages", () => {
       expect(document.querySelector('[data-pdf-fixed-mark="Widget"]')).not.toBeNull();
       expect(document.querySelector('[data-pdf-highlight="words"]')).not.toBeNull();
     });
+    // The seal comes with the page's own picture, so it is not drawn over it too.
+    expect(document.querySelectorAll('[data-pdf-fixed-mark="Widget"]')).toHaveLength(1);
     // Points to box px, from the top: 792 - 330 = 462 pt.
     const field = document.querySelector<HTMLElement>('[data-pdf-fixed-mark="Widget"]')!;
     expect([field.style.left, field.style.top, field.style.width]).toEqual(["96px", "616px", "200px"]);

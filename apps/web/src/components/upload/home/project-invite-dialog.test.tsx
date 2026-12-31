@@ -56,6 +56,14 @@ it("reads Excel's Unicode Text, parted by tabs, two bytes a letter", async () =>
   expect(await screen.findByRole("button", { name: "Send 2 invites" })).toBeTruthy();
 });
 
+it("reads a list from Excel in Europe: sep=; first, and one byte for a letter with an accent", async () => {
+  const words = "sep=;\r\nEmail;Role;Note\r\nana@example.com;Viewer;Caf\u00E9\r\n";
+  const file = new File([Uint8Array.from([...words].map((letter) => letter.charCodeAt(0)))], "team.csv", { type: "text/csv" });
+  fireEvent.change(screen.getByLabelText("CSV file of people to invite"), { target: { files: [file] } });
+  expect(await screen.findByRole("button", { name: "Send 1 invite" })).toBeTruthy();
+  expect(screen.getByTestId("invite-csv").textContent).not.toContain("sep");
+});
+
 it("on the Free plan, gives the way to a plan beside the words", () => {
   cleanup();
   render(<ProjectInviteDialog context={context} canInvite={false} onChanged={() => {}} onClose={() => {}} />);

@@ -4,6 +4,8 @@
    ProjectItemsPanel.jsx; the tables are migration
    20261110172000_project_items.sql. */
 
+import { daysApart } from '../utils/dateWords.js';
+import { localDay } from '../utils/localDay.js';
 import { searchKey } from '../utils/searchText.js';
 
 export const ITEM_KINDS = Object.freeze({
@@ -55,14 +57,7 @@ export function itemCode(kind, number) {
   return Number(number) > 0 ? `${prefix}-${Number(number)}` : `${prefix}-new`;
 }
 
-/* Today as YYYY-MM-DD in the device's own time zone (due dates are plain
-   dates, not moments). */
-export function localDay(now = new Date()) {
-  const d = now instanceof Date ? now : new Date(now);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
+export { localDay };
 
 function parseYmd(value) {
   if (typeof value !== 'string') return null;
@@ -381,8 +376,8 @@ export function timeAgo(iso, now = Date.now()) {
   if (mins < 60) return `${mins} ${mins === 1 ? 'min' : 'mins'} ago`;
   const hours = Math.floor(mins / 60);
   if (hours < 24) return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
-  const days = Math.floor(hours / 24);
-  if (days === 1) return 'Yesterday';
+  const days = daysApart(at, now);
+  if (days <= 1) return 'Yesterday';
   if (days < 7) return `${days} days ago`;
   return formatDue(localDay(new Date(at)), localDay(new Date(now)));
 }

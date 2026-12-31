@@ -282,7 +282,9 @@ export async function buildAccountExportZips<K extends ExportZipOutput = "uint8a
 }
 
 export function accountExportFileName(now = new Date(), part = 0) {
-  const day = now.toISOString().slice(0, 10);
+  // The person's own day: in New York the UTC one is tomorrow's after 7 pm.
+  const two = (value: number) => String(value).padStart(2, "0");
+  const day = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
   return part ? `Walkthru data ${day} part ${part + 1}.zip` : `Walkthru data ${day}.zip`;
 }
 

@@ -129,7 +129,8 @@ export function rowCells(row: AppSheetRow): string[] {
 /**
  * Reads the workbook's rows (header row first) into rows by header name. A
  * column someone moved is still found by its header; a header Walkthru does
- * not know is ignored. Null when the Walkthru id column is gone.
+ * not know is ignored, and so is a cell read as null (its formula failed), so
+ * Walkthru's value stays. Null when the Walkthru id column is gone.
  */
 export function readSheetRows(table: unknown[][]): ReadSheetRow[] | null {
   const header = (table[0] ?? []).map(cleanCell);
@@ -145,7 +146,7 @@ export function readSheetRows(table: unknown[][]): ReadSheetRow[] | null {
     const raw = (line ?? []).map(cleanCell);
     if (!raw.some(Boolean)) continue;
     const cells: Partial<Record<SheetColumn, string>> = {};
-    for (const [column, at] of indexOf) cells[column] = raw[at] ?? "";
+    for (const [column, at] of indexOf) if (line[at] !== null) cells[column] = raw[at] ?? "";
     rows.push({ id: raw[idAt] || null, cells, at: index + 2 });
   }
   return rows;

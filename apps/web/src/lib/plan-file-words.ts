@@ -17,9 +17,11 @@ export const pictureProblem = (error: unknown) =>
   (error as { notHandedOver?: boolean } | null)?.notHandedOver ? PICTURE_NOT_HANDED_OVER : UNREADABLE_PICTURE;
 export const UNREADABLE_EXCEL =
   "Walkthru can’t read that workbook. Open it in Excel, save it again, and try that copy.";
+export const LOCKED_OR_OLD_EXCEL =
+  "That workbook has a password or is the old .xls kind. Save it from Excel as .xlsx with no password, and try that copy.";
 /** Home takes more kinds of file than a walk that is open. */
 export const UNSUPPORTED_AT_HOME =
-  "That file type isn’t supported. Use a PDF, Visio, Excel, photo or Kal Voe job (.kvjob) file.";
+  "That file type isn’t supported. Use a PDF, Visio, Excel (.xlsx), photo or Kal Voe job (.kvjob) file.";
 const NO_PREVIEW = "Couldn’t prepare the PDF preview. Try the file again.";
 
 /** Why a PDF could not be opened. Only an error about the file blames the file. */
