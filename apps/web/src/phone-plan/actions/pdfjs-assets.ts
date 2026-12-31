@@ -7,4 +7,5 @@ export const pdfjsFontOptions = {
   cMapUrl: "",
   cMapPacked: true,
   standardFontDataUrl: "",
+  wasmUrl: "",
 };

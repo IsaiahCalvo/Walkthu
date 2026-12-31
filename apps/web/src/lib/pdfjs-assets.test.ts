@@ -4,13 +4,14 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { pdfjsFontOptions, pdfWorkerUrl } from "./pdfjs-assets";
 
-it("ships PDF.js CID maps and standard fonts on the configured paths", () => {
+it("ships PDF.js CID maps, standard fonts and the JPEG 2000 reader on the configured paths", () => {
   const require = createRequire(import.meta.url);
   const pdfjs = dirname(require.resolve("pdfjs-dist-v5/package.json"));
   expect(pdfjsFontOptions.cMapPacked).toBe(true);
   for (const path of [
     pdfjsFontOptions.cMapUrl + "Adobe-Japan1-0.bcmap",
     pdfjsFontOptions.standardFontDataUrl + "FoxitSerif.pfb",
+    pdfjsFontOptions.wasmUrl + "openjpeg.wasm",
   ]) {
     expect(readFileSync(join(__dirname, "../../public", path)))
       .toEqual(readFileSync(join(pdfjs, path)));
