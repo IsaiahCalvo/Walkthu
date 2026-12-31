@@ -14,6 +14,7 @@ import {
 } from "@/lib/auth-errors";
 import {
   authCallbackUrl,
+  desktopReturn,
   enabledOAuthProviders,
   isOAuthProvider,
   requestOrigin,
@@ -189,7 +190,7 @@ export async function signInWithCompanyAction(formData: FormData) {
         options: {
           // Without redirectTo Supabase sends everyone to the Site URL, which
           // drops Nightly and preview users on the wrong app.
-          redirectTo: authCallbackUrl(
+          redirectTo: desktopReturn(formData) ?? authCallbackUrl(
             requestOrigin(await headers()),
             next === "/" ? undefined : next,
           ),
@@ -412,7 +413,7 @@ export async function signInWithOAuthAction(formData: FormData) {
       supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: authCallbackUrl(
+          redirectTo: desktopReturn(formData) ?? authCallbackUrl(
             requestOrigin(await headers()),
             next === "/" ? undefined : next,
           ),

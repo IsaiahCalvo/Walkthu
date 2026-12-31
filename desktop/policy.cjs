@@ -53,6 +53,23 @@ const browserUserAgent = (agent, appName) => agent
   .filter((part) => !part.startsWith("Electron/") && !part.toLowerCase().startsWith(`${appName.toLowerCase()}/`) && !/-desktop\//i.test(part))
   .join(" ");
 
+/** The page a OneDrive or Google Drive sign-in ends on (public/google-connected.html). */
+const isFinishPage = (url, origin) => isAppUrl(url, origin) && parse(url).pathname === "/google-connected.html";
+
+/** A sign-in page as the person's browser shows it: from Kal Voe's own address (KAL-1059). */
+function browserAddress(url) {
+  const to = parse(url);
+  if (to?.origin !== `https://${WINDOW_HOSTS[0]}` || to.pathname !== "/auth/v1/authorize") return url;
+  return `https://accounts.kalvoe.com${to.pathname}${to.search}`;
+}
+
+/** The app's page `back` with what the sign-in left in `answer`: a code, or why not. */
+function answeredPage(back, answer) {
+  const page = new URL(back);
+  for (const [name, value] of new URL(answer).searchParams) page.searchParams.set(name, value);
+  return page.href;
+}
+
 /** A bundled file for a page address; every page of the app is index.html. */
 function siteFile(url) {
   let path;
@@ -68,4 +85,4 @@ function siteFile(url) {
 /** A size no larger than the screen's free area: a full HD laptop at 200% is 960 by 540 (KAL-1056). */
 const fitScreen = (width, height, area) => ({ width: Math.min(width, area?.width || width), height: Math.min(height, area?.height || height) });
 
-module.exports = { isAppUrl, windowMayShow, newWindow, browserUserAgent, siteFile, fitScreen };
+module.exports = { isAppUrl, windowMayShow, newWindow, browserUserAgent, isFinishPage, browserAddress, answeredPage, siteFile, fitScreen };

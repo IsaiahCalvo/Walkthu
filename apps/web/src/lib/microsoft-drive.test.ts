@@ -104,7 +104,7 @@ describe("microsoft drive", () => {
     open.mockResolvedValue(null);
     expect(await connectDrive(client, "google", { origin: "https://walkthru.kalvoe.com", phone: { returnTo: back, open } })).toMatchObject({ ok: false, error: "Google sign-in was closed. Try again." });
     open.mockResolvedValue(`${back}&result=no_access`);
-    expect(await connectDrive(client, "msgraph", { origin: "https://walkthru.kalvoe.com", phone: { returnTo: back, open } })).toMatchObject({ ok: false, error: "Microsoft sign-in did not finish. Try again." });
+    expect(await connectDrive(client, "msgraph", { origin: "https://walkthru.kalvoe.com", phone: { returnTo: back, open } })).toMatchObject({ ok: false, error: "Microsoft was not connected: Walkthru needs permission to open and save your files." });
   });
 
   it("tells the finish page a refused code was refused, before it removes the code", async () => {

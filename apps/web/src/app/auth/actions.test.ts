@@ -90,6 +90,21 @@ describe("auth actions", () => {
     vi.unstubAllEnvs();
   });
 
+  it("KAL-1078: sends a sign-in from the desktop app back to that computer, and to nowhere else", async () => {
+    const form = new FormData();
+    form.set("provider", "google");
+    form.set("company", "acme.example");
+    vi.stubEnv("AUTH_OAUTH_PROVIDERS", "google");
+    const here = "http://127.0.0.1:50123/0123456789abcdef01234567";
+    for (const [value, to] of [[here, here], ["https://evil.example/", "https://walkthu-nightly.vercel.app/auth/callback"]]) {
+      form.set("desktopReturn", value);
+      await captureRedirect(signInWithOAuthAction(form));
+      expect(signInWithOAuthMock.mock.lastCall?.[0].options.redirectTo).toBe(to);
+      await captureRedirect(signInWithCompanyAction(form));
+      expect(signInWithSSOMock.mock.lastCall?.[0].options.redirectTo).toBe(to);
+    }
+  });
+
   it("passes the human verification token to each password-based auth request", async () => {
     const form = credentials("person@example.com", "Cider-Cloud-62-Mittens!");
     form.set("cf-turnstile-response", "challenge-token");

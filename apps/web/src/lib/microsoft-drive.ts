@@ -7,6 +7,7 @@
 import { TOO_LARGE_FILE } from "@/lib/plan-file-words";
 import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import { rememberDriveSource } from "./drive-source";
+import { desktopDrive } from "./desktop/desktop-app";
 import { nativeShellSignIn } from "./native-shell-window";
 import { openSignInTab } from "./sign-in-tab";
 
@@ -250,16 +251,55 @@ async function connectDriveOnPhone(
   const back = await signIn.open(`${FINISH_ORIGIN}/google-connected.html?provider=${provider}#${start}`);
   if (!back || wasCancelled()) return closed;
   const answer = new URLSearchParams(back.split("#")[0].split("?").slice(1).join("&"));
-  const code = answer.get("code");
+  return claimAnswer(client, provider, { result: answer.get("result"), code: answer.get("code") });
+}
+
+/** The code, or the reason there is none, that came back from a sign-in outside this page. */
+async function claimAnswer(client: FunctionsClient, provider: DriveProvider, { result, code }: { result: string | null; code: string | null }) {
+  const company = companyName(provider);
   if (!code) {
-    if (answer.get("result") === "cancelled") return closed;
-    if (answer.get("result") === "personal") {
-      return { ok: false, error: "That is a personal account. Use the work or school Microsoft account your company gives you." };
+    if (result === "cancelled") return { ok: false, error: `${company} sign-in was closed. Try again.` } as const;
+    if (result === "personal") {
+      return { ok: false, error: "That is a personal account. Use the work or school Microsoft account your company gives you." } as const;
     }
-    return { ok: false, error: `${company} sign-in did not finish. Try again.` };
+    if (result === "no_access") {
+      return { ok: false, error: `${company} was not connected: Walkthru needs permission to open and save your files.` } as const;
+    }
+    return { ok: false, error: `${company} sign-in did not finish. Try again.` } as const;
   }
   const claimed = await driveCall(client, "claim", { provider, code });
-  return isDriveError(claimed) ? { ok: false, error: claimed.error } : { ok: true };
+  return isDriveError(claimed) ? { ok: false, error: claimed.error } as const : { ok: true } as const;
+}
+
+/**
+ * The desktop app opens the consent page in the person's own browser (Google
+ * refuses an app's window) and gives back what its finish page left (KAL-1078).
+ */
+async function connectDriveOnDesktop(
+  client: FunctionsClient,
+  provider: DriveProvider,
+  desktop: NonNullable<ReturnType<typeof desktopDrive>>,
+  wasCancelled: () => boolean,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const company = companyName(provider);
+  const closed = { ok: false, error: `${company} sign-in was closed. Try again.` } as const;
+  const failed = { ok: false, error: `Could not start ${company} sign-in.` } as const;
+  // The person closed the window that asked, so the app stops waiting too.
+  const watch = setInterval(() => { if (wasCancelled()) desktop.cancel(); }, 300);
+  try {
+    const back = await desktop.start();
+    const res = await driveCall<{ url?: string }>(client, "connect", { appOrigin: window.location.origin, provider, client: "desktop", back });
+    if (wasCancelled()) return closed;
+    if (isDriveError(res)) return { ok: false, error: res.error };
+    if (!res.url) return failed;
+    const answer = await desktop.open(res.url);
+    return !answer || wasCancelled() ? closed : await claimAnswer(client, provider, answer);
+  } catch {
+    return failed;
+  } finally {
+    clearInterval(watch);
+    desktop.cancel();
+  }
 }
 
 /** What the finish page said when the sign-in did not work out, or null. */
@@ -293,9 +333,11 @@ export async function connectDrive(
     now = () => Date.now(),
     cancelled: wasCancelled = (): boolean => false,
     phone = nativeShellSignIn(),
+    desktop = desktopDrive(),
   } = {},
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   if (phone) return connectDriveOnPhone(client, provider, phone, wasCancelled);
+  if (desktop) return connectDriveOnDesktop(client, provider, desktop, wasCancelled);
   const company = companyName(provider);
   const cancelled = { ok: false, error: `${company} sign-in was closed. Try again.` } as const;
   const tab = open ? null : given === undefined ? openSignInTab("Microsoft") : given;
