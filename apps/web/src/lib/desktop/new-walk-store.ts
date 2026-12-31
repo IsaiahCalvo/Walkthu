@@ -27,6 +27,10 @@ export type NewWalk = {
   deleted?: boolean;
   /** Went up from a browser that keeps no walks: plans-cut-short.ts ends it. */
   inBrowser?: boolean;
+  /** A plan for a walk that was there already (`ids.walkthroughId`), not a new walk. */
+  added?: { floorName: string; levelIndex: number };
+  /** A job file on its way in, not a plan: suite/job-cut-short.ts ends it. */
+  job?: { title?: string; plot?: boolean; from?: string; named?: boolean; tries: number };
 };
 
 const DB_NAME = "walkthru-new-walks";
@@ -58,6 +62,9 @@ async function inStore<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore
   const [result] = await Promise.all([work(change.objectStore(STORE)), done]);
   return result;
 }
+
+/** Held while a plan or a job file is on its way, so another tab leaves it alone. */
+export const lineOf = (id: string) => `new-walk:${id}`;
 
 export const makeNewWalkIds = (): NewWalkthroughIds => ({
   walkthroughId: crypto.randomUUID(),

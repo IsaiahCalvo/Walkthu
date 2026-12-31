@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import {
   readDockChoice,
+  reloadViewerFitted,
   reopenRailAfterReload,
   takeRailToReopen,
   writeDockChoice,
@@ -23,5 +25,22 @@ describe("kept across a reload (Walkthu #358)", () => {
     expect(readDockChoice("w2")).toBeNull();
     window.sessionStorage.setItem("walkthrough.dockChoice.v1:w3", "{bad");
     expect(readDockChoice("w3")).toBeNull();
+  });
+
+  it("loads a walk that was left again only once it is back on screen (KAL-1054)", () => {
+    const reload = vi.fn();
+    const at = (pathname: string) => vi.stubGlobal("location", { pathname, reload });
+    at("/walkthroughs/w1");
+    reloadViewerFitted("w1");
+    expect(reload).toHaveBeenCalledTimes(1);
+    at("/");
+    reloadViewerFitted("w1");
+    const show = (walkthroughId: string) =>
+      dispatchWalkthroughEvent("walkthrough.tab.activated", { kind: "walkthrough", walkthroughId, cached: true, path: "" });
+    show("w2");
+    expect(reload).toHaveBeenCalledTimes(1);
+    show("w1");
+    expect(reload).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
   });
 });

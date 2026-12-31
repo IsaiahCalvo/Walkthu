@@ -155,13 +155,15 @@ type Refused = Extract<UploadResult, { ok: false }>;
 
 export async function uploadAndCreateWalkthrough({
   file,
+  ids,
   onProgress,
 }: {
   file: File;
+  ids?: NewWalkthroughIds;
   onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
   const ready = await readyPlan(file);
-  return "reason" in ready ? ready : sendNewWalkthrough(ready, { onProgress });
+  return "reason" in ready ? ready : sendNewWalkthrough(ready, { ids, onProgress });
 }
 
 /** Everything about a new walk that needs no server. */
@@ -338,6 +340,7 @@ export async function uploadFloorPlanToWalkthrough({
   levelIndex,
   file,
   cameFrom,
+  ids,
   onProgress,
 }: {
   walkthroughId: string;
@@ -345,6 +348,7 @@ export async function uploadFloorPlanToWalkthrough({
   levelIndex: number;
   file: File;
   cameFrom?: CameFrom;
+  ids?: NewWalkthroughIds;
   onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
   const converted = await planToStore(file);
@@ -391,11 +395,17 @@ export async function uploadFloorPlanToWalkthrough({
     }
   }
 
+  let caught: unknown = null;
+  const noAnswer = (error: unknown) => {
+    caught = error;
+    return null;
+  };
   const prep = await createExistingFloorUploadUrlAction({
     walkthroughId,
     floorName,
     levelIndex,
     cameFrom,
+    ...(ids ? { ids } : {}),
     fileName: file.name,
     fileSize: file.size,
     fileType: file.type,
@@ -407,7 +417,8 @@ export async function uploadFloorPlanToWalkthrough({
           height: pdfPreview.height,
         }
       : undefined,
-  });
+  }).catch(noAnswer);
+  if (!prep) return { ok: false, reason: noAnswerReason(caught), code: "network" };
   if (!prep.ok) {
     return { ok: false, reason: shownReason(prep.reason), code: "server" };
   }
@@ -459,7 +470,9 @@ export async function uploadFloorPlanToWalkthrough({
     walkthroughId: prep.walkthroughId,
     floorId: prep.floorId,
     assetId: prep.assetId,
-  });
+  }).catch(noAnswer);
+  // It may be there all the same, with only the answer lost.
+  if (!finalized) return { ok: false, reason: noAnswerReason(caught), code: "network" };
   if (!finalized.ok) {
     await cancelExistingFloorAssetUploadAction({
       walkthroughId: prep.walkthroughId,

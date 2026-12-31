@@ -317,6 +317,15 @@ describe("replaceWalkthroughContent", () => {
     expect(replaceWalkthroughContent(empty, incoming)).toBe(empty);
   });
 
+  it("takes in a plan added to the walk and keeps the loaded ones as they are (KAL-1054)", () => {
+    const open = makeDetails();
+    const [floor] = open.floors;
+    const fresh = makeDetails({ floors: [{ ...floor! }, { ...floor!, id: "floor-2" }] });
+    const floors = replaceWalkthroughContent(new Map([["walk-1", open]]), fresh).get("walk-1")!.floors;
+    expect(floors.map(({ id }) => id)).toEqual(["floor-1", "floor-2"]);
+    expect(floors[0]).toBe(floor);
+  });
+
   it("adopts incoming floors when the existing cached entry had 0 floors (#417)", () => {
     const existingEmpty = makeDetails({ floors: [] });
     const incomingWithFloors = makeDetails();

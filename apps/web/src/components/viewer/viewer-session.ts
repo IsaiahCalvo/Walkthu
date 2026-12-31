@@ -1,3 +1,4 @@
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { ToolId } from "./viewer-toolbar";
 import type { ZoomMode } from "./zoom-controls";
 import { clamp, type ViewerTransform } from "./viewer-transform";
@@ -155,10 +156,22 @@ export function forgetViewerTransform(walkthroughId: string) {
   }
 }
 
-/** Reloads the walkthrough so it opens fitted, as after a new drawing version. */
+/**
+ * Reloads the walkthrough so it opens fitted, as after a new drawing version.
+ * An upload can end after its walk was left: Home and other walks are not
+ * loaded again under a person's hands, so it waits until the walk is back.
+ */
 export function reloadViewerFitted(walkthroughId: string) {
-  forgetViewerTransform(walkthroughId);
-  window.location.reload();
+  const reload = () => {
+    forgetViewerTransform(walkthroughId);
+    window.location.reload();
+  };
+  const { pathname } = window.location;
+  const shown = /^\/walkthroughs\/([^/]+)/.exec(pathname)?.[1];
+  if (pathname !== "/" && (!shown || shown === walkthroughId)) return reload();
+  addWalkthroughEventListener("walkthrough.tab.activated", ({ detail }) => {
+    if (detail.kind === "walkthrough" && detail.walkthroughId === walkthroughId) reload();
+  });
 }
 
 // A plan file added or a new drawing version reloads the page (Walkthu #358).
