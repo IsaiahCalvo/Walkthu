@@ -56,7 +56,7 @@ function Rail({
       phoneDockShown
       railControls={<span>zoom controls</span>}
     >
-      <p>Notes for the whole walkthrough - type anything you want to remember.</p>
+      <p>Notes for the whole walkthrough. Type anything you want to remember.</p>
     </GlobalWorkspaceRail>
   );
 }

@@ -8,7 +8,7 @@ import { TryAgainButton } from "@/components/try-again-button";
 import { createClient } from "@/utils/supabase/client";
 import { useBackLayer } from "@/lib/back-layer";
 import { useTabKeptIn } from "@/lib/dialog-focus";
-import { GoogleDriveSaveError, googleDriveToken, listGooglePdfs, openGooglePdf, signInCode, type GoogleDriveToken, type GooglePdf } from "@/lib/google-drive";
+import { GOOGLE_PLAN_TYPES, GoogleDriveSaveError, googleDriveToken, listGooglePdfs, openGooglePdf, signInCode, type GoogleDriveToken, type GooglePdf } from "@/lib/google-drive";
 import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microsoft-drive";
 import { openSignInTab } from "@/lib/sign-in-tab";
 import { DRIVE_ROW, FileIcon } from "../drive-views";
@@ -135,7 +135,7 @@ export function GoogleDrivePicker({ disabled, onSignIn, onPicked, onPickerVisibi
 
   async function openFile(file: GooglePdf, signal: AbortSignal) {
     setError("");
-    setBusy("Downloading PDF…");
+    setBusy("Downloading…");
     try {
       const pdf = await openGooglePdf(createClient(), file);
       if (signal.aborted) return;
@@ -149,7 +149,7 @@ export function GoogleDrivePicker({ disabled, onSignIn, onPicked, onPickerVisibi
 
   async function loadFiles(token: GoogleDriveToken, signal: AbortSignal, next?: string) {
     setError("");
-    setBusy("Loading Google Drive PDFs…");
+    setBusy("Loading Google Drive files…");
     try {
       const page = await listGooglePdfs(token, next);
       if (signal.aborted) return;
@@ -216,7 +216,7 @@ export function GoogleDrivePicker({ disabled, onSignIn, onPicked, onPickerVisibi
       return;
     }
 
-    const view = new sdk.DocsView(sdk.ViewId.DOCS).setMimeTypes("application/pdf")
+    const view = new sdk.DocsView(sdk.ViewId.DOCS).setMimeTypes(GOOGLE_PLAN_TYPES.join(","))
       .setIncludeFolders(true).setSelectFolderEnabled(false);
     picker.current = new sdk.PickerBuilder()
       .addView(view).setOrigin(window.location.origin)
@@ -253,7 +253,7 @@ export function GoogleDrivePicker({ disabled, onSignIn, onPicked, onPickerVisibi
           {/* One size for every step, so the window holds still. */}
           <div className="flex h-[min(50dvh,320px)] flex-col border-t border-[var(--rule)]">
             {files?.length ? (
-              <ul aria-label="Google Drive PDFs" className="min-h-0 flex-1 overflow-y-auto">
+              <ul aria-label="Google Drive files" className="min-h-0 flex-1 overflow-y-auto">
                 {files.map((file) => <li key={file.id}>
                   <button type="button" className={`${DRIVE_ROW} border-[var(--rule)]`}
                     disabled={!!busy} onClick={() => {
@@ -272,9 +272,9 @@ export function GoogleDrivePicker({ disabled, onSignIn, onPicked, onPickerVisibi
                 ? <button type="button" className={`mt-4 ${BUTTON_PRIMARY}`} onClick={() => launch(true)}>Connect Google Drive</button>
                 : <TryAgainButton className={`mt-4 ${BUTTON}`} onAgain={() => launch(false)} />}
             </div>}
-            {files && !files.length && !busy && !error && <p className="my-auto px-[18px] text-center text-[13px] text-[var(--ink-muted)]">No PDFs shared with this app yet.</p>}
+            {files && !files.length && !busy && !error && <p className="my-auto px-[18px] text-center text-[13px] text-[var(--ink-muted)]">No PDF, Visio or Excel files shared with this app yet.</p>}
           </div>
-          <p className={`${PAGE_COUNT} border-t border-[var(--rule)] px-[18px] py-3`}>This list shows PDFs already shared with your Kal Voe apps. For other files, download them from Google Drive and choose them from this device.</p>
+          <p className={`${PAGE_COUNT} border-t border-[var(--rule)] px-[18px] py-3`}>This list shows files already shared with your Kal Voe apps. For other files, download them from Google Drive and choose them from this device.</p>
         </dialog>, document.body,
       )}
     </>

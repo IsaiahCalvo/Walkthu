@@ -642,7 +642,7 @@ export function PdfImportedAnnotationSelectionBox({
     "resize-n": { x: midX, y: frameTop - (edgeAsDot ? handleSpec.edgeDotOutset.y : 0) },
     "resize-ne": { x: frameRight, y: frameTop },
     "resize-e": { x: frameRight + (edgeAsDot ? handleSpec.edgeDotOutset.x : 0), y: midY },
-    "resize-se": { x: frameRight, y: frameBottom },
+    "resize-se": { x: frameRight + handleSpec.loneOutset, y: frameBottom + handleSpec.loneOutset },
     "resize-s": { x: midX, y: frameBottom + (edgeAsDot ? handleSpec.edgeDotOutset.y : 0) },
     "resize-sw": { x: frameLeft, y: frameBottom },
     "resize-w": { x: frameLeft - (edgeAsDot ? handleSpec.edgeDotOutset.x : 0), y: midY },

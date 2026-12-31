@@ -45,6 +45,15 @@ export const SHARE_ONE_AT_A_TIME = "Share one document at a time";
 
 type Item = { action: WalkthroughCardAction; label: string; danger?: boolean; icon?: HomeIconName };
 
+/** The kinds of job, in their order; a line stands between two (KAL-1076). */
+const JOB: Record<WalkthroughCardAction, number> = {
+  open: 0, details: 0, rename: 0,
+  duplicate: 1, "clipboard-copy": 1, paste: 1, labels: 1,
+  download: 2, "send-survey": 2, "send-plot": 2, share: 2,
+  move: 3, copy: 3, lock: 3, offline: 3,
+  delete: 4,
+};
+
 /** Whether a document's plan and records are kept on this device. */
 export type OfflineCopy = "none" | "saving" | "kept";
 
@@ -158,8 +167,9 @@ export function WalkthroughCardMenu({
     .filter((item) =>
       (canMove || (item.action !== "move" && item.action !== "copy")) &&
       (!OPTIONAL_ACTIONS.includes(item.action) || extras.includes(item.action)))
-    .map((item) => ({
+    .map((item, index, shown) => ({
       key: item.action,
+      line: !bulk && !item.danger && index > 0 && JOB[item.action] !== JOB[shown[index - 1].action],
       label: item.action === "delete"
         ? (bulk
           ? `Delete ${count} documents`

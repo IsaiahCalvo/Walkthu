@@ -205,9 +205,17 @@ function RecordLevel({ level, paused }: { level: MicLevel; paused: boolean }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [level, live]);
-  const still = paused || typeof level === "function" ? 0 : level;
+  if (paused) {
+    return (
+      <span aria-hidden="true" className="phone-viewer-dock__record-level" data-paused="">
+        <span />
+        <span />
+      </span>
+    );
+  }
+  const still = typeof level === "function" ? 0 : level;
   return (
-    <span ref={barsRef} aria-hidden="true" className="phone-viewer-dock__record-level" data-paused={paused ? "" : undefined}>
+    <span ref={barsRef} aria-hidden="true" className="phone-viewer-dock__record-level">
       {[0, 1, 2].map((bar) => (
         // Live bars are drawn by the frame loop above; a new key hands them back when it stops.
         <span key={live ? `live-${bar}` : bar} style={live ? undefined : { height: barHeight(still, bar) }} />

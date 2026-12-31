@@ -21,6 +21,7 @@ import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 import { HomeIcon } from "./home-icons";
 import { MoreDots } from "@/components/ui/action-icons";
 import { MenuGlide } from "@/components/ui/menu-glide";
+import { menuCutHeight } from "@/vendor/survey-viewer/src/utils/menuCut.js";
 
 export type RowMenuItem = {
   key: string;
@@ -153,10 +154,10 @@ export function HomeRowMenu({
     if (!el || !open) return;
     const { height: full, width: measured } = el.getBoundingClientRect();
     const side = screenEdges();
-    // Taller than the room: it scrolls.
+    // Taller than the room: it scrolls, and ends mid-row, so a finger sees there is more below.
     const room = Math.max(0, window.innerHeight - side.top - side.bottom);
-    if (full > room) Object.assign(el.style, { maxHeight: `${room}px`, overflowY: "auto" });
-    const height = Math.min(full, room);
+    const height = full > room ? menuCutHeight(el, room) ?? room : full;
+    if (full > room) Object.assign(el.style, { maxHeight: `${height}px`, overflowY: "auto" });
     const top = Math.max(side.top, Math.min(y, window.innerHeight - side.bottom - height));
     el.style.top = `${top}px`;
     const realWidth = measured || width;

@@ -341,7 +341,8 @@ export function WalkthroughCard({
       <span className={DOCUMENT_FILE} data-ledger-cell="file" style={{ paddingTop: filePad, paddingBottom: filePad }}>
         {/* Survey's 13px/600 name on the hub's 1.4 line (KAL-907 round 5). */}
         <span className="flex min-w-0 items-center phone:hidden">
-          <span className="truncate text-[13px] font-semibold leading-[1.4]" style={{ color: "var(--ink)" }}>
+          {/* Two lines before a name is cut: a drawing's name says its floor and trade at the end (KAL-1076). */}
+          <span className={`${density === "compact" ? "truncate" : "line-clamp-2 [overflow-wrap:anywhere]"} text-[13px] font-semibold leading-[1.4]`} style={{ color: "var(--ink)" }}>
             {w.name}
           </span>
           {w.lock ? <LockedBadge lock={w.lock} className="ml-1.5" /> : null}
