@@ -5,6 +5,9 @@
 /** A load that shows no progress for this long has stalled. */
 export const LOAD_STALL_MS = 15_000;
 
+/** A web view that has not even begun to load after this long has stalled. */
+export const START_STALL_MS = 30_000;
+
 const RETRY_WAITS_MS = [4_000, 8_000, 15_000, 30_000];
 
 /** How long to wait before the next try, given how many have failed already. */
