@@ -90,6 +90,20 @@ export function AppViewport({ children }: { children: ReactNode }) {
       if (frame === null) frame = window.requestAnimationFrame(measure);
     };
 
+    // A phone turned on its side, or a window sized: the shell takes its new
+    // size at once. Everything else that listens (the plan's fit, the rail's
+    // open menu) measures itself on this same event, and would read the old
+    // size if the shell only changed on the next frame.
+    let widthWas = window.innerWidth;
+    const onWindowResize = () => {
+      if (window.innerWidth !== widthWas) {
+        widthWas = window.innerWidth;
+        if (frame !== null) window.cancelAnimationFrame(frame);
+        measure();
+      }
+      schedule();
+    };
+
     const onNative = (event: Event) => {
       const message = parseShellToWeb((event as CustomEvent).detail);
       if (message?.type !== "keyboard") return;
@@ -112,7 +126,7 @@ export function AppViewport({ children }: { children: ReactNode }) {
     measure();
     viewport?.addEventListener("resize", schedule);
     viewport?.addEventListener("scroll", schedule);
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", onWindowResize);
     window.addEventListener("orientationchange", schedule);
     window.addEventListener("pageshow", schedule);
     document.addEventListener("focusin", onFocusIn);
@@ -125,7 +139,7 @@ export function AppViewport({ children }: { children: ReactNode }) {
       if (frame !== null) window.cancelAnimationFrame(frame);
       viewport?.removeEventListener("resize", schedule);
       viewport?.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", onWindowResize);
       window.removeEventListener("orientationchange", schedule);
       window.removeEventListener("pageshow", schedule);
       if (previousKeyboard === null) root.removeAttribute(KEYBOARD_OPEN_ATTR);
