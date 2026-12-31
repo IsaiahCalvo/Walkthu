@@ -7,7 +7,7 @@ import type { DropMoment } from "./node-drop-moment";
 import { MediaCarousel } from "./media-carousel";
 import type { MediaRecord, AudioRangeRecord, AudioRecordingRecord } from "@/lib/walkthroughs";
 import type { PendingMediaUpload } from "./pin-state";
-import { POPUP_SECTION_CLASS } from "./popup-styles";
+import { POPUP_ADD_BTN_CLASS, POPUP_EMPTY_LINE_CLASS, POPUP_SECTION_CLASS } from "./popup-styles";
 import { TIPTAP_EDITOR_COMPACT_MIN_H } from "./tiptap-editor-styles";
 import type { TipTapEditorProps } from "./tiptap-editor";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
@@ -120,11 +120,11 @@ export function PopupAudioTabPanel({
       // Media tab does. It cut off Play with no way to reach it (KAL-1018).
       className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain`}
     >
-      {readonly ? null : <div className="flex items-stretch gap-1 border-b border-[var(--divider-on-surface)] pb-1">
+      {readonly ? null : <div className="flex gap-1.5">
         <button
           type="button"
-          className={`flex-1 rounded px-2 py-1 text-[11px] hover:bg-[var(--bg-elev-2)] ${
-            audioRecording ? "text-[var(--danger-text)]" : "text-[var(--text-primary)]"
+          className={`${POPUP_ADD_BTN_CLASS} ${
+            audioRecording ? "text-[var(--danger-text)]" : "text-[var(--text-on-surface)]"
           }`}
           onClick={audioRecording ? stopRecording : startRecording}
           disabled={audioUploading}
@@ -134,7 +134,7 @@ export function PopupAudioTabPanel({
         </button>
         <button
           type="button"
-          className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+          className={`${POPUP_ADD_BTN_CLASS} text-[var(--text-on-surface)]`}
           onClick={() => audioFileInputRef.current?.click()}
           disabled={audioRecording || audioUploading}
           data-testid="popup-audio-upload"
@@ -167,10 +167,12 @@ export function PopupAudioTabPanel({
         <div
           role="status"
           data-testid="popup-audio-loading"
-          className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
+          className="py-1 text-[11px] text-[var(--text-secondary)]"
         >
           Loading audio…
         </div>
+      ) : !readonly && !audioError && !activeRecording && !latestCompletedRecording && !dropMoment && audioRanges.length === 0 ? (
+        <p className={`${POPUP_EMPTY_LINE_CLASS} my-auto`}>No audio yet</p>
       ) : null}
       <AudioRangeControls
         nodeId={nodeId}
@@ -213,28 +215,31 @@ export function PopupMediaTabPanel({
       aria-labelledby="popup-tab-media"
       className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-y-auto overscroll-contain`}
     >
-      {readonly ? null : <div className="grid grid-cols-2 gap-1">
+      {readonly ? null : <div className="flex gap-1.5">
         <button
           type="button"
-          className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+          className={`${POPUP_ADD_BTN_CLASS} text-[var(--text-on-surface)]`}
           onClick={() => fileInputRef.current?.click()}
         >
           Upload
         </button>
         <button
           type="button"
-          className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+          className={`${POPUP_ADD_BTN_CLASS} text-[var(--text-on-surface)]`}
           onClick={onGlobalMediaLinkPanel}
         >
-          Link
+          From this walk
         </button>
       </div>}
       {/* A short pop-up (a phone, landscape) has less room than the photo
-          and its pager. Centre only while it fits, else start under Upload
-          and Link and let the tab scroll: centring an item taller than its
+          and its pager. Centre only while it fits, else start under the two
+          buttons and let the tab scroll: centring an item taller than its
           box pushed the photo up over the two buttons. The top padding
           answers the carousel's own -10px top margin. */}
       <div data-testid="popup-media-slot" className="flex min-h-0 flex-1 items-center-safe justify-center pt-[10px]">
+        {nodeMedia.length + pendingMediaUploads.length === 0 ? (
+          <p className={`${POPUP_EMPTY_LINE_CLASS} -mt-[10px]`}>No photos or videos yet</p>
+        ) : null}
         <MediaCarousel
           items={nodeMedia}
           thumbSize="compact"

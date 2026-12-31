@@ -3,6 +3,7 @@
 import { ValueSelect } from "@/components/ui/value-select";
 import { useEffect, useRef, useState, type Dispatch } from "react";
 import { useIsReadonly } from "../viewer-mode";
+import { DEFAULT_FILL, DEFAULT_RING } from "../node-dock-model";
 import { NewCategoryField } from "./new-category-field";
 import { useNodeCategoryChange } from "./use-node-category-change";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
@@ -97,7 +98,7 @@ export function NodeTypePicker({
   const current = currentId ? nodeTypes.find((type) => type.id === currentId) : undefined;
   const swatchColor = current
     ? (current.color ?? current.fill_color ?? "var(--accent)")
-    : "transparent";
+    : DEFAULT_FILL;
 
   return (
     <div className={naming ? `${ROW_CLASS} flex-wrap` : ROW_CLASS} data-testid="node-type-row">
@@ -106,7 +107,9 @@ export function NodeTypePicker({
         className={SWATCH_CLASS}
         style={{
           backgroundColor: swatchColor,
-          borderColor: current?.color ?? undefined,
+          // With no Category it is the plain Node, as in the Node bar.
+          borderColor: current ? current.color ?? undefined : DEFAULT_RING,
+          borderWidth: current ? undefined : 2,
         }}
       />
       {naming ? (

@@ -204,7 +204,7 @@ export function AudioRangeControls({
         <div
           role="status"
           data-testid="audio-range-controls-loading"
-          className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
+          className="py-1 text-[11px] text-[var(--text-secondary)]"
         >
           Loading audio…
         </div>
@@ -214,7 +214,7 @@ export function AudioRangeControls({
     return (
       <div
         data-testid="audio-range-controls-empty"
-        className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
+        className="py-1 text-[11px] text-[var(--text-secondary)]"
       >
         {emptyWords}
       </div>
@@ -224,7 +224,7 @@ export function AudioRangeControls({
   return (
     <div
       data-testid="audio-range-controls"
-      className="flex flex-col gap-1 px-1 py-1"
+      className="flex flex-col gap-1 py-1"
     >
       {dropMoment ? (
         <NodeDropMoment walkthroughId={walkthroughId} moment={dropMoment} />
