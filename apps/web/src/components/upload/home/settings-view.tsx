@@ -147,7 +147,7 @@ export function SettingsView({
   // on --surface-0 (12px 8px, plain 12.5px/500 tabs); each section 18px 24px.
   return (
     <div
-      className={`fixed inset-0 z-[120] flex items-center justify-center bg-[var(--scrim)] p-5 [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] phone:p-0 ${leaving ? "[animation:wt-scrim-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]! pointer-events-none" : ""}`}
+      className={`fixed inset-0 z-[120] flex items-center justify-center bg-[var(--scrim)] p-5 [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] compact:p-0 ${leaving ? "[animation:wt-scrim-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]! pointer-events-none" : ""}`}
       data-plain-states=""
       data-settings-scrim=""
       {...(leaving ? { inert: true, "aria-hidden": true } : {})}
@@ -170,7 +170,7 @@ export function SettingsView({
         aria-modal="true"
         aria-labelledby="settings-dialog-title"
         onKeyDown={keepFocus}
-        className={`flex h-[min(760px,90vh)] max-h-[90vh] w-[95%] max-w-[900px] flex-col overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-1)] [line-height:normal] text-[var(--ink)] shadow-[var(--shadow-dialog)] [animation:wt-dialog-in_var(--motion-dialog)_var(--ease-out)] phone:h-[100dvh] phone:max-h-[100dvh] phone:w-full phone:rounded-none phone:border-0 ${leaving ? "[animation:wt-dialog-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]!" : ""}`}
+        className={`flex h-[min(760px,90vh)] max-h-[90vh] w-[95%] max-w-[900px] flex-col overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-1)] [line-height:normal] text-[var(--ink)] shadow-[var(--shadow-dialog)] [animation:wt-dialog-in_var(--motion-dialog)_var(--ease-out)] compact:h-[100dvh] compact:max-h-[100dvh] compact:w-full compact:rounded-none compact:border-0 ${leaving ? "[animation:wt-dialog-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]!" : ""}`}
       >
         <header className="flex shrink-0 items-center justify-between border-b border-[var(--border)] bg-[var(--surface-2)] px-[18px] py-[14px]">
           <h1 id="settings-dialog-title" className="text-[18px] font-bold tracking-[-0.03em] text-[var(--ink)]">Settings</h1>

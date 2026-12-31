@@ -2094,6 +2094,19 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 [role="dialog"][aria-labelledby="settings-dialog-title"] {
   height: min(760px, 90vh);
 }
+/* A window as narrow as an iPad's half or third of the screen: Settings fills
+   it, as Survey's does, and clears the clock and the home bar itself. */
+@media (max-width: 639px) {
+  [role="dialog"][aria-labelledby="settings-dialog-title"] {
+    height: 100dvh;
+  }
+  [aria-labelledby="settings-dialog-title"] > header {
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  }
+  [aria-labelledby="settings-dialog-title"] [data-surface="settings"] {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+}
 /* The open left panel's room, written on the boxes that use it and on nothing
    inside them (components/viewer/left-panel-room.ts). */
 @property --left-panel-width {
