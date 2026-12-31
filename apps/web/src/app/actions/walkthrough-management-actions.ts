@@ -124,6 +124,7 @@ export async function deleteWalkthroughsAction(
   // allowed" (Muse, 2026-11-25).
   const deniedIds = walkthroughIds.filter((_, index) => !access[index]);
   let alreadyDeleted = new Set<string>();
+  let ownOnly = new Set<string>();
   if (deniedIds.length > 0) {
     try {
       alreadyDeleted = await findWalkthroughsAlreadyDeletedBy({
@@ -134,7 +135,12 @@ export async function deleteWalkthroughsAction(
     } catch {
       alreadyDeleted = new Set();
     }
-    if (deniedIds.some((id) => !alreadyDeleted.has(id))) {
+    // A company's plain member may take back what they made and nobody has
+    // opened: half an import, a copy that went wrong. The database decides.
+    const { data: own } = await supabase.from("walkthroughs").select("id")
+      .in("id", deniedIds).eq("owner_id", user.id).is("deleted_at", null);
+    ownOnly = new Set((own ?? []).map(({ id }) => id));
+    if (deniedIds.some((id) => !alreadyDeleted.has(id) && !ownOnly.has(id))) {
       return { ok: false, reason: WALKTHROUGH_DELETE_NOT_ALLOWED };
     }
   }
@@ -158,7 +164,7 @@ export async function deleteWalkthroughsAction(
     });
     if (result.error) throw result.error;
     scheduled = result.data;
-  } catch {
+  } catch (error) {
     // The first Delete may have finished while this one waited on its lock;
     // the RPC then refuses rows that are already gone. That is done too.
     const finished = await findWalkthroughsAlreadyDeletedBy({
@@ -174,9 +180,10 @@ export async function deleteWalkthroughsAction(
         alreadyDeleted: walkthroughIds,
       };
     }
+    const refused = (error as { code?: string } | null)?.code === "42501" && toSchedule.some((id) => ownOnly.has(id));
     return {
       ok: false,
-      reason: "Walkthrough deletion could not be scheduled.",
+      reason: refused ? WALKTHROUGH_DELETE_NOT_ALLOWED : "Walkthrough deletion could not be scheduled.",
     };
   }
 

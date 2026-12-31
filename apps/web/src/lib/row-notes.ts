@@ -41,13 +41,13 @@ type SharedTopic = {
 
 // client -> topic -> its one channel, shared by everyone on this page who
 // listens to it (an open walk's comments and its Nodes).
-const shared = new WeakMap<Client, Map<string, SharedTopic>>();
+const shared = new WeakMap<Client, { topics: Map<string, SharedTopic>; stopHearing: () => void }>();
 
 // Signed out elsewhere (a changed password), every ask is refused and the next
 // one waits up to ten minutes. A new sign-in ends that wait, as in Survey.
 function askAgainOnSignIn(client: Client, topics: Map<string, SharedTopic>) {
   let token: string | null = null;
-  client.auth?.onAuthStateChange?.((event, session) => {
+  const heard = client.auth?.onAuthStateChange?.((event, session) => {
     if (event === "SIGNED_OUT") { token = null; return; }
     const next = session?.access_token;
     if (!next || next === token) return; // a tab that comes back says SIGNED_IN too
@@ -58,6 +58,7 @@ function askAgainOnSignIn(client: Client, topics: Map<string, SharedTopic>) {
       for (const topic of [...topics.values()]) topic.signedInAnew();
     }, 0);
   });
+  return () => heard?.data?.subscription?.unsubscribe();
 }
 
 /**
@@ -78,16 +79,21 @@ export function listenToRowNotes(
   },
 ): () => void {
   const topic = `rows:${scope}:${id}`;
-  let topics = shared.get(client);
-  if (!topics) {
-    topics = new Map<string, SharedTopic>();
-    shared.set(client, topics);
-    askAgainOnSignIn(client, topics);
+  let known = shared.get(client);
+  if (!known) {
+    const topics = new Map<string, SharedTopic>();
+    known = { topics, stopHearing: askAgainOnSignIn(client, topics) };
+    shared.set(client, known);
   }
-  const byTopic = topics;
+  const { topics: byTopic, stopHearing } = known;
   let entry = byTopic.get(topic);
   if (!entry) {
-    const mine: SharedTopic = openTopic(client, topic, () => { if (byTopic.get(topic) === mine) byTopic.delete(topic); });
+    const mine: SharedTopic = openTopic(client, topic, () => {
+      if (byTopic.get(topic) === mine) byTopic.delete(topic);
+      if (byTopic.size > 0) return;
+      stopHearing();
+      shared.delete(client);
+    });
     entry = mine;
     byTopic.set(topic, mine);
   }

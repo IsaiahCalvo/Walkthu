@@ -5,6 +5,7 @@ import { asOnlySender } from "@/lib/one-sender";
 import { pageStays } from "@/lib/page-leaving";
 import { serverReached } from "@/lib/server-watch";
 import { createClient } from "@/utils/supabase/client";
+import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast.js";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
@@ -50,7 +51,8 @@ async function takePartAway({ id, userId, ids: { walkthroughId, floorId, assetId
   // Said first: a page closed right behind the delete still brings the job in.
   if (job.named) await newWalkStore.change(id, { job: { ...job, named: false } });
   const removed = await deleteWalkthroughsAction([walkthroughId]).catch(() => null);
-  return removed?.ok ? "gone" : "unknown";
+  // A company's member may not delete a part that a colleague opened: it stays beside the whole one.
+  return removed?.ok || removed?.reason === WALKTHROUGH_DELETE_NOT_ALLOWED ? "gone" : "unknown";
 }
 
 async function bringIn(file: JobFile, job: KeptJob, ids: NewWalkthroughIds, putAway: () => Promise<unknown>, named?: (title: string) => void) {

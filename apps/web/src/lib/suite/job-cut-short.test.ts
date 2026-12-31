@@ -6,7 +6,7 @@ import type { JobFile, JobStart } from "./job-cut-short";
 const server = vi.hoisted(() => ({
   bring: vi.fn(),
   cancel: vi.fn(async () => ({ ok: false })),
-  remove: vi.fn(async () => ({ ok: true })),
+  remove: vi.fn(async (): Promise<{ ok: boolean; reason?: string }> => ({ ok: true })),
   walk: null as { name: string } | null,
   opened: null as { walkthrough_id: string } | null,
   reached: true,
@@ -30,6 +30,7 @@ vi.mock("@/vendor/survey-viewer/src/utils/toast.js", () => ({ showToast: server.
 vi.mock("./import-walkthrough", () => ({ importJobFile: server.bring }));
 
 import { newWalkStore } from "@/lib/desktop/new-walk-store";
+import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import { bringJobIn, finishJob } from "./job-cut-short";
 
 // KAL-1054: a page closed while a job file came in left "X (importing)" for good.
@@ -90,6 +91,18 @@ it("leaves a part that was opened where it is, since work may be in it", async (
   server.bring.mockResolvedValueOnce("w");
   await finishJob(row, row.job!);
   expect(server.remove).not.toHaveBeenCalled();
+  expect(server.bring).toHaveBeenCalledTimes(2);
+});
+
+it("brings all of it in when a company's member may not delete the part, and waits when the server had trouble", async () => {
+  const row = await cutShort();
+  server.remove.mockResolvedValueOnce({ ok: false, reason: "Walkthrough deletion could not be scheduled." });
+  expect(await finishJob(row, row.job!)).toBe(false);
+  expect(server.bring).toHaveBeenCalledTimes(1);
+  server.remove.mockResolvedValueOnce({ ok: false, reason: WALKTHROUGH_DELETE_NOT_ALLOWED });
+  server.bring.mockResolvedValueOnce("w");
+  const [still] = await kept();
+  expect(await finishJob(still!, still!.job!)).toBe(true);
   expect(server.bring).toHaveBeenCalledTimes(2);
 });
 
