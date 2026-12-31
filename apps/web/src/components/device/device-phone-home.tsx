@@ -207,7 +207,8 @@ function DeviceDocuments({
         </PhoneHeaderRow>
       ) : null}
       <header data-toast-chrome="" className={DOCUMENT_HEAD}>
-        <div className={DOCUMENT_ACTIONS}>
+        {/* The empty page has its one New / Import button in the middle, as Survey. */}
+        <div className={files && all.length === 0 ? "hidden" : DOCUMENT_ACTIONS} hidden={Boolean(files) && all.length === 0}>
           {selectMode ? null : (
             <HomeSearchField shortcut compact label="Search documents" value={query} onChange={setQuery} />
           )}
