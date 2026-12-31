@@ -749,6 +749,7 @@ export function TemplatesPanel({
       onUploadIcon={(file) => void uploadIcon(file)}
       onClearIcon={clearIcon}
       onResetAppearance={resetAppearance}
+      edited={isAppearanceDirty}
     />
   );
 
@@ -813,7 +814,7 @@ export function TemplatesPanel({
             onChange={(on) => (on ? startTemplateSelectMode() : exitTemplateSelectMode())}
           />
         ) : null}
-        phoneActions={phoneDetail ? null : {
+        phoneActions={phoneDetail || templates.length === 0 ? null : {
           bar: templateSelectMode ? templateSelectBar : undefined,
           button: (
             <TemplateMainAction
@@ -835,7 +836,8 @@ export function TemplatesPanel({
         }
         query={phoneDetail ? categoryQuery : templateQuery}
         searchLabel={phoneDetail ? "Search template" : "Search templates"}
-        onQueryChange={phoneDetail ? setCategoryQuery : setTemplateQuery}
+        // No templates at all: no search over nothing, and the page's one button is the empty page's (as Archive).
+        onQueryChange={phoneDetail ? setCategoryQuery : templates.length === 0 ? undefined : setTemplateQuery}
       />
 
       {toast.node}
@@ -1047,7 +1049,6 @@ export function TemplatesPanel({
 
       {phone && phoneDetail && lookSheetOpen && selectedType ? (
         <NodeLookSheet
-          categoryName={selectedType.name}
           dirty={isAppearanceDirty}
           pending={pending}
           readOnly={readOnly}

@@ -761,7 +761,8 @@ export function HomeIndex({
             ) : null}
           </div>
         </div>)}
-        <div className={DOCUMENT_ACTIONS}>
+        {/* A phone's empty page has its one New / Import button in the middle, as Survey. */}
+        <div className={phone && isEmpty ? "hidden" : DOCUMENT_ACTIONS} hidden={phone && isEmpty}>
           {/* A phone in Select mode: the Select bar takes the whole of this
               row, as Survey's does. */}
           {phone && selectMode ? null : (

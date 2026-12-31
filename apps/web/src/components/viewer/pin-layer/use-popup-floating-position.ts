@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   autoUpdate,
-  arrow,
   flip,
   offset,
   shift,
@@ -246,7 +245,6 @@ export function popupPlacementMiddleware({
   gap,
   boundary,
   getBoundaryRect,
-  arrowElement,
   getObstacles,
   getViewportRect,
   scale = 1,
@@ -258,7 +256,6 @@ export function popupPlacementMiddleware({
    * (a side panel's glide is still playing); null to use `boundary` itself.
    */
   getBoundaryRect?: () => RectBox | null;
-  arrowElement?: SVGSVGElement | null;
   getObstacles?: () => readonly PopupObstacle[];
   getViewportRect?: () => RectBox | null;
   /** The card's CSS scale, so its cap is set in its own unscaled pixels. */
@@ -324,7 +321,6 @@ export function popupPlacementMiddleware({
         }
       },
     })),
-    ...(arrowElement ? [arrow({ element: arrowElement })] : []),
   ];
 }
 
@@ -410,7 +406,6 @@ export function usePopupFloatingPosition({
   /** The card's size step (compact, full). */
   stage: string;
 }) {
-  const [arrowElement, setArrowElement] = useState<SVGSVGElement | null>(null);
   const phone = usePhoneWidth();
   const { pinVisualScale, popupScale } = getPopupScaleFactors(zoom, phone);
 
@@ -506,7 +501,6 @@ export function usePopupFloatingPosition({
       gap: pinGapPx,
       boundary,
       getBoundaryRect: gliding,
-      arrowElement,
       scale: popupScale,
       getObstacles: () => getPopupObstacleRects(portalScope),
       getViewportRect: () =>
@@ -523,9 +517,9 @@ export function usePopupFloatingPosition({
               }
             : null,
     });
-  }, [arrowElement, boundary, pinElement, pinGapPx, popupScale, portalRoot]);
+  }, [boundary, pinElement, pinGapPx, popupScale, portalRoot]);
 
-  const { refs, floatingStyles, context, placement, update, x, y } = useFloating({
+  const { refs, floatingStyles, placement, update, x, y } = useFloating({
     open: true,
     // Looks again in every frame that moves, so the popup tracks the pin
     // through canvas zoom/pan, which happens through CSS transforms.
@@ -579,11 +573,9 @@ export function usePopupFloatingPosition({
   const transformOrigin = getPopupTransformOrigin(placement);
 
   return {
-    context,
     floatingStyles,
     portalRoot,
     popupScale,
-    setArrowElement,
     setFloatingRef,
     transformOrigin,
   };

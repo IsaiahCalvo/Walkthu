@@ -22,7 +22,6 @@ export const NOTHING_TO_SAVE_REASON = "Nothing to save yet. Change the look firs
  * the panel unmounts it.
  */
 export function NodeLookSheet({
-  categoryName,
   dirty,
   pending,
   readOnly = false,
@@ -31,7 +30,6 @@ export function NodeLookSheet({
   onSave,
   children,
 }: {
-  categoryName: string;
   /** The look has edits that aren't saved yet. */
   dirty: boolean;
   pending: boolean;
@@ -118,7 +116,6 @@ export function NodeLookSheet({
       label="Node look"
       closeLabel="Close"
       title="Node look"
-      subtitle={categoryName}
       testId="node-look-sheet"
       tall
       footer={footer}

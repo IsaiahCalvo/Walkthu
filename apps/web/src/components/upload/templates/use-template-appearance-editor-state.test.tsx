@@ -86,6 +86,25 @@ function useStateForHarness<T>(initial: T) {
 }
 
 describe("useTemplateAppearanceEditorState", () => {
+  it("never counts the fields' start values as an edit of the Category just opened", async () => {
+    // Leaving in that moment saved the start values over the Category's own look (KAL-1076).
+    const seen: boolean[] = [];
+    function Watch() {
+      const state = useTemplateAppearanceEditorState({
+        selectedType: nodeType(),
+        templates: [],
+        selectedTemplateId: "template-1",
+        appearancePatches: {},
+        setAppearancePatches: () => {},
+      });
+      seen.push(state.isAppearanceDirty);
+      return <div data-testid="ring">{state.ringColor}</div>;
+    }
+    render(<Watch />);
+    await waitFor(() => expect(screen.getByTestId("ring").textContent).toBe("#111111"));
+    expect(seen).not.toContain(true);
+  });
+
   afterEach(() => {
     cleanup();
   });

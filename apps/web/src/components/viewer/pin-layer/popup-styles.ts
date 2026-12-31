@@ -74,9 +74,6 @@ export const POPUP_EMPTY_LINE_CLASS =
 export const POPUP_SECTION_EYEBROW_CLASS =
   "text-[12px] font-semibold text-[var(--text-on-surface-muted)]";
 
-export const POPUP_TAIL_FILL = "var(--surface-card)";
-export const POPUP_TAIL_STROKE = "var(--divider-on-surface)";
-
 // 03.5-09 polish round 6: 12 → 10px, px-3 → px-2.
 export const POPUP_DRAFT_INDICATOR_CLASS =
   "text-[10px] text-[var(--text-on-surface-muted)] px-2 pb-1";

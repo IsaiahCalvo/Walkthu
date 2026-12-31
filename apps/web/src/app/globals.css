@@ -288,6 +288,8 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --ink-ring: rgba(255, 255, 255, 0.22);
   --ink-ring-strong: rgba(255, 255, 255, 0.55);
   --shadow-popover: 0 12px 28px rgba(0, 0, 0, 0.5);
+  /* A hint draws its own line, so it takes a drop alone. */
+  --shadow-tip: 0 12px 28px rgba(0, 0, 0, 0.45);
   /* A Home menu (section, sort), a toast and the phone Details card: their own
      shadows in dark, the light set's softer ones with a hairline in light. */
   --shadow-menu: 0 16px 40px rgba(0, 0, 0, 0.5);
@@ -458,6 +460,7 @@ html[data-theme="light"] {
   --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.16), 0 0 0 1px #ececec;
   --shadow-sheet: 0 -10px 30px rgba(0, 0, 0, 0.1);
   --shadow-popover: 0 12px 28px rgba(0, 0, 0, 0.12), 0 0 0 1px #ececec;
+  --shadow-tip: 0 12px 28px rgba(0, 0, 0, 0.12);
   --shadow-menu: 0 12px 28px rgba(0, 0, 0, 0.12), 0 0 0 1px #ececec;
   --shadow-toast: 0 12px 28px rgba(0, 0, 0, 0.12);
   --shadow-card: 0 18px 54px rgba(0, 0, 0, 0.16), 0 0 0 1px #ececec;

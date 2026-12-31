@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClass } from "@/components/upload/home/home-control-classes";
 import { useEffect, useMemo, useRef, useState, type Dispatch } from "react";
 import { useRouter } from "next/navigation";
 import type { MeetingDocumentJson } from "@walkthrough/shared";
@@ -162,7 +163,7 @@ export function GlobalWorkspaceMeetingNotesTab({
             type="button"
             onClick={summaryRetry.onRetry}
             disabled={summaryRetry.writing}
-            className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1 text-[12px] font-medium text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-progress disabled:opacity-60"
+            className={buttonClass("ghost")}
           >
             Try again
           </button>
@@ -180,7 +181,7 @@ export function GlobalWorkspaceMeetingNotesTab({
                   <button
                     type="button"
                     onClick={cancelMeetingNotesEdit}
-                    className="rounded px-2 py-1 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+                    className={buttonClass("word")}
                   >
                     Cancel
                   </button>
@@ -188,7 +189,7 @@ export function GlobalWorkspaceMeetingNotesTab({
                     type="button"
                     onClick={saveMeetingNotesEdit}
                     disabled={savingMeetingNotes}
-                    className="rounded bg-[var(--accent)] px-2 py-1 text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-60"
+                    className={buttonClass("primary")}
                   >
                     {savingMeetingNotes ? "Saving" : "Save"}
                   </button>
@@ -198,7 +199,7 @@ export function GlobalWorkspaceMeetingNotesTab({
                   <button
                     type="button"
                     onClick={startMeetingNotesEdit}
-                    className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)]"
+                    className={buttonClass("ghost")}
                   >
                     Edit
                   </button>
@@ -206,7 +207,7 @@ export function GlobalWorkspaceMeetingNotesTab({
                     type="button"
                     onClick={copyMeetingNotes}
                     disabled={!copyText}
-                    className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1 text-[12px] font-medium text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
+                    className={buttonClass("ghost")}
                   >
                     {copyState === "copied" ? "Copied" : "Copy"}
                   </button>
@@ -224,7 +225,7 @@ export function GlobalWorkspaceMeetingNotesTab({
                   type="button"
                   onClick={saveMeetingNotesEdit}
                   disabled={savingMeetingNotes}
-                  className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className={buttonClass("ghost")}
                 >
                   Try again
                 </button>
