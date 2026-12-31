@@ -25,6 +25,10 @@ follows the same rules as Survey's and Plot's:
 - `quickOfflineAuth.js`, `signedInRequestGuard.js` (Survey `src/utils/`): a
   sign-in that ran out with no internet doesn't hold the app, and no read goes
   out signed out while a sign-in is saved (KAL-1038).
+- `signInClock.js` (Survey `src/utils/`): a computer whose clock is wrong stays
+  signed in (KAL-1053).
+- `toastShift.js` (Survey `src/utils/`): how far a notice moves aside so it lies
+  over neither side panel in a small window (`components/toast-stack.tsx`).
 - `undoWindow.js` (Survey `src/utils/`): a delete that waits for Undo, and is
   still sent when the page closes first (KAL-1018).
 - `userColors.js` (Survey `src/utils/`): each person's chip colour.

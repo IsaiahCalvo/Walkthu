@@ -49,3 +49,20 @@ it("reads as the person again as soon as the server is back", async () => {
   expect(error).toBeNull();
   expect(net.calls.filter(({ url }) => url.includes("/rest/")).map(({ auth }) => auth)).toEqual(["Bearer new"]);
 }, 15_000);
+
+it("keeps working when this computer's clock runs behind (KAL-1054)", async () => {
+  net.up = true;
+  document.cookie = `sb-localhost-auth-token=${encodeURIComponent(JSON.stringify(session(7200, "finished")))}; path=/`;
+  const answer = globalThis.fetch;
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+    const response = await answer(input, init);
+    return new Headers(init?.headers).get("authorization") === "Bearer finished"
+      ? Response.json({ code: "PGRST303", message: "JWT expired" }, { status: 401 })
+      : response;
+  });
+  const { createClient } = await import("./client");
+  const client = createClient();
+  const answers = await Promise.all([client.from("a").select("id"), client.from("b").select("id")]);
+  expect(answers.map(({ error }) => error)).toEqual([null, null]);
+  expect(net.calls.filter(({ url }) => url.includes("/token"))).toHaveLength(1);
+}, 15_000);

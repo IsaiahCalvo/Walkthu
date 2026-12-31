@@ -1,3 +1,4 @@
+import { canEncodeWinAnsi } from "@/lib/pdf-export/unicode-text-appearance";
 import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
 import { textBoxPaddingPx, textBoxPaddingYPx, textFont, textLineHeight, type TextFormat } from "@/lib/text-format";
 import { hasTextAlignRoom } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
@@ -209,7 +210,9 @@ export function textWordRects(
 /**
  * Counts wrapped lines using BOTH PDF standard-font metrics and (when in a
  * browser) live Canvas 2D metrics, returning the maximum so neither the viewer
- * nor the exported PDF clips a wrapped last line.
+ * nor the exported PDF clips a wrapped last line. Words the PDF's own font
+ * can't spell (Greek, Chinese) are exported as the browser draws them, so only
+ * the browser's count holds: a guess at their widths left an empty line.
  */
 export function countWrappedLines(
   value: string,
@@ -220,13 +223,13 @@ export function countWrappedLines(
   const trimmed = value.replace(/\r\n/g, "\n");
   if (!trimmed) return 1;
 
-  const estimatedLines = wrappedLinesWithMeasurer(trimmed, innerWidthPx, (segment) =>
+  const estimatedLines = () => wrappedLinesWithMeasurer(trimmed, innerWidthPx, (segment) =>
     estimateTextWidthPx(segment, fontSizePx, format),
   ).length;
 
   const probe = measureBrowserTextWidthPx("M", fontSizePx, format);
   if (probe === null || probe <= 0) {
-    return estimatedLines;
+    return estimatedLines();
   }
 
   const browserLines = wrappedLinesWithMeasurer(
@@ -235,7 +238,7 @@ export function countWrappedLines(
     (segment) => measureBrowserTextWidthPx(segment, fontSizePx, format) ?? estimateTextWidthPx(segment, fontSizePx, format),
   ).length;
 
-  return Math.max(estimatedLines, browserLines);
+  return canEncodeWinAnsi(trimmed) ? Math.max(estimatedLines(), browserLines) : browserLines;
 }
 
 /**

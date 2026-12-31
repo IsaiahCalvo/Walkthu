@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { placeToastStack, settleToastStack, StackedToast, toastStack } from "./toast-stack";
+import { placeBesidePanels, placeToastStack, settleToastStack, StackedToast, toastStack } from "./toast-stack";
 
 const globals = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8");
 const templates = readFileSync(path.resolve(__dirname, "upload/templates-panel.tsx"), "utf8");
@@ -42,6 +42,36 @@ describe("viewer toast stack (KAL-865)", () => {
     const rows = screen.getAllByRole("status").map((toast) => toast.parentElement!);
     expect(rows[0].parentElement).toBe(rows[1].parentElement);
     expect(rows[0].parentElement!.hasAttribute("data-toast-stack")).toBe(true);
+  });
+
+  it("moves aside for an open side panel in a small window, and back when it closes (KAL-1054)", () => {
+    const rect = (left: number, right: number) => ({ left, right, top: 0, bottom: 700, width: right - left, height: 700, x: left, y: 0 }) as DOMRect;
+    const viewer = document.createElement("div");
+    viewer.setAttribute("data-testid", "viewer-viewport");
+    const panel = document.createElement("div");
+    document.body.append(viewer, panel);
+    viewer.getBoundingClientRect = () => rect(48, 872);
+    panel.getBoundingClientRect = () => rect(48, 368);
+    for (const node of [viewer, panel]) node.getClientRects = () => [{}] as unknown as DOMRectList;
+    vi.stubGlobal("innerWidth", 920);
+    const host = document.createElement("div");
+    const row = document.createElement("div");
+    Object.defineProperty(row, "offsetWidth", { value: 420 });
+    host.append(row);
+    document.body.append(host);
+    try {
+      placeBesidePanels(host);
+      expect(host.style.translate).toBe("");
+      panel.setAttribute("data-viewer-occluder", "");
+      placeBesidePanels(host);
+      expect(host.style.translate).toBe("130px");
+      panel.removeAttribute("data-viewer-occluder");
+      placeBesidePanels(host);
+      expect(host.style.translate).toBe("");
+    } finally {
+      vi.unstubAllGlobals();
+      for (const node of [viewer, panel, host]) node.remove();
+    }
   });
 
   it("stands a toast with an Undo at a phone's foot, apart from the others (KAL-1018)", () => {
