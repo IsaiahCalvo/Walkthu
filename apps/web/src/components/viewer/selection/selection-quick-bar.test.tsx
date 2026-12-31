@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { useRef, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { followersLookNow } from "@/lib/follow-frames";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetPropertiesPanelForTests, setPropertiesPanelOpen } from "../properties-panel/properties-panel-store";
 import { SelectionQuickBar, type QuickBarMark } from "./selection-quick-bar";
@@ -329,6 +330,46 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(Number.parseFloat(bar.style.top)).toBe(700 - 10 - 48);
     expect(Number.parseFloat(bar.style.left)).toBe(120);
     expect(screen.getByRole("status", { name: "1 mark picked" }).textContent).toBe("1");
+  });
+
+  it("on a phone the bar stands still behind Measurement's drawer, which covers the mark (KAL-1064)", async () => {
+    mockMatchMedia(true);
+    let coveredFrom = 700;
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    vi.spyOn(Element.prototype, "getClientRects").mockImplementation(function (this: Element) {
+      return (this.hasAttribute("data-viewer-occluder") ? [new DOMRect(0, coveredFrom, 390, 844 - coveredFrom)] : []) as unknown as DOMRectList;
+    });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.getAttribute("data-testid") === "viewer-viewport") return new DOMRect(0, 0, 390, 844);
+      if (this.hasAttribute("data-mark-frame")) return new DOMRect(100, 500, 160, 120);
+      if (this.hasAttribute("data-viewer-occluder")) return new DOMRect(0, coveredFrom, 390, 844 - coveredFrom);
+      return new DOMRect(0, 0, 0, 0);
+    });
+    const measure = {
+      id: "m1",
+      scale: null,
+      mark: { type: "Line", left: 0, top: 0, width: 100, height: 0, x1: 0, y1: 0, x2: 100, y2: 0, data: { measure: { kind: "length" as const } } },
+    };
+    function Bar() {
+      const frameRef = useRef<HTMLDivElement | null>(null);
+      return (
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0"><div ref={frameRef} data-mark-frame="" /></div>
+          <div data-viewer-occluder="" />
+          <SelectionQuickBar frameRef={frameRef} visible mark={penMark} measure={measure} onMeasure={vi.fn()} onStyle={vi.fn()} onDelete={vi.fn()} />
+        </div>
+      );
+    }
+    render(<Bar />);
+    const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
+    await waitFor(() => expect(bar.dataset.visible).toBe("true"));
+    fireEvent.click(screen.getByRole("button", { name: "Measurement" }));
+    const drawer = await screen.findByRole("dialog", { name: "Measurement", hidden: true });
+    coveredFrom = 300;
+    act(() => followersLookNow());
+    expect(drawer.isConnected).toBe(true);
+    expect(bar.dataset.visible).toBe("true");
   });
 
   it("on a phone stands on native's pinned tools bar (BridgeLook.footInset)", async () => {

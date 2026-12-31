@@ -89,6 +89,8 @@ export const CONFIG = Object.freeze({
     "src/mobile/ShareSheet.css",
     "src/mobile/StampSheet.css",
     "src/mobile/MeasureDepthSheet.jsx",
+    "src/mobile/MeasureEditSheet.jsx",
+    "src/mobile/MeasureEditSheet.css",
     "src/mobile/MeasureScaleSheet.jsx",
     "src/mobile/MeasureScaleSheet.css",
     "src/utils/lassoKinds.js",
