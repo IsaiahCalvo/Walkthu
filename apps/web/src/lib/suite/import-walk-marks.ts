@@ -180,7 +180,7 @@ export function strokeFromWalkMarkup(
 
   /** Survey's sticky note is a small square whose words show when it is picked, as a mark's note does here. */
   const stickyNote = (color: string) => mark.box ? drawn([ringOf(mark.box)], {
-    shape: { kind: "rect", fillColor: color, fillOpacity: 1 }, note: mark.note ?? (cleanMarkWords({ note: mark.text ?? "" }).note || undefined),
+    shape: { kind: "rect", fillColor: color, fillOpacity: 1, sticky: true }, note: mark.note ?? (cleanMarkWords({ note: mark.text ?? "" }).note || undefined),
   }) : null;
 
   /**

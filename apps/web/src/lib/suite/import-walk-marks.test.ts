@@ -188,7 +188,16 @@ describe("a mark out of Survey's job file", () => {
 
   it("makes a sticky note its little square, with the words as its note", () => {
     expect(fromSurvey({ shape: "text", text: "Ask the owner", color: "#000000", box: open, style: { fontSize: 12, sticky: "#ffd43b" } }))
-      .toMatchObject({ note: "Ask the owner", shape: { kind: "rect", fillColor: "#ffd43b", fillOpacity: 1 } });
+      .toMatchObject({ note: "Ask the owner", shape: { kind: "rect", fillColor: "#ffd43b", fillOpacity: 1, sticky: true } });
+  });
+
+  it("sends a sticky note on as one, with the words the walk gave it (KAL-1055)", () => {
+    const came = fromSurvey({ shape: "text", text: "Ask the owner", color: "#000000", box: open, style: { fontSize: 12, sticky: "#ffd43b" } })!;
+    const out = (stroke: typeof came) => walkMarkups({ id: "m1", kind: "pen", stroke } as unknown as Parameters<typeof walkMarkups>[0], { pageId: "P1" })[0];
+    expect(out({ ...came, note: "Owner says yes" })).toMatchObject({ shape: "text", text: "Owner says yes", box: open, style: { sticky: "#ffd43b" } });
+    expect(out({ ...came, note: "Owner says yes" })).not.toHaveProperty("note");
+    // A square the person drew, with the same Fill and a Note, stays a square.
+    expect(out({ ...came, shape: { kind: "rect", fillColor: "#ffd43b", fillOpacity: 1 } })).toMatchObject({ shape: "rectangle", note: "Ask the owner" });
   });
 
   it("sets a callout's words in the middle, as Survey draws them", () => {
