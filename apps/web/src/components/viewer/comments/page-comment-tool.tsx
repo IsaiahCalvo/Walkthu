@@ -1,13 +1,15 @@
 "use client";
 
-import { PinKindGlyph } from "@/vendor/survey-viewer/src/components/pins/PinGlyphs";
+import { SuiteIcon } from "@/components/ui/suite-icon";
+import { iconPagePin } from "@/vendor/survey-look/suiteIcons";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { putPageCommentDown, requestPageComment, setPageCommentHint, usePagePins } from "./page-pins-store";
 
 /**
- * Puts the next press on the page down as a comment, and says so. False where
- * the page can't take one (no viewer in front, or a database that does not
- * keep a comment's spot yet).
+ * The Comments panel's own way in: puts the next press on the page down as a
+ * comment, and says so, as Survey's panel does. The tool's button and its key
+ * light the tool instead. False where the page can't take one (no viewer in
+ * front, or a database that does not keep a comment's spot yet).
  */
 export function placePageComment(walkthroughId: string): boolean {
   if (!requestPageComment(walkthroughId)) return false;
@@ -38,10 +40,10 @@ export function PageCommentToolButton({ walkthroughId, className, onOpen }: {
       onClick={() => {
         onOpen();
         if (armed) putPageCommentDown();
-        else placePageComment(walkthroughId);
+        else requestPageComment(walkthroughId);
       }}
     >
-      <PinKindGlyph kind="comment" size={18} />
+      <SuiteIcon icon={iconPagePin} size={18} />
     </button>
   );
 }

@@ -89,7 +89,8 @@ export function WalkthroughLoadFailure({
       className={
         compact
           ? // Under an open Node card (z-10, popup-styles.ts): on a phone it covered the card's tabs.
-            "absolute right-[calc(var(--notes-rail-width,48px)+12px)] top-16 z-[9] max-w-sm rounded border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 py-3 shadow-lg max-sm:left-3 max-sm:right-3 max-sm:top-16 max-sm:max-w-none"
+            // A phone's 36px tool rail stands over the page's left edge: 12px clear of it.
+            "absolute right-[calc(var(--notes-rail-width,48px)+12px)] top-16 z-[9] max-w-sm rounded border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 py-3 shadow-lg max-sm:left-3 max-sm:right-3 max-sm:top-16 max-sm:max-w-none phone:left-[48px]"
           : "flex h-full items-center justify-center bg-[var(--bg-canvas)] px-6"
       }
     >

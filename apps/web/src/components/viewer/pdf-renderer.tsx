@@ -53,6 +53,7 @@ import {
 } from "./use-pdf-page-geometry";
 import { publishRailPageShapes } from "./rail-page-shapes";
 import { unplannedFailureWords } from "@/lib/unplanned-failure-words";
+import { useTryAgainWhenBack } from "@/components/try-again-button";
 
 // CRITICAL — set in the SAME module as <Document/> mount per react-pdf v10 docs.
 // CRITICAL — public/-hosted path NOT bundler-resolved; sidesteps the Turbopack
@@ -173,6 +174,7 @@ function PdfRendererSession({
   // Set once when the R2 link failed; the session keeps `sessionFile` as its identity.
   const [fallbackFile, setFallbackFile] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
+  useTryAgainWhenBack(Boolean(error), () => setError(null));
   const [skipDeviceCopy, setSkipDeviceCopy] = useState(false);
   // If the prior signed URL failed to load (e.g. expired before first fetch),
   // adopt a refreshed URL for the same asset so the session can recover.

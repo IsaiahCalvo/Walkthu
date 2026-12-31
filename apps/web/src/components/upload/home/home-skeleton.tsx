@@ -32,6 +32,7 @@ import { EditorialSidebar } from "./home-sidebar";
 import { PHONE_ROW_PICTURE } from "../row-picture-height";
 import { useHomePhone } from "./home-pointer";
 import { DENSITY_ROW, homeLedgerColumns, useContentWidth, useHomeColumns, useHomeDensity, type LedgerColumns } from "./home-columns";
+import { TryAgainButton } from "@/components/try-again-button";
 
 const ROWS = 7;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -145,7 +146,7 @@ export function HomeSkeleton({ preview: previewWanted = true, onRetry }: { previ
             {onRetry ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 px-5 text-center text-[13px] text-[var(--text-secondary)]">
                 <p role="alert">Couldn’t load your documents.</p>
-                <button type="button" className={BUTTON} onClick={onRetry}>Try again</button>
+                <TryAgainButton className={BUTTON} onAgain={onRetry} />
               </div>
             ) : <Skeleton label="Loading documents…" style={wait}>
               {density === "tiles" ? <SkeletonTiles /> : <SkeletonList columns={columns} density={rowDensity} />}

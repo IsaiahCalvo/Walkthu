@@ -80,7 +80,7 @@ export function SavedPdfPage({ scope, page, onReady, onFailure }: {
   if (!job) return null;
   return <View pointerEvents="none" style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}
     accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-    <WebView<object> ref={web} source={{ uri: editor.href }} originWhitelist={[editor.origin]}
+    <WebView<object> ref={web} textZoom={100} source={{ uri: editor.href }} originWhitelist={[editor.origin]}
       onShouldStartLoadWithRequest={request => trusted(request.url)}
       onHttpError={fail} onError={fail} onContentProcessDidTerminate={fail}
       onMessage={({ nativeEvent }) => {

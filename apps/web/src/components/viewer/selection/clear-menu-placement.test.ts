@@ -55,6 +55,17 @@ describe("selection menu placement", () => {
     expect(kept!.height).toBeGreaterThan(200);
   });
 
+  it("on a phone lies whole over a big mark that leaves only a strip a few rows tall", () => {
+    Object.defineProperty(window, "innerWidth", { value: 393, configurable: true });
+    Object.defineProperty(window, "innerHeight", { value: 852, configurable: true });
+    const plan = { left: 36, top: 93, right: 393, bottom: 564 };
+    const mark = { left: 60, top: 180, right: 380, bottom: 480 };
+    const place = placeSelectionMenu(document.createElement("div"), { width: 220, height: 333 }, { left: 289, top: 556 },
+      { scrollable: true, stayInBounds: true, bounds: plan, protectedBox: mark });
+    expect(place!.height).toBe(333);
+    expect(place!.top).toBeGreaterThanOrEqual(plan.top);
+  });
+
   it("hangs a card from the strip beside the picked mark, never over it (Survey)", () => {
     Object.defineProperty(window, "innerWidth", { value: 1440, configurable: true });
     Object.defineProperty(window, "innerHeight", { value: 900, configurable: true });

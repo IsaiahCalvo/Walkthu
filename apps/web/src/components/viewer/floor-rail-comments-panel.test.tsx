@@ -84,10 +84,12 @@ describe("Comments panel", () => {
     const onRequestShow = vi.fn();
     renderPanel(onRequestShow);
     await waitFor(() => expect(screen.getByText(/No comments yet/)).toBeTruthy());
-    // Survey's words, which fit a finger as well as a mouse (#685).
+    // Survey's words, which fit a finger as well as a mouse (#685), and its
+    // button under them.
     expect(screen.getByText(/No comments yet/).textContent).toBe(
       "No comments yet. Pick a mark and press Comment.Comment on this page",
     );
+    expect(screen.getByRole("button", { name: "Comment on this page" })).toBeTruthy();
     act(() => requestOpenComments({ walkthroughId: W, annotationId: MARK, floorId: "f", pageIndex: 0 }));
     expect(onRequestShow).toHaveBeenCalled();
     const box = await screen.findByLabelText("Add a comment. Type @ to mention someone.");

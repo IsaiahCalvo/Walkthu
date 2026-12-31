@@ -1,5 +1,6 @@
 "use client";
 
+import { TryAgainButton } from "@/components/try-again-button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DIALOG_INPUT, buttonClass } from "@/components/dialog-look";
 import { SkeletonBlock } from "@/components/skeleton/skeleton";
@@ -164,7 +165,7 @@ export function ProjectSettingsDialog({ project, onClose, onSaved }: {
         {failure && !row ? (
           <div role="alert" className="flex min-h-[172px] flex-col items-center justify-center gap-2.5 text-center text-[12px] text-[var(--ink-muted)]">
             <p>{failureWords("Could not load the project settings", failure)}</p>
-            <button type="button" className={buttonClass("ghost")} onClick={() => { setFailure(null); setAttempt((value) => value + 1); }}>Try again</button>
+            <TryAgainButton className={buttonClass("ghost")} onAgain={() => { setFailure(null); setAttempt((value) => value + 1); }} />
           </div>
         ) : (
           <div className="flex flex-col gap-3 text-[13px]" aria-busy={!row || undefined}>

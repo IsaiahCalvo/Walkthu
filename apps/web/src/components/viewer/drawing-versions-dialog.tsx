@@ -1,5 +1,6 @@
 "use client";
 
+import { TryAgainButton } from "@/components/try-again-button";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DialogCloseButton } from "../dialog-close-button";
 import {
@@ -163,17 +164,14 @@ export function DrawingVersionsDialog({
         {listError ? (
           <div role="alert" className="mb-3 text-[12px]">
             {listError}
-            <button
-              type="button"
+            <TryAgainButton
               className={buttonClass("ghost")}
               disabled={uploading}
-              onClick={() => {
+              onAgain={() => {
                 setListError(null);
                 setAttempt((value) => value + 1);
               }}
-            >
-              Try again
-            </button>
+            />
           </div>
         ) : null}
 

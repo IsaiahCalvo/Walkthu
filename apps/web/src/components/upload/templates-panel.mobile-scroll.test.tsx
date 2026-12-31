@@ -339,7 +339,7 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
 
     const swipeLeft = (row: HTMLElement) => {
       const at = (kind: "pointerDown" | "pointerMove" | "pointerUp", time: number, x: number) => {
-        const event = createEvent[kind](row, { pointerId: 1, button: 0, clientX: x, clientY: 20 });
+        const event = createEvent[kind](row, { pointerId: 1, isPrimary: true, pointerType: "touch", button: 0, clientX: x, clientY: 20 });
         Object.defineProperty(event, "timeStamp", { value: time });
         fireEvent(row, event);
       };
@@ -352,15 +352,15 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
       screen.getByRole("button", { name: new RegExp(`^${name}`) }).closest("[data-swipe-row]") as HTMLElement;
 
     swipeLeft(rowOf("Company kit"));
-    const blocks = within(rowOf("Company kit")).getByTestId("swipe-actions");
+    const blocks = rowOf("Company kit");
+    const slid = Array.from(blocks.querySelectorAll<HTMLElement>("[data-swipe-action]"));
     // Survey's one action a side (KAL-907 round 5): the everyday one on the
-    // left, Delete on the right; the short word under each icon, the menu's
-    // full phrase as its name.
-    expect(within(blocks).getAllByRole("button").map((button) => button.textContent)).toEqual([
+    // left, Delete on the right; the short word under each icon.
+    expect(slid.map((button) => button.textContent)).toEqual([
       "Duplicate",
       "Delete",
     ]);
-    expect(within(blocks).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([
+    expect(slid.map((button) => button.getAttribute("aria-label"))).toEqual([
       "Duplicate",
       "Delete",
     ]);

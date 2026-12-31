@@ -1,5 +1,6 @@
 "use client";
 
+import { TryAgainButton } from "@/components/try-again-button";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { saveBlob } from "@/components/viewer/export-download";
 import { Skeleton, SkeletonBlock } from "@/components/skeleton/skeleton";
@@ -364,7 +365,7 @@ export function ProjectPhotos({ project, team, userId }: { project: ProjectEntry
         {failed ? (
           <div role="alert" className="flex flex-wrap items-center justify-center gap-2.5 py-6">
             <span className="photo-count">{failureWords(photos ? "Could not load the latest photos" : "Could not load the photos", navigator.onLine === false ? "Failed to fetch" : null)}</span>
-            <button type="button" className={BUTTON} onClick={reload}>Try again</button>
+            <TryAgainButton className={BUTTON} onAgain={reload} />
           </div>
         ) : null}
         {photos === null ? failed ? null : (

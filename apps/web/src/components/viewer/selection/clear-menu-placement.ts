@@ -129,6 +129,12 @@ export function clearPosition(bounds: ScreenBox, size: Size, desired: Point, obs
   return best as (Point & { height: number }) | null;
 }
 
+/** A strip a few rows tall is no menu: one you can use wins over a mark you can
+ *  see (Survey's rule, src/utils/markMenuPlacement.js). */
+const MIN_CLEAR_MENU = 200;
+const usable = <T extends { height: number }>(place: T | null, size: Size) =>
+  place && place.height >= Math.min(size.height, MIN_CLEAR_MENU) ? place : null;
+
 export function placeSelectionMenu(frame: Element, size: Size, desired: Point, options: {
   extra?: ScreenBox[]; scrollable?: boolean; bounds?: ScreenBox; protectedBox?: ScreenBox | null;
   /** Scroll inside the plan before spilling over the bars round it (the
@@ -141,7 +147,7 @@ export function placeSelectionMenu(frame: Element, size: Size, desired: Point, o
   // It may spill over the rails and the foot, never over the bars at the top.
   const windowBox = { left: 0, top: bounds.top, right: window.innerWidth, bottom: window.innerHeight };
   return clearPosition(bounds, size, desired, avoid)
-    ?? (options.scrollable && options.stayInBounds ? clearPosition(bounds, size, desired, avoid, true) : null)
+    ?? (options.scrollable && options.stayInBounds ? usable(clearPosition(bounds, size, desired, avoid, true), size) : null)
     ?? clearPosition(windowBox, size, desired, avoid)
     // No room beside the mark: whole and over it reads better than a sliver.
     ?? clearPosition(windowBox, size, desired, options.extra ?? [])

@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type D
 import Link from "next/link";
 import { lateWindow } from "@/components/late-window";
 import { DIALOG_BODY, DIALOG_HEAD, DIALOG_NATIVE, DIALOG_SUB, DIALOG_TITLE } from "@/components/dialog-look";
+import { useBackLayer } from "@/lib/back-layer";
 import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { SuiteIcon } from "@/components/ui/suite-icon";
@@ -31,6 +32,7 @@ import { PaperTemplatesDialog, SIZE_OPTIONS } from "./paper-templates-dialog";
 import { SURVEY_PDF_ONLY } from "./project-app-files";
 import { OTHER_APPS, useOtherAppWork, type OtherApp } from "./use-other-app-work";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { TryAgainButton } from "@/components/try-again-button";
 import { QUICK_PAPERS, driveWord, keepPaper, lastPaper, sheetPaths, sheetSize, type NewPaper, type QuickPaperId } from "@/vendor/survey-home/newImport.js";
 import { iconChevronLeft, iconChevronRight, iconMoreHorizontal, iconUpload } from "@/vendor/survey-look/suiteIcons";
 import { readUnits } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
@@ -208,6 +210,10 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
 
   // Opens as a modal and fades out on the dialog exit time (KAL-907 round 5).
   useNativeDialogPresence(dialog, open && !openMicrosoft);
+  // Android's Back: out of an app's list first, then out of the window.
+  const backCloses = open && !openMicrosoft && !openTemplates;
+  useBackLayer(backCloses, () => { if (!held) onClose(); });
+  useBackLayer(backCloses && Boolean(app), () => { if (!held) show(null); });
   // Focus starts on the first paper, so a phone brings up no keyboard.
   useEffect(() => {
     if (open) start.current?.focus({ preventScroll: true });
@@ -436,7 +442,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
               {entries === null && !error && <p role="status">Loading {app} files…</p>}
               {entries === null && error && <div className="new-import__failed">
                 <span>{`Your ${app} files could not be loaded.`}</span>
-                <button type="button" className="new-import__button" onClick={() => { setError(""); setAttempt(attempt + 1); }}>Try again</button>
+                <TryAgainButton className="new-import__button" onAgain={() => { setError(""); setAttempt(attempt + 1); }} />
               </div>}
               {entries?.length === 0 && <p>{emptyWords}</p>}
               {app === "Survey" && !!entries?.some(({ path }) => path) && <p className="new-import__note">{SURVEY_PDF_ONLY}</p>}

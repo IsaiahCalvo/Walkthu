@@ -294,6 +294,13 @@ export function Popup({
     [setFloatingRef, setGlideCardRef],
   );
   usePopupKeyboardFocus(card, node.id, pinElement);
+  // In a card cut to its room, the tab just pressed opens below the cut: bring
+  // it up. A note's field is brought up by the keyboard (keyboard-reveal.ts).
+  useEffect(() => {
+    if (!card || !activeTab || activeTab === "notes") return;
+    if (card.scrollHeight <= card.clientHeight + 1) return;
+    card.scrollTo?.({ top: card.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [card, activeTab]);
 
   function selectPopupTab(next: PopupTab) {
     dispatch({ type: "FRESH_NODE_CONSUMED" });
@@ -376,7 +383,7 @@ export function Popup({
 
               {/* Fixed shared tab body. Notes may scroll inside its editor;
                   Audio and Media stay fixed because their carousels page items. */}
-              <div className={tabBodyClass}>
+              <div className={tabBodyClass} data-keyboard-reveal-target="">
                 {/* ── NOTES tab ── */}
                 {effectiveTab === "notes" && (
                   <PopupNotesTabPanel
@@ -484,6 +491,8 @@ export function Popup({
         <FloatingArrow
           ref={setArrowElement}
           context={context}
+          // In a card that scrolls it would ride up over the words.
+          className="[@media(max-height:500px)]:hidden pointer-coarse:hidden"
           fill={POPUP_TAIL_FILL}
           stroke={POPUP_TAIL_STROKE}
           strokeWidth={1}

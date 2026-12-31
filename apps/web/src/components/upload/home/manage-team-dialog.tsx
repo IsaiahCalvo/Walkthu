@@ -1,5 +1,6 @@
 "use client";
 
+import { TryAgainButton } from "@/components/try-again-button";
 import { matchesSearch } from "@/lib/search-match";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DIALOG_FOOT, buttonClass } from "@/components/dialog-look";
@@ -304,12 +305,12 @@ export function ManageTeamDialog({ project, user, plan, openInvite = false, onCh
           <span />{head("name", "Users")}{head("role", "Role")}{head("added", "Added")}<span />
         </div>
         {/* The note under the list takes the list's empty room, so the window stays put. */}
-        <div className="flex min-h-[min(172px,30vh)] flex-1 flex-col">
+        <div className="flex min-h-[min(172px,calc(50vh-104px))] flex-1 flex-col">
         <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-3 pt-1.5" role="list" aria-label="Project members" aria-busy={!team && !loadFailed}>
           {loadFailed && !team ? (
             <div role="alert" className="flex flex-col items-start gap-2 px-2.5 py-[18px] text-[12px] text-[var(--ink-muted)]">
               <p>{loadFailed}</p>
-              <button type="button" className={buttonClass("ghost")} onClick={reload}>Try again</button>
+              <TryAgainButton className={buttonClass("ghost")} onAgain={reload} />
             </div>
           ) : !team ? <p role="status" className="px-2.5 py-[18px] text-[12px] text-[var(--ink-muted)]">Loading team…</p> : null}
           {shown.map((member) => {
