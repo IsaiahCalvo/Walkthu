@@ -259,7 +259,7 @@ export function MeasureScaleDialog({
                 onChange={(event) => setReal(event.target.value)}
               />
               {hintLine}
-              <div className="measure-scale__label">Unit</div>
+              <div className="measure-scale__label">Measured in</div>
               {chips(
                 "Unit",
                 (Object.keys(MEASURE_UNITS) as MeasureUnit[]).map((each) =>
@@ -311,7 +311,7 @@ export function MeasureScaleDialog({
                         </button>
                       </span>
                     )),
-                    "pair",
+                    "custom",
                   )}
                 </>
               ) : null}

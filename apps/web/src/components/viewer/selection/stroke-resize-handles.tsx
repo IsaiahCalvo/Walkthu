@@ -32,6 +32,7 @@ export function StrokeResizeHandles({
   edges,
   edgeHandleShape = "pill",
   edgeDotOutset = { x: 0, y: 0 },
+  loneOutset = 0,
   captured,
   look,
   hidden = false,
@@ -45,6 +46,8 @@ export function StrokeResizeHandles({
   edges: boolean;
   edgeHandleShape?: "pill" | "dot";
   edgeDotOutset?: { x: number; y: number };
+  /** Moves a small mark's one grabber (bottom right) out from its corner. */
+  loneOutset?: number;
   captured?: ResizeHandle;
   look?: HandleLook;
   /**
@@ -70,6 +73,7 @@ export function StrokeResizeHandles({
     )
       return null;
     let unrotated = positions[handle];
+    if (handle === "br") unrotated = { x: unrotated.x + loneOutset, y: unrotated.y + loneOutset };
     if (edge && edgeAsDot) {
       if (edge === "mt") unrotated = { x: unrotated.x, y: unrotated.y - edgeDotOutset.y };
       else if (edge === "mb") unrotated = { x: unrotated.x, y: unrotated.y + edgeDotOutset.y };

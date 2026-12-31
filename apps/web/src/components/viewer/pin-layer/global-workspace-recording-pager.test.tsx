@@ -71,4 +71,22 @@ describe("GlobalWorkspaceRecordingPager", () => {
       }) as HTMLButtonElement).disabled,
     ).toBe(true);
   });
+
+  it("shows only the date when there is one recording", () => {
+    render(
+      <GlobalWorkspaceRecordingPager
+        recordingIndex={0}
+        recordingCount={1}
+        startedAt="2026-05-29T12:00:00Z"
+        previousAriaLabel="Previous Summary"
+        nextAriaLabel="Next Summary"
+        onPrevious={vi.fn()}
+        onNext={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(/May 29/)).toBeTruthy();
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(screen.queryByText("1 / 1")).toBeNull();
+  });
 });

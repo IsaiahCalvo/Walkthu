@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, type ComponentType, type RefObject } from "react";
+import { accountName } from "@/lib/account-face";
 import type { LinkPages } from "@/lib/link-marks";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { useOwnUserId } from "@/lib/own-account";
@@ -13,6 +14,7 @@ import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip.jsx";
 import { useMarkupsSnapshot } from "../markups/markups-store";
 import type { SheetDocument } from "../survey-engine/sheet-document";
 import { getDraggedMark, useHeldMark } from "../stroke-layer/held-mark";
+import { useWalkFrame } from "../phone-walk-frame";
 import { usePhoneWidth } from "../use-phone-width";
 import type { ToolId } from "../viewer-toolbar";
 import { LinkTool } from "./link-tool";
@@ -28,6 +30,8 @@ const SignatureCard = SignatureCardJsx as unknown as ComponentType<{
   tip: (words: string, side?: string) => Record<string, unknown>;
   /** Each account has its own saved signatures. */
   userId: string | null;
+  /** What Type starts with. */
+  userName: string;
 }>;
 const SnapshotTool = SnapshotToolJsx as unknown as ComponentType<{
   active: boolean;
@@ -66,6 +70,7 @@ export function InsertTools({
   const phone = usePhoneWidth();
   const tip = useTooltip();
   const userId = useOwnUserId();
+  const walkPerson = useWalkFrame()?.user;
   const { annotationsByPage, selectedIds } = useMarkupsSnapshot(walkthroughId);
   const selectedAudio = useMemo((): PickedAudio | null => {
     if (selectedIds.size !== 1) return null;
@@ -116,7 +121,15 @@ export function InsertTools({
       <SnapshotTool active={isActive && activeTool === "snapshot"} wrapperRef={viewportRef} pdfDoc={pdfDoc} />
       <AudioNoteHost isActive={isActive} selectedAudio={selectedAudio} />
       <RedactionCard walkthroughId={walkthroughId} isActive={isActive} floors={floors} title={title} />
-      {isActive && userId !== undefined ? <SignatureCard enabled phone={phone} tip={tip} userId={userId} /> : null}
+      {isActive && userId !== undefined ? (
+        <SignatureCard
+          enabled
+          phone={phone}
+          tip={tip}
+          userId={userId}
+          userName={walkPerson ? accountName(walkPerson) : ""}
+        />
+      ) : null}
     </>
   );
 }

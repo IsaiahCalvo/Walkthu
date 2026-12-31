@@ -132,6 +132,7 @@ export const CONFIG = Object.freeze({
     "src/utils/measure/dimensionLine.js",
     "src/utils/measure/drawReadout.js",
     "src/utils/measure/measureKeys.js",
+    "src/utils/menuCut.js",
     "src/utils/moveGripRoom.js",
     "src/utils/ownPress.js",
     "src/utils/pagePins.js",
@@ -176,6 +177,7 @@ export const CONFIG = Object.freeze({
     "src/components/dialogPrompts.jsx",
     "src/utils/accountPlatform.js",
     "src/utils/propertiesPanelStore.js",
+    "src/utils/serverReachable.js",
     "src/utils/surveyAnalytics.js",
     "src/featureFlags.js",
     "src/services/annotationSpotlight.js",
@@ -244,6 +246,8 @@ export const CONFIG = Object.freeze({
 const SCANNED = /\.(m?jsx?|ts)$/;
 const IMPORT_RE =
   /(?:^|[^.\w$-])(?:import|export)\s*(?:[\w$*{}\s,]+?\s*from\s*)?(['"])([^'"\n]+)\1|(?:^|[^.\w$])import\(\s*(['"])([^'"\n]+)\3\s*\)|new URL\(\s*(['"])([^'"\n]+)\5\s*,\s*import\.meta\.url/g;
+// A stylesheet brings its fonts and pictures: url("./fonts/a.woff2").
+const CSS_URL_RE = /url\(\s*(['"]?)(\.{1,2}\/[^'")]+)\1\s*\)/g;
 const FLAG_RE = /isFeatureOn\(\s*(['"])([\w-]+)\1/g;
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -382,6 +386,14 @@ export function walkGraph(root, config = CONFIG) {
       continue;
     }
     files.add(rel);
+    if (rel.endsWith(".css")) {
+      for (const [, , spec] of stripComments(readFileSync(path.join(root, rel), "utf8")).matchAll(CSS_URL_RE)) {
+        const target = resolveRelative(root, rel, spec);
+        if (target) queue.push(target);
+        else problems.push(`cannot resolve "${spec}" from ${rel}`);
+      }
+      continue;
+    }
     if (!SCANNED.test(rel)) continue;
     const source = readFileSync(path.join(root, rel), "utf8");
     for (const key of readFlagKeys(source)) flagKeys.add(key);

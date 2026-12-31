@@ -35,7 +35,7 @@ export const POPUP_CARD_STAGE_CLASS: Record<
 
 // One fill for the whole card, as Survey's: the header is not a darker well.
 export const POPUP_HEAD_CLASS =
-  "@container flex h-9 items-center pointer-coarse:min-h-11 gap-0.5 px-0.5 border-b-[1px] border-[var(--divider-on-surface)] select-none";
+  "@container flex h-9 items-center pointer-coarse:min-h-11 gap-0.5 pl-1 pr-0.5 border-b-[1px] border-[var(--divider-on-surface)] select-none";
 
 // 03.5-09 polish round 5: 15px → 13px to match the tighter card width.
 export const POPUP_TITLE_INPUT_CLASS =
@@ -61,6 +61,15 @@ export const POPUP_BODY_CLASS =
 // gap-2 → gap-1, px-3 py-3 → px-2 py-1.5; eyebrow 12 → 10px, tighter tracking.
 export const POPUP_SECTION_CLASS =
   "flex flex-col gap-1 px-2 py-1.5 border-b-[1px] border-[var(--divider-on-surface-quiet)]";
+
+// The pair of buttons at the top of the Audio and Media tabs: outlined, as in
+// the Node's side panel. As bare words they read as two headings.
+export const POPUP_ADD_BTN_CLASS =
+  "flex h-7 min-w-0 flex-1 items-center justify-center pointer-coarse:min-h-11 rounded-md border border-[var(--divider-on-surface)] px-1 text-[12px] whitespace-nowrap";
+
+// What an empty Audio or Media tab says.
+export const POPUP_EMPTY_LINE_CLASS =
+  "m-0 text-center text-[12px] text-[var(--text-on-surface-muted)]";
 
 export const POPUP_SECTION_EYEBROW_CLASS =
   "text-[12px] font-semibold text-[var(--text-on-surface-muted)]";

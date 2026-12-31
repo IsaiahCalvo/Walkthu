@@ -568,7 +568,7 @@ export function TemplatesEmptyState({
   actionDisabled?: boolean;
   onAction?: () => void;
 }) {
-  return <HomeEmptyState icon="template" {...words} actionLabel={onAction ? actionLabel : undefined} onAction={onAction} />;
+  return <HomeEmptyState top={96} icon="template" {...words} actionLabel={onAction ? actionLabel : undefined} onAction={onAction} />;
 }
 
 /** Why a shared template can't be ticked in Select. */
