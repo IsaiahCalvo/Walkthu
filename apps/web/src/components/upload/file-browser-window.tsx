@@ -184,6 +184,10 @@ export function FileBrowserWindow({ start = "recent", userId, intoName, onPicked
   return createPortal(
     <DialogScrim
       onClose={onClose}
+      // Back clears a search, then goes one folder up, then shuts the window.
+      onBack={() => {
+        if (!view.current?.back()) onClose();
+      }}
       busy={fetching}
       className="z-[1000]"
       onMouseDown={(event) => {
