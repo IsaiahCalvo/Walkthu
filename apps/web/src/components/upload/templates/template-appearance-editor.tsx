@@ -352,6 +352,7 @@ export function TemplateAppearanceEditor({
               swatches={PRESET_COLORS}
               allowEmpty
               emptyLabel="Transparent (no ring)"
+              title="Ring color"
             />
             </fieldset>
           </CollapsibleSection>
@@ -371,6 +372,7 @@ export function TemplateAppearanceEditor({
               swatches={PRESET_COLORS}
               allowEmpty
               emptyLabel="Transparent (no fill)"
+              title="Fill color"
             />
             </fieldset>
           </CollapsibleSection>
@@ -398,6 +400,7 @@ export function TemplateAppearanceEditor({
               swatches={PRESET_COLORS}
               allowEmpty
               emptyLabel="Match ring color"
+              title="Text color"
             />
             </fieldset>
           </CollapsibleSection>

@@ -20,15 +20,24 @@ describe("the Node color editor", () => {
     expect(colorName("#ABCDEF")).toBe("#ABCDEF");
   });
 
-  it("sizes swatches 44px and the hex field 44px at 16px for a finger", () => {
+  it("sizes swatches 44px for a finger", () => {
     render(<ColorEditor value="" onChange={vi.fn()} swatches={PRESET_COLORS} allowEmpty emptyLabel="Auto" />);
     for (const swatch of [screen.getByRole("button", { name: "Blue" }), screen.getByRole("button", { name: "Auto" })]) {
       expect(swatch.className).toContain("phone:h-11");
       expect(swatch.className).toContain("pointer-coarse:w-11");
     }
-    const hex = screen.getByRole("textbox", { name: "Hex color" });
-    expect(hex.className).toContain("phone:text-[16px]");
-    expect(hex.className).toContain("pointer-coarse:min-h-11");
+  });
+
+  // KAL-1076: the browser's own color window stood here, with a hex field under it.
+  it("opens the app's color picker from the rainbow disc, and takes what it gives", () => {
+    const onChange = vi.fn();
+    const { container } = render(<ColorEditor value="" onChange={onChange} swatches={PRESET_COLORS} allowEmpty title="Ring color" />);
+    expect(container.querySelector('input[type="color"]')).toBeNull();
+    expect(document.querySelector("[data-own-color-picker]")).toBeNull();
+    fireEvent.click(container.querySelector("[data-quick-colour-custom]")!);
+    const picker = document.querySelector("[data-own-color-picker]")!;
+    fireEvent.click(picker.querySelector('button[aria-label^="Orange"]')!);
+    expect(onChange).toHaveBeenLastCalledWith(expect.stringMatching(/^#[0-9a-f]{6}$/));
   });
 
   it("keeps a ring, never a fill, on a swatch's hover", () => {

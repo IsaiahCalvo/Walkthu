@@ -11,7 +11,7 @@ export type SaveToDriveOptions<Id = unknown, Made = unknown> = {
   sources?: SaveSource<Id>[];
   browse?: (place: SavePlace<Id>, ask: { search: string }) => Promise<SavePlace<Id>[]>;
   openLink?: (url: string) => Promise<SavePlace<Id>>;
-  choices?: { label: string; words: () => string; mount: (host: HTMLElement) => void | (() => void) };
+  choices?: { label: string; words: () => string; mount: (host: HTMLElement) => void | (() => void); fixed?: (type: string) => boolean };
   onType?: (type: string) => void;
   connected: () => Promise<boolean>;
   connect: (ask: { signal: AbortSignal }) => Promise<boolean | void>;

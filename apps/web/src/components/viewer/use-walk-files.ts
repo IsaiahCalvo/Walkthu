@@ -5,6 +5,7 @@ import type { FloorRecord } from "@/lib/walkthroughs";
 import { planDisplayName } from "@/lib/plan-display-name";
 import type { ExportNodePhoto, NodePhotoClient } from "@/lib/node-photo-export";
 import { PDF_CONTENT_TYPE, PPTX_FILE_TYPE, WALK_FILE_FORMATS, type WalkFileFormat } from "@/lib/walk-file-formats";
+import type { PdfExportChoice } from "@/lib/pdf-export/export-choice";
 import type { DeviceWalk } from "@/lib/desktop/walk-on-device";
 import { noteToPlainText } from "@/lib/node-list-export";
 import { serverReached } from "@/lib/server-watch";
@@ -135,12 +136,12 @@ export function useWalkFiles({ walkthroughId, title, floors, activeFloorId, fini
   const pdf = usePdfExport({ walkthroughId, title, floors, activeFloorId, finishWhenClosed });
   const deviceFile = useIsDeviceFile();
 
-  async function make(format: WalkFileFormat): Promise<WalkFile> {
+  async function make(format: WalkFileFormat, choice: PdfExportChoice = { marks: "annotated", pages: null }): Promise<WalkFile> {
     if (format === "xlsx") return makeWorkbook(walkthroughId);
     if (format === "pptx") {
       return makePowerPoint({ walkthroughId, deviceFile, title, floors, buildFloor: (floorId) => pdf.exportActiveFloor("slides", floorId) });
     }
-    const built = await pdf.exportWalk("save", { marks: "annotated", pages: null });
+    const built = await pdf.exportWalk("save", choice);
     if (!built) throw new Error(pdf.lastFailure() ?? "Could not make the PDF. Try again.");
     return { bytes: new Uint8Array(await built.blob.arrayBuffer()), name: built.fileName, contentType: PDF_CONTENT_TYPE };
   }

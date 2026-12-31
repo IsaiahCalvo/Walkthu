@@ -31,7 +31,7 @@ export const TIPTAP_TOOLBAR_BTN_CLASS =
   "flex h-6 w-6 shrink-0 items-center justify-center rounded text-[11px] font-semibold text-[var(--text-on-surface-muted)] transition-colors hover:bg-[var(--surface-hover-strong)] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:text-[13px] phone:h-11 phone:w-11 phone:text-[13px]";
 
 export const TIPTAP_TOOLBAR_BTN_ACTIVE_CLASS =
-  "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)]!";
+  "text-[var(--accent)]!";
 
 // Phase 03.5-03 (D-11): placeholder slot button for the image / video / draw
 // entries that get fully wired in Plans 04 / 05 / 07. Visually slightly muted

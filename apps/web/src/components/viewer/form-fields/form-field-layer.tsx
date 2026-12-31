@@ -3,6 +3,7 @@
 import "./form-field-layer.css";
 import { useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from "react";
 import PdfjsFormLayer from "@/vendor/survey-viewer/src/components/PdfjsFormLayer.jsx";
+import { showFormControlValue } from "@/vendor/survey-viewer/src/components/pdfjsFormLocalValueGuard.js";
 import { endUnlessPinch } from "@/lib/end-unless-pinch";
 import { requestAnnotationHistory } from "../stroke-layer/undo-command-bus";
 import { annotationHistoryDirection } from "../viewer-hotkeys";
@@ -94,7 +95,7 @@ export function FormFieldLayer({
     if (now === undefined) return;
     if (typeof now === "boolean") {
       if ("checked" in element && element.checked !== now) element.checked = now;
-    } else if (element.value !== now) element.value = now;
+    } else showFormControlValue(element, now);
   };
 
   return (
