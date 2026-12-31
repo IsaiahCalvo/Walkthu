@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "ad016831d94692f3e8c6790988e5b20adfb702f3",
+  "surveyCommit": "9bdbf3773da179d311989d30f450f1d4d672c530",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -284,7 +284,7 @@
     "src/mobile/SheetSegmented.jsx": "26b2c305a2d646016e8160566abccde4d4e8a1a25eff9becc694ed7d0a3cde40",
     "src/mobile/SignatureSheet.css": "d1b30f4eb2cb0fdd927da11e78449946b9917a6f3dc7c4437f818f0dff81df19",
     "src/mobile/SignatureSheet.jsx": "b436d76de34430f2b54d937edc4b5472a8f3a819cded60038dd8d93c4788a61a",
-    "src/mobile/StampSheet.css": "38a5cbb222b300e8b2c1949cfee1ac9a56a80b89166ba1e7c5ef24f0f67b3018",
+    "src/mobile/StampSheet.css": "d7010920d360488621be7d89177416e7df28d6060701939fa5c2c4a5193b4ca7",
     "src/mobile/ToolDrawer.jsx": "fed709d6332ad4a695a0bdca59b39dbbba4aac16fb58e658c789e968476ed0a3",
     "src/mobile/ToolSheetSample.jsx": "d0a87f01f0d56dcf59d78ec09c8f5bd28e941a93413ebb92a2a932c9f587ab38",
     "src/mobile/ViewSheet.jsx": "f84b37baff1d5e52ba33edfaf60dc4e6eac49a6fb096c0f40afc57c3c0d03d9c",

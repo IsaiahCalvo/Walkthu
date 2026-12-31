@@ -118,7 +118,7 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .stamp-card {
   padding-top: 8px;
 }
 
-/* The tile is paper the theme never paints, so hover shows as a ring. */
+/* The stamp's own ink, on the card itself: no paper behind it (KAL-1064). */
 .stamp-card__tile {
   display: flex;
   min-width: 0;
@@ -126,29 +126,27 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .stamp-card {
   aspect-ratio: 2 / 1;
   align-items: center;
   justify-content: center;
-  padding: 2px;
-  border: 1px solid var(--border);
+  padding: 4px;
+  border: 0;
   border-radius: 6px;
-  background: #fff;
+  background: transparent;
   cursor: pointer;
-  transition: border-color var(--motion-state) var(--ease-state);
+  transition: background-color var(--motion-state) var(--ease-state);
 }
 
 @media (hover: hover) {
   .stamp-card__tile:hover {
-    border-color: var(--edge);
+    background: var(--state-hover);
   }
 }
 
-.stamp-card__tile[aria-selected="true"] {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+.stamp-card__tile:active {
+  background: var(--state-pressed);
+  transition-duration: 0s;
 }
 
-/* A press shows as a ring: the tile is paper, so no fill goes over it. */
-.stamp-card__tile:active {
-  border-color: var(--edge);
-  box-shadow: inset 0 0 0 1px var(--edge);
+.stamp-card__tile[aria-selected="true"] {
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .stamp-card__stamp {

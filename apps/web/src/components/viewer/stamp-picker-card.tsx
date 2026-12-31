@@ -133,6 +133,7 @@ export function StampPickerCard({
         </button>
       </header>
       <div className="stamp-card__body">
+        <div className="stamp-card__group">Drawing</div>
         <div className="stamp-card__grid" role="listbox" aria-label="Preset stamps">
           {REVIEW_STAMP_PRESETS.map(tile)}
         </div>
