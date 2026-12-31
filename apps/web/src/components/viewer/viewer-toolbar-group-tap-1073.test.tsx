@@ -16,6 +16,8 @@ vi.mock("./use-phone-width", () => ({
 vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => true }));
 
 import { ARM_PAGE_COMMENT_EVENT, getPagePins, putPageCommentDown, setPagePins } from "./comments/page-pins-store";
+import { publishMarkups } from "./markups/markups-store";
+import { openToolRow } from "./stroke-layer/measure-tool";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
 
@@ -89,6 +91,20 @@ describe("the Insert group", () => {
     press("Draw");
     press("Insert");
     expect(tool).toBe("hyperlink");
+  });
+
+  it("folds once a stamp or signature is on the page and picked, and its save opens or shuts nothing", () => {
+    const pick = (id: string) => act(() => publishMarkups("walk-1", { "f1:1": [{ id, stroke: { image: {} } }] } as never, new Set([id])));
+    const lit = () => group("Insert").getAttribute("aria-pressed");
+    render(<Harness />);
+    act(() => openToolRow("insert"));
+    expect(lit()).toBe("true");
+    pick("optimistic-m1");
+    expect(lit()).toBe("false");
+    act(() => openToolRow("insert"));
+    pick("m1");
+    expect(lit()).toBe("true");
+    act(() => publishMarkups("walk-1", {}, new Set()));
   });
 
   it("a press on the lit group leaves an armed comment alone on a computer", () => {
