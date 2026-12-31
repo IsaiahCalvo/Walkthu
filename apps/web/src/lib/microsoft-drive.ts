@@ -449,13 +449,13 @@ export async function saveToOneDrive(
     name,
     bytes,
     folder = SAVE_FOLDER,
-    taken = "copy",
+    taken,
     signal,
   }: { name: string; bytes: Uint8Array; folder?: string; taken?: "ask" | "replace" | "copy"; signal?: AbortSignal },
   fetchImpl: typeof fetch = globalThis.fetch,
 ): Promise<{ name: string; webUrl: string | null } | { error: string; code?: string }> {
   if (signal?.aborted) return CANCELLED;
-  const made = await driveCall<{ uploadUrl?: string }>(client, "driveCreate", { folder, title: name, taken });
+  const made = await driveCall<{ uploadUrl?: string }>(client, "driveCreate", { folder, title: name, ...(taken && { taken }) });
   if (isDriveError(made)) return made;
   if (!made.uploadUrl) return { error: "Microsoft did not open an upload." };
   if (signal?.aborted) {
