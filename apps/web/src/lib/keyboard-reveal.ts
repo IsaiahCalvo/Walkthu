@@ -378,7 +378,8 @@ function raiseToFoot(field: HTMLElement, win: RevealWindow): boolean {
   } else if (share <= DIALOG_MAX_SHARE || list === dialog || box.bottom - list.getBoundingClientRect().bottom < FOOT_PX) {
     return false;
   }
-  if (list) showInList(field, win);
+  // With the button that finishes it: Document access cut "Make link" in half.
+  if (list) showInList(finishOf(field), win, field);
   const at = field.getBoundingClientRect();
   const top = at.top - shown - (list ? scrollGoal(list) - list.scrollTop : 0);
   const want = box.bottom - shown + DIALOG_GAP_PX - clear;
@@ -531,17 +532,26 @@ export function revealFocusedField(doc: Document | null = typeof document !== "u
   return moved + (doc?.defaultView ? liftDialog(field, doc.defaultView) : 0);
 }
 
-/** Brings `target` out from under the foot of the window's list it is in. */
-function showInList(target: HTMLElement, win: RevealWindow) {
+/** What must show with `field`: the group it is marked to move with, or the form's button. */
+function finishOf(field: HTMLElement): HTMLElement {
+  const group = field.closest<HTMLElement>(`[${KEYBOARD_REVEAL_TARGET_ATTR}]`);
+  if (group && group.getAttribute(KEYBOARD_REVEAL_TARGET_ATTR) !== "list") return group;
+  const form = field.closest("form");
+  return (form && formButton(field, form)) ?? field;
+}
+
+/** Brings `target` out from under the foot of the window's list it is in, as far as `keep` stays under the list's top. */
+function showInList(target: HTMLElement, win: RevealWindow, keep: HTMLElement = target) {
   const list = dialogList(target, win);
   if (!list) return;
   const box = list.getBoundingClientRect();
   const at = target.getBoundingClientRect();
   const from = scrollGoal(list);
   const gliding = from - list.scrollTop;
-  const hidden = Math.min(at.bottom - gliding - box.bottom, at.top - gliding - box.top);
-  const to = Math.min(from + hidden, list.scrollHeight - list.clientHeight);
-  if (hidden > 0.5 && to > from) glideList(list, to);
+  const under = at.bottom - gliding - box.bottom;
+  const room = keep.getBoundingClientRect().top - gliding - box.top;
+  const to = Math.min(from + Math.min(under + DIALOG_GAP_PX, room), list.scrollHeight - list.clientHeight);
+  if (under > 0.5 && to > from) glideList(list, to);
 }
 
 /** The button that sends `form`, when it stands under `field` (Survey's formButtonBottom). */

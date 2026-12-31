@@ -403,6 +403,33 @@ describe("revealFocusedField", () => {
     card.remove();
   });
 
+  it("brings the button that finishes a field out from under the window's foot (Document access, KAL-1018)", async () => {
+    vi.stubGlobal("innerHeight", 667);
+    vi.stubGlobal("visualViewport", { height: 407, offsetTop: 0 });
+    const at = (top: number, bottom: number) => () => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top, toJSON() {} }) as DOMRect;
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.getBoundingClientRect = at(67, 625);
+    const list = scroller(500, 450);
+    list.getBoundingClientRect = at(121, 571);
+    const group = document.createElement("div");
+    group.setAttribute("data-keyboard-reveal-target", "");
+    group.getBoundingClientRect = at(398, 582);
+    const password = field(502, 546);
+    group.appendChild(password);
+    list.appendChild(group);
+    dialog.appendChild(list);
+    document.body.appendChild(dialog);
+    password.focus();
+    revealFocusedField();
+    // The group's button ends 11px under the list's foot: up by that and 8 more.
+    await vi.waitFor(() => expect(list.scrollTop).toBe(19));
+    expect(dialog.style.translate).toBe("0 -226px");
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    dialog.remove();
+  });
+
   it("never raises a Node's pop-up so far that its field goes behind the bars (KAL-1018)", () => {
     vi.stubGlobal("innerHeight", 393);
     vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
