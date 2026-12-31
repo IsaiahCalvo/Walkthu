@@ -148,7 +148,8 @@ const CommentBox = forwardRef<
   }, [asked]);
 
   return (
-    <div className={`comments-box${inline ? " comments-box--inline" : ""}`}>
+    // Its buttons stay over the phone keyboard with it.
+    <div className={`comments-box${inline ? " comments-box--inline" : ""}`} data-keyboard-reveal-target={inline ? undefined : ""}>
       <textarea
         ref={areaRef}
         value={text}
