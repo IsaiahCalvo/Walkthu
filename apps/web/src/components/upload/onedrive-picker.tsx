@@ -33,6 +33,7 @@ import { DRIVE_ROW, DriveViews, FileIcon, LineIcon, placeInView, type DriveView 
 import { MicrosoftCodeBox } from "./microsoft-code-box";
 import { MicrosoftConnectStep } from "./microsoft-connect-step";
 import { ClearSearch } from "@/components/clear-search";
+import { useTryAgainWhenBack } from "@/components/try-again-button";
 
 type View =
   | { kind: "checking" }
@@ -40,7 +41,7 @@ type View =
   | { kind: "connecting" }
   | { kind: "list"; listing: DriveListing; folder: string; title: string; search?: string }
   | { kind: "busy"; text: string }
-  | { kind: "error"; error: string; reconnect?: boolean; again?: () => void };
+  | { kind: "error"; error: string; reconnect?: boolean; again?: () => void; pick?: true };
 
 /**
  * Open a plan PDF from OneDrive, SharePoint or Teams. Uses the Microsoft
@@ -65,6 +66,8 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
   // picker and Microsoft's own do. Asked once; a refusal hides the list only.
   const [recent, setRecent] = useState<DriveFile[] | null>(null);
   const listed = view.kind === "list";
+  // A list asks again by itself; bringing in a file is the person's own press.
+  useTryAgainWhenBack(view.kind === "error" && !view.reconnect && !view.pick && Boolean(view.again), () => { if (view.kind === "error") view.again?.(); });
   // A site's library has an address of its own: the site it was opened from is one step up.
   const [placeParent, setPlaceParent] = useState<Record<string, string>>({});
   const upFrom = (folder: string) => placeParent[folder] ?? parentFolder(folder);
@@ -84,7 +87,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
     setView({ kind: "busy", text: `Getting ${file.name}…` });
     const got = await openDrivePdf(createClient(), file);
     if (isDriveError(got)) {
-      setView({ kind: "error", error: got.error, reconnect: got.code === "reconnect", again: got.error === TOO_LARGE_FILE ? undefined : () => void pickFile(file) });
+      setView({ kind: "error", error: got.error, reconnect: got.code === "reconnect", again: got.error === TOO_LARGE_FILE ? undefined : () => void pickFile(file), pick: true });
       return;
     }
     onPickedRef.current(got);

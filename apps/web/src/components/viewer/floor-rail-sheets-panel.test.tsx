@@ -102,7 +102,7 @@ describe("SheetsPanel", () => {
     );
     const rows = () => screen.getAllByRole("menuitem").map((row) => row.textContent);
     fireEvent.click(screen.getByRole("button", { name: "Page 1 actions" }));
-    const short = ["Duplicate", "Rotate left", "Rotate right", "More", "Delete"];
+    const short = ["Select", "Duplicate", "Rotate left", "Rotate right", "More", "Delete"];
     expect(rows()).toEqual(short);
     fireEvent.click(screen.getByRole("menuitem", { name: "More" }));
     expect(rows()).toEqual([
@@ -118,6 +118,10 @@ describe("SheetsPanel", () => {
     // The next menu starts short again.
     fireEvent.click(screen.getByRole("button", { name: "Page 2 actions" }));
     expect(rows()).toEqual(short);
+    // Select ticks that page and leaves the rest to be tapped.
+    fireEvent.click(screen.getByRole("menuitem", { name: "Select" }));
+    const ticks = ["Page 1", "Page 2"].map((name) => screen.getByRole("button", { name }).getAttribute("aria-pressed"));
+    expect(ticks).toEqual(["false", "true"]);
   });
 
   it("on a phone, shows Survey's page count over a two-column grid, and Add puts a blank page after the open one", () => {

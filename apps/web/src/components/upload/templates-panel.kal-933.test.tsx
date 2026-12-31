@@ -310,7 +310,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       // To Archive with Undo, no question first (KAL-1001).
       expect(screen.queryByRole("alertdialog")).toBeNull();
       const toast = (await screen.findAllByTestId("home-toast")).at(-1)!;
-      expect(toast.textContent).toBe("Moved to ArchiveUndo");
+      expect(toast.textContent).toBe("Template moved to ArchiveUndo");
       fireEvent.click(within(toast).getByRole("button", { name: "Undo" }));
       await waitFor(() => expect(mocks.restoreTemplatesAction).toHaveBeenCalledWith(["tpl-2"]));
       await waitFor(() =>

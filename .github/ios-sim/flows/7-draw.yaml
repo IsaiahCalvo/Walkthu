@@ -31,9 +31,18 @@ name: 7-draw
     visible: "Close"
     timeout: 60000
     optional: true
-- tapOn:
-    text: "Close"
-    optional: true
+# The page can't be read while the tip stands over it, and the tip can drop out
+# of the list for a moment as it comes in: press until the page shows.
+- repeat:
+    times: 6
+    while:
+      notVisible: "Email.*"
+    commands:
+      - tapOn:
+          text: "Close"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
 - extendedWaitUntil:
     visible: "Email.*"
     timeout: 30000

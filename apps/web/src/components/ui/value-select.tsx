@@ -19,7 +19,8 @@ export type ValueOption<T extends string = string> = {
  * (Survey's ValueSelect): a grey field with the value and a small chevron,
  * and the app's own menu under it, as wide as the field, the picked row
  * filled. The arrows, Home and End move, Enter and Space pick, Escape closes
- * only the list. A phone keeps the browser's own list (its wheel).
+ * only the list. A phone keeps the browser's own list (its wheel), in the same
+ * grey field.
  *
  * `size="sm"` stands beside 30px fields. The list opens inside the nearest
  * open <dialog>, since a modal one covers everything outside it.
@@ -104,7 +105,7 @@ export function ValueSelect<T extends string>({
         value={picked ? value : ""}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value as T)}
-        className={`min-h-11 w-full min-w-0 rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-2.5 text-[16px] text-[var(--ink)] outline-none ${className}`}
+        className={`min-h-11 w-full min-w-0 rounded-[6px] border-0 bg-[var(--hover)] px-2.5 text-[13px] font-medium text-[var(--text-2)] outline-none ${className}`}
       >
         {picked ? null : <option value="" disabled>{placeholder}</option>}
         {inGroups(options).map(({ group, rows }, index) => {

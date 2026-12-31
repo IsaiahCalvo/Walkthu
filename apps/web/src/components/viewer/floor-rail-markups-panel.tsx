@@ -37,6 +37,7 @@ import { swatchRingColour } from "@/vendor/survey-viewer/src/utils/quickStylePre
 import "@/vendor/survey-viewer/src/styles/swatches.css";
 import { markNotePreview } from "@/vendor/survey-viewer/src/utils/markNote";
 import { setMarksHidden } from "./marks-hidden";
+import { TryAgainButton } from "@/components/try-again-button";
 
 function PanelIcon({ name, size }: { name: string; size: number }) {
   return <Icon name={name} size={size} color="currentColor" className={undefined} style={undefined} />;
@@ -302,9 +303,7 @@ export function MarkupsPanel({
 
   const empty = rows.length === 0 && !loading;
   const tryAgain = (
-    <button type="button" className="markups-panel__clear" onClick={() => requestAllMarkups(walkthroughId)}>
-      Try again
-    </button>
+    <TryAgainButton className="markups-panel__clear" onAgain={() => requestAllMarkups(walkthroughId)} />
   );
 
   const open = (row: MarkupRow, keys?: { add: boolean; toggle: boolean }) => {

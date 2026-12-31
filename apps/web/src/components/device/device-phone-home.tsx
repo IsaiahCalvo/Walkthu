@@ -34,7 +34,7 @@ import { NewDocumentPicker, type Refused } from "@/components/upload/home/new-do
 import { NewImportWords } from "@/components/upload/home/new-import-words";
 import { PhoneHeaderRow } from "@/components/upload/home/phone-header";
 import { PhoneHomeTabs, useHomeTabsNav } from "@/components/upload/home/phone-home-tabs";
-import { SELECT_ICONS, SelectModeBar, SelectToggle } from "@/components/upload/home/select-mode-bar";
+import { SelectModeBar, SelectToggle } from "@/components/upload/home/select-mode-bar";
 import { SwipeActionsRow } from "@/components/upload/home/swipe-actions-row";
 import { WalkthroughCard } from "@/components/upload/home/walkthrough-card";
 import { filterHomeWalkthroughs } from "@/components/upload/home/walkthrough-status";
@@ -269,7 +269,7 @@ function DeviceDocuments({
               if (density === "tiles") return card;
               return (
                 <SwipeActionsRow key={row.id} disabled={selectMode}
-                  actions={[{ key: "delete", label: "Delete", title: "Delete from this device", icon: SELECT_ICONS.delete, danger: true, run: () => remove([row]) }]}>
+                  actions={[{ key: "delete", label: "Delete", danger: true, run: () => remove([row]) }]}>
                   <div data-testid="device-file-row">{card}</div>
                 </SwipeActionsRow>
               );

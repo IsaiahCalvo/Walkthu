@@ -174,7 +174,7 @@ export function PdfSheetEditor({ scope, pages, start, close, preview, saveMarkup
         </View>
       </View>
       <View style={{ flex: 1, backgroundColor: colors.paperDeep }}>
-        <WebView<object> key={retry} ref={web} source={{ uri: editor.href }} originWhitelist={[editor.origin]}
+        <WebView<object> key={retry} ref={web} textZoom={100} source={{ uri: editor.href }} originWhitelist={[editor.origin]}
           onShouldStartLoadWithRequest={request => trusted(request.url)}
           onError={() => fail("Couldn’t load PDF tools. Check your connection.")}
           onHttpError={() => fail("The PDF tools are unavailable.")}

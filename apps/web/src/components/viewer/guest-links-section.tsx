@@ -180,7 +180,7 @@ export function GuestLinksSection({
         </div>
       ) : null}
       {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
-      {loadFailed ? <LoadFailed words={loadFailed} onRetry={() => { setLoadFailed(null); setRound((now) => now + 1); }} /> : null}
+      {loadFailed ? <div className="-mx-3"><LoadFailed words={loadFailed} onRetry={() => { setLoadFailed(null); setRound((now) => now + 1); }} /></div> : null}
       {links.length ? (
         <ul className="grid gap-1 phone:gap-4">
           {links.map((link) => (

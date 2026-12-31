@@ -46,14 +46,14 @@ describe("a project you can't open (#965)", () => {
     expect(home.getAttribute("href")).toBe("/");
     expect(home.hasAttribute("data-state-control")).toBe(true);
     expect(detail.queryByRole("button", { name: "Try again" })).toBeNull();
-    expect(detail.queryByText("Could not load this project.")).toBeNull();
+    expect(detail.queryByText(/^Could not load this project\./)).toBeNull();
   });
 
   it("keeps Try again when the server fails", async () => {
     vi.stubGlobal("fetch", fetchWith(500));
     render(<ProjectsPanel initialProjectId="project-77" />);
     const detail = within(screen.getByTestId("project-detail"));
-    expect(await detail.findByText("Could not load this project.")).toBeTruthy();
+    expect(await detail.findByText("Could not load this project. The problem is on our side, not yours. Try again in a minute.")).toBeTruthy();
     expect(detail.getByRole("button", { name: "Try again" })).toBeTruthy();
     expect(detail.queryByText("Project not found")).toBeNull();
   });

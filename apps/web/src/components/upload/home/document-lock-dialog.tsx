@@ -15,6 +15,7 @@ import {
   dialogLeavingProps,
 } from "@/components/dialog-look";
 import { Spinner } from "@/components/spinner";
+import { useBackLayer } from "@/lib/back-layer";
 import { useModalTrap } from "@/lib/dialog-focus";
 
 /**
@@ -33,6 +34,7 @@ export function DocumentLockDialog({ unlock, onConfirm, onClose, leaving = false
   const [label, setLabel] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useBackLayer(!leaving, () => { if (!saving) onClose(); });
 
   async function submit(event: FormEvent) {
     event.preventDefault();

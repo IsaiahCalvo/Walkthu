@@ -30,7 +30,7 @@ export function ImportedShapeMenu({x, y, touch, locked, canPaste, stack, index, 
   })} items={[
     ...(onComment ? [{ label: "Comment", icon: "comment" as const, onSelect: onComment }] : []),
     { label: locked ? "Unlock" : "Lock", icon: "lock", onSelect: () => onCommand("lock") },
-    { label: "Arrange", icon: "layers", submenu: [
+    { label: "Arrange", icon: "arrange", submenu: [
       move("Bring to front", "front", mod + "Shift+]"), move("Bring forward", "forward", mod + "]"),
       move("Send backward", "backward", mod + "["), move("Send to back", "back", mod + "Shift+["),
     ] },

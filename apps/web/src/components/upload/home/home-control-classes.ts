@@ -67,6 +67,9 @@ export const BUTTON = buttonClass("ghost");
 export const BUTTON_PRIMARY = buttonClass("primary");
 export const BUTTON_DANGER = buttonClass("danger");
 
+/** A button that stands on a page's card, off the page head: Survey's 36px on a phone. */
+export const CARD_BUTTON = "phone:h-9! phone:min-h-9! phone:text-[12px]!";
+
 // A page title and its count, as Survey's Documents, Templates and Archive
 // pages show them.
 export const PAGE_TITLE = "text-[20px] font-bold leading-5 tracking-[-0.6px] text-[var(--ink)]";
@@ -176,8 +179,8 @@ export const LIST_CARD_LIST = "-mx-2 border-t border-[var(--rule)]";
  * 1.2, cut with "…"), its 11px meta line under it.
  */
 export const LIST_CARD_ROW =
-  "flex h-[51px] w-full min-w-0 flex-col justify-center border-b border-l-2 border-b-[var(--rule)] border-l-transparent px-4 text-left";
-export const LIST_CARD_NAME = "block min-w-0 truncate text-[13px] font-semibold leading-[1.2] text-[var(--ink)]";
+  "flex h-[51px] phone:h-[65px] w-full min-w-0 flex-col justify-center border-b border-l-2 border-b-[var(--rule)] border-l-transparent px-4 text-left";
+export const LIST_CARD_NAME = "block min-w-0 truncate text-[13px] font-semibold leading-[1.2] phone:font-bold phone:leading-4 text-[var(--ink)]";
 
 /**
  * The open project's head (Survey's .projects-open-head): 14px above and

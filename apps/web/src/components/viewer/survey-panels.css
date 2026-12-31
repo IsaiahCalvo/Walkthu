@@ -37,10 +37,13 @@ body #document-history-overlay { z-index: 45; }
 .survey-panel .layers-row.is-active:has(> .layers-row__select:active) { background: var(--pressed-2); }
 /* The marks for picked words paint their own hover. */
 .text-selection-action-bar__button { --state-fill-hover: transparent; }
-.app-trash-icon { color: var(--danger); }
-:is([disabled], [aria-disabled="true"]) .app-trash-icon { color: var(--disabled-ink); }
 .survey-panel .button-group { background: var(--surface-2); }
 .survey-panel .layers-panel .layers-panel__focus-switch { min-height: 40px; padding: 2px 4px; }
+.mobile-pdf-sheet .layers-panel .layers-panel__focus-switch { padding-inline: 0; }
+/* The Annotations list's fields on a phone, at Survey's sizes: the words you
+   type at 16px, as every phone field, and the filters at the rows' size. */
+.mobile-pdf-sheet .markups-panel__search input { font-size: 16px; }
+.mobile-pdf-sheet .markups-panel__author .pill-select--field.pill-select--sm > button { height: 40px; min-height: 40px; font-size: 14px; }
 
 /* A row's right-click menu. */
 .hub-menu {
@@ -572,6 +575,33 @@ body #document-history-overlay { z-index: 45; }
 .markups-panel__block {
   content-visibility: auto;
   overflow-clip-margin: 4px;
+}
+
+/* A phone on its side, or the keyboard up on a small one: the search, the
+   choices and the counts took the whole drawer, so Annotations showed no row at
+   all and History showed one. The panel scrolls as one piece there, and its
+   list takes the height its rows need. */
+@media (max-height: 499px) {
+  .mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) > * { flex: none; }
+  .mobile-pdf-sheet .search-drawer .survey-panel { height: auto; }
+  .mobile-pdf-sheet :is(.markups-panel__list, .mark-library__body, .mobile-search-panel__results, .dh-body) {
+    min-height: auto;
+    overflow: visible;
+  }
+}
+html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel, .mark-library, .search-drawer, .dh-panel--phone) > * { flex: none; }
+html[data-keyboard-open="true"] .mobile-pdf-sheet .search-drawer .survey-panel { height: auto; }
+html[data-keyboard-open="true"] .mobile-pdf-sheet :is(.markups-panel__list, .mark-library__body, .mobile-search-panel__results, .dh-body) {
+  min-height: auto;
+  overflow: visible;
 }
 
 /* A field drop-down's list, in the field's own type (Survey's ValueSelect.css). */

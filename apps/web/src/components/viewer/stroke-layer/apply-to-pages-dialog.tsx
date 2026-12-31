@@ -86,7 +86,7 @@ export function ApplyToPagesDialog({
                 role="radio"
                 aria-checked={mode === value}
                 data-active={mode === value}
-                className={`h-7 flex-1 px-2.5 text-[12px] [&+&]:border-l [&+&]:border-[var(--rule-strong)] ${
+                className={`h-7 flex-1 px-2.5 text-[12px] pointer-coarse:h-11 pointer-coarse:text-[14px] [&+&]:border-l [&+&]:border-[var(--rule-strong)] ${
                   mode === value ? `${PICK_ON} font-semibold` : PICK_OFF
                 }`}
                 onClick={() => {

@@ -154,7 +154,7 @@ function RailAccount({ walkthroughId, user }: { walkthroughId: string; user: Non
         testId="phone-account-sheet"
       >
         {synced ? (
-          <div className="flex min-h-11 items-center gap-2.5" role="status" data-sync-state={status.state}>
+          <div className="-mt-3 flex min-h-11 items-center gap-2.5 py-2" role="status" data-sync-state={status.state}>
             {status.state === "syncing" ? (
               <Spinner size={12} color={status.dot} />
             ) : (

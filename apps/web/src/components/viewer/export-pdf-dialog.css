@@ -67,6 +67,7 @@
 .xpdf-modes > button[aria-checked="true"]:active, .xpdf-page.is-on:not(:disabled):active { background: var(--pressed-2); }
 @media (pointer: coarse) {
   .xpdf-modes > button, .xpdf-page { min-height: 44px; }
+  .xpdf-modes > button { font-size: 14px; }
 }
 /* On a phone it stands on the bottom edge and is only as tall as what it
    holds, as Survey's. */

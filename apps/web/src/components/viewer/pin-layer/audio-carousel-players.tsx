@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useBackLayer } from "@/lib/back-layer";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import { readMicLevel, type MicLevel } from "../mic-level";
 import { WalkthroughWave } from "../walkthrough-wave";
@@ -126,6 +127,7 @@ export function AudioPlayer({
   onSourceUnavailable?: () => void;
 }) {
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  useBackLayer(confirmId !== null, () => setConfirmId(null));
   // A recording that isn't saved yet has no path, and its own link lasts.
   const saved = Boolean(item.storage_path);
   const atMs = useRef(0);

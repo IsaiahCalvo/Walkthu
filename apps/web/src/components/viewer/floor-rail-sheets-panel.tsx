@@ -977,7 +977,18 @@ export function SheetsPanel({
     // Survey's short phone menu (buildPageMenuItems, compact): the less used
     // rows sit under More, so Delete shows on a 375x667 phone.
     const more = [blanks, reset, files, place, move];
-    return [copies, [...turns, { icon: "moreHorizontal", label: "More", more }], remove];
+    // Select turns taps into ticks, with this page ticked first.
+    const select: MenuRow[] = [
+      {
+        icon: "listChecks",
+        label: "Select",
+        onClick: run(() => {
+          setSelectOn(true);
+          pick([key]);
+        }),
+      },
+    ];
+    return [selecting ? [] : select, copies, [...turns, { icon: "moreHorizontal", label: "More", more }], remove];
   };
 
   return (

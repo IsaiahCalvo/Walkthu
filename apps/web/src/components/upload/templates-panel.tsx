@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { archivedMessage } from "./home/document-selection";
 import { BUTTON_PRIMARY, FIELD, PAGE_CARD, buttonClass } from "./home/home-control-classes";
 import { isPanelsOverlay } from "@/lib/phone-layout";
 import { SelectToggle } from "./home/select-mode-bar";
@@ -23,7 +24,6 @@ import { TemplateCategoryGrid } from "./templates/template-category-grid";
 import { TemplateEditorHeader } from "./templates/template-editor-header";
 import { ICON_UPLOAD_ACCEPT } from "./templates/template-icon-upload";
 import {
-  TemplateItemIcon,
   TemplateItemMenu,
   menuStateFrom,
   type TemplateItemAction,
@@ -447,6 +447,9 @@ export function TemplatesPanel({
   // The system Back (and Android's back button) does the same: the open
   // template is one back layer under any sheet or menu on it (KAL-931).
   useBackLayer(phoneDetail, closeTemplateOnPhone);
+  // Select closes before the page it is on, as on the other Home pages.
+  useBackLayer(onePane && !phoneDetail && templateSelectMode, exitTemplateSelectMode);
+  useBackLayer(phoneDetail && categorySelectMode, exitCategorySelectMode);
 
   // The phone's two screens each start at the top, and the list comes back
   // where it was, with focus on the row that was opened.
@@ -598,7 +601,7 @@ export function TemplatesPanel({
     void deleteTemplates(ids).then((deletedIds) => {
       if (deletedIds.length) {
         showToast({
-          text: deletedIds.length === 1 ? "Moved to Archive" : `Moved ${deletedIds.length} templates to Archive`,
+          text: archivedMessage(deletedIds.length, "template"),
           undo: () => restoreTemplates(deletedIds),
           many: deletedIds.length > 1,
         });
@@ -688,8 +691,6 @@ export function TemplatesPanel({
       .map((item) => ({
         key: item.action,
         label: item.label,
-        title: item.label,
-        icon: <TemplateItemIcon action={item.action} />,
         danger: item.action === "delete",
         reason: item.disabledReason ?? null,
         run: () => run(item.action, id),
@@ -937,7 +938,8 @@ export function TemplatesPanel({
             ref={editorSectionRef}
             data-testid="template-editor-section"
             aria-label={selectedTemplate ? selectedTemplate.name : "Template"}
-            className={`min-w-0 overflow-hidden ${PAGE_CARD}`}
+            // On a phone the card ends with its last line, as Survey's.
+            className={`min-w-0 overflow-hidden ${phone ? "self-start" : ""} ${PAGE_CARD}`}
           >
             {!selectedTemplate ? (
               templates.length > 0 ? (
@@ -966,7 +968,7 @@ export function TemplatesPanel({
                   phone={phone}
                 />
 
-                <div className={phone ? "p-3" : "p-5"}>
+                <div className={phone ? "px-3 pt-1" : "p-5"}>
                   <TemplateCategoryGrid
                     nodeTypes={listedCategories}
                     filtered={categoryNeedle.length > 0}

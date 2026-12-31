@@ -138,6 +138,54 @@ describe("keyboard room", () => {
 });
 
 describe("revealFocusedField", () => {
+  it("brings a long form's button up with the last field, but not with a field too far above it (KAL-1018)", async () => {
+    const at = (top: number, bottom: number) => () => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top, toJSON() {} }) as DOMRect;
+    const page = scroller(3000, 800);
+    const form = document.createElement("form");
+    form.getBoundingClientRect = at(-300, 560);
+    const first = document.createElement("input");
+    first.getBoundingClientRect = at(120, 160);
+    const last = document.createElement("input");
+    last.getBoundingClientRect = at(380, 420);
+    const save = document.createElement("button");
+    save.getBoundingClientRect = at(510, 554);
+    form.append(first, last, save);
+    page.appendChild(form);
+    document.body.appendChild(page);
+    vi.stubGlobal("innerHeight", 800);
+    vi.stubGlobal("visualViewport", { height: 440, offsetTop: 0 });
+    first.focus();
+    expect(revealFocusedField()).toBe(0);
+    last.focus();
+    expect(revealFocusedField()).toBe(554 + 16 - 440);
+    vi.unstubAllGlobals();
+    page.remove();
+  });
+
+  it("takes a sheet's search to the top of its list, so the rows it finds show under it (KAL-1018)", async () => {
+    const at = (top: number, bottom: number) => () => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top, toJSON() {} }) as DOMRect;
+    const sheet = document.createElement("div");
+    sheet.className = "phone-sheet";
+    const body = scroller(900, 150);
+    body.getBoundingClientRect = at(130, 280);
+    const holder = document.createElement("div");
+    holder.setAttribute("data-keyboard-reveal-target", "list");
+    holder.getBoundingClientRect = at(230, 900);
+    const search = document.createElement("input");
+    search.getBoundingClientRect = at(232, 274);
+    holder.append(search);
+    body.append(holder);
+    sheet.append(body);
+    document.body.append(sheet);
+    vi.stubGlobal("innerHeight", 667);
+    vi.stubGlobal("visualViewport", { height: 407, offsetTop: 0 });
+    search.focus();
+    revealFocusedField();
+    await vi.waitFor(() => expect(body.scrollTop).toBe(100));
+    vi.unstubAllGlobals();
+    sheet.remove();
+  });
+
   it("keeps a form's submit button above the keyboard with its field", async () => {
     const page = scroller(3000, 800);
     const form = document.createElement("form");
@@ -204,6 +252,134 @@ describe("revealFocusedField", () => {
     dialog.remove();
   });
 
+  it("raises a small box that floats over the page (Add label), and leaves a bar as tall as the screen (KAL-1018)", () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const box = document.createElement("div");
+    box.style.position = "fixed";
+    let height = 120;
+    box.getBoundingClientRect = () => ({ top: 134, bottom: 134 + height, left: 0, right: 100, width: 100, height, x: 0, y: 134, toJSON() {} }) as DOMRect;
+    const labels = field(174, 216);
+    box.appendChild(labels);
+    document.body.appendChild(box);
+    labels.focus();
+    revealFocusedField();
+    expect(box.style.translate).toBe("0 -78px");
+    releaseKeyboardRoom();
+    expect(box.style.translate).toBe("");
+    height = 390;
+    revealFocusedField();
+    expect(box.style.translate).toBe("");
+    vi.unstubAllGlobals();
+    box.remove();
+  });
+
+  it("raises a pop-up that is still sliding open once it stands still (KAL-1018)", async () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const box = document.createElement("div");
+    box.setAttribute("role", "dialog");
+    box.style.translate = "0 -8px";
+    let landed = () => {};
+    const finished = new Promise<void>((resolve) => { landed = resolve; });
+    let playState = "running";
+    box.getAnimations = () => [{ playState, finished } as unknown as Animation];
+    box.getBoundingClientRect = () => ({ top: 134, bottom: 254, left: 0, right: 100, width: 100, height: 120, x: 0, y: 134, toJSON() {} }) as DOMRect;
+    const labels = field(174, 216);
+    box.appendChild(labels);
+    document.body.appendChild(box);
+    labels.focus();
+    revealFocusedField();
+    expect(box.style.translate).toBe("0 -8px");
+    box.style.translate = "";
+    playState = "finished";
+    landed();
+    await vi.waitFor(() => expect(box.style.translate).toBe("0 -78px"));
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    box.remove();
+  });
+
+  it("only raises a small window that scrolls as a whole, and adds nothing under its buttons (KAL-1018)", () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.style.overflowY = "auto";
+    dialog.getBoundingClientRect = () => ({ top: 100, bottom: 293, left: 0, right: 100, width: 100, height: 193, x: 0, y: 100, toJSON() {} }) as DOMRect;
+    const name = field(180, 224);
+    dialog.appendChild(name);
+    document.body.appendChild(dialog);
+    name.focus();
+    revealFocusedField();
+    expect(dialog.style.paddingBottom).toBe("");
+    expect(dialog.style.translate).toBe("0 -117px");
+    releaseKeyboardRoom();
+    // New template on its side is a little over 70% of the screen: its buttons come up too.
+    dialog.getBoundingClientRect = () => ({ top: 59, bottom: 335, left: 0, right: 100, width: 100, height: 276, x: 0, y: 59, toJSON() {} }) as DOMRect;
+    const about = field(214, 258);
+    dialog.appendChild(about);
+    about.focus();
+    revealFocusedField();
+    expect(dialog.style.paddingBottom).toBe("");
+    expect(dialog.style.translate).toBe("0 -159px");
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    dialog.remove();
+  });
+
+  it("moves a tall window's head out of the way on a phone on its side, so its field and its buttons show (KAL-1018)", () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.getBoundingClientRect = () => ({ top: 16, bottom: 364, left: 0, right: 100, width: 100, height: 348, x: 0, y: 16, toJSON() {} }) as DOMRect;
+    const list = scroller(400, 150);
+    list.getBoundingClientRect = () => ({ top: 150, bottom: 300, left: 0, right: 100, width: 100, height: 150, x: 0, y: 150, toJSON() {} }) as DOMRect;
+    const emails = field(158, 248);
+    list.appendChild(emails);
+    dialog.appendChild(list);
+    document.body.appendChild(dialog);
+    emails.focus();
+    revealFocusedField();
+    // The window rises until the field, with its label, is at the top of the screen.
+    expect(list.scrollTop).toBe(0);
+    expect(dialog.style.translate).toBe("0 -118px");
+    releaseKeyboardRoom();
+    expect(dialog.style.translate).toBe("");
+    // With more room its buttons stand on the keyboard, and it goes no higher.
+    vi.stubGlobal("visualViewport", { height: 300, offsetTop: 0 });
+    emails.focus();
+    revealFocusedField();
+    expect(dialog.style.translate).toBe("0 -72px");
+    releaseKeyboardRoom();
+    // No buttons under its list: it rises until 64px of the field show.
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    dialog.getBoundingClientRect = () => ({ top: 16, bottom: 310, left: 0, right: 100, width: 100, height: 294, x: 0, y: 16, toJSON() {} }) as DOMRect;
+    revealFocusedField();
+    expect(dialog.style.translate).toBe("0 -54px");
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    dialog.remove();
+  });
+
+  it("gives up the room over the field when Save needs it, on a phone on its side (KAL-1018)", () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.getBoundingClientRect = () => ({ top: 70, bottom: 349, left: 0, right: 100, width: 100, height: 279, x: 0, y: 70, toJSON() {} }) as DOMRect;
+    const name = field(185, 229);
+    dialog.appendChild(name);
+    document.body.appendChild(dialog);
+    name.focus();
+    revealFocusedField();
+    expect(dialog.style.translate).toBe("0 -173px");
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    dialog.remove();
+  });
+
   it("raises a Node's pop-up with its note, and leaves the note's own box at its size (KAL-1018)", () => {
     vi.stubGlobal("innerHeight", 793);
     vi.stubGlobal("visualViewport", { height: 457, offsetTop: 0 });
@@ -218,12 +394,34 @@ describe("revealFocusedField", () => {
     document.body.appendChild(card);
     note.focus();
     revealFocusedField();
-    expect(card.style.translate).toBe("0 -23px");
+    // The card's foot stops 8px over the keys; the note's own box scrolls the rest.
+    expect(card.style.translate).toBe("0 -21px");
     expect(box.style.maxHeight).toBe("");
     releaseKeyboardRoom();
     expect(card.style.translate).toBe("");
     vi.unstubAllGlobals();
     card.remove();
+  });
+
+  it("never raises a Node's pop-up so far that its field goes behind the bars (KAL-1018)", () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const row = document.createElement("div");
+    row.setAttribute("data-testid", "viewer-tool-subrow");
+    row.getBoundingClientRect = () => ({ top: 45, bottom: 81, left: 0, right: 800, width: 800, height: 36, x: 0, y: 45, toJSON() {} }) as DOMRect;
+    const card = document.createElement("div");
+    card.setAttribute("data-keyboard-lifts", "");
+    card.getBoundingClientRect = () => ({ top: 89, bottom: 277, left: 0, right: 100, width: 100, height: 188, x: 0, y: 89, toJSON() {} }) as DOMRect;
+    const tag = field(92, 131);
+    card.appendChild(tag);
+    document.body.append(row, card);
+    tag.focus();
+    revealFocusedField();
+    expect(card.style.translate).toBe("0 -7px");
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    card.remove();
+    row.remove();
   });
 
   it("leaves buttons and checkboxes alone", () => {
