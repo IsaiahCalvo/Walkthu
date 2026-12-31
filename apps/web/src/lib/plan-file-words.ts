@@ -34,3 +34,10 @@ export async function unreadablePdfReason(file: Blob, error: unknown): Promise<s
 
 /** A reason about the file itself: trying the same file again can't help. */
 export const blamesTheFile = (reason: string) => reason !== NO_PREVIEW;
+
+/** Plan files that are not PDFs, by ending. The server opens one from OneDrive only when told its kind. */
+export const OFFICE_TYPES: Record<string, string> = {
+  vsdx: "application/vnd.ms-visio.drawing",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+export const endingOf = (name: string) => name.split(".").at(-1)!.toLowerCase();

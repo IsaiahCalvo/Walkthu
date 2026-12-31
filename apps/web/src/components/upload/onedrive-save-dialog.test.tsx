@@ -123,6 +123,19 @@ it("opens a shared folder's link, and turns away a link to a file", async () => 
   await waitFor(() => expect(saveToOneDrive.mock.calls[0]?.[1]).toMatchObject({ folder: "site:b!x:01ABC" }));
 });
 
+it("asks about a name that is taken: Save a copy, or Overwrite", async () => {
+  saveToOneDrive.mockResolvedValue({ error: "That name is taken.", code: "taken" });
+  show();
+  await ready();
+  await press("Save");
+  expect(await screen.findByText("That name is taken.")).toBeTruthy();
+  await press("Save a copy");
+  await button("Save a copy");
+  await press("Overwrite");
+  await waitFor(() => expect(saveToOneDrive).toHaveBeenCalledTimes(3));
+  expect(saveToOneDrive.mock.calls.map(([, ask]) => (ask as { taken: string }).taken)).toEqual(["ask", "copy", "replace"]);
+});
+
 it("goes back to Walkthru when the folder has gone (#566)", async () => {
   saveToOneDrive.mockResolvedValueOnce({ error: "The OneDrive folder was moved or deleted.", code: "gone" });
   show();

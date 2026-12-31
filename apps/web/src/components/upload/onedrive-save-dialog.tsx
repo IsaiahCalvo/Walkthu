@@ -69,9 +69,8 @@ type Saved = { name: string; webUrl: string | null };
 
 /**
  * Save a file to a folder you pick in OneDrive, SharePoint or Teams. It opens
- * where the last save went (OneDrive › Walkthru the first time). Microsoft
- * numbers a new file whose name is in use, so nothing is written over; what it
- * was called is said once it is saved. `saveFile` does its own save (the live
+ * where the last save went (OneDrive › Walkthru the first time). A name that is
+ * in use asks: Save a copy, or Overwrite. `saveFile` does its own save (the live
  * Excel workbook) and can't be stopped halfway, so nothing closes the window
  * while it runs.
  */
@@ -110,10 +109,10 @@ export function OneDriveSaveDialog({ heading, formats, makeFile, saveFile, onSav
           if (!done.ok) throw new Error(done.error);
         },
         make: async (format) => (makeFile ? { bytes: await makeFile(format) } : {}),
-        save: async ({ bytes }, { name, place: to, signal }) => {
+        save: async ({ bytes }, { name, place: to, taken, signal }) => {
           const saved = saveFile
             ? await saveFile({ name, folder: to.id })
-            : await saveToOneDrive(createClient(), { name, folder: to.id, bytes: bytes!, signal });
+            : await saveToOneDrive(createClient(), { name, folder: to.id, bytes: bytes!, taken, signal });
           if (isDriveError(saved)) throw driveProblem(saved.error, saved.code);
           return { name: saved.name, url: saved.webUrl };
         },
