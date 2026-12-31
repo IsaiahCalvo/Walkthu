@@ -130,7 +130,7 @@ describe("phone web shell bridge", () => {
       action: "start",
       walkthroughId: "w1",
     });
-    expect(parseWebToShell({ v: 1, type: "record", action: "pause", walkthroughId: "w1" })).toBeNull();
+    expect(parseWebToShell({ v: 1, type: "record", action: "louder", walkthroughId: "w1" })).toBeNull();
     expect(parseWebToShell({ v: 1, type: "record", action: "stop", walkthroughId: "" })).toBeNull();
 
     expect(parseShellToWeb({ v: 1, type: "record-state", phase: "recording", walkthroughId: "w1", startedAtMs: 5 })).toEqual({
@@ -139,7 +139,15 @@ describe("phone web shell bridge", () => {
       phase: "recording",
       walkthroughId: "w1",
       startedAtMs: 5,
+      // An older phone build says nothing of pausing: it can't.
+      canPause: false,
+      pausedAtMs: null,
+      pausedMs: 0,
     });
+    const paused = { v: 1, type: "record-state", phase: "recording", walkthroughId: "w1", startedAtMs: 5, canPause: true, pausedAtMs: 9, pausedMs: 2 };
+    expect(parseShellToWeb(paused)).toEqual(paused);
+    const pause = { v: 1, type: "record", action: "pause", walkthroughId: "w1" };
+    expect(parseWebToShell(JSON.stringify(pause))).toEqual(pause);
     expect(parseShellToWeb({ v: 1, type: "record-state", phase: "loud" })).toBeNull();
     expect(parseShellToWeb({ v: 1, type: "record-result", action: "stop", walkthroughId: "w1", ok: true })).toEqual({
       v: 1,

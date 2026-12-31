@@ -20,14 +20,14 @@ type Entry = {
   workspace: PhoneDockWorkspace | null;
   /** The hub sheet (Pages, Search, Bookmarks...), published on a phone. */
   hub: PhoneDockHub | null;
-  /** The dock's left place, where Recording stands on a phone. */
-  start: HTMLElement | null;
+  /** The dock's right place, where Recording stands on a phone. */
+  recordPlace: HTMLElement | null;
   docks: number;
 };
 
 const entries = new Map<string, Entry>();
 const listeners = new Set<() => void>();
-const EMPTY: Entry = { workspace: null, hub: null, start: null, docks: 0 };
+const EMPTY: Entry = { workspace: null, hub: null, recordPlace: null, docks: 0 };
 
 function emit() {
   for (const listener of listeners) listener();
@@ -35,7 +35,7 @@ function emit() {
 
 function update(walkthroughId: string, change: (entry: Entry) => Entry) {
   const next = change(entries.get(walkthroughId) ?? EMPTY);
-  if (!next.workspace && !next.hub && !next.start && next.docks === 0) entries.delete(walkthroughId);
+  if (!next.workspace && !next.hub && !next.recordPlace && next.docks === 0) entries.delete(walkthroughId);
   else entries.set(walkthroughId, next);
   emit();
 }
@@ -65,22 +65,22 @@ export function readPhoneDockHub(walkthroughId: string | null | undefined): Phon
 }
 
 /**
- * The dock publishes its left place (null when it goes); the recording
+ * The dock publishes its right place (null when it goes); the recording
  * control draws itself there instead of in the top bar (recording-toggle.tsx).
  */
-export function publishPhoneDockStart(walkthroughId: string, start: HTMLElement | null) {
-  if ((entries.get(walkthroughId)?.start ?? null) === start) return;
-  update(walkthroughId, (entry) => ({ ...entry, start }));
+export function publishPhoneDockRecordPlace(walkthroughId: string, recordPlace: HTMLElement | null) {
+  if ((entries.get(walkthroughId)?.recordPlace ?? null) === recordPlace) return;
+  update(walkthroughId, (entry) => ({ ...entry, recordPlace }));
 }
 
-export function readPhoneDockStart(walkthroughId: string | null | undefined): HTMLElement | null {
-  return walkthroughId ? entries.get(walkthroughId)?.start ?? null : null;
+export function readPhoneDockRecordPlace(walkthroughId: string | null | undefined): HTMLElement | null {
+  return walkthroughId ? entries.get(walkthroughId)?.recordPlace ?? null : null;
 }
 
-export function usePhoneDockStart(walkthroughId: string | null | undefined): HTMLElement | null {
+export function usePhoneDockRecordPlace(walkthroughId: string | null | undefined): HTMLElement | null {
   return useSyncExternalStore(
     subscribe,
-    () => readPhoneDockStart(walkthroughId),
+    () => readPhoneDockRecordPlace(walkthroughId),
     () => null,
   );
 }
