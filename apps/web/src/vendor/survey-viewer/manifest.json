@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "65b14fcf2126814cbd293289b62c59daf391fa5e",
+  "surveyCommit": "805807d8ab487205eb2f64158cfd661d8f292eae",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -302,7 +302,7 @@
     "src/mobile/ViewSheet.jsx": "f84b37baff1d5e52ba33edfaf60dc4e6eac49a6fb096c0f40afc57c3c0d03d9c",
     "src/mobile/eraserSample.js": "c660365cc3ce6cd2066c4bb3fd006517b4ea73ce11954276534b52cc30df4546",
     "src/mobile/keyboardViewport.js": "e30aa360aea0b80dcb5caf12616dbb71103708063dbe6837c095f05c746e1874",
-    "src/mobile/phoneDrawers.css": "15b7b43b1d0901d9310442d4911b669f4ed6e5bcc9ab2d7e9f5c43fd6fcf7d99",
+    "src/mobile/phoneDrawers.css": "38c41fc41870666c49f4e5db211b1097b860e3efee6392e7818c5673b4216b80",
     "src/mobile/phoneSheetSlot.js": "f4abbf12fc7e9ddfacb6ba8ecdf53cf39aabc204bf3573b9d0d5202a806415b8",
     "src/mobile/sheetMotionMath.js": "9325cb56ec4a9403a1f8bc1e605629ab3fcd4a6dd17f171b6f5dbd5b8e76845d",
     "src/mobile/slideAway.js": "510c0f1d7cd8dfa1e10f82d8f8178776583d1dc3ed4f66f1fd6958bc64ee01d9",
