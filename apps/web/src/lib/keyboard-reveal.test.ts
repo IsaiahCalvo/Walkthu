@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
-import { registerKeyboardPan, releaseKeyboardRoom, revealAboveKeyboard, revealFocusedField, visibleBottomPx } from "./keyboard-reveal";
+import { hangOnPlan, registerKeyboardPan, releaseKeyboardRoom, revealAboveKeyboard, revealFocusedField, visibleBottomPx } from "./keyboard-reveal";
 
 function scroller(scrollHeight: number, clientHeight: number): HTMLDivElement {
   const el = document.createElement("div");
@@ -134,6 +134,26 @@ describe("keyboard room", () => {
     expect(pans).toEqual([]);
     unregister();
     plan.remove();
+  });
+});
+
+describe("a box drawn on body that hangs on the plan", () => {
+  it("lifts the plan it hangs on, not itself", () => {
+    const plan = document.createElement("div");
+    plan.setAttribute("data-keyboard-room", "");
+    const handle = plan.appendChild(document.createElement("button"));
+    const box = document.createElement("span");
+    const input = box.appendChild(field(420, 448));
+    document.body.append(plan, box);
+    const unhang = hangOnPlan(box, handle);
+    revealAboveKeyboard(input, { win: win(667, 407) });
+    expect(plan.style.transform).toBe(`translateY(-${448 + 16 - 407}px)`);
+    releaseKeyboardRoom(document);
+    expect(plan.style.transform).toBe("");
+    unhang();
+    expect(revealAboveKeyboard(input, { win: win(667, 407) })).toBe(0);
+    plan.remove();
+    box.remove();
   });
 });
 

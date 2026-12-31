@@ -83,6 +83,26 @@ export function registerKeyboardPan(holder: Element, pan: KeyboardPan): () => vo
     panTaken.delete(holder);
   };
 }
+
+// A small box drawn on `body` that hangs on something on the plan (the angle
+// box of a Rotate handle) can't be found from its parents: it says what it hangs on.
+const hangsOn = new WeakMap<Element, Element>();
+
+/** `box` moves with `anchor`, so the plan is panned for a field in it. Returns the undo. */
+export function hangOnPlan(box: Element, anchor: Element): () => void {
+  hangsOn.set(box, anchor);
+  return () => void hangsOn.delete(box);
+}
+
+const carrierOf = (el: Element): Element | null => hangsOn.get(el) ?? el.parentElement;
+
+function roomOf(field: Element): HTMLElement | null {
+  for (let el: Element | null = field; el; el = carrierOf(el)) {
+    if (el instanceof HTMLElement && el.hasAttribute(KEYBOARD_ROOM_ATTR)) return el;
+  }
+  return null;
+}
+
 const LIFT_PROPERTY = "--keyboard-room-lift";
 
 type RevealWindow = Pick<Window, "innerHeight" | "getComputedStyle"> & {
@@ -144,7 +164,7 @@ export function revealAboveKeyboard(
   if (!win) return 0;
   const margin = options.marginPx ?? 16;
   const bottom = visibleBottomPx(win, options.nativeInset);
-  const room = field.closest<HTMLElement>(`[${KEYBOARD_ROOM_ATTR}]`);
+  const room = roomOf(field);
   if (!(bottom < win.innerHeight - 1)) {
     // The keyboard is down: lower the room again.
     if (room) setLift(room, 0);
@@ -158,7 +178,7 @@ export function revealAboveKeyboard(
   // A pan still gliding toward a target already set will carry the field
   // that much further up: count it as done.
   let gliding = 0;
-  for (let el = field.parentElement; el; el = el.parentElement) {
+  for (let el = carrierOf(field); el; el = carrierOf(el)) {
     const pan = keyboardPans.get(el);
     if (pan) gliding += pan.pending();
     else if (listGlides.has(el)) gliding += scrollGoal(el) - el.scrollTop;
@@ -171,7 +191,7 @@ export function revealAboveKeyboard(
   const list = field instanceof HTMLElement ? dialogList(field, win) : null;
   if (list) needed = Math.min(needed, rect.top - gliding - (list.getBoundingClientRect().top + DIALOG_GAP_PX));
   let moved = 0;
-  for (let el = field.parentElement; el && needed > 0.5; el = el.parentElement) {
+  for (let el = carrierOf(field); el && needed > 0.5; el = carrierOf(el)) {
     if (el === room) break;
     const pan = keyboardPans.get(el);
     if (pan) {
@@ -306,7 +326,7 @@ function liftHolder(field: HTMLElement, win: RevealWindow): HTMLElement | null {
   const dialog = field.closest<HTMLElement>(DIALOG);
   if (dialog) return dialog;
   for (let el = field.parentElement; el && el !== el.ownerDocument.body; el = el.parentElement) {
-    if (keyboardPans.has(el) || el.hasAttribute(KEYBOARD_ROOM_ATTR)) return null;
+    if (keyboardPans.has(el) || hangsOn.has(el) || el.hasAttribute(KEYBOARD_ROOM_ATTR)) return null;
     if (win.getComputedStyle(el).position !== "fixed") continue;
     return el.getBoundingClientRect().height <= win.innerHeight * DIALOG_MAX_SHARE ? el : null;
   }
