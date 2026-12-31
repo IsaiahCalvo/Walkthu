@@ -2,11 +2,12 @@ import { deriveWalkthroughName } from "@walkthrough/shared";
 import { linkFloorDriveAction } from "@/app/actions/floor-drive-actions";
 import { cancelExistingFloorAssetUploadAction, cancelFloorAssetUploadAction } from "@/app/actions/walkthrough-upload-actions";
 import type { NewWalkLinks } from "@/lib/desktop/desktop-app";
-import { makeNewWalkIds, newWalkRow, newWalkStore, planOfNewWalk, type NewWalk } from "@/lib/desktop/new-walk-store";
+import { lineOf, makeNewWalkIds, newWalkRow, newWalkStore, planOfNewWalk, type NewWalk } from "@/lib/desktop/new-walk-store";
 import { asOnlySender } from "@/lib/one-sender";
 import { pageAccount } from "@/lib/page-account";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { serverReached, subscribeServerReached } from "@/lib/server-watch";
+import { finishJob } from "@/lib/suite/job-cut-short";
 import { linkProjectWalk } from "@/lib/suite/project-client";
 import { readyPlan, saveNewWalkPages, sendNewWalkthrough, uploadFloorPlanToWalkthrough, type UploadResult } from "@/lib/upload-flow";
 import { createClient } from "@/utils/supabase/client";
@@ -19,9 +20,6 @@ import { showToast } from "@/vendor/survey-viewer/src/utils/toast.js";
 // app sends it under the same ids. The desktop app does so in new-walks.ts.
 
 const FIRST_LOOK_MS = 1500;
-/** Held while a plan is on its way, so another tab leaves it alone. */
-const lineOf = (id: string) => `new-walk:${id}`;
-
 async function cancel({ id, ids }: Pick<NewWalk, "id" | "ids">) {
   try {
     await cancelFloorAssetUploadAction({ walkthroughId: id, floorId: ids.floorId, assetId: ids.assetId });
@@ -173,6 +171,10 @@ export function finishPlansCutShort(userId: string, made: () => void): () => voi
     try {
       for (const walk of await newWalkStore.of(userId, true)) {
         if (stopped) return;
+        if (walk.job) {
+          if ((await asOnlySender(lineOf(walk.id), () => finishJob(walk, walk.job!))) === true) made();
+          continue;
+        }
         if ((await asOnlySender(lineOf(walk.id), () => (walk.added ? finishAdded(walk, walk.added) : finish(walk)))) !== true) continue;
         const name = walk.added?.floorName ?? deriveWalkthroughName({ fileName: walk.fileName });
         showToast(`“${name}” has finished uploading.`, "success");

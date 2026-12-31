@@ -44,6 +44,10 @@ async function storedPreview(supabase: Supabase, assetId: string): Promise<Blob 
     bucket: supabase.storage.from("walkthrough-assets"),
     storagePath: preview.storage_path,
   });
+  if (/not found/i.test((downloadError as Error | null)?.message ?? "")) {
+    // Its page was closed before the picture went up.
+    return new Response("Preview not found", { status: 404 });
+  }
   if (downloadError || !data) {
     return new Response("Could not load preview", { status: 500 });
   }

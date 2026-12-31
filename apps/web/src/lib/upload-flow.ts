@@ -155,13 +155,15 @@ type Refused = Extract<UploadResult, { ok: false }>;
 
 export async function uploadAndCreateWalkthrough({
   file,
+  ids,
   onProgress,
 }: {
   file: File;
+  ids?: NewWalkthroughIds;
   onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
   const ready = await readyPlan(file);
-  return "reason" in ready ? ready : sendNewWalkthrough(ready, { onProgress });
+  return "reason" in ready ? ready : sendNewWalkthrough(ready, { ids, onProgress });
 }
 
 /** Everything about a new walk that needs no server. */
