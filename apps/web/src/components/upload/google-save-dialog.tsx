@@ -6,7 +6,7 @@ import { openSignInTab } from "@/lib/sign-in-tab";
 import { createClient } from "@/utils/supabase/client";
 import { GoogleDriveLogo } from "./home/new-import-row";
 import { saveTypes, type SaveFileType } from "./onedrive-save-dialog";
-import { SaveToDriveWindow, driveProblem } from "./save-to-drive-window";
+import { SaveToDriveWindow, driveProblem, type SaveChoices } from "./save-to-drive-window";
 
 type GoogleFile = { bytes: Uint8Array; contentType: string };
 
@@ -15,8 +15,9 @@ type GoogleFile = { bytes: Uint8Array; contentType: string };
  * to (KAL-916), with the Google sign-in Google Drive import uses. Google keeps
  * a file whose name is in use; the new one gets a number.
  */
-export function GoogleSaveDialog({ formats, makeFile, onSaved, onClose }: {
+export function GoogleSaveDialog({ formats, choices, makeFile, onSaved, onClose }: {
   formats: ReadonlyArray<SaveFileType>;
+  choices?: SaveChoices;
   makeFile: (format: string) => Promise<GoogleFile>;
   onSaved: (saved: { name: string; webUrl: string | null; place: string }) => void;
   onClose: () => void;
@@ -26,6 +27,7 @@ export function GoogleSaveDialog({ formats, makeFile, onSaved, onClose }: {
       heading="Save to Google Drive"
       logo={<GoogleDriveLogo />}
       onClose={onClose}
+      choices={choices}
       ask={{
         drive: "Google Drive",
         company: "Google",

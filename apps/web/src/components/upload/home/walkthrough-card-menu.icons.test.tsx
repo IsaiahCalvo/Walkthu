@@ -2,8 +2,8 @@
 
 // KAL-907 round 5: the row menu's glyphs are Survey's (utils/menuItems.js
 // menuIconFor): the Send rows wear the app they go to (SUITE-RULES, "One
-// icon for one thing"), Move and Copy to project share Survey's moveTo, and every other row
-// has its own glyph.
+// icon for one thing"), and every other row, Move and Copy to
+// project too, has its own glyph.
 
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -31,6 +31,6 @@ it("draws Survey's glyph on each row", () => {
   expect(glyph("Export original")).toBe("download");
   expect(glyph("Invite people or copy link…")).toBe("share");
   expect(glyph("Move to project…")).toBe("moveTo");
-  expect(glyph("Copy to project…")).toBe("moveTo");
+  expect(glyph("Copy to project…")).toBe("copyTo");
   expect(glyph("Delete forever…")).toBe("trash");
 });

@@ -14,7 +14,8 @@ const files = readdirSync(SRC, { recursive: true, encoding: "utf8" })
   .map((f) => join(SRC, f));
 
 it("every colour and size name that is used has a value", () => {
-  const defined = new Set<string>();
+  // PDF.js sets this one itself, on a form field with one box per letter.
+  const defined = new Set<string>(["--comb-width"]);
   const used = new Map<string, string>();
   for (const file of [...files, join(SRC, "../index.html")]) {
     const text = readFileSync(file, "utf8");

@@ -16,7 +16,7 @@ import { createClient } from "@/utils/supabase/client";
 import type { SavePlace, SaveSource } from "@/vendor/survey-home/saveToDrive.js";
 import { OneDriveLogo } from "./home/new-import-row";
 import { MicrosoftCodeBox } from "./microsoft-code-box";
-import { SaveToDriveWindow, driveProblem } from "./save-to-drive-window";
+import { SaveToDriveWindow, driveProblem, type SaveChoices } from "./save-to-drive-window";
 
 /** Where a file can go: the server's own name for the folder. */
 type Place = SavePlace<string>;
@@ -74,10 +74,11 @@ type Saved = { name: string; webUrl: string | null };
  * Excel workbook) and can't be stopped halfway, so nothing closes the window
  * while it runs.
  */
-export function OneDriveSaveDialog({ heading, formats, makeFile, saveFile, onSaved, onClose }: {
+export function OneDriveSaveDialog({ heading, formats, choices, makeFile, saveFile, onSaved, onClose }: {
   heading: string;
   /** The files to pick from, each with the name it starts as. */
   formats: ReadonlyArray<SaveFileType>;
+  choices?: SaveChoices;
   /** Makes the picked file, once Save is pressed. */
   makeFile?: (format: string) => Promise<Uint8Array>;
   saveFile?: (destination: { name: string; folder: string }) => Promise<Saved | { error: string; code?: string }>;
@@ -89,6 +90,7 @@ export function OneDriveSaveDialog({ heading, formats, makeFile, saveFile, onSav
       heading={heading}
       logo={<OneDriveLogo />}
       onClose={onClose}
+      choices={choices}
       help={(done) => <MicrosoftCodeBox onDone={done} />}
       ask={{
         drive: "OneDrive",

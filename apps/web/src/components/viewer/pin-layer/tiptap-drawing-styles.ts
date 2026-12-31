@@ -22,14 +22,9 @@ export const DRAWING_TOOL_BTN_CLASS =
   "flex h-6 w-6 items-center justify-center rounded text-[11px] font-semibold text-[var(--text-on-surface-muted)] transition-colors hover:bg-[var(--surface-hover-strong)]";
 
 export const DRAWING_TOOL_BTN_ACTIVE_CLASS =
-  "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)]!";
+  "text-[var(--accent)]!";
 
-// Native <input type="color"> + <input type="range"> get a small consistent
-// box. Per CONTEXT "Discretion": native pickers chosen over a custom swatch
-// grid — simpler, accessible, no third-party dep.
-export const DRAWING_COLOR_INPUT_CLASS =
-  "h-5 w-5 cursor-pointer rounded border border-[var(--divider-on-surface-quiet)]";
-
+// The native range input gets a small consistent box.
 export const DRAWING_OPACITY_INPUT_CLASS = "h-1 w-20 cursor-pointer accent-[var(--accent)]";
 
 // The <canvas> itself. White background so pen strokes read clearly.

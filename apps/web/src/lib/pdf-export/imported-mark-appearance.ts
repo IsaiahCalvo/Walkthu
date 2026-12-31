@@ -12,7 +12,7 @@ import {
 } from "../imported-mark-shape";
 import type { ImportedPdfAnnotationEditBox, ImportedPdfAnnotationStyle } from "../imported-pdf-annotation-edit-contract";
 import { importedDashArray, importedStyleForDash } from "../imported-shape-line-style";
-import { dashCap } from "../line-dash";
+import { dashCap, describedDash } from "../line-dash";
 import { HATCH_LINE_WIDTH_PT } from "../markup-geometry/hatch";
 import { cloudOutlineRing, hatchLinesInside } from "../markup-geometry/hatch-lines";
 import { DEFAULT_CLOUD_INTENSITY } from "../markup-geometry/cloud";
@@ -289,7 +289,7 @@ export function repaintImportedMark({ doc, page, annotation, form, sourceRect, p
     const nextBorder = bs?.clone(context) ?? context.obj({});
     nextBorder.set(key("W"), PDFNumber.of(width));
     nextBorder.set(key("S"), key(dash.length ? "D" : "S"));
-    if (dash.length) nextBorder.set(key("D"), context.obj(dash));
+    if (dash.length) nextBorder.set(key("D"), context.obj(describedDash(lineStyle, width, 1 / userUnit)));
     else nextBorder.delete(key("D"));
     annotation.set(key("BS"), nextBorder);
     if (isCloud) annotation.set(key("BE"), context.obj({ S: "C", I: style.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY }));

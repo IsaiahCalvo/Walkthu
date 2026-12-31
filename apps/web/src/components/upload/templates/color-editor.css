@@ -1,0 +1,34 @@
+/* The rainbow disc beside the template swatches: as big as they are, 24px, and
+   44px for a finger. Survey's disc is a 16px ring in a 22px button. */
+.color-editor-disc {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+}
+.color-editor-disc .quick-style__dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  zoom: 1.5;
+}
+.color-editor-disc .quick-style__dot :is(.quick-style__rainbow, .quick-style__custom-glyph),
+.color-editor-disc .quick-style__dot::before {
+  inset: 0;
+}
+/* The color fills more of the middle; the ring stays inside the swatch. */
+.color-editor-disc .quick-style__dot .quick-style__rainbow {
+  --quick-style-hole: 5px !important;
+  transform: none !important;
+}
+.color-editor-disc .quick-style__dot.is-current .quick-style__rainbow {
+  --quick-style-hole: 6.2px !important;
+}
+@media (pointer: coarse) {
+  .color-editor-disc {
+    width: 44px;
+    height: 44px;
+  }
+  .color-editor-disc .quick-style__dot {
+    zoom: 2.75;
+  }
+}

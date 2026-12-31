@@ -1,5 +1,5 @@
 import { nodeListFileName } from "@/lib/node-list-export";
-import { exportBaseName } from "@/lib/pdf-export/export-choice";
+import { exportBaseName, type PdfExportChoice } from "@/lib/pdf-export/export-choice";
 import type { WalkFileFormat } from "@/lib/walk-file-formats";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { walkExportName } from "./export-plans";
@@ -11,9 +11,9 @@ export function officeFileName(title: string, ending: string): string {
 }
 
 /** What each of the walk's files is called before it is made. */
-export function walkFileNames(floors: ReadonlyArray<FloorRecord>, title: string): Record<WalkFileFormat, string> {
+export function walkFileNames(floors: ReadonlyArray<FloorRecord>, title: string, choice?: PdfExportChoice): Record<WalkFileFormat, string> {
   return {
-    pdf: officeFileName(exportBaseName(walkExportName(floors, title)), ".pdf"),
+    pdf: officeFileName(exportBaseName(walkExportName(floors, title), choice), ".pdf"),
     pptx: officeFileName(title, ".pptx"),
     xlsx: nodeListFileName(title).replace(/\.csv$/, ".xlsx"),
   };

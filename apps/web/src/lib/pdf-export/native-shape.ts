@@ -1,6 +1,6 @@
 import { PDFName, type PDFDocument } from "pdf-lib";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
-import { lineDash } from "@/lib/line-dash";
+import { describedDash } from "@/lib/line-dash";
 import type { ExportLineStyle } from "./export-annotation";
 
 /** The tool a mark was drawn with. */
@@ -90,7 +90,7 @@ export function nativeShapeEntries({
   if (path.length < 2) return null;
   const flat = (points: readonly Point[]) => points.flatMap(({ x, y }) => [x, y]);
   const cloudy = cloudIntensity !== undefined;
-  const dash = lineDash(lineStyle, strokeWidth);
+  const dash = describedDash(lineStyle, strokeWidth);
   const look = {
     ...(cloudy ? { BE: pdfDoc.context.obj({ S: "C", I: cloudIntensity }) } : {}),
     ...(dash.length > 0 ? { BS: pdfDoc.context.obj({ W: strokeWidth, S: "D", D: dash }) } : {}),

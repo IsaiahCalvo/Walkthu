@@ -133,7 +133,7 @@ describe("useNodeSheetSync", () => {
 
   it("turning it off stops the timer and is kept on this device; a press still syncs", async () => {
     render(<Harness />);
-    fireEvent.click(await screen.findByRole("button", { name: "Turn off" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Pause" }));
     expect(screen.getByText(/Syncs when you press it\./)).toBeTruthy();
     expect(window.localStorage.getItem("walkthru:node-sheet-live:w1")).toBe("off");
     await advance(120_000);

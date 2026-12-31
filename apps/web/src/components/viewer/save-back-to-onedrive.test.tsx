@@ -197,7 +197,7 @@ describe("SaveBackToOneDrive", () => {
   it("turning saving back off keeps the press", async () => {
     floorDriveSettingsAction.mockResolvedValue({ ok: true, link: { ...link, syncOff: true } });
     render(<Harness />);
-    fireEvent.click(await screen.findByRole("button", { name: "Turn off" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Pause" }));
     expect(await screen.findByText("Saves only when you press it")).toBeTruthy();
     expect(floorDriveSettingsAction).toHaveBeenCalledWith("w1", "f1", { syncOff: true });
     expect(screen.getByRole("menuitem", { name: "Save back to OneDrive" })).toBeTruthy();

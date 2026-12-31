@@ -6,7 +6,17 @@ import { LINK_PASSWORD_MAX, linkPasswordMessage, type LinkPasswordStatus } from 
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
-export const LINK_CARD = "w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6";
+// Survey's guest card (guestLinks.css), so a link looks the same in both apps:
+// 400px wide, its field 36px (44px under a finger), a caption over it, and the
+// plain button first with the main one last.
+export const LINK_CARD = "grid w-full max-w-[400px] gap-3.5 rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-[22px]";
+export const LINK_TITLE = "text-[20px] font-bold leading-6";
+export const LINK_TEXT = "text-[13px] leading-5 text-[var(--text-secondary)]";
+export const LINK_LABEL = "grid gap-1 text-[13px] text-[var(--text-secondary)]";
+export const LINK_FIELD = `h-9 w-full rounded-md border border-[var(--edge)] bg-[var(--bg-elev-2)] px-2.5 text-[13px] text-[var(--text-primary)] outline-none phone:h-11 phone:text-[16px] ${FIELD_FOCUS}`;
+export const LINK_ERROR = "text-[13px] leading-5 text-[var(--danger-text)]";
+export const LINK_BUTTONS = "flex items-center justify-between gap-2";
+export const linkButton = (kind: "ghost" | "primary") => `${buttonClass(kind, "md")} px-3.5! text-[13px]!`;
 
 /** Survey's "This link has a password" (GuestLinkGate.jsx), for both kinds of guest link. */
 export function LinkPasswordForm({
@@ -42,11 +52,11 @@ export function LinkPasswordForm({
 
   return (
     <form onSubmit={submit} data-testid="link-password" className={LINK_CARD}>
-      <h1 className="text-xl font-semibold">This link has a password</h1>
-      <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
+      <h1 className={LINK_TITLE}>This link has a password</h1>
+      <p className={LINK_TEXT}>
         Type the password the person who shared it gave you.
       </p>
-      <label className="mt-5 block text-[13px] font-medium">
+      <label className={LINK_LABEL}>
         Password
         <input
           type="password"
@@ -55,12 +65,12 @@ export function LinkPasswordForm({
           autoComplete="off"
           autoFocus
           onChange={(event) => setPassword(event.target.value)}
-          className={`mt-1 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[13px] phone:text-[16px] outline-none ${FIELD_FOCUS}`}
+          className={LINK_FIELD}
         />
       </label>
-      {error ? <p role="alert" className="mt-3 text-[13px] text-[var(--danger-text)]">{error}</p> : null}
-      <div className="mt-5">
-        <button type="submit" disabled={busy} data-tone="accent" className={buttonClass("primary", "md")}>
+      {error ? <p role="alert" className={LINK_ERROR}>{error}</p> : null}
+      <div className="flex justify-end">
+        <button type="submit" disabled={busy} data-tone="accent" className={linkButton("primary")}>
           <BusyLabel busy={busy} doing="Opening…">Open</BusyLabel>
         </button>
       </div>

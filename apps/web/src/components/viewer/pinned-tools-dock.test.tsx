@@ -58,7 +58,10 @@ describe("the pinned tools bar (Survey's, KAL-990)", () => {
     });
     expect(kinds).toEqual([
       "pen", "highlighter", "eraser", "rect", "ellipse", "polygon", "cloud", "polyline", "line", "arrow",
-      "counter", "text", "callout", "image", "node",
+      "counter", "text", "callout", "area-redact",
+      "image", "node", "note", "hyperlink", "audio-note", "snapshot", "signature", "stamp",
+      "measure-length", "measure-polylength", "measure-area", "measure-perimeter", "measure-angle",
+      "measure-wallArea", "measure-volume", "ruler",
     ]);
   });
 

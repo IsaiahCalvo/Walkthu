@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { ColourDisc } from "@/components/viewer/colour-pick";
+import "./color-editor.css";
 import { colorName } from "./template-node-appearance";
 
 /** A swatch: 24px on a desk, 44px for a finger (a phone or a coarse
@@ -11,12 +13,15 @@ export function ColorEditor({
   swatches,
   allowEmpty = false,
   emptyLabel = "Auto",
+  title = "Color",
 }: {
   value: string;
   onChange: (next: string) => void;
   swatches: readonly string[];
   allowEmpty?: boolean;
   emptyLabel?: string;
+  /** The picker's name on a phone. */
+  title?: string;
 }) {
   const isEmpty = value === "";
   return (
@@ -60,41 +65,16 @@ export function ColorEditor({
             />
           );
         })}
-        <label
-          className={`flex ${SWATCH} cursor-pointer items-center justify-center rounded-full border border-dashed`}
-          style={{ borderColor: "var(--rule-strong)" }}
-          data-tip="Custom color"
-        >
-          <input
-            type="color"
-            value={isEmpty ? "#000000" : value}
-            onChange={(e) => onChange(e.target.value)}
-            aria-label="Custom color"
-            className="h-0 w-0 opacity-0"
+        <span className="color-editor-disc">
+          <ColourDisc
+            value={isEmpty ? null : value}
+            isCurrent={!isEmpty && !swatches.some((c) => c.toLowerCase() === value.toLowerCase())}
+            title={title}
+            onPick={(hex) => onChange(hex.toLowerCase())}
+            onChange={(hex) => onChange(hex.toLowerCase())}
           />
-          <svg
-            viewBox="0 0 16 16"
-            className="h-3 w-3"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            style={{ color: "var(--ink-muted)" }}
-          >
-            <path d="M3 13 L13 3 M10 3 H13 V6" />
-          </svg>
-        </label>
+        </span>
       </div>
-      <input
-        type="text"
-        value={value}
-        placeholder={allowEmpty ? "auto · paste hex" : "#000000 · paste hex"}
-        onChange={(e) => onChange(e.target.value.trim())}
-        spellCheck={false}
-        aria-label="Hex color"
-        // 16px on a phone keeps iOS from zooming the page on focus.
-        className="rounded-[6px] border bg-transparent px-2 py-1 text-[12px] focus:outline-none phone:min-h-11 phone:text-[16px] pointer-coarse:min-h-11 pointer-coarse:text-[16px]"
-        style={{ borderColor: "var(--rule)", color: "var(--ink)" }}
-      />
     </div>
   );
 }

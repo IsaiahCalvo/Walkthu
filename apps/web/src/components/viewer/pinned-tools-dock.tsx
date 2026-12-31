@@ -6,6 +6,7 @@ import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 import { setImagePicker } from "@/vendor/survey-viewer/src/components/InsertImage";
 import SurveyPinnedToolsDock from "@/vendor/survey-viewer/src/components/PinnedToolsDock";
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
+import { requestPageComment } from "./comments/page-pins-store";
 import { useCounterTool } from "./counter/counter-store";
 import { setLaserOn, useLaserOn } from "./laser-switch";
 import {
@@ -18,6 +19,7 @@ import {
   type PinnedToolsApi,
   type PinnedToolsStore,
 } from "./pinned-tools";
+import { openToolRow } from "./stroke-layer/measure-tool";
 import { getStrokeStyleStore, useStrokeStyles } from "./stroke-layer/stroke-style-store";
 import { usePhoneWidth } from "./use-phone-width";
 import type { ToolId } from "./viewer-toolbar";
@@ -69,17 +71,24 @@ export function PinnedToolsDock({
       lineStylePerTool: true,
       activeTool: laserOn ? "laser" : activeTool,
       lineBorderStyle: readPinStyle(strokeStyles, activeTool).lineStyle,
-      setActiveTool: (tool) => {
+      setActiveTool: (tool: ToolId | "sticky-note") => {
         setLaserOn(false);
-        onToolChange(tool);
+        if (tool !== "sticky-note") {
+          onToolChange(tool);
+          return;
+        }
+        // The Page comment pin: the Insert row's own button, which rides on Pan.
+        openToolRow("insert");
+        if (walkthroughId) requestPageComment(walkthroughId);
       },
+      holdInsertRow: () => openToolRow("insert"),
       readToolStyle: (tool) => readPinStyle(strokeStore.getState(), tool),
       writeToolStyle: (tool, style) => writePinStyle(strokeStore, tool, style),
       node: nodePinRef(selectedNodeTypeId),
       pickNodeType: onNodeTypeChange,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- readToolStyle reads the Counter's store; a change must tell the bar.
-  }, [activeTool, counter, laserOn, nodeTypes, onNodeTypeChange, onToolChange, ownerToken, selectedNodeTypeId, strokeStyles, templates]);
+  }, [activeTool, counter, laserOn, nodeTypes, onNodeTypeChange, onToolChange, ownerToken, selectedNodeTypeId, strokeStyles, templates, walkthroughId]);
 
   useEffect(() => {
     if (!walkthroughId) return undefined;
