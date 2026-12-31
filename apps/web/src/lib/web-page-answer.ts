@@ -1,7 +1,4 @@
-import { FILTER_ANSWERED, isFilterAnswer } from "@/vendor/survey-home/webFilterAnswer.js";
-
-/** Is this a web page: a company's web filter, or a hotel's sign-in page? */
-export const isWebPage = (answer: Response) => /^\s*text\/html\b/i.test(answer.headers.get("content-type") ?? "");
+import { FILTER_ANSWERED, isFilterAnswer, sentAWebPage } from "@/vendor/survey-home/webFilterAnswer.js";
 
 function isOurData(input: RequestInfo | URL): boolean {
   const url = new URL(input instanceof Request ? input.url : String(input), window.location.href);
@@ -20,7 +17,7 @@ export function takeNoWebPageForAnAnswer(win: Window & typeof globalThis = windo
   win.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const answer = await plain(input, init);
     // A 5xx page is the site's own host in trouble, which callers try again.
-    if (!isOurData(input) || !(isFilterAnswer(answer) || (answer.ok && isWebPage(answer)))) return answer;
+    if (!isOurData(input) || !(isFilterAnswer(answer) || (answer.ok && sentAWebPage(answer)))) return answer;
     void answer.body?.cancel().catch(() => {});
     throw new TypeError(FILTER_ANSWERED);
   };

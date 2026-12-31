@@ -1,4 +1,4 @@
-import { isWebPage } from "@/lib/web-page-answer";
+import { sentAWebPage } from "@/vendor/survey-home/webFilterAnswer.js";
 
 const PROBE_MS = 5_000;
 /** How long a try that got nothing still counts. Longer than desktop-offline.ts waits between looks. */
@@ -26,7 +26,7 @@ export function serverAnswers(): Promise<boolean> {
     .fetch("/favicon.svg", { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(PROBE_MS) })
     .then(
       // A web page here is a company's filter, or a hotel's sign-in page.
-      (answer) => answer.ok && !isWebPage(answer),
+      (answer) => answer.ok && !sentAWebPage(answer),
       () => false,
     )
     .then((answers) => {

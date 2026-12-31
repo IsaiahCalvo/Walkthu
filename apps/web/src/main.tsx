@@ -16,6 +16,7 @@ import { restoreHomePage } from "./lib/last-home-page";
 import { installLiftMove } from "./lib/lift-move";
 import { keepTranslatedPageWhole } from "./vendor/survey-home/translatedPage.js";
 import { installStrayFileDropGuard } from "./vendor/survey-viewer/src/utils/fileDrop.js";
+import { endLostDrags } from "./vendor/survey-viewer/src/utils/lostRelease.js";
 import { cleanEveryPaste } from "./vendor/survey-viewer/src/utils/pastedText.js";
 import { installFirstFrames } from "./vendor/survey-viewer/src/utils/safariFirstFrames.js";
 import { takeNoWebPageForAnAnswer } from "./lib/web-page-answer";
@@ -48,6 +49,8 @@ function renderInNativeShell() {
 if (!redirectLegacySpa(window)) {
   keepTranslatedPageWhole(window);
   takeNoWebPageForAnAnswer(window);
+  // Before anything that hears the mouse: a drag whose release the browser never heard ends where it was.
+  endLostDrags();
   installLiftMove();
   finishTypingOnLeave();
   installInputKindTracker();

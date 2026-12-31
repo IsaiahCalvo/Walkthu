@@ -27,6 +27,8 @@ function words({ why, picture }: FailedPdf): string {
       return "We can’t reach the server. Check your connection and try again.";
     case "server":
       return "The problem is on our side, not yours. Try again in a minute.";
+    case "blocked":
+      return "The file didn’t come through. Your network may be blocking it. Try again, or use another connection.";
     case "missing":
       return "Walkthru can’t find this file. It may have been deleted, or you may no longer have access to it.";
     default:
