@@ -208,6 +208,8 @@ export function CanvasContextMenu({
   const openRowRef = useRef<HTMLButtonElement | null>(null);
   const wholeWidthRef = useRef(0);
   const hoverTimer = useRef<number | null>(null);
+  const [turns, setTurns] = useState(0);
+  const placedTurns = useRef(0);
 
   const clearHoverTimer = () => {
     if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current);
@@ -237,16 +239,31 @@ export function CanvasContextMenu({
       if (inside(event.target)) return;
       onClose();
     };
+    // A mark's menu stays with its mark when the phone is turned (Survey). The
+    // page takes its new place over two frames, so the menu is placed after.
+    let turning = 0;
+    const onResize = () => {
+      if (!phone || !selectionTarget?.()) return onClose();
+      cancelAnimationFrame(turning);
+      let frames = 3;
+      const wait = () => {
+        frames -= 1;
+        if (frames > 0) turning = requestAnimationFrame(wait);
+        else setTurns((count) => count + 1);
+      };
+      turning = requestAnimationFrame(wait);
+    };
     window.addEventListener("wheel", onScroll, { capture: true, passive: true });
-    window.addEventListener("resize", onClose);
+    window.addEventListener("resize", onResize);
     // The keys start from the menu, and no row lights up until one is used.
     ref.current?.focus({ preventScroll: true });
     return () => {
       stopWatching();
       window.removeEventListener("wheel", onScroll, true);
-      window.removeEventListener("resize", onClose);
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(turning);
     };
-  }, [onClose]);
+  }, [onClose, phone, selectionTarget]);
 
   const drilledIndex = touch ? open?.index : undefined;
   // Measure the rendered rows before the browser paints the menu.
@@ -255,7 +272,9 @@ export function CanvasContextMenu({
     if (!el) return;
     // A row that opens its rows in the same box keeps the box where it is,
     // under the finger. Only one too tall for that spot is placed again.
-    if (drilledIndex !== undefined && el.style.left) {
+    const turned = placedTurns.current !== turns;
+    placedTurns.current = turns;
+    if (drilledIndex !== undefined && el.style.left && !turned) {
       el.style.minWidth = `${wholeWidthRef.current}px`;
       if (el.scrollHeight <= el.clientHeight) return;
     } else el.style.minWidth = "";
@@ -285,7 +304,7 @@ export function CanvasContextMenu({
     const room = clear?.height ?? place.maxHeight;
     el.style.maxHeight = `${room < naturalHeight ? cutThroughRow(el, room) : room}px`;
     el.style.visibility = "visible";
-  }, [x, y, items.length, touch, drilledIndex, selectionTarget, phone]);
+  }, [x, y, items.length, touch, drilledIndex, selectionTarget, phone, turns]);
 
   useLayoutEffect(() => {
     const el = subRef.current;

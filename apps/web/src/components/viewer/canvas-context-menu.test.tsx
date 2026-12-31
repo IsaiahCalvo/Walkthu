@@ -6,7 +6,14 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CanvasContextMenu } from "./canvas-context-menu";
 
+let phone = false;
+vi.mock("@/lib/phone-layout", async (original) => ({
+  ...(await original<typeof import("@/lib/phone-layout")>()),
+  usePhoneLayout: () => phone,
+}));
+
 afterEach(() => {
+  phone = false;
   cleanup();
 });
 
@@ -112,5 +119,30 @@ describe("CanvasContextMenu quick action icon row (#440)", () => {
     );
     const menu = screen.getByRole("menu", { name: "Annotation" });
     expect(menu.style.visibility).toBe("visible");
+  });
+
+  it("keeps a mark's menu when the phone is turned, and closes the page's", () => {
+    const mark = document.createElement("div");
+    const turn = (onPhone: boolean, selectionTarget?: () => Element | null) => {
+      phone = onPhone;
+      const onClose = vi.fn();
+      render(
+        <CanvasContextMenu
+          x={200}
+          y={200}
+          touch
+          selectionTarget={selectionTarget}
+          label="Annotation"
+          items={[{ label: "Copy format", icon: "copy", onSelect: vi.fn() }]}
+          onClose={onClose}
+        />,
+      );
+      fireEvent(window, new Event("resize"));
+      cleanup();
+      return onClose.mock.calls.length;
+    };
+    expect(turn(true, () => mark)).toBe(0);
+    expect(turn(true)).toBe(1);
+    expect(turn(false, () => mark)).toBe(1);
   });
 });
