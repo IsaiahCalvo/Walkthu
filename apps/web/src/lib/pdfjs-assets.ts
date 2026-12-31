@@ -11,4 +11,6 @@ export const pdfjsFontOptions = {
   cMapUrl: "/cmaps/",
   cMapPacked: true,
   standardFontDataUrl: "/standard_fonts/",
+  // JPEG 2000 pictures, as many scanners save a plan. Without it the scan is left off the page.
+  wasmUrl: "/wasm/",
 };

@@ -80,3 +80,4 @@ scripts/ai-bench/out/
 # PDF.js data generated from the installed dependency
 /apps/web/public/cmaps/
 /apps/web/public/standard_fonts/
+/apps/web/public/wasm/
