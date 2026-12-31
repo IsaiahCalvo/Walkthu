@@ -395,6 +395,7 @@ export function CommentsPanel({
   onJump,
   onRequestShow,
   onLeaveForPage,
+  onCount,
 }: {
   walkthroughId: string;
   entries: SheetEntry[];
@@ -408,6 +409,8 @@ export function CommentsPanel({
   onRequestShow: () => void;
   /** The next press goes to the page: on a phone the panel steps aside. */
   onLeaveForPage?: () => void;
+  /** How many threads are open, for the phone's Marks | Comments. */
+  onCount?: (count: number) => void;
 }) {
   const tip = useTooltip();
   const phone = usePhoneWidth();
@@ -429,6 +432,9 @@ export function CommentsPanel({
     [comments, sheetByKey],
   );
   const lists = useMemo(() => splitResolvedThreads(threads), [threads]);
+  useEffect(() => {
+    onCount?.(lists.open.length);
+  }, [lists.open.length, onCount]);
   const [view, setView] = useState<"open" | "resolved">("open");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [replyingTo, setReplyingTo] = useState<string | null>(null);

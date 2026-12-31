@@ -20,6 +20,7 @@ import { PageCommentToolButton } from "./comments/page-comment-tool";
 import { requestPageComment, usePagePins } from "./comments/page-pins-store";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import { MOTION_MS } from "@/lib/motion";
+import { StampDrawer } from "./stamp-drawer";
 import { StampPickerCard } from "./stamp-picker-card";
 import { useExitPresence } from "./use-exit-presence";
 import { useHeldMark } from "./stroke-layer/held-mark";
@@ -1445,8 +1446,10 @@ export function ViewerToolbar({
           ? createPortal(belowBar, subRowPortalTarget)
           : null}
       {moreSheet}
-      {stampShown && activeViewer.isActive ? (
-        <StampPickerCard walkthroughId={activeViewer.walkthroughId} belowRow={hasSubRow && !isPhone} leaving={stampLeaving} onClose={openInsertRow} />
+      {isPhone ? (
+        <StampDrawer open={activeTool === "stamp" && activeViewer.isActive} walkthroughId={activeViewer.walkthroughId} onClose={openInsertRow} />
+      ) : stampShown && activeViewer.isActive ? (
+        <StampPickerCard walkthroughId={activeViewer.walkthroughId} belowRow={hasSubRow} leaving={stampLeaving} onClose={openInsertRow} />
       ) : null}
       {toolsInRail && phoneToolRail
         ? createPortal(<ToolTipSide.Provider value="right">{toolRow}</ToolTipSide.Provider>, phoneToolRail)

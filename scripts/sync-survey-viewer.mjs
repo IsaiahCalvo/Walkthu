@@ -87,6 +87,7 @@ export const CONFIG = Object.freeze({
     "src/mobile/LassoChoices.jsx",
     "src/mobile/ViewSheet.jsx",
     "src/mobile/ShareSheet.css",
+    "src/mobile/StampSheet.css",
     "src/utils/lassoKinds.js",
     "src/mobile/keyboardViewport.js",
     "src/hooks/useLoadoutTransition.js",

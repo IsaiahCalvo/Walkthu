@@ -1,23 +1,23 @@
 "use client";
 
+import { SheetSegmented } from "@/vendor/survey-viewer/src/mobile/SheetSegmented.jsx";
 import { RailIcon, type RailIconName } from "./floor-rail-icons";
 
 /**
  * The phone hub's tab row (Survey PDFSidebar.jsx `.mobile-pdf-hub-tabs`,
- * mobilePdfViewer.css): one 40px row under the sheet's handle, the panels'
- * icons centred 14px apart in 34x32 buttons with a 44px touch box, the open
- * one in the accent and the rest in the body ink, no plate and no word
- * (each button carries its name for screen readers). A press tightens the
- * glyph to 92% and lets it go on the state time. No title and no close
- * cross: the sheet closes by a tap outside, a swipe down or Back.
+ * mobilePdfViewer.css, KAL-1064): named tabs that share the sheet's width,
+ * each a 22px icon over its word, the open one in the accent and the rest in
+ * the body ink, no plate. A press tightens the glyph to 92% and lets it go on
+ * the state time. No title and no close cross: the sheet closes by a tap
+ * outside, a swipe down or Back.
  */
 /** The hub's tab row: also the phone workspace sheet's (global-workspace-rail.tsx). */
 export const PHONE_HUB_TAB_ROW =
-  "flex min-h-10 items-center justify-center gap-[14px] border-b border-[var(--rule)] px-4 py-1";
+  "flex items-center gap-0.5 border-b border-[var(--rule)] px-2 pb-1";
 
-/** One tab of the row: a 34x32 button with a 44px touch box, no plate. */
+/** One tab of the row: a full finger, its icon over its word. */
 export const PHONE_HUB_TAB_BUTTON =
-  "relative flex h-8 w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-2xl border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] after:absolute after:-inset-x-[5px] after:-inset-y-1.5 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus)] [&>svg]:transition-[scale] [&>svg]:duration-[var(--motion-state)] [&>svg]:ease-[var(--ease-state)] active:[&>svg]:[scale:0.92] active:[&>svg]:duration-0 motion-reduce:[&>svg]:[scale:none] motion-reduce:[&>svg]:transition-none";
+  "flex h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-[3px] rounded-[9px] border-0 bg-transparent p-0 text-[11px] leading-[13px] text-[var(--text-secondary)] transition-[color] duration-[var(--motion-state)] ease-[var(--ease-state)] aria-pressed:text-[var(--accent)] [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus)] [&>svg]:transition-[scale] [&>svg]:duration-[var(--motion-state)] [&>svg]:ease-[var(--ease-state)] active:[&>svg]:[scale:0.92] active:[&>svg]:duration-0 motion-reduce:[&>svg]:[scale:none] motion-reduce:[&>svg]:transition-none";
 
 export function PhoneHubTabs<Id extends string>({
   tabs,
@@ -47,10 +47,49 @@ export function PhoneHubTabs<Id extends string>({
             onClick={() => onPick(tab.id)}
             className={PHONE_HUB_TAB_BUTTON}
           >
-            <RailIcon name={tab.icon} size={22} color={active ? "var(--accent)" : "var(--text-secondary)"} />
+            <RailIcon name={tab.icon} size={22} color="currentColor" />
+            <span className="max-w-full truncate">{tab.label}</span>
           </button>
         );
       })}
+    </div>
+  );
+}
+
+export type AnnotationView = "markups" | "comments";
+
+const ANNOTATION_VIEWS = [
+  { id: "markups", label: "Marks" },
+  { id: "comments", label: "Comments" },
+] as const;
+
+/** Marks | Comments, over the Annotations tab's list (Survey `.mobile-pdf-hub-views`). */
+export function PhoneAnnotationViews({
+  view,
+  counts,
+  onPick,
+}: {
+  view: AnnotationView;
+  counts: Record<AnnotationView, number>;
+  onPick: (view: AnnotationView) => void;
+}) {
+  return (
+    <div className="phone-annotation-views flex-none px-4 pt-2">
+      <SheetSegmented
+        kind="tab"
+        ariaLabel="Annotations"
+        value={view}
+        options={ANNOTATION_VIEWS.map(({ id, label }) => ({
+          value: id,
+          label: (
+            <>
+              {label}
+              {counts[id] > 0 ? <span className="ml-1.5 font-normal tabular-nums text-[var(--text-muted)]">{counts[id]}</span> : null}
+            </>
+          ),
+        }))}
+        onChange={onPick}
+      />
     </div>
   );
 }

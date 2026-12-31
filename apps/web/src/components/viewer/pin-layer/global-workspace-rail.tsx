@@ -30,8 +30,6 @@ export const RAIL_CLOSED_WIDTH = `${SIDE_STRIP_WIDTH}px`;
  */
 export const RAIL_MAX_WIDTH_DESK = `calc(100vw - ${SIDE_STRIP_WIDTH}px)`;
 
-const RAIL_ACCENT = "var(--accent)";
-
 export type WorkspaceTab = "notes" | "media" | "audio" | "actions";
 
 type WorkspaceIconName =
@@ -289,7 +287,7 @@ export function GlobalWorkspaceRail({
 /**
  * The phone workspace sheet's tab row: the hub's row (phone-hub-tabs.tsx),
  * with the workspace's own glyphs. The open tab is in the accent, the rest
- * in the quiet grey; each button carries its name for screen readers.
+ * in the body ink.
  */
 function WorkspaceTabRow({
   activeTab,
@@ -316,7 +314,8 @@ function WorkspaceTabRow({
             onClick={() => onPick(tab.id)}
             className={PHONE_HUB_TAB_BUTTON}
           >
-            <WorkspaceIcon name={tab.icon} size={22} color={active ? RAIL_ACCENT : "var(--text-secondary)"} />
+            <WorkspaceIcon name={tab.icon} size={22} color="currentColor" />
+            <span className="max-w-full truncate">{tab.label}</span>
           </button>
         );
       })}
