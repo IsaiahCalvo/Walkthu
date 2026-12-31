@@ -1,5 +1,5 @@
 {
-  "surveyCommit": "50fb21a0ababb3d85d2a616b0fe0c340c24feefa",
+  "surveyCommit": "c49c5846acaf19f4f6e9ea5422bb604b0b75d5f3",
   "files": {
     "src/home/accountName.js": "be4ac479442a804dd46285ce2a6a4b8dde60889bc71ff4e4e433b706b89347de",
     "src/home/countLabel.js": "ebd727fdd5988f249c9d8266fe58f281261f67147d6435c4cc297bb47d87aec6",
@@ -9,10 +9,10 @@
     "src/home/fileBrowser.js": "2333d4be79553ec7d32284685bd85e323539945169f23d7a90ae62ec6c94040e",
     "src/home/fileNameDisplay.js": "40b132175314d11f34e578f85690baceaefeccc3a2047188c79609d5fe9bf296",
     "src/home/keptLists.js": "187ee09cc70e6a9acc00e483cfd73eba066e9c164cb659ece459c18b035f51aa",
-    "src/home/newImport.css": "33a7a9bcd01c1efc564946f429cb3444b8a24e7caabd0dab84a4d8efb609296d",
+    "src/home/newImport.css": "ec98d79c4ea982efd5ba29697f9ca978794241ae0e551cdf2e67ee2945fbefd6",
     "src/home/newImport.js": "a124b73a7b99befd231e99407895fb336a5889d2975df46b043f9e41dc52b891",
     "src/home/paperTemplates.js": "8859e25b1a87f3699733aa03271f85864379019efc9be1e4f922cc1b9d6574db",
-    "src/home/saveToDrive.css": "0f5f6970a73696f3b02fdac2c641a39f5782e4e1d44d8f012a1d370d25bfe1f7",
+    "src/home/saveToDrive.css": "6420c9a64881b025a4b52d452e947af87582baf8f4f885f6f7ebed74e7b08362",
     "src/home/saveToDrive.js": "719a2e6d0c687e731d42181bf55e1f992e9fbcc32ccd64b1eeaec5e9d28922ca",
     "src/utils/browserKeepsNothing.js": "eb8f16d9cb85c00bb4181701d25adb2a17ecccb292b33b0d5245b62f496fa727",
     "src/utils/failureWords.js": "634bf15ee7a667824cc610a2622254fa025769bbedfed06bfc691127c74c8aaa",
@@ -21,6 +21,7 @@
     "src/utils/serverReachable.js": "77d18d07a9e168c15e9fd05fd8881475de1bd76ce546b51593c44ef6cb4acd06",
     "src/utils/signInClock.js": "fac5d9380144242270c385b4315423fd5504c3af5a2c8f595168da939197e900",
     "src/utils/signedInRequestGuard.js": "f32a93530f0bfddd0639fa7d052b3109c8cf09bc52307c1fb570b4bdd8d2536f",
+    "src/utils/textOfBytes.js": "efb2fbffc7e8134f73ccf99a40e130b93efb7f3e81524caa7a7ae81bcdedb840",
     "src/utils/toastShift.js": "bd5813c237b8b9cf95ec9e53b8a989551943d9d981bf09e25c70acd160f73bf9",
     "src/utils/translatedPage.js": "9585680a6fa936a4752481acfbd4ad5f14a18d6337dcbfbebf1e74e7d2eb8ba4",
     "src/utils/undoWindow.js": "19d032b4d6b8458533208fd61a205b5d9f6bb19dfdd60edf2c7b5d572b6a296e",
@@ -32,9 +33,11 @@
     "src/library/libraryStore.js": "eecf0615a331ffb699803de367835860b38d0f4fd1e00bd355fa7b1f4664cd79",
     "src/projectAccess/projectAccess.js": "735f25deca71eb31400fa578705c089959ee34aeb630c0d9606476972126a608",
     "src/projectItems/projectActivity.js": "11e1b37e56df0c58548adeac73b31bd288529cb8905efa29f228f01fdad3ac0e",
-    "src/projectItems/projectItems.js": "76371856479b23ec30b438f0c0462ebdc95ea0b85adbe96e1fda561410638e65",
+    "src/projectItems/projectItems.js": "c7554207bc8f9e4559a881718c7a711db145e93a8a53c295fe0bdc9289cf0b7c",
     "src/projectPhotos/projectPhotos.js": "79291f23f33f217be7592f5dfb46358eef5fac6e18eee200b5de1b4822963ceb",
-    "src/teamPlus/teamCsv.js": "371a6a742e3277de994e32ad37884facfb79b7965abed112f26e4af258f1de3e",
+    "src/teamPlus/teamCsv.js": "049f15a6cfd3b98fbf4d2708e0d20a9d9ff3b69509fcecbbdaa49f23485be6b1",
+    "src/utils/dateWords.js": "3675ec68364700c5a245d3aef485a6f764500a036af2decb97ef7840f1453de7",
+    "src/utils/localDay.js": "03d92f188454c123b6bb0d161f2a65b710708c05cdab4df397c3012a67fb7b20",
     "src/utils/searchText.js": "35fb3bcd002427a4649ecfdf0272afa8049a2e525662c9352f6e95cbe04a9ee3"
   }
 }

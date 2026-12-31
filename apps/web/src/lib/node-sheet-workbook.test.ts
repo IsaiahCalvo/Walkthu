@@ -1,7 +1,7 @@
 // @vitest-environment node
 import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
-import { SHEET_COLUMNS } from "./node-sheet-sync";
+import { readSheetRows, SHEET_COLUMNS } from "./node-sheet-sync";
 import { movedFormula, readNodeSheet, writeNodeSheet } from "./node-sheet-workbook";
 
 const toBuffer = (bytes: Uint8Array) => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
@@ -47,6 +47,38 @@ describe("node sheet workbook", () => {
     change(book.getWorksheet("Nodes")!);
     return (await book.xlsx.writeBuffer()) as ArrayBuffer;
   };
+  it("reads a cell as Excel shows it, however it was typed", async () => {
+    const cells: [ExcelJS.CellValue, string, string?][] = [
+      [new Date(Date.UTC(1899, 11, 30, 14, 30)), "2:30 PM", "h:mm AM/PM"],
+      [new Date(Date.UTC(2026, 0, 5)), "1/5/2026", "m/d/yyyy"],
+      [0.5, "50%", "0%"],
+      [0.1 + 0.2, "0.3"],
+      [123456789012, "123456789012"],
+      [true, "TRUE"],
+      [{ formula: '"Cam "&1', result: "Cam 1" } as ExcelJS.CellFormulaValue, "Cam 1"],
+      [{ formula: "1-1", result: 0 } as ExcelJS.CellFormulaValue, "0"],
+      [{ richText: [{ text: "Front " }, { text: "door", font: { bold: true } }] }, "Front door"],
+      [{ text: { richText: [{ text: "door " }, { text: "cam" }] }, hyperlink: "https://example.com" } as unknown as ExcelJS.CellValue, "door cam"],
+    ];
+    const first = await writeNodeSheet(cells.map((_, index) => [`n${index}`, "A"]));
+    const edited = await edit(first, (sheet) => cells.forEach(([value, , format], index) => {
+      const cell = sheet.getCell(index + 2, 2);
+      cell.value = value;
+      if (format) cell.numFmt = format;
+    }));
+    expect((await readNodeSheet(edited))?.slice(1).map((line) => line[1])).toEqual(cells.map(([, words]) => words));
+  });
+
+  it("a formula that failed changes nothing in Walkthru", async () => {
+    const first = await writeNodeSheet([["n1", "Lobby camera"]]);
+    const edited = await edit(first, (sheet) => {
+      sheet.getCell("B2").value = { formula: "#REF!", result: { error: "#REF!" } } as unknown as ExcelJS.CellFormulaValue;
+    });
+    const rows = readSheetRows((await readNodeSheet(edited))!)!;
+    expect(rows[0]).toMatchObject({ id: "n1", cells: { Location: "" } });
+    expect(rows[0]!.cells).not.toHaveProperty("Node");
+  });
+
   const open = async (bytes: Uint8Array) => {
     const book = new ExcelJS.Workbook();
     await book.xlsx.load(toBuffer(bytes));

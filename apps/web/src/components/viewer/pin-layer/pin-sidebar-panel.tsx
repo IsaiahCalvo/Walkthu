@@ -49,6 +49,8 @@ const SIDEBAR_ADD_BTN_CLASS =
 
 type PinSidebarPanelProps = {
   open: boolean;
+  /** It lies over the drawing instead of taking room from it. */
+  overlay?: boolean;
   node: NodeRecord | null;
   fields?: ReactNode;
   titleVal: string;
@@ -83,6 +85,7 @@ type PinSidebarPanelProps = {
 
 export function PinSidebarPanel({
   open,
+  overlay = false,
   node,
   fields = null,
   titleVal,
@@ -362,6 +365,8 @@ export function PinSidebarPanel({
       tabIndex={-1}
       data-testid="pin-sidebar"
       data-open={open}
+      // Over the page in a narrow window: a mark's bar keeps clear of it.
+      data-viewer-occluder={overlay && open ? "" : undefined}
       className={`${SIDEBAR_OUTER_CLASS} ${open ? `${SIDEBAR_OPEN_CLASS} ${SIDEBAR_SHADOW_CLASS}` : SIDEBAR_CLOSED_CLASS} outline-none`}
       aria-hidden={!open}
       inert={!open || undefined}

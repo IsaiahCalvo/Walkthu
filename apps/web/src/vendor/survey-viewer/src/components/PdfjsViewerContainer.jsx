@@ -175,6 +175,7 @@ import {
 } from '../utils/viewerSideOverlay.js';
 import { NO_BAND_RETURN, bandReturnStep } from '../utils/bandReturn.js';
 import { isTurn, scrollToSpot, spotInMiddle, watchPhoneEdges } from '../utils/turnedView.js';
+import { pageRenderOptions } from '../utils/pdfFormPaint.js';
 import { applyUniformLineWeight, isIgnoreLineWeightOn, uniformLineWeightKeySuffix, useIgnoreLineWeight } from '../utils/pdfLineWeight';
 import { useScreenDensity } from '../hooks/useScreenDensity.js';
 import { packPageSizes, unpackPageSizes } from '../utils/pageSizeRuns.js';
@@ -767,6 +768,7 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
       try {
         if (await drawFar()) return;
         const page = await pdf.getPage(pageIndex + 1);
+        const marksInThePage = await pageRenderOptions(page);
         if (cancelled || myGen !== genRef.current) return;
         // Far out a page draws at no less than its thumbnail scale (the cost
         // is the same at any size) and is shrunk to fit: the bitmap kept is
@@ -808,7 +810,8 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
           // The app reconstructs imported markups as its own editable SVG objects
           // (matching the Pdfjs path, which hides the engine's native markup
           // layer); baking here would double them and make erase leave baked pixels.
-          const task = page.render({ canvasContext: ctx, viewport, annotationMode: pdfjsLib.AnnotationMode.DISABLE });
+          // What nobody else draws (a digital signature) comes with the page.
+          const task = page.render({ canvasContext: ctx, viewport, ...marksInThePage });
           // Each slice of the draw goes through the turn: a sharpen draw pauses
           // while a gesture is moving the page and resumes after it.
           const myTurn = turn;
@@ -1039,6 +1042,7 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
     let off = null;
     try {
       const page = await pdf.getPage(pageIndex + 1);
+      const marksInThePage = await pageRenderOptions(page);
       if (myGen !== genRef.current) return;
       const viewport = page.getViewport({ scale: targetScale, rotation: page.rotate + rotation });
       const cw = Math.max(1, Math.round(vw * dpr));
@@ -1054,7 +1058,7 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
       renderingRef.current = myGen;
       const transform = [dpr, 0, 0, dpr, -vx * dpr, -vy * dpr];
       // Page only, no baked annotation appearance — see PdfPageCanvas note.
-      const task = page.render({ canvasContext: ctx, viewport, transform, annotationMode: pdfjsLib.AnnotationMode.DISABLE });
+      const task = page.render({ canvasContext: ctx, viewport, transform, ...marksInThePage });
       task.onContinue = (resume) => requestAnimationFrame(resume);
       taskRef.current = task;
       try { await task.promise; } catch (e) { if (e?.name === 'RenderingCancelledException') return; throw e; }
@@ -2863,6 +2867,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // view's old size, and the spot to put back once the new one is laid out.
   const steadyScrollRef = useRef(null);
   const turnedSpotRef = useRef(null);
+  const cutLandingRef = useRef(null);
   const holdTurnedViewRef = useRef(null);
   const restoreFrontScroll = useCallback(() => {
     const el = scrollerRef.current;
@@ -3608,6 +3613,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const maxTop = Math.max(0, el.scrollHeight - el.clientHeight);
     el.scrollLeft = Math.min(Math.max(0, p.left), maxLeft);
     el.scrollTop = Math.min(Math.max(0, p.top), maxTop);
+    // Laid out for the view's old height: a taller view cuts this landing.
+    cutLandingRef.current = p.top > maxTop + 0.5 && el.clientHeight !== containerHRef.current
+      ? { scale, top: p.top, stands: el.scrollTop } : null;
     const landed = lastFitRef.current;
     if (landed?.landingAnchor === p) {
       landed.landingAnchor = null;
@@ -3753,6 +3761,17 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       spot: spotInMiddle({ scrollLeft: from.left, scrollTop: from.top, viewWidth, viewHeight, inset, page }),
     };
   };
+  // The view's new height is laid out: the fit's landing that the old one cut
+  // short ends where it was meant to (an iPad turned on its side and back kept
+  // its page a tool bar's height low, KAL-1018).
+  useLayoutEffect(() => {
+    const cut = cutLandingRef.current;
+    const el = scrollerRef.current;
+    cutLandingRef.current = null;
+    if (!cut || !el || pendingAnchorRef.current || cut.scale !== scaleRef.current || Math.abs(el.scrollTop - cut.stands) > 0.5) return;
+    el.scrollTop = cut.top;
+    if (lastFitRef.current?.landedTop === cut.stands) lastFitRef.current.landedTop = el.scrollTop;
+  }, [containerH]);
   useLayoutEffect(() => {
     const kept = turnedSpotRef.current;
     const el = scrollerRef.current;
@@ -8093,6 +8112,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         let target = null;
         try {
           const page = await pdf.getPage(index + 1);
+          const marksInThePage = await pageRenderOptions(page);
           if (cancelled) return;
           const viewport = page.getViewport({ scale: thumbScale, rotation: page.rotate + rotation });
           target = document.createElement('canvas');
@@ -8101,7 +8121,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           task = page.render({
             canvasContext: target.getContext('2d', { alpha: false }),
             viewport,
-            annotationMode: pdfjsLib.AnnotationMode.DISABLE,
+            ...marksInThePage,
           });
           const myTurn = turn;
           task.onContinue = (resume) => myTurn.continue(resume);

@@ -90,3 +90,11 @@ it("reads a PDF that many sheets share once (#1007)", async () => {
   expect(load).toHaveBeenCalledOnce();
   load.mockRestore();
 });
+
+it("names a sheet by the name it went out by, though its number changed since (KAL-1055)", async () => {
+  const job = JSON.parse(await (await drawing()).text());
+  job.sections[0].sheets[1].suiteKey = "b07";
+  const { pages } = await parsePlotJob(new Blob([JSON.stringify(job)]), "x");
+  expect(pages.map((page) => page.cameFrom?.nativeId)).toEqual(["b01", "b07"]);
+  expect(pages[1].pins.map((pin) => pin.tag)).toEqual(["CAM-3"]);
+});

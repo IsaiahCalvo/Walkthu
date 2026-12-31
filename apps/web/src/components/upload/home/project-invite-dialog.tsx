@@ -10,6 +10,7 @@ import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import {
   badInviteEmailsText, mergeRetryResult, ownInviteEmailText, splitInviteEmails, summarizeInviteSend, type InviteEntry, type InviteSendItem,
 } from "@/vendor/survey-home/home/inviteSendSummary.js";
+import { textOfBytes } from "@/vendor/survey-home/textOfBytes.js";
 import { csvRoleSummary, INVITE_CSV_EXAMPLE, INVITE_NOTE_MAX, parseInviteCsv, type InviteCsvRow } from "@/vendor/survey-home/teamPlus/teamCsv.js";
 import { saveBlob } from "@/components/viewer/export-download";
 import { FIELD, LABEL } from "./home-control-classes";
@@ -123,9 +124,7 @@ export function ProjectInviteDialog({ context, canInvite, onChanged, onClose }: 
     setSaid(null);
     let text: string;
     try {
-      // Excel's "Unicode Text" says at its start that each letter takes two bytes.
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      text = new TextDecoder(bytes[0] === 0xff && bytes[1] === 0xfe ? "utf-16le" : "utf-8").decode(bytes);
+      text = textOfBytes(await file.arrayBuffer());
     } catch {
       return setSaid({ error: "That file could not be read." });
     }

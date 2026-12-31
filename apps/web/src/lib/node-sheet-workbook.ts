@@ -1,6 +1,8 @@
 import "server-only";
 
 import ExcelJS from "exceljs";
+import { loadWorkbook } from "@/vendor/survey-viewer/src/utils/excel/loadWorkbook.js";
+import { excelCellWords } from "@/vendor/survey-viewer/src/utils/excel/excel-cell-words.ts";
 import { SHEET_COLUMNS, SHEET_NAME } from "./node-sheet-sync";
 
 const WIDTHS: Record<(typeof SHEET_COLUMNS)[number], number> = {
@@ -16,17 +18,39 @@ const WIDTHS: Record<(typeof SHEET_COLUMNS)[number], number> = {
   Notes: 60,
 };
 
+/**
+ * What the person sees in a cell: "2:30 PM" or "50%", not the number Excel
+ * keeps under it. A plain number keeps all its digits (a serial number), and
+ * null stands for a formula that failed (#REF!), which says nothing.
+ */
+function sheetCellWords(cell: ExcelJS.Cell): string | null {
+  const own = cell.isMerged ? cell.master : cell;
+  // ExcelJS leaves a formula's answer out of `value` when it is 0 or FALSE.
+  const held: unknown = own.result ?? own.value;
+  if (held === null || held === undefined) return "";
+  if (typeof held === "number" && /^general$/i.test(own.numFmt || "General")) return String(Number(held.toPrecision(15)));
+  if (typeof held === "number" || held instanceof Date) return excelCellWords(own);
+  if (typeof held === "boolean") return held ? "TRUE" : "FALSE";
+  if (typeof held !== "object") return String(held);
+  if ("error" in held) return null;
+  // Words with more than one look, on their own or as a link.
+  const words = "text" in held ? held.text : held;
+  if (words && typeof words === "object" && "richText" in words) {
+    return (words.richText as ExcelJS.RichText[]).map((run) => run.text).join("");
+  }
+  return typeof words === "string" ? words : "";
+}
+
 /** The Nodes sheet's rows (header first) as text, or null when it has none. */
 export async function readNodeSheet(bytes: ArrayBuffer): Promise<unknown[][] | null> {
-  const book = new ExcelJS.Workbook();
-  await book.xlsx.load(bytes);
+  const book = await loadWorkbook(ExcelJS, bytes);
   const sheet = book.getWorksheet(SHEET_NAME);
   if (!sheet) return null;
   const table: unknown[][] = [];
   sheet.eachRow({ includeEmpty: true }, (row, rowNumber) => {
-    const line: string[] = [];
+    const line: (string | null)[] = [];
     row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-      line[colNumber - 1] = cell.text ?? "";
+      line[colNumber - 1] = sheetCellWords(cell);
     });
     table[rowNumber - 1] = line;
   });
@@ -73,8 +97,7 @@ export async function writeNodeSheet(
   rows: string[][],
   existing?: { bytes: ArrayBuffer; from: (number | null)[] } | null,
 ): Promise<Uint8Array> {
-  const book = new ExcelJS.Workbook();
-  if (existing) await book.xlsx.load(existing.bytes);
+  const book = existing ? await loadWorkbook(ExcelJS, existing.bytes) : new ExcelJS.Workbook();
   let found = book.getWorksheet(SHEET_NAME);
   if (found && !headersOf(found).includes(SHEET_COLUMNS[0])) {
     // Without the ids no row can be told from another. What stands there is
