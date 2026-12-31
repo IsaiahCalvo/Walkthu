@@ -145,7 +145,7 @@ export function useDocumentsBulk({
     return [
       { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: SELECT_ICONS.duplicate, run: () => { duplicate(docs); onDuplicated?.(); } },
       { key: "move", label: "Move to project…", barLabel: "Move", verb: "move", icon: SELECT_ICONS.move, can: lockedReason(docs, "move") ?? true, run: () => setMoveTarget({ docs, mode: "move" }) },
-      { key: "copy", label: "Copy to project…", barLabel: "Copy", verb: "copy", icon: SELECT_ICONS.copy, run: () => setMoveTarget({ docs, mode: "copy" }) },
+      { key: "copy", label: "Copy to project…", barLabel: "Copy", verb: "copy", icon: SELECT_ICONS.copyTo, run: () => setMoveTarget({ docs, mode: "copy" }) },
       {
         key: "share",
         label: "Share",

@@ -70,11 +70,11 @@ export function pageMenuRows({
       label: "Insert page",
       icon: "plus",
       submenu: [
-        { label: "Blank page above", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "before") },
-        { label: "Blank page below", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "after") },
-        { label: "Blank page, pick size…", icon: "plus", disabled: busy, onSelect: onPickBlankSize },
+        { label: "Blank page above", icon: "pageAbove", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "before") },
+        { label: "Blank page below", icon: "pageBelow", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "after") },
+        { label: "Blank page, pick size…", icon: "pageSize", disabled: busy, onSelect: onPickBlankSize },
         ...(pageActions.canInsertTemplatePage
-          ? [{ label: "Template page below", icon: "plus" as const, disabled: busy, onSelect: onPickTemplate }]
+          ? [{ label: "Template page below", icon: "pageTemplate" as const, disabled: busy, onSelect: onPickTemplate }]
           : []),
       ],
     });

@@ -10,7 +10,8 @@ import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { FILL_QUICK_COLOURS, FILL_QUICK_COLOUR_NAMES } from "@/vendor/survey-viewer/src/utils/quickStylePresets";
 import { useGroupPaint, type OnStyle } from "../group-style-row";
 import { HatchIcon } from "../hatch-icon";
-import { ColourCluster, EndingsCard, LINE_STYLE_LABELS, PillLineSample, QuickColourDots, type LineStyleOption } from "../markup-style-controls";
+import { ColourCluster, EndingsCard, LINE_STYLE_LABELS, PillLineSample, type LineStyleOption } from "../markup-style-controls";
+import { ColourDots } from "../colour-pick";
 import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { GroupStyle } from "../selection/group-style";
 import { recolourPatch } from "../selection/mark-colours";
@@ -195,8 +196,12 @@ function TransformSection({
 
 /** A swatch opens a row of colours; a pick there recolours every use of that colour in the pick. */
 function SelectedColours({ marks, onRecolour }: { marks: readonly PickedMarkFacts[]; onRecolour: (from: string, to: string) => void }) {
-  const [from, setFrom] = useState<string | null>(null);
+  const [row, setRow] = useState<{ colour: string; pick: string } | null>(null);
   const colours = selectedColours(marks);
+  // The row goes with its pick, and stays while the page takes a new color on.
+  const pick = marks.map(({ id }) => id).join(" ");
+  const from = row?.pick === pick ? row.colour : null;
+  const open = (colour: string | null) => setRow(colour ? { colour, pick } : null);
   if (colours.length === 0) return null;
   return (
     <PanelSection id="colours" title="Selected colors">
@@ -211,18 +216,26 @@ function SelectedColours({ marks, onRecolour }: { marks: readonly PickedMarkFact
             aria-expanded={from === colour}
             data-tip="Change this color everywhere in the selection"
             data-tip-side="below"
-            onClick={() => setFrom((open) => (open === colour ? null : colour))}
+            onClick={() => open(from === colour ? null : colour)}
           />
         ))}
       </div>
-      {from && colours.includes(from) ? (
+      {from ? (
         <div className="props-panel__row props-panel__recolour">
           <span className="props-panel__row-label">To</span>
-          <QuickColourDots
+          <ColourDots
             value={from}
+            title="Recolor"
             onPick={(to) => {
-              setFrom(null);
+              open(null);
               onRecolour(from, to.toLowerCase());
+            }}
+            // The row stays on the new color, so the picker is there for another try.
+            onChange={(hex, phase) => {
+              if (phase === "preview") return;
+              const to = hex.toLowerCase();
+              open(to);
+              onRecolour(from, to);
             }}
           />
         </div>
@@ -262,11 +275,13 @@ function CounterSections({ pin, onStyle }: { pin: AnnotationRecord["stroke"]; on
       <PanelSection id="number" title="Number">
         <div className="props-panel__row">
           <span className="props-panel__row-label">Color</span>
-          <QuickColourDots
+          <ColourDots
             value={pin.color}
+            title="Number color"
             colours={FILL_QUICK_COLOURS}
             names={FILL_QUICK_COLOUR_NAMES}
             onPick={(hex) => style({ color: hex.toLowerCase() })}
+            onChange={(hex, phase) => style({ color: hex.toLowerCase() }, phase)}
           />
         </div>
       </PanelSection>
@@ -418,8 +433,9 @@ function PaintSections({ group, marks, onStyle }: { group: GroupStyle; marks: re
               // Only the opacity goes, so fills that differ keep their colours. One side stays in sight.
               onClick={() => box({ fillOpacity: 0, ...(look.opacity <= 0 ? { opacity: 1 } : {}) })}
             />
-            <QuickColourDots
+            <ColourDots
               value={noFill || mixed?.fill ? null : look.fillColor ?? null}
+              title="Fill color"
               colours={FILL_QUICK_COLOURS}
               names={FILL_QUICK_COLOUR_NAMES}
               onPick={(hex) => box({ fillColor: hex.toLowerCase(), ...(noFill ? { fillOpacity: 1 } : {}) })}
@@ -477,7 +493,7 @@ function PaintSections({ group, marks, onStyle }: { group: GroupStyle; marks: re
         <PanelSection id="text" title="Text">
           <div className="props-panel__row">
             <span className="props-panel__row-label">Color</span>
-            <QuickColourDots value={words.color} onPick={(hex) => text({ color: hex.toLowerCase() })} />
+            <ColourDots value={words.color} title="Text color" onPick={(hex) => text({ color: hex.toLowerCase() })} />
           </div>
           <SliderRow
             label="Text opacity"

@@ -6,11 +6,21 @@
   border: 0;
   outline: none;
   /* Page units: the layer scales the control onto the page. */
-  width: calc(var(--pdf-widget-page-w, 0) * 1px);
   height: calc(var(--pdf-widget-page-h, 0) * 1px);
 }
 
-[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+/* One letter to a box runs one box past its field, as Survey's layer sets it. */
+[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > :is(input:not(.comb), textarea, select) {
+  width: calc(var(--pdf-widget-page-w, 0) * 1px);
+}
+
+/* The viewer sets one font and no letter spacing on everything in it. */
+[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > input.comb {
+  font-family: monospace !important;
+  letter-spacing: calc(var(--comb-width) - 1ch) !important;
+}
+
+[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > :is(input:not([type="checkbox"], [type="radio"]), textarea, select):not(:disabled) {
   background-color: rgba(60, 130, 255, 0.06);
 }
 

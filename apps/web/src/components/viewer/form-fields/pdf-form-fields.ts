@@ -2,6 +2,8 @@
 // field can sit in more than one spot: a name repeated on every page, or the
 // choices of one question. Filling one spot fills or clears the others too.
 
+import { joinPickedRows } from "@/vendor/survey-viewer/src/components/pdfjsFormLocalValueGuard.js";
+
 export type FormValue = string | boolean;
 
 /** One spot of a field on a page. Its id is the spot's own number in the file. */
@@ -40,7 +42,7 @@ export function toFormWidgets(raw: Awaited<ReturnType<NonNullable<FieldSource["g
       const type = TYPES[String(spot.type)];
       if (!type || typeof spot.id !== "string") continue;
       const option = type === "checkbox" || type === "radio" ? String(spot.exportValues ?? "Yes") : null;
-      const value = Array.isArray(spot.value) ? spot.value[0] : spot.value;
+      const value = Array.isArray(spot.value) ? joinPickedRows(spot.value) : spot.value;
       widgets.set(spot.id, {
         id: spot.id,
         name,

@@ -67,6 +67,8 @@ export type PinnedToolsApi = {
   writeToolStyle: (tool: ToolId, style: PinStyle) => void;
   node: NodePinRef;
   pickNodeType: (nodeTypeId: string | null) => void;
+  /** Puts the tool in hand down and opens the Insert row, for a card that places from it. */
+  holdInsertRow: () => void;
 };
 
 const PINNED_TOOLS_KEY = "walkthru:pinned-tools.v1";
@@ -95,7 +97,7 @@ const NODE_KIND = {
   tool: "place-node",
   label: "Node",
   iconName: "node",
-  group: "Node",
+  group: "Insert",
   words: "device pin marker category camera place",
   plain: true,
   cleanRef(raw: Partial<NodePinRef> | null | undefined): NodePinRef {
@@ -117,7 +119,7 @@ const NODE_KIND = {
     (pin.ref?.nodeTypeId ?? null) === api.node.nodeTypeId,
 };
 
-/** Survey's list (pinnedTools.js PINNABLE_TOOLS) by Walkthru's tool names, and the Node. */
+/** Survey's list (pinnedTools.js, morePinKinds.js) by Walkthru's tool names, and the Node. */
 const PIN_KINDS = [
   { id: "pen", tool: "pen", label: "Pen", iconName: "pen", group: "Draw" },
   { id: "highlighter", tool: "highlighter", label: "Highlighter", iconName: "highlighter", group: "Draw" },
@@ -132,17 +134,27 @@ const PIN_KINDS = [
   { id: "counter", tool: "counter", label: "Counter", iconName: "counter", group: "Shapes" },
   { id: "text", tool: "text", label: "Text box", iconName: "textBox", group: "Text" },
   { id: "callout", tool: "callout", label: "Callout", iconName: "callout", group: "Text" },
+  { id: "area-redact", tool: "area-redact", label: "Redact area", iconName: "areaRedactTool", group: "Text", words: "black out hide cover", plain: true },
   NODE_KIND,
+  { id: "note", tool: "sticky-note", label: "Page comment", iconName: "pagePin", group: "Insert", words: "note comment sticky page", action: "note" },
+  { id: "hyperlink", tool: "hyperlink", label: "Hyperlink", iconName: "hyperlink", group: "Insert", words: "link web address url", plain: true },
+  { id: "audio-note", tool: "audio-note", label: "Audio note", iconName: "audioNote", group: "Insert", words: "voice sound record", action: "audio-note" },
+  { id: "snapshot", tool: "snapshot", label: "Copy area", iconName: "snapshot", group: "Insert", words: "image picture snapshot screenshot", plain: true },
+  { id: "signature", tool: "signature", label: "Signature", iconName: "signature", group: "Insert", words: "sign initials", action: "signature" },
+  { id: "stamp", tool: "stamp", label: "Stamp", iconName: "stamp", group: "Insert", words: "approved symbol", plain: true },
+  { id: "measure-length", tool: "measure-length", label: "Length", iconName: "measureLength", group: "Measure", words: "measure dimension distance ruler", plain: true },
+  { id: "measure-polylength", tool: "measure-polylength", label: "Polylength", iconName: "measurePolylength", group: "Measure", words: "measure dimension distance run path", plain: true },
+  { id: "measure-area", tool: "measure-area", label: "Area", iconName: "measureArea", group: "Measure", words: "measure dimension square feet size", plain: true },
+  { id: "measure-perimeter", tool: "measure-perimeter", label: "Perimeter", iconName: "measurePerimeter", group: "Measure", words: "measure dimension around edge", plain: true },
+  { id: "measure-angle", tool: "measure-angle", label: "Angle", iconName: "measureAngle", group: "Measure", words: "measure dimension degrees protractor", plain: true },
+  { id: "measure-wallArea", tool: "measure-wall-area", label: "Wall area", iconName: "measureWallArea", group: "Measure", words: "measure dimension height square feet", plain: true },
+  { id: "measure-volume", tool: "measure-volume", label: "Volume", iconName: "measureVolume", group: "Measure", words: "measure dimension depth cubic", plain: true },
+  { id: "ruler", tool: "ruler", label: "Ruler", iconName: "ruler", group: "Measure", words: "straight edge", action: "ruler" },
 ];
 
 /** Tools Walkthru's earlier bar could pin. Those pins stay; nobody adds a new one, as in Survey. */
 const KEPT_PIN_KINDS = [
-  { id: "stamp", tool: "stamp", label: "Stamp", iconName: "stamp", group: "Insert", plain: true },
   { id: "text-highlight", tool: "text-highlight", label: "Highlight text", iconName: "textHighlight", group: "Text", plain: true },
-  { id: "measure-length", tool: "measure-length", label: "Length", iconName: "measureLength", group: "Measure", plain: true },
-  { id: "measure-area", tool: "measure-area", label: "Area", iconName: "measureArea", group: "Measure", plain: true },
-  { id: "measure-perimeter", tool: "measure-perimeter", label: "Perimeter", iconName: "measurePerimeter", group: "Measure", plain: true },
-  { id: "measure-angle", tool: "measure-angle", label: "Angle", iconName: "measureAngle", group: "Measure", plain: true },
   { id: "select", tool: "select", label: "Select", iconName: "select", group: "Select", plain: true },
   { id: "pan", tool: "pan", label: "Pan", iconName: "pan", group: "Select", plain: true },
 ];

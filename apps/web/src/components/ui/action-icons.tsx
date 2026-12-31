@@ -9,6 +9,7 @@ import {
   iconEditListDone,
   iconListChecks,
   iconMore,
+  iconCopyTo,
   iconMoveTo,
   iconPanelRight,
   iconPlus,
@@ -42,12 +43,15 @@ export type ActionIconName =
   | "done"
   | "add"
   | "download"
+  | "copyTo"
   | "label";
 
 export const ACTION_GLYPHS: Record<ActionIconName, ReactNode> = {
   duplicate: suiteGlyph(iconDuplicate),
   move: suiteGlyph(iconMoveTo),
   copy: suiteGlyph(iconCopy),
+  /** Copy to a project or a page: Move's arrow, with the first sheet left whole. */
+  copyTo: suiteGlyph(iconCopyTo),
   share: suiteGlyph(iconShare),
   delete: suiteGlyph(iconTrash),
   rename: suiteGlyph(iconEdit),
@@ -90,6 +94,7 @@ export const ACTION_ICONS: Record<ActionIconName, ReactNode> = {
   duplicate: icon("duplicate"),
   move: icon("move"),
   copy: icon("copy"),
+  copyTo: icon("copyTo"),
   share: icon("share"),
   delete: icon("delete"),
   rename: icon("rename"),

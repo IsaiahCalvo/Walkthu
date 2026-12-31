@@ -227,7 +227,7 @@ export function ProjectFiles({
     const why = reasons(rows);
     return [
       { key: "move", label: "Move to project…", verb: "move", icon: SELECT_ICONS.move, can: why.move ?? true, run: () => run("move", rows) },
-      { key: "copy", label: "Copy to project…", verb: "copy", icon: SELECT_ICONS.copy, can: why.copy ?? true, run: () => run("copy", rows) },
+      { key: "copy", label: "Copy to project…", verb: "copy", icon: SELECT_ICONS.copyTo, can: why.copy ?? true, run: () => run("copy", rows) },
       { key: "remove", label: "Remove from project", verb: "remove", icon: SELECT_ICONS.remove, can: why.remove ?? true, run: () => run("remove", rows) },
       { key: "delete", label: "Delete", verb: "delete", icon: SELECT_ICONS.delete, danger: true, can: why.delete ?? true, run: () => run("delete", rows) },
     ];
@@ -244,7 +244,7 @@ export function ProjectFiles({
     return [
       ...(rows.length === 1 ? [{ key: "open", label: "Open", icon: <HomeIcon name="document" /> }] : []),
       { key: "move", label: "Move to project…", icon: SELECT_ICONS.move, reason: why.move },
-      { key: "copy", label: "Copy to project…", icon: SELECT_ICONS.copy, reason: why.copy },
+      { key: "copy", label: "Copy to project…", icon: SELECT_ICONS.copyTo, reason: why.copy },
       { key: "remove", label: "Remove from project", icon: SELECT_ICONS.remove, reason: why.remove },
       { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: why.delete },
     ];
