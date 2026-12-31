@@ -161,6 +161,7 @@ async function prepAndUpload(args: {
   kind: "photo" | "video";
   file: File;
   onProgress?: (p: UploadProgress) => void;
+  onAsset?: (mediaAssetId: string) => void;
   fromMediaId?: string;
 }): Promise<PrepAndUploadResult> {
   const prep = await createSignedUploadUrlForPinMediaAction({
@@ -180,6 +181,7 @@ async function prepAndUpload(args: {
     };
   }
 
+  args.onAsset?.(prep.mediaAssetId);
   const put = await putToSignedUrl(prep.uploadUrl, args.file, args.onProgress);
   if (!put.ok) {
     // Soft-delete the orphaned row. When that gets no answer either, the row
@@ -210,6 +212,7 @@ async function prepAndUploadWalkthrough(args: {
   kind: "photo" | "video";
   file: File;
   onProgress?: (p: UploadProgress) => void;
+  onAsset?: (mediaAssetId: string) => void;
 }): Promise<PrepAndUploadResult> {
   const prep = await createSignedUploadUrlForWalkthroughMediaAction({
     walkthroughId: args.walkthroughId,
@@ -227,6 +230,7 @@ async function prepAndUploadWalkthrough(args: {
     };
   }
 
+  args.onAsset?.(prep.mediaAssetId);
   const put = await putToSignedUrl(prep.uploadUrl, args.file, args.onProgress);
   if (!put.ok) {
     const cleared = await takeBack(prep.mediaAssetId);
@@ -266,12 +270,14 @@ export async function uploadPinMedia(args: {
   nodeId: string;
   file: File;
   onProgress?: (p: UploadProgress) => void;
+  /** Hears the server's id for the file as it starts: the next `resumeAssetId` if the page closes. */
+  onAsset?: (mediaAssetId: string) => void;
   /** `leftAssetId` of the last try. */
   resumeAssetId?: string;
   /** Its id in the job file it came with. */
   fromMediaId?: string;
 }): Promise<UploadPinMediaResult> {
-  const { nodeId, file, onProgress, resumeAssetId, fromMediaId } = args;
+  const { nodeId, file, onProgress, onAsset, resumeAssetId, fromMediaId } = args;
 
   // 1. Pre-validate extension + MIME
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
@@ -315,9 +321,9 @@ export async function uploadPinMedia(args: {
   // prepAndUpload before this returns). Cap retries at 1 to avoid looping
   // on a real outage.
   const upload = kind === "photo" ? await photoWithoutLocation(await photoWithinLimit(await drawablePhoto(file))) : file;
-  let attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress, fromMediaId });
+  let attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress, onAsset, fromMediaId });
   if (!attempt.ok && attempt.transient && !attempt.leftAssetId) {
-    attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress, fromMediaId });
+    attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress, onAsset, fromMediaId });
   }
   if (!attempt.ok) {
     const { reason, code, transient, leftAssetId } = attempt;
@@ -346,10 +352,12 @@ export async function uploadWalkthroughMedia(args: {
   walkthroughId: string;
   file: File;
   onProgress?: (p: UploadProgress) => void;
+  /** Hears the server's id for the file as it starts: the next `resumeAssetId` if the page closes. */
+  onAsset?: (mediaAssetId: string) => void;
   /** `leftAssetId` of the last try. */
   resumeAssetId?: string;
 }): Promise<UploadWalkthroughMediaResult> {
-  const { walkthroughId, file, onProgress, resumeAssetId } = args;
+  const { walkthroughId, file, onProgress, onAsset, resumeAssetId } = args;
 
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   const isImage =
@@ -383,9 +391,9 @@ export async function uploadWalkthroughMedia(args: {
   if (broken) return { ok: false, reason: broken, code: "unsupported_format" };
 
   const upload = kind === "photo" ? await photoWithoutLocation(await photoWithinLimit(await drawablePhoto(file))) : file;
-  let attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress });
+  let attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress, onAsset });
   if (!attempt.ok && attempt.transient && !attempt.leftAssetId) {
-    attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress });
+    attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress, onAsset });
   }
   if (!attempt.ok) {
     const { reason, code, transient, leftAssetId } = attempt;

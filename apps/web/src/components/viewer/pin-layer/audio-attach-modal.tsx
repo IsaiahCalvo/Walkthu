@@ -23,6 +23,7 @@ import { startAudioRecording, formatDuration, type AudioRecorderHandle } from ".
 import { ACCEPT_AUDIO, audioTypeFor } from "@/lib/pin-audio";
 import { Spinner } from "@/components/spinner";
 import type { PinLayerAction } from "./pin-state";
+import { keepWhileRecording } from "./keep-while-recording";
 import { keepClosedRecording, offerRecordingAgain, uploadOrKeepAudio, type AudioClip } from "./audio-upload-or-keep";
 import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 
@@ -191,7 +192,7 @@ export function AudioAttachModal({
       const recorder = await startAudioRecording();
       // Closed while the browser asked about the microphone: let it go.
       if (openNodeIdRef.current !== nodeId) return recorder.cancel();
-      recorderRef.current = recorder;
+      recorderRef.current = keepWhileRecording(recorder, () => ({ walkthroughId, nodeId: openNodeIdRef.current ?? nodeId }));
       setRecording(true);
       setElapsedMs(0);
     } catch (e: unknown) {
@@ -208,7 +209,7 @@ export function AudioAttachModal({
     const recorder = recorderRef.current;
     if (!recorder || !nodeId) return;
     recorderRef.current = null;
-    const { blob, mimeType, fileExtension, durationMs } = await recorder.stop();
+    const { blob, mimeType, fileExtension, durationMs, localId } = await recorder.stop();
     setRecording(false);
 
     const ts = Date.now();
@@ -219,6 +220,7 @@ export function AudioAttachModal({
       fileType: mimeType,
       durationMs,
       capturedAtMs: ts,
+      localId,
     });
   }
 

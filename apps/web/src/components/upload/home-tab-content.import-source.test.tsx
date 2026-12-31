@@ -14,7 +14,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: mocks.replace, refresh: vi.fn() }),
   useSearchParams: () => mocks.search,
 }));
-vi.mock("@/lib/upload-flow", () => ({ uploadAndCreateWalkthrough: mocks.upload, shownReason: String }));
+vi.mock("@/lib/upload-flow", () => ({ shownReason: String }));
+vi.mock("@/lib/plans-cut-short", () => ({ sendPlanFromBrowser: (file: File) => mocks.upload({ file }) }));
 vi.mock("@/lib/microsoft-drive", () => ({
   microsoftStatus: mocks.microsoft, driveConnectionStatus: mocks.google, isDriveError: () => false,
 }));
