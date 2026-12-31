@@ -122,6 +122,13 @@ name: 5-try
     timeout: 90000
 - waitForAnimationToEnd:
     timeout: 8000
+# The file opens on its first page, and the words are on its last.
+- repeat:
+    times: 5
+    commands:
+      - tapOn: "Next page"
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: 5-words-kept
 - runScript:
     file: ../../ios-sim/flows/switch.js
