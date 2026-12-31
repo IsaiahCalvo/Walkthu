@@ -1,9 +1,9 @@
 "use client";
 
-// Start and Stop inside Walkthru's phone app (KAL-966 phase B): the same
+// Start, Pause and End inside Walkthru's phone app (KAL-966 phase B): the same
 // controls as RecordingToggle, but the phone records, so a take keeps going
 // with the screen off. The phone keeps the take and uploads it; it shows in
-// Audio once it lands. The phone's recorder has no pause, as before.
+// Audio once it lands. Older builds of the phone app have no pause.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -15,12 +15,12 @@ import { createClient } from "@/utils/supabase/client";
 import type { AudioRecordingRecord } from "@/lib/walkthrough-read-model/types";
 import { RecordingNote, RecordingToggleView } from "./recording-toggle-view";
 import { RecordingDockControl } from "./recording-dock-control";
-import { usePhoneDockStart } from "./phone-dock-store";
+import { usePhoneDockRecordPlace } from "./phone-dock-store";
 
 // The phone sends no mic level, so the wave holds a steady middle height.
 const STEADY_LEVEL = 0.45;
 const NEARLY_FULL =
-  "This recording is almost as long as one file can hold. Stop it in the next few minutes and start another.";
+  "This recording is almost as long as one file can hold. End it in the next few minutes and start another.";
 
 /**
  * After Stop the phone keeps the take and uploads it in the background, so
@@ -63,7 +63,7 @@ export function NativeShellRecordingToggle({
   onRecordingCompleted?: (recording: AudioRecordingRecord) => void;
   findTakes?: typeof findKeptTakes;
 }) {
-  const dockStart = usePhoneDockStart(walkthroughId);
+  const dockPlace = usePhoneDockRecordPlace(walkthroughId);
   const refreshTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const takeStartedAt = useRef<number | null>(null);
   const handedOver = useRef(new Set<string>());
@@ -109,7 +109,11 @@ export function NativeShellRecordingToggle({
   useEffect(() => {
     if (isRecording && rec.startedAtMs !== null) takeStartedAt.current = rec.startedAtMs;
   }, [isRecording, rec.startedAtMs]);
-  const elapsedMs = isRecording && rec.startedAtMs !== null ? Math.max(0, now - rec.startedAtMs) : 0;
+  const isPaused = isRecording && rec.pausedAtMs !== null;
+  const elapsedMs =
+    isRecording && rec.startedAtMs !== null
+      ? Math.max(0, (rec.pausedAtMs ?? now) - rec.startedAtMs - rec.pausedMs)
+      : 0;
 
   // The phone records at the Standard rate; one file holds this much (KAL-980).
   const nearlyFull =
@@ -130,20 +134,22 @@ export function NativeShellRecordingToggle({
     isRecording,
     recordingElsewhere: elsewhere,
     onEndElsewhere: rec.stopAny,
-    isPaused: false,
+    isPaused,
     displayedLevel: isRecording ? STEADY_LEVEL : 0,
     elapsedMs,
     isPending: busy,
     isUploading: rec.phase === "stopping" && thisWalk,
     // A PDF opened with no account has nowhere to keep a recording.
     onStart: () => (isDeviceWalkthrough(walkthroughId) ? askForAccount("recording") : rec.start()),
+    onPause: rec.canPause ? rec.pause : undefined,
+    onResume: rec.canPause ? rec.resume : undefined,
     onStop: rec.stop,
   };
 
-  if (dockStart) {
+  if (dockPlace) {
     return (
       <>
-        {createPortal(<RecordingDockControl {...shared} />, dockStart)}
+        {createPortal(<RecordingDockControl {...shared} />, dockPlace)}
         <RecordingNote
           error={note?.text ?? null}
           errorTone={note?.tone ?? "danger"}

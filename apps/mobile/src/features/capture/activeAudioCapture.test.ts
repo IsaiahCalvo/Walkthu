@@ -77,13 +77,13 @@ function makeDeps(nowStart = Date.parse("2026-12-02T18:00:00.000Z")) {
 async function startTestRecording(
   controller: ReturnType<typeof createActiveAudioCaptureController>,
   recorder: ActiveRecordingRecorder,
-  options?: { allowBackground?: boolean; ownerId?: string; walkthroughId?: string },
+  options?: { allowBackground?: boolean; ownerId?: string; walkthroughId?: string; platform?: "android" | "ios" },
 ) {
   controller.setRecorder(recorder);
   const started = await controller.start({
     ownerId: options?.ownerId ?? "owner-1",
     walkthroughId: options?.walkthroughId ?? "wt-1",
-    platform: "android",
+    platform: options?.platform ?? "android",
     androidApiLevel: 34,
     requestMicrophonePermission: async () => ({ granted: true }),
     chooseBackgroundRecording: async () => options?.allowBackground ?? true,
@@ -252,5 +252,70 @@ describe("active audio capture lifecycle (#624, #634)", () => {
     expect(backResult).toMatchObject({ ok: true, durationMs: 8_000 });
     expect(events).toEqual(["onClose"]);
     expect(deps.persistMasterAudioCapture).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("pausing a take (KAL-1080)", () => {
+  function pausable() {
+    const { recorder, state } = createFakeRecorder({ durationMillis: 5_000 });
+    recorder.pause = vi.fn(() => {
+      state.isRecording = false;
+    });
+    vi.mocked(recorder.record).mockImplementation(() => {
+      state.isRecording = true;
+    });
+    const made = makeDeps();
+    return { recorder, state, ...made, controller: createActiveAudioCaptureController(made.deps) };
+  }
+
+  it("keeps one file and adds up the pauses", async () => {
+    const { recorder, controller, advanceNow, deps } = pausable();
+    await startTestRecording(controller, recorder);
+    expect(await controller.pause()).toBe(true);
+    const pausedAtMs = controller.getSnapshot().active?.pausedAtMs;
+    expect(pausedAtMs).toBe(deps.now());
+    advanceNow(7_000);
+    expect(await controller.pause()).toBe(true);
+    expect(controller.getSnapshot().active?.pausedAtMs).toBe(pausedAtMs);
+    expect(await controller.resume()).toBe(true);
+    expect(controller.getSnapshot().active).toMatchObject({ pausedAtMs: null, pausedMs: 7_000 });
+    advanceNow(1_000);
+    await controller.pause();
+    advanceNow(500);
+    await controller.resume();
+    expect(controller.getSnapshot().active?.pausedMs).toBe(7_500);
+    expect(recorder.prepareToRecordAsync).toHaveBeenCalledTimes(1);
+    const stopped = await controller.stopAndKeep();
+    expect(stopped).toMatchObject({ executed: true, result: { ok: true, durationMs: 5_000 } });
+  });
+
+  it("stays paused when the recorder can't go on", async () => {
+    const { recorder, controller, state } = pausable();
+    await startTestRecording(controller, recorder);
+    await controller.pause();
+    vi.mocked(recorder.record).mockImplementation(() => {
+      state.isRecording = false;
+    });
+    expect(await controller.resume()).toBe(false);
+    expect(controller.getSnapshot().active?.pausedAtMs).not.toBeNull();
+  });
+
+  it("is saved when an iPhone app is left while paused, and waits on Android", async () => {
+    for (const platform of ["ios", "android"] as const) {
+      const { recorder, controller, deps } = pausable();
+      await startTestRecording(controller, recorder, { platform });
+      await controller.pause();
+      // Control Center over the app leaves the take alone.
+      expect(await controller.handleAppStateChange("inactive")).toBeNull();
+      const outcome = await controller.handleAppStateChange("background");
+      if (platform === "ios") {
+        expect(outcome).toMatchObject({ ok: true, durationMs: 5_000 });
+        expect(controller.getSnapshot().active).toBeNull();
+      } else {
+        expect(outcome).toBeNull();
+        expect(await controller.handleAppStateChange("active")).toBeNull();
+        expect(deps.persistMasterAudioCapture).not.toHaveBeenCalled();
+      }
+    }
   });
 });

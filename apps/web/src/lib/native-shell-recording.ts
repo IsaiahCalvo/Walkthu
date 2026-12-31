@@ -1,5 +1,5 @@
 // KAL-966 phase B (Nightly "phone-web-shell"): inside Walkthru's phone app
-// the web screens' Start and Stop ask the phone to record, so a take keeps
+// the web screens' Start, Pause and End ask the phone to record, so a take keeps
 // going with the screen off and is kept and uploaded by the phone's own
 // pipeline (packages/shared phone-web-shell.ts). The phone tells the page
 // what its recorder is doing by a window event.
@@ -11,6 +11,7 @@ import {
   parseShellToWeb,
   readPhoneWebShellCaps,
   type NativeRecordingPhase,
+  type RecordCommand,
   type WebToShellMessage,
 } from "@walkthrough/shared";
 import { inNativeShell } from "./native-shell-session";
@@ -35,13 +36,27 @@ export type NativeShellRecording = {
   /** The walk the phone is recording, or null. */
   recordingWalkthroughId: string | null;
   startedAtMs: number | null;
-  /** Words from the phone about the last Start or Stop on this walk. */
+  /** False on older builds of the phone app. */
+  canPause: boolean;
+  /** When the pause the take is in now began; null while it records. */
+  pausedAtMs: number | null;
+  /** How long its earlier pauses lasted, all together. */
+  pausedMs: number;
+  /** Words from the phone about the last press on this walk. */
   message: { text: string; tone: "danger" | "info" } | null;
   start(): void;
   stop(): void;
+  pause(): void;
+  resume(): void;
   /** Stops the take whatever walk it is on (the "End it" of another walk's take). */
   stopAny(): void;
   dismissMessage(): void;
+};
+
+const NO_PAUSE: Pick<NativeShellRecording, "canPause" | "pausedAtMs" | "pausedMs"> = {
+  canPause: false,
+  pausedAtMs: null,
+  pausedMs: 0,
 };
 
 export function useNativeShellRecording(
@@ -53,6 +68,7 @@ export function useNativeShellRecording(
   const [phase, setPhase] = useState<NativeRecordingPhase>("idle");
   const [recordingWalkthroughId, setRecordingWalkthroughId] = useState<string | null>(null);
   const [startedAtMs, setStartedAtMs] = useState<number | null>(null);
+  const [pausing, setPausing] = useState(NO_PAUSE);
   const [message, setMessage] = useState<NativeShellRecording["message"]>(null);
   const onStopKeptRef = useRef(onStopKept);
   onStopKeptRef.current = onStopKept;
@@ -65,6 +81,7 @@ export function useNativeShellRecording(
         setPhase(m.phase);
         setRecordingWalkthroughId(m.walkthroughId);
         setStartedAtMs(m.startedAtMs);
+        setPausing({ canPause: m.canPause === true, pausedAtMs: m.pausedAtMs ?? null, pausedMs: m.pausedMs ?? 0 });
         return;
       }
       if (m.type !== "record-result" || m.walkthroughId !== walkthroughId) return;
@@ -89,7 +106,7 @@ export function useNativeShellRecording(
   }, [shownFor, win]);
 
   const send = useCallback(
-    (action: "start" | "stop", walk: string) => {
+    (action: RecordCommand, walk: string) => {
       setMessage(null);
       post(win, { v: 1, type: "record", action, walkthroughId: walk });
     },
@@ -100,9 +117,12 @@ export function useNativeShellRecording(
     phase,
     recordingWalkthroughId,
     startedAtMs,
+    ...pausing,
     message,
     start: () => send("start", walkthroughId),
     stop: () => send("stop", walkthroughId),
+    pause: () => send("pause", walkthroughId),
+    resume: () => send("resume", walkthroughId),
     stopAny: () => send("stop", recordingWalkthroughId ?? walkthroughId),
     dismissMessage: () => setMessage(null),
   };

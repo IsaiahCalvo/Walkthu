@@ -19,7 +19,7 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import {
   publishPhoneDockWorkspace,
   readPhoneDockHub,
-  readPhoneDockStart,
+  readPhoneDockRecordPlace,
   registerPhoneDock,
   resetPhoneDockStore,
 } from "./phone-dock-store";
@@ -130,11 +130,12 @@ describe("on a phone", () => {
     expect(pill().getAttribute("aria-expanded")).toBe("false");
     expect(pill().textContent).toBe("Pages");
     expect(document.documentElement.hasAttribute("data-phone-dock")).toBe(true);
-    // Its left place holds Recording (recording-dock-control.tsx).
-    expect(readPhoneDockStart("w")).toBe(screen.getByTestId("phone-dock-start"));
+    // Its right place holds Recording (recording-dock-control.tsx).
+    expect(dock.lastElementChild).toBe(screen.getByTestId("phone-dock-record"));
+    expect(readPhoneDockRecordPlace("w")).toBe(screen.getByTestId("phone-dock-record"));
     expect(dock.dataset.walkthroughId).toBe("w");
     unmount();
-    expect(readPhoneDockStart("w")).toBeNull();
+    expect(readPhoneDockRecordPlace("w")).toBeNull();
     expect(document.documentElement.hasAttribute("data-phone-dock")).toBe(false);
   });
 
@@ -172,7 +173,7 @@ describe("on a phone", () => {
     expect(pill().textContent).toBe("Annotations");
   });
 
-  it("opens the workspace from the right button, one sheet at a time", async () => {
+  it("opens the workspace from the left button, one sheet at a time", async () => {
     render(rail());
     const workspace = { open: false, setOpen: vi.fn((open: boolean) => {
       act(() => publishPhoneDockWorkspace("w", { ...workspace, open }));
@@ -180,6 +181,7 @@ describe("on a phone", () => {
     act(() => publishPhoneDockWorkspace("w", workspace));
     const notes = screen.getByRole("button", { name: "Open notes and workspace" });
     expect(notes.getAttribute("aria-expanded")).toBe("false");
+    expect(notes.compareDocumentPosition(pill()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // The hub is up: the workspace takes its place.
     await press(pill());
     expect(hubOpen()).toBe(true);

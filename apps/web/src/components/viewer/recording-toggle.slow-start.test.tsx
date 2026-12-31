@@ -140,7 +140,7 @@ describe("Start on a slow connection", () => {
     });
     expect(mocks.startRecorder).toHaveBeenCalledTimes(1);
     mocks.endAction.mockImplementation(offline);
-    await press("Stop Walkthrough");
+    await press("End recording");
 
     expect(mocks.finish).toHaveBeenCalledTimes(1);
     expect(mocks.keep).toHaveBeenCalledWith(
@@ -262,7 +262,7 @@ describe("Stop after a slow Start", () => {
     });
     vi.setSystemTime(new Date("2026-12-02T10:00:04.620Z"));
 
-    await press("Stop Walkthrough");
+    await press("End recording");
 
     expect(mocks.endAction).toHaveBeenCalledWith({
       recordingId: RECORDING,
@@ -282,7 +282,7 @@ describe("Stop after a slow Start", () => {
     await press("Start");
     vi.setSystemTime(new Date("2026-12-02T10:00:04.000Z"));
 
-    await press("Stop Walkthrough");
+    await press("End recording");
 
     expect(mocks.endAction).toHaveBeenCalledWith({ recordingId: RECORDING, endedAt: "2026-12-02T10:00:04.000Z" });
     vi.useRealTimers();

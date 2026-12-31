@@ -36,7 +36,23 @@ afterEach(() => {
 });
 
 describe("recording inside Walkthru's phone app", () => {
-  it("asks the phone to record, then shows Stop with no Pause", () => {
+  it("pauses and goes on where the phone app can, and leaves the pauses out of the time", () => {
+    render(<NativeShellRecordingToggle walkthroughId="w1" />);
+    const now = Date.now();
+    const state = { v: 1, type: "record-state", phase: "recording", walkthroughId: "w1", startedAtMs: now - 60_000, canPause: true };
+    fromPhone({ ...state, pausedAtMs: null, pausedMs: 0 });
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    expect(posted.at(-1)).toEqual({ v: 1, type: "record", action: "pause", walkthroughId: "w1" });
+    // Paused 20 seconds ago, after an earlier pause of 10.
+    fromPhone({ ...state, pausedAtMs: now - 20_000, pausedMs: 10_000 });
+    expect(screen.getByLabelText("Elapsed recording time").textContent).toBe("0:30");
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+    expect(posted.at(-1)).toEqual({ v: 1, type: "record", action: "resume", walkthroughId: "w1" });
+    fromPhone({ v: 1, type: "record-result", action: "resume", walkthroughId: "w1", ok: false, message: "The recording could not go on." });
+    expect(screen.getAllByRole("alert").some((a) => a.textContent?.includes("could not go on"))).toBe(true);
+  });
+
+  it("asks an older phone app to record, then shows End with no Pause", () => {
     render(<NativeShellRecordingToggle walkthroughId="w1" />);
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(posted).toEqual([{ v: 1, type: "record", action: "start", walkthroughId: "w1" }]);
@@ -44,7 +60,7 @@ describe("recording inside Walkthru's phone app", () => {
     fromPhone({ v: 1, type: "record-state", phase: "recording", walkthroughId: "w1", startedAtMs: Date.now() - 5000 });
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
     expect(posted[1]).toEqual({ v: 1, type: "record", action: "show-stop", walkthroughId: "w1" });
-    fireEvent.click(screen.getByRole("button", { name: "Stop Walkthrough" }));
+    fireEvent.click(screen.getByRole("button", { name: "End recording" }));
     expect(posted[2]).toEqual({ v: 1, type: "record", action: "stop", walkthroughId: "w1" });
   });
 
@@ -121,7 +137,7 @@ describe("recording inside Walkthru's phone app", () => {
   it("shows another walk's take as recording elsewhere, not as this walk's", () => {
     render(<NativeShellRecordingToggle walkthroughId="w1" />);
     fromPhone({ v: 1, type: "record-state", phase: "recording", walkthroughId: "w2", startedAtMs: Date.now() });
-    expect(screen.queryByRole("button", { name: "Stop Walkthrough" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "End recording" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
   });
 
