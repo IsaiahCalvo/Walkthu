@@ -121,6 +121,7 @@ import {
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import { useIsReadonly, useViewerMode } from "../viewer-mode";
+import { FINISH_DRAFTS_EVENT } from "@/lib/finish-typing";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useViewerActiveState } from "../viewer-active-state";
 import type { ToolId } from "../viewer-toolbar";
@@ -4363,9 +4364,18 @@ function PageStrokeOverlay({
       const draft = pathDraftRef.current;
       if (draft) flushSync(() => commitPathDraftRef.current(draft));
     };
+    // A phone ends an app in the background with no word, as Survey's.
+    const behind = () => {
+      if (document.visibilityState !== "hidden") return;
+      if (window.matchMedia?.("(pointer: coarse), (hover: none)")?.matches) keepIfLongEnough();
+    };
+    window.addEventListener(FINISH_DRAFTS_EVENT, keepIfLongEnough);
+    window.addEventListener("visibilitychange", behind, true);
     window.addEventListener("beforeunload", keepIfLongEnough, true);
     window.addEventListener("pagehide", keep, true);
     return () => {
+      window.removeEventListener(FINISH_DRAFTS_EVENT, keepIfLongEnough);
+      window.removeEventListener("visibilitychange", behind, true);
       window.removeEventListener("beforeunload", keepIfLongEnough, true);
       window.removeEventListener("pagehide", keep, true);
       keep();

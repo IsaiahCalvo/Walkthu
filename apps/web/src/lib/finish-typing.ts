@@ -17,6 +17,20 @@ export function finishTyping() {
   field.blur();
 }
 
+/** The open drawing is about to go behind: a line half drawn on it ends here. */
+export const FINISH_DRAFTS_EVENT = "walkthru:finish-drafts";
+
+/**
+ * Another tab, or Home, is about to come to the front. The one behind stays
+ * mounted, so a line half drawn on it was in no save until the person came
+ * back, and a phone that ended the app meanwhile took it (as Survey's
+ * FINISH_DRAFTS_EVENT).
+ */
+export function finishBeforeLeavingTab() {
+  finishTyping();
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(FINISH_DRAFTS_EVENT));
+}
+
 /**
  * The page is going away. First, so what this saves goes with the last sends.
  * As Survey's finishTypingOnLeave.js: Safari keeps nothing written as late as

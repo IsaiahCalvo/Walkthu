@@ -1,6 +1,6 @@
 "use client";
 
-import { finishTyping } from "@/lib/finish-typing";
+import { finishBeforeLeavingTab, finishTyping } from "@/lib/finish-typing";
 import { useEffect, useRef, useState } from "react";
 
 export const STORAGE_KEY = "walkthrough.openTabIds.v1" as const;
@@ -193,7 +193,7 @@ export function useTabState(ownerId?: string | null): UseTabStateReturn {
   }, [state.tabs, ownerId]);
 
   function openWalkthrough(walkthroughId: string, name: string) {
-    finishTyping();
+    finishBeforeLeavingTab();
     setState((prev) => {
       const existing = prev.tabs.findIndex(
         (t) => t.kind === "walkthrough" && t.walkthroughId === walkthroughId,
@@ -271,7 +271,8 @@ export function useTabState(ownerId?: string | null): UseTabStateReturn {
   }
 
   function setActive(index: number) {
-    finishTyping();
+    if (index !== state.activeIndex) finishBeforeLeavingTab();
+    else finishTyping();
     setState((prev) => {
       if (index < 0 || index >= prev.tabs.length) return prev;
       return { ...prev, activeIndex: index };
