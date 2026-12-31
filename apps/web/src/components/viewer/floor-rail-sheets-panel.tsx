@@ -927,15 +927,15 @@ export function SheetsPanel({
     ];
     const blanks: MenuRow[] = !several && onInsertBlankPage && isPdf
       ? [
-          { icon: "plus", label: "Blank page above", onClick: run(() => onInsertBlankPage(key, "before")) },
-          { icon: "plus", label: "Blank page below", onClick: run(() => onInsertBlankPage(key, "after")) },
+          { icon: "pageAbove", label: "Blank page above", onClick: run(() => onInsertBlankPage(key, "before")) },
+          { icon: "pageBelow", label: "Blank page below", onClick: run(() => onInsertBlankPage(key, "after")) },
           {
-            icon: "plus",
+            icon: "pageSize",
             label: "Blank page, pick size…",
             onClick: run(() => setBlankPicker({ key, index: menuIndex })),
           },
           ...(pageActions.canInsertTemplatePage
-            ? [{ icon: "plus" as const, label: "Template page below", onClick: run(() => setTemplatePicker(key)) }]
+            ? [{ icon: "pageTemplate" as const, label: "Template page below", onClick: run(() => setTemplatePicker(key)) }]
             : []),
         ]
       : [];
@@ -951,7 +951,7 @@ export function SheetsPanel({
     const files: MenuRow[] = !several && versions
       ? [
           {
-            icon: "plus",
+            icon: "upload",
             label: "Upload new version…",
             onClick: run(() => {
               versionTargetRef.current = { floorId: entry.floorId, index: menuIndex };
@@ -959,14 +959,14 @@ export function SheetsPanel({
             }),
           },
           {
-            icon: "copy",
+            icon: "fileVersions",
             label: "Drawing versions…",
             onClick: run(() => setVersionsFor({ floorId: entry.floorId, index: menuIndex, file: null })),
           },
           ...(planUpload?.state !== "uploading"
             ? [
                 {
-                  icon: "plus" as const,
+                  icon: "filePlus" as const,
                   label: "Add plan file…",
                   onClick: run(() => planFileInputRef.current?.click()),
                 },
