@@ -9,6 +9,7 @@ import { bootFrameShown, markFrameReady } from "@/lib/boot-frame";
 import { AppViewport } from "@/components/app-viewport";
 import type { TranscriptionReady } from "@/lib/transcription-ready";
 import { AppearanceSync } from "@/components/appearance-sync";
+import { AccountUnreachable, needsAccount } from "@/components/account-unreachable";
 import { AppCrashBoundary } from "@/components/crash/app-crash-boundary";
 import { CrashReporter } from "@/components/crash/crash-reporter";
 import DevLogger from "@/components/dev/dev-logger";
@@ -58,6 +59,8 @@ const PhoneSignRoute = lazy(() => import("@/spa/phone-sign-route"));
 type BootstrapPayload = {
   user: CurrentUser | null;
   blockedFromNightly: boolean;
+  /** A sign-in is saved here, but nobody could say whose: the server gave no answer. */
+  unreachable?: boolean;
   stableUrl: string | null;
   isNightly: boolean;
   isDev: boolean;
@@ -156,9 +159,12 @@ function RouteSwitch({
 // Without the server's word, Transcribe stays off rather than guess.
 const NO_TRANSCRIPTION: TranscriptionReady = { cloud: false, local: false };
 
+const ASK_AGAIN_MS = 20_000;
+
 function SpaShell() {
   const { refreshNonce } = useRouterLocation();
   const [bootstrap, setBootstrap] = useState<BootstrapPayload | null>(null);
+  const [attempt, setAttempt] = useState(0);
   // index.html's frame (#954) shows until the account is known; the quiet
   // loading screen would paint over it with a blank page in between.
   const keepsWalks = useKeepsWalksHere();
@@ -183,8 +189,16 @@ function SpaShell() {
     } catch {
       // The bootstrap route reports missing or invalid auth configuration.
     }
-    const signedOut = () => ({
+    const signInSaved = () => {
+      try {
+        return readBrowserAccount(getPublicSupabaseEnv().url).kind === "account";
+      } catch {
+        return false;
+      }
+    };
+    const signedOut = (): BootstrapPayload => ({
       user: null,
+      unreachable: signInSaved(),
       blockedFromNightly: false,
       stableUrl: null,
       isNightly,
@@ -197,7 +211,10 @@ function SpaShell() {
       if (data) keepOnlyFileListsOf(userId);
       setPageAccount(userId, () => readBrowserAccount(getPublicSupabaseEnv().url));
       const draw = () => {
-        if (!cancelled) setBootstrap(data ?? signedOut());
+        if (cancelled) return;
+        const next = data ?? signedOut();
+        unreachable = next.unreachable === true;
+        setBootstrap(next);
       };
       // Someone else's waiting work goes aside before anything here can send it.
       const settled = userId ? workOfAccount(userId) : null;
@@ -205,6 +222,8 @@ function SpaShell() {
       else draw();
     };
     let stopAccount: (() => void) | undefined;
+    let askAgain = 0;
+    let unreachable = false;
     if (keepsWalksHere()) {
       // Where walks are kept the app opens signed in with no internet (KAL-993, KAL-1001).
       void import("@/lib/desktop/kept-account").then(({ watchDesktopAccount }) => {
@@ -214,15 +233,21 @@ function SpaShell() {
       // A stall at the sign-in service is retried inside loadBootstrap; only
       // a real answer (or none at all) draws the signed-out page (KAL-957).
       ask().then(show, () => show(null));
+      // The way is open again: the files open by themselves.
+      askAgain = window.setInterval(() => {
+        if (unreachable) ask().then((data) => data && show(data), () => {});
+      }, ASK_AGAIN_MS);
     }
 
     return () => {
       cancelled = true;
+      window.clearInterval(askAgain);
       stopAccount?.();
       stopWatching?.();
     };
-  }, [refreshNonce]);
+  }, [attempt, refreshNonce]);
 
+  const pathname = usePathname() ?? "/";
   const bootstrapped = bootstrap !== null;
   const user = bootstrap?.user ?? null;
   const isNightly = bootstrap?.isNightly ?? webReleaseChannel() === "nightly";
@@ -235,7 +260,9 @@ function SpaShell() {
     if (bootstrap && (!bootstrap.user || bootstrap.blockedFromNightly)) markFrameReady();
   }, [bootstrap]);
 
-  const content = !bootstrapped && holdBootFrame ? null : (
+  const content = !bootstrapped && holdBootFrame && attempt === 0 ? null : bootstrap?.unreachable && needsAccount(pathname) ? (
+    <AccountUnreachable onRetry={() => { setBootstrap(null); setAttempt((value) => value + 1); }} />
+  ) : (
     <RouteSwitch
       user={user}
       bootstrapped={bootstrapped}

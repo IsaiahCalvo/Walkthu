@@ -24,3 +24,11 @@ it("does not ask again once stopped", async () => {
   await expect(fetchFile(LINK, { signal: stop.signal }, fetcher)).rejects.toThrow("stopped");
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it("takes a web filter's page for no answer, so nothing keeps it as the file", async () => {
+  for (const status of [200, 403]) {
+    const fetcher = vi.fn().mockImplementation(async () => new Response("<html>Blocked</html>", { status, headers: { "content-type": "text/html; charset=utf-8" } }));
+    await expect(fetchFile(LINK, {}, fetcher)).rejects.toThrow("Failed to fetch");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  }
+});

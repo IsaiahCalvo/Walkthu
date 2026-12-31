@@ -12,7 +12,22 @@ import {
   type PdfDeviceCacheKey,
 } from "@/lib/device-cache/pdf-byte-cache";
 import { isPdfPasswordError } from "@/lib/pdf-passwords";
+import { sentAWebPage } from "@/vendor/survey-home/webFilterAnswer.js";
 import { pdfFallbackFileUrl, reportMissingR2Copy } from "../pdf-r2-fallback";
+
+/** A company's web filter sent a page of its own in the file's place. */
+export class WebPageCame extends Error {
+  name = "WebPageCame";
+}
+
+/** pdf.js says only "no PDF" or a status, so the address is asked once more what it sends. */
+async function whatCame(error: unknown, url: string): Promise<unknown> {
+  const { name, status } = (error ?? {}) as { name?: string; status?: number };
+  if (name !== "InvalidPDFException" && !(status && status >= 400 && status < 500)) return error;
+  const answer = await fetch(url, { headers: { range: "bytes=0-0" }, cache: "no-store" }).catch(() => null);
+  void answer?.body?.cancel().catch(() => {});
+  return answer && sentAWebPage(answer) ? new WebPageCame("A web page came instead of the file.") : error;
+}
 
 /** A disk read slower than this is abandoned for the network (as use-pdf-device-source.ts). */
 export const DEVICE_LOOKUP_TIMEOUT_MS = 400;
@@ -101,9 +116,12 @@ export async function openFloorPdf<D extends { getData?: () => Promise<Uint8Arra
   } catch (error) {
     if (isPdfPasswordError(error)) throw error;
     const fallback = pdfFallbackFileUrl(signedUrl, assetId, storagePath);
-    if (!fallback || isCancelled()) throw error;
+    if (isCancelled()) throw error;
+    if (!fallback) throw await whatCame(error, signedUrl);
     if (typeof navigator === "undefined" || navigator.onLine !== false) reportMissingR2Copy(assetId);
-    const doc = await attempt({ kind: "network", url: fallback });
+    const doc = await attempt({ kind: "network", url: fallback }).catch(async (again) => {
+      throw await whatCame(again, fallback);
+    });
     return { doc, source: "network", url: fallback };
   }
 }

@@ -22,12 +22,26 @@ describe("a PDF that does not open (KAL-1001)", () => {
     // Firefox and Safari, when pdf.js's own reader did not load (KAL-1048).
     expect(floorOpenFailure(new Error('Setting up fake worker failed: "Importing a module script failed.".'), false)).toBe("unreached");
     expect(floorOpenFailure(new Error("Something else"), false)).toBe("broken");
+    expect(floorOpenFailure(named("WebPageCame"), false)).toBe("blocked");
   });
 
   it("asks for a locked file's password once, not from every copy", async () => {
     const open = vi.fn(() => ({ promise: Promise.reject(named("PasswordException")), destroy: () => {} }));
     await expect(openFloorPdf({ signedUrl: "https://files/a", assetId: "a", storagePath: null, open, params: {} })).rejects.toThrow("PasswordException");
     expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it("knows a web filter's page from a broken or a missing file", async () => {
+    const page = (type: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>", { headers: { "content-type": type } })));
+    for (const error of [named("InvalidPDFException"), named("ResponseException", { status: 403 })]) {
+      const open = () => ({ promise: Promise.reject(error), destroy: () => {} });
+      const params = { signedUrl: "https://files/a", assetId: "a", storagePath: null, open, params: {} };
+      page("text/html; charset=utf-8");
+      await expect(openFloorPdf(params)).rejects.toMatchObject({ name: "WebPageCame" });
+      page("application/pdf");
+      await expect(openFloorPdf(params)).rejects.toBe(error);
+    }
+    vi.unstubAllGlobals();
   });
 
   it("keeps the password for this visit only", () => {

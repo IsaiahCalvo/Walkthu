@@ -43,6 +43,8 @@ follows the same rules as Survey's and Plot's:
 - `undoWindow.js` (Survey `src/utils/`): a delete that waits for Undo, and is
   still sent when the page closes first (KAL-1018).
 - `userColors.js` (Survey `src/utils/`): each person's chip colour.
+- `webFilterAnswer.js` (Survey `src/utils/`): a company's web filter that answers
+  in the server's place counts as no answer, never as "signed out" (KAL-1053).
 
 The project page's rules (KAL-1001) keep Survey's folders, because they import
 each other:

@@ -11,6 +11,7 @@
 // same counts on both engines.
 
 import { fetchFile } from "@/lib/fetch-file";
+import { FILTER_ANSWERED } from "@/vendor/survey-home/webFilterAnswer.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { openPicture } from "@/lib/heic-photo";
 import { forgetPdfPassword, isPdfPasswordError, pdfPasswordFor, rememberPdfPassword } from "@/lib/pdf-passwords";
@@ -62,7 +63,7 @@ type FloorFile =
 export type FloorOpenState = "opening" | "open" | "failed";
 
 /** Why a file did not open: Survey's kinds (PDFViewer.jsx pdfLoadError). */
-export type FloorOpenFailure = "locked" | "wrong-password" | "offline" | "unreached" | "server" | "missing" | "broken";
+export type FloorOpenFailure = "locked" | "wrong-password" | "offline" | "unreached" | "server" | "blocked" | "missing" | "broken";
 
 // Safari says "Load failed" where Chrome says "Failed to fetch". pdf.js's own
 // reader that did not load says nothing about the file.
@@ -75,6 +76,7 @@ export function floorOpenFailure(error: unknown, typedPassword: boolean): FloorO
   // Bytes that are no PDF are broken with or without a connection.
   if (name === "InvalidPDFException" || name === "FormatError") return "broken";
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
+  if (name === "WebPageCame" || (error as Error | undefined)?.message === FILTER_ANSWERED) return "blocked";
   if (status === 404 || status === 410 || name === "MissingPDFException") return "missing";
   // A file that could not be fetched is not a broken file.
   if (status) return "server";
@@ -173,7 +175,7 @@ export function sheetPageSpecs({
 
 /** The file itself may be fine: it did not get here. */
 function lostOnTheWay(why: FloorOpenFailure | undefined) {
-  return why === "offline" || why === "unreached" || why === "server";
+  return why === "offline" || why === "unreached" || why === "server" || why === "blocked";
 }
 
 export function useSheetDocument({

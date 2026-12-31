@@ -16,7 +16,10 @@ import { restoreHomePage } from "./lib/last-home-page";
 import { installLiftMove } from "./lib/lift-move";
 import { keepTranslatedPageWhole } from "./vendor/survey-home/translatedPage.js";
 import { installStrayFileDropGuard } from "./vendor/survey-viewer/src/utils/fileDrop.js";
+import { endLostDrags } from "./vendor/survey-viewer/src/utils/lostRelease.js";
+import { cleanEveryPaste } from "./vendor/survey-viewer/src/utils/pastedText.js";
 import { installFirstFrames } from "./vendor/survey-viewer/src/utils/safariFirstFrames.js";
+import { takeNoWebPageForAnAnswer } from "./lib/web-page-answer";
 import { redirectLegacySpa } from "./lib/legacy-domain-redirect";
 import { adoptNativeShellSession, inNativeShell, lateNativeShell } from "./lib/native-shell-session";
 import { installNativeShellWindow } from "./lib/native-shell-window";
@@ -45,6 +48,9 @@ function renderInNativeShell() {
 
 if (!redirectLegacySpa(window)) {
   keepTranslatedPageWhole(window);
+  takeNoWebPageForAnAnswer(window);
+  // Before anything that hears the mouse: a drag whose release the browser never heard ends where it was.
+  endLostDrags();
   installLiftMove();
   finishTypingOnLeave();
   installInputKindTracker();
@@ -52,6 +58,7 @@ if (!redirectLegacySpa(window)) {
   installFirstFrames(window);
   hearBack();
   installStrayFileDropGuard(window);
+  cleanEveryPaste();
   restoreHomePage(window);
 
   const late = lateNativeShell(window);

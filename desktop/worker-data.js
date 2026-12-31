@@ -42,6 +42,9 @@ async function fromServer(request, haveKept) {
   try {
     // With nothing kept, a slow answer is still better than none.
     const answer = await within(fetch(request), haveKept || resting ? WALK_ANSWER_MS : SLOW_ANSWER_MS);
+    // A web page is a company's web filter in the server's place: its 403 or
+    // 404 must not throw a kept walk away.
+    if ((answer.headers.get("content-type") ?? "").includes("text/html")) throw new Error("a web page answered");
     if (answer.status >= 500 && haveKept) throw new Error(String(answer.status));
     restUntil = 0;
     return answer;

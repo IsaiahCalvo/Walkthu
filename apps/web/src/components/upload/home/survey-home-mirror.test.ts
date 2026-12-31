@@ -21,7 +21,7 @@ describe("Survey's Home rules", () => {
       "src/library/libraryModel.js", "src/library/libraryStore.js", "src/projectAccess/projectAccess.js",
       "src/projectItems/projectActivity.js", "src/projectItems/projectItems.js", "src/projectPhotos/projectPhotos.js", "src/teamPlus/teamCsv.js",
       "src/utils/browserKeepsNothing.js", "src/utils/dateWords.js", "src/utils/failureWords.js", "src/utils/kalvoeAccounts.js", "src/utils/localDay.js", "src/utils/quickOfflineAuth.js", "src/utils/searchText.js", "src/utils/serverReachable.js",
-      "src/utils/signInClock.js", "src/utils/signedInRequestGuard.js", "src/utils/textOfBytes.js", "src/utils/toastShift.js", "src/utils/translatedPage.js", "src/utils/undoWindow.js", "src/utils/userColors.js",
+      "src/utils/signInClock.js", "src/utils/signedInRequestGuard.js", "src/utils/textOfBytes.js", "src/utils/toastShift.js", "src/utils/translatedPage.js", "src/utils/undoWindow.js", "src/utils/userColors.js", "src/utils/webFilterAnswer.js",
     ]);
     for (const file of files) {
       const copy = (rel: string) => new URL(`../../../vendor/survey-home/${rel}`, import.meta.url);

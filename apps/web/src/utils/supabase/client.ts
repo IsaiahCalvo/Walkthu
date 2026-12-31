@@ -7,6 +7,7 @@ import { serverWatch } from "@/lib/server-watch";
 import { withQuickOfflineAuth } from "@/vendor/survey-home/quickOfflineAuth.js";
 import { withDeviceClock, withRenewedSignIn } from "@/vendor/survey-home/signInClock.js";
 import { readStoredSession, withSignedInGuard } from "@/vendor/survey-home/signedInRequestGuard.js";
+import { withoutFilterAnswers } from "@/vendor/survey-home/webFilterAnswer.js";
 import { isPageLeaving, withLeavingKeepalive } from "@/vendor/survey-home/undoWindow.js";
 
 function computeRealtimeReconnectDelayMs(tries: number): number {
@@ -38,7 +39,8 @@ export const createClient = () => {
     return (await client.auth.refreshSession()).data.session?.access_token ?? null;
   };
   // A wrong clock on this computer never ends a sign-in (signInClock.js).
-  const plain = withDeviceClock(serverWatch.wrap(withLeavingKeepalive((input, init) => fetch(input, init))));
+  // Nor does a company's web filter that answers in the server's place (webFilterAnswer.js).
+  const plain = withDeviceClock(serverWatch.wrap(withoutFilterAnswers(withLeavingKeepalive((input, init) => fetch(input, init)))));
   const guarded = withSignedInGuard(withRenewedSignIn(plain, { publicKey: publishableKey, renew }), {
     publicKey: publishableKey,
     readItem: readSaved,
