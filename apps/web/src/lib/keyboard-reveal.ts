@@ -158,7 +158,7 @@ function setLift(room: HTMLElement, lift: number) {
  */
 export function revealAboveKeyboard(
   field: Element,
-  options: { win?: RevealWindow; marginPx?: number; nativeInset?: number; glide?: boolean } = {},
+  options: { win?: RevealWindow; marginPx?: number; nativeInset?: number; glide?: boolean; back?: boolean } = {},
 ): number {
   const win = options.win ?? (typeof window !== "undefined" ? window : null);
   if (!win) return 0;
@@ -191,6 +191,22 @@ export function revealAboveKeyboard(
   const list = field instanceof HTMLElement ? dialogList(field, win) : null;
   if (list) needed = Math.min(needed, rect.top - gliding - (list.getBoundingClientRect().top + DIALOG_GAP_PX));
   let moved = 0;
+  // A turned phone lays the plan out again and can take its text box up behind
+  // the bars: it comes back to where a covered one would stand.
+  const under = options.back && !list && field instanceof HTMLElement ? rect.top - gliding - planTop(field, win) - DIALOG_GAP_PX : 0;
+  if (under < 0) {
+    let down = Math.min(rect.bottom - gliding + margin - bottom, under);
+    for (let el = carrierOf(field); el && el !== room && down < -0.5; el = carrierOf(el)) {
+      const pan = keyboardPans.get(el);
+      const at = scrollGoal(el);
+      const step = pan ? pan.panBy(down) : scrollsY(el, win) ? Math.max(down, -at) : 0;
+      if (pan) panTaken.set(el, (panTaken.get(el) ?? 0) + step);
+      else if (step) glideList(el, at + step);
+      moved += step;
+      down -= step;
+    }
+    return moved;
+  }
   for (let el = carrierOf(field); el && needed > 0.5; el = carrierOf(el)) {
     if (el === room) break;
     const pan = keyboardPans.get(el);
@@ -505,6 +521,73 @@ function dropListRooms() {
   }
 }
 
+/** The lists' spare rooms were measured for the old size: measured afresh,
+ * each still knowing where it goes back to when the typing ends. */
+function refitListRooms(field: HTMLElement, win: RevealWindow) {
+  const held = [...listRooms];
+  if (!held.length) return;
+  const at = held.map(([el]) => el.scrollTop);
+  for (const [el, room] of held) {
+    listRooms.delete(el);
+    el.style.paddingBottom = room.padding;
+    el.style.maxHeight = room.maxHeight;
+  }
+  giveListRooms(field, win);
+  held.forEach(([el, room], i) => {
+    const fresh = listRooms.get(el);
+    if (fresh) listRooms.set(el, { ...fresh, from: room.from });
+    el.scrollTop = at[i] ?? 0;
+  });
+}
+
+const TURN_SETTLES_MS = 1500;
+const STILL_FRAMES = 3;
+let turnFrame = 0;
+/** The phone is being turned: nothing moves until the field stands still. */
+let turning = false;
+let turned = false;
+
+/**
+ * The phone is turned (or the window sized) while a field has the focus. What
+ * holds the field takes its new place some frames later: a sheet its new
+ * height, a Node's pop-up its new spot. So the field is looked for each time
+ * it comes to rest, not once at the turn, when it was still in its old place.
+ */
+export function revealAfterTurn(doc: Document = document) {
+  const win = doc.defaultView;
+  if (!win || !isTypingField(doc.activeElement)) return;
+  win.cancelAnimationFrame(turnFrame);
+  const until = performance.now() + TURN_SETTLES_MS;
+  let last = "";
+  let shownFor = "";
+  let still = 0;
+  turning = turned = true;
+  const step = () => {
+    turnFrame = 0;
+    const field = doc.activeElement;
+    if (!isTypingField(field)) {
+      turning = turned = false;
+      return;
+    }
+    const holder = liftHolder(field, win);
+    const at = field.getBoundingClientRect();
+    const top = at.top - (holder ? shownTranslateY(holder, win) : 0);
+    const place = [top, at.height, visibleBottomPx(win)].map(Math.round).join();
+    still = place === last ? still + 1 : 0;
+    last = place;
+    const over = performance.now() >= until;
+    if ((still === STILL_FRAMES || over) && place !== shownFor) {
+      shownFor = place;
+      turning = false;
+      refitListRooms(field, win);
+      revealFocusedField(doc);
+    }
+    if (over) turned = false;
+    else turnFrame = win.requestAnimationFrame(step);
+  };
+  turnFrame = win.requestAnimationFrame(step);
+}
+
 /** Lowers every lifted keyboard room and pans back what the reveal took
  * (typing ended), on the keyboard's clock. */
 export function releaseKeyboardRoom(doc: Document | null = typeof document !== "undefined" ? document : null) {
@@ -545,7 +628,7 @@ function isTypingField(el: Element | null): el is HTMLElement {
  */
 export function revealFocusedField(doc: Document | null = typeof document !== "undefined" ? document : null): number {
   const field = doc?.activeElement ?? null;
-  if (!isTypingField(field)) return 0;
+  if (turning || !isTypingField(field)) return 0;
   if (doc?.defaultView && raiseToFoot(field, doc.defaultView)) return 0;
   if (doc?.defaultView) giveListRooms(field, doc.defaultView);
   const moved = revealFieldOrHolder(field, doc);
@@ -609,5 +692,5 @@ function revealFieldOrHolder(field: HTMLElement, doc: Document | null): number {
     if (holder instanceof HTMLElement && holder.getAttribute(KEYBOARD_REVEAL_TARGET_ATTR) === "list") showInList(holder, doc.defaultView);
     showInList(field, doc.defaultView);
   }
-  return revealAboveKeyboard(field, { glide: true });
+  return revealAboveKeyboard(field, { glide: true, back: turned });
 }

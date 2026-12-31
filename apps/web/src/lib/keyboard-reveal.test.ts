@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
-import { hangOnPlan, registerKeyboardPan, releaseKeyboardRoom, revealAboveKeyboard, revealFocusedField, visibleBottomPx } from "./keyboard-reveal";
+import { hangOnPlan, registerKeyboardPan, releaseKeyboardRoom, revealAboveKeyboard, revealAfterTurn, revealFocusedField, visibleBottomPx } from "./keyboard-reveal";
 
 function scroller(scrollHeight: number, clientHeight: number): HTMLDivElement {
   const el = document.createElement("div");
@@ -492,6 +492,57 @@ describe("revealFocusedField", () => {
     vi.unstubAllGlobals();
     card.remove();
     row.remove();
+  });
+
+  it("looks for the field again once its pop-up has its new place on a turned phone (KAL-1018)", async () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const card = document.createElement("div");
+    card.setAttribute("data-keyboard-lifts", "");
+    const rect = (top: number, bottom: number) => {
+      const up = Number.parseFloat(card.style.translate.split(" ")[1] ?? "") || 0;
+      return { top: top + up, bottom: bottom + up, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top + up, toJSON() {} } as DOMRect;
+    };
+    let place = 250;
+    card.getBoundingClientRect = () => rect(place, place + 188);
+    const tag = field(0, 0);
+    tag.getBoundingClientRect = () => rect(place + 3, place + 42);
+    card.appendChild(tag);
+    document.body.append(card);
+    tag.focus();
+    revealFocusedField();
+    expect(card.style.translate).toBe("0 -242px");
+    // The phone turns; the card goes to its new spot some frames later.
+    revealAfterTurn();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    place = 89;
+    await vi.waitFor(() => expect(card.style.translate).toBe("0 -81px"));
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    card.remove();
+  });
+
+  it("brings a text box back that a turned phone took up behind the bars (KAL-1018)", async () => {
+    vi.stubGlobal("innerHeight", 393);
+    vi.stubGlobal("visualViewport", { height: 184, offsetTop: 0 });
+    const plan = scroller(900, 300);
+    const box = field(0, 0);
+    let laid = 140;
+    const rect = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top, toJSON() {} }) as DOMRect;
+    plan.getBoundingClientRect = () => rect(81, 381);
+    box.getBoundingClientRect = () => rect(laid + 197 - plan.scrollTop, laid + 217 - plan.scrollTop);
+    plan.appendChild(box);
+    document.body.append(plan);
+    plan.scrollTop = 197;
+    box.focus();
+    revealAfterTurn();
+    // Laid out again: 80 px higher, behind the bars.
+    laid = 0;
+    // Its foot 16 px over the keyboard, as any covered field.
+    await vi.waitFor(() => expect(Math.round(box.getBoundingClientRect().bottom)).toBe(184 - 16), { timeout: 2000 });
+    releaseKeyboardRoom();
+    vi.unstubAllGlobals();
+    plan.remove();
   });
 
   it("leaves buttons and checkboxes alone", () => {
