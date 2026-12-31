@@ -269,6 +269,7 @@ import {
   historyCommandForCreate,
   joinCreateCommands,
   historyCommandForSavedMutation,
+  marksBeforeStep,
   syncHistoryCommandRevisions,
   withoutMarks,
   type AnnotationHistoryMutationCommand,
@@ -912,6 +913,10 @@ export function StrokeLayer({
       (direction, command, back) =>
         showHistoryStep(direction, command as AnnotationHistoryMutationCommand, back),
       () => lineUpHeldEditsRef.current(),
+      (command) => {
+        const marks = marksBeforeStep(command as AnnotationHistoryMutationCommand);
+        return (undone) => showUndoneWhileSaving(marks, undone);
+      },
     );
   }, [
     applyHistory,
@@ -919,6 +924,7 @@ export function StrokeLayer({
     ownsActiveViewer,
     registerViewerHistory,
     showHistoryStep,
+    showUndoneWhileSaving,
     walkthroughId,
   ]);
   const recordCreateHistory = useCallback(
@@ -964,6 +970,7 @@ export function StrokeLayer({
         commitViewerHistory("annotation", command, {
           groupId: meta?.historyGroupId ?? null,
           offline: meta?.offline,
+          apart: meta?.apart,
         });
       }
     },

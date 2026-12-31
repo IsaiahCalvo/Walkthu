@@ -186,7 +186,8 @@ export function mergeEffectiveAnnotations(
   }
   const grown = new Set<string>();
   for (const a of optimisticAdded.values()) {
-    if (optimisticDeleted.has(a.id)) continue;
+    // Also one not sent yet, whose Undo knows it by the id it will be saved under.
+    if (optimisticDeleted.has(a.id) || optimisticDeleted.has(savedMarkId(a.id))) continue;
     const pageKey = annotationPageKey(a);
     const pageAnnotations = (merged[pageKey] ??= []);
     if (!pageAnnotations.some((existing) => existing.id === a.id)) {

@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "128648ca9d6a46f8189bf01fee8a23d4f70d46a7",
+  "surveyCommit": "d7e05e245d114893cd7edf2c214adabd40e266f1",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -245,7 +245,7 @@
     "src/hooks/useSelectionGrabHandoff.js": "823dc5ad8194d257b4d59c123766e68cf8310803a019df440285920e26f2074b",
     "src/hooks/useTextHighlightMode.js": "6535a3277b8046e6ca9226ebbc47ce5981df6c03ae11c97c7b72440610030bcc",
     "src/markLibrary/MarkLibraryPanel.css": "d8f3aecd262c3633df4fe971449ee96ebb795ad777db1161c9b7236cb96608b1",
-    "src/markLibrary/MarkLibraryPanel.jsx": "7e448bdc67fd016a9a2d9f7c03c9a879b1788db980f6db11f98084419fd1bad1",
+    "src/markLibrary/MarkLibraryPanel.jsx": "e2d72c4f829a74df908ea8fc21e452dfc1255572228ca356f711cf90282b066d",
     "src/markLibrary/MarkLibrarySaveDialog.jsx": "3cfb08d20f3cf2ae53036b96ab21abfee88f262e640452e6a5fd45cc63ca29be",
     "src/markLibrary/markLibraryModel.js": "ac8e6da0fa4dc0e24bcdb0b5876a14ffc199c32f38ec61a3d89e6f9d6e802fc6",
     "src/markLibrary/markLibraryPlacement.js": "bcd75baff04145d4e70f760ece604fd230ed15fd43f1ee0e996083142df6a537",
@@ -274,7 +274,7 @@
     "src/sidebar/BookmarksPanel.jsx": "62509fcc9869391be74961dde23c05da207f3b52b3930a9fac518df825cc4f44",
     "src/sidebar/CommentsPanel.css": "1e43938bb907e384493951401b6ab290b516bc3c73ea1483cf004c54c73c583c",
     "src/sidebar/LayersPanel.css": "e3c5ec314da7635b8e47ea9beeb8b366f1688e750184295d371bd13f33076310",
-    "src/sidebar/LayersPanel.jsx": "ecdcab198bb32af2c67326c406d705c821472cf0827a1307dc71115dce6e24d1",
+    "src/sidebar/LayersPanel.jsx": "f055932371ddf8f7bdc28fbc9aa7c3723c23d89c354e4a0f32296e940b91779e",
     "src/sidebar/MarkupsPanel.css": "99f942043f8d227a446846fd828e4c36e3bd1ecacf3b456190af57beb69974d9",
     "src/sidebar/RailFootFlip.jsx": "87b4047a89160cc66f8e3d9d15386afc0516f8fe6dc69321957585302a9e7bd0",
     "src/sidebar/bookmarkAdd.css": "1f361860b366c2bda53ed5c2217a0f51863ccb55322eaacf6f5c24c91088e9b0",

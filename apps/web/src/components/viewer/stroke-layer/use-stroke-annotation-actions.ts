@@ -139,6 +139,8 @@ export type StrokeStepMeta = {
   historyGroupId?: string | null;
   /** Kept on this device, not saved yet: the step does not wait for a save. */
   offline?: boolean;
+  /** Changed at once on this device, with no turn in the line of saves. */
+  apart?: boolean;
 };
 
 /** The server saves a new mark as its first version. */
@@ -636,7 +638,7 @@ export function useStrokeAnnotationActions({
 
   /** Changes marks that wait to be sent, as one Undo step. Answers with the rest. */
   const changeUnsentMarks = useCallback(
-    (changes: SavedStrokeMutation[], historyGroupId: string | null): SavedStrokeMutation[] => {
+    (changes: SavedStrokeMutation[], historyGroupId: string | null, apart = true): SavedStrokeMutation[] => {
       const rest: SavedStrokeMutation[] = [];
       const done: SavedStrokeMutation[] = [];
       const rows: AnnotationMutationRow[] = [];
@@ -654,7 +656,7 @@ export function useStrokeAnnotationActions({
         });
         rows.push(row);
       }
-      if (done.length > 0) onSavedMutationConfirmed?.(done, rows, { historyGroupId, offline: true });
+      if (done.length > 0) onSavedMutationConfirmed?.(done, rows, { historyGroupId, offline: true, apart });
       return rest;
     },
     [changeUnsentMark, onSavedMutationConfirmed],
@@ -672,11 +674,12 @@ export function useStrokeAnnotationActions({
       takenOffRef.current.delete(id);
       deletedPendingRef.current.delete(mark.tempId);
       if (mark.editedStroke) pendingEditsRef.current.set(mark.tempId, mark.editedStroke);
+      restoreAnnotationDeleted(id);
       addOptimisticAnnotation(mark.record);
       flushRef.current();
       return keptRow(id, FIRST_REVISION, mark.record.updated_at, mark.record.stroke);
     },
-    [addOptimisticAnnotation, changeUnsentMark, walkthroughId],
+    [addOptimisticAnnotation, changeUnsentMark, restoreAnnotationDeleted, walkthroughId],
   );
 
   const commitSavedStrokeMutation = useCallback(
@@ -809,7 +812,7 @@ export function useStrokeAnnotationActions({
         // marks in the same go, one Undo takes both back.
         if (settled.some((change) => isPendingMarkId(walkthroughId, change.annotation.id))) {
           const groupId = historyGroupId ?? cryptoRandomUuid();
-          const rest = changeUnsentMarks(settled, groupId);
+          const rest = changeUnsentMarks(settled, groupId, false);
           if (rest.length > 0) historyGroupId = groupId;
           settled = rest;
         }
@@ -826,8 +829,8 @@ export function useStrokeAnnotationActions({
         const preparedChanges: SavedStrokeMutation[] = [];
         const operations: AnnotationMutationOperation[] = [];
         for (const change of settled) {
-          // Its own save failed, so there is nothing to change; that says so.
-          if (waited && change.annotation.id.startsWith("optimistic-")) continue;
+          // Its own save failed, which said so, or an Undo took it off since.
+          if (change.annotation.id.startsWith("optimistic-")) continue;
           const revision = change.annotation.revision;
           if (!isValidAnnotationRevision(revision)) {
             refuse("This stroke needs to reload before it can be changed.");
@@ -1081,6 +1084,9 @@ export function useStrokeAnnotationActions({
         const real = remappedMarksRef.current.get(annotation.id);
         if (!real) {
           if (changeUnsentMarks([{ annotation, stroke }], null).length === 0) return;
+          // Undone while it was being dragged: nothing holds it any more, and
+          // showing it again would leave a mark that no save ever settles.
+          if (!drawnRef.current.has(annotation.id)) return;
           pendingEditsRef.current.set(annotation.id, stroke);
           addOptimisticAnnotation({ ...annotation, stroke });
           return;
