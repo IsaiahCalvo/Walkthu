@@ -9,6 +9,7 @@ import { importHref } from "@/lib/suite/import-link";
 import { isLooseSurveyDocuments, type ProjectAsset, type ProjectEntry } from "@/lib/suite/project-types";
 import { CARD_BUTTON, LABEL, PAGE_COUNT, buttonClass } from "./home-control-classes";
 import { HomeIcon } from "./home-icons";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 export type AppFile = ProjectAsset & {
   /** Sent here from the other app and not listed there: it only imports. */
@@ -136,7 +137,7 @@ function AppFileRow({ app, file, project, selected, busy, importing, error, onIm
               aria-busy={importing || undefined}
               data-tip={blocked ?? undefined}
               onClick={() => (blocked ? onExplain(blocked) : onImport?.(file))}
-            >{importing ? "Importing…" : "Import"}</button>
+            ><BusyLabel busy={importing} doing="Importing…">Import</BusyLabel></button>
           )}
         </span>
       </div>

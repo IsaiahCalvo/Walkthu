@@ -4,7 +4,6 @@ import { useRef, useState, type FormEvent } from "react";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { DIALOG_BODY, DIALOG_CARD, DIALOG_FOOT, DIALOG_HEAD, DIALOG_INPUT, DIALOG_LABEL, DIALOG_TITLE, buttonClass } from "@/components/dialog-look";
 import { DialogScrim } from "@/components/dialog-presence";
-import { Spinner } from "@/components/spinner";
 import { ValueSelect } from "@/components/ui/value-select";
 import { BLANK_PAGE_SIZES, MAX_BLANK_PAGES, buildBlankPdf, clampBlankPages, uniqueDocumentName, type BlankPaper } from "@/lib/blank-pdf";
 import type { PageOrientation } from "@/lib/page-sizes";
@@ -13,6 +12,7 @@ import {
   PAPER_TEMPLATES, TEMPLATE_GROUPS, templateLabel, templatePreviewPaths, type PaperTemplateId,
 } from "@/vendor/survey-home/paperTemplates.js";
 import { ChoiceRow, ORIENTATIONS } from "./choice-row";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 const LABEL = `${DIALOG_LABEL} mb-1.5 block`;
 export const SIZE_OPTIONS = BLANK_PAGE_SIZES.map((size) => ({ value: size.id, label: `${size.label} (${size.note})` }));
@@ -182,8 +182,7 @@ export function PaperTemplatesDialog({ existingNames, start, onCreate, onClose }
         <div className={`${DIALOG_FOOT} flex-none`}>
           <button type="button" className={buttonClass("ghost")} onClick={dismiss}>Cancel</button>
           <button type="submit" className={buttonClass("primary")} disabled={busy || !name.trim()} aria-busy={busy || undefined}>
-            {busy ? <Spinner size={12} /> : null}
-            {busy ? "Creating…" : "Create"}
+            <BusyLabel busy={busy} doing="Creating…">Create</BusyLabel>
           </button>
         </div>
       </form>

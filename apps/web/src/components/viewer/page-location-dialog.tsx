@@ -16,6 +16,7 @@ import {
 import { DialogScrim } from "@/components/dialog-presence";
 import { createPortal } from "react-dom";
 import { PAGE_LOCATION_FIELD_MAX } from "@walkthrough/shared";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
@@ -150,7 +151,7 @@ export function PageLocationDialog({
             aria-busy={saving || undefined}
             className={buttonClass("primary")}
           >
-            {saving ? "Saving…" : "Save"}
+            <BusyLabel busy={saving} doing="Saving…">Save</BusyLabel>
           </button>
         </div>
       </form>

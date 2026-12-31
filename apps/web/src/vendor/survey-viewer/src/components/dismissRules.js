@@ -58,6 +58,27 @@ export const TYPING_SELECTOR = 'input:not([type="checkbox"]):not([type="radio"])
  */
 export const OPENER_OR_FIELD_SELECTOR = `[aria-haspopup]:not([aria-haspopup="false"]), [data-dismiss-opener], ${TYPING_SELECTOR}`;
 
+const mainPointerIsMouse = (win) => win?.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches === true;
+
+/**
+ * R3 for any field outside the page's text editor, with a mouse (KAL-1053): a
+ * press on a button ends the typing AND presses the button. After a page number,
+ * a zoom or a bookmark's name the next press did nothing.
+ */
+export function mousePressesButton(target, win = typeof window === 'undefined' ? null : window) {
+  return mainPointerIsMouse(win) && Boolean(elementOf(target)?.closest?.('button, [role="button"], [role="tab"], a[href]'));
+}
+
+/**
+ * R3 for a search box, with a mouse (KAL-1053): the press ends the typing AND
+ * does its own job. Someone who searches presses what the search found next, and
+ * that press did nothing. A finger keeps the plain rule: its first press puts
+ * the keyboard away. Give this to the search box's `passthroughSelector`.
+ */
+export function searchBoxPasses(own = '', win = typeof window === 'undefined' ? null : window) {
+  return mainPointerIsMouse(win) ? '*' : ['[data-clear-search]', own].filter(Boolean).join(', ');
+}
+
 /**
  * R3 exception (owner 2026-10-04): "the first click on any tool button while a
  * text box / callout is being edited commits it AND switches to that tool in
@@ -209,6 +230,16 @@ export function swallowRestOfPress(pointerEvent) {
 
 const openPopovers = [];
 
+// Told when a popover opens or closes: Home's Back (utils/backNavigation.js).
+const popoverListeners = new Set();
+export function onLightPopoversChanged(listener) {
+  popoverListeners.add(listener);
+  return () => popoverListeners.delete(listener);
+}
+const tellPopoverListeners = () => popoverListeners.forEach((listener) => {
+  try { listener(); } catch { /* one bad listener */ }
+});
+
 /**
  * Register an OPEN light popover (or a typing surface). Returns the unregister
  * function. Entries stack in the order they open; the last one is topmost.
@@ -235,9 +266,11 @@ const openPopovers = [];
 export function registerLightPopover(entry) {
   const record = { escape: true, ...entry };
   openPopovers.push(record);
+  tellPopoverListeners();
   return () => {
     const index = openPopovers.indexOf(record);
     if (index !== -1) openPopovers.splice(index, 1);
+    tellPopoverListeners();
   };
 }
 
@@ -266,6 +299,9 @@ export function watchLightPopover({ contains, close, escape = true }) {
 }
 
 export const hasOpenLightPopover = () => openPopovers.length > 0;
+
+/** A menu or card Back would close: a field you type in is not one. */
+export const hasLightPopoverForBack = () => openPopovers.some((entry) => entry.kind !== 'typing');
 
 /** Close the newest open menu or card, as the browser's Back does before it
  *  leaves a document. A search field you type in is not one. True when it

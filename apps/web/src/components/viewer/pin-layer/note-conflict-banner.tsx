@@ -4,6 +4,7 @@ import {
   extractNotePreviewText,
   type NoteConflictState,
 } from "./note-conflict-store";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 export type NoteConflictBannerProps = {
   conflict: NoteConflictState;
@@ -74,7 +75,7 @@ export function NoteConflictBanner({
           onClick={onKeepBoth}
           className="rounded bg-[var(--accent)] px-2.5 py-1 text-[11px] font-medium text-[var(--on-accent)] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {busy ? "Saving…" : "Keep both"}
+          <BusyLabel busy={busy} doing="Saving…">Keep both</BusyLabel>
         </button>
         <button
           type="button"

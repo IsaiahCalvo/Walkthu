@@ -21,6 +21,7 @@ import {
   historyMarkFilterLabel,
   selectionKey,
 } from "@/vendor/survey-viewer/src/utils/historyMarkFilter.js";
+import { useListGlide } from "@/vendor/survey-viewer/src/utils/listGlide.js";
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
 import type { SheetEntry } from "./floor-rail-model";
 import { ClearSearch } from "../clear-search";
@@ -32,6 +33,7 @@ import { historyPageNumbers, newestLifeLines, nodeIdOf, toFeedRow, type FeedRow,
 import { buildMarkupRows, markupKind, type MarkupRow } from "./markups/markups-model";
 import { useMarkupsSnapshot } from "./markups/markups-store";
 import { useSidePanelActionsHost } from "./side-panel-head";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 // Survey's History (RevisionsPanel.jsx) for a walk: its look, words, folding
 // and filters are Survey's own files; the lines come from the walk's
@@ -124,6 +126,7 @@ export function HistoryPanel({
   const life = useMemo(() => newestLifeLines(rows ?? []), [rows]);
 
   // The lines on screen, in order: Up and Down step through them.
+  useListGlide(listRef, feed.items, `${walkthroughId} ${query} ${statuses.join()} ${filter} ${markFilter?.items.length ?? ""}`);
   const lines = useMemo(() => {
     const list: Array<{ key: string; entry: Entry }> = [];
     for (const item of feed.items) {
@@ -349,6 +352,7 @@ export function HistoryPanel({
         className={`dh-row${group ? "" : " child"}${selected ? " sel" : ""}${row.action_type === "delete" ? " del" : ""}${selected && keyboardNav ? " focus" : ""}`}
         data-status={entry.status}
         data-testid="history-line"
+        data-glide={key}
         role="option"
         aria-selected={selected}
         onMouseMove={(event) => pointAt(event, key, row)}
@@ -572,7 +576,7 @@ export function HistoryPanel({
           </div>
         ) : null}
         {feed.items.map((item) => {
-          if (item.type === "day") return <div key={`day:${item.label}`} className="dh-day">{item.label}</div>;
+          if (item.type === "day") return <div key={`day:${item.label}`} className="dh-day" data-glide={`day ${item.label}`}>{item.label}</div>;
           const { group } = item;
           const open = group.count > 1 && openFolds.has(group.key);
           // One keyed piece per group: a plain list here goes by its place, so a
@@ -586,7 +590,7 @@ export function HistoryPanel({
         })}
         {older === "none" || rows === null ? null : (
           <button type="button" className="dh-more" disabled={older === "loading"} onClick={() => void loadOlder()}>
-            {older === "loading" ? "Loading…" : "Load older"}
+            <BusyLabel busy={older === "loading"} doing="Loading…">Load older</BusyLabel>
           </button>
         )}
       </div>

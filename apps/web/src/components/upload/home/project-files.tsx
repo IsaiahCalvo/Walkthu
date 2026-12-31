@@ -36,6 +36,7 @@ import { useDocumentActions, type DocumentRef } from "./use-document-actions";
 import { RowPictureHeight, RowPictureMaxWidth } from "../row-picture-height";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import { lockedReason } from "@/lib/walkthrough-lock-copy";
+import { useListGlide } from "@/vendor/survey-viewer/src/utils/listGlide.js";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export const NEED_EDIT = "You need edit access to this project.";
@@ -116,6 +117,7 @@ export function ProjectFiles({
   const entryIds = useMemo(() => entries.map(({ id }) => id), [entries]);
   const actions = useDocumentActions({ onChanged, showToast: toast.show, listedIds: entryIds });
   const phone = useHomePhone();
+  const sectionRef = useRef<HTMLElement>(null);
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
   const [moveTarget, setMoveTarget] = useState<{ docs: DocumentRef[]; mode: ProjectChangeMode } | null>(null);
@@ -130,6 +132,7 @@ export function ProjectFiles({
     [entries, actions.hiddenIds],
   );
   const shownIds = useMemo(() => shown.map(({ id }) => id), [shown]);
+  useListGlide(sectionRef, shownIds.join(), `${project.id} ${search?.query ?? ""} ${view}`);
   const picked = shown.filter(({ id }) => selected.has(id));
   useEffect(() => {
     setSelected((prev) => pruneSelection(prev, shownIds));
@@ -152,7 +155,6 @@ export function ProjectFiles({
     onPicking?.(selecting ? picked.length : null);
   }, [onPicking, selecting, picked.length]);
   useEffect(() => () => onPicking?.(null), [onPicking]);
-  const sectionRef = useRef<HTMLElement>(null);
   const shownIdsRef = useRef(shownIds);
   useEffect(() => {
     shownIdsRef.current = shownIds;
@@ -369,8 +371,9 @@ export function ProjectFiles({
             return (
               <li
                 key={entry.id}
+                data-glide={entry.id}
                 className={`home-tile group ${isPicked ? "is-selected" : ""}`}
-                onContextMenu={selectMode ? undefined : (event) => {
+                data-held-menu="" onContextMenu={selectMode ? undefined : (event) => {
                   event.preventDefault();
                   rowMenu.open(entry, { x: event.clientX, y: event.clientY, touch: false });
                 }}
@@ -423,7 +426,7 @@ export function ProjectFiles({
               const dragging = draggingIds.has(entry.id);
               const owner = ownerFace(entry);
               return (
-                <li key={entry.id} className="home-file-row relative">
+                <li key={entry.id} data-glide={entry.id} className="home-file-row relative">
                   <SwipeActionsRow
                     disabled={!phone || selectMode}
                     actions={swipeActions(entry)}
@@ -431,7 +434,7 @@ export function ProjectFiles({
                   >
                     <div
                       className="group relative grid"
-                      onContextMenu={selectMode ? undefined : (event) => {
+                      data-held-menu="" onContextMenu={selectMode ? undefined : (event) => {
                         event.preventDefault();
                         rowMenu.open(entry, { x: event.clientX, y: event.clientY, touch: false });
                       }}

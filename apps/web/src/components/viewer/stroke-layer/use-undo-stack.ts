@@ -38,6 +38,8 @@ type UndoInLine = {
   scopeEpoch: object;
   /** The line as it was behind this one. */
   asked: number;
+  /** Steps made after the presses that no save holds back: they come after these Undos. */
+  after: Array<() => void>;
 };
 
 export function useUndoStack<TPayload>({
@@ -48,6 +50,7 @@ export function useUndoStack<TPayload>({
   beforeReplay,
   beforeWait,
   show,
+  shownUndone,
 }: {
   walkthroughId: string;
   ownsActiveViewer: boolean;
@@ -68,6 +71,8 @@ export function useUndoStack<TPayload>({
     command: AnnotationHistoryCommand<TPayload>,
     back: boolean,
   ) => boolean;
+  /** How to show a step already saved as undone, for an Undo that waits behind a save. */
+  shownUndone?: (command: AnnotationHistoryCommand<TPayload>) => StepBeingSaved["showUndone"] | null;
 }) {
   const scopeKey = ownsActiveViewer ? walkthroughId : null;
   const scopeEpoch = useMemo(() => ({ scopeKey }), [scopeKey]);
@@ -85,6 +90,8 @@ export function useUndoStack<TPayload>({
   const historyRef = useRef(snapshot.history);
   const busyRef = useRef(false);
   const inLineRef = useRef<UndoInLine | null>(null);
+  // Undos waiting behind a save, those with something drawn after them too.
+  const linesRef = useRef(new Set<UndoInLine>());
   const beingSavedRef = useRef<StepBeingSaved[]>([]);
   // Those of them that the page shows undone.
   const shownUndoneRef = useRef(new Set<StepBeingSaved>());
@@ -214,6 +221,17 @@ export function useUndoStack<TPayload>({
    * that save, ahead of whatever is drawn after the press, and the page shows
    * it at once.
    */
+  /** The saved step that a press in line will come to, past the changes still being saved. */
+  const savedStepInLine = useCallback((place: UndoInLine): StepBeingSaved | null => {
+    if (linesRef.current.size > 1 || waitingRef.current.length > 0) return null;
+    const groups = beingSavedRef.current.map((step) => step.groupId ?? step);
+    const pressed = place.directions.reduce((count, direction) => count + (direction === "undo" ? 1 : -1), 0);
+    const depth = pressed - new Set(groups).size;
+    const entry = historyRef.current.past.at(-depth);
+    const showUndone = depth > 0 && entry ? shownUndone?.(entry.command) : null;
+    return showUndone ? { groupId: null, showUndone } : null;
+  }, [shownUndone]);
+
   const waitInLine = useCallback(
     (direction: "undo" | "redo") => {
       if (direction === "undo") beforeWait?.();
@@ -223,9 +241,10 @@ export function useUndoStack<TPayload>({
         // A new step leaves nothing to redo, so a redo only counts after an undo.
         if (direction === "redo") return;
         const turn = gate.takeTurn();
-        const mine: UndoInLine = { directions: [], shown: [], scopeEpoch, asked: gate.asked() };
+        const mine: UndoInLine = { directions: [], shown: [], scopeEpoch, asked: gate.asked(), after: [] };
         void (async () => {
           await turn;
+          linesRef.current.delete(mine);
           if (inLineRef.current === mine) inLineRef.current = null;
           for (const step of mine.shown.flat().reverse()) showAsUndone(step, false);
           // The save ahead of it failed or changed nothing: never undo an older
@@ -236,12 +255,18 @@ export function useUndoStack<TPayload>({
             (turn && stepsMadeRef.current === stepsAtReleaseRef.current)
           ) {
             gate.release();
+            for (const commitAfter of mine.after) commitAfter();
             return;
           }
           // The first one starts now, and the others wait for it.
           mine.directions.forEach((next, index) =>
             void replayRef.current(next, index === 0 ? "holds the gate" : "first"));
+          for (const commitAfter of mine.after) {
+            if (busyRef.current) waitingRef.current.push({ commit: commitAfter });
+            else commitAfter();
+          }
         })();
+        linesRef.current.add(mine);
         inLineRef.current = mine;
         place = mine;
       }
@@ -253,10 +278,12 @@ export function useUndoStack<TPayload>({
       const left = beingSavedRef.current.filter((step) => !shownUndoneRef.current.has(step));
       const newest = left.at(-1);
       const steps = left.filter((step) => step === newest || (newest?.groupId && step.groupId === newest.groupId));
+      const saved = newest ? null : savedStepInLine(place);
+      if (saved) steps.push(saved);
       for (const step of [...steps].reverse()) showAsUndone(step, true);
       place.shown.push(steps);
     },
-    [beforeWait, gate, scopeEpoch, showAsUndone],
+    [beforeWait, gate, savedStepInLine, scopeEpoch, showAsUndone],
   );
 
   const commit = useCallback(
@@ -265,6 +292,8 @@ export function useUndoStack<TPayload>({
       options?: {
         /** Steps that do not use the annotation mutation gate (node edits). */
         ignoreMutationGate?: boolean;
+        /** Made at once, with no turn in the line of saves (a Node, a mark not sent yet). */
+        apart?: boolean;
         /**
          * Folds this command into the newest step when it returns one, so one
          * gesture that saves in several requests stays one undo step.
@@ -279,6 +308,14 @@ export function useUndoStack<TPayload>({
           commit: () =>
             commitRef.current(command, { ...options, ignoreMutationGate: true }),
         });
+        return;
+      }
+      // An Undo pressed before this still waits for a save. It is for what was
+      // there then, so this step gets in behind it.
+      const line = options?.apart ? [...linesRef.current].at(-1) : undefined;
+      if (line) {
+        line.after.push(() => commitRef.current(command, { ...options, ignoreMutationGate: true, apart: false }));
+        if (inLineRef.current === line) inLineRef.current = null;
         return;
       }
       if (

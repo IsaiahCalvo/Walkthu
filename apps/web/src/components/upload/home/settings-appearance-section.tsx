@@ -1,5 +1,6 @@
 "use client";
 
+import { NoteFold } from "@/components/ui/note-fold";
 import { useEffect, useState } from "react";
 import {
   APPEARANCE_OPTIONS,
@@ -31,7 +32,7 @@ export function AppearanceSection({ user, onPreferences }: { user: SettingsUser;
           options={["5", "6", "8", "10"].map((id) => ({ id, label: id }))}
         />
       </PrefRow>
-      {error ? <PrefError>{error}</PrefError> : null}
+      <NoteFold note={error}>{(words) => <PrefError>{words}</PrefError>}</NoteFold>
     </SettingsSection>
   );
 }

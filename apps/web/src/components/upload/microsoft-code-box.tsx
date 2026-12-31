@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { buttonClass } from "@/components/dialog-look";
 import { createClient } from "@/utils/supabase/client";
 import { claimMicrosoftCode } from "@/lib/microsoft-drive";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 /**
  * Sits under every Connect Microsoft button. A sign-in finished in another
@@ -66,7 +67,7 @@ export function MicrosoftCodeBox({ onDone }: { onDone: () => void }) {
           disabled={!ready || sending}
           className={buttonClass("primary", "md")}
         >
-          {sending ? "Checking…" : "Finish"}
+          <BusyLabel busy={sending} doing="Checking…">Finish</BusyLabel>
         </button>
       </div>
       {error ? (

@@ -3,6 +3,7 @@
 import { buttonClass } from "./home-control-classes";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { useState, useTransition } from "react";
+import { NoteFold } from "@/components/ui/note-fold";
 import { PLAN_CONFIGS, type AccountPlan } from "@/lib/account-plan";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import { purchaseUiHidden } from "@/lib/purchase-ui";
@@ -11,6 +12,7 @@ import { planTierFeatures } from "./settings-plan-picker-model";
 import { PlanPickerSection, type BillingCycle } from "./settings-plan-picker";
 import { UsagePanel } from "./settings-usage-panel";
 import { useSuiteCheckout, useSuitePlanLine, useSuitePlanSync, useTrialUsed } from "./use-suite-plan-sync";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 /** The plan by name and what it has, for the phone app: the store allows no
  * price and no way to buy there (Survey's native-plan-status card). */
@@ -135,20 +137,22 @@ export function ManageAccountSection({
     <>
       <SubscriptionTabs tab={tab} onPick={setTab} />
 
-      {error ? (
-        <div
-          role="alert"
-          className="mb-4 px-3 py-2 text-[13px]"
-          style={{
-            border: "1px solid var(--destructive)",
-            borderRadius: 8,
-            background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
-            color: "var(--ink)",
-          }}
-        >
-          {error}
-        </div>
-      ) : null}
+      <NoteFold note={error}>
+        {(words) => (
+          <div
+            role="alert"
+            className="mb-4 px-3 py-2 text-[13px]"
+            style={{
+              border: "1px solid var(--destructive)",
+              borderRadius: 8,
+              background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
+              color: "var(--ink)",
+            }}
+          >
+            {words}
+          </div>
+        )}
+      </NoteFold>
 
       {/* Survey's one quiet line, only for a fact the cards can't carry. */}
       {isDeveloper ? (
@@ -167,7 +171,7 @@ export function ManageAccountSection({
             disabled={pending}
             className={buttonClass("accent-outline", "md")}
           >
-            {pending ? "Opening billing…" : "Manage Billing & Payments"}
+            <BusyLabel busy={pending} doing="Opening billing…">Manage Billing &amp; Payments</BusyLabel>
           </button>
         </div>
       ) : null}

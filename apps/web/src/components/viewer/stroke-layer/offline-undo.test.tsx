@@ -229,6 +229,30 @@ it("takes a mark off the server when its first save landed but the answer was lo
   expect(page.current.marks).toHaveLength(1);
 });
 
+it.each([
+  ["before the server heard of it again", false],
+  ["after the server has let it go", true],
+])("does not bring back an undone mark when a drag of it ends late, %s", async (_when, settled) => {
+  server.online = true;
+  server.loseAnswer = true;
+  const { result: page } = setup();
+  await draw(page, 0.1);
+  const [held] = page.current.marks;
+  if (!settled) server.online = false;
+  await undo(page);
+  if (settled) await nothingWaits();
+  const dropped = { annotation: held!, stroke: { ...held!.stroke, color: "#0000ff" } };
+  await act(() => page.current.actions.handleStrokeUpdated(dropped.annotation, dropped.stroke));
+  expect(page.current.marks).toEqual([]);
+  await act(() => page.current.actions.handlePartialErase([dropped]));
+  expect(page.current.marks).toEqual([]);
+  expect(page.current.actions.mutationError?.kept ?? true).toBe(true);
+  await goOnline();
+  await nothingWaits();
+  expect(page.current.marks).toEqual([]);
+  expect(saved()).toEqual([]);
+});
+
 it("keeps Undo of a saved mark on the device, and sends each step in order", async () => {
   server.online = true;
   const { result: page } = setup();
