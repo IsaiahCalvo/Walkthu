@@ -18,6 +18,8 @@ export type ActiveRecordingRecorder = {
   uri: string | null;
   prepareToRecordAsync: () => Promise<void>;
   record: () => void | Promise<void>;
+  /** record() goes on from a pause, into the same file. */
+  pause?: () => void | Promise<void>;
   stop: () => Promise<void>;
   getStatus: () => {
     durationMillis: number;
@@ -37,6 +39,15 @@ export type ActiveRecordingSession = {
   notice: string | null;
   levelSamples: { atMs: number; level: number }[];
   recorder: ActiveRecordingRecorder;
+  /** When the pause the take is in now began; null while it records. */
+  pausedAtMs: number | null;
+  /** How long its earlier pauses lasted, all together. */
+  pausedMs: number;
+  /**
+   * An iPhone puts an app to sleep that is in the background and not
+   * recording, and may then end it, which would lose the whole take.
+   */
+  endsIfLeftPaused: boolean;
 };
 
 export type ActiveAudioCaptureSnapshot = {
@@ -251,6 +262,9 @@ export function createActiveAudioCaptureController(
             notice: result.notice,
             levelSamples: [],
             recorder,
+            pausedAtMs: null,
+            pausedMs: 0,
+            endsIfLeftPaused: input.platform === "ios",
           };
           deps.markActiveRecordingId(recordingId);
           active = session;
@@ -280,6 +294,32 @@ export function createActiveAudioCaptureController(
       result: started.result.result,
       recordingId: started.result.recordingId,
     };
+  };
+
+  /** True once the take is paused; false when it could not be. */
+  const pause = async (): Promise<boolean> => {
+    const take = active;
+    if (!take?.recorder.pause || stopping) return false;
+    if (take.pausedAtMs !== null) return true;
+    await take.recorder.pause();
+    if (active !== take || take.recorder.getStatus().isRecording === true) return false;
+    take.pausedAtMs = deps.now();
+    emit();
+    await journalProvisional(take, Math.max(0, Math.round(take.recorder.getStatus().durationMillis ?? 0)));
+    return true;
+  };
+
+  /** True once the take records again; it stays paused when it can't (a phone call). */
+  const resume = async (): Promise<boolean> => {
+    const take = active;
+    if (!take || stopping) return false;
+    if (take.pausedAtMs === null) return true;
+    await take.recorder.record();
+    if (active !== take || take.recorder.getStatus().isRecording === false) return false;
+    take.pausedMs += Math.max(0, deps.now() - take.pausedAtMs);
+    take.pausedAtMs = null;
+    emit();
+    return true;
   };
 
   const stopAndKeep = async (): Promise<
@@ -511,7 +551,9 @@ export function createActiveAudioCaptureController(
     const isPermanentlyStopped =
       status.mediaServicesDidReset === true || status.canRecord === false;
     if (nextState === "background" || nextState === "inactive") {
-      if (!current.allowsBackgroundRecording || isPermanentlyStopped) {
+      const leftPaused =
+        nextState === "background" && current.pausedAtMs !== null && current.endsIfLeftPaused;
+      if (!current.allowsBackgroundRecording || isPermanentlyStopped || leftPaused) {
         return stopAndKeepIfRecording();
       }
       await journalProvisional(
@@ -562,6 +604,8 @@ export function createActiveAudioCaptureController(
       active?.levelSamples.push(sample);
     },
     start,
+    pause,
+    resume,
     stopAndKeep,
     stopAndKeepIfRecording,
     handleBack,

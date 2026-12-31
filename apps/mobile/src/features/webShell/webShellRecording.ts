@@ -1,5 +1,5 @@
 // KAL-966 phase B: the phone records for Walkthru's web screens. The page's
-// Start and Stop arrive as "record" messages; the phone's own recorder
+// Start, Pause, Resume and Stop arrive as "record" messages; the phone's own recorder
 // (activeAudioCapture) takes them, so a take keeps going with the screen
 // off and is kept and uploaded the way the native plan always did. The page
 // hears back by "record-state" on every change and "record-result" once a
@@ -7,6 +7,7 @@
 
 import type {
   NativeRecordingPhase,
+  RecordCommand,
   ShellToWebMessage,
   WebToShellMessage,
 } from "@walkthrough/shared";
@@ -29,6 +30,8 @@ export type WebShellCapture = {
     | { executed: false }
     | { executed: true; result: RecordingStartupResult; recordingId?: string }
   >;
+  pause(): Promise<boolean>;
+  resume(): Promise<boolean>;
   stopAndKeep(): Promise<{ executed: false } | { executed: true; result: StopAndKeepResult }>;
   handleAppStateChange(nextState: string): Promise<StopAndKeepResult | null>;
 };
@@ -43,6 +46,11 @@ export type WebShellRecordingDeps = {
   persistFailureText(error: unknown): string;
   send(message: ShellToWebMessage): void;
 };
+
+/** The page's button says End recording. */
+const STOP_FAILED = "The recording could not be ended. Try End recording again.";
+const ENDED_WHILE_PAUSED =
+  "The recording was paused when you left Walkthru, so it ended and is saved. Press Record to start another.";
 
 export function recordStateOf(
   snapshot: ActiveAudioCaptureSnapshot,
@@ -62,6 +70,9 @@ export function recordStateOf(
     phase,
     walkthroughId: take?.walkthroughId ?? (phase === "starting" ? startingFor : null),
     startedAtMs: take ? take.startedAtMs : null,
+    canPause: Boolean(take?.recorder.pause),
+    pausedAtMs: take ? take.pausedAtMs : null,
+    pausedMs: take ? take.pausedMs : 0,
   };
 }
 
@@ -75,7 +86,7 @@ export function stopFailureText(
     case "missing_uri":
       return outcome.alert ?? "The recorder did not produce a master audio file.";
     case "stop_failed":
-      return outcome.alert ?? "Recording could not be stopped. Try tapping Stop again.";
+      return STOP_FAILED;
     case "persist_failed":
       return persistFailureText(outcome.error);
   }
@@ -97,7 +108,7 @@ export function createWebShellRecordingBridge(deps: WebShellRecordingDeps) {
   };
 
   const result = (
-    action: "start" | "stop",
+    action: RecordCommand,
     walkthroughId: string,
     ok: boolean,
     message: string | null,
@@ -115,11 +126,16 @@ export function createWebShellRecordingBridge(deps: WebShellRecordingDeps) {
     shownStops.set(walkthroughId, capture.claimStopControl(take.recordingId));
   };
 
-  const kept = (action: "start" | "stop", walkthroughId: string, outcome: StopAndKeepResult) => {
+  const kept = (
+    action: RecordCommand,
+    walkthroughId: string,
+    outcome: StopAndKeepResult,
+    message: string | null = null,
+  ) => {
     if (outcome.ok) {
       releaseStop(outcome.walkthroughId);
       deps.afterKeep(outcome);
-      result(action, walkthroughId, true, null);
+      result(action, walkthroughId, true, message);
       return;
     }
     const text = stopFailureText(outcome, deps.persistFailureText);
@@ -128,7 +144,7 @@ export function createWebShellRecordingBridge(deps: WebShellRecordingDeps) {
 
   const start = async (walkthroughId: string) => {
     if (capture.getSnapshot().active) {
-      result("start", walkthroughId, false, "A recording is already on. Stop it first.");
+      result("start", walkthroughId, false, "A recording is already on. End it first.");
       return;
     }
     startingFor = walkthroughId;
@@ -149,13 +165,29 @@ export function createWebShellRecordingBridge(deps: WebShellRecordingDeps) {
     }
   };
 
+  const setPaused = async (action: "pause" | "resume", walkthroughId: string) => {
+    if (capture.getSnapshot().active?.walkthroughId !== walkthroughId) return;
+    const done = await capture[action]().catch(() => false);
+    if (done) return;
+    // The take can have ended meanwhile; the page then already knows.
+    if (!capture.getSnapshot().active) return;
+    result(
+      action,
+      walkthroughId,
+      false,
+      action === "pause"
+        ? "The recording could not be paused. It is still on."
+        : "The recording could not go on. Try Resume again.",
+    );
+  };
+
   const stop = async (walkthroughId: string) => {
     try {
       const stopped = await capture.stopAndKeep();
       if (!stopped.executed) return;
       kept("stop", walkthroughId, stopped.result);
     } catch {
-      result("stop", walkthroughId, false, "Recording could not be stopped. Try tapping Stop again.");
+      result("stop", walkthroughId, false, STOP_FAILED);
     }
   };
 
@@ -178,6 +210,7 @@ export function createWebShellRecordingBridge(deps: WebShellRecordingDeps) {
       const walk = message.walkthroughId;
       if (message.action === "start") void start(walk);
       else if (message.action === "stop") void stop(walk);
+      else if (message.action === "pause" || message.action === "resume") void setPaused(message.action, walk);
       else if (message.action === "show-stop") claimShownStop(walk);
       else releaseStop(walk);
       return true;
@@ -186,9 +219,10 @@ export function createWebShellRecordingBridge(deps: WebShellRecordingDeps) {
     async appStateChanged(nextState: string) {
       const take = capture.getSnapshot().active;
       if (!take) return;
+      const wasPaused = take.pausedAtMs !== null;
       try {
         const outcome = await capture.handleAppStateChange(nextState);
-        if (outcome) kept("stop", take.walkthroughId, outcome);
+        if (outcome) kept("stop", take.walkthroughId, outcome, wasPaused ? ENDED_WHILE_PAUSED : null);
       } catch {
         // The app-wide bar still offers Stop.
       }

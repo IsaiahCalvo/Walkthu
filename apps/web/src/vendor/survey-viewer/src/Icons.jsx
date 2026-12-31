@@ -45,6 +45,8 @@ import {
   iconLassoTouching,
   iconLassoLine,
   iconRuler,
+  iconPause,
+  iconPlay,
   iconStop,
   iconVideo,
 } from '@/vendor/survey-look/suiteIcons';
@@ -61,6 +63,8 @@ const SUITE = {
   lassoTouching: iconLassoTouching,
   lassoLine: iconLassoLine,
   ruler: iconRuler,
+  pause: iconPause,
+  play: iconPlay,
   stop: iconStop,
   video: iconVideo,
   alignLeft: iconAlignLeft,
@@ -299,7 +303,6 @@ const PATHS = {
       <circle cx="12" cy="13" r="3.5" />
     </>
   ),
-  play: <path d="M8 5.5V18.5L18.5 12Z" fill="currentColor" />,
   mic: (
     <>
       <path d="M9 6A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11Z" />

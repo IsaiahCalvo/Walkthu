@@ -25,6 +25,8 @@
       <button id="walk">Open the walk</button>
       <button id="pdf">Save the PDF</button>
       <button id="record">Record</button>
+      <button id="pause">Pause the take</button>
+      <button id="resume">Go on with the take</button>
       <button id="stop">End the take</button>
       <button id="google">Link Google</button>
       <button id="outside">Open an outside page</button>
@@ -51,7 +53,7 @@
       window.addEventListener("walkthru-native-shell", ({ detail }) => {
         if (detail.type === "file-result") $("file").textContent = "File: " + (detail.ok ? "handed over" : "failed");
         // A failed start says why, and "idle" right after it must not hide that.
-        if (detail.type === "record-state" && !(detail.phase === "idle" && $("recording").textContent.includes("start failed"))) $("recording").textContent = "Recording: " + detail.phase;
+        if (detail.type === "record-state" && !(detail.phase === "idle" && $("recording").textContent.includes("start failed"))) $("recording").textContent = "Recording: " + (detail.pausedAtMs ? "paused" : detail.phase);
         if (detail.type === "record-result") {
           $("recording").textContent = "Recording: " + detail.action + (detail.ok ? " worked" : " failed, " + detail.message);
         }
@@ -84,6 +86,8 @@
         }
       };
       $("record").onclick = () => send({ type: "record", action: "start", walkthroughId: "{{WALK}}" });
+      $("pause").onclick = () => send({ type: "record", action: "pause", walkthroughId: "{{WALK}}" });
+      $("resume").onclick = () => send({ type: "record", action: "resume", walkthroughId: "{{WALK}}" });
       $("stop").onclick = () => send({ type: "record", action: "stop", walkthroughId: "{{WALK}}" });
       $("google").onclick = () =>
         send({
