@@ -8,6 +8,7 @@ import {
   type PageRotationDegrees,
 } from "@/lib/page-order";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
+import type { KeptBookmark } from "./bookmarks/bookmark-rows";
 
 export type SheetEntry = {
   key: string;
@@ -91,15 +92,15 @@ export function generateBookmarkId() {
 export function parseStoredBookmarks(
   raw: string | null,
   createId = generateBookmarkId,
-): RailBookmark[] {
+): KeptBookmark[] {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed
-      .map((item, index): RailBookmark | null => {
+      .map((item, index): KeptBookmark | null => {
         if (!item || typeof item !== "object") return null;
-        const record = item as Partial<RailBookmark>;
+        const record = item as Partial<KeptBookmark>;
         const id = typeof record.id === "string" ? record.id : createId();
         const name = typeof record.name === "string" ? record.name.trim() : "";
         if (!name) return null;
@@ -113,15 +114,18 @@ export function parseStoredBookmarks(
           pageIndex: typeof record.pageIndex === "number" ? record.pageIndex : undefined,
           parentId: typeof record.parentId === "string" ? record.parentId : null,
           order: typeof record.order === "number" ? record.order : index,
+          ...(record.edit === true ? { edit: true as const } : null),
+          ...(record.own === true ? { own: true as const } : null),
+          ...(record.gone === true ? { gone: true as const } : null),
         };
       })
-      .filter((bookmark): bookmark is RailBookmark => bookmark !== null);
+      .filter((bookmark): bookmark is KeptBookmark => bookmark !== null);
   } catch {
     return [];
   }
 }
 
-export function safeReadBookmarks(walkthroughId: string): RailBookmark[] {
+export function safeReadBookmarks(walkthroughId: string): KeptBookmark[] {
   if (typeof window === "undefined") return [];
   try {
     return parseStoredBookmarks(

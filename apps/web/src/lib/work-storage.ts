@@ -15,6 +15,7 @@ const COPIES = [
   "walkthru.home.thumb-aspect.v1",
   "walkthrough.homeStatDeltas.",
   "walkthru:form-values:",
+  "walkthru:bookmarks:",
   "walkthru.home.projects.v1:",
   "walkthru.home.data.v1:",
 ];

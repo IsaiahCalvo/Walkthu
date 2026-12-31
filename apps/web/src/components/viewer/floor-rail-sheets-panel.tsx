@@ -434,7 +434,7 @@ function SheetPageMenu({
   // Survey's menu row (13px words, 10px inset, 28px rows); finger-sized on touch.
   // On a phone, its phone row: 15px words and 16px icons in the words' own colour.
   const item = `menu-row flex w-full items-center whitespace-nowrap rounded text-left disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] ${
-    phone ? "min-h-[44px] text-[15px] leading-5" : menu.touch ? "min-h-[44px] text-[14px]" : "h-7"
+    phone ? "min-h-[44px] gap-3! px-3! text-[15px] leading-5" : menu.touch ? "min-h-[44px] text-[14px]" : "h-7"
   }`;
   const iconSize = phone ? 16 : 14;
   const iconColor = phone ? "currentColor" : "var(--text-muted)";
@@ -444,9 +444,9 @@ function SheetPageMenu({
       role="menu"
       aria-label={title}
       data-sheet-page-menu
-      className="fixed z-[1200] overflow-y-auto rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)]"
+      className={`fixed z-[1200] overflow-y-auto rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] shadow-[var(--shadow-popover)] ${phone ? "p-1.5" : "p-1"}`}
       data-touch-menu={menu.touch ? "" : undefined}
-      style={{ left: menu.x, top: menu.y, minWidth: menu.touch ? 232 : 180, fontFamily: FONT_FAMILY }}
+      style={{ left: menu.x, top: menu.y, minWidth: phone ? 188 : menu.touch ? 232 : 180, fontFamily: FONT_FAMILY }}
     >
       {more ? (
         <button type="button" role="menuitem" className={`${item} text-[var(--text-primary)]`} onClick={() => setInMore(false)}>
@@ -454,7 +454,7 @@ function SheetPageMenu({
           {title}
         </button>
       ) : (
-        <div className="px-2.5 pb-[2px] pt-1 text-[11px] font-semibold leading-[14px] text-[var(--text-muted)]">
+        <div className={`text-[var(--text-muted)] ${phone ? "px-1.5 py-1 text-[12px] font-semibold leading-4" : "px-2.5 pb-[2px] pt-1 text-[11px] font-semibold leading-[14px]"}`}>
           {title}
         </div>
       )}
@@ -473,7 +473,7 @@ function SheetPageMenu({
                 disabled={disabled || off}
                 onClick={opens ? () => setInMore(true) : onClick}
               >
-                <RailIcon name={icon} size={iconSize} color={danger ? "var(--destructive)" : iconColor} />
+                <RailIcon name={icon} size={iconSize} color={danger && !disabled && !off ? "var(--destructive)" : phone || !danger ? iconColor : "currentColor"} />
                 {label}
                 {opens ? (
                   <span className="ml-auto grid place-items-center pl-3">

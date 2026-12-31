@@ -58,8 +58,8 @@ describe("a mark picked on a phone glides out from under the bars (KAL-1065)", (
 
   it("scrolls by just what it takes", () => {
     tapThatPicks(790);
-    // The bar's top is 860 - 10 - 44 = 806; the mark's foot is 850, and 6 clear of the bar.
-    expect(glide).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ to: 50 }));
+    // The bar's top is 860 - 8 - 44 = 808; the mark's foot is 850, and 6 clear of the bar.
+    expect(glide).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ to: 48 }));
   });
   it("stays put when the mark is clear already, and on a computer", () => {
     tapThatPicks(400);
