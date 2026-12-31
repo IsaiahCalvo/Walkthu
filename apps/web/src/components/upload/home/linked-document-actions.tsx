@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { walkthroughCanDelete } from "@/lib/walkthrough-read-model/delete-permissions";
+import { walkthroughCanDelete } from "@/lib/walkthrough-read-model/walkthrough-permissions";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import { BUTTON, BUTTON_DANGER, BUTTON_PRIMARY } from "./home-control-classes";
 import { HomeIcon } from "./home-icons";

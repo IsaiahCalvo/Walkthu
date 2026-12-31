@@ -120,6 +120,7 @@ export function WalkthroughCardMenu({
   pasteReason = null,
   renameReason = null,
   moveReason = null,
+  copyReason = null,
   locked = false,
   lockReason = null,
   offline = "none",
@@ -148,10 +149,12 @@ export function WalkthroughCardMenu({
   hasLabels?: boolean;
   /** Why Paste is off (nothing copied yet). */
   pasteReason?: string | null;
-  /** Why Rename is off (the document is locked). */
+  /** Why Rename is off (the document is locked, or this person may only look). */
   renameReason?: string | null;
-  /** Why Move is off (the document is locked). */
+  /** Why Move is off (the document is locked, or this person may only look). */
   moveReason?: string | null;
+  /** Why Duplicate, Copy and Copy to project are off (this person may only look). */
+  copyReason?: string | null;
   /** The document is locked: "Unlock document". */
   locked?: boolean;
   /** Why this person can't lock or unlock it. */
@@ -190,6 +193,7 @@ export function WalkthroughCardMenu({
           ? pasteReason
           : item.action === "rename" ? renameReason
           : item.action === "move" ? moveReason
+          : item.action === "duplicate" || item.action === "clipboard-copy" || item.action === "copy" ? copyReason
           : item.action === "lock" ? lockReason
           : item.action === "offline" && offline === "saving" ? "It is being kept on this device now"
           : bulk && item.action === "share" ? SHARE_ONE_AT_A_TIME : null,
