@@ -32,6 +32,8 @@ follows the same rules as Survey's and Plot's:
   out signed out while a sign-in is saved (KAL-1038).
 - `signInClock.js` (Survey `src/utils/`): a computer whose clock is wrong stays
   signed in (KAL-1053).
+- `textOfBytes.js` (Survey `src/utils/`): the words of a text file, whichever way
+  Excel wrote its letters (KAL-1053).
 - `toastShift.js` (Survey `src/utils/`): how far a notice moves aside so it lies
   over neither side panel in a small window (`components/toast-stack.tsx`).
 - `browserKeepsNothing.js` (Survey `src/utils/`): a browser set to keep no site
@@ -55,6 +57,7 @@ each other:
 - `teamPlus/teamCsv.js`: inviting people from a CSV file, and the team list as
   one.
 - `utils/searchText.js`: how a search matches.
+- `utils/dateWords.js` and `utils/localDay.js`: the days those pages speak of.
 
 Never edit the `.js` and `.css` files here. Change them in Survey, then copy them:
 
