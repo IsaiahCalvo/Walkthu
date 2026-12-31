@@ -3,6 +3,7 @@
 import { buttonClass } from "./home-control-classes";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import { useState, useTransition } from "react";
+import { NoteFold } from "@/components/ui/note-fold";
 import { PLAN_CONFIGS, type AccountPlan } from "@/lib/account-plan";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import { purchaseUiHidden } from "@/lib/purchase-ui";
@@ -123,20 +124,22 @@ export function ManageAccountSection({
     <>
       <SubscriptionTabs tab={tab} onPick={setTab} />
 
-      {error ? (
-        <div
-          role="alert"
-          className="mb-4 px-3 py-2 text-[13px]"
-          style={{
-            border: "1px solid var(--destructive)",
-            borderRadius: 8,
-            background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
-            color: "var(--ink)",
-          }}
-        >
-          {error}
-        </div>
-      ) : null}
+      <NoteFold note={error}>
+        {(words) => (
+          <div
+            role="alert"
+            className="mb-4 px-3 py-2 text-[13px]"
+            style={{
+              border: "1px solid var(--destructive)",
+              borderRadius: 8,
+              background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
+              color: "var(--ink)",
+            }}
+          >
+            {words}
+          </div>
+        )}
+      </NoteFold>
 
       {/* Survey's one quiet line, only for a fact the cards can't carry. */}
       {isDeveloper ? (

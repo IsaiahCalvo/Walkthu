@@ -1,5 +1,6 @@
 "use client";
 
+import { NoteFold } from "@/components/ui/note-fold";
 import { orUnreachable } from "@/lib/server-reach";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -328,12 +329,16 @@ export function AccountSection({
             captchaKey={captchaKey}
             onSendResetLink={handleSendResetLink}
           />
-          {profileError ? (
-            <p role="alert" className="mt-3 text-[12px]" style={{ color: "var(--danger-text)" }}>
-              {profileError}
-            </p>
-          ) : null}
-          {profileNote ? <p role="status" className="mt-3 text-[12px] text-[var(--text-2)]">{profileNote}</p> : null}
+          <NoteFold note={profileError}>
+            {(words) => (
+              <p role="alert" className="pt-3 text-[12px]" style={{ color: "var(--danger-text)" }}>
+                {words}
+              </p>
+            )}
+          </NoteFold>
+          <NoteFold note={profileNote}>
+            {(words) => <p role="status" className="pt-3 text-[12px] text-[var(--text-2)]">{words}</p>}
+          </NoteFold>
           <div className="mt-5 flex gap-2">
             <button type="submit" disabled={!profileChanged || profilePending} aria-busy={profilePending || undefined} className={SETTINGS_BUTTON_PRIMARY}>
               <BusyLabel busy={profilePending} doing="Saving…">Save changes</BusyLabel>
@@ -364,7 +369,9 @@ export function AccountSection({
           <ProfileRow label="Last name" value={saved.last} />
           <ProfileRow label="Email" value={email} hint="You can’t change your email." />
         </dl>
-        {profileNote ? <p role="status" className="mt-2 text-[12px] text-[var(--text-2)]">{profileNote}</p> : null}
+        <NoteFold note={profileNote}>
+          {(words) => <p role="status" className="pt-2 text-[12px] text-[var(--text-2)]">{words}</p>}
+        </NoteFold>
       </section>
 
       <AppearanceBlock />
@@ -383,7 +390,7 @@ export function AccountSection({
             options={GUEST_LINK_EXPIRY_CHOICES.map((id) => ({ id, label: SHORT_EXPIRY[id], ariaLabel: id }))}
           />
         </PrefRow>
-        {saveError ? <PrefError>{saveError}</PrefError> : null}
+        <NoteFold note={saveError}>{(words) => <PrefError>{words}</PrefError>}</NoteFold>
       </SettingsSection>
 
       {children}
@@ -421,16 +428,19 @@ export function AccountSection({
                   : "Gathering your data…"}
             </button>
           </PrefRow>
-          {exportNote?.kind === "done" ? (
-            <p role="status" className="mt-2 text-[12px] leading-[1.45]" style={{ color: "var(--text-3)" }} data-export-note="done">
-              {exportNote.text}
-            </p>
-          ) : null}
-          {exportNote?.kind === "error" ? (
-            <p role="alert" className="mt-2 text-[12px] leading-[1.45]" style={{ color: "var(--danger-text)" }} data-export-note="error">
-              {exportNote.text}
-            </p>
-          ) : null}
+          <NoteFold note={exportNote}>
+            {(said) => (
+              <p
+                key={said.kind}
+                role={said.kind === "error" ? "alert" : "status"}
+                className="pt-2 text-[12px] leading-[1.45]"
+                style={{ color: said.kind === "error" ? "var(--danger-text)" : "var(--text-3)" }}
+                data-export-note={said.kind}
+              >
+                {said.text}
+              </p>
+            )}
+          </NoteFold>
         </div>
         <form action={signOutAction} className="mt-[18px]">
           <PrefRow title="Sign out" description="Sign out of Walkthru on this device." action rowKey="sign-out">
@@ -457,17 +467,28 @@ export function AccountSection({
               <BusyLabel busy={deletePending} doing="Deleting account…">Delete account</BusyLabel>
             </button>
           </PrefRow>
-          {deleteError ? (
-            // The row is the last one in a list that scrolls: bring the words into view.
-            <p
-              ref={bringIntoView}
-              role="alert"
-              className="mt-2 text-[12px] leading-[1.45]"
-              style={{ color: "var(--danger-text)" }}
-            >
-              {deleteError}
-            </p>
-          ) : null}
+          {/* The row is the last one in a list that scrolls: once the words
+              have folded open, bring them into view. */}
+          <div
+            onTransitionEnd={(event) => {
+              if (deleteError && event.propertyName === "grid-template-rows") {
+                event.currentTarget.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+              }
+            }}
+          >
+            <NoteFold note={deleteError}>
+              {(words) => (
+                <p
+                  ref={bringIntoView}
+                  role="alert"
+                  className="pt-2 text-[12px] leading-[1.45]"
+                  style={{ color: "var(--danger-text)" }}
+                >
+                  {words}
+                </p>
+              )}
+            </NoteFold>
+          </div>
           {deleteShown ? (
             <DeleteAccountDialog
               leaving={!deleteOpen}
