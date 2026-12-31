@@ -5,20 +5,33 @@
 // under the name they type. The secret stays in the #fragment, which the
 // browser never sends to a server.
 
-import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { cleanGuestName, GUEST_NAME_MAX, guestTokenFromHash, guestLinkUrl, readGuestLink } from "@/lib/guest-links";
 import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
-import { buttonClass } from "@/components/upload/home/home-control-classes";
-import { LinkPasswordForm } from "@/components/link-password-form";
+import { TermsLinks } from "@/components/auth/auth-terms-note";
+import {
+  LINK_BUTTONS,
+  LINK_CARD,
+  LINK_ERROR,
+  LINK_FIELD,
+  LINK_LABEL,
+  LINK_TEXT,
+  LINK_TITLE,
+  linkButton,
+  LinkPasswordForm,
+} from "@/components/link-password-form";
 import { isLinkPasswordStatus, isMissingFunction, linkPasswordMessage, type LinkPasswordStatus } from "@/lib/link-password";
 import { createClient } from "@/utils/supabase/client";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 type Redeemed = { status?: string; walkthrough_id?: string };
 
-// "Sign in instead" leaves for /auth and comes back to /guest. The secret
+// The server's own words for a dead link (Survey's GuestLinkGate).
+const LINK_IS_OVER = /ended or was turned off/i;
+
+// "I have an account" leaves for /auth and comes back to /guest. The secret
 // rides along in this tab's sessionStorage, never in a URL a server sees.
 const STASH_KEY = "walkthru.guest-link-pending";
 
@@ -45,6 +58,7 @@ export function GuestJoin() {
   // undefined until the session is known.
   const [signedIn, setSignedIn] = useState<boolean | undefined>(undefined);
   const [name, setName] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Set once the link has asked for its password.
@@ -108,6 +122,11 @@ export function GuestJoin() {
       setError("Type your name so others know who made each change.");
       return;
     }
+    // An account agreed when it was made.
+    if (!signedIn && !agreed) {
+      setError("Agree to the terms to go on.");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -141,11 +160,26 @@ export function GuestJoin() {
 
   if (!token) {
     return (
-      <section className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6">
-        <h1 className="text-xl font-semibold">This guest link is not whole</h1>
-        <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
-          Open the full link you were sent, or ask for a new one.
+      <section className={LINK_CARD}>
+        <h1 className={LINK_TITLE}>Part of this link is missing</h1>
+        <p className={LINK_TEXT}>Open the full link you were sent, or ask for a new one.</p>
+      </section>
+    );
+  }
+
+  // Pressing the button again can't help here, so it goes.
+  if (error && LINK_IS_OVER.test(error)) {
+    return (
+      <section className={LINK_CARD}>
+        <h1 className={LINK_TITLE}>This link no longer works</h1>
+        <p role="alert" className={LINK_TEXT}>
+          {error.replace(/\.?$/, ".")} Ask the person who sent it for a new one.
         </p>
+        <div className={LINK_BUTTONS}>
+          <Link href="/" className={linkButton("ghost")} data-state-control>
+            Go home
+          </Link>
+        </div>
       </section>
     );
   }
@@ -159,31 +193,27 @@ export function GuestJoin() {
   if (needsAccount && !signedIn) {
     const next = encodeURIComponent("/guest");
     return (
-      <section
-        data-testid="guest-sign-in"
-        className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6"
-      >
-        <h1 className="text-xl font-semibold">Join a walkthrough as a guest</h1>
-        <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
-          Sign in or make an account to open it. You can change this one walkthrough until the link
-          ends.
+      <section data-testid="guest-sign-in" className={LINK_CARD}>
+        <h1 className={LINK_TITLE}>You&apos;re invited as a guest</h1>
+        <p className={LINK_TEXT}>
+          Someone shared a walkthrough with you. Sign in or make an account to open it.
         </p>
-        <div className="mt-5 flex items-center gap-3">
-          <Link
-            href={`/auth?next=${next}`}
-            onClick={() => stashToken(token)}
-            className={buttonClass("primary", "md")}
-            data-state-control
-          >
-            Sign in
-          </Link>
+        <div className={LINK_BUTTONS}>
           <Link
             href={`/auth?view=create&next=${next}`}
             onClick={() => stashToken(token)}
-            className={buttonClass("ghost", "md")}
+            className={linkButton("ghost")}
             data-state-control
           >
             Create account
+          </Link>
+          <Link
+            href={`/auth?next=${next}`}
+            onClick={() => stashToken(token)}
+            className={linkButton("primary")}
+            data-state-control
+          >
+            Sign in
           </Link>
         </div>
       </section>
@@ -191,48 +221,56 @@ export function GuestJoin() {
   }
 
   return (
-    <form
-      onSubmit={join}
-      data-testid="guest-join"
-      className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6"
-    >
-      <h1 className="text-xl font-semibold">Join a walkthrough as a guest</h1>
-      <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
-        You can change this one walkthrough until the link ends. Others see your name on what you
-        add.
+    <form onSubmit={join} noValidate data-testid="guest-join" className={LINK_CARD}>
+      <h1 className={LINK_TITLE}>You&apos;re invited as a guest</h1>
+      <p className={LINK_TEXT}>
+        {signedIn
+          ? "Someone shared a walkthrough with you. Others see your name on what you add."
+          : "Someone shared a walkthrough with you. You don't need an account: type your name and you're in."}
       </p>
-      <label className="mt-5 block text-[13px] font-medium">
+      <label className={LINK_LABEL}>
         Your name
         <input
           value={name}
           maxLength={GUEST_NAME_MAX}
+          autoComplete="name"
           autoFocus
           onChange={(e) => setName(e.target.value)}
-          className={`mt-1 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[13px] outline-none ${FIELD_FOCUS}`}
+          className={LINK_FIELD}
         />
       </label>
+      {signedIn ? null : (
+        <label className="flex cursor-pointer items-start gap-2 text-[13px] leading-5 text-[var(--text-secondary)]">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="mt-[3px] shrink-0 accent-[var(--accent)]"
+          />
+          <span>
+            I agree to the <TermsLinks />.
+          </span>
+        </label>
+      )}
       {error ? (
-        <p role="alert" className="mt-3 text-[13px] text-[var(--danger-text)]">
+        <p role="alert" className={LINK_ERROR}>
           {error}
         </p>
       ) : null}
-      <div className="mt-5 flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-md bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-[var(--on-accent)] disabled:opacity-50"
-        >
-          {busy ? "Opening…" : "Open walkthrough"}
-        </button>
+      <div className={LINK_BUTTONS}>
         {signedIn !== false ? null : (
           <Link
             href={`/auth?next=${encodeURIComponent("/guest")}`}
             onClick={() => stashToken(token)}
-            className="text-[13px] text-[var(--text-muted)] underline hover:text-[var(--text-primary)] active:text-[var(--accent)]"
+            className={linkButton("ghost")}
+            data-state-control
           >
-            Sign in instead
+            I have an account
           </Link>
         )}
+        <button type="submit" disabled={busy} data-tone="accent" className={`${linkButton("primary")} ml-auto`}>
+          <BusyLabel busy={busy} doing="Opening…">{signedIn ? "Open walkthrough" : "Join as guest"}</BusyLabel>
+        </button>
       </div>
     </form>
   );
