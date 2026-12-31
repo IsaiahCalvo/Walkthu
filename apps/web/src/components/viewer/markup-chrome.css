@@ -1221,7 +1221,7 @@
 
   .quick-style__dot--custom .quick-style__rainbow,
   .quick-style__dot--custom .quick-style__custom-glyph,
-  .quick-style__dot--custom.is-current::before,
+  .quick-style__dot--custom::before,
   .quick-style__swatch .quick-style__swatch-disc,
   .quick-style__swatch .quick-style__rainbow,
   .quick-style__swatch .quick-style__custom-glyph {
@@ -1230,8 +1230,13 @@
 
   .quick-style__dot--custom .quick-style__rainbow,
   .quick-style__swatch .quick-style__rainbow {
-    -webkit-mask: radial-gradient(circle, transparent 6.5px, #000 7px);
-    mask: radial-gradient(circle, transparent 6.5px, #000 7px);
+    --quick-style-hole: 6.5px;
+  }
+
+  /* Its ring opens to where a chosen preset wears one, 28px round a 20px fill. */
+  .quick-style__dot--custom.is-current:not([data-phone-strip] *) .quick-style__rainbow {
+    --quick-style-hole: 8.4px;
+    transform: scale(1.4);
   }
 
   .quick-style__swatch .quick-style__swatch-pin {

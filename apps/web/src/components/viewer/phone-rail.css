@@ -189,7 +189,7 @@
   [data-phone-strip] :is(
     .quick-style__dot--custom .quick-style__rainbow,
     .quick-style__dot--custom .quick-style__custom-glyph,
-    .quick-style__dot--custom.is-current::before,
+    .quick-style__dot--custom::before,
     .quick-style__swatch .quick-style__swatch-disc,
     .quick-style__swatch .quick-style__rainbow,
     .quick-style__swatch .quick-style__custom-glyph
@@ -198,8 +198,11 @@
   }
 
   [data-phone-strip] :is(.quick-style__dot--custom, .quick-style__swatch) .quick-style__rainbow {
-    -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px);
-    mask: radial-gradient(circle, transparent 5px, #000 5.5px);
+    --quick-style-hole: 5px;
+  }
+
+  [data-phone-strip] .quick-style__dot--custom.is-current .quick-style__rainbow {
+    --quick-style-hole: 6.2px;
   }
 
   [data-phone-strip] .chrome-pill {
