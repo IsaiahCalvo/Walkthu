@@ -12,7 +12,9 @@
 // internet (src/utils/quickOfflineAuth.js, src/utils/signedInRequestGuard.js,
 // KAL-1038), a computer whose clock is wrong (src/utils/signInClock.js,
 // KAL-1053), how far a notice moves off an open side panel
-// (src/utils/toastShift.js), the one Kal Voe sign-in page (src/utils/kalvoeAccounts.js,
+// (src/utils/toastShift.js), a page the browser translated
+// (src/utils/translatedPage.js), a browser set to keep no site data
+// (src/utils/browserKeepsNothing.js), the one Kal Voe sign-in page (src/utils/kalvoeAccounts.js,
 // KAL-1057) and each person's chip colour (src/utils/userColors.js). Then the project page's and the library's rules
 // (KAL-1001), which import each other. Survey holds the one copy; Walkthru's
 // Home reads these.
@@ -30,7 +32,7 @@ import { fileURLToPath } from "node:url";
 export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-home");
 /** Survey files copied in flat. Each must import nothing but a package both apps have, so the copy runs as it is. */
-const FLAT_FILES = ["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/fileNameDisplay.js", "src/home/newImport.css", "src/home/newImport.js", "src/home/paperTemplates.js", "src/home/saveToDrive.css", "src/home/saveToDrive.js", "src/utils/failureWords.js", "src/utils/kalvoeAccounts.js", "src/utils/quickOfflineAuth.js", "src/utils/serverReachable.js", "src/utils/signInClock.js", "src/utils/signedInRequestGuard.js", "src/utils/toastShift.js", "src/utils/undoWindow.js", "src/utils/userColors.js"];
+const FLAT_FILES = ["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/fileNameDisplay.js", "src/home/newImport.css", "src/home/newImport.js", "src/home/paperTemplates.js", "src/home/saveToDrive.css", "src/home/saveToDrive.js", "src/utils/browserKeepsNothing.js", "src/utils/failureWords.js", "src/utils/kalvoeAccounts.js", "src/utils/quickOfflineAuth.js", "src/utils/serverReachable.js", "src/utils/signInClock.js", "src/utils/signedInRequestGuard.js", "src/utils/toastShift.js", "src/utils/translatedPage.js", "src/utils/undoWindow.js", "src/utils/userColors.js"];
 /** Survey files that import each other. They keep Survey's own folders, so those imports still point at one another. */
 const TREE_FILES = ["src/home/accessRows.js", "src/home/inviteSendSummary.js", "src/home/projectNameRules.js", "src/library/libraryModel.js", "src/library/libraryStore.js", "src/projectAccess/projectAccess.js", "src/projectItems/projectActivity.js", "src/projectItems/projectItems.js", "src/projectPhotos/projectPhotos.js", "src/teamPlus/teamCsv.js", "src/utils/searchText.js"];
 const SHARED_PACKAGES = ["@supabase/auth-js"];

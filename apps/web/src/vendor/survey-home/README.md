@@ -29,6 +29,10 @@ follows the same rules as Survey's and Plot's:
   signed in (KAL-1053).
 - `toastShift.js` (Survey `src/utils/`): how far a notice moves aside so it lies
   over neither side panel in a small window (`components/toast-stack.tsx`).
+- `browserKeepsNothing.js` (Survey `src/utils/`): a browser set to keep no site
+  data can't stay signed in or keep a file; the sign-in form and Home say so.
+- `translatedPage.js` (Survey `src/utils/`): the browser's "Translate this page"
+  swaps texts under React's hands, which stopped the whole app (`src/main.tsx`).
 - `undoWindow.js` (Survey `src/utils/`): a delete that waits for Undo, and is
   still sent when the page closes first (KAL-1018).
 - `userColors.js` (Survey `src/utils/`): each person's chip colour.

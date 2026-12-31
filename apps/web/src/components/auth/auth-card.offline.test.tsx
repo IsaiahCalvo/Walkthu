@@ -24,3 +24,13 @@ it("holds no empty space for Google and Microsoft with no connection, and shows 
   });
   await vi.waitFor(() => expect(screen.getByRole("button", { name: /Google/ })).toBeTruthy());
 });
+
+it("says why a sign-in can't last in a browser set to keep no site data", () => {
+  const cookies = vi.spyOn(document, "cookie", "get").mockReturnValue("");
+  render(<AuthForms next="/" oauthProviders={[]} />);
+  expect(screen.getByRole("alert").textContent).toMatch(/keep no site data.*Allow site data for this site/);
+  cookies.mockRestore();
+  cleanup();
+  render(<AuthForms next="/" oauthProviders={[]} />);
+  expect(screen.queryByRole("alert")).toBeNull();
+});
