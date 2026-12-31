@@ -111,6 +111,12 @@ export function NodeDock({
   );
 
   const isDefaultActive = selectedNodeTypeId === null;
+  // Picked in the list: its name stands under the count, or nothing in the row
+  // would say what the next Node is.
+  const pickedInList = overflowCategories.find((nodeType) => nodeType.id === selectedNodeTypeId) ?? null;
+  useEffect(() => {
+    if (pickedInList) moreRef.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [pickedInList]);
 
   function handlePickDefault() {
     console.log("[node-dock] pick default");
@@ -198,7 +204,7 @@ export function NodeDock({
 
   function handleMoreClick() {
     console.log("[node-dock] more clicked", { overflowCount });
-    if (overflowCount > 0) setOverflowOpen((value) => !value);
+    setOverflowOpen((value) => !value);
   }
 
   useEffect(() => {
@@ -259,7 +265,7 @@ export function NodeDock({
                   aria-label={overflowLeaving ? undefined : "More node categories"}
                   {...leavingProps(overflowLeaving)}
                   data-side={side}
-                  className="chrome-menu gap-0.5"
+                  className="chrome-menu gap-0.5 phone:auto-rows-[44px]"
                   style={{
                     display: "grid",
                     width: overflowWidth,
@@ -285,22 +291,30 @@ export function NodeDock({
             </AnchoredLayer>
           </>
         ) : null}
-        <button
-          ref={moreRef}
-          disabled={!overflowCount}
-          aria-expanded={overflowOpen}
-          aria-label="More categories"
-          type="button"
-          onClick={handleMoreClick}
-          className="row-zone flex min-w-[28px] flex-col items-center justify-center rounded-sm border border-transparent px-1 text-[var(--text-muted)] transition-colors hover:border-[var(--border-2)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
-          title={
-            overflowCount > 0 ? `${overflowCount} more ${overflowCount === 1 ? "category" : "categories"}` : "More categories"
-          }
-        >
-          <span className="text-[10px] font-semibold leading-none">
-            {overflowCount > 0 ? `+${overflowCount}` : "•••"}
-          </span>
-        </button>
+        {overflowCount > 0 ? (
+          <button
+            ref={moreRef}
+            aria-expanded={overflowOpen}
+            aria-label={pickedInList ? `More categories, ${pickedInList.name} picked` : "More categories"}
+            type="button"
+            onClick={handleMoreClick}
+            className={`row-zone relative flex min-w-[28px] max-w-[92px] flex-col items-center justify-center gap-0.5 rounded-sm border border-transparent px-1 text-[var(--text-muted)] transition-colors ${
+              pickedInList
+                ? "after:absolute after:bottom-0 after:left-1 after:right-1 after:h-[2px] after:bg-[var(--accent)]"
+                : "hover:border-[var(--border-2)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
+            }`}
+            title={`${overflowCount} more ${overflowCount === 1 ? "category" : "categories"}`}
+          >
+            <span className={`flex items-center text-[10px] font-semibold leading-none ${pickedInList ? "h-[16px] text-[var(--text-secondary)]" : ""}`}>
+              {`+${overflowCount}`}
+            </span>
+            {pickedInList ? (
+              <span className="max-w-full truncate text-[10px] font-medium leading-3 text-[var(--text-primary)]">
+                {pickedInList.name}
+              </span>
+            ) : null}
+          </button>
+        ) : null}
       </div>
     </div>
   );

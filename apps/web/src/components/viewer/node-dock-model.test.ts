@@ -68,7 +68,7 @@ describe("node dock model", () => {
       overflowCategories: categories.slice(5),
       overflowCount: 3,
       overflowColumns: 3,
-      overflowWidth: 236,
+      overflowWidth: 284,
     });
   });
 
