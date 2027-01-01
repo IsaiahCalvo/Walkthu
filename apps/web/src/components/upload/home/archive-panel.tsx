@@ -55,7 +55,7 @@ import type { Walkthrough } from "./home-types";
 import { announceDocumentsArchived, announceDocumentsRestored } from "./use-document-actions";
 import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
-import { isPlanLimit, planLimitWords, PLANS_HREF, purchaseUiHidden } from "@/lib/purchase-ui";
+import { isPlanLimit, planLimitWords, PLANS_HREF, plansPageHidden } from "@/lib/purchase-ui";
 import { useRouter } from "@/lib/web-runtime/navigation";
 import { matchesSearch } from "@/lib/search-match";
 import { searchedFor } from "@/components/clear-search";
@@ -397,7 +397,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
       undo: !remove && done.length ? () => { void archiveAgain(done); } : undefined,
       many: done.length > 1,
       // The Free plan's own limit: trying again never works.
-      action: failed && isPlanLimit(reason) && !purchaseUiHidden() && !done.length
+      action: failed && isPlanLimit(reason) && !plansPageHidden() && !done.length
         ? { label: "See plans", onClick: () => router.push(PLANS_HREF) } : undefined,
       text: failed && reason && (one || isPlanLimit(reason))
         ? `${done.length ? `Restored ${done.length}. ` : ""}${planLimitWords(reason)}`

@@ -49,12 +49,30 @@ tablet shots) are in the project's files under `store/walkthru/`.
 
 ## 3. Answers the stores ask for
 
-**Payments.** The app sells nothing and links to nothing sold outside it. In the
-phone app Settings > Subscription shows the plan by name only, and limit
-messages have no Upgrade (`apps/web/src/lib/purchase-ui.ts`). Google: "in-app
-purchases?" No. Apple's rule 3.1.3(b) says a plan bought on the web may unlock
-in the app only if the app sells it too; 3.1.3(c) covers plans sold to companies.
-A reviewer may raise this. Decide then: sell Pro in the app, or point to 3.1.3(c).
+**Payments, Android.** The app sells nothing and links to nothing sold outside it.
+Settings > Subscription shows the plan by name only, and limit messages have no
+Upgrade (`apps/web/src/lib/purchase-ui.ts`). Google: "in-app purchases?" No.
+
+**Payments, iPhone** (KAL-1087, owner 2026-12-31). Settings > Subscription sells
+Walkthru Pro and the Suite at our own site's price: on our website first (United
+States only, Apple's rule 3.1.1(a)) and with Apple second (everywhere, rule
+3.1.3(b)). The two buttons must stay alike: Survey's `docs/STORE-RELEASE.md`,
+section 4, has the rules, and the steps in App Store Connect. They are the same
+here with these product ids:
+
+| Product id | Price (US) |
+| --- | --- |
+| `com.kalvoe.walkthrough.pro.monthly` | $12 |
+| `com.kalvoe.walkthrough.pro.yearly` | $120 |
+| `com.kalvoe.walkthrough.suite.monthly` | $24 |
+| `com.kalvoe.walkthrough.suite.yearly` | $240 |
+
+The notice address is the same one as Survey's. The page is Survey's own
+(`apps/web/src/vendor/survey-viewer/src/phonePlans`), and so is the phone's side
+(`apps/mobile/modules/kalvoe-store/ios/KalvoeStore.swift`): change either in Survey
+and copy it here byte for byte. Survey's `ios/StoreCheck` tests it against Apple's
+App Store testing kit. Until the App Store has all four products, and in an app
+built before this, the page shows the plan by name.
 
 **Sign-in.** Google and Microsoft are offered, so Apple needs its own button too
 (rule 4.8). It is in the app. It works once Sign in with Apple is turned on for

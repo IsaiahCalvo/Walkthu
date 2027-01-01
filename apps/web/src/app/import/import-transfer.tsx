@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BUTTON, BUTTON_PRIMARY } from "@/components/upload/home/home-control-classes";
-import { PLANS_HREF, isPlanLimit, planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
+import { PLANS_HREF, isPlanLimit, planLimitWords, plansPageHidden } from "@/lib/purchase-ui";
 import { BadJobFile } from "@/lib/suite/bad-job-file";
 import { SUITE_UUID } from "@/lib/suite/suite-transfer";
 import { failureReason } from "@/vendor/survey-home/failureWords.js";
@@ -96,7 +96,7 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
         {home}
         {/* At the plan's limit, trying again never helps: the plans do. They
             open in a new tab, so this job is still here to try once one is on. */}
-        {limit && !plansOpen ? purchaseUiHidden() ? null : (
+        {limit && !plansOpen ? plansPageHidden() ? null : (
           <Link href={PLANS_HREF} target="_blank" className={BUTTON_PRIMARY} data-state-control
             onClick={() => setPlansOpen(true)}>See plans</Link>
         ) : failure.hopeless ? null : (

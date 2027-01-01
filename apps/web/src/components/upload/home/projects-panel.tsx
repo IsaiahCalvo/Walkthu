@@ -41,7 +41,7 @@ import { ProjectActivity } from "./project-activity";
 import { ProjectViewSwitch, useProjectView } from "./project-view-switch";
 import { exportProjectZip } from "./home-download";
 import type { AccountPlan } from "@/lib/account-plan";
-import { purchaseUiHidden } from "@/lib/purchase-ui";
+import { plansPageHidden } from "@/lib/purchase-ui";
 import { ProjectCover } from "./project-cover";
 import { ProjectNameField, ProjectNameSaveRow, useProjectNameDraft } from "./project-name-field";
 import { CountWords } from "./count-words";
@@ -351,7 +351,7 @@ function ProjectsPanelBody({
 
   const limitToast = (text: string) => toast.show({
     kind: "error", text, duration: PLAN_LIMIT_MS,
-    action: purchaseUiHidden() || !onSeePlans ? undefined : { label: "See plans", onClick: onSeePlans },
+    action: plansPageHidden() || !onSeePlans ? undefined : { label: "See plans", onClick: onSeePlans },
   });
   /** True when the plan has no room for one more project, and says so. */
   async function atProjectLimit(): Promise<boolean> {

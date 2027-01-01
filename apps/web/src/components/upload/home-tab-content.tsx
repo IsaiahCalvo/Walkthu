@@ -14,7 +14,7 @@ import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { ShareModal } from "@/components/viewer/share-modal";
-import { isPlanLimit, planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
+import { isPlanLimit, planLimitWords, plansPageHidden } from "@/lib/purchase-ui";
 import { homeList, startDocument, waitingWords } from "@/lib/start-document";
 import { desktopHooks } from "@/lib/desktop/desktop-app";
 import { loadFailedWords, unplannedFailureWords } from "@/lib/unplanned-failure-words";
@@ -98,6 +98,7 @@ import { DialogExitHost } from "@/components/dialog-presence";
 import { OverWalk, useHomeWindowAsked, type HomeWindow } from "@/components/home-over-walk";
 import { useCheckoutReturn } from "./home/use-checkout-return";
 import { useSuitePlanSync } from "./home/use-suite-plan-sync";
+import { usePhoneStore } from "@/lib/native-shell-store";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { HoldStill } from "@/components/hold-still";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -228,6 +229,7 @@ function HomeTab({
   // A plan bought on kalvoe.com, or through Walkthru's checkout (which sends
   // the buyer back here), turns on as soon as Walkthru opens (KAL-856).
   useSuitePlanSync(user.accountPlan !== "developer");
+  usePhoneStore(user.accountPlan !== "developer");
   useCheckoutReturn(user.accountPlan, (text) => showToast({ text }));
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -644,7 +646,7 @@ function HomeTab({
       text,
       replaces,
       duration: PLAN_LIMIT_TOAST_MS,
-      action: purchaseUiHidden() ? undefined : { label: "See plans", onClick: openUpgradeSettings },
+      action: plansPageHidden() ? undefined : { label: "See plans", onClick: openUpgradeSettings },
     });
   }
 
