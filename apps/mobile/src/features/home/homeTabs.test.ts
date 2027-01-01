@@ -98,6 +98,7 @@ vi.mock("@/lib/supabase", () => ({ supabase: {
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe: vi.fn() } } }) },
 } }));
 vi.mock("@/features/auth/passkey", () => ({ passkeysAreOnHere: async () => false }));
+vi.mock("@/features/auth/HumanCheck", () => ({ useHumanCheck: () => [null, vi.fn()] }));
 vi.mock("./projectPage", () => ({
   PAGE_SIZE: 50, loadProjectPage: mocks.page, createProject: mocks.createProject,
 }));

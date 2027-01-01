@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createElement as h, type ReactNode } from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { withSecondStep } from "../../../../web/src/lib/supabase/second-step";
 import { halfSignIn, signIn } from "../../../../web/src/test/sign-ins";
@@ -18,6 +18,7 @@ const fake = vi.hoisted(() => ({
   password: vi.fn(), sso: vi.fn(), lookup: vi.fn(), open: vi.fn(), authSession: vi.fn(),
   verify: vi.fn(), recover: vi.fn(), refresh: vi.fn(), signOut: vi.fn(), saved: null as unknown,
   heard: [] as ((event: string, session: unknown) => void)[],
+  web: null as Record<string, any> | null,
   oauth: vi.fn(), idToken: vi.fn(), code: vi.fn(), disk: new Map<string, string>(), link: null as string | null, links: [] as ((event: { url: string }) => void)[],
 }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: {
@@ -56,6 +57,7 @@ vi.mock("expo-crypto", () => {
     digestStringAsync: async (_: string, text: string) => `hash-of-${text}`,
   };
 });
+vi.mock("react-native-webview", () => ({ WebView: (props: Record<string, unknown>) => { fake.web = props; return null; } }));
 vi.mock("react-native-svg", () => ({ default: () => null, Path: () => null, Rect: () => null }));
 vi.mock("@/components/StoreLegalLinks", () => ({ StoreLegalLinks: () => null }));
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, left: 0, right: 0, bottom: 0 }) }));
@@ -88,6 +90,7 @@ const save = (session: unknown) => {
 beforeEach(() => {
   vi.clearAllMocks();
   fake.saved = null;
+  fake.web = null;
   fake.heard.length = 0;
   vi.stubGlobal("fetch", async (url: string) => {
     expect(url).toBe("https://db.example/auth/v1/settings");
@@ -313,4 +316,53 @@ it("signs in with a passkey through the phone's sign-in sheet, once, and says no
   expect(fake.refresh).toHaveBeenCalledTimes(1);
   expect(fake.code).not.toHaveBeenCalled();
   expect(fake.disk.size).toBe(0);
+});
+
+const CHECK = "https://accounts.kalvoe.com/check";
+/** accounts.kalvoe.com/check answers from its web view. */
+const checkSays = (said: object, url = CHECK) =>
+  act(() => fake.web!.onMessage({ nativeEvent: { url, data: JSON.stringify({ kalvoe: "human-check", ...said }) } }));
+const asksForPerson = async ({ options }: { options?: { captchaToken?: string } }) => options?.captchaToken
+  ? { data: { url: "https://sso.example" }, error: null }
+  : { data: null, error: { code: "captcha_failed", message: "captcha protection: request disallowed" } };
+
+it("runs the check that a person is here only when the server asks, and signs in with its pass", async () => {
+  fake.password.mockImplementation(asksForPerson);
+  fill("Email", "person@example.com");
+  fill("Password", "secret");
+  expect(fake.web).toBeNull();
+  tap("Sign in");
+  await waitFor(() => expect(fake.web).not.toBeNull());
+  expect(fake.web!.source.uri).toMatch(/^https:\/\/accounts\.kalvoe\.com\/check\?action=login&theme=/);
+  const mayLoad = (url: string) => fake.web!.onShouldStartLoadWithRequest({ url });
+  expect([CHECK, "https://challenges.cloudflare.com/turnstile", "https://evil.example/"].map(mayLoad)).toEqual([true, true, false]);
+
+  // Only the check's own page is heard. Android gives its address without the page.
+  checkSays({ pass: "forged" }, "https://challenges.cloudflare.com");
+  checkSays({ show: true }, "https://accounts.kalvoe.com");
+  expect(fake.password).toHaveBeenCalledTimes(1);
+  checkSays({ pass: "real" });
+  await waitFor(() => expect(fake.password).toHaveBeenLastCalledWith({
+    email: "person@example.com", password: "secret", options: { captchaToken: "real" },
+  }));
+  expect(screen.queryByText("Cancel")).toBeNull();
+});
+
+it("stops when the person cancels the check, and takes its pass for company sign-in too", async () => {
+  fake.sso.mockImplementation(asksForPerson);
+  fake.authSession.mockResolvedValue({ type: "cancel" });
+  tap("Sign in with company SSO");
+  fill("Work email or company domain", "example.com");
+  tap("Continue with SSO");
+  // The server has asked before, so the check comes first now.
+  fireEvent.click(await screen.findByText("Cancel"));
+  await screen.findByText("The check that you are a person did not finish. Try again.");
+  expect(fake.sso).not.toHaveBeenCalled();
+  tap("Continue with SSO");
+  await screen.findByText("Cancel");
+  checkSays({ pass: "real" });
+  await waitFor(() => expect(fake.authSession).toHaveBeenCalledWith("https://sso.example", "walkthrough://auth-callback"));
+  expect(fake.sso).toHaveBeenCalledWith({ domain: "example.com", options: {
+    redirectTo: "walkthrough://auth-callback", skipBrowserRedirect: true, captchaToken: "real",
+  } });
 });

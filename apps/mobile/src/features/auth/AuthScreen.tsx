@@ -34,6 +34,7 @@ import {
 import { PASSKEY_FAILED_MESSAGE, PASSKEY_LOST_MESSAGE } from "../../../../web/src/lib/passkey-sign-in";
 import { enterRecoveryCode, proveSecondStep, secondStepErrorMessage } from "../../../../web/src/lib/second-step-sign-in";
 import { waitingSignIn } from "../../../../web/src/lib/supabase/second-step";
+import { withHumanCheck } from "../../../../web/src/vendor/survey-home/humanCheck.js";
 import { HomeIcon } from "@/components/homeIcons";
 import { SurveyIcon } from "@/components/SurveyIcon";
 import { fonts, radius } from "@/theme";
@@ -42,6 +43,7 @@ import {
   askForSignedAnswer, kalvoeSignInStart, MOBILE_OAUTH_PROVIDERS, parseAuthCallback,
   type AuthCallback, type MobileOAuthProvider, type SignedAnswerRequest,
 } from "./oauthCallback";
+import { useHumanCheck } from "./HumanCheck";
 import { passkeysAreOnHere, startPasskey, takePasskey } from "./passkey";
 
 // walkthrough://auth-callback in the installed app, exp://…/--/auth-callback in Expo Go.
@@ -88,6 +90,9 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
     void passkeysAreOnHere().then((on) => { if (active) setPasskeys(on); }).catch(() => {});
     return () => { active = false; };
   }, []);
+
+  // The sign-in server can ask whether a person is here (KAL-1086).
+  const [humanCheck, askHuman] = useHumanCheck();
 
   // A sign-in that still wants the code from the authenticator app (KAL-1086),
   // whichever way it came. The app itself reads it as signed out.
@@ -185,7 +190,9 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
         showCompany(true, companySignInRequiredMessage(companyDomainFrom(address)));
         return;
       }
-      const { error } = await supabase.auth.signInWithPassword({ email: address, password });
+      const { error } = await withHumanCheck((pass) => supabase.auth.signInWithPassword({
+        email: address, password, ...(pass ? { options: { captchaToken: pass } } : {}),
+      }), { action: "login", ask: askHuman });
       if (error) fail(error.message);
     } catch {
       fail("Check your connection and try again.");
@@ -319,7 +326,10 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
     setErrorText("");
     try {
       const { data, error } = provider === "company"
-        ? await supabase.auth.signInWithSSO({ domain, options: { redirectTo: AUTH_CALLBACK, skipBrowserRedirect: true } })
+        ? await withHumanCheck((pass) => supabase.auth.signInWithSSO({
+          domain,
+          options: { redirectTo: AUTH_CALLBACK, skipBrowserRedirect: true, ...(pass ? { captchaToken: pass } : {}) },
+        }), { action: "sso", ask: askHuman })
         : await supabase.auth.signInWithOAuth({
           provider,
           options: {
@@ -332,8 +342,8 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
             queryParams: { prompt: "select_account" },
           },
         });
-      if (error || !data?.url) {
-        if (provider === "company") fail(companySignInErrorMessage(error, domain));
+      if (error || !data || !("url" in data) || !data.url) {
+        if (provider === "company") fail(error?.code === "human_check_failed" ? error.message : companySignInErrorMessage(error, domain));
         else fail(error?.message ?? "Sign-in failed. Could not open the sign-in page.");
         return;
       }
@@ -516,6 +526,7 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
         </Animated.View>
       </ScrollView>
       {onClose && !wide ? closeButton : null}
+      {humanCheck}
     </KeyboardAvoidingView>
   );
 }
