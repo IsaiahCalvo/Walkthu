@@ -49,6 +49,24 @@ files and the functions refuse it, and Walkthru reads it as signed out.
   key (`passkey-sign-in.ts`). The button shows once the sign-in server takes
   passkeys.
 
+## The check that a person is here
+
+The sign-in server can ask for Cloudflare's check (KAL-1086). Nobody sees
+anything until it asks, by refusing a call with `captcha_failed`. Then
+`apps/web/src/vendor/survey-home/humanCheck.js` runs the check on
+accounts.kalvoe.com/check, in a frame, and the same call goes again with its
+pass. The box shows only if Cloudflare wants a press.
+
+- Asked for by: password sign-in, a new account, a reset link, a new
+  confirmation email, company sign-in, a guest link, and the current password
+  in Settings. Google, Microsoft, Apple and a passkey don't need it here.
+- A sign-in action runs on our server, which can't show the check. It hands the
+  question back (`lib/human-check.ts`) and the page sends the form again.
+- The phone app opens the same page in a web view
+  (`apps/mobile/src/features/auth/HumanCheck.tsx`).
+- The page is Survey's (`public/human-check.js`). The site's `frame-src` must
+  list accounts.kalvoe.com.
+
 ## Links in emails
 
 New emails open accounts.kalvoe.com. Older links still work:
