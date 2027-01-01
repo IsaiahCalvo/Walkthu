@@ -51,6 +51,8 @@ const USER = {
   user_metadata: { full_name: "Sim Tester" },
   created_at: "2026-01-01T00:00:00Z",
 };
+/** "two-step": the next sign-in also wants a code (KAL-1086). Any six numbers but 000000 are right, and end it. */
+let twoStep = false;
 const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 function session() {
   const exp = Math.floor(Date.now() / 1000) + 3600;
@@ -60,7 +62,7 @@ function session() {
     token_type: "bearer",
     expires_in: 3600,
     expires_at: exp,
-    user: USER,
+    user: twoStep ? { ...USER, factors: [{ id: "stand-in-app", factor_type: "totp", status: "verified" }] } : USER,
   };
 }
 
@@ -115,6 +117,20 @@ function answer(req, res) {
   if (url.pathname === "/auth/v1/token") {
     signedOut = false;
     return json(session());
+  }
+  if (url.pathname === "/auth/v1/factors/stand-in-app/challenge") {
+    return json({ id: "stand-in-challenge", type: "totp", expires_at: Math.floor(Date.now() / 1000) + 300 });
+  }
+  if (url.pathname === "/auth/v1/factors/stand-in-app/verify") {
+    req.setEncoding("utf8");
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      if (JSON.parse(body).code === "000000") return json({ code: 422, error_code: "mfa_verification_failed", msg: "Invalid TOTP code entered" }, 422);
+      twoStep = false;
+      return json(session());
+    });
+    return;
   }
   // The real server forgets a session at its sign-out. A yes here signs the
   // phone back in: the page still holds that session, and asks (KAL-992).
@@ -272,6 +288,7 @@ function lastAndroidRecording() {
 }
 const SCREEN_OFF_S = 40;
 const switches = {
+  "two-step": () => { twoStep = true; },
   // A take of ten seconds and a pause of thirty, with the voice settings
   // (recordingSettings.ts) and sound in it.
   "recording-kept"() {

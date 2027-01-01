@@ -94,9 +94,30 @@ name: 1-sign-in
 - pressKey: Enter
 - inputText: "stand-in"
 - takeScreenshot: 1-password-keyboard
+- runScript:
+    file: ../../ios-sim/flows/switch.js
+    env:
+      SWITCH: two-step
 - pressKey: Enter
 - extendedWaitUntil:
     notVisible: "Welcome back"
+    timeout: 60000
+# Two-step sign-in is on for this account (KAL-1086): the password alone opens
+# nothing, a wrong code says so, and the right one signs in.
+- extendedWaitUntil:
+    visible: "Enter your code"
+    timeout: 60000
+- takeScreenshot: 1-code
+- tapOn: "123456"
+- inputText: "000000"
+- extendedWaitUntil:
+    visible: "That code isn't right.*"
+    timeout: 30000
+- takeScreenshot: 1-code-wrong
+- tapOn: "123456"
+- inputText: "135790"
+- extendedWaitUntil:
+    notVisible: "Enter your code"
     timeout: 60000
 - takeScreenshot: 1-signed-in
 - runFlow: parts/home.yaml
