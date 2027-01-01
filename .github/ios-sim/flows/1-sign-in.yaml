@@ -128,7 +128,7 @@ name: 1-sign-in
 - pressKey: Enter
 # iOS asks to keep the password, over the web screens.
 - extendedWaitUntil:
-    visible: "Pan|Not Now"
+    visible: "Pan|Not Now|Enter your code"
     timeout: 60000
     optional: true
 - tapOn:

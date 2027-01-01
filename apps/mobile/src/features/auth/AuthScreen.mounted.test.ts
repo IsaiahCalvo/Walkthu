@@ -73,7 +73,7 @@ vi.mock("react-native", () => ({
   Alert: { alert: vi.fn() }, Keyboard: { dismiss: vi.fn() }, Platform: { OS: "android" },
   BackHandler: { addEventListener: (_: string, run: () => boolean) => { fake.back.push(run); return { remove: vi.fn() }; } },
   Linking: { getInitialURL: async () => fake.link, addEventListener: (_: string, run: (event: { url: string }) => void) => { fake.links.push(run); return { remove: vi.fn() }; } },
-  useWindowDimensions: () => ({ width: 390 }), Text: box, View: box, ScrollView: box, KeyboardAvoidingView: box,
+  useWindowDimensions: () => ({ width: 390 }), Text: box, View: box, ScrollView: ({ children }: { children: ReactNode }) => h("div", { "data-scroll": "" }, children), KeyboardAvoidingView: box,
   ActivityIndicator: () => null,
   Pressable: ({ children, disabled, onPress, accessibilityLabel }: { children: ReactNode; disabled: boolean; onPress: () => void; accessibilityLabel?: string }) =>
     h("button", { disabled, onClick: onPress, "aria-label": accessibilityLabel === "Close" ? "Close" : undefined }, children),
@@ -246,8 +246,12 @@ it("asks for the code after a right password, and sends it by itself", async () 
   fake.verify.mockResolvedValueOnce({ error: { code: "mfa_verification_failed" } }).mockResolvedValueOnce({ error: null });
   fill("Email", "olive@example.com");
   fill("Password", "secret");
+  const scrolled = screen.getByLabelText("Password").closest("[data-scroll]");
+  expect(scrolled).toBeTruthy();
   tap("Sign in");
   expect((await codeField()).value).toBe("");
+  // A new page, so it starts at the top and not where the password was.
+  expect(screen.getByText("Enter your code").closest("[data-scroll]")).not.toBe(scrolled);
   expect(screen.getByText("Enter your code")).toBeTruthy();
   expect(screen.getByText("Two-step sign-in is on for olive@example.com")).toBeTruthy();
   expect(screen.queryByLabelText("Password")).toBeNull();

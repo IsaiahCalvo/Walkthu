@@ -393,7 +393,9 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       style={[styles.screen, wide && styles.backdrop]}
     >
+      {/* The code starts at the top: an iPhone keeps the place the password was scrolled to, and the title sits above it. */}
       <ScrollView
+        key={waiting ? "code" : "sign-in"}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={[styles.scroll, {

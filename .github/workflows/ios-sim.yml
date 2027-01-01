@@ -164,6 +164,8 @@ jobs:
               rc=0
               maestro --device "$UDID" test --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output "$flow" > "$d/out.txt" 2>&1 || rc=$?
               [ $rc -eq 0 ] && break
+              # What the failed flow was looking at: the words on the screen and where they stand.
+              maestro --device "$UDID" hierarchy 2>/dev/null | sed -n '/^{/,$p' | jq -r '.. | .attributes? // empty | select((.text // "") + (.accessibilityText // "") != "") | "\(.bounds) \(.text // "") \(.accessibilityText // "")"' 2>/dev/null | sort -u | head -60 > "$d/words-$try.txt" || true
               # The free Mac is slow and drops taps, so a flow in the app gets a
               # second try from a fresh start. out-1.txt says why the first failed.
               [[ "$name$try" == [1-5]*1 ]] && { cp "$d/out.txt" "$d/out-1.txt"; xcrun simctl io "$UDID" screenshot "$d/end-1.png" > /dev/null 2>&1 || true; xcrun simctl terminate "$UDID" host.exp.Exponent || true; continue; }
@@ -172,6 +174,7 @@ jobs:
             done
             [ $rc -ne 0 ] && [ -f "$d/out-1.txt" ] && { echo "== $name, first try"; tail -40 "$d/out-1.txt"; }
             echo "== $name: exit $rc"; tail -40 "$d/out.txt"
+            for words in "$d"/words-*.txt; do [ -s "$words" ] && { echo "== $name, on the screen ($(basename "$words" .txt))"; cat "$words"; }; done || true
             xcrun simctl io "$UDID" screenshot "$d/end.png" > /dev/null 2>&1 || true
             if [ $rc -ne 0 ]; then
               failed="$failed $name"
