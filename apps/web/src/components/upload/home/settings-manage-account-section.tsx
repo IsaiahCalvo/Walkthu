@@ -6,16 +6,24 @@ import { useState, useTransition } from "react";
 import { NoteFold } from "@/components/ui/note-fold";
 import { PLAN_CONFIGS, type AccountPlan } from "@/lib/account-plan";
 import type { OrganizationWorkspace } from "@/lib/organizations";
+import { hasPhoneStore, phoneStore, walkthruPlansApi } from "@/lib/native-shell-store";
 import { purchaseUiHidden } from "@/lib/purchase-ui";
+import PhonePlans from "@/vendor/survey-viewer/src/phonePlans/PhonePlans.jsx";
 import type { SettingsUser } from "./home-types";
 import { planTierFeatures } from "./settings-plan-picker-model";
 import { PlanPickerSection, type BillingCycle } from "./settings-plan-picker";
 import { UsagePanel } from "./settings-usage-panel";
-import { useSuiteCheckout, useSuitePlanLine, useSuitePlanSync, useTrialUsed } from "./use-suite-plan-sync";
+import { runSuitePlanSync, useBilledByApple, useSuiteCheckout, useSuitePlanLine, useSuitePlanSync, useTrialUsed } from "./use-suite-plan-sync";
 import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
-/** The plan by name and what it has, for the phone app: the store allows no
- * price and no way to buy there (Survey's native-plan-status card). */
+/** The iPhone app's plans page has less room, and names what sets each apart (KAL-1087). */
+const PHONE_PLAN_FEATURES = {
+  pro: ["Unlimited documents", "Templates and node styles", "Transcript and summary", "Playback and exports"],
+  suite: ["Survey Pro, Walkthru Pro and Plot", "One plan for all three apps"],
+};
+
+/** The plan by name and what it has, for the phone app, which never shows the
+ * web's prices or its way to buy (Survey's native-plan-status card). */
 function PlanName({ plan, company }: { plan: AccountPlan; company?: string }) {
   const features = plan === "developer" ? [] : planTierFeatures(plan);
   return (
@@ -92,6 +100,10 @@ export function ManageAccountSection({
   const suiteCheckout = useSuiteCheckout();
   const trialUsed = useTrialUsed();
   const planLine = useSuitePlanLine();
+  const billedByApple = useBilledByApple();
+  // The iPhone app's own plans page, for whoever may buy or change a plan there.
+  const [sellsHere] = useState(() => hasPhoneStore());
+  const phonePlans = sellsHere && !workspace && (user.accountPlan === "free" || user.accountPlan === "pro");
 
   async function openBillingEndpoint(endpoint: "checkout" | "portal") {
     setError(null);
@@ -163,7 +175,7 @@ export function ManageAccountSection({
         <p className="mb-[14px] text-[12px] text-[var(--text-3)]">{planLine}</p>
       ) : null}
 
-      {canManageBilling && !hidesBuying ? (
+      {canManageBilling && !hidesBuying && !billedByApple ? (
         <div className="mb-4 text-center">
           <button
             type="button"
@@ -176,7 +188,17 @@ export function ManageAccountSection({
         </div>
       ) : null}
 
-      {hidesBuying ? <PlanName plan={user.accountPlan} company={workspace?.name} /> : null}
+      {phonePlans ? (
+        <PhonePlans
+          app="walkthru"
+          store={phoneStore}
+          api={walkthruPlansApi()}
+          covered={user.accountPlan === "pro"}
+          features={PHONE_PLAN_FEATURES}
+          current={<PlanName plan={user.accountPlan} />}
+          onChanged={() => void runSuitePlanSync()}
+        />
+      ) : hidesBuying ? <PlanName plan={user.accountPlan} company={workspace?.name} /> : null}
 
       {hidesBuying ? null : <PlanPickerSection
         accountPlan={user.accountPlan}

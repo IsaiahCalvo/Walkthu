@@ -39,6 +39,7 @@ describe("phone web shell bridge", () => {
       authReturnTo: null,
       signIn: false,
       asks: false,
+      store: false,
     });
     expect(readPhoneWebShellCaps({ v: 1, session: { accessToken: "" }, recording: true })).toEqual({
       v: 1,
@@ -48,6 +49,7 @@ describe("phone web shell bridge", () => {
       authReturnTo: null,
       signIn: false,
       asks: false,
+      store: false,
     });
     expect(readPhoneWebShellCaps({ v: 1, session: null, files: true, authReturnTo: "walkthrough://drive" })).toMatchObject({
       files: true,
@@ -170,6 +172,22 @@ describe("phone web shell bridge", () => {
     });
     expect(readPhoneWebShellCaps({ v: 1, session: null, asks: true })?.asks).toBe(true);
     expect(readPhoneWebShellCaps({ v: 1, session: null })?.asks).toBe(false);
+  });
+
+  it("carries the App Store's questions and answers, and only the methods it has (KAL-1087)", () => {
+    const ask = { v: 1, type: "store", id: "store-1", method: "buy", args: { id: "p", account: "a" } };
+    expect(parseWebToShell(JSON.stringify(ask))).toEqual(ask);
+    expect(parseWebToShell({ ...ask, method: "constructor" })).toBeNull();
+    expect(parseWebToShell({ ...ask, args: ["p"] })).toBeNull();
+    expect(parseWebToShell({ ...ask, args: null })).toBeNull();
+    expect(parseWebToShell({ ...ask, id: "" })).toBeNull();
+    const answer = { v: 1, type: "store-result", id: "store-1", result: { state: "bought" }, failed: null };
+    expect(parseShellToWeb(answer)).toEqual(answer);
+    expect(parseShellToWeb({ ...answer, failed: "No." })).toEqual({ ...answer, result: null, failed: "No." });
+    expect(parseShellToWeb({ ...answer, result: "x" })).toEqual({ ...answer, result: null });
+    expect(parseShellToWeb({ v: 1, type: "store-change", more: 1 })).toEqual({ v: 1, type: "store-change" });
+    expect(readPhoneWebShellCaps({ v: 1, session: null, store: true })?.store).toBe(true);
+    expect(readPhoneWebShellCaps({ v: 1, session: null, store: "yes" })?.store).toBe(false);
   });
 
   it("writes an event script that hands the page one message", () => {

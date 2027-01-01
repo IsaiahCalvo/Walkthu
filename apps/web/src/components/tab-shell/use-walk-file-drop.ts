@@ -3,7 +3,7 @@ import { dropPicturesOnPage, pageForPicture } from "@/lib/inserted-image";
 import { besideSidePanels, viewerBounds } from "@/lib/keep-on-screen";
 import { homeList, sayUploading, startDocument, waitingWords } from "@/lib/start-document";
 import { PLAN_LIMIT_MS } from "@/components/upload/home/project-data";
-import { isPlanLimit, planLimitWords, PLANS_HREF, purchaseUiHidden } from "@/lib/purchase-ui";
+import { isPlanLimit, planLimitWords, PLANS_HREF, plansPageHidden } from "@/lib/purchase-ui";
 import { useRouter } from "next/navigation";
 import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
@@ -76,7 +76,7 @@ export function useWalkFileDrop({
     if (isPlanLimit(reason)) {
       showToast(planLimitWords(reason), "error", {
         duration: PLAN_LIMIT_MS,
-        action: purchaseUiHidden() ? undefined : { label: "See plans", onClick: () => router.push(PLANS_HREF) },
+        action: plansPageHidden() ? undefined : { label: "See plans", onClick: () => router.push(PLANS_HREF) },
       });
       return;
     }

@@ -19,7 +19,8 @@ export type SuiteCycle = "monthly" | "yearly";
 
 export type SuiteStatus = {
   apps: string[];
-  plans: { plan: string; status: string; currentPeriodEnd: string | null; cancelAt: string | null }[];
+  /** source "apple": bought in an iPhone app, so Apple bills it (KAL-1087). */
+  plans: { plan: string; status: string; currentPeriodEnd: string | null; cancelAt: string | null; source?: string }[];
   /** This email holds a plan or held one before, so checkout gives no trial. */
   hadPlan?: boolean;
 };

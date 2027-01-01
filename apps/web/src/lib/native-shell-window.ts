@@ -13,6 +13,7 @@ import {
   type ShellAppearance,
   type ShellAskMedia,
   type ShellToWebMessage,
+  type StoreMethod,
   type WebToShellMessage,
 } from "@walkthrough/shared";
 import { inNativeShell } from "./native-shell-session";
@@ -44,7 +45,7 @@ export function tellNativeShellAppearance(appearance: ShellAppearance, win: Wind
 }
 
 /** The phone's answer to one request; null when none comes. */
-function answerTo<T extends "file-result" | "auth-result" | "ask-result">(
+function answerTo<T extends "file-result" | "auth-result" | "ask-result" | "store-result">(
   win: Window,
   type: T,
   id: string,
@@ -73,6 +74,34 @@ export function askThroughNativeShell(media: ShellAskMedia, win: Window = window
   const answer = answerTo(win, "ask-result", id);
   post(win, { v: 1, type: "ask", id, media });
   return answer.then((result) => result?.ok === true);
+}
+
+/** True when the phone app can sell a plan through the App Store (KAL-1087). */
+export function nativeShellSells(win: Window | undefined = globalThis.window): boolean {
+  return caps(win)?.store === true;
+}
+
+/** Asks the phone's App Store one thing. Throws the phone's own words when it can't. */
+export async function askNativeStore(
+  method: StoreMethod,
+  args: Record<string, unknown>,
+  win: Window = window,
+): Promise<Record<string, unknown>> {
+  const id = newId("store");
+  const answer = answerTo(win, "store-result", id);
+  post(win, { v: 1, type: "store", id, method, args });
+  const said = await answer;
+  if (!said?.result) throw new Error(said?.failed ?? "The App Store didn’t answer.");
+  return said.result;
+}
+
+/** Runs `listener` when Apple reports a purchase made elsewhere. Returns a function that stops. */
+export function onNativeStoreChange(listener: () => void, win: Window = window): () => void {
+  const onEvent = (event: Event) => {
+    if (parseShellToWeb((event as CustomEvent).detail)?.type === "store-change") listener();
+  };
+  win.addEventListener(PHONE_WEB_SHELL_EVENT, onEvent);
+  return () => win.removeEventListener(PHONE_WEB_SHELL_EVENT, onEvent);
 }
 
 /** True when the phone app saves this page's files. */

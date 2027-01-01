@@ -37,6 +37,7 @@ import { Segment } from "./settings-controls";
 import { PasswordBlock } from "./settings-password-block";
 import { AppearanceBlock } from "./settings-appearance-section";
 import { useSavedPreferences } from "./use-saved-preferences";
+import { useBilledByApple } from "./use-suite-plan-sync";
 import {
   PrefError,
   PrefRow,
@@ -137,6 +138,7 @@ export function AccountSection({
   const [deletePending, startDeleteTransition] = useTransition();
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
+  const billedByApple = useBilledByApple();
   const router = useRouter();
   // null, or { done, total } while an export runs (Survey's exportProgress).
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
@@ -242,7 +244,7 @@ export function AccountSection({
     setDeleteOpen(false);
     if (!(await confirm({
       title: "Delete account?",
-      message: "This can’t be undone. Your account and its data will be removed and you will be signed out.",
+      message: `This can’t be undone. Your account and its data will be removed and you will be signed out.${billedByApple ? " Apple keeps charging for your plan until you cancel it on your iPhone, in Settings, your name, Subscriptions." : ""}`,
       confirmLabel: "Delete account",
       danger: true,
     }))) {

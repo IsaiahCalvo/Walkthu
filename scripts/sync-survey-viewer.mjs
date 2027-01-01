@@ -87,6 +87,8 @@ export const CONFIG = Object.freeze({
     "src/mobile/sheetMotionMath.js",
     // A tap beside a menu over a drawer shuts the menu alone (KAL-1076).
     "src/mobile/oneTapOneLayer.js",
+    // The plans in the iPhone apps (KAL-1087).
+    "src/phonePlans/PhonePlans.jsx",
     // The phone drawers (KAL-1064): Survey's own rows, samples and color picker.
     "src/mobile/ToolDrawer.jsx",
     "src/mobile/phoneDrawers.css",

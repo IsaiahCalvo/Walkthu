@@ -37,6 +37,7 @@ import { useOrphanedTake } from "@/features/capture/useOrphanedTake";
 import { createKeyboardHold, engineReportScript, engineVersionFrom, roomRoundPage, typingFrom, typingReportScript } from "./androidRoom";
 import { emptyPageReloadScript } from "./emptyPageReload";
 import { createShellFileSaver } from "./shellFiles";
+import { answerStore, onStoreChange, phoneStore } from "./shellStore";
 import { createOfflineKeeper } from "./shellOfflineKeeper";
 import { placeForAddress, shellMayLoad, shellPathForLink, shellPathOf } from "./shellLinks";
 import { LOAD_STALL_MS, START_STALL_MS, createCrashGuard, retryWaitMs } from "./shellRecovery";
@@ -136,6 +137,8 @@ export function WebShellScreen({
       authReturnTo: AUTH_RETURN_TO,
       signIn: s === null,
       asks: Platform.OS === "android",
+      // A plan belongs to an account.
+      store: s !== null && phoneStore !== null,
     });
     return Platform.OS === "android" ? `${engineReportScript}${typingReportScript}${boot}` : boot;
   }, []);
@@ -294,6 +297,10 @@ export function WebShellScreen({
       ),
     [],
   );
+  useEffect(
+    () => onStoreChange(() => webRef.current?.injectJavaScript(phoneWebShellEventScript({ v: 1, type: "store-change" }))),
+    [],
+  );
   useEffect(() => {
     const sub = AppState.addEventListener("change", (next) => {
       void recording?.appStateChanged(next);
@@ -361,6 +368,8 @@ export function WebShellScreen({
       void WebBrowser.openAuthSessionAsync(message.url, AUTH_RETURN_TO)
         .then((result) => answer(result.type === "success" ? result.url : null))
         .catch(() => answer(null));
+    } else if (message.type === "store") {
+      void answerStore(message).then((answer) => webRef.current?.injectJavaScript(phoneWebShellEventScript(answer)));
     } else if (message.type === "ask") {
       const answer = (ok: boolean) =>
         webRef.current?.injectJavaScript(phoneWebShellEventScript({ v: 1, type: "ask-result", id: message.id, ok }));
