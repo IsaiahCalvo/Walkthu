@@ -28,6 +28,12 @@ type AuthChangeClient = {
   };
 };
 
+/** With two-step sign-in on, the server takes off Google or Microsoft only after
+ * the finished sign-in says so (KAL-1086). It decides, so a failure here is its to tell. */
+export async function askToChangeSignIns(supabase: unknown): Promise<void> {
+  try { await (supabase as AuthChangeClient).schema("public").rpc("begin_auth_change", { p_action: "identity" }); } catch { /* the change itself says what is wrong */ }
+}
+
 export async function askToChangePassword(supabase: unknown): Promise<unknown> {
   const { error } = await (supabase as AuthChangeClient).schema("public").rpc("begin_auth_change", { p_action: "password" });
   // A database without that rule (a local one) has no such function, and needs none.

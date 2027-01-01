@@ -11,7 +11,8 @@ const auth = vi.hoisted(() => ({
   unlinkIdentity: vi.fn(async () => ({ error: null })),
 }));
 const invoke = vi.hoisted(() => vi.fn());
-vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({ auth, functions: { invoke } }) }));
+const rpc = vi.hoisted(() => vi.fn(async () => ({ error: null })));
+vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({ auth, functions: { invoke }, schema: () => ({ rpc }) }) }));
 
 const email = { identity_id: "e", provider: "email", identity_data: { email: "me@x.test" } };
 const azure = { identity_id: "a", provider: "azure", identity_data: { email: "me@corp.test" } };
@@ -64,6 +65,8 @@ it("lists the Kal Voe account, Microsoft and Google, and unlinks Google's sign-i
   fireEvent.click(screen.getByRole("button", { name: "Unlink Google" }));
   fireEvent.click(within(await screen.findByRole("alertdialog", { name: "Unlink Google?" })).getByRole("button", { name: "Unlink" }));
   await waitFor(() => expect(auth.unlinkIdentity).toHaveBeenCalledWith(google));
+  // With two-step sign-in on, the server wants the person's own ask first (KAL-1086).
+  expect(rpc).toHaveBeenCalledWith("begin_auth_change", { p_action: "identity" });
 });
 
 it("a check that failed marks neither company as ended or not linked, and offers it again (#1061)", async () => {

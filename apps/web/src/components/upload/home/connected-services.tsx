@@ -4,6 +4,7 @@ import { useTryAgainWhenBack } from "@/components/try-again-button";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UserIdentity } from "@supabase/supabase-js";
 import { connectDrive, driveCall, driveConnectionStatus, isDriveError, type DriveProvider } from "@/lib/microsoft-drive";
+import { askToChangeSignIns } from "@/lib/password-change";
 import { createClient } from "@/utils/supabase/client";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { logoGoogle, logoMicrosoft } from "@/vendor/survey-look/brandLogos";
@@ -161,6 +162,7 @@ export function ConnectedServices({ email }: { email: string }) {
         if (latest.error) throw latest.error;
         for (const identity of latest.data.identities.filter(({ provider }) => provider === company.identity)) {
           if (latest.data.identities.length < 2) break;
+          await askToChangeSignIns(client);
           const { error: unlinkError } = await client.auth.unlinkIdentity(identity);
           if (unlinkError) throw unlinkError;
         }
