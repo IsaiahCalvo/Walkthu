@@ -20,7 +20,7 @@
     "src/utils/kalvoeAccounts.js": "20f291366b38c8247801979cfdbcb0bc7efd79ecdc74940dc7cd3f6232a3f96f",
     "src/utils/passkeyHandOver.js": "a595c03624b1074b2fce8cc43b75fbc4d88bc0598607617bfe625db7c355d455",
     "src/utils/quickOfflineAuth.js": "b4c354d3111c90280a58bef49260bed548d9b2085b4c1b0b4a2f6ea0fe287c42",
-    "src/utils/secondStep.js": "9647aff7648fa7a5a015e289351b5ad9fb477f338d617b8c4d20b9e60aa0293a",
+    "src/utils/secondStep.js": "cad8f36917094b6698a7a1dd179d282b8b84538d02ad016967da1a40dad5d9fd",
     "src/utils/serverReachable.js": "a600bd300a82c17db2bb04e9d7e547cce215524c491fa69e26243a3a54ebfe53",
     "src/utils/signInClock.js": "fc95e1085956e3ca6a0ce9c4cbf244e24c4333e761c8e0963730c7419dc694a3",
     "src/utils/signedInRequestGuard.js": "f32a93530f0bfddd0639fa7d052b3109c8cf09bc52307c1fb570b4bdd8d2536f",
