@@ -31,6 +31,8 @@ follows the same rules as Survey's and Plot's:
   code from the authenticator app (KAL-1086).
 - `passkeyHandOver.js` (Survey `src/utils/`): signing in with a passkey from the
   desktop and phone apps, through accounts.kalvoe.com (KAL-1086).
+- `humanCheck.js` (Survey `src/utils/`): the check that a person is signing in,
+  run on accounts.kalvoe.com/check when the sign-in server asks (KAL-1086).
 - `quickOfflineAuth.js`, `signedInRequestGuard.js` (Survey `src/utils/`): a
   sign-in that ran out with no internet doesn't hold the app, and no read goes
   out signed out while a sign-in is saved (KAL-1038).
