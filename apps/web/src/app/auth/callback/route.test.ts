@@ -18,6 +18,7 @@ vi.mock("@/utils/supabase/server", () => ({
   }),
 }));
 
+import { halfSignIn } from "@/test/sign-ins";
 import { GET } from "./route";
 
 describe("auth callback", () => {
@@ -46,6 +47,17 @@ describe("auth callback", () => {
     expect(location.searchParams.get("view")).toBe("company");
     expect(location.searchParams.get("domain")).toBe("acme.com");
     expect(location.searchParams.get("next")).toBe("/invites/x");
+  });
+
+  it("asks for the code first when the account wants one: Google, a company or a mail link (KAL-1086)", async () => {
+    exchangeCodeForSessionMock.mockResolvedValue({ data: { session: halfSignIn() }, error: null });
+    const go = async (next: string) =>
+      (await GET(new NextRequest(`https://app.example/auth/callback?code=abc&next=${encodeURIComponent(next)}`))).headers.get("location");
+    expect(await go("/invites/x")).toBe("https://app.example/auth?view=code&next=%2Finvites%2Fx");
+    expect(await go("/")).toBe("https://app.example/auth?view=code");
+    // The new password page asks for it itself.
+    expect(await go("/auth/update-password")).toBe("https://app.example/auth/update-password");
+    expect(rpcMock).not.toHaveBeenCalled();
   });
 
   it("swaps the code for a session and continues to next", async () => {

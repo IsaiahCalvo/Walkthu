@@ -14,6 +14,7 @@ vi.mock("@/utils/supabase/client", () => ({ createClient: () => supabase }));
 const guestSignIn = vi.hoisted(() => ({ needsAccount: false }));
 vi.mock("@/lib/guest-sign-in", () => ({ useGuestNeedsAccount: () => guestSignIn.needsAccount }));
 
+import { answerHumanCheck } from "@/test/human-check";
 import { GuestJoin } from "./guest-join";
 
 const token = "0123456789abcdef".repeat(4);
@@ -185,6 +186,26 @@ describe("GuestJoin", () => {
     // Trying again can't help, so the button is gone.
     expect(screen.queryByText("Join as guest")).toBeNull();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("KAL-1086: runs the check when the server asks whether a person is here, and joins with the pass", async () => {
+    supabase.auth.getSession.mockResolvedValue({ data: { session: null } });
+    supabase.auth.signInAnonymously
+      .mockResolvedValueOnce({ error: { code: "captcha_failed", message: "captcha protection: request disallowed" } })
+      .mockResolvedValueOnce({ error: null });
+    render(<GuestJoin />);
+    fireEvent.change(await screen.findByLabelText("Your name"), { target: { value: "Gus" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByText("Join as guest"));
+    await act(() => answerHumanCheck({ failed: true }));
+    expect((await screen.findByRole("alert")).textContent).toBe("The check that you are a person did not finish. Try again.");
+    expect(replace).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Join as guest"));
+    await act(() => answerHumanCheck({ pass: "one" }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/walkthroughs/w-1"));
+    expect(supabase.auth.signInAnonymously).toHaveBeenLastCalledWith({
+      options: { data: { display_name: "Gus", guest: true }, captchaToken: "one" },
+    });
   });
 
   it("explains a link without its secret", async () => {

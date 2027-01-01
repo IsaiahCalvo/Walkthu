@@ -25,6 +25,7 @@ import { confirmsAccountEmail, deleteMobileAccount } from "@/sync/accountDeletio
 import { StoreLegalLinks, openInApp } from "@/components/StoreLegalLinks";
 import { WalkthroughLogo } from "@/components/WalkthroughLogo";
 import { accountExportDoneText, type ExportProgress } from "@walkthrough/shared";
+import { accountsUrl } from "../../../../web/src/vendor/survey-home/kalvoeAccounts";
 import { runDownloadMyData } from "./accountExport";
 import { fonts, radii } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
@@ -354,7 +355,13 @@ export function SettingsTab({
 
               <Text style={styles.sectionLabel}>Account</Text>
               <View style={[styles.well, styles.flush]}>
-                {/* KAL-907: Survey's and the web's row, first, in the same words. */}
+                <AccountRow
+                  label="Passkeys and two-step sign-in"
+                  note="Sign in with your face or finger, and ask for a code after your password."
+                >
+                  <Button label="Manage" onPress={() => void openInApp(accountsUrl("security", { returnTo: mobileAppUrl() }), colors)} />
+                </AccountRow>
+                {/* KAL-907: Survey's and the web's row, in the same words. */}
                 <AccountRow
                   label="Your data"
                   note="One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, your Plot jobs, and account details."

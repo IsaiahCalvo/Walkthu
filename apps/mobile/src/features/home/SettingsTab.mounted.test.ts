@@ -178,3 +178,13 @@ it.each([
   expect(screen.getByText(text)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Download my data" })).toBeTruthy();
 });
+
+it("opens accounts.kalvoe.com for passkeys and two-step sign-in, inside the app (KAL-1086)", () => {
+  render(h(SettingsTab, { session, onClose: vi.fn() }));
+  expect(screen.getByText("Passkeys and two-step sign-in")).toBeTruthy();
+  expect(screen.getByText("Sign in with your face or finger, and ask for a code after your password.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Manage" }));
+  const address = new URL(mocks.open.mock.lastCall![0] as string);
+  expect(address.origin + address.pathname).toBe("https://accounts.kalvoe.com/security");
+  expect(address.href).not.toContain("person");
+});

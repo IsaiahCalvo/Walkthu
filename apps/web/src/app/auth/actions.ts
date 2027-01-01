@@ -19,6 +19,7 @@ import {
   isOAuthProvider,
   requestOrigin,
   safeNextPath,
+  secondStepPage,
 } from "@/lib/auth-redirect";
 import {
   companyDomainFrom,
@@ -28,6 +29,7 @@ import {
   companySignInRequiredMessage,
   sessionNeedsCompanySignIn,
 } from "@/lib/company-sign-in";
+import { humanCheckWanted } from "@/lib/human-check";
 import { termsAcceptance } from "@/lib/legal-info";
 import { askToChangePassword } from "@/lib/password-change";
 import { passwordMeetsRules } from "@/lib/password-rules";
@@ -37,9 +39,10 @@ import {
   SIGN_IN_EMAIL_PAGE_DATA_COOKIE,
 } from "@/lib/sign-in-email-cookie";
 import { createClient } from "@/utils/supabase/server";
+import { wantsHuman } from "@/vendor/survey-home/humanCheck.js";
+import { sessionNeedsSecondStep } from "@/vendor/survey-home/secondStep.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const CAPTCHA_FAILED_MESSAGE = "The security check failed. Complete it again and retry.";
 const INVALID_EMAIL_MESSAGE = "Enter a valid email address.";
 const SIGN_IN_ERROR_MESSAGE = SIGN_IN_INVALID_CREDENTIALS_MESSAGE;
 // Survey's "check your email" words, without naming the address: the reply is
@@ -139,25 +142,28 @@ export async function signInAction(formData: FormData) {
 
   const captcha = captchaOptions(formData);
   let signInFailure: unknown = null;
+  let codeNeeded = false;
   try {
-    const { error } = await withAuthTimeout(
+    const { data, error } = await withAuthTimeout(
       supabase.auth.signInWithPassword({
         email, password, ...(captcha.captchaToken ? { options: captcha } : {}),
       }),
       AUTH_REQUEST_TIMEOUT_MS,
     );
     if (error) signInFailure = error;
+    codeNeeded = sessionNeedsSecondStep(data?.session);
   } catch (thrown) {
     signInFailure = thrown;
   }
 
+  if (wantsHuman(signInFailure)) return humanCheckWanted();
   if (signInFailure) {
     await rememberSignInEmail(email);
-    const message = authErrorCode(signInFailure) === "captcha_failed"
-      ? CAPTCHA_FAILED_MESSAGE
-      : signInErrorMessage(signInFailure);
-    redirect(authPage(message, next));
+    redirect(authPage(signInErrorMessage(signInFailure), next));
   }
+
+  // The card asks for the code, then goes on to the same page (second-step-card.tsx).
+  if (codeNeeded) redirect(secondStepPage(next));
 
   const sessionNeedsCompany = await withAuthTimeout(
     sessionNeedsCompanySignIn(supabase),
@@ -188,6 +194,7 @@ export async function signInWithCompanyAction(formData: FormData) {
       supabase.auth.signInWithSSO({
         domain,
         options: {
+          ...captchaOptions(formData),
           // Without redirectTo Supabase sends everyone to the Site URL, which
           // drops Nightly and preview users on the wrong app.
           redirectTo: desktopReturn(formData) ?? authCallbackUrl(
@@ -204,6 +211,7 @@ export async function signInWithCompanyAction(formData: FormData) {
     failure = error;
   }
 
+  if (wantsHuman(failure)) return humanCheckWanted();
   if (!url) {
     const message = isAuthTimeoutError(failure)
       ? SIGN_IN_TIMEOUT_MESSAGE
@@ -237,7 +245,7 @@ export async function signUpAction(formData: FormData) {
 
   const supabase = await createClient();
 
-  let rejectedCode: unknown;
+  let rejected: unknown;
   try {
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -255,7 +263,7 @@ export async function signUpAction(formData: FormData) {
         },
       },
     });
-    rejectedCode = authErrorCode(error);
+    rejected = error;
     if (data.session) {
       await supabase.auth.signOut({ scope: "local" });
     }
@@ -264,10 +272,8 @@ export async function signUpAction(formData: FormData) {
     // requests so the action cannot be used to enumerate registered emails.
   }
 
-  if (rejectedCode === "captcha_failed") {
-    redirect(authPage(CAPTCHA_FAILED_MESSAGE, next, "create"));
-  }
-  if (rejectedCode === "weak_password") {
+  if (wantsHuman(rejected)) return humanCheckWanted();
+  if (authErrorCode(rejected) === "weak_password") {
     redirect(authPage(PASSWORD_REFUSED_MESSAGE, next, "create"));
   }
   // The email they just typed waits in the sign-in box (a short cookie, never
@@ -308,9 +314,7 @@ export async function resendConfirmationAction(formData: FormData) {
     failure = error;
   }
 
-  if (authErrorCode(failure) === "captcha_failed") {
-    redirect(authPage(CAPTCHA_FAILED_MESSAGE, next));
-  }
+  if (wantsHuman(failure)) return humanCheckWanted();
   // An outage says so; anything else answers the same for every email. "Too
   // soon after the last one" comes only for a real sign-up, so it stays quiet.
   if (
@@ -333,18 +337,16 @@ export async function requestPasswordResetAction(formData: FormData) {
     redirect(authPage(INVALID_EMAIL_MESSAGE, next, "forgot"));
   }
 
-  let rejectedCode: unknown;
+  let rejected: unknown;
   try {
     const result = await sendResetLink(email, requestOrigin(await headers()), captchaOptions(formData));
-    rejectedCode = authErrorCode(result?.error);
+    rejected = result?.error;
   } catch {
     // Same answer whether or not the email has an account, so the form cannot
     // be used to find out who has signed up.
   }
 
-  if (rejectedCode === "captcha_failed") {
-    redirect(authPage(CAPTCHA_FAILED_MESSAGE, next, "forgot"));
-  }
+  if (wantsHuman(rejected)) return humanCheckWanted();
   // Keep the return path in this tab only, out of the reset email.
   redirect(authNotice(RESET_REQUEST_MESSAGE, next));
 }

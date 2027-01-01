@@ -48,6 +48,10 @@ export const metadata: Metadata = {
   },
 };
 
+// A plain form can't run the check that a person is here. Production serves
+// auth-card.tsx, which can.
+const plainForm = (action: (formData: FormData) => Promise<unknown>) => action as (formData: FormData) => Promise<void>;
+
 type AuthPageProps = {
   searchParams: Promise<{
     error?: string;
@@ -116,7 +120,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
         </Link>
 
         {isForgotView ? (
-          <form action={requestPasswordResetAction} className={AUTH_CARD}>
+          <form action={plainForm(requestPasswordResetAction)} className={AUTH_CARD}>
             {nextField}
             <h1 className={AUTH_TITLE}>Reset password</h1>
             <p className={AUTH_SUB}>
@@ -139,7 +143,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             {backToSignIn}
           </form>
         ) : isCompanyView ? (
-          <form action={signInWithCompanyAction} className={AUTH_CARD}>
+          <form action={plainForm(signInWithCompanyAction)} className={AUTH_CARD}>
             {nextField}
             <h1 className={AUTH_TITLE}>Company sign-in</h1>
             <p className={AUTH_SUB}>
@@ -165,7 +169,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
         ) : (
           <div className={AUTH_CARD}>
             {isCreateView ? (
-              <form action={signUpAction}>
+              <form action={plainForm(signUpAction)}>
                 {nextField}
                 <h1 className={AUTH_TITLE}>Create account</h1>
                 <p className={AUTH_SUB}>
@@ -177,7 +181,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               </form>
             ) : (
               <SignInForm
-                action={signInAction}
+                action={plainForm(signInAction)}
                 next={next}
                 typedEmail={typedEmail}
                 serverError={error}

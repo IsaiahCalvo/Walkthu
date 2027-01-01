@@ -8,7 +8,7 @@ import {
   deleteAccountAction,
   updateDisplayNameAction,
 } from "@/app/actions/account-actions";
-import { changePasswordAction, sendOwnPasswordResetAction } from "@/app/actions/password-actions";
+import { changePasswordAction, sendOwnPasswordResetAction, type PasswordActionResult } from "@/app/actions/password-actions";
 import { signOutAction } from "@/app/auth/actions";
 import { AUTH_TEXT_LINK } from "@/components/auth/auth-look";
 import { TURNSTILE_FIELD, turnstileSiteKey } from "@/components/auth/turnstile-widget";
@@ -26,6 +26,7 @@ import { KAL_VOE_SUITE_URL } from "@/lib/legal-info";
 import { HUMAN_CHECK_NEEDED, passwordChangeProblem, type PasswordChangeInput } from "@/lib/password-change";
 import { passwordMeetsRules } from "@/lib/password-rules";
 import { createClient } from "@/utils/supabase/client";
+import { withHumanCheck } from "@/vendor/survey-home/humanCheck.js";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -46,10 +47,12 @@ import {
   SETTINGS_BUTTON_PRIMARY,
   SETTINGS_BUTTON_SM,
   SETTINGS_DANGER_SM,
+  SETTINGS_LINK_SM,
   SettingsSection,
   SettingsSectionHead,
 } from "./settings-row-primitives";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { accountsUrl, usesAccountsPage } from "@/vendor/survey-home/kalvoeAccounts";
 import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 /**
@@ -73,6 +76,15 @@ const SHORT_EXPIRY: Record<GuestLinkExpiry, string> = {
 };
 const NO_PASSWORD: PasswordChangeInput = { currentPassword: "", newPassword: "", confirmPassword: "" };
 const PASSWORD_NOT_SENT = { ok: false, reason: "We couldn’t reach the server. Check your connection and try again." } as const;
+
+/** Sends a password action, and again with a pass when the sign-in server asks whether a person is here (KAL-1086). */
+async function asPerson(token: string | null, send: (pass: string | null) => Promise<PasswordActionResult>): Promise<PasswordActionResult> {
+  const answer = await withHumanCheck<PasswordActionResult>(
+    (pass) => send(pass || null).catch(() => PASSWORD_NOT_SENT),
+    { action: "account", pass: token ?? "" },
+  );
+  return "ok" in answer ? answer : { ok: false, reason: answer.error.message };
+}
 
 /** Survey's .account-form-group input: 8px 10px, 13px, on raised-1. */
 const FORM_INPUT = `w-full rounded-[6px] px-2.5 py-2 text-[13px] pointer-coarse:min-h-[44px] phone:min-h-[44px] ${FIELD}`;
@@ -140,6 +152,7 @@ export function AccountSection({
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
   const billedByApple = useBilledByApple();
   const router = useRouter();
+  const [onAccountsPage] = useState(() => usesAccountsPage());
   // null, or { done, total } while an export runs (Survey's exportProgress).
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
   const [exportNote, setExportNote] = useState<{ kind: "done" | "error"; text: string } | null>(null);
@@ -195,7 +208,7 @@ export function AccountSection({
     startProfileTransition(async () => {
       let emailed = false;
       if (passwordTouched) {
-        const result = await changePasswordAction({ ...password, captchaToken: token }).catch(() => PASSWORD_NOT_SENT);
+        const result = await asPerson(token, (pass) => changePasswordAction({ ...password, captchaToken: pass }));
         setCaptchaKey((key) => key + 1);
         if (!result.ok) {
           setProfileError(result.reason);
@@ -232,7 +245,7 @@ export function AccountSection({
       return;
     }
     startProfileTransition(async () => {
-      const result = await sendOwnPasswordResetAction({ captchaToken: token }).catch(() => PASSWORD_NOT_SENT);
+      const result = await asPerson(token, (pass) => sendOwnPasswordResetAction({ captchaToken: pass }));
       setCaptchaKey((key) => key + 1);
       if (!result.ok) setProfileError(result.reason);
       else setProfileNote(`A password reset link has been sent to ${email}. Check your inbox and follow the link to set a new password.`);
@@ -398,9 +411,23 @@ export function AccountSection({
       {children}
 
       {/* Survey's Account rows: words on the left, the button on the right,
-          Your data first, Delete last, away from the everyday ones. */}
+          Delete last, away from the everyday ones. */}
       <SettingsSection title="Account" labelId="settings-account-heading">
-        <div data-account-data-export="">
+        <PrefRow
+          title="Passkeys and two-step sign-in"
+          description="Sign in with your face or finger, and ask for a code after your password."
+          action
+          rowKey="sign-in-security"
+        >
+          <a
+            href={accountsUrl("security")}
+            {...(onAccountsPage ? {} : { target: "_blank", rel: "noreferrer" })}
+            className={SETTINGS_LINK_SM}
+          >
+            Manage
+          </a>
+        </PrefRow>
+        <div data-account-data-export="" className="mt-[18px]">
           <PrefRow
             title="Your data"
             description={

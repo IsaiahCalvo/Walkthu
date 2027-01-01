@@ -57,6 +57,8 @@ describe("security headers", () => {
       "https://api.onedrive.com",
     ]));
     expect(directives.get("frame-src")).toContain("https://challenges.cloudflare.com");
+    // The check that a person is signing in (vendor/survey-home/humanCheck.js).
+    expect(directives.get("frame-src")).toContain("https://accounts.kalvoe.com");
     expect(directives.get("worker-src")).toEqual(["'self'", "blob:"]);
     for (const name of ["style-src", "img-src", "media-src", "form-action"]) {
       expect(directives.get(name)).toContain("'self'");

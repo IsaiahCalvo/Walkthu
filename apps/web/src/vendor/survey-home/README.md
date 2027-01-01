@@ -27,6 +27,12 @@ follows the same rules as Survey's and Plot's:
   just whether the browser says it is online (KAL-1018).
 - `kalvoeAccounts.js` (Survey `src/utils/`): the one Kal Voe sign-in page,
   accounts.kalvoe.com: who goes there, and the way back (KAL-1057).
+- `secondStep.js` (Survey `src/utils/`): whether a sign-in still waits for the
+  code from the authenticator app (KAL-1086).
+- `passkeyHandOver.js` (Survey `src/utils/`): signing in with a passkey from the
+  desktop and phone apps, through accounts.kalvoe.com (KAL-1086).
+- `humanCheck.js` (Survey `src/utils/`): the check that a person is signing in,
+  run on accounts.kalvoe.com/check when the sign-in server asks (KAL-1086).
 - `quickOfflineAuth.js`, `signedInRequestGuard.js` (Survey `src/utils/`): a
   sign-in that ran out with no internet doesn't hold the app, and no read goes
   out signed out while a sign-in is saved (KAL-1038).

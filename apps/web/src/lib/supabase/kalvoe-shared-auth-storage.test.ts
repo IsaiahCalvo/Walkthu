@@ -2,7 +2,8 @@
 // @vitest-environment-options {"url":"https://walkthru.kalvoe.com/"}
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stringToBase64URL } from "@supabase/ssr";
-import { browserAuthCookies, readSharedAuth, sharedAuthWrites, sharedServerCookies, SHARED_AUTH_KEY, SHARED_ISSUER, usesSharedAuth, watchSharedAccount, ACCOUNT_CHANGE_CONFIRM_MS, readSharedAccount } from "./kalvoe-shared-auth-storage";
+import { browserAuthCookies, readSharedAuth, sharedAuthWrites, sharedServerCookies, SHARED_AUTH_KEY, SHARED_ISSUER, usesSharedAuth, watchSharedAccount, ACCOUNT_CHANGE_CONFIRM_MS, readBrowserAccount, readSharedAccount } from "./kalvoe-shared-auth-storage";
+import { halfSignIn, signIn } from "@/test/sign-ins";
 
 const issuer = `https://${SHARED_ISSUER}`;
 const legacy = "sb-cvamwtpsuvxvjdnotbeg-auth-token";
@@ -214,6 +215,74 @@ describe("watchSharedAccount never reloads for the same account", () => {
       expect(refresh).not.toHaveBeenCalled();
       writeChunks(session("vera", "newer"));
       vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS);
+      expect(refresh).toHaveBeenCalledTimes(1);
+    } finally {
+      stop();
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    }
+  });
+});
+
+// KAL-1086: the accounts page keeps a sign-in in the shared cookie while the
+// person still types the code from their authenticator app.
+describe("a sign-in that waits for its code", () => {
+  const storage = browserAuthCookies(issuer);
+  const keep = (session: unknown) => storage.setAll([{ name: SHARED_AUTH_KEY, value: session ? JSON.stringify(session) : "", options: session ? {} : { maxAge: 0 } }]);
+
+  it("is nobody in the shared cookie, and stays in it", () => {
+    keep(halfSignIn());
+    expect(readSharedAccount(document.cookie)).toEqual({ kind: "signed-out" });
+    expect(readBrowserAccount(issuer)).toEqual({ kind: "signed-out" });
+    storage.getAll();
+    expect(JSON.parse(readSharedAuth(document.cookie)!).refresh_token).toBe("refresh-half");
+    keep(signIn({ aal: "aal2" }));
+    expect(readSharedAccount(document.cookie)).toEqual({ kind: "account", id: "olive" });
+  });
+
+  it("reloads a signed-out page once, when the code is in, and never before", () => {
+    vi.useFakeTimers();
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    keep(null);
+    const refresh = vi.fn();
+    const stop = watchSharedAccount(refresh);
+    const look = () => {
+      window.dispatchEvent(new Event("focus"));
+      vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS * 2);
+    };
+    try {
+      keep(halfSignIn());
+      look();
+      look();
+      expect(refresh).not.toHaveBeenCalled();
+      keep(signIn({ aal: "aal2" }));
+      look();
+      look();
+      expect(refresh).toHaveBeenCalledTimes(1);
+    } finally {
+      stop();
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("reloads a signed-in page once when somebody starts to sign in elsewhere, and the new page stays put", () => {
+    vi.useFakeTimers();
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    keep(signIn({ aal: "aal2" }));
+    const refresh = vi.fn();
+    const look = () => {
+      window.dispatchEvent(new Event("focus"));
+      vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS * 2);
+    };
+    let stop = watchSharedAccount(refresh);
+    try {
+      keep(halfSignIn({ id: "vera" }));
+      look();
+      expect(refresh).toHaveBeenCalledTimes(1);
+      stop();
+      stop = watchSharedAccount(refresh);
+      look();
       expect(refresh).toHaveBeenCalledTimes(1);
     } finally {
       stop();

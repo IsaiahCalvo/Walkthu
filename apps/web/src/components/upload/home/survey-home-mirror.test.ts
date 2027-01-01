@@ -20,7 +20,7 @@ describe("Survey's Home rules", () => {
       "src/home/driveSource.js", "src/home/fileBrowser.css", "src/home/fileBrowser.js", "src/home/fileNameDisplay.js", "src/home/inviteSendSummary.js", "src/home/keptLists.js", "src/home/newImport.css", "src/home/newImport.js", "src/home/paperTemplates.js", "src/home/projectNameRules.js", "src/home/saveToDrive.css", "src/home/saveToDrive.js",
       "src/library/libraryModel.js", "src/library/libraryStore.js", "src/projectAccess/projectAccess.js",
       "src/projectItems/projectActivity.js", "src/projectItems/projectItems.js", "src/projectPhotos/projectPhotos.js", "src/teamPlus/teamCsv.js",
-      "src/utils/browserKeepsNothing.js", "src/utils/dateWords.js", "src/utils/failureWords.js", "src/utils/kalvoeAccounts.js", "src/utils/localDay.js", "src/utils/quickOfflineAuth.js", "src/utils/searchText.js", "src/utils/serverReachable.js",
+      "src/utils/browserKeepsNothing.js", "src/utils/dateWords.js", "src/utils/failureWords.js", "src/utils/humanCheck.js", "src/utils/kalvoeAccounts.js", "src/utils/localDay.js", "src/utils/passkeyHandOver.js", "src/utils/quickOfflineAuth.js", "src/utils/searchText.js", "src/utils/secondStep.js", "src/utils/serverReachable.js",
       "src/utils/signInClock.js", "src/utils/signedInRequestGuard.js", "src/utils/textOfBytes.js", "src/utils/toastShift.js", "src/utils/translatedPage.js", "src/utils/undoWindow.js", "src/utils/userColors.js", "src/utils/webFilterAnswer.js",
     ]);
     for (const file of files) {

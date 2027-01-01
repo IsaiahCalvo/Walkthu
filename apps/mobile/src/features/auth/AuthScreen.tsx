@@ -22,6 +22,7 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 import * as WebBrowser from "expo-web-browser";
 import Svg, { Path, Rect } from "react-native-svg";
+import type { Session } from "@supabase/supabase-js";
 import { StoreLegalLinks } from "@/components/StoreLegalLinks";
 import { supabase } from "@/lib/supabase";
 import { mobileAppUrl } from "@/lib/env";
@@ -30,13 +31,20 @@ import { haptics } from "@/lib/haptics";
 import {
   companyDomainFrom, companySignInErrorMessage, companySignInRequiredFor, companySignInRequiredMessage,
 } from "../../../../web/src/lib/company-sign-in";
+import { PASSKEY_FAILED_MESSAGE, PASSKEY_LOST_MESSAGE } from "../../../../web/src/lib/passkey-sign-in";
+import { enterRecoveryCode, proveSecondStep, secondStepErrorMessage } from "../../../../web/src/lib/second-step-sign-in";
+import { waitingSignIn } from "../../../../web/src/lib/supabase/second-step";
+import { withHumanCheck } from "../../../../web/src/vendor/survey-home/humanCheck.js";
 import { HomeIcon } from "@/components/homeIcons";
+import { SurveyIcon } from "@/components/SurveyIcon";
 import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import {
   askForSignedAnswer, kalvoeSignInStart, MOBILE_OAUTH_PROVIDERS, parseAuthCallback,
   type AuthCallback, type MobileOAuthProvider, type SignedAnswerRequest,
 } from "./oauthCallback";
+import { useHumanCheck } from "./HumanCheck";
+import { passkeysAreOnHere, startPasskey, takePasskey } from "./passkey";
 
 // walkthrough://auth-callback in the installed app, exp://…/--/auth-callback in Expo Go.
 const AUTH_CALLBACK = ExpoLinking.createURL("auth-callback");
@@ -63,7 +71,7 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
   const { colors, theme } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const [pending, setPending] = useState<MobileOAuthProvider | "apple" | "password" | "company" | "finishing" | null>(null);
+  const [pending, setPending] = useState<MobileOAuthProvider | "apple" | "passkey" | "password" | "company" | "finishing" | null>(null);
   const [appleAvailable, setAppleAvailable] = useState(false);
   const appleRequest = useRef(false);
 
@@ -74,6 +82,34 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
       if (active) setAppleAvailable(available);
     }).catch(() => {});
     return () => { active = false; };
+  }, []);
+
+  const [passkeys, setPasskeys] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void passkeysAreOnHere().then((on) => { if (active) setPasskeys(on); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  // The sign-in server can ask whether a person is here (KAL-1086).
+  const [humanCheck, askHuman] = useHumanCheck();
+
+  // A sign-in that still wants the code from the authenticator app (KAL-1086),
+  // whichever way it came. The app itself reads it as signed out.
+  const [waiting, setWaiting] = useState<Session | null>(null);
+  useEffect(() => {
+    let active = true;
+    const look = () => void waitingSignIn(supabase.auth).then((found) => {
+      if (!active) return;
+      setWaiting(found);
+      if (found) setPassword("");
+    }).catch(() => {});
+    look();
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Not inside the call: it holds the sign-in that this reads.
+      if (!session) setTimeout(look, 0);
+    });
+    return () => { active = false; data.subscription.unsubscribe(); };
   }, []);
 
   // The in-app browser and the link listener can both hand back the same code.
@@ -154,7 +190,9 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
         showCompany(true, companySignInRequiredMessage(companyDomainFrom(address)));
         return;
       }
-      const { error } = await supabase.auth.signInWithPassword({ email: address, password });
+      const { error } = await withHumanCheck((pass) => supabase.auth.signInWithPassword({
+        email: address, password, ...(pass ? { options: { captchaToken: pass } } : {}),
+      }), { action: "login", ask: askHuman });
       if (error) fail(error.message);
     } catch {
       fail("Check your connection and try again.");
@@ -172,18 +210,26 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
       return;
     }
     // Android brings one answer twice: from the sheet and as a link.
-    const once = answer.kind === "code" ? answer.code : answer.token;
+    const once = answer.kind === "code" ? answer.code : answer.kind === "signed" ? answer.token : answer.address.split("#")[0]!;
     const running = answers.current.get(once) ?? takeAnswer(answer);
     answers.current.set(once, running);
     return running;
   }
 
-  async function takeAnswer(answer: Extract<AuthCallback, { kind: "code" | "signed" }>): Promise<"older" | void> {
+  async function takeAnswer(answer: Extract<AuthCallback, { kind: "code" | "signed" | "passkey" }>): Promise<"older" | void> {
     setPending("finishing");
     try {
       if (answer.kind === "code") {
         const { error } = await supabase.auth.exchangeCodeForSession(answer.code);
         if (error) fail(error.message);
+        return;
+      }
+      if (answer.kind === "passkey") {
+        const refreshToken = await takePasskey(answer.address, AUTH_CALLBACK).catch(() => "");
+        if (refreshToken === "") return fail(PASSKEY_LOST_MESSAGE);
+        if (!refreshToken) return;
+        const { error } = await supabase.auth.refreshSession({ refresh_token: refreshToken });
+        if (error) fail(PASSKEY_FAILED_MESSAGE);
         return;
       }
       const request = await takeAsked();
@@ -255,6 +301,20 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
     }
   }
 
+  async function signInWithPasskey() {
+    if (pending) return;
+    setPending("passkey");
+    setErrorText("");
+    try {
+      const result = await WebBrowser.openAuthSessionAsync(await startPasskey(AUTH_CALLBACK), AUTH_CALLBACK);
+      if (result.type === "success") await finish(result.url);
+    } catch {
+      fail("Could not open or complete sign-in. Check your connection and try again.");
+    } finally {
+      setPending((current) => current === "passkey" ? null : current);
+    }
+  }
+
   async function signInWith(provider: MobileOAuthProvider | "company", olderWay = false) {
     if (pending) return;
     const domain = provider === "company" ? companyDomainFrom(work) : "";
@@ -266,7 +326,10 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
     setErrorText("");
     try {
       const { data, error } = provider === "company"
-        ? await supabase.auth.signInWithSSO({ domain, options: { redirectTo: AUTH_CALLBACK, skipBrowserRedirect: true } })
+        ? await withHumanCheck((pass) => supabase.auth.signInWithSSO({
+          domain,
+          options: { redirectTo: AUTH_CALLBACK, skipBrowserRedirect: true, ...(pass ? { captchaToken: pass } : {}) },
+        }), { action: "sso", ask: askHuman })
         : await supabase.auth.signInWithOAuth({
           provider,
           options: {
@@ -279,8 +342,8 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
             queryParams: { prompt: "select_account" },
           },
         });
-      if (error || !data?.url) {
-        if (provider === "company") fail(companySignInErrorMessage(error, domain));
+      if (error || !data || !("url" in data) || !data.url) {
+        if (provider === "company") fail(error?.code === "human_check_failed" ? error.message : companySignInErrorMessage(error, domain));
         else fail(error?.message ?? "Sign-in failed. Could not open the sign-in page.");
         return;
       }
@@ -344,6 +407,7 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
           opacity: enter, transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.98, 1] }) }],
         }]}>
           {onClose && wide ? closeButton : null}
+          {waiting ? <SecondStepView email={waiting.user.email ?? ""} /> : <>
           <Text accessibilityRole="header" style={styles.title}>{company ? "Company sign-in" : "Welcome back"}</Text>
           <Text style={styles.lead}>{company ? "Sign in with your company credentials" : `Sign in to your ${SUITE_ACCOUNT_NAME}`}</Text>
           {errorText ? (
@@ -418,6 +482,18 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
                   />
                 </View>
               ) : null}
+              {passkeys ? (
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={pending !== null}
+                  onPress={() => void signInWithPasskey()}
+                  style={({ pressed }) => [styles.provider, pressed && styles.pressed, pending && pending !== "passkey" && styles.dim]}
+                >
+                  <SurveyIcon name="passkey" size={18} color={colors.ink} />
+                  <Text style={styles.providerText}>Sign in with a passkey</Text>
+                  {pending === "passkey" ? <ActivityIndicator color={colors.inkMuted} style={styles.spinner} /> : null}
+                </Pressable>
+              ) : null}
               {MOBILE_OAUTH_PROVIDERS.map(({ provider, label }) => (
                 <Pressable
                   key={provider}
@@ -446,10 +522,118 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
                 <Text style={styles.linkText}>Create an account</Text>
               </Pressable>
           </View>}
+          </>}
         </Animated.View>
       </ScrollView>
       {onClose && !wide ? closeButton : null}
+      {humanCheck}
     </KeyboardAvoidingView>
+  );
+}
+
+/** Survey's SecondStepForm: the code, or the one recovery code for a lost phone. */
+function SecondStepView({ email }: { email: string }) {
+  const { colors, theme } = useTheme();
+  const styles = useStyles();
+  const [lost, setLost] = useState(false);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [errorText, setErrorText] = useState("");
+  const [focused, setFocused] = useState(false);
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  useLayoutGlide(errorText ? "error" : "", useReduceMotion());
+
+  async function send(value: string) {
+    if (busy) return;
+    if (!lost && value.length !== 6) return setErrorText("Enter the 6 numbers from your authenticator app.");
+    if (lost && !value.trim()) return setErrorText("Enter your recovery code.");
+    setErrorText("");
+    setBusy(true);
+    try {
+      // The app opens by itself once the sign-in is whole.
+      await (lost ? enterRecoveryCode : proveSecondStep)(supabase, value);
+    } catch (error) {
+      haptics.error();
+      setErrorText(secondStepErrorMessage(error));
+      setCode("");
+      setBusy(false);
+      setTimeout(() => field.current?.focus(), 0);
+    }
+  }
+
+  // The field stays on while a code is checked, or the keyboard drops and comes back.
+  function change(text: string) {
+    if (busy) return;
+    if (lost) return setCode(text);
+    const digits = text.replace(/\D/g, "").slice(0, 6);
+    setCode(digits);
+    if (digits.length === 6) void send(digits);
+  }
+
+  async function leave() {
+    setBusy(true);
+    const { error } = await supabase.auth.signOut({ scope: "local" }).catch((caught: unknown) => ({ error: caught }));
+    if (error) setErrorText(secondStepErrorMessage(error));
+    setBusy(false);
+  }
+
+  return (
+    <>
+      <Text accessibilityRole="header" style={styles.title}>Enter your code</Text>
+      <Text style={styles.lead}>Two-step sign-in is on for {email}</Text>
+      {errorText ? (
+        <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorBox}>
+          <Text style={styles.error}>{errorText}</Text>
+        </View>
+      ) : null}
+      <View style={styles.form}>
+        <View style={styles.field}>
+          <Text style={styles.label}>{lost ? "Recovery code" : "Code from your authenticator app"}</Text>
+          <TextInput
+            key={lost ? "recovery" : "code"}
+            testID="second-step-code"
+            ref={field}
+            accessibilityLabel={lost ? "Recovery code" : "Code from your authenticator app"}
+            autoFocus
+            autoCapitalize={lost ? "characters" : "none"}
+            autoCorrect={false}
+            autoComplete={lost ? "off" : "one-time-code"}
+            inputMode={lost ? "text" : "numeric"}
+            placeholder={lost ? "XXXXX-XXXXX-XXXXX-XXXXX" : "123456"}
+            placeholderTextColor={colors.inkQuiet}
+            selectionColor={colors.accentTint}
+            cursorColor={colors.ink}
+            keyboardAppearance={theme}
+            value={code}
+            onChangeText={change}
+            returnKeyType="go"
+            onSubmitEditing={() => void send(code)}
+            onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+            style={[styles.input, focused && styles.focused, busy && styles.inputBusy]}
+          />
+        </View>
+        {lost ? <Text style={styles.note}>This turns two-step sign-in off. You can turn it on again with your new phone.</Text> : null}
+        <Pressable accessibilityRole="button" accessibilityLabel="Continue"
+          accessibilityState={{ disabled: busy, busy }}
+          disabled={busy}
+          onPress={() => void send(code)}
+          style={({ pressed }) => [styles.submit, pressed && styles.submitPressed]}>
+          {busy ? <ActivityIndicator size="small" color={colors.onAccent} style={styles.ring} /> : null}
+          <Text style={styles.submitText}>{busy ? "Checking…" : "Continue"}</Text>
+        </Pressable>
+      </View>
+      <View style={[styles.row, styles.secondStepFoot]}>
+        <Pressable accessibilityRole="button" disabled={busy}
+          onPress={() => { setLost(!lost); setCode(""); setErrorText(""); }}
+          style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+          <Text style={styles.linkText}>{lost ? "Use my authenticator app" : "Lost your phone?"}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" disabled={busy} onPress={() => void leave()}
+          style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+          <Text style={styles.linkText}>Use another account</Text>
+        </Pressable>
+      </View>
+    </>
   );
 }
 
@@ -517,6 +701,8 @@ const useStyles = makeStyles((colors) => ({
   },
   link: { minHeight: 44, justifyContent: "center", alignItems: "center" },
   linkText: { fontFamily: fonts.semibold, fontSize: 12.5, color: colors.inkSoft, textDecorationLine: "underline" },
+  note: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18, color: colors.inkMuted },
+  secondStepFoot: { columnGap: 16, borderTopWidth: 1, borderColor: colors.rule, paddingTop: 4, marginTop: 12 },
   muted: { textAlign: "center", fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkMuted },
   // Survey's error box: a soft red fill inside a 45% red line, text-1 words at 12.5.
   errorBox: {

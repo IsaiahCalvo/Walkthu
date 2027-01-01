@@ -1,4 +1,5 @@
 import { createChunks, stringFromBase64URL, type CookieOptions } from "@supabase/ssr";
+import { sessionNeedsSecondStep } from "@/vendor/survey-home/secondStep.js";
 
 export const SHARED_AUTH_KEY = "kv_sb_auth";
 export const SHARED_ISSUER = "cvamwtpsuvxvjdnotbeg.supabase.co";
@@ -63,8 +64,15 @@ export function readSharedAccount(header: string): SharedAccountState {
     const cookies = readCookies(header);
     return names.some((name) => cookies.get(name)) ? { kind: "unreadable" } : { kind: "signed-out" };
   }
+  return accountIn(value);
+}
+
+function accountIn(value: string): SharedAccountState {
   try {
-    const id = JSON.parse(value)?.user?.id;
+    const session = JSON.parse(value);
+    // Still waiting for the code from the authenticator app: nobody is signed in yet.
+    if (sessionNeedsSecondStep(session)) return { kind: "signed-out" };
+    const id = session?.user?.id;
     return typeof id === "string" && id ? { kind: "account", id } : { kind: "unreadable" };
   } catch {
     return { kind: "unreadable" };
@@ -311,13 +319,7 @@ export function readBrowserAuth(url: string) {
 export function readBrowserAccount(url: string): SharedAccountState {
   if (usesSharedAuth(url, window.location.hostname)) return readSharedAccount(document.cookie);
   const value = readBrowserAuth(url);
-  if (!value) return { kind: "signed-out" };
-  try {
-    const id = JSON.parse(value)?.user?.id;
-    return typeof id === "string" && id ? { kind: "account", id } : { kind: "unreadable" };
-  } catch {
-    return { kind: "unreadable" };
-  }
+  return value ? accountIn(value) : { kind: "signed-out" };
 }
 
 export function sharedServerCookies(url: string, host: string, header: string) {

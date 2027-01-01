@@ -21,9 +21,11 @@ import {
   linkButton,
   LinkPasswordForm,
 } from "@/components/link-password-form";
+import { HUMAN_CHECK_FAILED } from "@/lib/human-check";
 import { isLinkPasswordStatus, isMissingFunction, linkPasswordMessage, type LinkPasswordStatus } from "@/lib/link-password";
 import { createClient } from "@/utils/supabase/client";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { wantsHuman, withHumanCheck } from "@/vendor/survey-home/humanCheck.js";
 import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 type Redeemed = { status?: string; walkthrough_id?: string };
@@ -135,9 +137,11 @@ export function GuestJoin() {
       // would replace the account they are already signed in to.
       const known = signedIn ?? Boolean((await supabase.auth.getSession()).data.session);
       if (!known) {
-        const { error: signInError } = await supabase.auth.signInAnonymously({
-          options: { data: { display_name: clean, guest: true } },
-        });
+        const { error: signInError } = await withHumanCheck((pass) => supabase.auth.signInAnonymously({
+          options: { data: { display_name: clean, guest: true }, ...(pass ? { captchaToken: pass } : {}) },
+        }), { action: "guest" });
+        if (wantsHuman(signInError)) throw new Error(HUMAN_CHECK_FAILED);
+        if (signInError?.code === "human_check_failed") throw signInError;
         if (signInError) {
           throw new Error(
             "Guest sign-in is not open right now. Sign in with an account, then open the link again.",

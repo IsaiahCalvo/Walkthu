@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTwoStepOn } from "@/components/auth/second-step-card";
 import { TurnstileWidget } from "@/components/auth/turnstile-widget";
 import type { PasswordChangeInput } from "@/lib/password-change";
 import { MIN_PASSWORD_LENGTH, passwordRules, type PasswordRuleId } from "@/lib/password-rules";
@@ -104,8 +105,10 @@ export function PasswordBlock({
   onSendResetLink: () => void;
 }) {
   const [onAccountsPage] = useState(() => usesAccountsPage());
+  const twoStepOn = useTwoStepOn();
   // On kalvoe.com a password is typed on the one Kal Voe sign-in page and nowhere else (KAL-1057).
-  if (onAccountsPage) {
+  // With two-step sign-in on, that page also asks for the code (KAL-1086).
+  if (onAccountsPage || twoStepOn) {
     return (
       <>
         <hr className="my-3 border-0 border-t border-[var(--border)]" />
@@ -114,6 +117,7 @@ export function PasswordBlock({
           <p className="mb-3 mt-0.5 text-[11px] text-[var(--text-3)]">One password for Survey, Walkthru and Plot.</p>
           <a
             href={accountsUrl("password")}
+            {...(onAccountsPage ? {} : { target: "_blank", rel: "noreferrer" })}
             className="inline-flex cursor-pointer items-center rounded-[4px] py-0.5 text-[12px] font-semibold text-[var(--accent)] underline hover:text-[var(--accent-hover)] pointer-coarse:min-h-[44px]"
           >
             Change password

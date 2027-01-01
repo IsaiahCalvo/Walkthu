@@ -4,6 +4,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 import { updateAccountSettingsAction } from "@/app/actions/account-actions";
+import { HUMAN_CHECK_FAILED, humanCheckWanted } from "@/lib/human-check";
+import { answerHumanCheck } from "@/test/human-check";
+import { signIn } from "@/test/sign-ins";
 import { AccountSection } from "./settings-account-section";
 
 const replace = vi.fn();
@@ -28,7 +31,8 @@ vi.mock("@/app/actions/password-actions", () => ({
 }));
 
 const refreshSession = vi.fn(async () => ({}));
-vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({ auth: { refreshSession } }) }));
+const getSession = vi.fn(async () => ({ data: { session: null as unknown } }));
+vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({ auth: { refreshSession, getSession } }) }));
 
 vi.mock("@/app/auth/actions", () => ({ signOutAction: vi.fn() }));
 
@@ -219,6 +223,51 @@ describe("AccountSection Change password (Survey's block, KAL-1001)", () => {
       "A password reset link has been sent to owner@example.com. Check your inbox and follow the link to set a new password.",
     );
   });
+
+  it("KAL-1086: runs the check when the server asks whether a person is here, and sends again with the pass", async () => {
+    sendOwnPasswordResetAction
+      .mockResolvedValueOnce({ ok: false, reason: HUMAN_CHECK_FAILED, ...humanCheckWanted() })
+      .mockResolvedValueOnce({ ok: true });
+    open();
+    const ask = () => fireEvent.click(screen.getByRole("button", { name: "Forgot your current password? Email me a reset link" }));
+    ask();
+    await act(() => answerHumanCheck({ pass: "one" }));
+    expect((await screen.findByRole("status")).textContent).toMatch(/^A password reset link has been sent/);
+    expect(sendOwnPasswordResetAction.mock.calls).toEqual([[{ captchaToken: null }], [{ captchaToken: "one" }]]);
+    ask();
+    await act(() => answerHumanCheck({ failed: true }));
+    expect((await screen.findByRole("alert")).textContent).toBe("The check that you are a person did not finish. Try again.");
+    expect(sendOwnPasswordResetAction).toHaveBeenCalledTimes(2);
+  });
+});
+
+// KAL-1086: all of it lives on accounts.kalvoe.com, never in Walkthru.
+describe("AccountSection passkeys and two-step sign-in", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    getSession.mockResolvedValue({ data: { session: null } });
+  });
+
+  it("sends the person to the Kal Voe page for them, with Survey's words", () => {
+    render(<AccountSection user={user} />);
+    expect(screen.getByText("Passkeys and two-step sign-in")).toBeTruthy();
+    expect(screen.getByText("Sign in with your face or finger, and ask for a code after your password.")).toBeTruthy();
+    const manage = screen.getByRole("link", { name: "Manage" }) as HTMLAnchorElement;
+    expect(new URL(manage.href).origin + new URL(manage.href).pathname).toBe("https://accounts.kalvoe.com/security");
+    // The desktop app and any address off kalvoe.com keep their own page open.
+    expect(manage.target).toBe("_blank");
+  });
+
+  it("changes the password there too once a code is asked for", async () => {
+    getSession.mockResolvedValue({ data: { session: signIn({ aal: "aal2" }) } });
+    render(<AccountSection user={user} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));
+    const link = (await screen.findByRole("link", { name: "Change password" })) as HTMLAnchorElement;
+    expect(new URL(link.href).pathname).toBe("/password");
+    expect(link.target).toBe("_blank");
+    expect(screen.queryByLabelText("Current password")).toBeNull();
+  });
 });
 
 describe("AccountSection Your data (Survey's Download my data, KAL-907)", () => {
@@ -232,9 +281,9 @@ describe("AccountSection Your data (Survey's Download my data, KAL-907)", () => 
     return Array.from(account.querySelectorAll("[data-pref-row]")).map((row) => row.getAttribute("data-pref-row"));
   }
 
-  it("is the first Account row, with Survey's words, before Sign out and Delete account", () => {
+  it("comes after the ways in, with Survey's words, before Sign out and Delete account", () => {
     render(<AccountSection user={user} exportData={vi.fn()} />);
-    expect(rowTitles()).toEqual(["your-data", "sign-out", "delete-account"]);
+    expect(rowTitles()).toEqual(["sign-in-security", "your-data", "sign-out", "delete-account"]);
     expect(screen.getByText("Your data")).toBeTruthy();
     expect(
       screen.getByText("One ZIP file with your Survey documents, Plot jobs and Walkthru walks, with their marks, photos and audio, and your account details."),

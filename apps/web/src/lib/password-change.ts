@@ -8,7 +8,6 @@ export type PasswordChangeInput = {
 export const PASSWORD_CHANGE_FAILED = "Could not change your password. Try again.";
 export const CURRENT_PASSWORD_WRONG = "Current password is incorrect";
 export const HUMAN_CHECK_NEEDED = "Please complete the security check below, then try again.";
-export const HUMAN_CHECK_FAILED = "The security check failed. Complete it again and retry.";
 
 /** Why these three boxes can't be saved yet, or null. Survey's order and words. */
 export function passwordChangeProblem(input: PasswordChangeInput, meetsRules: (password: string) => boolean): string | null {
@@ -28,6 +27,12 @@ type AuthChangeClient = {
     rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ error: unknown }>;
   };
 };
+
+/** With two-step sign-in on, the server takes off Google or Microsoft only after
+ * the finished sign-in says so (KAL-1086). It decides, so a failure here is its to tell. */
+export async function askToChangeSignIns(supabase: unknown): Promise<void> {
+  try { await (supabase as AuthChangeClient).schema("public").rpc("begin_auth_change", { p_action: "identity" }); } catch { /* the change itself says what is wrong */ }
+}
 
 export async function askToChangePassword(supabase: unknown): Promise<unknown> {
   const { error } = await (supabase as AuthChangeClient).schema("public").rpc("begin_auth_change", { p_action: "password" });

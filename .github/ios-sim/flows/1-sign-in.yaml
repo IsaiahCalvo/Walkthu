@@ -54,6 +54,13 @@ name: 1-sign-in
     timeout: 5000
 - takeScreenshot: 1-light
 - runFlow: parts/sign-in.yaml
+# A second try finds the first one's sign-in, still waiting for its code.
+- extendedWaitUntil:
+    visible: "Welcome back|Use another account"
+    timeout: 30000
+- tapOn:
+    text: "Use another account"
+    optional: true
 - extendedWaitUntil:
     visible: "Welcome back"
     timeout: 30000
@@ -112,10 +119,75 @@ name: 1-sign-in
 - assertVisible: "ios-sim@example.com"
 # The clock is still white with the keyboard up, after the change from Light.
 - takeScreenshot: 1-typed
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: two-step
 - pressKey: Enter
 - inputText: "stand-in"
 - pressKey: Enter
-# iOS asks to keep the password, over the web screens.
+- extendedWaitUntil:
+    notVisible: "Welcome back"
+    timeout: 60000
+# Two-step sign-in is on for this account (KAL-1086): the password alone opens
+# nothing, a wrong code says so, and the right one signs in.
+# iOS puts its "Save Password?" box over the code page a moment after it opens.
+# Maestro sees no words at all while it is up, so Not Now is pressed by its place.
+- extendedWaitUntil:
+    visible: "Enter your code"
+    timeout: 15000
+    optional: true
+- extendedWaitUntil:
+    notVisible: "Enter your code"
+    timeout: 30000
+    optional: true
+- takeScreenshot: 1-save-password
+- runFlow:
+    when:
+      notVisible: "Enter your code"
+    commands:
+      - tapOn:
+          point: "31%,63%"
+- extendedWaitUntil:
+    visible: "Enter your code"
+    timeout: 60000
+- takeScreenshot: 1-code
+# As with the email: a slow Mac can drop a number, and five of six send nothing.
+- repeat:
+    times: 5
+    while:
+      notVisible: "That code isn't right.*"
+    commands:
+      - runFlow:
+          when:
+            notVisible: "Enter your code"
+          commands:
+            - tapOn:
+                point: "31%,63%"
+      - tapOn:
+          id: "second-step-code"
+          optional: true
+      - eraseText: 6
+      - inputText: "000000"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- extendedWaitUntil:
+    visible: "That code isn't right.*"
+    timeout: 30000
+- takeScreenshot: 1-code-wrong
+- repeat:
+    times: 5
+    while:
+      visible: "Enter your code"
+    commands:
+      - tapOn:
+          id: "second-step-code"
+          optional: true
+      - eraseText: 6
+      - inputText: "135790"
+      - waitForAnimationToEnd:
+          timeout: 5000
+# iOS can ask about the password once more, over the web screens.
 - extendedWaitUntil:
     visible: "Pan|Not Now"
     timeout: 60000
@@ -124,7 +196,7 @@ name: 1-sign-in
     text: "Not Now"
     optional: true
 - extendedWaitUntil:
-    notVisible: "Welcome back"
+    notVisible: "Enter your code"
     timeout: 60000
 - takeScreenshot: 1-signed-in
 # Opened again, the app is still signed in and starts at Home.

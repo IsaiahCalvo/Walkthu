@@ -6,6 +6,8 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
+import { halfSignIn, signIn } from "@/test/sign-ins";
+import { sessionNeedsSecondStep } from "@/vendor/survey-home/secondStep.js";
 
 const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 const script = readFileSync(new URL("../../public/boot-frame.js", import.meta.url), "utf8");
@@ -14,6 +16,7 @@ function bootFrame(pathname: string, cookie: string) {
   const attrs: Record<string, string> = {};
   runInNewContext(script, {
     location: { pathname },
+    atob,
     document: {
       cookie,
       documentElement: { setAttribute: (name: string, value: string) => { attrs[name] = value; } },
@@ -52,5 +55,24 @@ describe("the frame paints before the app's code runs (#954)", () => {
     expect(bootFrame("/", "kv_sb_auth=abc; wt_preview_signed_out=1")).toBeNull();
     expect(bootFrame("/login", "kv_sb_auth=abc")).toBeNull();
     expect(bootFrame("/walkthroughs/42/share", "kv_sb_auth=abc")).toBeNull();
+  });
+
+  it("draws no signed-in frame while a sign-in waits for its code (KAL-1086)", () => {
+    const shared = (session: unknown) => {
+      const text = encodeURIComponent(JSON.stringify(session));
+      return `a=1; kv_sb_auth.0=${text.slice(0, 200)}; kv_sb_auth.1=${text.slice(200)}`;
+    };
+    const elsewhere = (session: unknown) => `sb-ref-auth-token=base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`;
+    const agent = signIn();
+    const claims = JSON.parse(Buffer.from(agent.access_token.split(".")[1], "base64url").toString());
+    agent.access_token = `h.${Buffer.from(JSON.stringify({ ...claims, client_id: "c" })).toString("base64url")}.s`;
+    const cases = [halfSignIn(), signIn({ aal: "aal2" }), signIn({ method: "passkey" }), signIn({ twoStep: false }), agent];
+    for (const session of cases) {
+      // The same answer as the rule every other part of the app reads.
+      const drawn = sessionNeedsSecondStep(session) ? null : "shell";
+      expect(bootFrame("/walkthroughs/42", shared(session))).toBe(drawn);
+      expect(bootFrame("/walkthroughs/42", elsewhere(session))).toBe(drawn);
+    }
+    expect(cases.map(sessionNeedsSecondStep)).toEqual([true, false, false, false, false]);
   });
 });

@@ -10,6 +10,7 @@ import { sharedServerCookies } from "@/lib/supabase/kalvoe-shared-auth-storage";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { withCachedGetClaims } from "@/lib/supabase/claims-cache";
 import { withKeyTime } from "@/lib/supabase/key-time";
+import { withCheckedSecondStep } from "@/lib/supabase/second-step";
 
 export const updateSession = async (request: NextRequest) => {
   let supabaseResponse = NextResponse.next({
@@ -48,7 +49,7 @@ export const updateSession = async (request: NextRequest) => {
     },
   );
 
-  withCachedGetClaims(withKeyTime(supabase.auth));
+  withCachedGetClaims(withCheckedSecondStep(withKeyTime(supabase.auth)));
   try {
     await withAuthTimeout(supabase.auth.getClaims(), SESSION_CHECK_TIMEOUT_MS);
   } catch {

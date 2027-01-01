@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { createElement as h, type ReactNode } from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { withSecondStep } from "../../../../web/src/lib/supabase/second-step";
+import { halfSignIn, signIn } from "../../../../web/src/test/sign-ins";
+import { readPasskeyAsk } from "../../../../web/src/vendor/survey-home/passkeyHandOver.js";
 import { AuthScreen } from "./AuthScreen";
 
 // Use the renderer's React and keep network, browser and native controls local.
@@ -13,6 +16,9 @@ vi.mock("react", async () => {
 const fake = vi.hoisted(() => ({
   back: [] as (() => boolean)[],
   password: vi.fn(), sso: vi.fn(), lookup: vi.fn(), open: vi.fn(), authSession: vi.fn(),
+  verify: vi.fn(), recover: vi.fn(), refresh: vi.fn(), signOut: vi.fn(), saved: null as unknown,
+  heard: [] as ((event: string, session: unknown) => void)[],
+  web: null as Record<string, any> | null,
   oauth: vi.fn(), idToken: vi.fn(), code: vi.fn(), disk: new Map<string, string>(), link: null as string | null, links: [] as ((event: { url: string }) => void)[],
 }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: {
@@ -21,11 +27,22 @@ vi.mock("@react-native-async-storage/async-storage", () => ({ default: {
   removeItem: async (key: string) => { fake.disk.delete(key); },
 } }));
 vi.mock("@/lib/supabase", () => ({ supabase: {
-  schema: () => ({ rpc: fake.lookup }),
-  auth: { signInWithPassword: fake.password, signInWithSSO: fake.sso,
-    signInWithOAuth: fake.oauth, signInWithIdToken: fake.idToken, exchangeCodeForSession: fake.code },
+  schema: () => ({ rpc: (name: string, args: { p_code: string }) => name === "use_recovery_code"
+    ? { setHeader: async (_: string, value: string) => fake.recover(args.p_code, value) } : fake.lookup() }),
+  functions: { invoke: vi.fn(async () => ({})) },
+  auth: withSecondStep({ signInWithPassword: fake.password, signInWithSSO: fake.sso,
+    signInWithOAuth: fake.oauth, signInWithIdToken: fake.idToken, exchangeCodeForSession: fake.code,
+    getSession: async () => ({ data: { session: fake.saved }, error: null }),
+    refreshSession: fake.refresh, signOut: fake.signOut, mfa: { challengeAndVerify: fake.verify },
+    onAuthStateChange: (run: (event: string, session: unknown) => void) => {
+      fake.heard.push(run);
+      return { data: { subscription: { unsubscribe: vi.fn() } } };
+    } }),
 } }));
-vi.mock("@/lib/env", () => ({ mobileAppUrl: () => "https://app.example" }));
+vi.mock("@/lib/env", () => ({
+  mobileAppUrl: () => "https://app.example",
+  supabaseEnv: () => ({ url: "https://db.example", publishableKey: "pk" }),
+}));
 vi.mock("expo-web-browser", () => ({
   maybeCompleteAuthSession: vi.fn(), openBrowserAsync: fake.open, openAuthSessionAsync: fake.authSession,
 }));
@@ -35,10 +52,12 @@ vi.mock("expo-crypto", () => {
   let made = 0;
   return {
     randomUUID: () => `one-time-${++made}`,
+    getRandomBytes: (count: number) => globalThis.crypto.getRandomValues(new Uint8Array(count)),
     CryptoDigestAlgorithm: { SHA256: "SHA-256" },
     digestStringAsync: async (_: string, text: string) => `hash-of-${text}`,
   };
 });
+vi.mock("react-native-webview", () => ({ WebView: (props: Record<string, unknown>) => { fake.web = props; return null; } }));
 vi.mock("react-native-svg", () => ({ default: () => null, Path: () => null, Rect: () => null }));
 vi.mock("@/components/StoreLegalLinks", () => ({ StoreLegalLinks: () => null }));
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, left: 0, right: 0, bottom: 0 }) }));
@@ -46,6 +65,8 @@ vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => (
 vi.mock("@/lib/motion", () => ({ useReduceMotion: () => true, useLayoutGlide: () => undefined }));
 vi.mock("@/theme", () => ({}));
 vi.mock("@/components/homeIcons", () => ({ HomeIcon: () => null }));
+vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
+vi.mock("@/lib/haptics", () => ({ haptics: { error: vi.fn() } }));
 function box({ children }: { children: ReactNode }) { return h("div", {}, children); }
 vi.mock("react-native", () => ({
   Animated: { View: box, Value: class { interpolate() { return 1; } setValue() {} } },
@@ -61,8 +82,22 @@ vi.mock("react-native", () => ({
   }) => h("input", { "aria-label": accessibilityLabel, value, type: secureTextEntry ? "password" : "text",
     onChange: (event: { target: HTMLInputElement }) => onChangeText(event.target.value) }),
 }));
+/** The sign-in server saves a sign-in on the phone, and the client tells of it. */
+const save = (session: unknown) => {
+  fake.saved = session;
+  for (const run of fake.heard) run(session ? "SIGNED_IN" : "SIGNED_OUT", session);
+};
 beforeEach(() => {
   vi.clearAllMocks();
+  fake.saved = null;
+  fake.web = null;
+  fake.heard.length = 0;
+  vi.stubGlobal("fetch", async (url: string) => {
+    expect(url).toBe("https://db.example/auth/v1/settings");
+    return Response.json({ passkeys_enabled: true });
+  });
+  fake.refresh.mockResolvedValue({ data: {}, error: null });
+  fake.signOut.mockImplementation(async () => { save(null); return { error: null }; });
   fake.lookup.mockResolvedValue({ data: false });
   fake.disk.clear();
   fake.link = null;
@@ -73,7 +108,7 @@ beforeEach(() => {
   fake.code.mockResolvedValue({ error: null });
   render(h(AuthScreen));
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const tap = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
@@ -201,4 +236,138 @@ it("finishes after Android ended the app on Google's page, and says nothing abou
   await screen.findByText("Continue with Google");
   expect(fake.idToken).toHaveBeenCalledTimes(1);
   expect(screen.queryByText(/did not come back/)).toBeNull();
+});
+
+// KAL-1086
+const codeField = () => screen.findByLabelText("Code from your authenticator app") as Promise<HTMLInputElement>;
+
+it("asks for the code after a right password, and sends it by itself", async () => {
+  fake.password.mockImplementation(async () => { save(halfSignIn()); return { error: null }; });
+  fake.verify.mockResolvedValueOnce({ error: { code: "mfa_verification_failed" } }).mockResolvedValueOnce({ error: null });
+  fill("Email", "olive@example.com");
+  fill("Password", "secret");
+  tap("Sign in");
+  expect((await codeField()).value).toBe("");
+  expect(screen.getByText("Enter your code")).toBeTruthy();
+  expect(screen.getByText("Two-step sign-in is on for olive@example.com")).toBeTruthy();
+  expect(screen.queryByLabelText("Password")).toBeNull();
+  fill("Code from your authenticator app", "12345");
+  expect(fake.verify).not.toHaveBeenCalled();
+  fill("Code from your authenticator app", "123 456");
+  await screen.findByText("That code isn't right. Enter the newest one your app shows.");
+  fill("Code from your authenticator app", "654321");
+  await waitFor(() => expect(fake.verify).toHaveBeenLastCalledWith({ factorId: "phone", code: "654321" }));
+  expect(screen.getByText("Checking…")).toBeTruthy();
+  // The field stays on, so the keyboard does; what is typed meanwhile changes nothing.
+  const sent = fake.verify.mock.calls.length;
+  fill("Code from your authenticator app", "111111");
+  expect((await codeField()).value).toBe("654321");
+  expect(fake.verify).toHaveBeenCalledTimes(sent);
+  save(null);
+  expect((await screen.findByLabelText("Password") as HTMLInputElement).value).toBe("");
+});
+
+it.each([
+  ["Google or Microsoft", () => { fake.code.mockImplementation(async () => { save(halfSignIn()); return { error: null }; }); sheetAnswers(() => "code=one"); tap("Continue with Google"); }],
+  ["a start after the app was closed before the code", () => { cleanup(); fake.saved = halfSignIn(); render(h(AuthScreen)); }],
+])("asks for the code after %s", async (_, act) => {
+  act();
+  expect(await codeField()).toBeTruthy();
+});
+
+it("takes the recovery code for a lost phone as the half sign-in, or lets go of it", async () => {
+  const half = halfSignIn();
+  save(half);
+  await codeField();
+  tap("Lost your phone?");
+  expect(screen.getByText("This turns two-step sign-in off. You can turn it on again with your new phone.")).toBeTruthy();
+  fake.recover.mockResolvedValueOnce({ data: "wait", error: null }).mockResolvedValueOnce({ data: "ok", error: null });
+  fill("Recovery code", "ABCDE-FGHJK-LMNPQ-RSTUV");
+  tap("Continue");
+  await screen.findByText("Too many wrong codes. Try again in an hour.");
+  fill("Recovery code", "ABCDE-FGHJK-LMNPQ-RSTUV");
+  tap("Continue");
+  await waitFor(() => expect(fake.refresh).toHaveBeenCalledWith());
+  expect(fake.recover).toHaveBeenLastCalledWith("ABCDE-FGHJK-LMNPQ-RSTUV", `Bearer ${half.access_token}`);
+  cleanup();
+  render(h(AuthScreen));
+  await codeField();
+  tap("Use another account");
+  expect(await screen.findByLabelText("Password")).toBeTruthy();
+  expect(fake.signOut).toHaveBeenCalledWith({ scope: "local" });
+});
+
+it("signs in with a passkey through the phone's sign-in sheet, once, and says nothing after Cancel", async () => {
+  await screen.findByText("Sign in with a passkey");
+  const page = (address: string) => readPasskeyAsk(new URL(address).hash, (back) => (back === "walkthrough://auth-callback" ? back : ""))!;
+  const answers = (make: (address: string) => string) => fake.authSession.mockImplementation(async (address: string) => {
+    const url = make(address);
+    fake.links.at(-1)!({ url }); // Android gives the screen the link too.
+    return { type: "success", url };
+  });
+  answers((address) => page(address).cancelled());
+  tap("Sign in with a passkey");
+  await waitFor(() => expect(fake.disk.size).toBe(0));
+  await waitFor(() => expect(fake.authSession).toHaveBeenCalledTimes(1));
+  expect(fake.refresh).not.toHaveBeenCalled();
+  expect(screen.queryByText(/failed|did not/)).toBeNull();
+
+  let answer = "";
+  answers((address) => (answer = page(address).finished("one-time-refresh-token")));
+  await waitFor(() => expect((screen.getByRole("button", { name: "Sign in with a passkey" }) as HTMLButtonElement).disabled).toBe(false));
+  tap("Sign in with a passkey");
+  await waitFor(() => expect(fake.refresh).toHaveBeenCalledWith({ refresh_token: "one-time-refresh-token" }));
+  expect(answer).not.toContain("one-time-refresh-token");
+  expect(fake.refresh).toHaveBeenCalledTimes(1);
+  expect(fake.code).not.toHaveBeenCalled();
+  expect(fake.disk.size).toBe(0);
+});
+
+const CHECK = "https://accounts.kalvoe.com/check";
+/** accounts.kalvoe.com/check answers from its web view. */
+const checkSays = (said: object, url = CHECK) =>
+  act(() => fake.web!.onMessage({ nativeEvent: { url, data: JSON.stringify({ kalvoe: "human-check", ...said }) } }));
+const asksForPerson = async ({ options }: { options?: { captchaToken?: string } }) => options?.captchaToken
+  ? { data: { url: "https://sso.example" }, error: null }
+  : { data: null, error: { code: "captcha_failed", message: "captcha protection: request disallowed" } };
+
+it("runs the check that a person is here only when the server asks, and signs in with its pass", async () => {
+  fake.password.mockImplementation(asksForPerson);
+  fill("Email", "person@example.com");
+  fill("Password", "secret");
+  expect(fake.web).toBeNull();
+  tap("Sign in");
+  await waitFor(() => expect(fake.web).not.toBeNull());
+  expect(fake.web!.source.uri).toMatch(/^https:\/\/accounts\.kalvoe\.com\/check\?action=login&theme=/);
+  const mayLoad = (url: string) => fake.web!.onShouldStartLoadWithRequest({ url });
+  expect([CHECK, "https://challenges.cloudflare.com/turnstile", "https://evil.example/"].map(mayLoad)).toEqual([true, true, false]);
+
+  // Only the check's own page is heard. Android gives its address without the page.
+  checkSays({ pass: "forged" }, "https://challenges.cloudflare.com");
+  checkSays({ show: true }, "https://accounts.kalvoe.com");
+  expect(fake.password).toHaveBeenCalledTimes(1);
+  checkSays({ pass: "real" });
+  await waitFor(() => expect(fake.password).toHaveBeenLastCalledWith({
+    email: "person@example.com", password: "secret", options: { captchaToken: "real" },
+  }));
+  expect(screen.queryByText("Cancel")).toBeNull();
+});
+
+it("stops when the person cancels the check, and takes its pass for company sign-in too", async () => {
+  fake.sso.mockImplementation(asksForPerson);
+  fake.authSession.mockResolvedValue({ type: "cancel" });
+  tap("Sign in with company SSO");
+  fill("Work email or company domain", "example.com");
+  tap("Continue with SSO");
+  // The server has asked before, so the check comes first now.
+  fireEvent.click(await screen.findByText("Cancel"));
+  await screen.findByText("The check that you are a person did not finish. Try again.");
+  expect(fake.sso).not.toHaveBeenCalled();
+  tap("Continue with SSO");
+  await screen.findByText("Cancel");
+  checkSays({ pass: "real" });
+  await waitFor(() => expect(fake.authSession).toHaveBeenCalledWith("https://sso.example", "walkthrough://auth-callback"));
+  expect(fake.sso).toHaveBeenCalledWith({ domain: "example.com", options: {
+    redirectTo: "walkthrough://auth-callback", skipBrowserRedirect: true, captchaToken: "real",
+  } });
 });

@@ -1,6 +1,7 @@
 import "react-native-url-polyfill/auto";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient } from "@supabase/supabase-js";
+import { withSecondStep } from "../../../web/src/lib/supabase/second-step";
 import { supabaseEnv } from "./env";
 
 const env = supabaseEnv();
@@ -25,3 +26,7 @@ export const supabase = createClient(env.url, env.publishableKey, {
     flowType: "pkce",
   },
 });
+// A sign-in that still waits for the code from the authenticator app reads as
+// signed out everywhere, at start-up and offline too (KAL-1086). Only
+// AuthScreen sees it, and asks for the code.
+withSecondStep(supabase.auth);

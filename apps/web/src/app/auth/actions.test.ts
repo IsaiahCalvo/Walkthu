@@ -58,6 +58,7 @@ vi.mock("@/utils/supabase/server", () => ({
   createClient: () => createClientMock(),
 }));
 
+import { halfSignIn, signIn } from "@/test/sign-ins";
 import {
   openResetLinkAction,
   requestPasswordResetAction,
@@ -120,6 +121,26 @@ describe("auth actions", () => {
     expect(resetPasswordForEmailMock).toHaveBeenCalledWith("person@example.com", expect.objectContaining({
       captchaToken: "challenge-token",
     }));
+    form.set("company", "acme.example");
+    await captureRedirect(signInWithCompanyAction(form));
+    expect(signInWithSSOMock).toHaveBeenCalledWith(expect.objectContaining({
+      options: expect.objectContaining({ captchaToken: "challenge-token" }),
+    }));
+  });
+
+  it("KAL-1086: hands the question back when the sign-in server asks whether a person is here", async () => {
+    const error = { code: "captcha_failed", message: "captcha protection: request disallowed" };
+    const form = credentials("person@example.com", "Cider-Cloud-62-Mittens!");
+    form.set("company", "acme.example");
+    for (const [mock, action] of [
+      [signInWithPasswordMock, signInAction],
+      [signUpMock, signUpAction],
+      [resetPasswordForEmailMock, requestPasswordResetAction],
+      [signInWithSSOMock, signInWithCompanyAction],
+    ] as const) {
+      mock.mockResolvedValueOnce({ data: { session: null }, error });
+      await expect(action(form)).resolves.toEqual({ error: { code: "captcha_failed", message: "The security check failed. Try again." } });
+    }
   });
 
   it("steers a password sign-in to company sign-in when the company asks for it", async () => {
@@ -141,6 +162,18 @@ describe("auth actions", () => {
     expect(url.searchParams.get("domain")).toBe("acme.com");
     expect(url.searchParams.get("next")).toBe("/invites/abc");
     expect(url.searchParams.get("error")).toContain("acme.com asks you to sign in with your work account");
+  });
+
+  it("goes on to the code when the account asks for one, keeping where the person was going (KAL-1086)", async () => {
+    signInWithPasswordMock.mockResolvedValue({ data: { session: halfSignIn() }, error: null });
+    const form = credentials("person@example.com", "long-enough-1");
+    expect((await captureRedirect(signInAction(form))).url).toBe("/auth?view=code");
+    form.set("next", "/invites/abc");
+    expect((await captureRedirect(signInAction(form))).url).toBe("/auth?view=code&next=%2Finvites%2Fabc");
+    // Nothing is asked as someone who is not in yet.
+    expect(rpcMock).not.toHaveBeenCalledWith("my_sign_in_needs_sso");
+    signInWithPasswordMock.mockResolvedValue({ data: { session: signIn({ twoStep: false }) }, error: null });
+    expect((await captureRedirect(signInAction(form))).url).toBe("/invites/abc");
   });
 
   it("signs out a password session whose company asks for its own sign-in", async () => {
@@ -577,7 +610,7 @@ function credentials(email: string, password: string): FormData {
 }
 
 async function captureRedirect(
-  promise: Promise<never | void>,
+  promise: Promise<unknown>,
 ): Promise<Error & { url: string }> {
   try {
     await promise;

@@ -13,6 +13,16 @@ describe("parseAuthCallback", () => {
     ).toEqual({ kind: "error", message: "User cancelled" });
   });
 
+  it("leaves the passkey page's answer locked, and tells it from a code or a signed answer (KAL-1086)", () => {
+    for (const rest of ["code=locked&state=s", "error=access_denied&state=s"]) {
+      const address = `${MOBILE_AUTH_CALLBACK}?${rest}`;
+      expect(parseAuthCallback(address)).toEqual({ kind: "passkey", address });
+    }
+    expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}?id_token=t&state=s`)).toEqual({ kind: "signed", token: "t", state: "s" });
+    expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}?error=access_denied&error_description=You+cancelled+it.&state=s`))
+      .toEqual({ kind: "error", message: "You cancelled it." });
+  });
+
   it("ignores other links", () => {
     expect(parseAuthCallback("walkthrough://walkthroughs/1")).toBeNull();
     expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}`)).toBeNull();
