@@ -170,6 +170,7 @@ jobs:
               # Maestro losing its own driver is not a test result: one more try.
               grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable|Simulator device failed to open" "$d/out.txt" "$d/debug/maestro.log" || break
             done
+            [ $rc -ne 0 ] && [ -f "$d/out-1.txt" ] && { echo "== $name, first try"; tail -40 "$d/out-1.txt"; }
             echo "== $name: exit $rc"; tail -40 "$d/out.txt"
             xcrun simctl io "$UDID" screenshot "$d/end.png" > /dev/null 2>&1 || true
             if [ $rc -ne 0 ]; then

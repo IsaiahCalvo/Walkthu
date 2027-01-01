@@ -54,6 +54,13 @@ name: 1-sign-in
     timeout: 5000
 - takeScreenshot: 1-light
 - runFlow: parts/sign-in.yaml
+# A second try finds the first one's sign-in, still waiting for its code.
+- extendedWaitUntil:
+    visible: "Welcome back|Use another account"
+    timeout: 30000
+- tapOn:
+    text: "Use another account"
+    optional: true
 - extendedWaitUntil:
     visible: "Welcome back"
     timeout: 30000
@@ -136,14 +143,33 @@ name: 1-sign-in
     visible: "Enter your code"
     timeout: 60000
 - takeScreenshot: 1-code
-- tapOn: "123456"
-- inputText: "000000"
-- extendedWaitUntil:
-    visible: "That code isn't right.*"
-    timeout: 30000
+# As with the email: a slow Mac can drop a number, and five of six send nothing.
+- repeat:
+    times: 5
+    while:
+      notVisible: "That code isn't right.*"
+    commands:
+      - tapOn:
+          id: "second-step-code"
+          optional: true
+      - eraseText: 6
+      - inputText: "000000"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- assertVisible: "That code isn't right.*"
 - takeScreenshot: 1-code-wrong
-- tapOn: "123456"
-- inputText: "135790"
+- repeat:
+    times: 5
+    while:
+      visible: "Enter your code"
+    commands:
+      - tapOn:
+          id: "second-step-code"
+          optional: true
+      - eraseText: 6
+      - inputText: "135790"
+      - waitForAnimationToEnd:
+          timeout: 5000
 - extendedWaitUntil:
     notVisible: "Enter your code"
     timeout: 60000

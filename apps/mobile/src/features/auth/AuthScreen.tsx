@@ -589,6 +589,7 @@ function SecondStepView({ email }: { email: string }) {
           <Text style={styles.label}>{lost ? "Recovery code" : "Code from your authenticator app"}</Text>
           <TextInput
             key={lost ? "recovery" : "code"}
+            testID="second-step-code"
             ref={field}
             accessibilityLabel={lost ? "Recovery code" : "Code from your authenticator app"}
             autoFocus
