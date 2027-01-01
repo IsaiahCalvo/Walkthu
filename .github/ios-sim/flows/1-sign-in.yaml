@@ -131,6 +131,23 @@ name: 1-sign-in
     timeout: 60000
 # Two-step sign-in is on for this account (KAL-1086): the password alone opens
 # nothing, a wrong code says so, and the right one signs in.
+# iOS puts its "Save Password?" box over the code page a moment after it opens.
+# Maestro sees no words at all while it is up, so Not Now is pressed by its place.
+- extendedWaitUntil:
+    visible: "Enter your code"
+    timeout: 15000
+    optional: true
+- extendedWaitUntil:
+    notVisible: "Enter your code"
+    timeout: 30000
+    optional: true
+- takeScreenshot: 1-save-password
+- runFlow:
+    when:
+      notVisible: "Enter your code"
+    commands:
+      - tapOn:
+          point: "31%,63%"
 - extendedWaitUntil:
     visible: "Enter your code"
     timeout: 60000
@@ -141,6 +158,12 @@ name: 1-sign-in
     while:
       notVisible: "That code isn't right.*"
     commands:
+      - runFlow:
+          when:
+            notVisible: "Enter your code"
+          commands:
+            - tapOn:
+                point: "31%,63%"
       - tapOn:
           id: "second-step-code"
           optional: true
@@ -164,7 +187,7 @@ name: 1-sign-in
       - inputText: "135790"
       - waitForAnimationToEnd:
           timeout: 5000
-# iOS asks to keep the password, over the web screens.
+# iOS can ask about the password once more, over the web screens.
 - extendedWaitUntil:
     visible: "Pan|Not Now"
     timeout: 60000

@@ -393,9 +393,7 @@ export function AuthScreen({ onClose }: { onClose?: () => void }) {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       style={[styles.screen, wide && styles.backdrop]}
     >
-      {/* The code starts at the top: an iPhone keeps the place the password was scrolled to, and the title sits above it. */}
       <ScrollView
-        key={waiting ? "code" : "sign-in"}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={[styles.scroll, {
@@ -563,8 +561,7 @@ function SecondStepView({ email }: { email: string }) {
     }
   }
 
-  // The field stays on while a code is checked: turned off it drops the keyboard,
-  // and an iPhone then asks to keep the password over this screen.
+  // The field stays on while a code is checked, or the keyboard drops and comes back.
   function change(text: string) {
     if (busy) return;
     if (lost) return setCode(text);
