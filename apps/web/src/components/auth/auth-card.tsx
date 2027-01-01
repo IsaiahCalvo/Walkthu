@@ -14,9 +14,11 @@ import { Spinner } from "@/components/spinner";
 import { authCallbackUrl, enabledOAuthProviders, OAUTH_PROVIDER_LABELS, type OAuthProvider } from "@/lib/auth-redirect";
 import { addDesktopReturn } from "@/lib/desktop/desktop-app";
 import { askForDesktopPasskey, finishDesktopPasskey, offersPasskey, passkeyErrorMessage } from "@/lib/desktop/desktop-passkey";
+import type { HumanCheckWanted } from "@/lib/human-check";
 import Link from "@/lib/web-runtime/link";
 import { SuiteIcon } from "@/components/ui/suite-icon";
 import { browserKeepsNothing, KEEPS_NOTHING_MESSAGE } from "@/vendor/survey-home/browserKeepsNothing.js";
+import { withHumanCheck } from "@/vendor/survey-home/humanCheck.js";
 import { iconPasskey } from "@/vendor/survey-look/suiteIcons";
 import { formatAuthActionError } from "./auth-action-error";
 import {
@@ -332,7 +334,7 @@ export function AuthForms({
 
   const handleActionSubmit =
     (
-      action: (formData: FormData) => Promise<void>,
+      action: (formData: FormData) => Promise<HumanCheckWanted | void>,
       networkFallback: string,
       serviceFallback: string,
       humanCheck = false,
@@ -360,7 +362,16 @@ export function AuthForms({
         if (action === signInWithOAuthAction || action === signInWithCompanyAction) {
           await addDesktopReturn(formData, authCallbackUrl(window.location.origin, next === "/" ? undefined : next));
         }
-        await action(formData);
+        // The sign-in server can ask whether a person is here; the same form
+        // then goes again with the pass. Google and Microsoft ask for themselves.
+        const answer = action === signInWithOAuthAction ? await action(formData) : await withHumanCheck((pass) => {
+          if (pass) formData.set(TURNSTILE_FIELD, pass);
+          return action(formData);
+        }, { action: view ?? "login", pass: String(formData.get(TURNSTILE_FIELD) ?? "") });
+        if (!answer?.error) return;
+        setSubmitError(answer.error.message);
+        setChallengeAttempt((attempt) => attempt + 1);
+        setBusyWith(null);
       } catch (caught) {
         console.error("[auth] Form action failed:", caught);
         setSubmitError(formatAuthActionError(caught, networkFallback, serviceFallback));

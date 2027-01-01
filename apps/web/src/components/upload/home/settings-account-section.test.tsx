@@ -4,6 +4,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 import { updateAccountSettingsAction } from "@/app/actions/account-actions";
+import { HUMAN_CHECK_FAILED, humanCheckWanted } from "@/lib/human-check";
+import { answerHumanCheck } from "@/test/human-check";
 import { signIn } from "@/test/sign-ins";
 import { AccountSection } from "./settings-account-section";
 
@@ -220,6 +222,22 @@ describe("AccountSection Change password (Survey's block, KAL-1001)", () => {
     expect((await screen.findByRole("status")).textContent).toBe(
       "A password reset link has been sent to owner@example.com. Check your inbox and follow the link to set a new password.",
     );
+  });
+
+  it("KAL-1086: runs the check when the server asks whether a person is here, and sends again with the pass", async () => {
+    sendOwnPasswordResetAction
+      .mockResolvedValueOnce({ ok: false, reason: HUMAN_CHECK_FAILED, ...humanCheckWanted() })
+      .mockResolvedValueOnce({ ok: true });
+    open();
+    const ask = () => fireEvent.click(screen.getByRole("button", { name: "Forgot your current password? Email me a reset link" }));
+    ask();
+    await act(() => answerHumanCheck({ pass: "one" }));
+    expect((await screen.findByRole("status")).textContent).toMatch(/^A password reset link has been sent/);
+    expect(sendOwnPasswordResetAction.mock.calls).toEqual([[{ captchaToken: null }], [{ captchaToken: "one" }]]);
+    ask();
+    await act(() => answerHumanCheck({ failed: true }));
+    expect((await screen.findByRole("alert")).textContent).toBe("The check that you are a person did not finish. Try again.");
+    expect(sendOwnPasswordResetAction).toHaveBeenCalledTimes(2);
   });
 });
 

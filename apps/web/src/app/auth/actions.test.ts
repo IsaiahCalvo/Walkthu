@@ -121,6 +121,26 @@ describe("auth actions", () => {
     expect(resetPasswordForEmailMock).toHaveBeenCalledWith("person@example.com", expect.objectContaining({
       captchaToken: "challenge-token",
     }));
+    form.set("company", "acme.example");
+    await captureRedirect(signInWithCompanyAction(form));
+    expect(signInWithSSOMock).toHaveBeenCalledWith(expect.objectContaining({
+      options: expect.objectContaining({ captchaToken: "challenge-token" }),
+    }));
+  });
+
+  it("KAL-1086: hands the question back when the sign-in server asks whether a person is here", async () => {
+    const error = { code: "captcha_failed", message: "captcha protection: request disallowed" };
+    const form = credentials("person@example.com", "Cider-Cloud-62-Mittens!");
+    form.set("company", "acme.example");
+    for (const [mock, action] of [
+      [signInWithPasswordMock, signInAction],
+      [signUpMock, signUpAction],
+      [resetPasswordForEmailMock, requestPasswordResetAction],
+      [signInWithSSOMock, signInWithCompanyAction],
+    ] as const) {
+      mock.mockResolvedValueOnce({ data: { session: null }, error });
+      await expect(action(form)).resolves.toEqual({ error: { code: "captcha_failed", message: "The security check failed. Try again." } });
+    }
   });
 
   it("steers a password sign-in to company sign-in when the company asks for it", async () => {
@@ -590,7 +610,7 @@ function credentials(email: string, password: string): FormData {
 }
 
 async function captureRedirect(
-  promise: Promise<never | void>,
+  promise: Promise<unknown>,
 ): Promise<Error & { url: string }> {
   try {
     await promise;

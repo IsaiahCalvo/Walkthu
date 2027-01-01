@@ -1819,6 +1819,14 @@ html[data-theme="light"] select {
     scale: 0.98;
   }
 }
+/* The check that a person is signing in (vendor/survey-home/humanCheck.js) draws
+   its own box. Tailwind takes away the margin that centres a dialog. */
+dialog[data-human-check]:modal {
+  margin: auto;
+}
+dialog[data-human-check]::backdrop {
+  background: var(--scrim);
+}
 dialog[data-leaving] {
   animation: wt-dialog-out var(--motion-dialog-exit) var(--ease-in) forwards;
   pointer-events: none;

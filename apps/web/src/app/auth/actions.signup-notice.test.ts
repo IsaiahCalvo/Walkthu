@@ -111,3 +111,13 @@ describe("the confirmation email can be sent again", () => {
     expect(url.searchParams.get("error")).toMatch(/^Could not send the email/);
   });
 });
+
+it("KAL-1086: takes the pass for a new confirmation email, and asks for one when the server wants it", async () => {
+  const refused = { error: { code: "captcha_failed", message: "captcha protection: request disallowed" } };
+  resendMock.mockResolvedValueOnce(refused);
+  await expect(resendConfirmationAction(form("a@example.com"))).resolves.toMatchObject({ error: { code: "captcha_failed" } });
+  const again = form("a@example.com");
+  again.set("cf-turnstile-response", "pass");
+  await redirectOf(resendConfirmationAction(again));
+  expect(resendMock).toHaveBeenLastCalledWith(expect.objectContaining({ options: expect.objectContaining({ captchaToken: "pass" }) }));
+});

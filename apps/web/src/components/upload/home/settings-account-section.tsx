@@ -8,7 +8,7 @@ import {
   deleteAccountAction,
   updateDisplayNameAction,
 } from "@/app/actions/account-actions";
-import { changePasswordAction, sendOwnPasswordResetAction } from "@/app/actions/password-actions";
+import { changePasswordAction, sendOwnPasswordResetAction, type PasswordActionResult } from "@/app/actions/password-actions";
 import { signOutAction } from "@/app/auth/actions";
 import { AUTH_TEXT_LINK } from "@/components/auth/auth-look";
 import { TURNSTILE_FIELD, turnstileSiteKey } from "@/components/auth/turnstile-widget";
@@ -26,6 +26,7 @@ import { KAL_VOE_SUITE_URL } from "@/lib/legal-info";
 import { HUMAN_CHECK_NEEDED, passwordChangeProblem, type PasswordChangeInput } from "@/lib/password-change";
 import { passwordMeetsRules } from "@/lib/password-rules";
 import { createClient } from "@/utils/supabase/client";
+import { withHumanCheck } from "@/vendor/survey-home/humanCheck.js";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -74,6 +75,15 @@ const SHORT_EXPIRY: Record<GuestLinkExpiry, string> = {
 };
 const NO_PASSWORD: PasswordChangeInput = { currentPassword: "", newPassword: "", confirmPassword: "" };
 const PASSWORD_NOT_SENT = { ok: false, reason: "We couldn’t reach the server. Check your connection and try again." } as const;
+
+/** Sends a password action, and again with a pass when the sign-in server asks whether a person is here (KAL-1086). */
+async function asPerson(token: string | null, send: (pass: string | null) => Promise<PasswordActionResult>): Promise<PasswordActionResult> {
+  const answer = await withHumanCheck<PasswordActionResult>(
+    (pass) => send(pass || null).catch(() => PASSWORD_NOT_SENT),
+    { action: "account", pass: token ?? "" },
+  );
+  return "ok" in answer ? answer : { ok: false, reason: answer.error.message };
+}
 
 /** Survey's .account-form-group input: 8px 10px, 13px, on raised-1. */
 const FORM_INPUT = `w-full rounded-[6px] px-2.5 py-2 text-[13px] pointer-coarse:min-h-[44px] phone:min-h-[44px] ${FIELD}`;
@@ -196,7 +206,7 @@ export function AccountSection({
     startProfileTransition(async () => {
       let emailed = false;
       if (passwordTouched) {
-        const result = await changePasswordAction({ ...password, captchaToken: token }).catch(() => PASSWORD_NOT_SENT);
+        const result = await asPerson(token, (pass) => changePasswordAction({ ...password, captchaToken: pass }));
         setCaptchaKey((key) => key + 1);
         if (!result.ok) {
           setProfileError(result.reason);
@@ -233,7 +243,7 @@ export function AccountSection({
       return;
     }
     startProfileTransition(async () => {
-      const result = await sendOwnPasswordResetAction({ captchaToken: token }).catch(() => PASSWORD_NOT_SENT);
+      const result = await asPerson(token, (pass) => sendOwnPasswordResetAction({ captchaToken: pass }));
       setCaptchaKey((key) => key + 1);
       if (!result.ok) setProfileError(result.reason);
       else setProfileNote(`A password reset link has been sent to ${email}. Check your inbox and follow the link to set a new password.`);

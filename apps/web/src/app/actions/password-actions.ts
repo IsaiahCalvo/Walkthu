@@ -6,10 +6,10 @@ import { requireUser } from "@/lib/auth";
 import { requestOrigin } from "@/lib/auth-redirect";
 import { AUTH_REQUEST_TIMEOUT_MS, createTimeoutFetch } from "@/lib/auth-errors";
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { HUMAN_CHECK_FAILED, humanCheckWanted, type HumanCheckWanted } from "@/lib/human-check";
 import {
   askToChangePassword,
   CURRENT_PASSWORD_WRONG,
-  HUMAN_CHECK_FAILED,
   PASSWORD_CHANGE_FAILED,
   passwordChangeProblem,
   type PasswordChangeInput,
@@ -17,8 +17,12 @@ import {
 import { passwordMeetsRules } from "@/lib/password-rules";
 import { sendResetLink } from "@/lib/reset-link";
 import { createClient } from "@/utils/supabase/server";
+import { wantsHuman } from "@/vendor/survey-home/humanCheck.js";
 
-export type PasswordActionResult = { ok: true; emailed?: boolean } | { ok: false; reason: string };
+/** `error` is there when the sign-in server wants the check that a person is asking. */
+export type PasswordActionResult =
+  | { ok: true; emailed?: boolean; error?: undefined }
+  | { ok: false; reason: string; error?: HumanCheckWanted["error"] };
 
 const codeOf = (error: unknown) => (error as { code?: unknown } | null)?.code;
 const captchaOf = (token: unknown) => (typeof token === "string" && token.trim() ? { captchaToken: token.trim() } : {});
@@ -56,13 +60,13 @@ export async function changePasswordAction(
       password: input.currentPassword,
       options: captchaOf(raw?.captchaToken),
     });
+    if (wantsHuman(wrong)) return { ok: false, reason: HUMAN_CHECK_FAILED, ...humanCheckWanted() };
     if (wrong) {
-      const code = codeOf(wrong);
       return {
         ok: false,
-        reason: code === "captcha_failed" ? HUMAN_CHECK_FAILED
-          : code === "invalid_credentials" ? CURRENT_PASSWORD_WRONG
-            : "Could not verify your current password. Try again.",
+        reason: codeOf(wrong) === "invalid_credentials"
+          ? CURRENT_PASSWORD_WRONG
+          : "Could not verify your current password. Try again.",
       };
     }
     await check.auth.signOut({ scope: "local" }).catch(() => undefined);
@@ -113,12 +117,13 @@ export async function sendOwnPasswordResetAction(raw?: { captchaToken?: string |
   if (!user.email) return { ok: false, reason: "No email on file to send a reset link to." };
   try {
     const { error } = await sendResetLink(user.email, requestOrigin(await headers()), captchaOf(raw?.captchaToken));
+    if (wantsHuman(error)) return { ok: false, reason: HUMAN_CHECK_FAILED, ...humanCheckWanted() };
     if (error) {
       return {
         ok: false,
-        reason: codeOf(error) === "captcha_failed" ? HUMAN_CHECK_FAILED
-          : codeOf(error) === "over_email_send_rate_limit" ? "A link was sent a moment ago. Wait a minute, then try again."
-            : "Could not send a reset link. Please try again.",
+        reason: codeOf(error) === "over_email_send_rate_limit"
+          ? "A link was sent a moment ago. Wait a minute, then try again."
+          : "Could not send a reset link. Please try again.",
       };
     }
     return { ok: true };

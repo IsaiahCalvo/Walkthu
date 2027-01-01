@@ -8,7 +8,6 @@ export type PasswordChangeInput = {
 export const PASSWORD_CHANGE_FAILED = "Could not change your password. Try again.";
 export const CURRENT_PASSWORD_WRONG = "Current password is incorrect";
 export const HUMAN_CHECK_NEEDED = "Please complete the security check below, then try again.";
-export const HUMAN_CHECK_FAILED = "The security check failed. Complete it again and retry.";
 
 /** Why these three boxes can't be saved yet, or null. Survey's order and words. */
 export function passwordChangeProblem(input: PasswordChangeInput, meetsRules: (password: string) => boolean): string | null {

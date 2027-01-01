@@ -74,6 +74,18 @@ describe("password actions", () => {
     expect(mocks.updateUser).not.toHaveBeenCalled();
   });
 
+  it("KAL-1086: says when the sign-in server asks whether a person is here", async () => {
+    const error = { code: "captcha_failed", message: "captcha protection: request disallowed" };
+    const asked = { ok: false, reason: "The security check failed. Try again.", error: { code: "captcha_failed" } };
+    mocks.signInWithPassword.mockResolvedValueOnce({ error });
+    await expect(changePasswordAction(input)).resolves.toMatchObject(asked);
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+    mocks.resetPasswordForEmail.mockResolvedValueOnce({ error });
+    await expect(sendOwnPasswordResetAction()).resolves.toMatchObject(asked);
+    await sendOwnPasswordResetAction({ captchaToken: "pass" });
+    expect(mocks.resetPasswordForEmail).toHaveBeenLastCalledWith("owner@example.com", expect.objectContaining({ captchaToken: "pass" }));
+  });
+
   it("stops when the database refuses, as it does for an agent", async () => {
     mocks.rpc.mockResolvedValueOnce({ error: { code: "42501" } });
     await expect(changePasswordAction(input)).resolves.toMatchObject({ ok: false });
