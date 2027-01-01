@@ -563,7 +563,10 @@ function SecondStepView({ email }: { email: string }) {
     }
   }
 
+  // The field stays on while a code is checked: turned off it drops the keyboard,
+  // and an iPhone then asks to keep the password over this screen.
   function change(text: string) {
+    if (busy) return;
     if (lost) return setCode(text);
     const digits = text.replace(/\D/g, "").slice(0, 6);
     setCode(digits);
@@ -599,7 +602,6 @@ function SecondStepView({ email }: { email: string }) {
             autoCorrect={false}
             autoComplete={lost ? "off" : "one-time-code"}
             inputMode={lost ? "text" : "numeric"}
-            editable={!busy}
             placeholder={lost ? "XXXXX-XXXXX-XXXXX-XXXXX" : "123456"}
             placeholderTextColor={colors.inkQuiet}
             selectionColor={colors.accentTint}

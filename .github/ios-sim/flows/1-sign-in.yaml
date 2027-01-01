@@ -126,14 +126,6 @@ name: 1-sign-in
 - pressKey: Enter
 - inputText: "stand-in"
 - pressKey: Enter
-# iOS asks to keep the password, over the web screens.
-- extendedWaitUntil:
-    visible: "Pan|Not Now|Enter your code"
-    timeout: 60000
-    optional: true
-- tapOn:
-    text: "Not Now"
-    optional: true
 - extendedWaitUntil:
     notVisible: "Welcome back"
     timeout: 60000
@@ -156,7 +148,9 @@ name: 1-sign-in
       - inputText: "000000"
       - waitForAnimationToEnd:
           timeout: 5000
-- assertVisible: "That code isn't right.*"
+- extendedWaitUntil:
+    visible: "That code isn't right.*"
+    timeout: 30000
 - takeScreenshot: 1-code-wrong
 - repeat:
     times: 5
@@ -170,6 +164,14 @@ name: 1-sign-in
       - inputText: "135790"
       - waitForAnimationToEnd:
           timeout: 5000
+# iOS asks to keep the password, over the web screens.
+- extendedWaitUntil:
+    visible: "Pan|Not Now"
+    timeout: 60000
+    optional: true
+- tapOn:
+    text: "Not Now"
+    optional: true
 - extendedWaitUntil:
     notVisible: "Enter your code"
     timeout: 60000

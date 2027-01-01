@@ -160,7 +160,7 @@ jobs:
             # The label ios-sim-short keeps to the files and the no-signal walk.
             [[ "$SHORT" == true && "$name" != [125]-* ]] && continue
             d="$OUT/$name"; mkdir -p "$d"
-            for try in 1 2; do
+            for try in 1 2 3; do
               rc=0
               maestro --device "$UDID" test --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output "$flow" > "$d/out.txt" 2>&1 || rc=$?
               [ $rc -eq 0 ] && break

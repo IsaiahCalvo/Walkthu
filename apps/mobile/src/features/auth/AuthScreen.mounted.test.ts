@@ -262,6 +262,11 @@ it("asks for the code after a right password, and sends it by itself", async () 
   fill("Code from your authenticator app", "654321");
   await waitFor(() => expect(fake.verify).toHaveBeenLastCalledWith({ factorId: "phone", code: "654321" }));
   expect(screen.getByText("Checking…")).toBeTruthy();
+  // The field stays on, so the keyboard does; what is typed meanwhile changes nothing.
+  const sent = fake.verify.mock.calls.length;
+  fill("Code from your authenticator app", "111111");
+  expect((await codeField()).value).toBe("654321");
+  expect(fake.verify).toHaveBeenCalledTimes(sent);
   save(null);
   expect((await screen.findByLabelText("Password") as HTMLInputElement).value).toBe("");
 });
