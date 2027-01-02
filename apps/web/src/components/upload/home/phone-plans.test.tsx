@@ -5,15 +5,17 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PHONE_WEB_SHELL_EVENT, PHONE_WEB_SHELL_GLOBAL } from "@walkthrough/shared";
 import type { AccountPlan } from "@/lib/account-plan";
-import type { OrganizationWorkspace } from "@/lib/organizations";
-import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 
 const invoke = vi.fn();
+const company = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/company", async (original) => ({ ...(await original<object>()), getMyCompany: company }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() }) }));
+vi.mock("@/app/actions/account-actions", () => ({ getAccountUsageAction: vi.fn(async () => null) }));
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({ functions: { invoke }, auth: { refreshSession: vi.fn() } }) }));
 
 import { usePhoneStore } from "@/lib/native-shell-store";
 import { planLimitWords, plansPageHidden } from "@/lib/purchase-ui";
-import { ManageAccountSection } from "./settings-manage-account-section";
+import { settingRow, settingsOn, settingsUser } from "@/test/open-settings";
 import { suitePlanLine } from "./use-suite-plan-sync";
 
 type Ask = { type: string; id: string; method: string; args: Record<string, unknown> };
@@ -52,19 +54,11 @@ function enterPhone({ store = true, country = "USA", answers = {} as Record<stri
   };
 }
 
-function settings(accountPlan: AccountPlan = "free", workspace: OrganizationWorkspace | null = null) {
-  return (
-    <ManageAccountSection
-      user={{
-        id: "user-1", email: "owner@example.com", verifiedDeletionEmail: "owner@example.com", displayName: "Owner",
-        preferences: DEFAULT_USER_PREFERENCES, accountPlan, billingPlanId: accountPlan === "pro" ? "pro_50" : "free",
-      }}
-      workspace={workspace}
-    />
-  );
-}
+const settings = (accountPlan: AccountPlan = "free") =>
+  settingsOn("plan", { user: settingsUser({ accountPlan, billingPlanId: accountPlan === "pro" ? "pro_50" : "free" }) });
 
 beforeEach(() => {
+  company.mockResolvedValue(null);
   asked = [];
   held = null;
   outcome = "recorded";
@@ -94,7 +88,7 @@ describe("the plans in Walkthru's iPhone app", () => {
     expect(site.compareDocumentPosition(apple) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(site.className).toBe(apple.className);
     expect(screen.getByRole("radio", { name: /^Walkthru Pro/ }).textContent).toContain("$12/month");
-    expect(screen.queryByText(/Upgrade|Manage Billing/)).toBeNull();
+    expect(screen.queryByText(/Upgrade|Cards and invoices/)).toBeNull();
 
     fireEvent.click(site);
     await waitFor(() => expect(asked.at(-1)).toMatchObject({ method: "open", args: { url: "https://checkout.stripe.com/x" } }));
@@ -116,7 +110,7 @@ describe("the plans in Walkthru's iPhone app", () => {
     enterPhone({ answers: { buy: new Error("This plan isn’t for sale in the App Store right now.") } });
     render(settings());
     fireEvent.click(await screen.findByRole("button", { name: "Subscribe with Apple" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("This plan isn’t for sale in the App Store right now.");
+    expect((await screen.findByText(/for sale in the App Store right now/)).closest("[role=alert]")?.textContent).toContain("This plan isn’t for sale in the App Store right now.");
   });
 
   it("says nothing of our website outside the United States", async () => {
@@ -131,9 +125,11 @@ describe("the plans in Walkthru's iPhone app", () => {
     const { container, unmount } = render(settings("pro"));
     await waitFor(() => expect(asked.some((ask) => ask.method === "info")).toBe(true));
     await waitFor(() => expect(container.querySelector(".phone-plans")).toBeNull());
-    expect(screen.getByTestId("native-plan-status").textContent).toMatch(/^Pro plan/);
+    expect(settingRow("plan-current").textContent).toMatch(/Pro$/);
     unmount();
-    render(settings("pro", { id: "c", name: "Acme", role: "member" } as OrganizationWorkspace));
+    company.mockResolvedValue({ name: "Acme", my_seat_paid: true });
+    render(settings("enterprise"));
+    expect(await screen.findByText("Through Acme, which pays for your seat.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Subscribe/ })).toBeNull();
   });
 
@@ -161,8 +157,8 @@ describe("the plans in Walkthru's iPhone app", () => {
 describe("a plan Apple bills, on the web", () => {
   it("says who bills it and where to change it", () => {
     const plan = { plan: "walkthru", status: "active", currentPeriodEnd: "2027-01-31T12:00:00Z", cancelAt: null };
-    expect(suitePlanLine(plan)).toBe("Pro plan. Renews January 31, 2027.");
-    expect(suitePlanLine({ ...plan, source: "apple" })).toBe("Pro plan. Renews January 31, 2027. Billed by Apple: change or cancel it on your iPhone, in Settings, your name, Subscriptions.");
-    expect(suitePlanLine({ ...plan, source: "apple", status: "past_due" })).not.toMatch(/Manage Billing/);
+    expect(suitePlanLine(plan)).toBe("Renews January 31, 2027.");
+    expect(suitePlanLine({ ...plan, source: "apple" })).toBe("Renews January 31, 2027. Apple bills it: change or cancel it on your iPhone, in Settings, your name, Subscriptions.");
+    expect(suitePlanLine({ ...plan, source: "apple", status: "past_due" })).not.toMatch(/Cards and invoices/);
   });
 });

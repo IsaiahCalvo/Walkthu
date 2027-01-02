@@ -1,21 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Segment, TextInput, Toggle } from "./settings-controls-primitives";
-
-describe("settings switch", () => {
-  it("is a switch the keyboard can reach and that says its state", () => {
-    const onChange = vi.fn();
-    const { rerender } = render(<Toggle checked={false} onChange={onChange} label="Watermark" />);
-    const control = screen.getByRole("switch", { name: "Watermark" });
-    expect(control.getAttribute("aria-checked")).toBe("false");
-    expect(control.tabIndex).toBe(0);
-    fireEvent.click(control);
-    expect(onChange).toHaveBeenCalledWith(true);
-    rerender(<Toggle checked onChange={onChange} label="Watermark" />);
-    expect(screen.getByRole("switch", { name: "Watermark" }).getAttribute("aria-checked")).toBe("true");
-  });
-});
+import { Segment } from "./settings-controls-primitives";
 
 describe("settings pick row", () => {
   it("marks the chosen pick with the selected fill and leaves hover and press to the shared rule", () => {
@@ -92,17 +78,5 @@ describe("settings pick row", () => {
       expect(btn.className).toContain("phone:flex-[1_0_auto]");
       expect(btn.className).not.toContain("phone:whitespace-normal");
     }
-  });
-});
-
-describe("settings fields", () => {
-  it("take the hover tint and a grey focus line, never coral, from classes an inline style can't beat", () => {
-    render(<TextInput value="" onChange={() => undefined} placeholder="Your name" />);
-    const field = screen.getByPlaceholderText("Your name");
-    expect(field.className).toContain("border-[var(--edge)]");
-    expect(field.className).toContain("[&:read-write:hover]:shadow-[inset_0_0_0_100px_var(--state-hover)]");
-    expect(field.className).toContain("[&:read-write:focus]:border-[var(--text-muted)]");
-    expect(field.className).not.toContain("var(--accent)");
-    expect(field.style.border).toBe("");
   });
 });

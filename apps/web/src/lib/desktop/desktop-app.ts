@@ -59,6 +59,9 @@ export type StartedWalk = UploadResult & { waiting?: boolean };
 /** What a new walk belongs to. Kept with a waiting one; else its caller links it. */
 export type NewWalkLinks = { projectId?: string; drive?: DriveSource | null };
 
+/** A walk made available offline. `waiting`: it holds work the server doesn't have yet. */
+export type KeptCopy = { id: string; name: string; bytes: number; waiting: boolean };
+
 export type KeptComments = {
   owner: string;
   comments: AnnotationComment[];
@@ -84,6 +87,8 @@ export const desktopHooks: {
     keep: (walkthroughId: string) => Promise<boolean>;
     /** False: it holds work the server doesn't have yet, so it stays. */
     remove: (walkthroughId: string) => Promise<boolean>;
+    /** The ones here now, newest first, for Settings > Sync. */
+    list: () => Promise<KeptCopy[]>;
   };
   /** The comments of a kept walk (comments-store.ts reads them past the walk's own answers). */
   comments?: {

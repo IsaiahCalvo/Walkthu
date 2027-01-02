@@ -38,7 +38,6 @@ import { DUPLICATE_TOAST } from "./home/use-document-actions";
 import { deleteWalkthroughsInChunks } from "./home/delete-in-chunks";
 import { duplicateWalkthrough, keepInProjects, NOT_IN_PROJECT } from "./home/duplicate-walkthrough";
 import { projectIdsOf } from "./home/documents-bulk";
-import type { OrganizationWorkspace } from "@/lib/organizations";
 import type {
   TemplateRecord,
   WalkthroughListPage,
@@ -93,7 +92,8 @@ import { useOtherAppWork } from "./home/use-other-app-work";
 import { documentIsOpen, forgetProjectUnderDocument } from "./home/project-under-document";
 import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
-import { SettingsView, type SettingsSection } from "./home/settings-view";
+import { settingsSectionFrom, type SettingsSection } from "./home/settings-section-from";
+import { SettingsView } from "./home/settings-view";
 import { DialogExitHost } from "@/components/dialog-presence";
 import { OverWalk, useHomeWindowAsked, type HomeWindow } from "@/components/home-over-walk";
 import { useCheckoutReturn } from "./home/use-checkout-return";
@@ -137,23 +137,6 @@ const homeSurface: CSSProperties = {
   color: "var(--ink)",
 };
 
-function parseSettingsSection(value: string | null | undefined): SettingsSection | null {
-  if (
-    value === "general" ||
-    value === "annotations" ||
-    value === "nodes" ||
-    value === "capture" ||
-    value === "connected" ||
-    value === "subscription" ||
-    value === "company" ||
-    value === "crash-reports" ||
-    value === "privacy"
-  ) {
-    return value;
-  }
-  return null;
-}
-
 function deferStateSync(callback: () => void) {
   let cancelled = false;
   queueMicrotask(() => {
@@ -170,7 +153,6 @@ type HomeTabContentProps = {
   walkthroughs: Walkthrough[];
   initialWalkthroughPageInfo: WalkthroughListPageInfo;
   templates: TemplateRecord[];
-  initialWorkspace: OrganizationWorkspace | null;
   routeProjectId?: string;
 };
 
@@ -190,14 +172,13 @@ function HomeTab({
   walkthroughs,
   initialWalkthroughPageInfo,
   templates,
-  initialWorkspace,
   routeProjectId,
 }: HomeTabContentProps) {
   const [sendTarget, setSendTarget] = useState<{ document: Walkthrough; app: "survey" | "plot" } | null>(null);
   const searchParams = useSearchParams();
   // Asked in a quiet moment, so New / Import opens with its rows in place.
   useOtherAppWork(user.id, false);
-  const [picker, setPicker] = useState<"new" | "storage" | ImportSource | null>(() =>
+  const [picker, setPicker] = useState<"new" | ImportSource | null>(() =>
     routeProjectId || searchParams?.has("project") || searchParams?.has("section")
       ? null : importSource(searchParams?.get("importSource")));
   const [uploading, setUploading] = useState(false);
@@ -215,8 +196,6 @@ function HomeTab({
   >(null);
   // Pages past the first have been read (the list reads them by itself).
   const readPastFirstPageRef = useRef(false);
-  const [workspace, setWorkspace] =
-    useState<OrganizationWorkspace | null>(initialWorkspace);
 
   const [selectMode, setSelectMode] = useState(false);
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
@@ -278,15 +257,15 @@ function HomeTab({
   const [overWalk, setOverWalk] = useState<{ which: HomeWindow; open: boolean } | null>(null);
   useHomeWindowAsked((which) => {
     setOverWalk({ which, open: true });
-    if (which === "storage") setPicker("storage");
-    else setSettingsSection("general");
+    setSettingsSection(which === "services" ? "connected-services" : null);
   });
   if (homeSection === "settings" && overWalk) setOverWalk(null);
-  const settingsOverWalk = homeSection !== "settings" && overWalk?.which === "settings";
+  const settingsOverWalk = homeSection !== "settings" && overWalk !== null;
   const settingsOpen = homeSection === "settings" || (settingsOverWalk && overWalk.open);
-  const [settingsSection, setSettingsSection] = useState<SettingsSection>(() => {
-    return parseSettingsSection(searchParams?.get("tab")) ?? "general";
-  });
+  // The page of Settings somebody asked for. None: it opens on its first, and
+  // on a phone on the list of them.
+  const [settingsSection, setSettingsSection] = useState<SettingsSection | null>(() =>
+    settingsSectionFrom(searchParams?.get("tab")));
   const [hasOpenedTemplates, setHasOpenedTemplates] = useState(
     () => parseHomeSection(searchParams?.get("section")) === "templates",
   );
@@ -294,7 +273,7 @@ function HomeTab({
   useEffect(() => {
     const next = requestedHomeSection;
     const requestedSettingsTab =
-      next === "settings" ? parseSettingsSection(searchParams?.get("tab")) : null;
+      next === "settings" ? settingsSectionFrom(searchParams?.get("tab")) : null;
     return deferStateSync(() => {
       setHomeSection(next);
       if (requestedSettingsTab) setSettingsSection(requestedSettingsTab);
@@ -305,24 +284,19 @@ function HomeTab({
     });
   }, [requestedHomeSection, searchParams]);
 
-  // An open walk's account menu asks for Connected Storage by the address
-  // (?storage=1); the address drops it, so a reload doesn't ask again.
+  // An address from before Connected services moved into Settings (KAL-1088).
   const storageAsked = Boolean(searchParams?.has("storage"));
   useEffect(() => {
     if (!storageAsked) return;
-    return deferStateSync(() => {
-      setPicker("storage");
-      router.replace("/");
-    });
+    return deferStateSync(() => router.replace("/?section=settings&tab=connected-services"));
   }, [router, storageAsked]);
 
-  function selectHomeSection(next: HomeSection) {
+  function selectHomeSection(next: HomeSection, page: SettingsSection | null = null) {
     // Sections switch at once, as Survey's do (KAL-907 round 5: no fade).
     const apply = () => {
       if (next === "templates") setHasOpenedTemplates(true);
-      // Settings always opens on General, as Survey's: a page left days ago
-      // is not the one asked for now. A link that names a page still wins.
-      if (next === "settings") setSettingsSection("general");
+      // A page of Settings left days ago is not the one asked for now.
+      if (next === "settings") setSettingsSection(page);
       if (next !== "home") {
         setSearchQuery("");
       }
@@ -340,31 +314,28 @@ function HomeTab({
     } else {
       params.set("section", next);
     }
-    if (next !== "settings") {
-      params.delete("tab");
-    }
+    if (page) params.set("tab", page);
+    else params.delete("tab");
     const query = params.toString();
     router.replace?.(query ? `/?${query}` : "/", { scroll: false });
   }
 
   function closeSettings() {
     if (homeSection === "settings") selectHomeSection(listSection);
-    else setOverWalk({ which: "settings", open: false });
+    else if (overWalk) setOverWalk({ ...overWalk, open: false });
   }
 
   function openUpgradeSettings() {
-    setSettingsSection("subscription");
+    setSettingsSection("plan");
     setHomeSection("settings");
     setSearchQuery("");
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     params.set("section", "settings");
-    params.set("tab", "subscription");
+    params.set("tab", "plan");
     router.replace?.(`/?${params.toString()}`, { scroll: false });
   }
 
   const mountedRef = useRef(true);
-  const workspaceFetchSeqRef = useRef(0);
-  const workspaceUnreadRef = useRef(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -372,33 +343,6 @@ function HomeTab({
       mountedRef.current = false;
     };
   }, []);
-
-  const refreshWorkspace = useCallback(async () => {
-    const seq = ++workspaceFetchSeqRef.current;
-    workspaceUnreadRef.current = true;
-    try {
-      const response = await fetch("/api/workspace", { cache: "no-store" });
-      if (!response.ok) return;
-      const body = (await response.json()) as
-        | { ok: true; workspace: OrganizationWorkspace | null }
-        | { ok: false; reason?: string };
-      if (mountedRef.current && seq === workspaceFetchSeqRef.current && body.ok) {
-        setWorkspace(body.workspace);
-        workspaceUnreadRef.current = false;
-      }
-    } catch {
-      // Settings can still render account controls without workspace data.
-    }
-  }, []);
-
-  useEffect(() => {
-    void refreshWorkspace();
-  }, [refreshWorkspace]);
-  // The company could not be read when Home opened: Settings asks again, or
-  // Company would be missing from it until the next start.
-  useEffect(() => {
-    if (settingsOpen && workspaceUnreadRef.current) void refreshWorkspace();
-  }, [refreshWorkspace, settingsOpen]);
 
   const trimmedSearchQuery = searchQuery.trim();
   const needsServerSearch =
@@ -1048,7 +992,7 @@ function HomeTab({
         section={shownSection}
         onChange={selectHomeSection}
         user={user}
-        onStorage={() => setPicker("storage")}
+        onServices={() => selectHomeSection("settings", "connected-services")}
         phoneHeaderSlotRef={setPhoneHeaderSlot}
         phoneTitle={shownSection === "projects" || shownSection === "library" ? pageTitle : null}
         templateCount={templates.length}
@@ -1089,9 +1033,8 @@ function HomeTab({
 
       {shownSection === "library" ? <LibraryPanel userId={user.id} phoneHeaderSlot={phoneHeaderSlot} onPhoneTitle={setPageTitle} /> : null}
       {shownSection === "archive" && <ArchivePanel phoneHeaderSlot={phoneHeaderSlot} onRestore={() => router.refresh()} onOpenDocuments={() => selectHomeSection("home")} />}
-      {shownPicker && <OverWalk on={overWalk?.which === "storage"}><NewDocumentPicker
+      {shownPicker && <NewDocumentPicker
         open={picker !== null}
-        storageOnly={shownPicker === "storage"}
         initialSource={importSource(shownPicker)}
         onClose={() => {
           setPicker(null);
@@ -1103,7 +1046,7 @@ function HomeTab({
         }}
         userId={user.id}
         existingNames={visibleWalkthroughs.map(({ name }) => name)}
-      /></OverWalk>}
+      />}
 
       {hasOpenedTemplates ? (
         <div
@@ -1132,16 +1075,14 @@ function HomeTab({
       ) : null}
       {settingsShown ? (
         <OverWalk on={settingsOverWalk}>
-        {/* It stays while it fades (leaving); on a phone Back closes it
-            (components/dialog-presence.tsx). */}
-        <DialogExitHost onBack={settingsOpen ? closeSettings : undefined}>
+        {/* It stays while it fades (leaving); Back is its own, since on a
+            phone it first leaves a page for the list. */}
+        <DialogExitHost>
           <SettingsView
             leaving={!settingsOpen}
             user={user}
-            workspace={workspace}
             section={settingsSection}
-            onSectionChange={setSettingsSection}
-            onWorkspaceChanged={refreshWorkspace}
+            overWalk={settingsOverWalk}
             onClose={closeSettings}
           />
         </DialogExitHost>

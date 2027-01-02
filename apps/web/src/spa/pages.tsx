@@ -228,7 +228,6 @@ export function HomeRoute({
       walkthroughs={state.walkthroughs}
       initialWalkthroughPageInfo={state.initialWalkthroughPageInfo}
       templates={state.templates}
-      initialWorkspace={null}
     />
   );
 }

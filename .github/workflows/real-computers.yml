@@ -1,87 +1,30 @@
-name: Real Mac and Windows check
-
-# Uses the installed app and Edge the way a person with no account
-# does (.github/real-computers/use.mjs), on GitHub's free machines, and opens
-# the exported PDF in the Mac's and Windows' own viewers. It opens the live site
-# signed out, so no account, token or database is used.
-#
-# To run it: add the label `real-computers` to a pull request (take it
-# off and on again to run it once more), or Actions > Run workflow. Nothing runs without
-# the label. The run's artifact holds a picture of every step.
+# TEMPORARY (KAL-1088): this branch's copy takes pictures of Settings. Taken back before merging.
+name: Used by hand
 on:
-  pull_request:
-    types: [labeled]
   workflow_dispatch:
-
 permissions:
   contents: read
-
-concurrency:
-  group: real-computers-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
-defaults:
-  run:
-    working-directory: desktop
-
 jobs:
-  use:
-    name: Used by hand (${{ matrix.os }})
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.label.name == 'real-computers'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-26, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
-      OUT: ${{ github.workspace }}/real-computer
-      CSC_FOR_PULL_REQUEST: "true"
+      NEXT_PUBLIC_SUPABASE_URL: http://signin.test
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
+      NEXT_PUBLIC_SUPABASE_DB_SCHEMA: walkthru
+      NEXT_PUBLIC_RELEASE_CHANNEL: stable
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:4173
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: 22
+          cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: node copy-site.mjs
-      - run: npm run pack
-      - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
-
-      - name: The installed app on a Mac
-        if: runner.os == 'macOS'
+      - run: npm install --no-save --no-audit --no-fund playwright@1.62.1 && npx playwright install --with-deps chromium
+      - name: Pictures
         run: |
-          hdiutil attach out/Walkthru-mac-arm64.dmg -nobrowse -readonly -mountpoint /tmp/dmg
-          cp -R /tmp/dmg/Walkthru.app /tmp/
-          node ../.github/real-computers/use.mjs app /tmp/Walkthru.app/Contents/MacOS/Walkthru
-
-      - name: The exported PDF in the Mac's own viewer
-        if: always() && runner.os == 'macOS'
-        run: |
-          mkdir -p "$OUT/viewer"
-          for f in "$OUT"/app/*.pdf; do qlmanage -t -s 1600 -o "$OUT/viewer" "$f" 2>&1 | tail -1; done
-
-      - name: The installed app on Windows
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Start-Process -Wait -FilePath out/Walkthru-windows.exe -ArgumentList '/S'
-          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Depth 2 -Filter Walkthru.exe | Select-Object -First 1
-          node ../.github/real-computers/use.mjs app $app.FullName
-
-      - name: Edge
-        if: always() && runner.os == 'Windows'
-        run: node ../.github/real-computers/use.mjs edge
-
-      - name: The exported PDF in Windows' own viewer
-        if: always() && runner.os == 'Windows'
-        shell: powershell
-        run: ../.github/real-computers/windows-pdf.ps1
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: real-computer-${{ runner.os }}
-          path: real-computer
-          retention-days: 7
+          (cd apps/web && npx vite --host 127.0.0.1 --port 4173 --strictPort > /tmp/vite.log 2>&1 &)
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:4173/zz-shots.html && break; sleep 1; done
+          cp .github/zz-shots/shots.mjs ./zz-shots.mjs
+          node zz-shots.mjs || { tail -40 /tmp/vite.log; exit 1; }

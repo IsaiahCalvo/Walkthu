@@ -35,6 +35,8 @@ const names = {
   touchDraw: "touchDraw", pencilOnly: "pencilOnly",
   // Sign in with a passkey (KAL-1086).
   passkey: "passkey",
+  // Settings' sections (KAL-1088).
+  account: "account", shieldCheck: "shieldCheck", bell: "bell", creditCard: "creditCard", plug: "plug", company: "company", help: "help",
 };
 
 const survey = resolve(process.argv[2] || "../Survey", "src/Icons.jsx");
@@ -43,8 +45,8 @@ const bundle = await build({
   define: { "process.env.NODE_ENV": '"production"' }, loader: { ".svg": "dataurl" },
 });
 const { default: icon } = await import("data:text/javascript;base64," + Buffer.from(bundle.outputFiles[0].contents).toString("base64"));
-const toolbar = await readFile(new URL("../apps/web/src/components/viewer/viewer-toolbar.tsx", import.meta.url), "utf8");
-const node = toolbar.match(/case "record-node":\s*return \(\s*(<svg[\s\S]*?<\/svg>)/)?.[1];
+const nodeTool = await readFile(new URL("../apps/web/src/components/ui/node-tool-icon.tsx", import.meta.url), "utf8");
+const node = nodeTool.match(/<svg[\s\S]*?<\/svg>/)?.[0].replace(" className={className}", "");
 if (!node) throw new Error("Walkthru's Node tool has changed");
 
 async function source(name) {

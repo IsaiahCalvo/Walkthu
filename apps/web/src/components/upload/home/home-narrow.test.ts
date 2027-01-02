@@ -19,8 +19,9 @@ describe("Home in a third of an iPad's screen", () => {
   });
 
   it("fills a narrow window with Settings, as Survey does", () => {
-    expect(source("../../../app/globals.css")).toMatch(/\(max-width: 639px\) \{\s*\[role="dialog"\]\[aria-labelledby="settings-dialog-title"\] \{\s*height: 100dvh;/);
-    expect(source("settings-view.tsx")).toContain("compact:w-full compact:rounded-none compact:border-0");
+    const css = source("../../../vendor/survey-home/settingsWindow.css");
+    expect(css).toMatch(/@media \(max-width: 640px\)[^{]*\{[\s\S]*?\.kvset-scrim \{ padding: 0; \}/);
+    expect(source("settings-view.tsx")).toContain("kvset-scrim");
   });
 
   it("stacks Document access by the window's width, not only on a phone", () => {

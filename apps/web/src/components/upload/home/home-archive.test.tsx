@@ -36,7 +36,8 @@ it("filters Archive by document name and distinguishes an empty search", async (
 it("uses Document name and active documents in the relevant UI copy", () => {
   const paths = [
     "./rename-walkthrough-dialog.tsx",
-    "./settings-account-section.tsx",
+    "./settings-account-page.tsx",
+    "./settings-plan-page.tsx",
     "./settings-plan-picker-model.ts",
     "../../../app/actions/walkthrough-upload-actions.ts",
     "../../../app/actions/walkthrough-duplicate-actions.ts",

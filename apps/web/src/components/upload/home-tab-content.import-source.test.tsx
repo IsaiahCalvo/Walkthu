@@ -40,7 +40,7 @@ function open(source: string) {
     user={{ id: "me", email: null, verifiedDeletionEmail: null, displayName: null,
       preferences: DEFAULT_USER_PREFERENCES, accountPlan: "free", billingPlanId: "free" }}
     walkthroughs={[]} initialWalkthroughPageInfo={{ hasNextPage: false, nextCursor: null }}
-    templates={[]} initialWorkspace={null} />);
+    templates={[]} />);
 }
 
 beforeEach(() => {

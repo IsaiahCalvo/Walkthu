@@ -105,7 +105,7 @@ function home() {
     user={{ id: "me", email: null, verifiedDeletionEmail: null, displayName: null,
       preferences: DEFAULT_USER_PREFERENCES, accountPlan: "free", billingPlanId: "free" }}
     walkthroughs={[]} initialWalkthroughPageInfo={{ hasNextPage: false, nextCursor: null }}
-    templates={[]} initialWorkspace={null} />);
+    templates={[]} />);
 }
 
 it.each(["Cancel", "Delete"])("keeps Home’s named delete confirmation and honors %s", async choice => {

@@ -915,7 +915,8 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
  *   --focus) come from the palette at the top of this file; the values after
  *   the comma here only cover the time before that palette defines them.
  * - data-plain-states opts out: full-screen backdrops, colour swatches, and
- *   things on the plan.
+ *   things on the plan. So does everything in Settings (.kvset), whose own
+ *   shared file paints its states.
  */
 :root {
   /* 3.5% white lifts each dark grey one step: ground to panel, panel to
@@ -1140,7 +1141,7 @@ html[data-focus-ring="keyboard"]
     [role="switch"],
     summary,
     [data-state-control]
-  ):where(:not(:disabled, [aria-disabled="true"], [data-plain-states])) {
+  ):where(:not(:disabled, [aria-disabled="true"], [data-plain-states], .kvset *)) {
   --state-fill-hover: var(--state-hover);
   --state-fill-press: var(--state-pressed);
 }
@@ -1262,7 +1263,7 @@ html[data-focus-ring="keyboard"]
       summary,
       [data-state-control]
     ):where(
-      :not(:disabled, [aria-disabled="true"], [data-plain-states], [class*="hover:bg-"])
+      :not(:disabled, [aria-disabled="true"], [data-plain-states], .kvset *, [class*="hover:bg-"])
     ):hover {
     box-shadow:
       inset 0 0 0 999px var(--state-fill-hover),
@@ -1289,7 +1290,7 @@ html[data-focus-ring="keyboard"]
     summary,
     [data-state-control]
   ):where(
-    :not(:disabled, [aria-disabled="true"], [data-plain-states], [class*="active:bg-"])
+    :not(:disabled, [aria-disabled="true"], [data-plain-states], .kvset *, [class*="active:bg-"])
   ):active {
   transition-duration: 0s;
   box-shadow:
@@ -1877,8 +1878,7 @@ dialog[data-leaving]::backdrop {
   animation-name: wt-menu-out-up;
 }
 
-/* A content surface swap (lib/surface-swap.ts): Home's sections, Settings'
-   sections. Only the surface named for this swap fades, old out and new in
+/* A content surface swap (lib/surface-swap.ts): Home's sections. Only the surface named for this swap fades, old out and new in
    over the same bounds, on the panel time; the rest of the page changes at
    once, as it would without a transition. */
 @keyframes wt-surface-in {
@@ -1902,8 +1902,7 @@ html[data-surface-swap]::view-transition-new(root) {
 html[data-surface-swap]::view-transition-group(root) {
   animation: none;
 }
-html[data-surface-swap="home"] [data-surface="home"][data-surface-current],
-html[data-surface-swap="settings"] [data-surface="settings"][data-surface-current] {
+html[data-surface-swap="home"] [data-surface="home"][data-surface-current] {
   view-transition-name: wt-surface;
 }
 html[data-surface-swap]::view-transition-group(wt-surface) {
@@ -2124,14 +2123,6 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   animation: wt-dialog-out var(--motion-dialog-exit) var(--ease-in) forwards;
 }
 
-/* Settings (components/upload/home/settings-view.tsx, Home's), to Survey's
-   AccountSettings.css. Written here, by the names Settings already carries,
-   while Home is another thread's (KAL-945); move it into settings-view.tsx
-   when Home is free.
-   Desk: Survey's height, min(760px, 90vh). */
-[role="dialog"][aria-labelledby="settings-dialog-title"] {
-  height: min(760px, 90vh);
-}
 /* The open left panel's room, written on the boxes that use it and on nothing
    inside them (components/viewer/left-panel-room.ts). */
 @property --left-panel-width {
@@ -2140,27 +2131,6 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   initial-value: 0px;
 }
 
-/* Phone and narrow window: the full-screen page clears the notch and the home bar itself, its
-   24px close gets a 44px pad for a finger, and the sections are Survey's
-   48px strip under a hairline: every name on one line, the strip scrolling
-   sideways when they don't fit (Survey under 640px) and fading at an edge that
-   has more past it, the chosen one filled with a 2px accent underline. */
-@property --settings-tabs-fade-start {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --settings-tabs-fade-end {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@keyframes wt-settings-tabs-fade {
-  0% { --settings-tabs-fade-start: 0px; --settings-tabs-fade-end: 64px; }
-  8% { --settings-tabs-fade-start: 64px; }
-  92% { --settings-tabs-fade-end: 64px; }
-  100% { --settings-tabs-fade-start: 64px; --settings-tabs-fade-end: 0px; }
-}
 @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   /* A window stands clear of the clock, the camera and the home bar, and
      scrolls when it is taller than that. Export PDF is a sheet and keeps
@@ -2177,76 +2147,6 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
     max-height: calc(100dvh - 16px - var(--app-safe-top) - var(--app-safe-bottom));
   }
 }
-/* Settings, on a phone and in a window as narrow as an iPad's half or third of
-   the screen (Survey at 768px): it fills the window. */
-@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5), (max-width: 639px) {
-  [role="dialog"][aria-labelledby="settings-dialog-title"] {
-    height: 100dvh;
-  }
-  [aria-labelledby="settings-dialog-title"] > header {
-    padding-top: calc(14px + env(safe-area-inset-top, 0px));
-    padding-bottom: 14px;
-  }
-  [aria-labelledby="settings-dialog-title"] [data-surface="settings"] {
-    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-  }
-  /* Held sideways, the words and the X keep clear of the phone's camera. */
-  [aria-labelledby="settings-dialog-title"] > header {
-    padding-left: max(18px, var(--app-safe-left));
-    padding-right: max(18px, var(--app-safe-right));
-  }
-  aside[aria-label="Settings navigation"] {
-    padding-left: var(--app-safe-left);
-    padding-right: var(--app-safe-right);
-  }
-  [aria-labelledby="settings-dialog-title"] [data-surface="settings"] {
-    padding-left: max(24px, var(--app-safe-left));
-    padding-right: max(24px, var(--app-safe-right));
-  }
-  button[aria-label="Close settings"] {
-    position: relative;
-  }
-  button[aria-label="Close settings"]::after {
-    content: "";
-    position: absolute;
-    inset: -10px;
-  }
-  aside[aria-label="Settings navigation"] > div {
-    display: flex;
-    align-items: stretch;
-    gap: 0;
-    height: 48px;
-    padding: 0;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
-  }
-  @supports (animation-timeline: scroll()) {
-    aside[aria-label="Settings navigation"] > div {
-      mask-image: linear-gradient(to right, transparent 0, #000 var(--settings-tabs-fade-start), #000 calc(100% - var(--settings-tabs-fade-end)), transparent 100%);
-      animation: wt-settings-tabs-fade linear both;
-      animation-timeline: scroll(self inline);
-    }
-  }
-  aside[aria-label="Settings navigation"] > div > button {
-    flex: 1 0 auto;
-    min-height: 0;
-    height: 48px;
-    justify-content: center;
-    padding: 0 12px;
-    border-radius: 0;
-    background: transparent;
-    text-align: center;
-    white-space: nowrap;
-  }
-  aside[aria-label="Settings navigation"] > div > button[aria-current="page"] {
-    background: var(--surface-3);
-    color: var(--text-primary);
-    box-shadow: inset 0 -2px var(--accent);
-  }
-}
-
 /* The Properties panel (components/viewer/properties-panel), Survey's
    SelectionPropertiesPanel.css: the card slides 8px in from the right as it
    fades in on the panel time and leaves faster, on the ease-in curve; the

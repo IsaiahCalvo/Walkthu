@@ -34,6 +34,9 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
+/** The choices now, for a word outside React (Settings' search). */
+export const readDrawInputSettings = (): Readonly<Settings> => read();
+
 export function useDrawInputSettings() {
   return useSyncExternalStore(subscribe, read, () => defaults);
 }

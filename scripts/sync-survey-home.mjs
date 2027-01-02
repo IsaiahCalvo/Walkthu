@@ -6,7 +6,11 @@
 // look (src/home/newImport.js and .css, KAL-1067), the save window (src/home/saveToDrive.js
 // and .css, KAL-1073), the file window, what feeds it and the lists kept on the
 // device (src/home/fileBrowser.js and .css, driveSource.js, keptLists.js,
-// KAL-1082), the ruled, graph and music papers
+// KAL-1082), Settings: its sections and settings, the search over them, the
+// window and its look, and the words and reads of Sign-in and security,
+// Connected services and Sync (src/home/settingsSections.js, settingsSearch.js,
+// settingsWindow.js and .css, settingsSecurity.js, settingsConnected.js,
+// settingsSync.js, KAL-1088), the ruled, graph and music papers
 // (src/home/paperTemplates.js, KAL-1001), the words for something that failed
 // (src/utils/failureWords.js, KAL-1003), whether the server answers
 // (src/utils/serverReachable.js), a web filter that answers in its place
@@ -38,7 +42,7 @@ import { fileURLToPath } from "node:url";
 export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-home");
 /** Survey files copied in flat. Each must import nothing but a package both apps have, so the copy runs as it is. */
-const FLAT_FILES = ["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/driveSource.js", "src/home/fileBrowser.css", "src/home/fileBrowser.js", "src/home/fileNameDisplay.js", "src/home/keptLists.js", "src/home/newImport.css", "src/home/newImport.js", "src/home/paperTemplates.js", "src/home/saveToDrive.css", "src/home/saveToDrive.js", "src/utils/browserKeepsNothing.js", "src/utils/failureWords.js", "src/utils/humanCheck.js", "src/utils/kalvoeAccounts.js", "src/utils/passkeyHandOver.js", "src/utils/quickOfflineAuth.js", "src/utils/secondStep.js", "src/utils/serverReachable.js", "src/utils/signInClock.js", "src/utils/signedInRequestGuard.js", "src/utils/textOfBytes.js", "src/utils/toastShift.js", "src/utils/translatedPage.js", "src/utils/undoWindow.js", "src/utils/userColors.js", "src/utils/webFilterAnswer.js"];
+const FLAT_FILES = ["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/driveSource.js", "src/home/fileBrowser.css", "src/home/fileBrowser.js", "src/home/fileNameDisplay.js", "src/home/keptLists.js", "src/home/newImport.css", "src/home/newImport.js", "src/home/paperTemplates.js", "src/home/saveToDrive.css", "src/home/saveToDrive.js", "src/home/settingsConnected.js", "src/home/settingsSearch.js", "src/home/settingsSections.js", "src/home/settingsSecurity.js", "src/home/settingsSync.js", "src/home/settingsWindow.css", "src/home/settingsWindow.js", "src/utils/browserKeepsNothing.js", "src/utils/failureWords.js", "src/utils/humanCheck.js", "src/utils/kalvoeAccounts.js", "src/utils/passkeyHandOver.js", "src/utils/quickOfflineAuth.js", "src/utils/secondStep.js", "src/utils/serverReachable.js", "src/utils/signInClock.js", "src/utils/signedInRequestGuard.js", "src/utils/textOfBytes.js", "src/utils/toastShift.js", "src/utils/translatedPage.js", "src/utils/undoWindow.js", "src/utils/userColors.js", "src/utils/webFilterAnswer.js"];
 /** Survey files that import each other. They keep Survey's own folders, so those imports still point at one another. */
 const TREE_FILES = ["src/home/accessRows.js", "src/home/inviteSendSummary.js", "src/home/projectNameRules.js", "src/library/libraryModel.js", "src/library/libraryStore.js", "src/projectAccess/projectAccess.js", "src/projectItems/projectActivity.js", "src/projectItems/projectItems.js", "src/projectPhotos/projectPhotos.js", "src/teamPlus/teamCsv.js", "src/utils/dateWords.js", "src/utils/localDay.js", "src/utils/searchText.js"];
 const SHARED_PACKAGES = ["@supabase/auth-js"];

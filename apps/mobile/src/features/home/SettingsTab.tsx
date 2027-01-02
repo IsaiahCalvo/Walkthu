@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { ExternalLink, X } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
@@ -7,14 +7,15 @@ import type { Session } from "@supabase/supabase-js";
 import { useScreenTop } from "@/components/screenTop";
 import { supabase } from "@/lib/supabase";
 import { mobileAppUrl } from "@/lib/env";
-import { connectedServices, linkedProviders, settingsLink, webSettings, type WebSettingsTab } from "./settingsLinks";
+import { linkedProviders, settingsLink, settingsSections, signInWays, type SettingsPage } from "./settingsLinks";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
 import { confirmSignOut } from "@/features/auth/accountActions";
 import { settingsSyncMessage } from "@/features/dashboard/dashboardRefresh";
 import { syncOutbox } from "@/sync/syncQueue";
 import { Button, SheetModal } from "@/components/ui";
 import { TextField } from "@/components/TextField";
-import { Avatar } from "@/components/home";
+import { Avatar, HELP_TEXT } from "@/components/home";
+import { SurveyIcon } from "@/components/SurveyIcon";
 import { accountDisplayName, accountInitials } from "@/components/avatar";
 import { notice } from "@/components/dialogStore";
 import { DIALOG_SCALE, EASE_IN, EASE_OUT, MOTION_MS, PRESS_SCALE, useLayoutGlide, useReduceMotion } from "@/lib/motion";
@@ -41,13 +42,15 @@ function providerName(session: Session) {
 }
 
 /**
- * Survey's phone Settings (AccountSettings.css): a full-screen page on the
- * panel colour, opened from the avatar's menu. A header with "Settings" and an
- * X, a 48px strip of the suite's sections, and the chosen section below with
- * ground wells. It opens as Survey's dialogs do, fading and growing from 98%
- * over 150ms, and leaves over 120ms; Home stays mounted underneath. The X,
- * Android Back, the screen reader's escape and a pull down on the header past
- * 82pt close it.
+ * Settings while the phone has no connection (the web screens have the whole
+ * of it): the suite's twelve sections in the suite's words and order
+ * (KAL-1088). A phone lists them all on one screen and a tap opens one; a
+ * tablet keeps the list down the left. What this device can do by itself is
+ * here; the rest is a button that opens the same page on the web. It opens as
+ * Survey's dialogs do, fading and growing from 98% over 150ms, and leaves over
+ * 120ms; Home stays mounted underneath. The X, the screen reader's escape and
+ * a pull down on the header past 82pt close it; Android Back leaves a page
+ * first.
  */
 export function SettingsTab({
   session,
@@ -66,9 +69,16 @@ export function SettingsTab({
   const insets = useSafeAreaInsets();
   const top = useScreenTop();
   const reduceMotion = useReduceMotion();
-  const [section, setSection] = useState<WebSettingsTab>("general");
+  // A tablet has room for the list beside the page; a phone on its side puts
+  // the list in three columns, so nothing scrolls.
+  const { width, height } = useWindowDimensions();
+  const beside = Math.min(width, height) >= 600;
+  const onSide = !beside && width > height;
+  const [picked, setPicked] = useState<SettingsPage | null>(null);
+  const section = picked ?? (beside ? "account" : null);
+  const title = settingsSections.find(({ tab }) => tab === section)?.label ?? "Settings";
   const opening = useRef(false);
-  const [openingTab, setOpeningTab] = useState<WebSettingsTab | null>(null);
+  const [openingTab, setOpeningTab] = useState<SettingsPage | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncText, setSyncText] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -103,12 +113,12 @@ export function SettingsTab({
       ({ finished }) => {
         if (!finished) return;
         setMounted(false);
-        setSection("general");
+        setPicked(null);
       },
     );
     // reduceMotion is read when the page opens or closes, not watched.
   }, [visible, progress, pull]);
-  useBackLayer(visible, onClose);
+  useBackLayer(visible, () => (picked && !beside ? setPicked(null) : onClose()));
   const latest = useRef({ onClose, reduceMotion });
   latest.current = { onClose, reduceMotion };
   const [headerPan] = useState(() => {
@@ -129,10 +139,10 @@ export function SettingsTab({
     });
   });
 
-  function choose(next: WebSettingsTab) {
+  function choose(next: SettingsPage) {
     if (next === section) return;
     haptics.selection();
-    setSection(next);
+    setPicked(next);
     swap.setValue(reduceMotion ? 1 : 0);
     Animated.timing(swap, { toValue: 1, duration: reduceMotion ? 0 : MOTION_MS.state, easing: EASE_OUT, useNativeDriver: true }).start();
   }
@@ -199,7 +209,7 @@ export function SettingsTab({
     }
   }
 
-  async function openSettings(tab: WebSettingsTab) {
+  async function openSettings(tab: SettingsPage) {
     if (opening.current) return;
     opening.current = true;
     setOpeningTab(tab);
@@ -218,7 +228,7 @@ export function SettingsTab({
 
   if (!mounted && !visible) return null;
 
-  const webButton = (tab: WebSettingsTab, label = "Open on the web") => (
+  const webButton = (tab: SettingsPage, label = "Open on the web") => (
     <Button
       label={label}
       busy={openingTab === tab}
@@ -227,10 +237,38 @@ export function SettingsTab({
       onPress={() => void openSettings(tab)}
     />
   );
-  const onTheWeb = (tab: WebSettingsTab, what: string) => (
+  const onTheWeb = (tab: SettingsPage, words: string) => (
     <View style={styles.well}>
-      <Text style={type.body}>{what} are set in Walkthru on the web. Check that you’re signed in to the same account there.</Text>
+      <Text style={type.body}>{words}</Text>
       {webButton(tab)}
+    </View>
+  );
+  const row = ({ tab, label, icon }: (typeof settingsSections)[number]) => (
+    <Pressable
+      key={tab}
+      accessibilityRole={beside ? "tab" : "button"}
+      accessibilityState={beside ? { selected: tab === section } : undefined}
+      accessibilityLabel={label}
+      onPress={() => choose(tab)}
+      style={({ pressed }) => [
+        styles.item, beside ? styles.itemBeside : onSide ? styles.itemOnSide : styles.itemPhone,
+        beside && tab === section && styles.itemChosen, pressed && styles.itemPressed,
+      ]}
+    >
+      <SurveyIcon name={icon} size={beside ? 16 : 18} color={tab === section ? colors.ink : colors.inkMuted} strokeWidth={ICON_STROKE} />
+      <Text style={[styles.itemLabel, beside && styles.itemLabelBeside]}>{label}</Text>
+      {beside || onSide ? null : <SurveyIcon name="next" size={14} color={colors.inkMuted} strokeWidth={ICON_STROKE} />}
+    </Pressable>
+  );
+  const list = (
+    <View
+      accessibilityRole={beside ? "tablist" : "list"}
+      style={[
+        beside ? styles.side : onSide ? styles.listOnSide : styles.list,
+        { paddingLeft: insets.left + 12, paddingBottom: insets.bottom + 8 }, beside ? null : { paddingRight: insets.right + 12 },
+      ]}
+    >
+      {settingsSections.map(row)}
     </View>
   );
 
@@ -251,7 +289,20 @@ export function SettingsTab({
       ]}
     >
       <View {...headerPan.panHandlers} style={[styles.header, { paddingTop: top + 14, paddingLeft: insets.left + 18, paddingRight: insets.right + 18 }]}>
-        <Text accessibilityRole="header" style={styles.title}>Settings</Text>
+        <View style={styles.heading}>
+          {picked && !beside ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back to all settings"
+              hitSlop={hitPad(24)}
+              onPress={() => setPicked(null)}
+              style={({ pressed }) => [styles.close, pressed && !reduceMotion && { transform: [{ scale: PRESS_SCALE }] }]}
+            >
+              <SurveyIcon name="back" size={20} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+            </Pressable>
+          ) : null}
+          <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>{beside ? "Settings" : title}</Text>
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close settings"
@@ -262,38 +313,15 @@ export function SettingsTab({
           <X size={20} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
         </Pressable>
       </View>
-      <View style={styles.strip}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.stripRow, { paddingLeft: insets.left + 8, paddingRight: insets.right + 8 }]}
-          accessibilityRole="tablist"
-        >
-          {webSettings.map(({ tab, label }) => {
-            const chosen = tab === section;
-            return (
-              <Pressable
-                key={tab}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: chosen }}
-                accessibilityLabel={label}
-                onPress={() => choose(tab)}
-                style={({ pressed }) => [styles.stripTab, pressed && styles.stripTabPressed]}
-              >
-                <Text style={[styles.stripLabel, chosen && styles.stripLabelChosen]}>{label}</Text>
-                {chosen ? <View style={styles.stripLine} /> : null}
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </View>
+      <View style={styles.beside}>
+      {beside || !section ? list : null}
+      {section ? (
       <Animated.View style={[styles.body, { opacity: swap }]}>
         <ScrollView
-          contentContainerStyle={[styles.wrap, { paddingBottom: insets.bottom + 24, paddingLeft: insets.left + 16, paddingRight: insets.right + 16 }]}
+          contentContainerStyle={[styles.wrap, { paddingBottom: insets.bottom + 24, paddingRight: insets.right + 14 }]}
         >
-          {section === "general" ? (
+          {section === "account" ? (
             <>
-              <Text style={styles.sectionLabel}>Profile</Text>
               <View style={styles.well}>
                 <View style={styles.profile}>
                   <Avatar id={session.user.id} initials={accountInitials(name, email)} size={40} />
@@ -302,10 +330,48 @@ export function SettingsTab({
                     <Text style={type.meta}>{email || "Unknown"}</Text>
                   </View>
                 </View>
-                {webButton("general", "Edit profile on the web")}
+                {webButton("account", "Edit your name on the web")}
               </View>
-
-              {/* KAL-907: the same Appearance row as Survey's, Plot's and the web's. */}
+              <View style={[styles.well, styles.flush]}>
+                <AccountRow label="Sign out" note={`Signed in with ${providerName(session)}.`}>
+                  <Button label="Sign out" onPress={() => void confirmSignOut()} />
+                </AccountRow>
+                <AccountRow label="Delete account" note="Deletes the account and everything it owns." last>
+                  <Button label="Delete account" kind="dangerQuiet" onPress={openDelete} />
+                </AccountRow>
+              </View>
+            </>
+          ) : section === "security" ? (
+            <>
+              <View style={[styles.well, styles.flush]}>
+                <AccountRow label="Password" note="One password for Survey, Walkthru and Plot.">
+                  <Button label="Change" onPress={() => void openInApp(accountsUrl("password", { returnTo: mobileAppUrl() }), colors)} />
+                </AccountRow>
+                <AccountRow
+                  label="Passkeys and two-step sign-in"
+                  note="Sign in with your face or finger, and ask for a code after your password."
+                  last
+                >
+                  <Button label="Manage" onPress={() => void openInApp(accountsUrl("security", { returnTo: mobileAppUrl() }), colors)} />
+                </AccountRow>
+              </View>
+              <Text style={styles.sectionLabel}>Ways you can sign in</Text>
+              <View style={[styles.well, styles.flush]}>
+                {signInWays.map(({ provider, label }, index) => (
+                  <Row key={provider} label={label} value={linked.has(provider) ? "On" : "Off"} last={index === signInWays.length - 1} />
+                ))}
+              </View>
+              {webButton("security", "Change these on the web")}
+            </>
+          ) : section === "notifications" ? (
+            onTheWeb("notifications", "Pick which emails we send you in Walkthru on the web.")
+          ) : section === "plan" ? (
+            <View style={styles.well}>
+              {/* The plan by name only: the store apps sell nothing and link to nothing sold outside them. */}
+              <Row label="Plan" value={plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : "Not known yet"} last />
+            </View>
+          ) : section === "general" ? (
+            <>
               <Text style={styles.sectionLabel}>Appearance</Text>
               <View style={styles.well}>
                 <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel="Appearance">
@@ -333,36 +399,30 @@ export function SettingsTab({
                 </View>
                 <Text style={type.meta}>Match system follows your device. Saved on this device, not on your account.</Text>
               </View>
-
-              <Text style={styles.sectionLabel}>Sync</Text>
-              <View style={styles.well}>
-                <Text style={type.body}>
-                  Nodes, notes, photos and recordings save on this device first and send to the web when the device is online.
-                </Text>
-                {syncText ? <Text accessibilityLiveRegion="polite" style={[type.meta, { color: colors.inkSoft }]}>{syncText}</Text> : null}
-                <Button label={syncing ? "Syncing…" : "Sync now"} busy={syncing} onPress={() => void syncNow()} />
-              </View>
-
-              <Text style={styles.sectionLabel}>About</Text>
+              {onTheWeb("general", "Units, and who can open a link you share, are set in Walkthru on the web.")}
+            </>
+          ) : section === "annotations" ? (
+            onTheWeb("annotations", "How Nodes and marks behave is set in Walkthru on the web.")
+          ) : section === "media" ? (
+            onTheWeb("media", "Photo size, sound quality and transcripts are set in Walkthru on the web.")
+          ) : section === "connected-services" ? (
+            onTheWeb("connected-services", "Connect OneDrive and Google Drive, and see which AI agents can use your account, in Walkthru on the web.")
+          ) : section === "sync" ? (
+            <View style={styles.well}>
+              <Text style={type.body}>
+                Nodes, notes, photos and recordings save on this device first and send to the web when the device is online.
+              </Text>
+              {syncText ? <Text accessibilityLiveRegion="polite" style={[type.meta, { color: colors.inkSoft }]}>{syncText}</Text> : null}
+              <Button label={syncing ? "Syncing…" : "Sync now"} busy={syncing} onPress={() => void syncNow()} />
+            </View>
+          ) : section === "company" ? (
+            onTheWeb("company", "See the people in your company in Walkthru on the web.")
+          ) : section === "privacy" ? (
+            <>
               <View style={[styles.well, styles.flush]}>
-                <View style={[styles.pad, styles.logo]}>
-                  <WalkthroughLogo size={24} color={colors.ink} />
-                </View>
-                <Row label="Version" value={`${version}${channel === "stable" ? "" : ` · ${channel}`}`} last />
-              </View>
-
-              <StoreLegalLinks />
-
-              <Text style={styles.sectionLabel}>Account</Text>
-              <View style={[styles.well, styles.flush]}>
-                <AccountRow
-                  label="Passkeys and two-step sign-in"
-                  note="Sign in with your face or finger, and ask for a code after your password."
-                >
-                  <Button label="Manage" onPress={() => void openInApp(accountsUrl("security", { returnTo: mobileAppUrl() }), colors)} />
-                </AccountRow>
                 {/* KAL-907: Survey's and the web's row, in the same words. */}
                 <AccountRow
+                  last
                   label="Your data"
                   note="One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, your Plot jobs, and account details."
                   status={exportNote ? (
@@ -385,44 +445,31 @@ export function SettingsTab({
                     onPress={() => void downloadMyData()}
                   />
                 </AccountRow>
-                <AccountRow label="Sign out" note={`Signed in with ${providerName(session)}.`}>
-                  <Button label="Sign out" onPress={() => void confirmSignOut()} />
-                </AccountRow>
-                <AccountRow label="Delete account" note="Deletes the account and everything it owns." last>
-                  <Button label="Delete account" kind="dangerQuiet" onPress={openDelete} />
-                </AccountRow>
               </View>
+              {onTheWeb("privacy", "Usage statistics can be turned off in Walkthru on the web.")}
+              <StoreLegalLinks />
             </>
-          ) : section === "nodes" ? (
-            onTheWeb("nodes", "Node settings")
-          ) : section === "capture" ? (
-            onTheWeb("capture", "Capture & Audio settings")
-          ) : section === "connected" ? (
-            <View style={[styles.well, styles.flush]}>
-              {connectedServices.map(({ provider, label }, index) => (
-                <AccountRow
-                  key={provider}
-                  label={label}
-                  note={provider === "email" ? (linked.has("email") ? email : "Not set up") : linked.has(provider) ? "Linked" : "Not linked"}
-                  last={index === connectedServices.length - 1}
-                >
-                  <Button
-                    label="Manage"
-                    busy={openingTab === "connected"}
-                    disabled={openingTab !== null && openingTab !== "connected"}
-                    onPress={() => void openSettings("connected")}
-                  />
-                </AccountRow>
-              ))}
-            </View>
           ) : (
-            <View style={styles.well}>
-              {/* The plan by name only: the store apps sell nothing and link to nothing sold outside them. */}
-              <Row label="Plan" value={plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : "Not known yet"} last />
-            </View>
+            <>
+              <View style={[styles.well, styles.flush]}>
+                <View style={[styles.pad, styles.logo]}>
+                  <WalkthroughLogo size={24} color={colors.ink} />
+                </View>
+                <Row label="Version" value={`${version}${channel === "stable" ? "" : ` · ${channel}`}`} last />
+              </View>
+
+              <StoreLegalLinks />
+              <View style={styles.well}>
+                <Text style={type.body}>{HELP_TEXT}</Text>
+                {webButton("help", "Get help on the web")}
+              </View>
+              <StoreLegalLinks />
+            </>
           )}
         </ScrollView>
       </Animated.View>
+      ) : null}
+      </View>
 
       <SheetModal
         visible={deleteOpen}
@@ -516,17 +563,24 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.rule,
     backgroundColor: colors.paper,
   },
-  title: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, letterSpacing: -0.54, color: colors.ink },
+  heading: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 12 },
+  title: { flexShrink: 1, fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, letterSpacing: -0.54, color: colors.ink },
   close: { width: 24, height: 24, alignItems: "center", justifyContent: "center" },
-  strip: { height: 48, borderBottomWidth: 1, borderColor: colors.rule },
-  stripRow: { alignItems: "stretch" },
-  stripTab: { height: 47, justifyContent: "center", paddingHorizontal: 10 },
-  stripTabPressed: { backgroundColor: colors.pressed },
-  stripLabel: { fontFamily: fonts.semibold, fontSize: 13, color: colors.inkMuted },
-  stripLabelChosen: { color: colors.ink },
-  stripLine: { position: "absolute", left: 10, right: 10, bottom: 0, height: 2, backgroundColor: colors.accent },
+  beside: { flex: 1, flexDirection: "row" },
+  // Nothing scrolls: the twelve rows share the height there is.
+  list: { flex: 1, paddingTop: 8 },
+  listOnSide: { flex: 1, flexDirection: "row", flexWrap: "wrap", alignContent: "flex-start", paddingTop: 8 },
+  side: { width: 232, paddingTop: 12, paddingRight: 12, gap: 2, borderRightWidth: 1, borderColor: colors.rule },
+  item: { flexDirection: "row", alignItems: "center", borderRadius: radii.control },
+  itemPhone: { flexGrow: 1, flexBasis: 0, maxHeight: 56, gap: 14, paddingHorizontal: 8 },
+  itemOnSide: { width: "33.333%", height: 52, gap: 12, paddingHorizontal: 8 },
+  itemBeside: { minHeight: 44, gap: 10, paddingHorizontal: 10 },
+  itemChosen: { backgroundColor: colors.paperRaised2 },
+  itemPressed: { backgroundColor: colors.pressed },
+  itemLabel: { flex: 1, fontFamily: fonts.medium, fontSize: 16, lineHeight: 21, color: colors.ink },
+  itemLabelBeside: { fontSize: 13, lineHeight: 18 },
   body: { flex: 1 },
-  wrap: { width: "100%", maxWidth: 640, alignSelf: "center", gap: 12, paddingTop: 16 },
+  wrap: { width: "100%", maxWidth: 640, alignSelf: "center", gap: 12, paddingTop: 16, paddingLeft: 14 },
   sectionLabel: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.inkMuted, marginTop: 4 },
   // Fields and groups sit in ground wells on the panel page.
   well: { borderWidth: 1, borderColor: colors.rule, borderRadius: radii.card, backgroundColor: colors.paperDeep, padding: 14, gap: 12 },
@@ -538,15 +592,18 @@ const useStyles = makeStyles((colors) => ({
   logo: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
   row: {
     flexDirection: "row",
+    // Beside the slim rail a button too wide to stand by its words goes under them.
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 16,
+    columnGap: 16,
+    rowGap: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
   rowValue: { flexShrink: 1, color: colors.ink, fontFamily: fonts.medium },
-  rowWords: { flex: 1, minWidth: 0, gap: 2 },
+  rowWords: { flexGrow: 1, flexShrink: 1, flexBasis: 150, minWidth: 0, gap: 2 },
   rowLabel: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
   deleteActions: { flex: 1, flexDirection: "row", justifyContent: "flex-end", gap: 8 },
   deleteError: { fontFamily: fonts.regular, fontSize: 13, color: colors.dangerText },

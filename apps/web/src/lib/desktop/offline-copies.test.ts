@@ -3,11 +3,12 @@
 // machinery on, and the last copy removed turns it off again.
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { desktopHooks } from "./desktop-app";
+import { desktopHooks, type KeptCopy } from "./desktop-app";
 import {
   KEPT_ACCOUNT,
   keepOnlyBrowserAccount,
   keepsWalksHere,
+  listOfflineCopies,
   makeAvailableOffline,
   removeOfflineCopy,
   setKeptCopies,
@@ -20,7 +21,7 @@ vi.mock("@/spa/load-bootstrap", () => ({ loadBootstrap: bootstrap.load }));
 const registration = { active: Object.assign(new EventTarget(), { state: "activated" }), unregister: vi.fn(async () => true) };
 const register = vi.fn(async () => registration);
 const dropped: string[] = [];
-const machine = { keep: vi.fn(), remove: vi.fn() };
+const machine = { keep: vi.fn(), remove: vi.fn(), list: vi.fn(async () => [] as KeptCopy[]) };
 const state = (id: string) => renderHook(() => useOfflineCopies()).result.current.get(id) ?? null;
 
 beforeEach(() => {
@@ -97,4 +98,13 @@ it("stops when another account signs in", async () => {
   await keepOnlyBrowserAccount("other");
   expect(keepsWalksHere()).toBe(false);
   expect(state("w1")).toBeNull();
+});
+
+it("lists what is kept for Settings, and starts nothing where nothing is", async () => {
+  delete desktopHooks.copies;
+  expect(await listOfflineCopies()).toEqual([]);
+  desktopHooks.copies = machine;
+  machine.list.mockResolvedValue([{ id: "w1", name: "Lobby", bytes: 10, waiting: false }]);
+  await makeAvailableOffline("me", "w1");
+  expect((await listOfflineCopies()).map(({ name }) => name)).toEqual(["Lobby"]);
 });

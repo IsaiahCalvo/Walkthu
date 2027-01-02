@@ -8,11 +8,6 @@ import { SettingsView } from "./settings-view";
 import type { SettingsUser } from "./home-types";
 import { CreateTemplateForm } from "../templates/template-navigation";
 
-vi.mock("./settings-account-section", () => ({ AccountSection: () => <div>Account settings</div> }));
-vi.mock("./settings-appearance-section", () => ({ AppearanceSection: () => <div>Appearance settings</div> }));
-vi.mock("./settings-capture-section", () => ({ CaptureAudioSection: () => <div>Capture settings</div> }));
-vi.mock("./settings-manage-account-section", () => ({ ManageAccountSection: () => <div>Manage account settings</div> }));
-vi.mock("./connected-services", () => ({ ConnectedServices: () => <div>Connected services</div> }));
 
 const user: SettingsUser = {
   id: "user-1",
@@ -29,7 +24,7 @@ function Home() {
   return (
     <>
       <button type="button" aria-label="Open account menu">O</button>
-      {open ? <SettingsView user={user} workspace={null} onClose={() => setOpen(false)} /> : null}
+      {open ? <SettingsView user={user} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }

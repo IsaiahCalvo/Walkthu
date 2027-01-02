@@ -5,7 +5,7 @@ import { readNodeSheet, writeNodeSheet } from "@/lib/node-sheet-workbook";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { getWalkthroughDetails } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/server";
-import { linkNodeSheetAction, nodeSheetChangedAction, syncNodeSheetAction } from "./node-sheet-actions";
+import { linkNodeSheetAction, myNodeSheetLinksAction, nodeSheetChangedAction, syncNodeSheetAction } from "./node-sheet-actions";
 
 vi.mock("@/lib/auth", () => ({ requireUser: vi.fn() }));
 vi.mock("@/utils/supabase/server", () => ({ createClient: vi.fn() }));
@@ -230,4 +230,19 @@ it("a link that could not be read carries no code, so the timed sync tries again
   expect(invoke).not.toHaveBeenCalled();
   readError = null;
   expect(await nodeSheetChangedAction(walkthroughId)).toMatchObject({ code: "unlinked" });
+});
+
+// Settings, Connected services (KAL-1088).
+it("lists the workbooks this person started, in documents that are still there", async () => {
+  const asked: unknown[][] = [];
+  let answer: unknown = { data: [{ walkthrough_id: "w1", name: "Nodes.xlsx", web_url: "https://x.test/1", last_synced_at: null, walkthroughs: { name: "Collier" } }], error: null };
+  const table: Record<string, unknown> = {};
+  for (const name of ["select", "eq", "is"]) table[name] = (...args: unknown[]) => { asked.push([name, ...args]); return table; };
+  table.order = async () => answer;
+  vi.mocked(createClient).mockResolvedValue({ from: () => table } as never);
+  expect(await myNodeSheetLinksAction()).toMatchObject({ ok: true, links: [{ walkthroughId: "w1", walkName: "Collier" }] });
+  expect(asked).toContainEqual(["eq", "linked_by", "user-1"]);
+  expect(asked).toContainEqual(["is", "walkthroughs.deleted_at", null]);
+  answer = { data: null, error: { message: "no" } };
+  expect(await myNodeSheetLinksAction()).toEqual({ ok: false, reason: "The server could not read them." });
 });

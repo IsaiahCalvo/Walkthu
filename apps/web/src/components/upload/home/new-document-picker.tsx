@@ -57,7 +57,6 @@ type Props = {
   onFile: (file: File, projectId: string | undefined, refused: Refused) => unknown;
   /** Names already on the list, so a made paper takes a free one. */
   existingNames?: readonly string[];
-  storageOnly?: boolean;
   initialSource?: ImportSource | null;
   /** False while it fades out (its parent keeps it for the exit). */
   open?: boolean;
@@ -95,12 +94,12 @@ function Sheet({ id, box }: { id: QuickPaperId; box: { width: number; height: nu
  * look is newImport.css and the papers are newImport.js, which all three apps
  * share. A click on the dim closes it.
  */
-export function NewDocumentPicker({ project, userId, onClose, onFile, existingNames = [], storageOnly, initialSource, open = true, onSignIn }: Props) {
+export function NewDocumentPicker({ project, userId, onClose, onFile, existingNames = [], initialSource, open = true, onSignIn }: Props) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const keepFocus = useDialogFocus(dialog);
   const guest = Boolean(onSignIn);
-  const work = useOtherAppWork(guest || storageOnly ? null : userId, open);
+  const work = useOtherAppWork(guest ? null : userId, open);
   const first = appOf(initialSource);
   const [app, setApp] = useState<OtherApp | null>(guest ? null : first); // whose files the window lists
   const [paper, setPaper] = useState<NewPaper>(startPaper);
@@ -128,11 +127,11 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
   const opener = useRef<HTMLButtonElement | null>(null);
   const phone = usePhoneLayout();
   const pressedBackdrop = useRef(false);
-  const canMake = !storageOnly && !initialSource;
+  const canMake = !initialSource;
   // The phone app can ask for one place: then only its row shows.
   const offers = (source: ImportSource) => !initialSource || first !== null || initialSource === source;
   const asksDrives = !guest && (offers("microsoft") || offers("drive"));
-  const apps = guest || storageOnly || !offers("survey") ? [] : OTHER_APPS.filter((name) => work?.[name] || name === first);
+  const apps = guest || !offers("survey") ? [] : OTHER_APPS.filter((name) => work?.[name] || name === first);
   // Rows here from the start stand still; ones that come later glide in.
   const [early] = useState(() => new Set(apps));
 
@@ -277,7 +276,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
   };
   // A file can be dropped anywhere on the window.
   const trackDrag = (event: DragEvent<HTMLElement>, step: number) => {
-    if (storageOnly || !Array.from(event.dataTransfer?.types ?? []).includes("Files")) return;
+    if (!Array.from(event.dataTransfer?.types ?? []).includes("Files")) return;
     event.preventDefault();
     event.stopPropagation();
     if (!step) event.dataTransfer.dropEffect = busy ? "none" : "copy";
@@ -302,7 +301,6 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
       onDragOver={(event) => trackDrag(event, 0)}
       onDragLeave={(event) => trackDrag(event, -1)}
       onDrop={(event) => {
-        if (storageOnly) return;
         event.preventDefault();
         event.stopPropagation();
         setDragDepth(0);
@@ -311,7 +309,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
       onCancel={(event) => { event.preventDefault(); if (!held) onClose(); }}>
       <header className={DIALOG_HEAD}>
         <div className="min-w-0">
-          <h2 id="new-document-heading" className={DIALOG_TITLE}>{initialSource ? "Import into Walkthru" : storageOnly ? "Connected Storage" : "New / Import"}</h2>
+          <h2 id="new-document-heading" className={DIALOG_TITLE}>{initialSource ? "Import into Walkthru" : "New / Import"}</h2>
           {project ? <p className={DIALOG_SUB}>Add to {project.name}</p> : null}
         </div>
         <DialogCloseButton onClick={onClose} disabled={held} touchTarget />
@@ -356,7 +354,7 @@ export function NewDocumentPicker({ project, userId, onClose, onFile, existingNa
             </section> : null}
             <section className="new-import__from" aria-labelledby={`${id}-from`}>
               <h3 id={`${id}-from`}>Import</h3>
-              {!storageOnly && offers("file") && <>
+              {offers("file") && <>
                 <input ref={fileInput} aria-label="Choose file" type="file" hidden accept={guest ? DEVICE_PLAN_ACCEPT : DOCUMENT_FILE_ACCEPT} disabled={busy}
                   onChange={(event) => { pickFiles(event.target.files); event.target.value = ""; }} />
                 <ImportRow icon={iconUpload} words={dragDepth > 0 ? "Drop it here" : "Choose a file"}

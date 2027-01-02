@@ -341,8 +341,8 @@ function AppShell() {
                   archiveOpen={place === "archive" && !settingsOpen}
                   onArchive={() => { setSettingsOpen(false); setPlace("archive"); }}
                   onSettings={() => setSettingsOpen(true)}
-                  onConnectedStorage={() => void Linking.openURL(settingsLink(mobileAppUrl(), mobileReleaseChannel(), "connected"))
-                    .catch(() => toast.error("Couldn’t open Connected Storage. Try again."))}
+                  onConnectedServices={() => void Linking.openURL(settingsLink(mobileAppUrl(), mobileReleaseChannel(), "connected-services"))
+                    .catch(() => toast.error("Couldn’t open Connected services. Try again."))}
                   onSignOut={() => void signOutNow()}
                 />
               </View>

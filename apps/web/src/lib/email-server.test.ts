@@ -98,6 +98,7 @@ describe("sendOrganizationInviteEmail", () => {
       walkthroughName: "Site A",
       body: "Check panel B2",
       link: "https://app.test/walkthroughs/1",
+      settingsLink: "https://app.test/?section=settings&tab=notifications",
       env: {
         BREVO_API_KEY: "xkeysib-test",
         INVITE_EMAIL_FROM: "no-reply@walkthru.tools",
@@ -114,5 +115,8 @@ describe("sendOrganizationInviteEmail", () => {
       to: [{ email: "person@example.com" }],
       subject: "Isaiah mentioned you in Site A",
     });
+    // Every one says where to turn these emails off (KAL-1088).
+    expect(body.textContent).toMatch(/You can turn these emails off in Settings, Notifications:\nhttps:\/\/app\.test\/\?section=settings&tab=notifications$/);
+    expect(body.htmlContent).toContain('<a href="https://app.test/?section=settings&amp;tab=notifications">Settings, Notifications</a>');
   });
 });

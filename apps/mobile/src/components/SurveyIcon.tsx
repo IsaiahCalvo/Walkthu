@@ -87,7 +87,14 @@ export type SurveyIconName =
   | "selectText"
   | "touchDraw"
   | "pencilOnly"
-  | "passkey";
+  | "passkey"
+  | "account"
+  | "shieldCheck"
+  | "bell"
+  | "creditCard"
+  | "plug"
+  | "company"
+  | "help";
 
 export function SurveyIcon({ name, size = 17, color = "#d2d1cc", strokeWidth = 1.5 }: {
   name: SurveyIconName;
@@ -788,6 +795,72 @@ export function SurveyIcon({ name, size = 17, color = "#d2d1cc", strokeWidth = 1
         <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
           <Path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
           <Circle cx="16.5" cy="7.5" r="0.75" fill={color} />
+        </Svg>
+      );
+    case "account":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <G stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" />
+            <Path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+          </G>
+        </Svg>
+      );
+    case "shieldCheck":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <G stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+            <Path d="m9 12 2 2 4-4" />
+          </G>
+        </Svg>
+      );
+    case "bell":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <G stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M6 10a6 6 0 0 1 12 0c0 4 1.2 5.6 2.5 7h-17C4.8 15.6 6 14 6 10Z" />
+            <Path d="M9.75 20.5h4.5" />
+          </G>
+        </Svg>
+      );
+    case "creditCard":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <G stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
+            <Path d="M2 10h20" />
+          </G>
+        </Svg>
+      );
+    case "plug":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <G stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M8.5 2.5V7M15.5 2.5V7" />
+            <Path d="M5.5 7h13v3.5a6.5 6.5 0 0 1-13 0Z" />
+            <Path d="M12 17v4.5" />
+          </G>
+        </Svg>
+      );
+    case "company":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <G stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h7A1.5 1.5 0 0 1 15 4.5V21" />
+            <Path d="M15 10h3.5a1.5 1.5 0 0 1 1.5 1.5V21M3 21h18" />
+            <Path d="M8.75 7.5h2.5M8.75 11.5h2.5M8.75 15.5h2.5" />
+          </G>
+        </Svg>
+      );
+    case "help":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <G stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            <Path d="M9.4 9.4a2.65 2.65 0 0 1 5.15.9c0 1.75-2.55 2.2-2.55 3.7" />
+            <Path d="M12 16.9v.1" />
+          </G>
         </Svg>
       );
   }

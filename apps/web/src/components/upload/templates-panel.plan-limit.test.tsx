@@ -212,7 +212,7 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
     }
   });
 
-  it("routes from Free Templates See plans directly to Settings Subscription in HomeTabContent", async () => {
+  it("routes from Free Templates See plans directly to Settings, Plan and billing, in HomeTabContent", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
@@ -245,7 +245,6 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
         walkthroughs={[]}
         initialWalkthroughPageInfo={{ hasNextPage: false, nextCursor: null }}
         templates={[makeTemplate("tpl-1", "Free T1")]}
-        initialWorkspace={null}
       />,
     );
 
@@ -253,10 +252,10 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
     fireEvent.click(await expectLimitToast());
 
     await waitFor(() => {
-      expect(screen.getByRole("heading", { level: 2, name: "Subscription" })).toBeTruthy();
+      expect(screen.getByRole("heading", { level: 2, name: "Plan and billing" })).toBeTruthy();
     });
     expect(navMocks.replace).toHaveBeenCalledWith(
-      "/?section=settings&tab=subscription",
+      "/?section=settings&tab=plan",
       { scroll: false },
     );
     vi.unstubAllGlobals();

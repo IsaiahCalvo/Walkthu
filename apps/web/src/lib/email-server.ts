@@ -121,6 +121,8 @@ type SendCommentMentionEmailInput = {
   walkthroughName: string;
   body: string;
   link: string;
+  /** Where these emails are turned off. */
+  settingsLink: string;
   env?: EnvLike;
   fetchImpl?: typeof fetch;
 };
@@ -132,6 +134,7 @@ export async function sendCommentMentionEmail({
   walkthroughName,
   body,
   link,
+  settingsLink,
   env = process.env,
   fetchImpl = fetch,
 }: SendCommentMentionEmailInput): Promise<InviteEmailResult> {
@@ -158,11 +161,15 @@ export async function sendCommentMentionEmail({
         "",
         "Open it:",
         link,
+        "",
+        "You can turn these emails off in Settings, Notifications:",
+        settingsLink,
       ].join("\n"),
       htmlContent: [
         `<p><strong>${escapeHtml(authorName)}</strong> mentioned you in a comment on <strong>${escapeHtml(walkthroughName)}</strong>:</p>`,
         `<blockquote style="white-space:pre-wrap">${escapeHtml(excerpt)}</blockquote>`,
         `<p><a href="${escapeHtml(link)}">Open the comment</a></p>`,
+        `<p style="font-size:12px;color:#666666">You can turn these emails off in <a href="${escapeHtml(settingsLink)}">Settings, Notifications</a>.</p>`,
       ].join(""),
     }),
   });

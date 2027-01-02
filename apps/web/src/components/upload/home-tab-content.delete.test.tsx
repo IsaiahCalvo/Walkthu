@@ -78,7 +78,6 @@ function homeProps(walkthroughs: Walkthrough[]) {
     walkthroughs,
     initialWalkthroughPageInfo: { hasNextPage: false, nextCursor: null },
     templates: [],
-    initialWorkspace: null,
   };
 }
 

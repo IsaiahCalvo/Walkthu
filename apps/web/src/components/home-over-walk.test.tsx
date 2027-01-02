@@ -9,7 +9,7 @@ afterEach(cleanup);
 
 it("knows which menu rows have a window of Home's", () => {
   expect(homeWindowOf("section=settings")).toBe("settings");
-  expect(homeWindowOf("storage=1")).toBe("storage");
+  expect(homeWindowOf("section=settings&tab=connected-services")).toBe("services");
   expect(homeWindowOf("section=templates")).toBeNull();
 });
 
@@ -24,7 +24,7 @@ it("asks the Home behind the walk, and says so when there is none", () => {
   act(() => { expect(openHomeWindow("settings")).toBe(true); });
   expect(asked).toEqual(["settings"]);
   home.unmount();
-  expect(openHomeWindow("storage")).toBe(false);
+  expect(openHomeWindow("services")).toBe(false);
 });
 
 it("draws the window outside the hidden Home only over a walk", () => {

@@ -30,7 +30,7 @@ type PhoneWalkFrame = {
   onRename: (walkthroughId: string, name: string) => void;
   /** Whose picture stands on the rail. None for a file kept on this device. */
   user: { id: string; email: string | null; displayName: string | null } | null;
-  /** Home, opened at an address of its own: Settings, or Connected Storage. */
+  /** Home, opened at an address of its own: Settings, or its Connected services. */
   onOpenHome?: (query: string) => void;
   /** Came by a guest link: this document is all there is, so nothing leads Home. */
   noHome?: boolean;

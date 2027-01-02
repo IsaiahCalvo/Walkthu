@@ -36,7 +36,7 @@ function besideSpot(button: HTMLElement, beside: AccountMenuBeside): CSSProperti
  * and an open walk share (KAL-999). On Home it opens 6px
  * above the account button inside the rail (below it on a phone), slides up
  * 8px over --motion-menu and fades out over --motion-menu-exit. Your picture,
- * name and email once; Settings / Account, Connected Storage, Keyboard
+ * name and email once; Settings / Account, Connected services, Keyboard
  * shortcuts (not on a phone), Help & support and Sign out, which asks first
  * in place; the version and build at the foot. A press outside
  * closes it and still does its own job (dismiss rules R1, KAL-1065). Keyboard:
@@ -44,7 +44,7 @@ function besideSpot(button: HTMLElement, beside: AccountMenuBeside): CSSProperti
  * with focus back on the button. With no account (`user: null`) it is the same
  * menu for "Guest", with Sign in where Sign out stands (KAL-1001).
  */
-export function AccountMenu({ user: account, renderFace, beside, status, onSettings, onArchive, onStorage, onShortcuts }: {
+export function AccountMenu({ user: account, renderFace, beside, status, onSettings, onArchive, onServices, onShortcuts }: {
   user: { id: string; email: string | null; displayName: string | null } | null;
   /** The button that opens it: your picture. */
   renderFace: (props: FaceProps) => ReactNode;
@@ -55,7 +55,7 @@ export function AccountMenu({ user: account, renderFace, beside, status, onSetti
   onSettings?: () => void;
   /** Home on a phone, which has no Archive row of its own. */
   onArchive?: () => void;
-  onStorage?: () => void;
+  onServices?: () => void;
   onShortcuts: () => void;
 }) {
   const user = account ?? GUEST;
@@ -125,9 +125,9 @@ export function AccountMenu({ user: account, renderFace, beside, status, onSetti
             <HomeIcon name="settings" /> Settings / Account
           </button>
         ) : null}
-        {onStorage ? (
-          <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(onStorage)}>
-            <HomeIcon name="cloud" /> Connected Storage
+        {onServices ? (
+          <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(onServices)}>
+            <HomeIcon name="plug" /> Connected services
           </button>
         ) : null}
         {offersDesktopApp() ? (

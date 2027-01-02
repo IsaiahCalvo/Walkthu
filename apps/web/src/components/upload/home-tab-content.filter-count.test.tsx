@@ -68,7 +68,6 @@ function renderHome(walkthroughs: Walkthrough[]) {
       walkthroughs={walkthroughs}
       initialWalkthroughPageInfo={{ hasNextPage: false, nextCursor: null }}
       templates={[]}
-      initialWorkspace={null}
     />,
   );
 }

@@ -165,7 +165,7 @@ it("opens Settings over the file you are in, and closes back to it", async () =>
   const settings = await screen.findByRole("dialog", { name: "Settings" });
   expect(settings.closest("[data-tab-layer]")).toBeNull();
   expect(screen.getByTestId("viewer").dataset.active).toBe("true");
-  fireEvent.click(within(settings).getByRole("button", { name: /close/i }));
+  fireEvent.click(within(settings).getAllByRole("button", { name: "Close" })[0]!);
   await waitFor(() => expect(screen.queryByRole("dialog", { name: "Settings" })).toBeNull());
   expect(window.location.search).toBe(`?file=${A}`);
 });

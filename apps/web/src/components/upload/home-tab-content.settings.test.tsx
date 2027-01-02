@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 import { HomeTabContent } from "./home-tab-content";
@@ -21,7 +21,7 @@ vi.mock("./home/projects-panel", () => ({
   }) => <div>Project {initialProjectId}, document {initialDocumentId}</div>,
 }));
 vi.mock("./home/settings-view", () => ({
-  SettingsView: ({ section }: { section: string }) => <div data-section={section}>Settings content</div>,
+  SettingsView: ({ section }: { section: string | null }) => <div data-section={section}>Settings content</div>,
 }));
 vi.mock("./templates-panel", () => ({
   TemplatesPanel: () => <div>Template editor content</div>,
@@ -67,13 +67,15 @@ describe("HomeTabContent settings layout", () => {
         walkthroughs={[]}
         initialWalkthroughPageInfo={{ hasNextPage: false, nextCursor: null }}
         templates={[]}
-        initialWorkspace={null}
       />,
     );
     expect(screen.getByText("Project p12, document pdf-2")).toBeTruthy();
   });
 
-  it.each(["annotations", "connected", "nodes", "capture", "subscription"])("opens %s from the mobile Settings menu", (tab) => {
+  it.each([
+    ["annotations", "annotations"], ["nodes", "annotations"], ["capture", "media"], ["subscription", "plan"], ["security", "security"], ["sync", "sync"],
+    ["connected", "connected-services"], ["crash-reports", "help"], ["company", "company"], ["unknown", null],
+  ])("opens ?tab=%s on %s", (tab, section) => {
     navMocks.search = new URLSearchParams({ section: "settings", tab });
     render(
       <HomeTabContent
@@ -85,10 +87,37 @@ describe("HomeTabContent settings layout", () => {
         walkthroughs={[]}
         initialWalkthroughPageInfo={{ hasNextPage: false, nextCursor: null }}
         templates={[]}
-        initialWorkspace={null}
       />,
     );
-    expect(screen.getByText("Settings content").getAttribute("data-section")).toBe(tab);
+    expect(screen.getByText("Settings content").getAttribute("data-section")).toBe(section);
+  });
+
+  it("opens Settings on Connected services from its own menu row, and from an old ?storage=1", async () => {
+    const home = () => render(
+      <HomeTabContent
+        initialUpdatedAtReferenceTimeMs={0}
+        user={{
+          id: "user-1", email: null, verifiedDeletionEmail: null, displayName: null,
+          preferences: DEFAULT_USER_PREFERENCES, accountPlan: "free", billingPlanId: "free",
+        }}
+        walkthroughs={[]}
+        initialWalkthroughPageInfo={{ hasNextPage: false, nextCursor: null }}
+        templates={[]}
+      />,
+    );
+    navMocks.search = new URLSearchParams("storage=1");
+    navMocks.replace.mockClear();
+    home();
+    await waitFor(() => expect(navMocks.replace).toHaveBeenCalledWith("/?section=settings&tab=connected-services"));
+    cleanup();
+    navMocks.search = new URLSearchParams();
+    navMocks.replace.mockClear();
+    home();
+    expect(screen.queryByText("Settings content")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open account menu" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Connected services" }));
+    expect(screen.getByText("Settings content").getAttribute("data-section")).toBe("connected-services");
+    expect(navMocks.replace).toHaveBeenCalledWith("/?section=settings&tab=connected-services", { scroll: false });
   });
 
   // KAL-917: Settings is a dialog over Home, as Survey's is; the section it
@@ -112,7 +141,6 @@ describe("HomeTabContent settings layout", () => {
           nextCursor: null,
         }}
         templates={[]}
-        initialWorkspace={null}
       />,
     );
 
@@ -152,7 +180,6 @@ describe("HomeTabContent settings layout", () => {
           nextCursor: null,
         }}
         templates={[]}
-        initialWorkspace={null}
       />,
     );
 

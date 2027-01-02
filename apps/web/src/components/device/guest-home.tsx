@@ -26,7 +26,7 @@ import { HomeToastProvider, useHomeToast } from "@/components/upload/home/home-t
 import type { HomeSection, Walkthrough } from "@/components/upload/home/home-types";
 import { SurveyToasts, ToastsShownAboveProvider } from "@/components/viewer/survey-toasts";
 import { NewDocumentPicker, type Refused } from "@/components/upload/home/new-document-picker";
-import { OverWalk, homeWindowOf } from "@/components/home-over-walk";
+import { homeWindowOf } from "@/components/home-over-walk";
 import { saveBlob } from "@/components/viewer/export-download";
 import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
 import { useExitPresence } from "@/components/viewer/use-exit-presence";
@@ -415,17 +415,26 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
   const leavingLayer = useLayerFadeOver(activeLayer, layersRef, HOME_LAYER, files !== null);
   const slidingOut = screenSlidingOut(leavingLayer, activeLayer, HOME_LAYER);
   const homeLayer = homeLayerPresence(HOME_LAYER, activeLayer, leavingLayer);
-  const [storageAsked, setStorageAsked] = useState(false);
+  // Settings on its Connected services page, which the account menu has a row for.
+  const [services, setServices] = useState(false);
+  const openServices = useCallback(() => {
+    setServices(true);
+    setSection("settings");
+  }, []);
+  const showSection = useCallback((next: HomeSection) => {
+    setServices(false);
+    setSection(next);
+  }, []);
   const frame = useMemo(() => ({
     user: null,
     onBack: goHome,
     onRename: askRename,
     // Both open over the walk you are in (home-over-walk.tsx).
     onOpenHome: (query: string) => {
-      if (homeWindowOf(query) === "settings") setSection("settings");
-      else setStorageAsked(true);
+      if (homeWindowOf(query) === "services") openServices();
+      else showSection("settings");
     },
-  }), [askRename, goHome]);
+  }), [askRename, goHome, openServices, showSection]);
 
   const layerIds = [...new Set([...openFiles.keys(), ...(activeId ? [activeId] : [])])];
   return (
@@ -458,9 +467,9 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
               <DevicePhoneHome
                 overWalk={activeId !== null}
                 section={section}
-                onSection={setSection}
-                storageAsked={storageAsked}
-                onStorage={setStorageAsked}
+                onSection={showSection}
+                services={services}
+                onServices={openServices}
                 files={files}
                 busy={busy}
                 onOpen={openFile}
@@ -474,9 +483,9 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
                 files={files}
                 busy={busy}
                 section={section}
-                onSection={setSection}
-                storageAsked={storageAsked}
-                onStorage={setStorageAsked}
+                onSection={showSection}
+                services={services}
+                onServices={openServices}
                 sample={{ busy: sampleBusy, open: () => void trySample() }}
                 onOpen={openFile}
                 onAddFiles={addFiles}
@@ -485,7 +494,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
                 onDownload={download}
               />
             ) : (
-              <HomeSkeleton page={{ section, onSection: setSection }} />
+              <HomeSkeleton page={{ section, onSection: showSection }} />
             )}
           </div>
           {layerIds.map((id) => {
@@ -531,8 +540,8 @@ function GuestPages({
   busy,
   section,
   onSection,
-  storageAsked,
-  onStorage,
+  services,
+  onServices,
   sample,
   onOpen,
   onAddFiles,
@@ -540,15 +549,15 @@ function GuestPages({
   onDelete,
   onDownload,
 }: {
-  /** A walk is on screen: Settings and Connected Storage open over it. */
+  /** A walk is on screen: Settings opens over it. */
   overWalk: boolean;
   files: DeviceWalkthrough[];
   busy: boolean;
   section: HomeSection;
   onSection: (section: HomeSection) => void;
-  /** Connected Storage, asked for from the account menu. */
-  storageAsked: boolean;
-  onStorage: (open: boolean) => void;
+  /** Settings was asked for on its Connected services page. */
+  services: boolean;
+  onServices: () => void;
   sample: HomeDevice["sample"];
   onOpen: (id: string, name: string) => void;
   onAddFiles: (files: File[], refused?: Refused) => Promise<void>;
@@ -579,10 +588,7 @@ function GuestPages({
   if (section !== "settings" && section !== listSection) setListSection(section);
 
   const [importing, setImporting] = useState(false);
-  const picker = storageAsked ? "storage" : importing ? "new" : null;
-  const [pickerShown] = useExitPresence(picker !== null, DIALOG_EXIT_MS);
-  const [lastPicker, setLastPicker] = useState(picker);
-  if (picker !== null && picker !== lastPicker) setLastPicker(picker);
+  const [importShown] = useExitPresence(importing, DIALOG_EXIT_MS);
 
   const device: HomeDevice = {
     notice: <DeviceFilesNotice />,
@@ -610,7 +616,7 @@ function GuestPages({
         section={listSection}
         onChange={onSection}
         walkthroughCount={rows.length}
-        guest={<ProfileMenu user={null} onChange={onSection} onStorage={() => onStorage(true)} />}
+        guest={<ProfileMenu user={null} onChange={onSection} onServices={onServices} />}
       />
       {listSection === "home" ? null : (
         <DeviceSection key={listSection} section={listSection} slot={null} ask={ask} onDocuments={() => onSection("home")} />
@@ -648,21 +654,15 @@ function GuestPages({
           uploading={busy}
         /></HoldStill>
       </div>
-      <GuestSettings open={section === "settings"} overWalk={overWalk} onClose={() => onSection(listSection)} />
-      {pickerShown || picker ? (
-        <OverWalk on={overWalk}>
+      <GuestSettings open={section === "settings"} section={services ? "connected-services" : null} overWalk={overWalk} onClose={() => onSection(listSection)} />
+      {importShown || importing ? (
         <NewDocumentPicker
-          open={picker !== null}
-          storageOnly={(picker ?? lastPicker) === "storage"}
-          onClose={() => {
-            setImporting(false);
-            onStorage(false);
-          }}
+          open={importing}
+          onClose={() => setImporting(false)}
           onFile={(file, _projectId, refused) => onAddFiles([file], refused)}
           existingNames={rows.map((row) => row.name)}
           onSignIn={goSignIn}
         />
-        </OverWalk>
       ) : null}
     </div>
   );

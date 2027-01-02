@@ -351,6 +351,12 @@ export function createKeptWalks(owner: string, given: Partial<KeptWalksEnv> = {}
 
     drop: dropWalk,
 
+    /** The name of a kept walk, as it was when it was last read. */
+    async nameOf(id: string): Promise<string> {
+      const details = await keptDetails(await env.open(), id).catch(() => []);
+      return details.map(({ name }) => name).find((name): name is string => typeof name === "string") ?? "";
+    },
+
     /** Asks again whether a walk is really gone: a passing error says so too. */
     async isGone(id: string): Promise<boolean> {
       const answer = await env.fetch(detailsPath(id, "initial")).catch(() => null);

@@ -1,27 +1,20 @@
-// Settings has the same sections, in the same order, in every suite app
-// (SUITE-RULES "Settings"): General first, the app's own tool settings next,
-// then Subscription. Walkthru: General, Nodes, Capture & Audio, Connected
-// services, Subscription. The ids match parseSettingsSection on the web.
+import { settingsSections as suiteSections, type SettingsSectionId } from "../../../../web/src/vendor/survey-home/settingsSections.js";
+
+// Settings has the same sections, in the same order and words, in every suite
+// app (SUITE-RULES "Settings"), from the list all three share (KAL-1088).
 // Never put the phone's session in a browser URL. Web sign-in stays separate
 // from the native session.
-export const webSettings = [
-  { tab: "general", label: "General" },
-  { tab: "nodes", label: "Nodes" },
-  { tab: "capture", label: "Capture & Audio" },
-  { tab: "connected", label: "Connected services" },
-  { tab: "subscription", label: "Subscription" },
-] as const;
+export type SettingsPage = SettingsSectionId;
+export const settingsSections = suiteSections("walkthru", { signedIn: true }).map(({ id, label, icon }) => ({ tab: id, label, icon }));
 
-export type WebSettingsTab = (typeof webSettings)[number]["tab"];
-
-export function settingsLink(appUrl: string, channel: "stable" | "nightly", tab: WebSettingsTab) {
+export function settingsLink(appUrl: string, channel: "stable" | "nightly", tab: SettingsPage) {
   const origin = channel === "nightly" ? "https://walkthru-nightly.kalvoe.com" : appUrl;
   return new URL(`/?section=settings&tab=${tab}`, origin).href;
 }
 
-/** The three ways in that Connected services lists, one row each (SUITE-RULES). */
-export const connectedServices = [
-  { provider: "email", label: "Kal Voe account" },
+/** The ways in that Sign-in and security lists, one row each (SUITE-RULES). */
+export const signInWays = [
+  { provider: "email", label: "Password" },
   { provider: "azure", label: "Microsoft" },
   { provider: "google", label: "Google" },
 ] as const;

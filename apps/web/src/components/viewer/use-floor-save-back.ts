@@ -161,6 +161,10 @@ export function useFloorSaveBack({
     setLinks((current) => (current ?? []).map((candidate) => (candidate.floorId === next.floorId ? next : candidate)));
   }, []);
 
+  useEffect(() => addWalkthroughEventListener("walkthrough.drive-link.changed", ({ detail }) => {
+    if (detail.walkthroughId === walkthroughId) keep(detail.link);
+  }), [keep, walkthroughId]);
+
   // `tab`: the sign-in tab, when the click that led here opened one.
   const connectRound = useRef(0);
   const connectThen = useCallback(async (retry: () => Promise<void>, tab?: Window | null): Promise<void> => {

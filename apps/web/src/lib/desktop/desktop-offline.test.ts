@@ -29,6 +29,7 @@ function setUp(keepsOpened = true) {
     has: async () => false,
     isGone: vi.fn(async () => true),
     drop: vi.fn(async (id: string) => void delete walks[id]),
+    nameOf: async (id: string) => `Walk ${id}`,
     pin: vi.fn(async (id: string) => void (walks[id].pinned = true)),
   };
   const fresh = new Set<string>();
@@ -253,5 +254,17 @@ describe("the desktop app's offline side", () => {
     unsent.w1 = 0;
     expect(await desktopHooks.copies!.remove("w1")).toBe(true);
     expect(kept.drop).toHaveBeenCalledWith("w1");
+  });
+
+  it("lists the copies kept on purpose, newest first, with their size and whether work waits (KAL-1088)", async () => {
+    const { unsent, walks } = setUp();
+    walks.w1 = { openedAt: 1, files: { a: 10, b: 5 }, pinned: true };
+    walks.w2 = { openedAt: 2, files: {}, pinned: true };
+    walks.w3 = { openedAt: 3, files: { c: 1 } };
+    unsent.w2 = 1;
+    expect(await desktopHooks.copies!.list()).toEqual([
+      { id: "w2", name: "Walk w2", bytes: 0, waiting: true },
+      { id: "w1", name: "Walk w1", bytes: 15, waiting: false },
+    ]);
   });
 });

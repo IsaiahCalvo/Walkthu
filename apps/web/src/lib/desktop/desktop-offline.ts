@@ -118,6 +118,17 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
       await kept.drop(id);
       return true;
     },
+    async list() {
+      const pinned = Object.entries((await kept.list()).walks)
+        .filter(([, walk]) => walk.pinned)
+        .sort(([, a], [, b]) => b.openedAt - a.openedAt);
+      return Promise.all(pinned.map(async ([id, walk]) => ({
+        id,
+        name: await kept.nameOf(id),
+        bytes: Object.values(walk.files).reduce((sum, size) => sum + size, 0),
+        waiting: isNewWalk(id) || (await env.count(id)) > 0,
+      })));
+    },
   };
   void kept.list().then(async ({ walks }) => {
     if (stopped) return;

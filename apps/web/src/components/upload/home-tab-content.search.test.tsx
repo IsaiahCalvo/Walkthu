@@ -122,7 +122,6 @@ describe("HomeTabContent search across unloaded pages (#592)", () => {
           },
         }}
         templates={[]}
-        initialWorkspace={null}
       />,
     );
 
@@ -180,7 +179,6 @@ describe("HomeTabContent search across unloaded pages (#592)", () => {
         walkthroughs={rows}
         initialWalkthroughPageInfo={{ hasNextPage: true, nextCursor: { updatedAt: rows.at(-1)!.updated_at, id: rows.at(-1)!.id } }}
         templates={[]}
-        initialWorkspace={null}
       />
     );
     const { rerender } = render(home(firstPage));

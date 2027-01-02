@@ -25,24 +25,20 @@ afterEach(() => {
 
 describe("suitePlanLine", () => {
   const end = "2027-01-05T17:00:00Z";
-  it("says when a trial turns into a charge, and what canceling did", () => {
+  it("says under the plan's name when a trial turns into a charge, and what canceling did", () => {
     const trial = { status: "trialing", currentPeriodEnd: end, cancelAt: null };
-    expect(suitePlanLine(trial)).toBe("Pro trial. You won't be charged if you cancel before January 5, 2027.");
+    expect(suitePlanLine(trial)).toBe("Trial. You won't be charged if you cancel before January 5, 2027.");
     expect(suitePlanLine({ ...trial, cancelAt: end })).toBe(
-      "Your Pro trial is canceled. You keep Pro until January 5, 2027 and won't be charged.",
+      "Your trial is canceled. You keep Pro until January 5, 2027 and won't be charged.",
     );
-    expect(suitePlanLine({ ...trial, status: "active" })).toBe("Pro plan. Renews January 5, 2027.");
+    expect(suitePlanLine({ ...trial, status: "active" })).toBe("Renews January 5, 2027.");
     expect(suitePlanLine({ ...trial, status: "active", cancelAt: end })).toBe(
-      "Pro plan. Ends January 5, 2027 and won't renew.",
+      "Ends January 5, 2027 and won't renew.",
     );
     expect(suitePlanLine({ ...trial, status: "past_due" })).toMatch(/payment failed/);
     expect(suitePlanLine(null)).toBeNull();
-    expect(suitePlanLine({ ...trial, plan: "walkthru" })).toMatch(/^Pro trial/);
-    expect(suitePlanLine({ ...trial, plan: "suite" })).toBe(
-      "Kal Voe Suite trial. You won't be charged if you cancel before January 5, 2027.",
-    );
     expect(suitePlanLine({ ...trial, plan: "suite", cancelAt: end })).toBe(
-      "Your Kal Voe Suite trial is canceled. You keep it until January 5, 2027 and won't be charged.",
+      "Your trial is canceled. You keep it until January 5, 2027 and won't be charged.",
     );
   });
 });
