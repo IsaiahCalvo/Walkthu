@@ -15,7 +15,7 @@ describe("web settings from the phone", () => {
 
 describe("Settings sections follow SUITE-RULES", () => {
   it("lists Walkthru's sections in the suite order", () => {
-    expect(webSettings.map(({ label }) => label)).toEqual(["General", "Nodes", "Capture & Audio", "Connected services", "Subscription"]);
+    expect(webSettings.map(({ label }) => label)).toEqual(["General", "Sign-in and security", "Nodes", "Capture & Audio", "Connected services", "Sync", "Subscription"]);
   });
 
   it("reads which ways in an account has from its identities and providers", () => {

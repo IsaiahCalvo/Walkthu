@@ -18,6 +18,7 @@ describe("Survey's Home rules", () => {
     expect(files.sort()).toEqual([
       "src/home/accessRows.js", "src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js",
       "src/home/driveSource.js", "src/home/fileBrowser.css", "src/home/fileBrowser.js", "src/home/fileNameDisplay.js", "src/home/inviteSendSummary.js", "src/home/keptLists.js", "src/home/newImport.css", "src/home/newImport.js", "src/home/paperTemplates.js", "src/home/projectNameRules.js", "src/home/saveToDrive.css", "src/home/saveToDrive.js",
+      "src/home/settingsRail.css", "src/home/settingsSections.js", "src/home/settingsSecurity.js", "src/home/settingsSync.js",
       "src/library/libraryModel.js", "src/library/libraryStore.js", "src/projectAccess/projectAccess.js",
       "src/projectItems/projectActivity.js", "src/projectItems/projectItems.js", "src/projectPhotos/projectPhotos.js", "src/teamPlus/teamCsv.js",
       "src/utils/browserKeepsNothing.js", "src/utils/dateWords.js", "src/utils/failureWords.js", "src/utils/humanCheck.js", "src/utils/kalvoeAccounts.js", "src/utils/localDay.js", "src/utils/passkeyHandOver.js", "src/utils/quickOfflineAuth.js", "src/utils/searchText.js", "src/utils/secondStep.js", "src/utils/serverReachable.js",

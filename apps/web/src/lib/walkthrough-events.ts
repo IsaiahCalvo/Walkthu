@@ -5,6 +5,7 @@ import type { TextFormat, TextFormatPatch } from "@/lib/text-format";
 import type { TextMarkup } from "@/lib/text-markup";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { UserPreferences } from "@/lib/user-preferences";
+import type { FloorDriveLink } from "@/app/actions/floor-drive-actions";
 import type { LiveWalkContent } from "@/lib/live-walk-content";
 import type { AnnotationRecord, AudioRangeRecord, NodeRecord, NodeTypeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 
@@ -161,6 +162,8 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.payload": WalkthroughDetails;
   /** The server added rows (a page copy); load the walkthrough's content again. */
   "walkthrough.content.reload": { walkthroughId: string };
+  /** How often a floor saves back to OneDrive changed in Settings, maybe over the open walk. */
+  "walkthrough.drive-link.changed": { walkthroughId: string; link: FloorDriveLink };
   /** Notes, photos and audio other people saved on an open walk. */
   "walkthrough.content.live": { walkthroughId: string } & LiveWalkContent;
   /**

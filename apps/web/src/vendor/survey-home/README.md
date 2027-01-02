@@ -21,6 +21,9 @@ follows the same rules as Survey's and Plot's:
   what feeds it (KAL-1082).
 - `keptLists.js` (Survey `src/home/`): the last lists of files, kept on the
   device for each account (KAL-1082).
+- `settingsSections.js`, `settingsRail.css`, `settingsSecurity.js`,
+  `settingsSync.js` (Survey `src/home/`): Settings' sections down the left, how an
+  account signs in, and what Sync says (KAL-1088).
 - `failureWords.js` (Survey `src/utils/`): the words for something that failed:
   what failed, why, and what to do (KAL-1003).
 - `serverReachable.js` (Survey `src/utils/`): whether the server answers, not

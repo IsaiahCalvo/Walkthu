@@ -10,6 +10,7 @@ export declare const logoExcel: BrandLogoPicture;
 export declare const logoGoogle: BrandLogoPicture;
 export declare const logoGoogleDrive: BrandLogoPicture;
 export declare const logoGoogleSheets: BrandLogoPicture;
+export declare const logoKalVoe: SuiteIconShape;
 export declare const logoMicrosoft: BrandLogoPicture;
 export declare const logoOneDrive: BrandLogoPicture;
 export declare const logoPdf: SuiteIconShape;

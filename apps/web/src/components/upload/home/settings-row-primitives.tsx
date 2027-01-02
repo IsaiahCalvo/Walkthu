@@ -66,33 +66,40 @@ export function ProfileRow({ label, value, hint }: { label: string; value: strin
  * Survey's .account-pref-row: the setting's name (13px/600) and a line on
  * what it does (12px at 1.45, --text-3) on the left, its control on the
  * right, 16px apart; 18px between rows. `action` rows centre the button on
- * the words (.account-action-row) and keep it beside them on a phone too. A
- * narrow panel drops any other wide control under the words (10px) instead of
- * squeezing them.
+ * the words (.account-action-row). Beside the slim rail of an upright phone
+ * (globals.css, Settings) a button goes under the words (10px), as does any
+ * other control too wide to stand beside them.
  */
 export function PrefRow({
   title,
   titleId,
   description,
   action = false,
+  state,
   children,
   rowKey,
 }: {
-  title: string;
+  title: ReactNode;
   titleId?: string;
   description?: ReactNode;
   action?: boolean;
+  /** A word beside the title on how it stands now: On, Off, None. */
+  state?: string;
   children?: ReactNode;
   rowKey?: string;
 }) {
   return (
     <div
       className={`flex justify-between gap-x-4 gap-y-2.5 [&+&]:mt-[18px] ${action ? "items-center" : "flex-wrap items-start"}`}
-      data-pref-row={rowKey ?? title}
+      data-pref-row={rowKey ?? (typeof title === "string" ? title : undefined)}
+      data-pref-action={action ? "" : undefined}
     >
       <div className="min-w-0 flex-[1_1_220px]">
         <div id={titleId} className="mb-0.5 text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
           {title}
+          {state ? (
+            <span data-pref-state="" className="ml-2 rounded-[4px] bg-[var(--surface-3)] px-1.5 py-px text-[11px] font-medium text-[var(--text-2)]">{state}</span>
+          ) : null}
         </div>
         {description ? (
           <p className="m-0 text-[12px] leading-[1.45]" style={{ color: "var(--text-3)" }}>

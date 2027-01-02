@@ -18,7 +18,7 @@ const WAIT_MAX_MS = 5 * 60_000;
 /** Work the server won't take (a refused recording) stays for the person to see: no more tries until the connection comes back again. */
 const TRIES = 6;
 /** The outboxes also hold work of files with no account, under names of their own. */
-const SERVER_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+export const SERVER_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export type SendFromHomeEnv = {
   waiting: () => Promise<string[]>;

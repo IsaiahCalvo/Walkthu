@@ -22,13 +22,16 @@ vi.mock("react-native", () => {
     Animated: { View: block, Value, timing: () => run, spring: () => run },
     PanResponder: { create: () => ({ panHandlers: {} }) },
     Pressable: button, ScrollView: block, View: block, Text: block,
-    StyleSheet: { hairlineWidth: 1 },
+    StyleSheet: { hairlineWidth: 1 }, useWindowDimensions: () => ({ width: 390, height: 844 }),
     TextInput: ({ accessibilityLabel, value, onChangeText }: Props) =>
       h("input", { "aria-label": accessibilityLabel, value, onChange: (e: { target: { value: string } }) => onChangeText?.(e.target.value) }),
   };
 });
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, left: 0, right: 0, bottom: 0 }) }));
-vi.mock("lucide-react-native", () => ({ ExternalLink: () => null, X: () => null }));
+vi.mock("lucide-react-native", () => {
+  const none = () => null;
+  return { CreditCard: none, ExternalLink: none, Link: none, Mic: none, ShieldCheck: none, X: none };
+});
 vi.mock("expo-constants", () => ({ default: { expoConfig: { version: "0.2.0" } } }));
 vi.mock("@/lib/supabase", () => ({ supabase: { auth: { signOut: vi.fn() } } }));
 vi.mock("@/lib/env", () => ({ mobileAppUrl: () => "https://walkthru.example" }));
@@ -40,6 +43,7 @@ vi.mock("@/components/ui", () => ({
   SheetModal: ({ visible, title, children, footer }: Props) => (visible ? h("div", { role: "dialog" }, title, children, footer) : null),
 }));
 vi.mock("@/components/home", () => ({ Avatar: () => null }));
+vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
 vi.mock("@/components/TextField", () => ({
   TextField: ({ accessibilityLabel, value, onChangeText }: Props & { accessibilityLabel?: string }) =>
     h("input", { "aria-label": accessibilityLabel, value, onChange: (e: { target: { value: string } }) => onChangeText?.(e.target.value) }),
@@ -67,7 +71,7 @@ it("shows the suite's sections in order and opens each one's web page inside the
   mocks.open.mockResolvedValue(undefined);
   render(h(SettingsTab, { session, onClose: vi.fn() }));
   const tabs = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"));
-  const order = ["General", "Nodes", "Capture & Audio", "Connected services", "Subscription"];
+  const order = ["General", "Sign-in and security", "Nodes", "Capture & Audio", "Connected services", "Sync", "Subscription"];
   expect(tabs.filter((label) => order.includes(label!))).toEqual(order);
   expect(screen.getByText("person@example.com")).toBeTruthy();
   for (const [label, tab] of [["Nodes", "nodes"], ["Capture & Audio", "capture"]] as const) {
@@ -89,8 +93,10 @@ it("reports sync, signs out from a plain button and closes with its X or Android
   mocks.sync.mockResolvedValue({ outcome: "offline" });
   const close = vi.fn();
   render(h(SettingsTab, { session, onClose: close }));
+  fireEvent.click(screen.getByLabelText("Sync"));
   await act(async () => fireEvent.click(screen.getByText("Sync now")));
   await screen.findByText(/Offline. Changes stay on this device/);
+  fireEvent.click(screen.getByLabelText("General"));
   fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
   expect(mocks.confirmSignOut).toHaveBeenCalledOnce();
   fireEvent.click(screen.getByLabelText("Close settings"));
@@ -179,8 +185,11 @@ it.each([
   expect(screen.getByRole("button", { name: "Download my data" })).toBeTruthy();
 });
 
-it("opens accounts.kalvoe.com for passkeys and two-step sign-in, inside the app (KAL-1086)", () => {
+it("opens accounts.kalvoe.com for the password, passkeys and two-step sign-in, inside the app (KAL-1086)", () => {
   render(h(SettingsTab, { session, onClose: vi.fn() }));
+  fireEvent.click(screen.getByLabelText("Sign-in and security"));
+  fireEvent.click(screen.getByRole("button", { name: "Change" }));
+  expect(new URL(mocks.open.mock.lastCall![0] as string).pathname).toBe("/password");
   expect(screen.getByText("Passkeys and two-step sign-in")).toBeTruthy();
   expect(screen.getByText("Sign in with your face or finger, and ask for a code after your password.")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Manage" }));

@@ -7,7 +7,7 @@ import { connectDrive, driveCall, driveConnectionStatus, isDriveError, type Driv
 import { askToChangeSignIns } from "@/lib/password-change";
 import { createClient } from "@/utils/supabase/client";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { logoGoogle, logoMicrosoft } from "@/vendor/survey-look/brandLogos";
+import { logoGoogle, logoKalVoe, logoMicrosoft } from "@/vendor/survey-look/brandLogos";
 import { LoadFailed } from "@/components/viewer/load-failed";
 import { useConfirmDialog, type ConfirmOptions } from "@/components/confirm-dialog";
 import { SETTINGS_BUTTON_PRIMARY, SETTINGS_BUTTON_SM } from "./settings-row-primitives";
@@ -197,10 +197,10 @@ export function ConnectedServices({ email }: { email: string }) {
           const waits = waiting && busy === row.key;
           return (
           <div key={row.key} data-linked-account={row.key} data-state={row.state}
-            className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-3 max-[376px]:flex-col max-[376px]:items-stretch phone:bg-[var(--panel-well)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--hover)]">
+            className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-3 max-[641px]:flex-col max-[641px]:items-stretch phone:bg-[var(--panel-well)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--hover)]">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[6px] border border-[var(--rule)] bg-[var(--bg-elev-3)]">
-                {row.key === "kalvoe" ? <span className="size-2.5 rounded-full bg-[var(--accent)]" /> : row.key === "microsoft" ? <BrandLogo logo={logoMicrosoft} size={20} /> : <BrandLogo logo={logoGoogle} size={20} />}
+                {row.key === "kalvoe" ? <BrandLogo logo={logoKalVoe} size={26} /> : row.key === "microsoft" ? <BrandLogo logo={logoMicrosoft} size={20} /> : <BrandLogo logo={logoGoogle} size={20} />}
               </span>
               <span className="min-w-0">
                 <span className="mb-0.5 block text-[14px] font-semibold text-[var(--ink)]">{row.label}</span>
@@ -236,10 +236,10 @@ export function GuestServices({ onSignIn }: { onSignIn?: () => void }) {
       <h3 id="connected-services-heading" className="mb-4 text-[15px] font-bold tracking-[-0.02em] text-[var(--ink)]">Connected services</h3>
       <p className="-mt-2 mb-4 text-[12.5px] leading-[1.5] text-[var(--text-3)]">The accounts linked to your Kal Voe account.</p>
       <div data-linked-account="kalvoe" data-state="none"
-        className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-3 max-[376px]:flex-col max-[376px]:items-stretch phone:bg-[var(--panel-well)]">
+        className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-3 max-[641px]:flex-col max-[641px]:items-stretch phone:bg-[var(--panel-well)]">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[6px] border border-[var(--rule)] bg-[var(--bg-elev-3)]">
-            <span className="size-2.5 rounded-full bg-[var(--accent)]" />
+            <BrandLogo logo={logoKalVoe} size={26} />
           </span>
           <span className="min-w-0">
             <span className="mb-0.5 block text-[14px] font-semibold text-[var(--ink)]">Kal Voe account</span>

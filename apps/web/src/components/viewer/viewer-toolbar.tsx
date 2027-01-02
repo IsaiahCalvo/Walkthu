@@ -95,6 +95,7 @@ import { GroupStyleRow, useGroupSheetBinding } from "./group-style-row";
 import { isPickedLine, showsFillOpacity, type OpacityChannel } from "./suite-opacity";
 import { setLaserOn, toggleLaser, useLaserOn } from "./laser-switch";
 import { toggleRuler, useRulerOn } from "./ruler";
+import { NodeToolIcon } from "@/components/ui/node-tool-icon";
 import { MaskedToolIcon } from "./masked-tool-icon";
 import { OPEN_TOOL_SETTINGS_EVENT, showToolSettingsRow } from "@/vendor/survey-viewer/src/pinnedTools/toolSettingsEvent";
 import { useToolBarHidden } from "@/vendor/survey-viewer/src/utils/toolBarVisibility";
@@ -311,12 +312,7 @@ export function ViewerToolIcon({
   }
   switch (icon) {
     case "record-node":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-          <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          <circle cx="12" cy="12" r="3.6" fill="currentColor" />
-        </svg>
-      );
+      return <NodeToolIcon className="h-4 w-4" />;
     default:
       return null;
   }

@@ -142,6 +142,26 @@ export async function floorDriveStatusAction(
   return { ready: true, links: ((data ?? []) as LinkRow[]).map(publicLink) };
 }
 
+export type MyFloorDriveLink = FloorDriveLink & { walkthroughId: string; walkName: string };
+
+/** Every floor this person linked to a OneDrive file, newest first (Settings > Sync, KAL-1088). */
+export async function myFloorDriveLinksAction(): Promise<{ ok: true; links: MyFloorDriveLink[] } | FloorDriveFailure> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("floor_drive_links")
+    .select(`${LINK_COLUMNS},walkthroughs!inner(name,deleted_at)`)
+    .eq("linked_by", user.id)
+    .is("walkthroughs.deleted_at", null)
+    .order("updated_at", { ascending: false });
+  if (error) return { ok: false, reason: "The server could not read them." };
+  const rows = (data ?? []) as unknown as Array<LinkRow & { walkthroughs: { name: string | null } | null }>;
+  return {
+    ok: true,
+    links: rows.map((row) => ({ ...publicLink(row), walkthroughId: row.walkthrough_id, walkName: row.walkthroughs?.name ?? "" })),
+  };
+}
+
 /**
  * Opens an upload over the floor's OneDrive file. It is refused when someone
  * changed the file since Walkthru last read or wrote it, unless `force` (the

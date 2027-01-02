@@ -1,18 +1,16 @@
-// Settings has the same sections, in the same order, in every suite app
-// (SUITE-RULES "Settings"): General first, the app's own tool settings next,
-// then Subscription. Walkthru: General, Nodes, Capture & Audio, Connected
-// services, Subscription. The ids match parseSettingsSection on the web.
+import { settingsSections, type SettingsSectionId } from "../../../../web/src/vendor/survey-home/settingsSections.js";
+
+// Settings has the same sections, in the same order and words, in every suite
+// app (SUITE-RULES "Settings"). They come from the list all three share
+// (KAL-1088); these screens show while the phone is offline, so they leave out
+// the two whose settings the web screens keep in the page itself.
 // Never put the phone's session in a browser URL. Web sign-in stays separate
 // from the native session.
-export const webSettings = [
-  { tab: "general", label: "General" },
-  { tab: "nodes", label: "Nodes" },
-  { tab: "capture", label: "Capture & Audio" },
-  { tab: "connected", label: "Connected services" },
-  { tab: "subscription", label: "Subscription" },
-] as const;
-
-export type WebSettingsTab = (typeof webSettings)[number]["tab"];
+const IN_THE_PAGE: readonly SettingsSectionId[] = ["annotations", "privacy"];
+export type WebSettingsTab = SettingsSectionId;
+export const webSettings = settingsSections("walkthru", { signedIn: true })
+  .filter(({ id }) => !IN_THE_PAGE.includes(id))
+  .map(({ id, label, icon }) => ({ tab: id, label, icon }));
 
 export function settingsLink(appUrl: string, channel: "stable" | "nightly", tab: WebSettingsTab) {
   const origin = channel === "nightly" ? "https://walkthru-nightly.kalvoe.com" : appUrl;

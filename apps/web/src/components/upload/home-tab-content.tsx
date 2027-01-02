@@ -93,7 +93,8 @@ import { useOtherAppWork } from "./home/use-other-app-work";
 import { documentIsOpen, forgetProjectUnderDocument } from "./home/project-under-document";
 import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
-import { SettingsView, type SettingsSection } from "./home/settings-view";
+import { settingsSectionFrom, type SettingsSection } from "./home/settings-section-from";
+import { SettingsView } from "./home/settings-view";
 import { DialogExitHost } from "@/components/dialog-presence";
 import { OverWalk, useHomeWindowAsked, type HomeWindow } from "@/components/home-over-walk";
 import { useCheckoutReturn } from "./home/use-checkout-return";
@@ -136,23 +137,6 @@ const homeSurface: CSSProperties = {
   background: "var(--paper)",
   color: "var(--ink)",
 };
-
-function parseSettingsSection(value: string | null | undefined): SettingsSection | null {
-  if (
-    value === "general" ||
-    value === "annotations" ||
-    value === "nodes" ||
-    value === "capture" ||
-    value === "connected" ||
-    value === "subscription" ||
-    value === "company" ||
-    value === "crash-reports" ||
-    value === "privacy"
-  ) {
-    return value;
-  }
-  return null;
-}
 
 function deferStateSync(callback: () => void) {
   let cancelled = false;
@@ -285,7 +269,7 @@ function HomeTab({
   const settingsOverWalk = homeSection !== "settings" && overWalk?.which === "settings";
   const settingsOpen = homeSection === "settings" || (settingsOverWalk && overWalk.open);
   const [settingsSection, setSettingsSection] = useState<SettingsSection>(() => {
-    return parseSettingsSection(searchParams?.get("tab")) ?? "general";
+    return settingsSectionFrom(searchParams?.get("tab")) ?? "general";
   });
   const [hasOpenedTemplates, setHasOpenedTemplates] = useState(
     () => parseHomeSection(searchParams?.get("section")) === "templates",
@@ -294,7 +278,7 @@ function HomeTab({
   useEffect(() => {
     const next = requestedHomeSection;
     const requestedSettingsTab =
-      next === "settings" ? parseSettingsSection(searchParams?.get("tab")) : null;
+      next === "settings" ? settingsSectionFrom(searchParams?.get("tab")) : null;
     return deferStateSync(() => {
       setHomeSection(next);
       if (requestedSettingsTab) setSettingsSection(requestedSettingsTab);

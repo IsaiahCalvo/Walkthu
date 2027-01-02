@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type { UserPreferences } from "@/lib/user-preferences";
 import type { SettingsUser } from "./home-types";
@@ -14,28 +14,26 @@ import { CrashReportsSection } from "./settings-crash-section";
 import { EnterpriseWorkspaceSection } from "./settings-enterprise-workspace-section";
 import { ManageAccountSection } from "./settings-manage-account-section";
 import { PrivacySection } from "./settings-privacy-section";
+import type { SettingsSection } from "./settings-section-from";
+import { SecuritySection } from "./settings-security-section";
+import { SyncSection } from "./settings-sync-section";
 import { useDialogFocus } from "@/lib/dialog-focus";
+import { NodeToolIcon } from "@/components/ui/node-tool-icon";
+import { SuiteIcon } from "@/components/ui/suite-icon";
+import { settingsSectionAsked, settingsSectionByKey, settingsSections } from "@/vendor/survey-home/settingsSections.js";
+import {
+  iconAnnotations, iconCreditCard, iconFormatHyperlink, iconLock, iconMic, iconSettings, iconShieldCheck, iconSync, iconUsers,
+} from "@/vendor/survey-look/suiteIcons";
 import { HomeIcon } from "./home-icons";
 
 // ───────────────────────────────────────────────────────────────────────────
 // Settings
 // ───────────────────────────────────────────────────────────────────────────
 
-// Only sections with something in them are listed: Sharing defaults sit in
-// Account, and the empty "Coming soon" pages (Sharing defaults, Mobile sync,
-// Notifications) read as unfinished, so they come back when they have settings.
-// Names and order follow Survey's Settings: General first (Profile,
-// Appearance, then the account itself), the app's own tool settings next,
-// Subscription after them.
-// Connected services sits where Survey has it, before Subscription (KAL-917).
-// Company, Crash reports and Privacy follow it as in Survey (KAL-1001);
-// Company shows only to someone in one.
-export type SettingsSection =
-  | "general" | "annotations" | "nodes" | "capture" | "connected"
-  | "subscription" | "company" | "crash-reports" | "privacy";
-
-// The strip's edge fade (globals.css, Settings): a picked section stays clear of it.
-const TAB_STRIP_FADE_PX = 64;
+const ICONS = {
+  settings: iconSettings, shieldCheck: iconShieldCheck, annotations: iconAnnotations, mic: iconMic, formatHyperlink: iconFormatHyperlink,
+  sync: iconSync, creditCard: iconCreditCard, users: iconUsers, lock: iconLock,
+};
 
 export function SettingsView({
   user: openedUser,
@@ -64,27 +62,14 @@ export function SettingsView({
   const user = savedPreferences && openedUser ? { ...openedUser, preferences: savedPreferences } : openedUser;
   const [internalSection, setInternalSection] = useState<SettingsSection>("general");
   const asked = controlledSection ?? internalSection;
+  const sections = settingsSections("walkthru", { signedIn: Boolean(user), company: Boolean(workspace) });
   // Removed from the Company while its page was open: back to Subscription.
-  const section = asked === "company" && !workspace ? "subscription" : asked;
+  const section = settingsSectionAsked(asked === "company" && !workspace ? "subscription" : asked, sections);
   const setSection = (next: SettingsSection) => {
+    if (next === section) return;
     setInternalSection(next);
     onSectionChange?.(next);
   };
-
-  const sections: Array<{ id: SettingsSection; label: string }> = [
-    { id: "general", label: "General" },
-    { id: "annotations", label: "Annotations" },
-    // Nodes, Capture & Audio and Subscription are kept with an account.
-    ...(user ? [
-      { id: "nodes" as const, label: "Nodes" },
-      { id: "capture" as const, label: "Capture & Audio" },
-    ] : []),
-    { id: "connected", label: "Connected services" },
-    ...(user ? [{ id: "subscription" as const, label: "Subscription" }] : []),
-    ...(workspace ? [{ id: "company" as const, label: "Company" }] : []),
-    { id: "crash-reports", label: "Crash reports" },
-    { id: "privacy", label: "Privacy" },
-  ];
   const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
 
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -119,32 +104,25 @@ export function SettingsView({
   }, [hasClose]);
   const pressedScrim = useRef(false);
 
-  // On a phone the sections scroll sideways, and the picked one may sit past
-  // the edge: it slides into view (Survey's settingsTabStrip.js).
-  const stripRef = useRef<HTMLDivElement>(null);
-  const shownRef = useRef<string | null>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
+  // A new section starts at its top, not where the last one was scrolled to.
   useEffect(() => {
-    const strip = stripRef.current;
-    const picked = strip?.querySelector<HTMLElement>('[aria-selected="true"]');
-    const glide = shownRef.current !== null && shownRef.current !== section;
-    shownRef.current = section;
-    if (!strip || !picked || strip.scrollWidth <= strip.clientWidth) return;
-    const from = picked.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft;
-    const max = strip.scrollWidth - strip.clientWidth;
-    const first = from - TAB_STRIP_FADE_PX;
-    const last = from + picked.offsetWidth + TAB_STRIP_FADE_PX - strip.clientWidth;
-    const to = Math.min(max, Math.max(0, first < strip.scrollLeft ? first : Math.max(last, strip.scrollLeft)));
-    if (to === strip.scrollLeft) return;
-    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    if (glide && !still) strip.scrollTo({ left: to, behavior: "smooth" });
-    else strip.scrollLeft = to;
+    if (contentRef.current) contentRef.current.scrollTop = 0;
   }, [section]);
+  const moveByKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const next = settingsSectionByKey(event.key, section, sections);
+    if (!next) return;
+    event.preventDefault();
+    setSection(next);
+    railRef.current?.querySelector<HTMLElement>(`[data-settings-section="${next}"]`)?.focus();
+  };
 
   // Survey's Settings shell (AccountSettings.css, KAL-907 round 5): the dim
   // with no blur, a 900px card on --surface-1 at min(760px, 90vh) that grows
   // in from 0.98 and fades back to it when it closes; a 14px 18px head on
-  // --surface-2 with the 18px/700 title and the 24px ×; a 200px tab column
-  // on --surface-0 (12px 8px, plain 12.5px/500 tabs); each section 18px 24px.
+  // --surface-2 with the 18px/700 title and the 24px ×; every section down the
+  // left at every size (settingsRail.css, KAL-1088); each page 18px 24px.
   return (
     <div
       className={`fixed inset-0 z-[120] flex items-center justify-center bg-[var(--scrim)] p-5 [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] compact:p-0 ${leaving ? "[animation:wt-scrim-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]! pointer-events-none" : ""}`}
@@ -183,47 +161,31 @@ export function SettingsView({
             </button>
           ) : null}
         </header>
-      <div className="grid min-h-0 flex-1 grid-cols-[200px_minmax(0,1fr)] compact:grid-cols-1 compact:grid-rows-[auto_minmax(0,1fr)]">
-        <aside
-          aria-label="Settings navigation"
-          className="border-r bg-[var(--surface-0)] compact:bg-[var(--paper)] compact:border-b compact:border-r-0"
-          style={{ borderColor: "var(--border)" }}
-        >
-          {/* On a phone, and in a window too narrow for the side column (Walkthru
-              #1094), the sections scroll sideways in one row, as Home's menu does. */}
-          <div ref={stripRef} role="tablist" aria-orientation="vertical" aria-label="Settings sections" className="sticky top-0 grid gap-0.5 px-2 py-3 compact:static compact:flex compact:overflow-x-auto compact:[scrollbar-width:none]">
-            {sections.map((s) => {
-              const active = section === s.id;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  aria-current={active ? "page" : undefined}
-                  data-plain-states=""
-                  onClick={() => {
-                    if (s.id !== section) setSection(s.id);
-                  }}
-                  // Survey's .account-sidebar-btn: 8px 10px, 12.5px/500 in
-                  // --text-3; hover --hover and full ink; picked --surface-3.
-                  className={`flex items-center truncate whitespace-nowrap rounded-[6px] px-2.5 py-2 text-left text-[12.5px] font-medium [line-height:normal] transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)] compact:shrink-0 compact:min-h-[44px] ${
-                    active
-                      ? "cursor-default bg-[var(--surface-3)] text-[var(--ink)] active:bg-[var(--pressed-2)] active:duration-0"
-                      : "cursor-pointer text-[var(--text-3)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)] active:bg-[var(--pressed-ground)] active:duration-0"
-                  }`}
-                >
-                  {s.label}
-                </button>
-              );
-            })}
-          </div>
-        </aside>
+      <div className="flex min-h-0 flex-1">
+        <div ref={railRef} role="tablist" aria-orientation="vertical" aria-label="Settings sections" className="settings-rail" onKeyDown={moveByKey}>
+          {sections.map(({ id, label, icon }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={id === section}
+              tabIndex={id === section ? 0 : -1}
+              data-settings-section={id}
+              data-plain-states=""
+              className="settings-rail__item"
+              onClick={() => setSection(id)}
+            >
+              {icon === "node" ? <NodeToolIcon /> : <SuiteIcon icon={ICONS[icon]} />}
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
 
         <main
+          ref={contentRef}
           role="tabpanel"
           aria-label={currentLabel}
-          className="min-h-0 min-w-0 overflow-y-auto bg-[var(--surface-1)] px-6 py-[18px] compact:bg-[var(--paper)]"
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-[var(--surface-1)] px-6 py-[18px] compact:bg-[var(--paper)]"
           data-surface="settings"
           data-surface-current=""
         >
@@ -232,9 +194,13 @@ export function SettingsView({
             <GuestSection section={section} onSignIn={onSignIn} />
           ) : section === "general" ? (
             <AccountSection user={user} onPreferences={setSavedPreferences} />
+          ) : section === "security" ? (
+            <SecuritySection user={user} onCompanies={() => setSection("connected-services")} />
+          ) : section === "sync" ? (
+            <SyncSection />
           ) : section === "annotations" ? (
             <AnnotationsSection />
-          ) : section === "connected" ? (
+          ) : section === "connected-services" ? (
             <ConnectedServices email={user.email ?? ""} />
           ) : section === "nodes" ? (
             <AppearanceSection user={user} onPreferences={setSavedPreferences} />
@@ -245,10 +211,8 @@ export function SettingsView({
             />
           ) : section === "company" && workspace ? (
             <EnterpriseWorkspaceSection workspace={workspace} onWorkspaceChanged={onWorkspaceChanged} />
-          ) : section === "crash-reports" ? (
-            <CrashReportsSection />
           ) : section === "privacy" ? (
-            <PrivacySection />
+            <PrivacyAndCrashes />
           ) : (
             <CaptureAudioSection user={user} onPreferences={setSavedPreferences} />
           )}
@@ -259,13 +223,22 @@ export function SettingsView({
   );
 }
 
+/** What is sent from here, then what went wrong here: Survey keeps both on one page. */
+function PrivacyAndCrashes() {
+  return (
+    <>
+      <PrivacySection />
+      <CrashReportsSection />
+    </>
+  );
+}
+
 /** Survey's Settings with no account: General asks to sign in and keeps
  * Appearance, and the rest is what this device keeps by itself. */
 function GuestSection({ section, onSignIn }: { section: SettingsSection; onSignIn?: () => void }) {
   if (section === "annotations") return <AnnotationsSection />;
-  if (section === "connected") return <GuestServices onSignIn={onSignIn} />;
-  if (section === "crash-reports") return <CrashReportsSection />;
-  if (section === "privacy") return <PrivacySection />;
+  if (section === "connected-services") return <GuestServices onSignIn={onSignIn} />;
+  if (section === "privacy") return <PrivacyAndCrashes />;
   return (
     <>
       <SettingsBlock title="Profile" labelId="settings-guest-profile-heading">

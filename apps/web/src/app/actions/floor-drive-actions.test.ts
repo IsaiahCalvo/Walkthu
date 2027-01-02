@@ -5,6 +5,7 @@ import { createClient } from "@/utils/supabase/server";
 import {
   floorSavedBackAction,
   linkFloorDriveAction,
+  myFloorDriveLinksAction,
   openFloorSaveBackAction,
 } from "./floor-drive-actions";
 
@@ -154,4 +155,32 @@ it("a link that could not be read says so, never that there is no OneDrive file"
   readError = null;
   link = null;
   expect(await openFloorSaveBackAction(walkthroughId, floorId)).toEqual({ ok: false, reason: "This floor has no OneDrive file to save back to." });
+});
+
+// KAL-1088: Settings > Sync lists what you linked, in walks that are still there.
+describe("myFloorDriveLinksAction", () => {
+  function answer(result: { data: unknown; error: unknown }) {
+    const filters: unknown[][] = [];
+    const query: Record<string, unknown> = { select: () => query, order: async () => result };
+    for (const name of ["eq", "is"]) query[name] = (...args: unknown[]) => { filters.push([name, ...args]); return query; };
+    vi.mocked(createClient).mockResolvedValue({ from: () => query } as never);
+    return filters;
+  }
+
+  it("names each file and its walk, only this person's own", async () => {
+    const filters = answer({ data: [{ ...row, sync_minutes: 15, sync_off: false, walkthroughs: { name: "Lobby walk" } }], error: null });
+    expect(await myFloorDriveLinksAction()).toEqual({
+      ok: true,
+      links: [{
+        floorId, walkthroughId, walkName: "Lobby walk", name: "Level 2 plan.pdf", webUrl: "https://od.example/plan",
+        lastSavedAt: null, syncMinutes: 15, syncOff: false,
+      }],
+    });
+    expect(filters).toEqual([["eq", "linked_by", userId], ["is", "walkthroughs.deleted_at", null]]);
+  });
+
+  it("says so when they can't be read, and never calls that none", async () => {
+    answer({ data: null, error: { message: "no" } });
+    expect(await myFloorDriveLinksAction()).toMatchObject({ ok: false });
+  });
 });

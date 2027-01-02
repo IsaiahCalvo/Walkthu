@@ -73,7 +73,10 @@ describe("HomeTabContent settings layout", () => {
     expect(screen.getByText("Project p12, document pdf-2")).toBeTruthy();
   });
 
-  it.each(["annotations", "connected", "nodes", "capture", "subscription"])("opens %s from the mobile Settings menu", (tab) => {
+  it.each([
+    ["annotations", "annotations"], ["nodes", "nodes"], ["capture", "capture"], ["subscription", "subscription"], ["security", "security"], ["sync", "sync"],
+    ["connected", "connected-services"], ["crash-reports", "privacy"],
+  ])("opens ?tab=%s on %s", (tab, section) => {
     navMocks.search = new URLSearchParams({ section: "settings", tab });
     render(
       <HomeTabContent
@@ -88,7 +91,7 @@ describe("HomeTabContent settings layout", () => {
         initialWorkspace={null}
       />,
     );
-    expect(screen.getByText("Settings content").getAttribute("data-section")).toBe(tab);
+    expect(screen.getByText("Settings content").getAttribute("data-section")).toBe(section);
   });
 
   // KAL-917: Settings is a dialog over Home, as Survey's is; the section it

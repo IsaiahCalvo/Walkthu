@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { ExternalLink, X } from "lucide-react-native";
+import { Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { CreditCard, ExternalLink, Link, Mic, ShieldCheck, X } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import type { Session } from "@supabase/supabase-js";
@@ -15,6 +15,7 @@ import { syncOutbox } from "@/sync/syncQueue";
 import { Button, SheetModal } from "@/components/ui";
 import { TextField } from "@/components/TextField";
 import { Avatar } from "@/components/home";
+import { SurveyIcon } from "@/components/SurveyIcon";
 import { accountDisplayName, accountInitials } from "@/components/avatar";
 import { notice } from "@/components/dialogStore";
 import { DIALOG_SCALE, EASE_IN, EASE_OUT, MOTION_MS, PRESS_SCALE, useLayoutGlide, useReduceMotion } from "@/lib/motion";
@@ -40,11 +41,18 @@ function providerName(session: Session) {
   return "Email";
 }
 
+/** The icon of each section, by its name in Survey's list. */
+function SectionIcon({ name, size, color }: { name: (typeof webSettings)[number]["icon"]; size: number; color: string }) {
+  if (name === "settings" || name === "node" || name === "sync") return <SurveyIcon name={name} size={size} color={color} strokeWidth={ICON_STROKE} />;
+  const Lucide = name === "shieldCheck" ? ShieldCheck : name === "mic" ? Mic : name === "formatHyperlink" ? Link : CreditCard;
+  return <Lucide size={size} color={color} strokeWidth={ICON_STROKE} />;
+}
+
 /**
  * Survey's phone Settings (AccountSettings.css): a full-screen page on the
  * panel colour, opened from the avatar's menu. A header with "Settings" and an
- * X, a 48px strip of the suite's sections, and the chosen section below with
- * ground wells. It opens as Survey's dialogs do, fading and growing from 98%
+ * X, every section down the left at once (KAL-1088: Survey's settingsRail.css),
+ * and the chosen section beside them with ground wells. It opens as Survey's dialogs do, fading and growing from 98%
  * over 150ms, and leaves over 120ms; Home stays mounted underneath. The X,
  * Android Back, the screen reader's escape and a pull down on the header past
  * 82pt close it.
@@ -66,6 +74,8 @@ export function SettingsTab({
   const insets = useSafeAreaInsets();
   const top = useScreenTop();
   const reduceMotion = useReduceMotion();
+  // An upright phone gets a slim rail, the icon over its words; one on its side, words beside the icon.
+  const upright = useWindowDimensions().width <= 640;
   const [section, setSection] = useState<WebSettingsTab>("general");
   const opening = useRef(false);
   const [openingTab, setOpeningTab] = useState<WebSettingsTab | null>(null);
@@ -262,34 +272,31 @@ export function SettingsTab({
           <X size={20} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
         </Pressable>
       </View>
-      <View style={styles.strip}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.stripRow, { paddingLeft: insets.left + 8, paddingRight: insets.right + 8 }]}
-          accessibilityRole="tablist"
-        >
-          {webSettings.map(({ tab, label }) => {
-            const chosen = tab === section;
-            return (
-              <Pressable
-                key={tab}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: chosen }}
-                accessibilityLabel={label}
-                onPress={() => choose(tab)}
-                style={({ pressed }) => [styles.stripTab, pressed && styles.stripTabPressed]}
-              >
-                <Text style={[styles.stripLabel, chosen && styles.stripLabelChosen]}>{label}</Text>
-                {chosen ? <View style={styles.stripLine} /> : null}
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+      <View style={styles.beside}>
+      <View
+        accessibilityRole="tablist"
+        style={[styles.rail, upright ? styles.railUpright : styles.railWide, { paddingLeft: insets.left + 4, paddingBottom: insets.bottom + 6 }]}
+      >
+        {webSettings.map(({ tab, label, icon }) => {
+          const chosen = tab === section;
+          return (
+            <Pressable
+              key={tab}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: chosen }}
+              accessibilityLabel={label}
+              onPress={() => choose(tab)}
+              style={({ pressed }) => [styles.railItem, upright ? styles.railItemUpright : styles.railItemWide, chosen && styles.railItemChosen, pressed && styles.railItemPressed]}
+            >
+              <SectionIcon name={icon} size={upright ? 20 : 16} color={chosen ? colors.ink : colors.inkMuted} />
+              <Text style={[styles.railLabel, upright ? styles.railLabelUpright : styles.railLabelWide, chosen && styles.railLabelChosen]}>{label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
       <Animated.View style={[styles.body, { opacity: swap }]}>
         <ScrollView
-          contentContainerStyle={[styles.wrap, { paddingBottom: insets.bottom + 24, paddingLeft: insets.left + 16, paddingRight: insets.right + 16 }]}
+          contentContainerStyle={[styles.wrap, { paddingBottom: insets.bottom + 24, paddingRight: insets.right + 14 }]}
         >
           {section === "general" ? (
             <>
@@ -334,15 +341,6 @@ export function SettingsTab({
                 <Text style={type.meta}>Match system follows your device. Saved on this device, not on your account.</Text>
               </View>
 
-              <Text style={styles.sectionLabel}>Sync</Text>
-              <View style={styles.well}>
-                <Text style={type.body}>
-                  Nodes, notes, photos and recordings save on this device first and send to the web when the device is online.
-                </Text>
-                {syncText ? <Text accessibilityLiveRegion="polite" style={[type.meta, { color: colors.inkSoft }]}>{syncText}</Text> : null}
-                <Button label={syncing ? "Syncing…" : "Sync now"} busy={syncing} onPress={() => void syncNow()} />
-              </View>
-
               <Text style={styles.sectionLabel}>About</Text>
               <View style={[styles.well, styles.flush]}>
                 <View style={[styles.pad, styles.logo]}>
@@ -355,12 +353,6 @@ export function SettingsTab({
 
               <Text style={styles.sectionLabel}>Account</Text>
               <View style={[styles.well, styles.flush]}>
-                <AccountRow
-                  label="Passkeys and two-step sign-in"
-                  note="Sign in with your face or finger, and ask for a code after your password."
-                >
-                  <Button label="Manage" onPress={() => void openInApp(accountsUrl("security", { returnTo: mobileAppUrl() }), colors)} />
-                </AccountRow>
                 {/* KAL-907: Survey's and the web's row, in the same words. */}
                 <AccountRow
                   label="Your data"
@@ -393,11 +385,32 @@ export function SettingsTab({
                 </AccountRow>
               </View>
             </>
+          ) : section === "security" ? (
+            <View style={[styles.well, styles.flush]}>
+              <AccountRow label="Password" note="One password for Survey, Walkthru and Plot.">
+                <Button label="Change" onPress={() => void openInApp(accountsUrl("password", { returnTo: mobileAppUrl() }), colors)} />
+              </AccountRow>
+              <AccountRow
+                label="Passkeys and two-step sign-in"
+                note="Sign in with your face or finger, and ask for a code after your password."
+                last
+              >
+                <Button label="Manage" onPress={() => void openInApp(accountsUrl("security", { returnTo: mobileAppUrl() }), colors)} />
+              </AccountRow>
+            </View>
+          ) : section === "sync" ? (
+            <View style={styles.well}>
+              <Text style={type.body}>
+                Nodes, notes, photos and recordings save on this device first and send to the web when the device is online.
+              </Text>
+              {syncText ? <Text accessibilityLiveRegion="polite" style={[type.meta, { color: colors.inkSoft }]}>{syncText}</Text> : null}
+              <Button label={syncing ? "Syncing…" : "Sync now"} busy={syncing} onPress={() => void syncNow()} />
+            </View>
           ) : section === "nodes" ? (
             onTheWeb("nodes", "Node settings")
           ) : section === "capture" ? (
             onTheWeb("capture", "Capture & Audio settings")
-          ) : section === "connected" ? (
+          ) : section === "connected-services" ? (
             <View style={[styles.well, styles.flush]}>
               {connectedServices.map(({ provider, label }, index) => (
                 <AccountRow
@@ -408,9 +421,9 @@ export function SettingsTab({
                 >
                   <Button
                     label="Manage"
-                    busy={openingTab === "connected"}
-                    disabled={openingTab !== null && openingTab !== "connected"}
-                    onPress={() => void openSettings("connected")}
+                    busy={openingTab === "connected-services"}
+                    disabled={openingTab !== null && openingTab !== "connected-services"}
+                    onPress={() => void openSettings("connected-services")}
                   />
                 </AccountRow>
               ))}
@@ -423,6 +436,7 @@ export function SettingsTab({
           )}
         </ScrollView>
       </Animated.View>
+      </View>
 
       <SheetModal
         visible={deleteOpen}
@@ -518,15 +532,22 @@ const useStyles = makeStyles((colors) => ({
   },
   title: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, letterSpacing: -0.54, color: colors.ink },
   close: { width: 24, height: 24, alignItems: "center", justifyContent: "center" },
-  strip: { height: 48, borderBottomWidth: 1, borderColor: colors.rule },
-  stripRow: { alignItems: "stretch" },
-  stripTab: { height: 47, justifyContent: "center", paddingHorizontal: 10 },
-  stripTabPressed: { backgroundColor: colors.pressed },
-  stripLabel: { fontFamily: fonts.semibold, fontSize: 13, color: colors.inkMuted },
-  stripLabelChosen: { color: colors.ink },
-  stripLine: { position: "absolute", left: 10, right: 10, bottom: 0, height: 2, backgroundColor: colors.accent },
+  beside: { flex: 1, flexDirection: "row" },
+  // Survey's settingsRail.css: nothing scrolls, the rows share the height there is.
+  rail: { flexGrow: 0, flexShrink: 0, gap: 2, paddingTop: 6, paddingRight: 4, borderRightWidth: 1, borderColor: colors.rule, backgroundColor: colors.paperDeep },
+  railUpright: { minWidth: 84 },
+  railWide: { minWidth: 200 },
+  railItem: { flexShrink: 1, alignItems: "center", borderRadius: radii.control },
+  railItemUpright: { flexGrow: 1, flexBasis: 0, maxHeight: 64, width: 75, justifyContent: "center", gap: 4, paddingHorizontal: 2 },
+  railItemWide: { flexBasis: 44, flexDirection: "row", gap: 10, paddingHorizontal: 10 },
+  railItemChosen: { backgroundColor: colors.paperRaised2 },
+  railItemPressed: { backgroundColor: colors.pressed },
+  railLabel: { fontFamily: fonts.medium, color: colors.inkMuted },
+  railLabelUpright: { fontSize: 11, lineHeight: 12, textAlign: "center" },
+  railLabelWide: { flexShrink: 1, fontSize: 13, lineHeight: 16 },
+  railLabelChosen: { color: colors.ink },
   body: { flex: 1 },
-  wrap: { width: "100%", maxWidth: 640, alignSelf: "center", gap: 12, paddingTop: 16 },
+  wrap: { width: "100%", maxWidth: 640, alignSelf: "center", gap: 12, paddingTop: 16, paddingLeft: 14 },
   sectionLabel: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.inkMuted, marginTop: 4 },
   // Fields and groups sit in ground wells on the panel page.
   well: { borderWidth: 1, borderColor: colors.rule, borderRadius: radii.card, backgroundColor: colors.paperDeep, padding: 14, gap: 12 },
@@ -538,15 +559,18 @@ const useStyles = makeStyles((colors) => ({
   logo: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
   row: {
     flexDirection: "row",
+    // Beside the slim rail a button too wide to stand by its words goes under them.
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 16,
+    columnGap: 16,
+    rowGap: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
   rowValue: { flexShrink: 1, color: colors.ink, fontFamily: fonts.medium },
-  rowWords: { flex: 1, minWidth: 0, gap: 2 },
+  rowWords: { flexGrow: 1, flexShrink: 1, flexBasis: 150, minWidth: 0, gap: 2 },
   rowLabel: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
   deleteActions: { flex: 1, flexDirection: "row", justifyContent: "flex-end", gap: 8 },
   deleteError: { fontFamily: fonts.regular, fontSize: 13, color: colors.dangerText },

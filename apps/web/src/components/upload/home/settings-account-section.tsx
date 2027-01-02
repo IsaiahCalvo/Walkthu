@@ -8,10 +8,8 @@ import {
   deleteAccountAction,
   updateDisplayNameAction,
 } from "@/app/actions/account-actions";
-import { changePasswordAction, sendOwnPasswordResetAction, type PasswordActionResult } from "@/app/actions/password-actions";
 import { signOutAction } from "@/app/auth/actions";
 import { AUTH_TEXT_LINK } from "@/components/auth/auth-look";
-import { TURNSTILE_FIELD, turnstileSiteKey } from "@/components/auth/turnstile-widget";
 import { Spinner } from "@/components/spinner";
 import { saveBlob } from "@/components/viewer/export-download";
 import {
@@ -23,10 +21,7 @@ import { getPublicSupabaseEnv } from "@/lib/env";
 import { refreshSavedSettings } from "@/lib/account-settings-sync";
 import { GUEST_LINK_EXPIRY_CHOICES, type GuestLinkExpiry } from "@/lib/guest-links";
 import { KAL_VOE_SUITE_URL } from "@/lib/legal-info";
-import { HUMAN_CHECK_NEEDED, passwordChangeProblem, type PasswordChangeInput } from "@/lib/password-change";
-import { passwordMeetsRules } from "@/lib/password-rules";
 import { createClient } from "@/utils/supabase/client";
-import { withHumanCheck } from "@/vendor/survey-home/humanCheck.js";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -35,7 +30,6 @@ import { DeleteAccountDialog } from "./delete-account-dialog";
 import { FIELD } from "./home-control-classes";
 import type { SettingsUser } from "./home-types";
 import { Segment } from "./settings-controls";
-import { PasswordBlock } from "./settings-password-block";
 import { AppearanceBlock } from "./settings-appearance-section";
 import { useSavedPreferences } from "./use-saved-preferences";
 import { useBilledByApple } from "./use-suite-plan-sync";
@@ -47,12 +41,10 @@ import {
   SETTINGS_BUTTON_PRIMARY,
   SETTINGS_BUTTON_SM,
   SETTINGS_DANGER_SM,
-  SETTINGS_LINK_SM,
   SettingsSection,
   SettingsSectionHead,
 } from "./settings-row-primitives";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
-import { accountsUrl, usesAccountsPage } from "@/vendor/survey-home/kalvoeAccounts";
 import BusyLabel from "@/vendor/survey-viewer/src/components/BusyLabel.jsx";
 
 /**
@@ -74,18 +66,6 @@ const bringIntoView = (node: HTMLElement | null) => node?.scrollIntoView?.({ blo
 const SHORT_EXPIRY: Record<GuestLinkExpiry, string> = {
   "4 hours": "4h", "1 day": "1d", "1 week": "1w", "1 month": "1mo", "2 months": "2mo", "6 months": "6mo",
 };
-const NO_PASSWORD: PasswordChangeInput = { currentPassword: "", newPassword: "", confirmPassword: "" };
-const PASSWORD_NOT_SENT = { ok: false, reason: "We couldn’t reach the server. Check your connection and try again." } as const;
-
-/** Sends a password action, and again with a pass when the sign-in server asks whether a person is here (KAL-1086). */
-async function asPerson(token: string | null, send: (pass: string | null) => Promise<PasswordActionResult>): Promise<PasswordActionResult> {
-  const answer = await withHumanCheck<PasswordActionResult>(
-    (pass) => send(pass || null).catch(() => PASSWORD_NOT_SENT),
-    { action: "account", pass: token ?? "" },
-  );
-  return "ok" in answer ? answer : { ok: false, reason: answer.error.message };
-}
-
 /** Survey's .account-form-group input: 8px 10px, 13px, on raised-1. */
 const FORM_INPUT = `w-full rounded-[6px] px-2.5 py-2 text-[13px] pointer-coarse:min-h-[44px] phone:min-h-[44px] ${FIELD}`;
 /** Survey's .account-form-group label: 11px/500 in --text-3. */
@@ -139,11 +119,6 @@ export function AccountSection({
   const [lastName, setLastName] = useState("");
   const [profileError, setProfileError] = useState<string | null>(null);
   const [profilePending, startProfileTransition] = useTransition();
-  const [password, setPassword] = useState<PasswordChangeInput>(NO_PASSWORD);
-  const [captchaKey, setCaptchaKey] = useState(0);
-  const [profileNote, setProfileNote] = useState<string | null>(null);
-  const profileFormRef = useRef<HTMLFormElement>(null);
-
   const [deleteOpen, setDeleteOpen] = useState(false);
   const deleteShown = useKeptWhileLeaving(deleteOpen || null, DIALOG_EXIT_MS);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -152,7 +127,6 @@ export function AccountSection({
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
   const billedByApple = useBilledByApple();
   const router = useRouter();
-  const [onAccountsPage] = useState(() => usesAccountsPage());
   // null, or { done, total } while an export runs (Survey's exportProgress).
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
   const [exportNote, setExportNote] = useState<{ kind: "done" | "error"; text: string } | null>(null);
@@ -173,82 +147,27 @@ export function AccountSection({
   const saved = splitDisplayName(savedName);
   const editedName = joinDisplayName(firstName, lastName);
   const nameChanged = editedName !== savedName.trim();
-  const passwordTouched = Boolean(password.currentPassword || password.newPassword || password.confirmPassword);
-  const profileChanged = nameChanged || passwordTouched;
-
   function openProfileEdit() {
     setFirstName(saved.first);
     setLastName(saved.last);
-    setPassword(NO_PASSWORD);
     setProfileError(null);
-    setProfileNote(null);
     setEditing(true);
-  }
-
-  /** The security check's answer, or null when this site has none. */
-  function captchaToken(): string | null {
-    const token = profileFormRef.current && new FormData(profileFormRef.current).get(TURNSTILE_FIELD);
-    return typeof token === "string" && token ? token : null;
   }
 
   function handleSaveProfile(event: FormEvent) {
     event.preventDefault();
-    if (!profileChanged || profilePending) return;
+    if (!nameChanged || profilePending) return;
     setProfileError(null);
-    setProfileNote(null);
-    const token = captchaToken();
-    if (passwordTouched) {
-      const problem = passwordChangeProblem(password, (next) => passwordMeetsRules(next, { email, name: editedName }))
-        ?? (turnstileSiteKey && !token ? HUMAN_CHECK_NEEDED : null);
-      if (problem) {
-        setProfileError(problem);
+    startProfileTransition(async () => {
+      const result = await orUnreachable(updateDisplayNameAction(editedName));
+      if (!result.ok) {
+        setProfileError(`Couldn’t save: ${result.reason}`);
         return;
       }
-    }
-    startProfileTransition(async () => {
-      let emailed = false;
-      if (passwordTouched) {
-        const result = await asPerson(token, (pass) => changePasswordAction({ ...password, captchaToken: pass }));
-        setCaptchaKey((key) => key + 1);
-        if (!result.ok) {
-          setProfileError(result.reason);
-          return;
-        }
-        emailed = result.emailed === true;
-        setPassword(NO_PASSWORD);
-      }
-      if (nameChanged) {
-        const result = await orUnreachable(updateDisplayNameAction(editedName));
-        if (!result.ok) {
-          setProfileError(`${passwordTouched ? "Your password was changed. Your name was not saved." : "Couldn’t save:"} ${result.reason}`);
-          return;
-        }
-        setSavedName(result.displayName);
-        await refreshSavedSettings();
-      }
-      if (passwordTouched) {
-        setProfileNote(
-          `${nameChanged ? "Your name and password have" : "Your password has"} been updated successfully.${emailed ? " A confirmation email has been sent." : ""}`,
-        );
-      }
+      setSavedName(result.displayName);
+      await refreshSavedSettings();
       setEditing(false);
       router.refresh();
-    });
-  }
-
-  function handleSendResetLink() {
-    setProfileError(null);
-    setProfileNote(null);
-    const token = captchaToken();
-    if (turnstileSiteKey && !token) {
-      setProfileError(HUMAN_CHECK_NEEDED);
-      return;
-    }
-    startProfileTransition(async () => {
-      const result = await asPerson(token, (pass) => sendOwnPasswordResetAction({ captchaToken: pass }));
-      setCaptchaKey((key) => key + 1);
-      if (!result.ok) setProfileError(result.reason);
-      else setProfileNote(`A password reset link has been sent to ${email}. Check your inbox and follow the link to set a new password.`);
     });
   }
 
@@ -288,7 +207,7 @@ export function AccountSection({
   if (editing) {
     return (
       <section className="mb-0" aria-labelledby="settings-profile-heading">
-        <form ref={profileFormRef} onSubmit={handleSaveProfile} data-profile-form="">
+        <form onSubmit={handleSaveProfile} data-profile-form="">
           <h3 id="settings-profile-heading" className="mb-4 text-[15px] font-bold [line-height:normal] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
             Profile
           </h3>
@@ -334,16 +253,6 @@ export function AccountSection({
             />
             <span className="mt-1 text-[11px]" style={{ color: "var(--text-3)" }}>You can&rsquo;t change your email.</span>
           </div>
-          <PasswordBlock
-            value={password}
-            onChange={setPassword}
-            email={email}
-            name={editedName}
-            disabled={profilePending}
-            inputClassName={FORM_INPUT}
-            captchaKey={captchaKey}
-            onSendResetLink={handleSendResetLink}
-          />
           <NoteFold note={profileError}>
             {(words) => (
               <p role="alert" className="pt-3 text-[12px]" style={{ color: "var(--danger-text)" }}>
@@ -351,11 +260,8 @@ export function AccountSection({
               </p>
             )}
           </NoteFold>
-          <NoteFold note={profileNote}>
-            {(words) => <p role="status" className="pt-3 text-[12px] text-[var(--text-2)]">{words}</p>}
-          </NoteFold>
           <div className="mt-5 flex gap-2">
-            <button type="submit" disabled={!profileChanged || profilePending} aria-busy={profilePending || undefined} className={SETTINGS_BUTTON_PRIMARY}>
+            <button type="submit" disabled={!nameChanged || profilePending} aria-busy={profilePending || undefined} className={SETTINGS_BUTTON_PRIMARY}>
               <BusyLabel busy={profilePending} doing="Saving…">Save changes</BusyLabel>
             </button>
             <button type="button" disabled={profilePending} onClick={() => setEditing(false)} className={SETTINGS_BUTTON}>
@@ -384,9 +290,6 @@ export function AccountSection({
           <ProfileRow label="Last name" value={saved.last} />
           <ProfileRow label="Email" value={email} hint="You can’t change your email." />
         </dl>
-        <NoteFold note={profileNote}>
-          {(words) => <p role="status" className="pt-2 text-[12px] text-[var(--text-2)]">{words}</p>}
-        </NoteFold>
       </section>
 
       <AppearanceBlock />
@@ -413,21 +316,7 @@ export function AccountSection({
       {/* Survey's Account rows: words on the left, the button on the right,
           Delete last, away from the everyday ones. */}
       <SettingsSection title="Account" labelId="settings-account-heading">
-        <PrefRow
-          title="Passkeys and two-step sign-in"
-          description="Sign in with your face or finger, and ask for a code after your password."
-          action
-          rowKey="sign-in-security"
-        >
-          <a
-            href={accountsUrl("security")}
-            {...(onAccountsPage ? {} : { target: "_blank", rel: "noreferrer" })}
-            className={SETTINGS_LINK_SM}
-          >
-            Manage
-          </a>
-        </PrefRow>
-        <div data-account-data-export="" className="mt-[18px]">
+        <div data-account-data-export="">
           <PrefRow
             title="Your data"
             description={

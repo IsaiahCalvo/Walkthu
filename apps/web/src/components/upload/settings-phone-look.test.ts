@@ -12,15 +12,14 @@ const host = readFileSync(path.resolve(__dirname, "home-tab-content.tsx"), "utf8
 describe("Settings on a phone (M10)", () => {
   it("still carries the names the phone look hangs on", () => {
     expect(settings).toContain('aria-labelledby="settings-dialog-title"');
-    expect(settings).toContain('aria-label="Settings navigation"');
     expect(settings).toContain('aria-label="Close settings"');
     expect(settings).toContain('data-surface="settings"');
   });
 
-  it("clears the notch, pads the close for a finger and shows Survey's tab strip", () => {
+  it("clears the notch, pads the close for a finger, and the rail clears the home bar", () => {
     expect(css).toContain("padding-top: calc(14px + env(safe-area-inset-top, 0px));");
     expect(css).toMatch(/button\[aria-label="Close settings"\]::after \{\s*content: "";\s*position: absolute;\s*inset: -10px;/);
-    expect(css).toMatch(/button\[aria-current="page"\] \{[^}]*box-shadow: inset 0 -2px var\(--accent\);/);
+    expect(css).toMatch(/height: 100dvh;\s*--settings-rail-foot: var\(--app-safe-bottom\);/);
     expect(css).toContain("height: min(760px, 90vh);");
   });
 

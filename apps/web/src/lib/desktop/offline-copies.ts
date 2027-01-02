@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { loadBootstrap } from "@/spa/load-bootstrap";
-import { desktopHooks, isDesktopApp } from "./desktop-app";
+import { desktopHooks, isDesktopApp, type KeptCopy } from "./desktop-app";
 import { KEPT_WALKS } from "./kept-store";
 
 // "Make available offline" (KAL-1001), for one walk at a time. The desktop app
@@ -148,6 +148,11 @@ export async function makeAvailableOffline(userId: string, walkthroughId: string
   // Also after a start that failed halfway: its worker must not stay.
   if (!kept && !wasOn && copies.size === 0) await clearHere().catch(() => {});
   return kept;
+}
+
+/** What is kept on purpose here. Empty, with nothing started, where walks aren't kept. */
+export async function listOfflineCopies(): Promise<KeptCopy[]> {
+  return keepsWalksHere() ? (await machinery()).list() : [];
 }
 
 /** "unsent": it holds changes the server doesn't have, so it stays. */

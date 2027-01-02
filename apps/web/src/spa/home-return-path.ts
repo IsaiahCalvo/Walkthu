@@ -1,6 +1,9 @@
 import { importSource } from "@/components/upload/home/import-source";
 import { SUITE_UUID } from "@/lib/suite/suite-transfer";
 
+/** "connected" is Connected services in links already out there. */
+const SETTINGS_TABS = ["security", "annotations", "connected", "connected-services", "sync", "nodes", "capture", "subscription", "privacy"];
+
 // Rebuild phone destinations from known fields. Sign-in should return to
 // the requested screen without forwarding stray query values.
 export function homeReturnPath(search: string, projectId?: string) {
@@ -10,7 +13,7 @@ export function homeReturnPath(search: string, projectId?: string) {
   const section = params.get("section");
   if (section === "settings") {
     const tab = params.get("tab");
-    return tab && ["annotations", "connected", "nodes", "capture", "subscription"].includes(tab)
+    return tab && SETTINGS_TABS.includes(tab)
       ? `/?section=settings&tab=${tab}` : null;
   }
   if (section === "templates") {

@@ -1,17 +1,15 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { expect, it } from "vitest";
+import { readGlobalsCss } from "../../../test/globals-css";
 
 // Walkthru #1094: in a window as narrow as a phone (320 or 360 wide), the
 // Settings side menu kept its 200px column and squeezed each section into one
-// word per line. Like Home's menu (KAL-931 P5), the sections fold into one row
-// on top whenever the window is too narrow, not only on a phone screen.
-const source = readFileSync(join(__dirname, "settings-view.tsx"), "utf8");
+// word per line. KAL-1088: the sections stay down the left there too, as a slim
+// rail with the icon over its words, and the page beside it makes do with less.
+const css = readGlobalsCss();
 
-it("folds the Settings side menu into a top row in a narrow window", () => {
-  expect(source).toContain("compact:grid-cols-1");
-  expect(source).toContain("compact:grid-rows-[auto_minmax(0,1fr)]");
-  expect(source).toContain("compact:flex compact:overflow-x-auto");
-  expect(source).toContain("compact:border-b compact:border-r-0");
-  expect(source).not.toContain("phone:grid-cols-1");
+it("keeps the sections down the left in a narrow window, and makes room beside them", () => {
+  expect(css).toContain('@import "../vendor/survey-home/settingsRail.css";');
+  expect(css).not.toMatch(/settings-tabs-fade|Settings navigation/);
+  const narrow = css.slice(css.indexOf("Beside the slim rail (settingsRail.css)"));
+  expect(narrow).toMatch(/^[^@]*@media \(max-width: 640px\) \{\s*\[aria-labelledby="settings-dialog-title"\] \[data-surface="settings"\] \{\s*padding-inline: 14px;/);
 });
