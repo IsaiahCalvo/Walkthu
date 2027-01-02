@@ -107,7 +107,7 @@ for (const [size, theme, who = ""] of PLAN) {
       await shot(page, `${tag}-${at}-${id}-end`);
     }
     if (id === "security" && full && !who) {
-      await settings.getByRole("button", { name: "Change password" }).first().click();
+      await settings.locator(`[data-setting="password"] button`).first().click();
       await page.waitForTimeout(400);
       await shot(page, `${tag}-02-security-password`);
     }
