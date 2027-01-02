@@ -53,6 +53,15 @@ function keysFor(ownerId?: string | null) {
   return { tabs: `${STORAGE_KEY}${suffix}`, owner: `${STORAGE_OWNER_KEY}${suffix}` };
 }
 
+/** True when this window has shown no tabs yet: a start, not a reload. */
+export function isFreshStart(ownerId?: string | null): boolean {
+  try {
+    return window.sessionStorage.getItem(keysFor(ownerId).tabs) === null;
+  } catch {
+    return false;
+  }
+}
+
 export function loadTabsFromStorage(ownerId?: string | null): TabId[] {
   if (typeof window === "undefined") return [...HOME_ONLY];
   const key = keysFor(ownerId);

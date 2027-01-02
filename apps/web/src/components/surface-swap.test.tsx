@@ -21,7 +21,7 @@ afterEach(() => {
   document.documentElement.removeAttribute("data-surface-swap");
 });
 
-describe("Home and Settings sections crossfade (KAL-865)", () => {
+describe("Home sections crossfade (KAL-865)", () => {
   beforeEach(() => setReducedMotion(false));
 
   it("runs the update inside a view transition scoped to the surface, then clears the scope", async () => {
@@ -60,7 +60,7 @@ describe("Home and Settings sections crossfade (KAL-865)", () => {
 
   it("fades only the named surface, opacity only, on the panel time, and leaves the rest of the page as it is", () => {
     expect(globals).toContain(
-      'html[data-surface-swap="home"] [data-surface="home"][data-surface-current],\nhtml[data-surface-swap="settings"] [data-surface="settings"][data-surface-current] {\n  view-transition-name: wt-surface;\n}',
+      'html[data-surface-swap="home"] [data-surface="home"][data-surface-current] {\n  view-transition-name: wt-surface;\n}',
     );
     expect(globals).toContain(
       "html[data-surface-swap]::view-transition-old(wt-surface) {\n  animation: wt-surface-out var(--motion-panel) var(--ease-out) both;\n}",
@@ -76,7 +76,7 @@ describe("Home and Settings sections crossfade (KAL-865)", () => {
     }
   });
 
-  it("marks the one section on screen as the surface, on Home and in Settings", () => {
+  it("marks the one section on screen as the surface on Home", () => {
     const home = source("./upload/home-tab-content.tsx");
     // Settings opens as a dialog over Home (KAL-917), so Home keeps the list
     // section behind it as the surface.
@@ -87,7 +87,6 @@ describe("Home and Settings sections crossfade (KAL-865)", () => {
     // once, as Survey's do; nothing calls the swap there any more.
     expect(home).not.toContain("swapSurface(");
     const settings = source("./upload/home/settings-view.tsx");
-    expect(settings).toContain('data-surface="settings"');
     expect(settings).not.toContain("swapSurface(");
   });
 });

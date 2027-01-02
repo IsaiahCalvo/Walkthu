@@ -3,7 +3,7 @@ import { prefersReducedMotion } from "./motion";
 
 /**
  * Crossfades one content surface into another in place (Home's Walkthroughs,
- * Templates and Settings, and Settings' own sections), on --motion-panel, so
+ * Templates and Settings), on --motion-panel, so
  * a switch never cuts (owner 2026-12-02; SUITE-RULES Motion). It uses the
  * browser's view transition: the old surface is held as a picture and fades
  * out while the new one, live, fades in over the same bounds. The rest of the

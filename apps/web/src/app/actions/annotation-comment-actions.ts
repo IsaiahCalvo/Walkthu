@@ -35,6 +35,7 @@ export async function notifyCommentMentionsAction(input: {
       walkthroughName: typeof row.walkthrough_name === "string" ? row.walkthrough_name : "a walkthrough",
       body: typeof row.body === "string" ? row.body : "",
       link,
+      settingsLink: `${appUrl}/?section=settings&tab=notifications`,
     }).catch(() => null);
     if (result?.sent) sent += 1;
   }

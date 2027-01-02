@@ -1,7 +1,7 @@
 // Types for Survey's kalvoeAccounts.js (copied byte for byte; see README.md).
-export type AccountsPage = "signIn" | "create" | "forgot" | "reset" | "password" | "security";
+export type AccountsPage = "signIn" | "create" | "forgot" | "reset" | "password" | "link" | "security";
 export type AccountsReason = "expired" | "confirmed" | "reset";
-export type AccountsOptions = { returnTo?: string; noAccount?: boolean; company?: string; popup?: boolean; reason?: AccountsReason | "" };
+export type AccountsOptions = { returnTo?: string; noAccount?: boolean; company?: string; popup?: boolean; reason?: AccountsReason | ""; provider?: "google" | "azure" | "" };
 export declare const ACCOUNTS_ORIGIN: "https://accounts.kalvoe.com";
 export declare const SUITE_APP_HOSTS: Readonly<Record<string, "survey" | "walkthru" | "plot">>;
 export declare const SUITE_APPS: readonly { id: "survey" | "walkthru" | "plot"; name: string; home: string }[];

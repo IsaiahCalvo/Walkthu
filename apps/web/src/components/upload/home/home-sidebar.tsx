@@ -112,7 +112,7 @@ export function EditorialSidebar({
   loading = false,
   user,
   guest = null,
-  onStorage,
+  onServices,
   documentsNav,
   phoneHeaderSlotRef,
   phoneTitle = null,
@@ -121,7 +121,7 @@ export function EditorialSidebar({
   user?: SettingsUser;
   /** With no account: what stands where the picture would (ProfileMenu). */
   guest?: ReactNode;
-  onStorage?: () => void;
+  onServices?: () => void;
   /** Where Documents puts its count and Select on a phone's first header
    * row, between the title and the avatar (Survey's header grid). */
   phoneHeaderSlotRef?: (node: HTMLElement | null) => void;
@@ -349,7 +349,7 @@ export function EditorialSidebar({
           </span>
           <span className="min-w-0 flex-1 truncate">Archive</span>
         </button>
-        {user ? <ProfileMenu user={user} onChange={onChange} onStorage={onStorage} /> : guest}
+        {user ? <ProfileMenu user={user} onChange={onChange} onServices={onServices} /> : guest}
       </div>
     </nav>
   );
@@ -364,11 +364,11 @@ function ChevronIcon({ open }: { open: boolean }) {
  * The account button at the rail's foot: your picture, name and plan. It
  * opens the account menu the open walk's rail opens too (account-menu.tsx).
  */
-export function ProfileMenu({ user: account, onChange, onStorage }: {
+export function ProfileMenu({ user: account, onChange, onServices }: {
   /** Null with no account: the Guest face and menu, as in Survey. */
   user: SettingsUser | null;
   onChange: (section: HomeSection) => void;
-  onStorage?: () => void;
+  onServices?: () => void;
 }) {
   const user = account ?? GUEST;
   const name = accountName(user);
@@ -382,7 +382,7 @@ export function ProfileMenu({ user: account, onChange, onStorage }: {
         user={account}
         onSettings={() => onChange("settings")}
         onArchive={() => onChange("archive")}
-        onStorage={onStorage}
+        onServices={onServices}
         onShortcuts={() => window.dispatchEvent(new Event(OPEN_HOME_SHORTCUTS_EVENT))}
         renderFace={({ ref, open, onClick }) => (
           <button ref={ref} type="button" aria-label="Open account menu" data-tip={account ? user.email : "Not signed in"} aria-haspopup="menu" aria-expanded={open}

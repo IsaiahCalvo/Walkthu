@@ -131,7 +131,6 @@ export default async function Home() {
       walkthroughs={walkthroughPage.walkthroughs}
       initialWalkthroughPageInfo={walkthroughPage.pageInfo}
       templates={templates}
-      initialWorkspace={null}
     />
   );
 }

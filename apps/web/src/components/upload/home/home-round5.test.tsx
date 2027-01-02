@@ -92,12 +92,12 @@ describe("Survey's icon set at 1.5 stroke (decision 8)", () => {
 
 describe("account menu (decision 9)", () => {
   it("lists Survey's rows, footer and a confirm before Sign out", () => {
-    render(<EditorialSidebar section="home" onChange={vi.fn()} onStorage={vi.fn()} templateCount={0} walkthroughCount={0} user={USER} />);
+    render(<EditorialSidebar section="home" onChange={vi.fn()} onServices={vi.fn()} templateCount={0} walkthroughCount={0} user={USER} />);
     fireEvent.click(screen.getByRole("button", { name: "Open account menu" }));
     const menu = screen.getByTestId("account-menu");
     expect(menu.getAttribute("data-menu-motion")).toBe("up");
     const rows = within(menu).getAllByRole("menuitem").map((row) => row.textContent?.trim());
-    expect(rows).toEqual(expect.arrayContaining(["Settings / Account", "Connected Storage", "Keyboard shortcuts", "Help & support", "Sign out"]));
+    expect(rows).toEqual(expect.arrayContaining(["Settings / Account", "Connected services", "Keyboard shortcuts", "Help & support", "Sign out"]));
     expect(menu.textContent).toContain("ada@example.com");
     expect(accountMenuFooterLine()).toMatch(/^Walkthru.*, build .+$/);
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Sign out" }));
@@ -128,7 +128,7 @@ describe("Get the desktop app (KAL-993)", () => {
   it("opens the download page from the account menu", () => {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(MAC);
     const open = vi.spyOn(window, "open").mockReturnValue(null);
-    render(<EditorialSidebar section="home" onChange={vi.fn()} onStorage={vi.fn()} templateCount={0} walkthroughCount={0} user={USER} />);
+    render(<EditorialSidebar section="home" onChange={vi.fn()} onServices={vi.fn()} templateCount={0} walkthroughCount={0} user={USER} />);
     fireEvent.click(screen.getByRole("button", { name: "Open account menu" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Get the desktop app" }));
     expect(open).toHaveBeenCalledWith("/desktop-app.html", "_blank", "noopener");

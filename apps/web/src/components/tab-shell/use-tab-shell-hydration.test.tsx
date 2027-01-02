@@ -2,6 +2,8 @@
 
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { rememberLastDocument, writeStartAt } from "@/lib/start-at";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { STORAGE_KEY, type TabId, type UseTabStateReturn } from "./tab-state";
 import {
   buildTabShellHydration,
@@ -74,13 +76,49 @@ describe("tab shell hydration", () => {
     unmount();
     expect(window.__walkthroughTabShellMounted).toBe(false);
   });
+
+  // Settings, "When the app opens" (KAL-1088).
+  describe("the document to start with", () => {
+    const LAST = { walkthroughId: "w9", name: "Level 9" };
+    const start = (address = "/", ownerId = "me") => {
+      window.history.replaceState(null, "", address);
+      const opened = vi.fn();
+      const stop = addWalkthroughEventListener("walkthrough.open", ({ detail }) => opened({ walkthroughId: detail.walkthroughId, name: detail.name }));
+      const { unmount } = render(<HydrationHarness applyHydratedTabs={vi.fn()} ownerId={ownerId} />);
+      stop();
+      unmount();
+      return opened.mock.calls.map(([one]) => one);
+    };
+    beforeEach(() => {
+      window.sessionStorage.clear();
+      window.localStorage.clear();
+      rememberLastDocument("me", { id: "w9", name: "Level 9" });
+    });
+
+    it("stays on Home until somebody picks the last document, then opens it", () => {
+      expect(start()).toEqual([]);
+      writeStartAt("last");
+      expect(start()).toEqual([LAST]);
+    });
+
+    it("leaves an address that asks for something, another person and a Home that was in front alone", () => {
+      writeStartAt("last");
+      expect(start("/?section=settings")).toEqual([]);
+      expect(start("/walkthroughs/w1")).toEqual([]);
+      expect(start("/", "you")).toEqual([]);
+      rememberLastDocument("me", null);
+      expect(start()).toEqual([]);
+    });
+  });
 });
 
 function HydrationHarness({
   applyHydratedTabs,
+  ownerId,
 }: {
   applyHydratedTabs: UseTabStateReturn["applyHydratedTabs"];
+  ownerId?: string;
 }) {
-  useTabShellHydration({ applyHydratedTabs });
+  useTabShellHydration({ applyHydratedTabs, ownerId });
   return null;
 }

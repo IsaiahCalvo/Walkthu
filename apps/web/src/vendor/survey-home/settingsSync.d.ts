@@ -13,5 +13,5 @@ export declare function syncWords(now: { online: boolean; waiting: number; sendi
   detail: string;
   canSend: boolean;
 };
-export declare const KEPT_HERE: Readonly<Record<"title" | "hint" | "waiting", string>>;
-export declare const SAVE_BACK: Readonly<Record<"title" | "hint" | "failed" | "notSaved", string>>;
+export declare const KEPT_HERE: Readonly<Record<"hint" | "waiting", string>>;
+export declare const SAVE_BACK: Readonly<Record<"notSaved", string>>;

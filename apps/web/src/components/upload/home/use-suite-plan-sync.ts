@@ -65,35 +65,31 @@ function setHeldPlan(next: HeldSuitePlan | null) {
 const planDay = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-/** Survey's one line over the plans: when a trial turns into a charge, a payment failed, or the plan ends. */
+/** The line under the plan's name, as Survey's: when a trial turns into a charge, a payment failed, or the plan ends. */
 export function suitePlanLine(plan: HeldSuitePlan | null): string | null {
   const line = planStateLine(plan);
   return line && plan?.source === "apple"
-    ? `${line} Billed by Apple: change or cancel it on your iPhone, in Settings, your name, Subscriptions.`
+    ? `${line} Apple bills it: change or cancel it on your iPhone, in Settings, your name, Subscriptions.`
     : line;
 }
 
 function planStateLine(plan: HeldSuitePlan | null): string | null {
   if (!plan) return null;
   if (plan.status === "past_due") {
-    return plan.source === "apple" ? "Your last payment failed." : "Your last payment failed. Update your card in Manage Billing & Payments.";
+    return plan.source === "apple" ? "Your last payment failed." : "Your last payment failed. Update your card in Cards and invoices.";
   }
-  // Whoever bought the whole Suite reads that name, not "Pro" alone.
-  const suite = plan.plan === "suite";
-  const name = suite ? "Kal Voe Suite" : "Pro";
   if (plan.status === "trialing" && plan.cancelAt) {
-    return `Your ${name} trial is canceled. You keep ${suite ? "it" : "Pro"} until ${planDay(plan.cancelAt)} and won't be charged.`;
+    return `Your trial is canceled. You keep ${plan.plan === "suite" ? "it" : "Pro"} until ${planDay(plan.cancelAt)} and won't be charged.`;
   }
-  if (plan.status === "trialing" && plan.currentPeriodEnd) {
-    return `${name} trial. You won't be charged if you cancel before ${planDay(plan.currentPeriodEnd)}.`;
-  }
-  if (plan.cancelAt) return `${name} plan. Ends ${planDay(plan.cancelAt)} and won't renew.`;
-  if (plan.currentPeriodEnd) return `${name} plan. Renews ${planDay(plan.currentPeriodEnd)}.`;
+  if (plan.status === "trialing" && plan.currentPeriodEnd) return `Trial. You won't be charged if you cancel before ${planDay(plan.currentPeriodEnd)}.`;
+  if (plan.cancelAt) return `Ends ${planDay(plan.cancelAt)} and won't renew.`;
+  if (plan.currentPeriodEnd) return `Renews ${planDay(plan.currentPeriodEnd)}.`;
   return null;
 }
 
-export function useSuitePlanLine(): string | null {
-  return suitePlanLine(useSyncExternalStore(subscribeSuiteCheckout, () => heldPlan, () => null));
+/** The plan bought through the Kal Voe checkout or the App Store, as last checked. */
+export function useHeldPlan(): HeldSuitePlan | null {
+  return useSyncExternalStore(subscribeSuiteCheckout, () => heldPlan, () => null);
 }
 
 /** True while Apple bills this person's plan (KAL-1087): our billing page knows nothing of it. */

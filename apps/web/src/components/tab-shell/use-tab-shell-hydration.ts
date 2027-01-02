@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
+import { documentToStartWith } from "@/lib/start-at";
 import {
+  isFreshStart,
   loadTabsFromStorage,
   type TabId,
   type UseTabStateReturn,
@@ -63,6 +66,12 @@ export function useTabShellHydration({
   }, [applyHydratedTabs]);
 
   useEffect(() => {
+    // Settings, "When the app opens": a new window on Home goes on to the last
+    // document, for whoever asked for it. A reload stays where it was.
+    const { pathname, search, hash } = window.location;
+    const last = ownerIdRef.current && pathname === "/" && !search && !hash && isFreshStart(ownerIdRef.current)
+      ? documentToStartWith(ownerIdRef.current)
+      : null;
     const hydration = buildTabShellHydration(
       loadTabsFromStorage(ownerIdRef.current),
       window.location.pathname,
@@ -71,6 +80,7 @@ export function useTabShellHydration({
       hydration.tabs,
       hydration.urlActiveWalkthroughId,
     );
+    if (last) dispatchQueuedWalkthroughOpen({ walkthroughId: last.id, name: last.name });
 
     window.__walkthroughTabShellMounted = true;
     return () => {

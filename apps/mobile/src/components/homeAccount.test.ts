@@ -41,7 +41,7 @@ vi.mock("@/theme", () => ({ fonts: {}, radii: {}, shadows: {}, shadowsFor: () =>
 
 const props = {
   name: "Taylor Test", avatar: "TT", userId: "user-1", visible: true, anchor: null, email: "taylor@example.com",
-  onClose: vi.fn(), onSettings: vi.fn(), onSignOut: vi.fn(), onArchive: vi.fn(), onConnectedStorage: vi.fn(),
+  onClose: vi.fn(), onSettings: vi.fn(), onSignOut: vi.fn(), onArchive: vi.fn(), onConnectedServices: vi.fn(),
 };
 afterEach(() => { cleanup(); vi.clearAllMocks(); updates.updateId = null; });
 
@@ -50,7 +50,7 @@ it("shows you once (name and email), then Survey's rows in Survey's order, then 
   expect(screen.getAllByText("taylor@example.com")).toHaveLength(1);
   expect(screen.getByText("Taylor Test")).toBeTruthy();
   const rows = screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"));
-  expect(rows).toEqual(["Archive", "Settings / Account", "Connected Storage", "Help & support", "Sign out"]);
+  expect(rows).toEqual(["Archive", "Settings / Account", "Connected services", "Help & support", "Sign out"]);
   expect(screen.getByText("Walkthru 0.2.0")).toBeTruthy();
   expect(screen.getByText("Build 41")).toBeTruthy();
   expect(buildLine(null, null)).toEqual(["Walkthru", null]);

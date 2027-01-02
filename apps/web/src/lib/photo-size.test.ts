@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { PHOTO_MAX_EDGE, photoWithinLimit } from "./photo-size";
+import { PHOTO_MAX_EDGE, PHOTO_SMALL_EDGE, photoWithinLimit, setPhotoSize } from "./photo-size";
 
 const drawn: Array<[number, number]> = [];
 let outBytes = 10;
@@ -44,4 +44,12 @@ it("leaves a photo alone when it is small enough, a GIF, unreadable, or would gr
   const tight = photo(4000, 3000);
   outBytes = 6000;
   expect(await photoWithinLimit(tight)).toBe(tight);
+});
+
+it("sends a smaller one once Settings says so, and a full one again after", async () => {
+  setPhotoSize("1200");
+  await photoWithinLimit(photo(3024, 4032));
+  setPhotoSize("2400");
+  await photoWithinLimit(photo(3024, 4032));
+  expect(drawn).toEqual([[1200, PHOTO_SMALL_EDGE], [1920, PHOTO_MAX_EDGE]]);
 });

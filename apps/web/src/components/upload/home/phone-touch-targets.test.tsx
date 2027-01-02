@@ -8,7 +8,7 @@ import { DialogCloseButton } from "@/components/dialog-close-button";
 import { EditorialSidebar } from "./home-sidebar";
 import { HomeIndex } from "./home-index";
 import { buttonClass } from "./home-control-classes";
-import { Segment } from "./settings-controls";
+import { Segment } from "./settings-controls-primitives";
 import { TemplateListSidebar } from "../templates/template-navigation";
 import { TemplateAppearanceEditor } from "../templates/template-appearance-editor";
 

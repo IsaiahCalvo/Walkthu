@@ -53,7 +53,7 @@ const TROUBLE_TIPS = [
 
 /** More help: the same rows, words and order in Survey, Walkthru and Plot
  * (KAL-1001, Survey's src/help/helpSupport.js). */
-const HELP_LINKS = [
+export const HELP_LINKS = [
   { id: "docs", label: "Docs", note: "How each part of Walkthru works", url: "https://kalvoe.com/docs/walkthru" },
   { id: "faq", label: "Questions and answers", note: "Answers to common questions", url: "https://survey.kalvoe.com/faq/" },
   { id: "email", label: "Email us", note: LEGAL_CONTACT_EMAIL, url: `mailto:${LEGAL_CONTACT_EMAIL}` },

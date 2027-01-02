@@ -9,11 +9,9 @@ import path from "node:path";
 import { runInNewContext } from "node:vm";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 import { AppearanceSync } from "@/components/appearance-sync";
 import { APPEARANCE_STORAGE_KEY, resolveTheme, watchAppearance } from "@/lib/appearance";
-import { AccountSection } from "./settings-account-section";
-import { AppearanceBlock } from "./settings-appearance-section";
+import { openSettings, settingRow } from "@/test/open-settings";
 import { readGlobalsCss } from "../../../test/globals-css";
 
 vi.mock("next/navigation", () => ({
@@ -27,16 +25,6 @@ vi.mock("@/app/actions/account-actions", () => ({
 }));
 
 vi.mock("@/app/auth/actions", () => ({ signOutAction: vi.fn() }));
-
-const user = {
-  id: "user-1",
-  email: "owner@example.com",
-  verifiedDeletionEmail: "owner@example.com",
-  displayName: "Owner",
-  preferences: DEFAULT_USER_PREFERENCES,
-  accountPlan: "free" as const,
-  billingPlanId: "free" as const,
-};
 
 const bootScript = readFileSync(path.resolve(__dirname, "../../../../public/boot-frame.js"), "utf8");
 const css = readGlobalsCss();
@@ -97,21 +85,16 @@ describe("Appearance (KAL-907)", () => {
   });
 
   it("sits in Settings → General with Light, Dark and Match system, Dark by default", () => {
-    render(<AccountSection user={user} />);
-    // Survey's Display section: one Appearance row, the choices at its right.
-    const block = screen.getByRole("heading", { name: "Display" }).closest("section") as HTMLElement;
-    const group = within(block).getByRole("radiogroup", { name: "Appearance" });
-    const choices = within(group).getAllByRole("radio");
+    openSettings("general");
+    const choices = within(settingRow("appearance")).getAllByRole("radio");
     expect(choices.map((b) => b.textContent)).toEqual(["Light", "Dark", "Match system"]);
-    expect(within(block).getByRole("radio", { name: "Dark" }).getAttribute("aria-checked")).toBe("true");
-    expect(within(block).getByText("Light, dark, or the same as this device. Saved on this device.")).toBeTruthy();
-    // Right under Profile, as Survey's and Plot's General.
-    const headings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
-    expect(headings.slice(0, 2)).toEqual(["Profile", "Display"]);
+    expect(within(settingRow("appearance")).getByRole("radio", { name: "Dark" }).getAttribute("aria-checked")).toBe("true");
+    // The first row, as Survey's and Plot's General.
+    expect(document.querySelector(".kvset-page [data-setting]")).toBe(settingRow("appearance"));
   });
 
   it("saves the choice on the device under kalvoe.appearance and paints it at once", () => {
-    render(<AppearanceBlock />);
+    openSettings("general");
     fireEvent.click(screen.getByRole("radio", { name: "Light" }));
     expect(window.localStorage.getItem("kalvoe.appearance")).toBe("light");
     expect(document.documentElement.dataset.theme).toBe("light");
@@ -126,7 +109,7 @@ describe("Appearance (KAL-907)", () => {
 
   it("opens on the saved choice", () => {
     window.localStorage.setItem("kalvoe.appearance", "system");
-    render(<AppearanceBlock />);
+    openSettings("general");
     expect(screen.getByRole("radio", { name: "Match system" }).getAttribute("aria-checked")).toBe("true");
   });
 
@@ -178,7 +161,7 @@ describe("Appearance (KAL-907)", () => {
 
   it("follows a choice made in another tab", () => {
     render(<AppearanceSync />);
-    render(<AppearanceBlock />);
+    openSettings("general");
     window.localStorage.setItem("kalvoe.appearance", "light");
     act(() => {
       window.dispatchEvent(new StorageEvent("storage", { key: "kalvoe.appearance", newValue: "light" }));

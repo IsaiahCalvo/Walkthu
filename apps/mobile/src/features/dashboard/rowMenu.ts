@@ -6,7 +6,7 @@
 
 export type MenuIcon =
   | "edit" | "copy" | "paste" | "tag" | "download" | "share" | "trash" | "survey" | "plot"
-  | "archive" | "settings" | "cloud" | "info" | "signOut" | "document" | "folder" | "template" | null;
+  | "archive" | "settings" | "plug" | "info" | "signOut" | "document" | "folder" | "template" | null;
 
 export type MenuItem = {
   key: string;

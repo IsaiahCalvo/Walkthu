@@ -38,10 +38,10 @@ function show(files: DeviceWalkthrough[]) {
   const onOpen = vi.fn();
   function Home() {
     const [section, setSection] = useState<HomeSection>("home");
-    const [storage, setStorage] = useState(false);
+    const [services, setServices] = useState(false);
     return (
-      <DevicePhoneHome files={files} busy={false} overWalk={false} section={section} onSection={setSection}
-        storageAsked={storage} onStorage={setStorage}
+      <DevicePhoneHome files={files} busy={false} overWalk={false} section={section} onSection={(next) => { setServices(false); setSection(next); }}
+        services={services} onServices={() => { setServices(true); setSection("settings"); }}
         onOpen={onOpen} onAddFile={() => {}} onRename={() => {}} onDelete={onDelete} />
     );
   }

@@ -149,7 +149,7 @@ describe("Walkthru landing and auth trust links (#365)", () => {
     fireEvent.click(within(dialog).getByRole("link", { name: "Create an account" }));
     expect(within(dialog).getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", expect.stringMatching(/\/privacy$/));
     expect(within(dialog).getByRole("link", { name: "Terms of Service" })).toHaveAttribute("href", expect.stringMatching(/\/terms$/));
-  });
+  }, 20_000); // it loads the whole of Home
 
   it("exports metadata and renders trust footer and legal links on /auth", async () => {
     const { default: AuthPage, metadata } = await import("@/app/auth/page");

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { linkedProviders, webSettings, settingsLink } from "./settingsLinks";
+import { linkedProviders, settingsSections, settingsLink } from "./settingsLinks";
 
 describe("web settings from the phone", () => {
-  it.each(webSettings)("opens the right section for $label, with no account identifiers", ({ tab }) => {
+  it.each(settingsSections)("opens the right section for $label, with no account identifiers", ({ tab }) => {
     for (const channel of ["stable", "nightly"] as const) {
       const link = new URL(settingsLink("https://example.org/test?user=one#previous", channel, tab));
       expect(link.origin).toBe(channel === "nightly" ? "https://walkthru-nightly.kalvoe.com" : "https://example.org");
@@ -15,7 +15,10 @@ describe("web settings from the phone", () => {
 
 describe("Settings sections follow SUITE-RULES", () => {
   it("lists Walkthru's sections in the suite order", () => {
-    expect(webSettings.map(({ label }) => label)).toEqual(["General", "Sign-in and security", "Nodes", "Capture & Audio", "Connected services", "Sync", "Subscription"]);
+    expect(settingsSections.map(({ label }) => label)).toEqual([
+      "Account", "Sign-in and security", "Notifications", "Plan and billing", "General", "Annotations", "Photos and audio",
+      "Connected services", "Sync and storage", "Company", "Privacy and data", "Help and about",
+    ]);
   });
 
   it("reads which ways in an account has from its identities and providers", () => {

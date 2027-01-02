@@ -4,6 +4,7 @@ import { SuiteIcon } from "@/components/ui/suite-icon";
 import { iconHistory } from "@/vendor/survey-look/suiteIcons";
 import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import { AccountMenu } from "@/components/account-menu";
+import { SERVICES_QUERY, SETTINGS_QUERY } from "@/components/home-over-walk";
 import { HomeIcon } from "@/components/upload/home/home-icons";
 import { accountFace, accountName, GUEST } from "@/lib/account-face";
 import { ToolbarsGlyph, ToolbarsMenu } from "@/vendor/survey-viewer/src/components/ToolbarsMenu.jsx";
@@ -160,8 +161,8 @@ function RailAccount({ account, walkthroughId, band }: { account: WalkAccount; w
       user={account.user}
       beside={band ? "panel" : "rail"}
       status={account.user ? <SyncStatusMenuRow walkthroughId={walkthroughId} /> : null}
-      onSettings={onOpenHome ? () => onOpenHome("section=settings") : undefined}
-      onStorage={onOpenHome ? () => onOpenHome("storage=1") : undefined}
+      onSettings={onOpenHome ? () => onOpenHome(SETTINGS_QUERY) : undefined}
+      onServices={onOpenHome ? () => onOpenHome(SERVICES_QUERY) : undefined}
       onShortcuts={() => window.dispatchEvent(new Event(OPEN_KEYBOARD_SHORTCUTS_EVENT))}
       renderFace={({ ref, open, onClick }) => (
         <span className="relative inline-flex">

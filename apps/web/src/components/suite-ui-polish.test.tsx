@@ -3,7 +3,6 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FIELD } from "./upload/home/home-control-classes";
-import { SessionRow } from "./upload/home/settings-controls-primitives";
 import { Dropzone } from "./upload/dropzone";
 import { LayersPanel } from "./viewer/floor-rail-layers-panel";
 import { FillControl } from "./viewer/annotation-tool-dock";
@@ -89,22 +88,5 @@ describe("SUITE-RULES.md UI polish regressions", () => {
     expect(opacityBtn).toBeDisabled();
     expect(opacityBtn.className).toContain("enabled:hover:bg-[var(--bg-elev-2)]");
     expect(opacityBtn.className).toContain("disabled:cursor-not-allowed");
-  });
-
-  it("prevents narrow-viewport horizontal overflow in SessionRow", () => {
-    const { container } = render(
-      <SessionRow
-        device="This browser"
-        meta="very.long.email.address.for.field.inspector@contractor-company.example.com"
-        when="Active now"
-        current
-      />,
-    );
-
-    const row = container.firstElementChild as HTMLElement;
-    expect(row.style.gridTemplateColumns).toBe("minmax(0, 1fr) auto auto");
-    const emailEl = screen.getByText(/very\.long\.email/);
-    expect(emailEl.className).toContain("break-words");
-    expect(emailEl.parentElement?.className).toContain("min-w-0");
   });
 });

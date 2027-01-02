@@ -156,6 +156,23 @@ export async function nodeSheetStatusAction(
   return { ready: true, link: data ? publicLink(data as LinkRow) : null };
 }
 
+export type MyNodeSheetLink = NodeSheetLink & { walkthroughId: string; walkName: string };
+
+/** Every live workbook this person started, newest first (Settings, Connected services, KAL-1088). */
+export async function myNodeSheetLinksAction(): Promise<{ ok: true; links: MyNodeSheetLink[] } | NodeSheetFailure> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("node_sheet_links")
+    .select(`${LINK_COLUMNS},walkthroughs!inner(name,deleted_at)`)
+    .eq("linked_by", user.id)
+    .is("walkthroughs.deleted_at", null)
+    .order("created_at", { ascending: false });
+  if (error) return { ok: false, reason: "The server could not read them." };
+  const rows = (data ?? []) as unknown as Array<LinkRow & { walkthroughs: { name: string | null } | null }>;
+  return { ok: true, links: rows.map((row) => ({ ...publicLink(row), walkthroughId: row.walkthrough_id, walkName: row.walkthroughs?.name ?? "" })) };
+}
+
 /** Makes the workbook in OneDrive › Walkthru and links it to the walkthrough. */
 export async function linkNodeSheetAction(walkthroughId: string, destination?: { folder: string; name: string }): Promise<NodeSheetSyncResult> {
   const loaded = await loadForSheet(walkthroughId);

@@ -93,7 +93,7 @@ describe("the rail's foot (#971, KAL-999)", () => {
     fireEvent.click(picture);
     const menu = screen.getByRole("menu", { name: "Account menu" });
     expect([...menu.querySelectorAll("[role='menuitem']")].map((row) => row.textContent?.trim())).toEqual(
-      expect.arrayContaining(["Settings / Account", "Connected Storage", "Keyboard shortcuts", "Sign out"]),
+      expect.arrayContaining(["Settings / Account", "Connected services", "Keyboard shortcuts", "Sign out"]),
     );
   });
 

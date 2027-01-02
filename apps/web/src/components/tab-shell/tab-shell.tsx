@@ -9,7 +9,9 @@ import { homeWindowOf, openHomeWindow } from "@/components/home-over-walk";
 import { DeferredWalkthroughViewer } from "./deferred-walkthrough-viewer";
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
+import { setPhotoSize } from "@/lib/photo-size";
 import { setRecordingQuality } from "@/lib/recording-quality";
+import { rememberLastDocument } from "@/lib/start-at";
 import { useDisableNativeZoom } from "./use-disable-native-zoom";
 import { useHomeStatDeltas } from "./use-home-stat-deltas";
 import { useTabActivation } from "./use-tab-activation";
@@ -61,6 +63,7 @@ export function TabShell({ user, isNightly, children }: Props) {
   const preferences = useTabShellPreferences(user.preferences);
   useEffect(() => setCustomStamps(preferences.customStamps ?? []), [preferences.customStamps]);
   useEffect(() => setRecordingQuality(preferences.audioQuality), [preferences.audioQuality]);
+  useEffect(() => setPhotoSize(preferences.photoSize), [preferences.photoSize]);
   const activeTab = tab.tabs[tab.activeIndex];
   const activeWalkthroughId =
     activeTab?.kind === "walkthrough" ? activeTab.walkthroughId : null;
@@ -116,6 +119,11 @@ export function TabShell({ user, isNightly, children }: Props) {
     applyHydratedTabs: tab.applyHydratedTabs,
     ownerId: user.id,
   });
+  // After the line above, which reads what was in front last time.
+  const activeName = activeTab?.kind === "walkthrough" ? activeTab.name : "";
+  useEffect(() => {
+    rememberLastDocument(user.id, activeWalkthroughId ? { id: activeWalkthroughId, name: activeName } : null);
+  }, [user.id, activeWalkthroughId, activeName]);
   const { activateHome, activateWalkthrough } = useTabActivation({
     tab,
     router,

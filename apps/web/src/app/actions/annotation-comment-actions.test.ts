@@ -29,7 +29,7 @@ describe("notifyCommentMentionsAction", () => {
     expect(await notifyCommentMentionsAction({ walkthroughId: W, commentId: C })).toEqual({ sent: 1 });
     expect(rpc).toHaveBeenCalledWith("claim_annotation_comment_mentions", { p_comment_id: C });
     expect(sendCommentMentionEmail).toHaveBeenCalledWith(
-      expect.objectContaining({ to: "guest@example.com", authorName: "Olive", link: expect.stringContaining(`/walkthroughs/${W}?comment=${C}`) }),
+      expect.objectContaining({ to: "guest@example.com", authorName: "Olive", link: expect.stringContaining(`/walkthroughs/${W}?comment=${C}`), settingsLink: expect.stringMatching(/\/\?section=settings&tab=notifications$/) }),
     );
   });
 

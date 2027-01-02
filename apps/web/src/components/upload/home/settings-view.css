@@ -1,0 +1,56 @@
+/* Settings in Walkthru: what the suite's own file
+   (vendor/survey-home/settingsWindow.css) leaves to the app: its own drop-down
+   in the button look, the crash notes and the company's small parts, as
+   Survey's AccountSettings.css and CompanyPanel.css (KAL-1088). */
+
+.kvset .kvset-select { display: block; max-width: 100%; }
+.kvset .kvset-select .value-select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 28px;
+  min-height: 0;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--kv-line-strong);
+  border-radius: 6px;
+  background: var(--kv-raised);
+  color: var(--kv-text);
+  font-size: 12px;
+  font-weight: 500;
+}
+@media (hover: hover) { .kvset .kvset-select .value-select:not(:disabled):hover { background: var(--kv-raised-2); } }
+@media (pointer: coarse) { .kvset .kvset-select .value-select { height: 36px; } }
+.kvset .kvset-pick { min-height: 0; }
+/* A finger gets 44px on the reset link; the margin gives back the room it adds. */
+@media (pointer: coarse) { .kvset-form > .kvset-link { min-height: 44px; margin: -8px 0; } }
+
+.kvset .settings-crashes { display: flex; flex-direction: column; gap: 6px; padding: 0 16px 16px; }
+.settings-crashes details { padding: 8px 10px; border-radius: 6px; background: var(--kv-raised); }
+.settings-crashes summary { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; gap: 8px; color: var(--kv-text); font-size: 12px; cursor: pointer; }
+.settings-crashes summary > :nth-child(-n + 2) { color: var(--kv-text-3); white-space: nowrap; }
+.settings-crashes summary > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-crashes pre { margin: 8px 0 0; color: var(--kv-text-2); font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+
+.settings-company-face { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--kv-raised-2); color: var(--kv-text-2); font-size: 12px; font-weight: 700; }
+.settings-company-check { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.settings-company-check input { margin-top: 2px; }
+.settings-company-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.settings-company-chips button {
+  position: relative; height: 28px; padding: 0 10px; border: 1px solid var(--kv-line-strong); border-radius: 999px; background: transparent; color: var(--kv-text-2); font-size: 12px; cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
+}
+@media (hover: hover) { .settings-company-chips button:hover { background: var(--kv-raised); } }
+.settings-company-chips button:active { background: var(--kv-pressed-2); transition: none; }
+.settings-company-chips button[aria-pressed="true"] { border-color: var(--kv-edge); background: var(--kv-raised-2); color: var(--kv-text); font-weight: 600; }
+@media (pointer: coarse) {
+  .settings-company-chips { gap: 8px 6px; }
+  .settings-company-chips button { height: 36px; }
+  .settings-company-chips button::after { content: ""; position: absolute; inset: -4px 0; }
+}
+.settings-company-log li { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 8px 16px; color: var(--kv-text); overflow-wrap: anywhere; }
+.settings-company-log li::before { content: ""; position: absolute; left: 16px; right: 0; top: 0; height: 1px; background: var(--kv-line); }
+.settings-company-log time { flex: none; color: var(--kv-text-3); font-size: 12px; white-space: nowrap; }
+@media (max-width: 640px) {
+  .settings-company-log li { flex-direction: column; }
+  .settings-crashes summary { grid-template-columns: auto minmax(0, 1fr); }
+  .settings-crashes summary > :last-child { grid-column: 1 / -1; white-space: normal; }
+}

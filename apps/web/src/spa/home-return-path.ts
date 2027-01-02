@@ -1,8 +1,6 @@
 import { importSource } from "@/components/upload/home/import-source";
 import { SUITE_UUID } from "@/lib/suite/suite-transfer";
-
-/** "connected" is Connected services in links already out there. */
-const SETTINGS_TABS = ["security", "annotations", "connected", "connected-services", "sync", "nodes", "capture", "subscription", "privacy"];
+import { isSettingsSection } from "@/vendor/survey-home/settingsSections.js";
 
 // Rebuild phone destinations from known fields. Sign-in should return to
 // the requested screen without forwarding stray query values.
@@ -13,7 +11,7 @@ export function homeReturnPath(search: string, projectId?: string) {
   const section = params.get("section");
   if (section === "settings") {
     const tab = params.get("tab");
-    return tab && SETTINGS_TABS.includes(tab)
+    return isSettingsSection(tab) // names a page had before too
       ? `/?section=settings&tab=${tab}` : null;
   }
   if (section === "templates") {

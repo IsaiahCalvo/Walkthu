@@ -281,7 +281,7 @@ export function buildLine(version: string | null | undefined, build: string | nu
 /**
  * Survey's account menu (HubShell ProfileMenu), dropped below the avatar on
  * the right: you (picture, name, email once), Archive, Settings / Account,
- * Connected Storage, Help & support, Sign out with its own confirm inside
+ * Connected services, Help & support, Sign out with its own confirm inside
  * the menu, then the app's version and build.
  */
 export function AccountMenu({
@@ -295,7 +295,7 @@ export function AccountMenu({
   archiveOpen,
   onArchive,
   onSettings,
-  onConnectedStorage,
+  onConnectedServices,
   onSignOut,
 }: {
   visible: boolean;
@@ -308,7 +308,7 @@ export function AccountMenu({
   archiveOpen?: boolean;
   onArchive: () => void;
   onSettings: () => void;
-  onConnectedStorage: () => void;
+  onConnectedServices: () => void;
   onSignOut: () => void;
 }) {
   const { colors } = useTheme();
@@ -328,7 +328,7 @@ export function AccountMenu({
   const rows: Array<{ key: string; label: string; icon: HomeIconName; run: () => void; active?: boolean }> = [
     { key: "archive", label: "Archive", icon: "archive", run: onArchive, active: archiveOpen },
     { key: "settings", label: "Settings / Account", icon: "settings", run: onSettings },
-    { key: "storage", label: "Connected Storage", icon: "cloud", run: onConnectedStorage },
+    { key: "services", label: "Connected services", icon: "plug", run: onConnectedServices },
     { key: "help", label: "Help & support", icon: "info", run: () => void notice({ title: "Help & support", message: HELP_TEXT }) },
   ];
   return (

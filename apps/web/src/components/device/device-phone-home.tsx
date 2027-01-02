@@ -7,7 +7,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
-import { OverWalk } from "@/components/home-over-walk";
 import { useExitPresence } from "@/components/viewer/use-exit-presence";
 import { useBackLayer } from "@/lib/back-layer";
 import type { DeviceWalkthrough } from "@/lib/device-walkthrough/model";
@@ -58,8 +57,8 @@ export function DevicePhoneHome({
   overWalk,
   section,
   onSection,
-  storageAsked,
-  onStorage,
+  services,
+  onServices,
   files,
   busy,
   onOpen,
@@ -67,13 +66,13 @@ export function DevicePhoneHome({
   onRename,
   onDelete,
 }: {
-  /** A walk is on screen: Settings and Connected Storage open over it. */
+  /** A walk is on screen: Settings opens over it. */
   overWalk: boolean;
   section: HomeSection;
   onSection: (section: HomeSection) => void;
-  /** Connected Storage, asked for from the account menu, here or in a walk. */
-  storageAsked: boolean;
-  onStorage: (open: boolean) => void;
+  /** Settings was asked for on its Connected services page. */
+  services: boolean;
+  onServices: () => void;
   /** Null while the device's list is still read. */
   files: DeviceWalkthrough[] | null;
   /** A picked file is being read in. */
@@ -87,7 +86,6 @@ export function DevicePhoneHome({
   // Settings opens over the page you were on.
   const [listSection, setListSection] = useState<Exclude<HomeSection, "settings">>(section === "settings" ? "home" : section);
   if (section !== "settings" && section !== listSection) setListSection(section);
-  const [storageShown] = useExitPresence(storageAsked, DIALOG_EXIT_MS);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const tabs = useHomeTabsNav();
   const toast = useHomeToast();
@@ -102,7 +100,7 @@ export function DevicePhoneHome({
         onChange={onSection}
         walkthroughCount={files?.length ?? 0}
         phoneHeaderSlotRef={setSlot}
-        guest={<ProfileMenu user={null} onChange={onSection} onStorage={() => onStorage(true)} />}
+        guest={<ProfileMenu user={null} onChange={onSection} onServices={onServices} />}
       />
       {/* Documents stays mounted under the other tabs, as signed in: its
           search, its picks and a delete's Undo last. */}
@@ -121,18 +119,7 @@ export function DevicePhoneHome({
         <DeviceSection key={listSection} section={listSection} slot={slot} ask={ask} onDocuments={() => onSection("home")} />
       )}
       {tabs ? <PhoneHomeTabs section={listSection} onChange={onSection} /> : null}
-      <GuestSettings open={section === "settings"} overWalk={overWalk} onClose={() => onSection(listSection)} />
-      {storageShown || storageAsked ? (
-        <OverWalk on={overWalk}>
-          <NewDocumentPicker
-            open={storageAsked}
-            storageOnly
-            onClose={() => onStorage(false)}
-            onFile={(file, _projectId, refused) => onAddFile(file, refused)}
-            onSignIn={goSignIn}
-          />
-        </OverWalk>
-      ) : null}
+      <GuestSettings open={section === "settings"} section={services ? "connected-services" : null} overWalk={overWalk} onClose={() => onSection(listSection)} />
       {toast.node}
     </div>
   );
