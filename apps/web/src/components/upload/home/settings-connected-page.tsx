@@ -6,7 +6,7 @@ import { myNodeSheetLinksAction } from "@/app/actions/node-sheet-actions";
 import { useTryAgainWhenBack } from "@/components/try-again-button";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { connectDrive, driveCall, isDriveError } from "@/lib/microsoft-drive";
-import { orUnreachable } from "@/lib/server-reach";
+import { orUnreachable, refusalWords } from "@/lib/server-reach";
 import { timeAgo } from "@/lib/time-ago";
 import { useCloudFilesOn } from "@/lib/use-cloud-files";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
@@ -133,13 +133,13 @@ function useServerList<T>(read: () => Promise<T[]>) {
   return { rows, error, load: () => void load(), setRows };
 }
 
-async function listOf<T>(call: Promise<{ ok: true; links: T[] } | { ok: false; reason: string }>): Promise<T[]> {
+async function listOf<T>(what: string, call: Promise<{ ok: true; links: T[] } | { ok: false; reason: string }>): Promise<T[]> {
   const answer = await orUnreachable(call);
-  if (!answer.ok) throw new Error(answer.reason);
+  if (!answer.ok) throw new Error(refusalWords(what, answer));
   return answer.links;
 }
-const readSaveBack = () => listOf(myFloorDriveLinksAction());
-const readSheets = () => listOf(myNodeSheetLinksAction());
+const readSaveBack = () => listOf("We couldn’t load the files that save back.", myFloorDriveLinksAction());
+const readSheets = () => listOf("We couldn’t load your workbooks.", myNodeSheetLinksAction());
 
 function SaveBackRow({ link: opened }: { link: MyFloorDriveLink }) {
   const [link, setLink] = useState(opened);
@@ -162,7 +162,7 @@ function SaveBackRow({ link: opened }: { link: MyFloorDriveLink }) {
   const line = saveBackLine({ place: "OneDrive", off: choice === "off", savedAt: link.lastSavedAt }, (at) => timeAgo(at, Date.now()));
   return (
     <Row
-      name={link.name} service logo={<BrandLogo logo={logoOneDrive} size={20} />} bad={Boolean(problem)} data-save-back={choice}
+      name={link.name} service wide logo={<BrandLogo logo={logoOneDrive} size={20} />} bad={Boolean(problem)} data-save-back={choice}
       line={problem || (link.walkName ? `${link.walkName}. ${line}` : line)}
     >
       <Pick label={`Save ${link.name} back to OneDrive`} value={choice} options={SAVE_BACK_CHOICES} onChange={(next) => void pick(next)} width={136} />

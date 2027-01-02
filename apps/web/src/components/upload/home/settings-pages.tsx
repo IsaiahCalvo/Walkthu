@@ -164,7 +164,7 @@ export function MediaPage() {
     return () => { live = false; };
   }, [inCloud]);
   const left = !inCloud ? "" : quota === undefined ? "Checking…" : quota === null ? "We couldn’t check how much is left."
-    : `${Math.floor(quota.remainingSeconds / 60)} of ${Math.floor(quota.limitSeconds / 60)} minutes left ${quota.per === "day" ? "for these 24 hours" : "this month"}`;
+    : `${Math.floor(quota.remainingSeconds / 60).toLocaleString()} of ${Math.floor(quota.limitSeconds / 60).toLocaleString()} minutes left ${quota.per === "day" ? "for these 24 hours" : "this month"}`;
   useEffect(() => { if (canPick) showValue("transcription", labelOf(TRANSCRIBE, prefs.transcriptionMode)); }, [canPick, prefs.transcriptionMode, showValue]);
   const size = photoSize(prefs);
   return (
@@ -183,7 +183,7 @@ export function MediaPage() {
             options={TRANSCRIBE.map((one) => ({ ...one, disabled: one.value === "cloud" && !inCloud }))} onChange={(transcriptionMode) => savePrefs({ transcriptionMode })}
           />
         ) : <Row id="transcription" line="Turns what was said on a walk into text. It runs when you press Transcribe, never by itself." />}
-        {left ? <Row name="Cloud transcription" state={left} /> : null}
+        {left ? <Row name="Cloud transcription" line={left} /> : null}
       </Part>
     </>
   );

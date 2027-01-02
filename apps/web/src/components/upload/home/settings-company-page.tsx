@@ -300,7 +300,7 @@ function People({ company, members, invites, admin, owner, user, reload }: {
         const mayChange = admin && !me && (owner || one.role !== "owner");
         return [
           <Row
-            key={one.user_id} service logo={<Face>{(personName(one) || "?").slice(0, 1).toUpperCase()}</Face>} name={`${personName(one)}${me ? " (you)" : ""}`}
+            key={one.user_id} service wide={mayChange} logo={<Face>{(personName(one) || "?").slice(0, 1).toUpperCase()}</Face>} name={`${personName(one)}${me ? " (you)" : ""}`}
             line={[one.full_name ? one.email : "", one.last_sign_in_at ? `Last signed in ${day(one.last_sign_in_at)}` : "Never signed in", formatBytesShort(one.storage_bytes)].filter(Boolean).join(" · ")}
           >
             {mayChange ? <Pick label={`Role for ${one.email}`} value={one.role} options={owner ? ROLE_OPTIONS : INVITE_ROLES} onChange={(role) => void changeRole(one, role)} disabled={busy} width={100} />
@@ -338,7 +338,7 @@ function People({ company, members, invites, admin, owner, user, reload }: {
         ];
       })}
       {invites.map((one) => (
-        <Row key={one.id} service logo={<Face>@</Face>} name={one.email} line={`Invited as ${roleLabel(one.role).toLowerCase()} · sent ${day(one.created_at)} · ends ${day(one.expires_at)}`}>
+        <Row key={one.id} service wide={admin} logo={<Face>@</Face>} name={one.email} line={`Invited as ${roleLabel(one.role).toLowerCase()} · sent ${day(one.created_at)} · ends ${day(one.expires_at)}`}>
           {admin ? (
             <>
               <Button disabled={busy} aria-label={`Email ${one.email} again`} onClick={() => void emailAgain(one)}>Email again</Button>
