@@ -12,12 +12,12 @@ const link = (n, name, walkName, more = {}) => ({ floorId: `f${n}`, walkthroughI
 const ACTIONS = {
   myFloorDriveLinksAction: { ok: true, links: [link(1, "Tower 5 Security Drawings.pdf", "Tower 5 site walk"), link(2, "North_School_E-101_Floor_Plans_Rev_C_2026.pdf", "North school cameras", { syncOff: true })] },
   myNodeSheetLinksAction: { ok: true, links: [{ walkthroughId: "w1", walkName: "Tower 5 site walk", name: "Tower 5 nodes.xlsx", webUrl: "https://example.sharepoint.com/a.xlsx", lastSyncedAt: new Date(Date.now() - 12 * 60_000).toISOString() }] },
-  getAccountUsageAction: { plan: "pro", documents: { used: 12, limit: null }, templates: { used: 3, limit: null }, storageBytes: { used: 4.2e9, limit: 5e10 } },
-  getCloudTranscriptionQuotaAction: { per: "month", remainingSeconds: 88200, limitSeconds: 108000 },
+  getAccountUsageAction: { plan: "pro", documents: { used: 12, limit: null }, templates: { used: 3, limit: null }, storageBytes: { used: 4.2e9, limit: 53687091200 } },
+  getCloudTranscriptionQuotaAction: { per: "month", remainingSeconds: 61200, limitSeconds: 72000 },
 };
 const BEN = "22222222-2222-4222-8222-222222222222", CAM = "33333333-3333-4333-8333-333333333333";
 const RPC = {
-  get_my_organization: { id: "o1", name: "Hill Electric", my_role: "owner", my_seat_paid: true, seat_limit: 10, seats_used: 4, member_count: 3, storage_used_bytes: 7.4e9, storage_limit_bytes: 5e10, billing_status: "active" },
+  get_my_organization: { id: "o1", name: "Hill Electric", my_role: "owner", my_seat_paid: true, seat_limit: 10, seats_used: 4, member_count: 3, storage_used_bytes: 7.4e9, storage_limit_bytes: 53687091200, billing_status: "active" },
   list_organization_members: [
     { user_id: ME, email: user.email, full_name: "Sam Tester", role: "owner", last_sign_in_at: ago(0), storage_bytes: 4.1e9 },
     { user_id: BEN, email: "ben.okafor@example.test", full_name: "Ben Okafor", role: "admin", last_sign_in_at: ago(1), storage_bytes: 2.9e9 },
