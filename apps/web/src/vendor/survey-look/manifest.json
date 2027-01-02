@@ -2,7 +2,7 @@
   "surveyCommit": "116e62444c9c26f68bb7a00344c15f1dc4ca0301",
   "files": {
     "src/styles/suite-tokens.css": "7833390a8a48e428349f260b31e741ef836ce4973ad67c5a4e6c55c22f502cbc",
-    "src/styles/contrastTheme.css": "3605f6a142bc8fa3d11df45735fbf8236a5116d1d27052b9ea715845b5f19475",
+    "src/styles/contrastTheme.css": "2c2b17446c350d2cb157ee7babf7bdf16a024ad7ad38fb6614f0454d42ce1f26",
     "src/utils/suiteIcons.js": "78745bd4760e37ee572377e260afa651dce5561cef7e8de7b616842420d5217b",
     "src/utils/brandLogos.js": "ac5e44369ea2d254b6abd06314bb8afa8d5bb8e75667b6a34ea669e79bc0fcc6",
     "src/utils/lightInkPictures.js": "31c59f8c6f173c75ef4a476b9cd39773f29fc6c4447d5605c8be9bb1a3894946",

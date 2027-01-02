@@ -79,7 +79,7 @@ type RowProps = Omit<HTMLAttributes<HTMLDivElement>, "id"> & DataProps & {
 };
 
 /** One setting. */
-export function Row({ id = "", name = id ? settingLabel(id) : "", nameId, line = null, bad = false, state = null, stateTone = "", logo = null, service = false, wide = false, children, ...rest }: RowProps) {
+export function Row({ id = "", name = id ? settingLabel(id, "walkthru") : "", nameId, line = null, bad = false, state = null, stateTone = "", logo = null, service = false, wide = false, children, ...rest }: RowProps) {
   const says = state !== null && state !== ""; // not read yet is no state
   return (
     <div className={`kvset-row${line ? " has-line" : ""}${service ? " is-service" : ""}${wide ? " is-wide" : ""}`} data-setting={id || undefined} {...rest}>

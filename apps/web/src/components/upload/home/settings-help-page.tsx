@@ -57,7 +57,7 @@ function CrashReports() {
     return () => window.clearTimeout(timer);
   }, [note]);
   return (
-    <Part title={settingLabel("crash-reports")} data-setting="crash-reports">
+    <Part title={settingLabel("crash-reports", "walkthru")} data-setting="crash-reports">
       <Row
         name={records.length ? `${records.length} on this device` : "None on this device"}
         line="When Walkthru crashes, a short note is kept here. We get a copy, with no names or drawings, while Send usage statistics is on."

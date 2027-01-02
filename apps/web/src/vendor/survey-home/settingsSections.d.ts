@@ -19,8 +19,9 @@ export type SettingsEntry = {
 };
 type App = "survey" | "walkthru" | "plot";
 export declare function settingsSections(app: App, who?: { signedIn?: boolean }): SettingsSectionRow[];
-export declare function settingLabel(id: string): string;
+export declare function settingLabel(id: string, app?: "survey" | "walkthru" | "plot"): string;
 export declare function settingsEntries(app: App, who?: { signedIn?: boolean; phone?: boolean }): SettingsEntry[];
 export declare function isSettingsSection(id: string | null | undefined): boolean;
 export declare function settingsSectionAsked(asked: string | null | undefined, sections: readonly SettingsSectionRow[]): SettingsSectionId;
 export declare function settingsSectionByKey(key: string, id: SettingsSectionId, sections: readonly SettingsSectionRow[]): SettingsSectionId | null;
+export declare function settingsSectionIcon(id: string): string | undefined;

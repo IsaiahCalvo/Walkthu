@@ -279,7 +279,7 @@ function People({ company, members, invites, admin, owner, user, reload }: {
   };
   return (
     <Part
-      title={settingLabel("company-people")} data-setting="company-people"
+      title={settingLabel("company-people", "walkthru")} data-setting="company-people"
       action={<span className="kvset-state">{`${company.member_count} of ${company.seat_limit} seats`}{invites.length ? `, ${invites.length} invited` : ""}</span>}
     >
       {admin ? (
@@ -405,7 +405,7 @@ function Activity({ company, members, version }: { company: Company; members: Co
   };
   const people = useMemo(() => [{ value: "", label: "Everyone" }, ...members.map((one) => ({ value: one.user_id, label: personName(one) }))], [members]);
   return (
-    <Part title={settingLabel("company-activity")} data-setting="company-activity">
+    <Part title={settingLabel("company-activity", "walkthru")} data-setting="company-activity">
       <div className="kvset-form">
         <p className="kvset-line !m-0">Who made, shared, moved, marked up or deleted what. Only owners and admins see it, and nobody can edit it.</p>
         <div className="settings-company-chips" role="group" aria-label="What to show">

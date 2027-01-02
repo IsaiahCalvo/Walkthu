@@ -174,7 +174,7 @@ function SaveBackRow({ link: opened }: { link: MyFloorDriveLink }) {
 function SaveBack() {
   const { rows, error, load } = useServerList(readSaveBack);
   return (
-    <Part title={settingLabel("save-back")} data-setting="save-back">
+    <Part title={settingLabel("save-back", "walkthru")} data-setting="save-back">
       {error && !rows ? <Failed onRetry={load}>{error}</Failed> : !rows ? <Waiting rows={2} /> : rows.length === 0
         ? <Empty>None yet. Open a PDF from OneDrive, and your marks can save back into it.</Empty>
         : rows.map((link) => <SaveBackRow key={link.floorId} link={link} />)}
@@ -185,7 +185,7 @@ function SaveBack() {
 function Sheets() {
   const { rows, error, load } = useServerList(readSheets);
   return (
-    <Part title={settingLabel("sheets")} data-setting="sheets">
+    <Part title={settingLabel("sheets", "walkthru")} data-setting="sheets">
       {error && !rows ? <Failed onRetry={load}>{error}</Failed> : !rows ? <Waiting /> : rows.length === 0
         ? <Empty>None yet. In a document, choose Share, then Sync Excel workbook.</Empty>
         : rows.map((sheet) => (
@@ -231,7 +231,7 @@ function Agents() {
     }
   }
   return (
-    <Part title={settingLabel("agents")} data-setting="agents">
+    <Part title={settingLabel("agents", "walkthru")} data-setting="agents">
       {error && !rows ? <Failed onRetry={load}>{error}</Failed> : !rows ? <Waiting /> : rows.length === 0
         ? <Empty>None. An AI agent, such as Claude or ChatGPT, shows here once you let it in.</Empty>
         : rows.map((agent) => (

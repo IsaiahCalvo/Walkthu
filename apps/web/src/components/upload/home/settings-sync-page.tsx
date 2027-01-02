@@ -99,7 +99,7 @@ function KeptHere() {
   const free = (kept ?? []).filter((one) => !one.waiting);
   const total = (kept ?? []).reduce((sum, one) => sum + one.bytes, 0);
   return (
-    <Part title={settingLabel("kept-here")} data-setting="kept-here">
+    <Part title={settingLabel("kept-here", "walkthru")} data-setting="kept-here">
       {failed && !kept ? <Failed onRetry={() => void load()}>We could not read what is kept on this device.</Failed>
         : !kept ? <Waiting />
           : kept.length === 0 ? <Empty>Nothing yet. Choose Make available offline in a document’s menu to open it with no internet.</Empty>
