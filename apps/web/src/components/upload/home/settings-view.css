@@ -57,5 +57,5 @@
 /* On a phone a person's role, and how often a file saves back, go under the name, level with it. */
 @media (max-width: 640px), (max-height: 500px) {
   .kvset .kvset-row.is-wide.is-service > .kvset-words { flex: 1 1 calc(100% - 60px); }
-  .kvset .kvset-row.is-wide.is-service > .kvset-control { justify-content: flex-start; padding-left: 38px; }
+  .kvset .kvset-row.is-wide.is-service > .kvset-control { justify-content: flex-start; padding-left: 40px; }
 }
