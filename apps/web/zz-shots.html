@@ -1,0 +1,224 @@
+<!doctype html>
+<html data-look="suite" lang="en" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- A phone's browser is sent to get-app.html (KAL-991). Off until the
+         owner says so: data-on="yes" turns it on. First, so nothing else of
+         the page runs. -->
+    
+    <script src="/boot-retry.js"></script>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Walkthru | Site walks on your floor plans</title>
+    <meta
+      name="description"
+      content="Site walkthroughs on your floor plans — drop nodes, take photos, record audio, and export."
+    />
+    <meta name="application-name" content="Walkthru" />
+    <meta name="author" content="Kal Voe LLC" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Walkthru" />
+    <meta property="og:title" content="Walkthru | Site walks on your floor plans" />
+    <meta property="og:description" content="Capture notes, photos, and audio on your floor plans with Walkthru by Kal Voe." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Geist is bundled, Survey's own file, so the words are in it from the
+         first paint and with no internet (globals.css has the @font-face). -->
+    <link rel="preload" href="/src/app/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      :root {
+        --font-geist-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-geist-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      /* The frame paints before the app's code runs (SUITE-RULES "Show the
+         frame at once", #954): a signed-in person on Home or a walk sees the
+         tab strip at once, the same size as the real one, and the app draws
+         over it when it mounts. */
+      html[data-boot-frame="shell"] #root:empty::before {
+        content: "";
+        display: block;
+        box-sizing: border-box;
+        height: 33px;
+        border-bottom: 1px solid var(--border-1, #2c2c2f);
+        background: var(--bg-chrome, #1c1c1e);
+      }
+      @media (pointer: coarse), (max-width: 767px), (hover: none) {
+        html[data-boot-frame="shell"] #root:empty::before {
+          height: 44px;
+        }
+      }
+      /* The whole frame, not just the strip (#954): the tab strip, then
+         Home's side menu (a row under the strip on a phone) or a walk's bar
+         and side rails, at the real sizes (home-sidebar.tsx,
+         walkthrough-loading.tsx). It sits behind #root, so the app draws
+         over it, and stays until the app's own frame is up (SpaApp marks
+         data-frame-ready), so it never goes away and then comes back. */
+      #boot-frame {
+        display: none;
+      }
+      html[data-boot-frame="shell"]:not([data-frame-ready]) {
+        background: var(--bg-canvas-deep, #131315);
+      }
+      html[data-boot-frame="shell"]:not([data-frame-ready]) #root {
+        position: relative;
+        z-index: 1;
+      }
+      html[data-boot-frame="shell"]:not([data-frame-ready]) #boot-frame {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        display: flex;
+        flex-direction: column;
+        pointer-events: none;
+      }
+      #boot-frame div {
+        box-sizing: border-box;
+      }
+      #boot-frame .boot-strip {
+        flex: none;
+        height: 33px;
+        border-bottom: 1px solid var(--border-1, #2c2c2f);
+        background: var(--bg-chrome, #131315);
+      }
+      #boot-frame .boot-body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        background: var(--paper-deep, #131315);
+      }
+      #boot-frame .boot-home-menu {
+        display: none;
+        flex: none;
+        width: 168px;
+        border-right: 1px solid var(--rule, #2c2c2f);
+      }
+      /* A third of an iPad's screen: the menu is icons only (home-narrow.css). */
+      @media (max-width: 480px) {
+        #boot-frame .boot-home-menu {
+          width: 48px;
+        }
+      }
+      #boot-frame .boot-walk-bar,
+      #boot-frame .boot-walk-rail {
+        display: none;
+        flex: none;
+        background: var(--bg-elev-1, #1c1c1e);
+      }
+      html[data-boot-page="home"] #boot-frame .boot-home-menu,
+      html[data-boot-page="try"] #boot-frame .boot-home-menu {
+        display: block;
+      }
+      html[data-boot-page="walk"] #boot-frame .boot-body {
+        flex-direction: column;
+        background: var(--bg-canvas-deep, #131315);
+      }
+      html[data-boot-page="walk"] #boot-frame .boot-walk-bar {
+        display: block;
+        height: 36px;
+        border-bottom: 1px solid var(--rule, #2c2c2f);
+      }
+      #boot-frame .boot-walk-row {
+        display: none;
+      }
+      html[data-boot-page="walk"] #boot-frame .boot-walk-row {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+      }
+      html[data-boot-page="walk"] #boot-frame .boot-walk-rail {
+        display: block;
+        width: 48px;
+      }
+      #boot-frame .boot-walk-rail:first-child {
+        border-right: 1px solid var(--rule, #2c2c2f);
+      }
+      #boot-frame .boot-walk-rail:last-child {
+        margin-left: auto;
+        border-left: 1px solid var(--rule, #2c2c2f);
+      }
+      @media (pointer: coarse), (max-width: 767px), (hover: none) {
+        #boot-frame .boot-strip {
+          height: 44px;
+        }
+      }
+      /* A walk on a phone (the suite's one phone rule, lib/phone-layout.ts:
+         the screen's short side under 600 px), as the phone viewer draws it
+         (phone-walk-frame.tsx) and as Survey's: no tab strip, one 44px header
+         row, the 36px left strip and no right strip. */
+      @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
+        html[data-boot-page="walk"] #boot-frame .boot-strip {
+          display: none;
+        }
+        html[data-boot-page="walk"] #boot-frame .boot-walk-bar {
+          height: 44px;
+        }
+        html[data-boot-page="walk"] #boot-frame .boot-walk-rail:first-child {
+          width: 36px;
+        }
+        html[data-boot-page="walk"] #boot-frame .boot-walk-rail:last-child {
+          display: none;
+        }
+      }
+      /* Home on a phone (the same phone rule): no tab strip,
+         and the side menu folds into the title and search rows over the
+         list, 97px with their line, as home-sidebar.tsx draws them. */
+      @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
+        html[data-boot-page="home"] #boot-frame .boot-strip,
+        html[data-boot-page="try"] #boot-frame .boot-strip,
+        html[data-boot-page="home"][data-boot-frame="shell"] #root:empty::before,
+        html[data-boot-page="try"][data-boot-frame="shell"] #root:empty::before {
+          display: none;
+        }
+        html[data-boot-page="home"] #boot-frame .boot-body,
+        html[data-boot-page="try"] #boot-frame .boot-body {
+          flex-direction: column;
+        }
+        html[data-boot-page="home"] #boot-frame .boot-home-menu,
+        html[data-boot-page="try"] #boot-frame .boot-home-menu {
+          width: 100%;
+          height: 97px;
+          border-right: 0;
+          border-bottom: 1px solid var(--rule, #2c2c2f);
+        }
+      }
+    </style>
+    <script src="/boot-frame.js"></script>
+    <!-- The rails, tabs and tool bar as they last stood, drawn over that frame
+         in the first paint until the real ones are up (KAL-999). Survey's file. -->
+    <script
+      src="/rail-paint.js"
+      data-app="walkthru"
+      data-regions='[
+        {"page":"home","name":"side","at":"[data-testid=home-rail]:not([data-testid=guest-shell] *)","only":true,"foot":".mt-auto","live":"[data-account-line]","busy":"[data-testid=home-skeleton]"},
+        {"page":"home","name":"tabs","at":"[data-testid=tab-strip]"},
+        {"page":"home","name":"head","at":"main[data-home-docs] > header","busy":"[data-testid=home-skeleton]"},
+        {"page":"home","name":"list","at":"[data-home-card]","bars":true,"busy":"[data-testid=home-skeleton]"},
+        {"page":"try","name":"side","at":"[data-testid=guest-shell] [data-testid=home-rail]","only":true,"foot":".mt-auto","live":"[data-account-line]","busy":"[data-testid=home-skeleton]"},
+        {"page":"try","name":"tabs","at":"[data-testid=tab-strip]"},
+        {"page":"try","name":"head","at":"main[data-home-docs] > header","busy":"[data-testid=home-skeleton]"},
+        {"page":"try","name":"list","at":"[data-home-card]","bars":true,"busy":"[data-testid=home-skeleton]"},
+        {"page":"walk","name":"tabs","at":"[data-testid=tab-strip]"},
+        {"page":"walk","name":"left","at":"[data-testid=floor-rail]","only":true,"foot":"[data-rail-foot-actions], [data-presence-footer]","skip":".left-rail__panel","live":"[data-sync-badge]"},
+        {"page":"walk","name":"right","at":"[data-testid=global-workspace-panel]","mute":true},
+        {"page":"walk","name":"bar","at":"[data-testid=viewer-toolbar]"}
+      ]'
+    ></script>
+  </head>
+  <body class="h-full overflow-hidden bg-[var(--bg-canvas-deep)] text-[var(--text-primary)]">
+    <div id="boot-frame" aria-hidden="true">
+      <div class="boot-strip"></div>
+      <div class="boot-body">
+        <div class="boot-home-menu"></div>
+        <div class="boot-walk-bar"></div>
+        <div class="boot-walk-row"><div class="boot-walk-rail"></div><div class="boot-walk-rail"></div></div>
+      </div>
+    </div>
+    <div id="root" class="h-full"></div>
+    <script type="module" src="/src/zz-shots.tsx"></script>
+  </body>
+</html>
