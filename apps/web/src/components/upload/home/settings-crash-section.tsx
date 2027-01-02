@@ -42,7 +42,7 @@ export function CrashReportsSection() {
       </h3>
       <p className="-mt-2 mb-4 text-[12.5px] leading-[1.5] text-[var(--text-3)]">
         When Walkthru crashes on this device, a short note is kept here (the last 20). While Send usage
-        statistics is on in Privacy, we get a copy with no names, emails, file names or drawings.
+        statistics is on, we get a copy with no names, emails, file names or drawings.
       </p>
       {/* The status line stays mounted, so "Cleared." is still read out. */}
       <div className={`flex items-center gap-2 ${records.length || note ? "mb-3" : ""}`}>

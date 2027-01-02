@@ -12,4 +12,10 @@ it("keeps the sections down the left in a narrow window, and makes room beside t
   expect(css).not.toMatch(/settings-tabs-fade|Settings navigation/);
   const narrow = css.slice(css.indexOf("Beside the slim rail (settingsRail.css)"));
   expect(narrow).toMatch(/^[^@]*@media \(max-width: 640px\) \{\s*\[aria-labelledby="settings-dialog-title"\] \[data-surface="settings"\] \{\s*padding-inline: 14px;/);
+  // A linked file's name takes the line, and how often it saves goes under it.
+  expect(narrow).toMatch(/\[data-save-back\] > :nth-child\(2\) \{\s*flex-basis: calc\(100% - 32px\);/);
+});
+
+it("shows every pick of a row on the smallest phones", () => {
+  expect(css).toMatch(/@media \(max-width: 359px\) \{\s*\[data-surface="settings"\] \[data-pref-row\] \[role="radiogroup"\] \{\s*width: 100%;/);
 });

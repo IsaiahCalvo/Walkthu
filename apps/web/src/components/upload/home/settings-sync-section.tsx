@@ -120,7 +120,7 @@ function SaveBackRow({ link: opened }: { link: MyFloorDriveLink }) {
       problem={Boolean(problem)}
       data-save-back={choice}
     >
-      <span className="w-[124px] shrink-0">
+      <span className="w-[124px] shrink-0 pointer-coarse:w-[152px]">
         <ValueSelect label={`Save ${link.name} back to OneDrive`} size="sm" value={choice} options={SAVE_BACK_CHOICES} onChange={(next) => void pick(next)} />
       </span>
     </FileRow>

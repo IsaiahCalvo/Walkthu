@@ -2219,6 +2219,27 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 2px;
   }
+  /* A linked file's name takes the line; how often it saves goes under it. */
+  [data-surface="settings"] [data-save-back] {
+    flex-wrap: wrap;
+  }
+  [data-surface="settings"] [data-save-back] > :nth-child(2) {
+    flex-basis: calc(100% - 32px);
+  }
+  [data-surface="settings"] [data-save-back] > :nth-child(3) {
+    margin-left: 32px;
+  }
+}
+/* The smallest phones leave 208px: every pick of a row shows, closer
+   together, so none waits off the edge. */
+@media (max-width: 359px) {
+  [data-surface="settings"] [data-pref-row] [role="radiogroup"] {
+    width: 100%;
+  }
+  [data-surface="settings"] [data-pref-row] [role="radio"] {
+    flex: 1 1 auto;
+    padding-inline: 4px;
+  }
 }
 
 /* The Properties panel (components/viewer/properties-panel), Survey's

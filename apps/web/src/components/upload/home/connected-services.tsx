@@ -202,7 +202,7 @@ export function ConnectedServices({ email }: { email: string }) {
               <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[6px] border border-[var(--rule)] bg-[var(--bg-elev-3)]">
                 {row.key === "kalvoe" ? <BrandLogo logo={logoKalVoe} size={26} /> : row.key === "microsoft" ? <BrandLogo logo={logoMicrosoft} size={20} /> : <BrandLogo logo={logoGoogle} size={20} />}
               </span>
-              <span className="min-w-0">
+              <span className="min-w-0 [overflow-wrap:anywhere]">
                 <span className="mb-0.5 block text-[14px] font-semibold text-[var(--ink)]">{row.label}</span>
                 <span className={`block text-[12px] ${!waits && row.state === "reconnect" ? "text-[var(--warn)]" : "text-[var(--ink-muted)]"}`}>
                   {waits ? `Say yes on the ${row.label} page in the new tab.` : <>{row.state === "reconnect" ? "⚠ " : ""}{row.status}</>}
@@ -241,7 +241,7 @@ export function GuestServices({ onSignIn }: { onSignIn?: () => void }) {
           <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[6px] border border-[var(--rule)] bg-[var(--bg-elev-3)]">
             <BrandLogo logo={logoKalVoe} size={26} />
           </span>
-          <span className="min-w-0">
+          <span className="min-w-0 [overflow-wrap:anywhere]">
             <span className="mb-0.5 block text-[14px] font-semibold text-[var(--ink)]">Kal Voe account</span>
             <span className="block text-[12px] text-[var(--ink-muted)]">Not signed in</span>
           </span>
